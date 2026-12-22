@@ -1,7 +1,7 @@
 /*
  * curses_widget.c — Curses interactive widget library.
  *
- * Port of Python hermes_cli/curses_ui.py — ncurses-driven checklists,
+ * Port of Python slermes_cli/curses_ui.py — ncurses-driven checklists,
  * radiolists, picker menus, and confirmation dialogs.
  *
  * This file compiles in two modes:

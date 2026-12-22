@@ -69,7 +69,7 @@ long itb_remaining(const char *state_json) {
 
 /* ── Fixture-shaped stateful ports (json state node) ───────────────── */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 static long itb_state_get(const json_t *state, const char *key) {
     const json_t *v = state && state->type == JSON_OBJECT ? json_obj_get(state, key) : NULL;

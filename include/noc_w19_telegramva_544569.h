@@ -1,7 +1,7 @@
 /* noc_w19_telegramva_544569.h - public C API for plugins/platforms/telegram/telegram_vault_code.py. */
 #ifndef NOC_W19_TELEGRAMVA_544569_H
 #define NOC_W19_TELEGRAMVA_544569_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

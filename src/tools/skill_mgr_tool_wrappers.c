@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* shared background-review read-marks state (ported from skill_manager_tool) */
 #define SMT_MAX_MARKS 64
@@ -88,7 +88,7 @@ int smt_u_pinned_guard(const char *arg) {
     int pinned = t1 && t1[1] == '1';
     int state = t2 && t2[1] == '1';
     if (!pinned || !state) { printf("\n"); return 0; }
-    printf("Skill '%s' is pinned and cannot be deleted by skill_manage. Ask the user to run `hermes curator unpin %s` if they want to delete it. Patches and edits are allowed on pinned skills; only deletion is blocked.\n", arg, arg);
+    printf("Skill '%s' is pinned and cannot be deleted by skill_manage. Ask the user to run `slermes curator unpin %s` if they want to delete it. Patches and edits are allowed on pinned skills; only deletion is blocked.\n", arg, arg);
     return 1;
 }
 
@@ -168,13 +168,13 @@ int smt_u_resolve_skill_dir(const char *arg) {
      * Arg = "name\tcategory" (category optional, tab-separated). */
     if (!arg || !*arg) { printf("\n"); return 0; }
     const char *tab = strchr(arg, '\t');
-    const char *base = getenv("HERMES_SKILLS_DIR");
+    const char *base = getenv("SLERMES_SKILLS_DIR");
     if (!base || !*base) base = getenv("HOME") ? getenv("HOME") : ".";
     if (!tab) {
-        printf("%s/.hermes/skills/%s\n", base, arg);
+        printf("%s/.slermes/skills/%s\n", base, arg);
         return 0;
     }
-    printf("%s/.hermes/skills/%s/%.*s\n", base, tab + 1, (int)(tab - arg), arg);
+    printf("%s/.slermes/skills/%s/%.*s\n", base, tab + 1, (int)(tab - arg), arg);
     return 0;
 }
 
@@ -397,7 +397,7 @@ char *skillmgr_maybe_auto_propose_org_edit(const char *arg) {
         asprintf(&out,
             "This skill is shared by your organisation. Your edit is saved "
             "locally and will not be overwritten by org updates. Run "
-            "`hermes sync propose %s` to share it back.", "");
+            "`slermes sync propose %s` to share it back.", "");
         return out;
     }
     int pending = t2 && t2[1] == '1';
@@ -436,7 +436,7 @@ char *skillmgr_org_mirror_write_guard(const char *arg) {
         "by your organisation, so a local delete would just come back on the "
         "next sync. Ask an org admin to remove it for everyone. (Editing it "
         "IS allowed — your changes are kept and can be proposed back with "
-        "`hermes sync propose %s`.)\"}",
+        "`slermes sync propose %s`.)\"}",
         action, name, name);
     return out;
 }

@@ -2,7 +2,7 @@
 #define PORT_GW_SESSION_STORE_FLOW_H
 /*
  * port_gw_session_store_flow.h — FLOW + leaf ports of
- * hermes_cli/gateway_session_store.py (GatewaySessionStore persistence flows).
+ * slermes_cli/gateway_session_store.py (GatewaySessionStore persistence flows).
  *
  * Decision sequences only: every live I/O (gateway RPCs, the read-only reader
  * probe, uuid minting, the owner-restart retry state, stderr warnings, debug
@@ -34,7 +34,7 @@
  * title, holder) are scalars (str/int/bool); float() string arguments use ASCII
  * whitespace. Scripted KeyError messages carry the raw key.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct gwss_io {
     void *ctx;

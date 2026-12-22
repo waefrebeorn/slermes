@@ -1,6 +1,6 @@
 /*
  * noc_w28_modelswitc_6dc907_p2.h - C surface for upstream
- * hermes_cli/model_switch_providers.py (gate w28_modelswitc_6dc907_p2).
+ * slermes_cli/model_switch_providers.py (gate w28_modelswitc_6dc907_p2).
  *
  * Part 2 of 3: the _PickerBuild decision core -- which row is current, whether
  * a custom endpoint may be probed, how a fetched catalog is judged, and the row
@@ -10,7 +10,7 @@
 #ifndef NOC_W28_MODELSWITC_6DC907_P2_H
 #define NOC_W28_MODELSWITC_6DC907_P2_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

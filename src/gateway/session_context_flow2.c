@@ -74,7 +74,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdarg.h>
@@ -361,15 +361,15 @@ static void scx2_jset(json_t *obj, const char *key, const json_t *v) {
 
 /* ── ContextVar state model ── */
 static const char *SCX2_VAR_NAMES[] = {
-    "HERMES_SESSION_PLATFORM", "HERMES_SESSION_SOURCE", "HERMES_SESSION_CHAT_ID",
-    "HERMES_SESSION_CHAT_TYPE", "HERMES_SESSION_CHAT_NAME", "HERMES_SESSION_THREAD_ID",
-    "HERMES_SESSION_USER_ID", "HERMES_SESSION_USER_ID_ALT", "HERMES_SESSION_USER_NAME",
-    "HERMES_SESSION_SCOPE_ID", "HERMES_SESSION_KEY", "HERMES_SESSION_ID",
-    "HERMES_UI_SESSION_ID", "HERMES_SESSION_MESSAGE_ID", "HERMES_SESSION_PROFILE",
-    "HERMES_CRON_SESSION", "HERMES_SESSION_PARENT_CHAT_ID",
-    "HERMES_SESSION_ACTOR_ID", "HERMES_SESSION_ACTOR_NAME",
-    "HERMES_CRON_AUTO_DELIVER_PLATFORM", "HERMES_CRON_AUTO_DELIVER_CHAT_ID",
-    "HERMES_CRON_AUTO_DELIVER_THREAD_ID",
+    "SLERMES_SESSION_PLATFORM", "SLERMES_SESSION_SOURCE", "SLERMES_SESSION_CHAT_ID",
+    "SLERMES_SESSION_CHAT_TYPE", "SLERMES_SESSION_CHAT_NAME", "SLERMES_SESSION_THREAD_ID",
+    "SLERMES_SESSION_USER_ID", "SLERMES_SESSION_USER_ID_ALT", "SLERMES_SESSION_USER_NAME",
+    "SLERMES_SESSION_SCOPE_ID", "SLERMES_SESSION_KEY", "SLERMES_SESSION_ID",
+    "SLERMES_UI_SESSION_ID", "SLERMES_SESSION_MESSAGE_ID", "SLERMES_SESSION_PROFILE",
+    "SLERMES_CRON_SESSION", "SLERMES_SESSION_PARENT_CHAT_ID",
+    "SLERMES_SESSION_ACTOR_ID", "SLERMES_SESSION_ACTOR_NAME",
+    "SLERMES_CRON_AUTO_DELIVER_PLATFORM", "SLERMES_CRON_AUTO_DELIVER_CHAT_ID",
+    "SLERMES_CRON_AUTO_DELIVER_THREAD_ID",
 };
 
 static bool scx2_var_known(const char *name) {
@@ -507,8 +507,8 @@ static json_t *scx2_scoped_turn_actor(scx2_ctx_t *c, const json_t *args) {
     const json_t *actor = !scx2_is_null(uid) ? event : scx2_getattr(event, "source");
     char *aid = scx2_pystr_or_empty(scx2_getattr(actor, "user_id"));
     char *aname = scx2_pystr_or_empty(scx2_getattr(actor, "user_name"));
-    json_t *t1 = scx2_set_var(c, "HERMES_SESSION_ACTOR_ID", json_string(aid));
-    json_t *t2 = scx2_set_var(c, "HERMES_SESSION_ACTOR_NAME", json_string(aname));
+    json_t *t1 = scx2_set_var(c, "SLERMES_SESSION_ACTOR_ID", json_string(aid));
+    json_t *t2 = scx2_set_var(c, "SLERMES_SESSION_ACTOR_NAME", json_string(aname));
     json_t *t3 = scx2_set_turn_event(c, event ? json_copy(event) : json_null());
     free(aid); free(aname);
 
@@ -563,7 +563,7 @@ static json_t *scx2_scoped_turn_actor(scx2_ctx_t *c, const json_t *args) {
 /* CM flow: token = _SESSION_KEY.set(session_key); body; finally reset. */
 static json_t *scx2_scoped_session_key(scx2_ctx_t *c, const json_t *args) {
     const json_t *key = json_obj_get(args, "session_key");
-    json_t *t = scx2_set_var(c, "HERMES_SESSION_KEY", key ? json_copy(key) : json_null());
+    json_t *t = scx2_set_var(c, "SLERMES_SESSION_KEY", key ? json_copy(key) : json_null());
     json_t *body = scx2_call(c, "body", json_object());
     scx2_reset_token(c, t); /* finally — runs on every path */
     if (scx2_is_raise(body)) return body;
@@ -575,7 +575,7 @@ static json_t *scx2_scoped_session_key(scx2_ctx_t *c, const json_t *args) {
 /* value = _SESSION_KEY.get(); "" if value is _UNSET else value. */
 static json_t *scx2_bound_session_key(scx2_ctx_t *c, const json_t *args) {
     (void)args;
-    json_t *v = scx2_var_get(c, "HERMES_SESSION_KEY");
+    json_t *v = scx2_var_get(c, "SLERMES_SESSION_KEY");
     if (!v || scx2_is_unset(v)) return json_string("");
     return json_copy(v);
 }
@@ -620,8 +620,8 @@ static json_t *scx2_bound_session_value(scx2_ctx_t *c, const json_t *args) {
     const char *name = json_get_str(args, "name", "");
     const json_t *te = json_obj_get(c->state, "turn_event");
     const json_t *uid = scx2_getattr(te, "user_id");
-    if ((strcmp(name, "HERMES_SESSION_ACTOR_ID") == 0
-         || strcmp(name, "HERMES_SESSION_ACTOR_NAME") == 0)
+    if ((strcmp(name, "SLERMES_SESSION_ACTOR_ID") == 0
+         || strcmp(name, "SLERMES_SESSION_ACTOR_NAME") == 0)
         && scx2_str_eq(uid, ""))
         return json_string("");
     if (!scx2_var_known(name)) return scx2_unset();

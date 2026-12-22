@@ -6,8 +6,8 @@
  * All returned strings are malloc'd — caller must free().
  */
 
-#ifndef HERMES_DATETIME_H
-#define HERMES_DATETIME_H
+#ifndef SLERMES_DATETIME_H
+#define SLERMES_DATETIME_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -129,4 +129,4 @@ char *datetime_format_duration(double seconds);
 }
 #endif
 
-#endif /* HERMES_DATETIME_H */
+#endif /* SLERMES_DATETIME_H */

@@ -1,5 +1,5 @@
 /*
- * file_tools_paths.c - C home for upstream Hermes tools/file_tools_paths.py.
+ * file_tools_paths.c - C home for upstream Slermes tools/file_tools_paths.py.
  *
  * PoP: w9_filetoolsp_5a4ce8_normalize_posix @ tools/file_tools_paths.py:_normalize_without_host_deref
  * PoP: w9_filetoolsp_5a4ce8_ssh_escapes_home @ tools/file_tools_paths.py:_ssh_path_escapes_home
@@ -8,7 +8,7 @@
  */
 #include "noc_w9_filetoolsp_5a4ce8.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

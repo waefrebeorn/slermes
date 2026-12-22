@@ -12,9 +12,9 @@ No god headers — only the minimal includes each module requires. C11 only.
 #include "credential_pool.h"
 #include "credential_pool_internals.h"
 #include "credential_persistence.h"
-#include "hermes_json.h"
-#include "hermes_yaml.h"
-#include "hermes_auth.h"
+#include "slermes_json.h"
+#include "slermes_yaml.h"
+#include "slermes_auth.h"
 #include "port_auth_store.h"
 #include "provider.h"
 #include <ctype.h>
@@ -451,8 +451,8 @@ bool remove_index(credential_pool_t *pool, int index) {
 }
 
 /* Port of Python agent/credential_pool.py:resolve_target(). */
-/* PoP: resolve_target @ hermes_cli/send_cmd.py:_resolve_target */
-/* Port of Python hermes_cli/send_cmd.py:_resolve_target(). */
+/* PoP: resolve_target @ slermes_cli/send_cmd.py:_resolve_target */
+/* Port of Python slermes_cli/send_cmd.py:_resolve_target(). */
 int resolve_target(const credential_pool_t *pool, const char *target) {
     if (!pool || !target || !*target) return -1;
     
@@ -514,8 +514,8 @@ long long jwt_exp_claim(const char *token) {
 }
 
 /* Nous NAS invoke-JWT usability: the token must carry `scope` and not be
- * past its `exp`. Mirrors hermes_cli.auth._nous_invoke_jwt_is_usable(). */
-/* PoP: nous_invoke_jwt_is_usable @ hermes_cli/auth_nous.py:_nous_invoke_jwt_is_usable */
+ * past its `exp`. Mirrors slermes_cli.auth._nous_invoke_jwt_is_usable(). */
+/* PoP: nous_invoke_jwt_is_usable @ slermes_cli/auth_nous.py:_nous_invoke_jwt_is_usable */
 bool nous_invoke_jwt_is_usable(const char *token, const char *scope, const char *expires_at) {
     (void)expires_at;
     if (!token || !*token) return false;
@@ -743,7 +743,7 @@ bool credential_pool_refresh_entry_impl(credential_pool_t *pool, int entry_index
     if (strcmp(pool->provider_name, "anthropic") == 0) {
         if (e->refresh_token[0]) {
             json_node_t *r = anthropic_refresh_oauth(e->refresh_token,
-                                                     strcmp(e->source, "hermes_pkce") == 0);
+                                                     strcmp(e->source, "slermes_pkce") == 0);
             if (r) {
                 json_node_t *at = json_obj_get(r, "access_token");
                 json_node_t *rt = json_obj_get(r, "refresh_token");

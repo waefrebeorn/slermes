@@ -1,4 +1,4 @@
-/* scheduler_thread.c — C home for upstream Hermes cron/scheduler_thread.py.
+/* scheduler_thread.c — C home for upstream Slermes cron/scheduler_thread.py.
  *
  * PoP: w7_schedulerth_restart_if_dead @ cron/scheduler_thread.py:SupervisedTickerThread.restart_if_dead
  * The supervisor's only branch is the crash-vs-shutdown decision; thread/loop mechanics

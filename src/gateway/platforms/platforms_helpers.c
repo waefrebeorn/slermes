@@ -6,10 +6,10 @@
  */
 
 #include <stdbool.h>
-#include "hermes_gateway_core.h"
-#include "hermes_regex.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_gateway_core.h"
+#include "slermes_regex.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -378,7 +378,7 @@ done:
 
     if (mp->count > 0 && log_prefix) {
         /* Log the count — mirrors Python info log. */
-        hermes_log(LOG_INFO, (log_prefix && *log_prefix) ? log_prefix + 1 : "helpers",
+        slermes_log(LOG_INFO, (log_prefix && *log_prefix) ? log_prefix + 1 : "helpers",
                    "Loaded %zu mention pattern(s)", mp->count);
     }
     return mp;

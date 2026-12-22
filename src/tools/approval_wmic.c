@@ -1,5 +1,5 @@
 /*
- * approval_wmic.c -- faithful C11 port of upstream Hermes tools/approval_wmic.py.
+ * approval_wmic.c -- faithful C11 port of upstream Slermes tools/approval_wmic.py.
  *
  * PoP: w7_approvalwmi_9d4dd1_has_wmic             @ tools/approval_wmic.py:WmicShadowDeleteMatcher.search
  * PoP: w7_approvalwmi_9d4dd1_carrier_script        @ tools/approval_wmic.py:WmicShadowDeleteMatcher._carrier_script

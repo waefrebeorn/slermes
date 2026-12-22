@@ -25,10 +25,10 @@ static char *lowerdup(const char *s) {
 }
 
 static const char *videos_cache_dir(void) {
-    const char *h = getenv("HERMES_HOME");
+    const char *h = getenv("SLERMES_HOME");
     static char buf[1024];
     if (h && *h) snprintf(buf, sizeof(buf), "%s/cache/videos", h);
-    else snprintf(buf, sizeof(buf), "%s/.hermes/cache/videos", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(buf, sizeof(buf), "%s/.slermes/cache/videos", getenv("HOME") ? getenv("HOME") : ".");
     return buf;
 }
 

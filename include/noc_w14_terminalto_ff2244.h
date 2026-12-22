@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* C home for upstream Hermes tools/terminal_tool_result.py (gate w14_terminalto_ff2244).
+/* C home for upstream Slermes tools/terminal_tool_result.py (gate w14_terminalto_ff2244).
  * All results are freshly allocated json_t values freed by the caller. */
 
 /* PoP: w14_terminalto_ff2244_interpret_signal_exit @ tools/terminal_tool_result.py:_interpret_signal_exit

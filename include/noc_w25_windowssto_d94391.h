@@ -1,6 +1,6 @@
 /*
  * noc_w25_windowssto_d94391.h - C surface for upstream
- * hermes_cli/windows_store_update.py (gate w25_windowssto_d94391).
+ * slermes_cli/windows_store_update.py (gate w25_windowssto_d94391).
  *
  * The packaged Store helper: every real step (WinRT apartment, StoreContext,
  * the consent window, the async operation's completion wait) is a seam.  What
@@ -12,7 +12,7 @@
 #define NOC_W25_WINDOWSSTO_D94391_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,13 +1,13 @@
 #ifndef NOC_W21_BROWSER_30D956_H
 #define NOC_W21_BROWSER_30D956_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/subcommands/browser.py (gate w21_browser_30d956).
+/* Port of slermes_cli/subcommands/browser.py (gate w21_browser_30d956).
  *
  * The module wires one subcommand (`browser`) with two actions and one
  * dispatch closure. The parser shape and the dispatch decision are both ported;
@@ -17,7 +17,7 @@ extern "C" {
  * passthrough return code.
  */
 
-/* PoP: w21_browser_30d956_parser_shape @ hermes_cli/subcommands/browser.py:build_browser_parser
+/* PoP: w21_browser_30d956_parser_shape @ slermes_cli/subcommands/browser.py:build_browser_parser
  * The attached parser's observable shape:
  *   {"subcommands":[...], "close_options":[...], "export_options":[...],
  *    "export_hidden":bool, "has_dispatch":bool}
@@ -25,7 +25,7 @@ extern "C" {
  * `help=argparse.SUPPRESS` on the export-signins subparser. */
 json_t *w21_browser_30d956_parser_shape(void);
 
-/* PoP: w21_browser_30d956_dispatch @ hermes_cli/subcommands/browser.py:_dispatch_browser
+/* PoP: w21_browser_30d956_dispatch @ slermes_cli/subcommands/browser.py:_dispatch_browser
  * The dispatch closure over one parsed argv, with the OS calls supplied:
  *   req = {"action":<browser_action|null>, "browser":<--browser|null>,
  *          "detected":<detect_default_chromium()>, "profile":{browser:dir|null},

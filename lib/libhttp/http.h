@@ -6,7 +6,7 @@
  * Uses OpenSSL + POSIX sockets. Zero other deps.
  * Replaces Python's httpx, requests, urllib3 + tenacity (retry).
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  *
  * Features:
  *   - HTTP/1.1 with SSL/TLS

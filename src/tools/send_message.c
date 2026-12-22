@@ -1,23 +1,23 @@
 /*
- * send_message.c — Send message tool for Hermes C.
+ * send_message.c — Send message tool for Slermes C.
  * Sends messages to platforms. Supports: local (stdout/file), telegram with inline buttons.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_gateway.h"
-#include "hermes_file_safety.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_gateway.h"
+#include "slermes_file_safety.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include <sys/stat.h>
 #include <ctype.h>
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* Exponential backoff delay for Telegram retry (Port of Python _telegram_retry_delay).
  * Returns delay in nanoseconds for given attempt (0.5s, 1s, 2s). */
@@ -545,12 +545,12 @@ char *send_message_handler(const char *args_json, const char *task_id) {
 
         } else if (!platform || strcmp(platform, "local") == 0) {
             /* local: save to file */
-            const char *home = getenv("HERMES_HOME");
+            const char *home = getenv("SLERMES_HOME");
             if (!home) home = getenv("HOME");
             if (!home) home = slermes_home_fallback();
 
             char dir[4096], path[4096];
-            snprintf(dir, sizeof(dir), "%s/.hermes/output", home);
+            snprintf(dir, sizeof(dir), "%s/.slermes/output", home);
             mkdir(dir, 0755);
 
             time_t t = time(NULL);
@@ -580,9 +580,9 @@ char *send_message_handler(const char *args_json, const char *task_id) {
 
 #ifndef TEST_BUILD
             /* Get bot token from config or env */
-            hermes_config_t cfg;
+            slermes_config_t cfg;
             memset(&cfg, 0, sizeof(cfg));
-            hermes_config_load(&cfg, NULL);
+            slermes_config_load(&cfg, NULL);
             const char *bot_token = cfg.telegram.bot_token[0] ? cfg.telegram.bot_token : getenv("TELEGRAM_BOT_TOKEN");
 
             if (bot_token && bot_token[0]) {
@@ -688,7 +688,7 @@ char *send_message_handler(const char *args_json, const char *task_id) {
             }
 
         } else if (platform) {
-            /* Generic platform routing via hermes gateway */
+            /* Generic platform routing via slermes gateway */
             char cmd[16384];
             char escaped_msg[8192];
             int ei = 0;
@@ -707,7 +707,7 @@ char *send_message_handler(const char *args_json, const char *task_id) {
 
             if (chat_id) {
                 snprintf(cmd, sizeof(cmd),
-                         "hermes gateway %s sendMessage --chat_id '%s' --text '%s' 2>/dev/null",
+                         "slermes gateway %s sendMessage --chat_id '%s' --text '%s' 2>/dev/null",
                          platform, chat_id, escaped_msg);
                 if (reply_to) {
                     int clen = strlen(cmd);
@@ -716,11 +716,11 @@ char *send_message_handler(const char *args_json, const char *task_id) {
                 }
             } else if (target[0] == '#') {
                 snprintf(cmd, sizeof(cmd),
-                         "hermes gateway %s sendMessage --channel '%s' --text '%s' 2>/dev/null",
+                         "slermes gateway %s sendMessage --channel '%s' --text '%s' 2>/dev/null",
                          platform, target + 1, escaped_msg);
             } else {
                 snprintf(cmd, sizeof(cmd),
-                         "hermes gateway %s sendMessage --text '%s' 2>/dev/null",
+                         "slermes gateway %s sendMessage --text '%s' 2>/dev/null",
                          platform, escaped_msg);
             }
 

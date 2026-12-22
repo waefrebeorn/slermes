@@ -1,7 +1,7 @@
 /*
  * websocket.c — Minimal WebSocket client for C.
  * OpenSSL-based. Supports wss:// URLs only.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "websocket.h"

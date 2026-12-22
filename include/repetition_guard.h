@@ -10,8 +10,8 @@
  * NULL text fails open (returns 0), mirroring Python's non-str branch.
  */
 
-#ifndef HERMES_REPETITION_GUARD_H
-#define HERMES_REPETITION_GUARD_H
+#ifndef SLERMES_REPETITION_GUARD_H
+#define SLERMES_REPETITION_GUARD_H
 
 #include <stddef.h>
 
@@ -49,4 +49,4 @@ int repetition_guard_periodic_run_dominated(const char *text, size_t n);
 }
 #endif
 
-#endif /* HERMES_REPETITION_GUARD_H */
+#endif /* SLERMES_REPETITION_GUARD_H */

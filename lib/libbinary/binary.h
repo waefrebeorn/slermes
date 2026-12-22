@@ -1,8 +1,8 @@
-#ifndef HERMES_BINARY_H
-#define HERMES_BINARY_H
+#ifndef SLERMES_BINARY_H
+#define SLERMES_BINARY_H
 
 /*
- * binary.h — Binary file extension detection for Hermes C.
+ * binary.h — Binary file extension detection for Slermes C.
  * Port of Python tools/binary_extensions.py.
  *
  * Checks if a file path has a binary (non-text) extension.
@@ -32,4 +32,4 @@ bool has_opaque_document_extension(const char *path);
 }
 #endif
 
-#endif /* HERMES_BINARY_H */
+#endif /* SLERMES_BINARY_H */

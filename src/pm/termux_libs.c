@@ -1,5 +1,5 @@
 /*
- * termux_libs.c — C home for upstream Hermes pm/termux_libs.py
+ * termux_libs.c — C home for upstream Slermes pm/termux_libs.py
  * Gate: w5_termuxlibs_3b3b3b
  *
  * PoP: w5_termuxlibs_3b3b3b_package_of @ pm/termux_libs.py:package_of
@@ -11,7 +11,7 @@
  */
 #include "noc_w5_termuxlibs_3b3b3b.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

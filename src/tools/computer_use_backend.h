@@ -11,7 +11,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_computer_use.h"   /* cu_backend_t, cu_action_t, cu_capture_t */
+#include "slermes_computer_use.h"   /* cu_backend_t, cu_action_t, cu_capture_t */
 
 void cu_action_free(cu_action_t *act);
 void cu_capture_free(cu_capture_t *cap);

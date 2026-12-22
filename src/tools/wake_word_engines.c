@@ -1,5 +1,5 @@
 /*
- * wake_word_engines.c -- faithful C11 port of upstream Hermes
+ * wake_word_engines.c -- faithful C11 port of upstream Slermes
  * tools/wake_word_engines.py (gate w10_wakeworde_ebd387).
  *
  * PoP: w10_wakeworde_ebd387_sub               @ tools/wake_word_engines.py:_sub

@@ -1,7 +1,7 @@
 /* noc_w19_plugin_a94384.h - public C API for agent/vault_backends/plugin.py port. */
 #ifndef NOC_W19_PLUGIN_A94384_H
 #define NOC_W19_PLUGIN_A94384_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

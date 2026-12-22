@@ -1,10 +1,10 @@
 /*
- * transcribe.c — Audio transcription for Hermes C.
+ * transcribe.c — Audio transcription for Slermes C.
  * Port of Python tools/transcription_tools.py.
  * Supports groq, openai, xai, mistral, elevenlabs providers via HTTP multipart POST.
  * Also supports local_command (whisper CLI).
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "transcribe.h"
@@ -14,9 +14,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_http.h"
-#include "hermes_core_types.h"
-#include "hermes_plugin.h"
+#include "slermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_plugin.h"
 #include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -146,7 +146,7 @@ static void generate_boundary(char *buf, size_t buf_size) {
     srand((unsigned int)(time(NULL) ^ (getpid() << 16)));
     size_t len = buf_size - 1;
     if (len > 48) len = 48;
-    snprintf(buf, buf_size, "----HermesFormBoundary");
+    snprintf(buf, buf_size, "----SlermesFormBoundary");
     size_t pos = strlen(buf);
     for (size_t i = 0; i < len - pos; i++)
         buf[pos + i] = chars[rand() % 36];
@@ -231,18 +231,18 @@ static const char *stt_get_env(const char *name, const char *fallback) {
 /* PoP: is_stt_enabled @ lib/libtranscribe/transcribe.c:stt_is_enabled
  * Port of Python tools/transcription_tools.py:is_stt_enabled(). */
 static bool stt_is_enabled(void) {
-    const char *disabled = getenv("HERMES_STT_DISABLED");
+    const char *disabled = getenv("SLERMES_STT_DISABLED");
     if (disabled && (strcmp(disabled, "true") == 0 || strcmp(disabled, "1") == 0))
         return false;
     return true;
 }
 
-/* STT config keys using environment variables (fallback when no hermes_config_t) */
-#define STT_CONFIG_PROVIDER         "HERMES_STT_PROVIDER"
-#define STT_CONFIG_LOCAL_MODEL      "HERMES_STT_LOCAL_MODEL"
-#define STT_CONFIG_LOCAL_LANGUAGE   "HERMES_STT_LOCAL_LANGUAGE"
-#define STT_CONFIG_LOCAL_COMMAND    "HERMES_LOCAL_STT_COMMAND"
-#define STT_CONFIG_DISABLED         "HERMES_STT_DISABLED"
+/* STT config keys using environment variables (fallback when no slermes_config_t) */
+#define STT_CONFIG_PROVIDER         "SLERMES_STT_PROVIDER"
+#define STT_CONFIG_LOCAL_MODEL      "SLERMES_STT_LOCAL_MODEL"
+#define STT_CONFIG_LOCAL_LANGUAGE   "SLERMES_STT_LOCAL_LANGUAGE"
+#define STT_CONFIG_LOCAL_COMMAND    "SLERMES_LOCAL_STT_COMMAND"
+#define STT_CONFIG_DISABLED         "SLERMES_STT_DISABLED"
 
 static const char *stt_get_provider(void) {
     return getenv(STT_CONFIG_PROVIDER);
@@ -257,101 +257,101 @@ static const char *stt_get_local_language(void) {
 }
 
 /* ================================================================
- *  Config-based STT Helpers (using hermes_config_t)
+ *  Config-based STT Helpers (using slermes_config_t)
  *  These read from parsed config.yaml instead of env vars.
  * ================================================================ */
 
-static bool stt_config_is_enabled(const hermes_config_t *cfg) {
+static bool stt_config_is_enabled(const slermes_config_t *cfg) {
     if (!cfg) return true;
     return cfg->stt.enabled;
 }
 
-static const char *stt_config_get_provider(const hermes_config_t *cfg) {
+static const char *stt_config_get_provider(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.provider[0]) return NULL;
     return cfg->stt.provider;
 }
 
-static const char *stt_config_get_local_model(const hermes_config_t *cfg) {
+static const char *stt_config_get_local_model(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.local_model[0]) return "base";
     return cfg->stt.local_model;
 }
 
-static const char *stt_config_get_local_language(const hermes_config_t *cfg) {
+static const char *stt_config_get_local_language(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.local_language[0]) return "en";
     return cfg->stt.local_language;
 }
 
-static const char *stt_config_get_local_command(const hermes_config_t *cfg) {
+static const char *stt_config_get_local_command(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.local_command[0]) return NULL;
     return cfg->stt.local_command;
 }
 
-static const char *stt_config_get_groq_model(const hermes_config_t *cfg) {
+static const char *stt_config_get_groq_model(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.groq_model[0]) return "whisper-large-v3-turbo";
     return cfg->stt.groq_model;
 }
 
-static const char *stt_config_get_openai_model(const hermes_config_t *cfg) {
+static const char *stt_config_get_openai_model(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.openai_model[0]) return "whisper-1";
     return cfg->stt.openai_model;
 }
 
-static const char *stt_config_get_mistral_model(const hermes_config_t *cfg) {
+static const char *stt_config_get_mistral_model(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.mistral_model[0]) return "voxtral-mini-latest";
     return cfg->stt.mistral_model;
 }
 
-static const char *stt_config_get_xai_model(const hermes_config_t *cfg) {
+static const char *stt_config_get_xai_model(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.xai_model[0]) return "grok-stt";
     return cfg->stt.xai_model;
 }
 
-static const char *stt_config_get_xai_language(const hermes_config_t *cfg) {
+static const char *stt_config_get_xai_language(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.xai_language[0]) return "en";
     return cfg->stt.xai_language;
 }
 
-static bool stt_config_get_xai_format(const hermes_config_t *cfg) {
+static bool stt_config_get_xai_format(const slermes_config_t *cfg) {
     if (!cfg) return true;
     return cfg->stt.xai_format;
 }
 
-static bool stt_config_get_xai_diarize(const hermes_config_t *cfg) {
+static bool stt_config_get_xai_diarize(const slermes_config_t *cfg) {
     if (!cfg) return false;
     return cfg->stt.xai_diarize;
 }
 
-static const char *stt_config_get_elevenlabs_model(const hermes_config_t *cfg) {
+static const char *stt_config_get_elevenlabs_model(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.elevenlabs_model[0]) return "scribe_v2";
     return cfg->stt.elevenlabs_model;
 }
 
-static const char *stt_config_get_elevenlabs_language(const hermes_config_t *cfg) {
+static const char *stt_config_get_elevenlabs_language(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.elevenlabs_language[0]) return "";
     return cfg->stt.elevenlabs_language;
 }
 
-static bool stt_config_get_elevenlabs_tag_audio_events(const hermes_config_t *cfg) {
+static bool stt_config_get_elevenlabs_tag_audio_events(const slermes_config_t *cfg) {
     if (!cfg) return false;
     return cfg->stt.elevenlabs_tag_audio_events;
 }
 
-static bool stt_config_get_elevenlabs_diarize(const hermes_config_t *cfg) {
+static bool stt_config_get_elevenlabs_diarize(const slermes_config_t *cfg) {
     if (!cfg) return false;
     return cfg->stt.elevenlabs_diarize;
 }
 
-static const char *stt_config_get_deepgram_model(const hermes_config_t *cfg) {
+static const char *stt_config_get_deepgram_model(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.deepgram_model[0]) return "nova-2";
     return cfg->stt.deepgram_model;
 }
 
-static const char *stt_config_get_command_timeout(const hermes_config_t *cfg) {
+static const char *stt_config_get_command_timeout(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.command_timeout[0]) return "300";
     return cfg->stt.command_timeout;
 }
 
-static const char *stt_config_get_command_format(const hermes_config_t *cfg) {
+static const char *stt_config_get_command_format(const slermes_config_t *cfg) {
     if (!cfg || !cfg->stt.command_format[0]) return "txt";
     return cfg->stt.command_format;
 }
@@ -414,7 +414,7 @@ static const char *find_whisper_binary(void) {
 /* PoP: _get_local_command_template @ lib/libtranscribe/transcribe.c:get_local_command_template
  * Port of Python tools/transcription_tools.py:_get_local_command_template(). */
 static const char *get_local_command_template(void) {
-    /* Check explicit HERMES_LOCAL_STT_COMMAND */
+    /* Check explicit SLERMES_LOCAL_STT_COMMAND */
     const char *cmd = getenv(STT_CONFIG_LOCAL_COMMAND);
     if (cmd && *cmd)
         return cmd;
@@ -508,8 +508,8 @@ static bool is_valid_output_format(const char *fmt) {
  * Port of Python tools/transcription_tools.py:_get_command_stt_timeout(). */
 static double get_command_stt_timeout(const char *timeout_str, const char *timeout_seconds_str) {
     const char *raw = timeout_str ? timeout_str : timeout_seconds_str;
-    if (!raw) raw = getenv("HERMES_COMMAND_STT_TIMEOUT");
-    if (!raw) raw = getenv("HERMES_COMMAND_STT_TIMEOUT_SECONDS");
+    if (!raw) raw = getenv("SLERMES_COMMAND_STT_TIMEOUT");
+    if (!raw) raw = getenv("SLERMES_COMMAND_STT_TIMEOUT_SECONDS");
     if (!raw) return DEFAULT_COMMAND_STT_TIMEOUT_SECONDS;
 
     char *endptr;
@@ -523,8 +523,8 @@ static double get_command_stt_timeout(const char *timeout_str, const char *timeo
  * Port of Python tools/transcription_tools.py:_get_command_stt_output_format(). */
 static const char *get_command_stt_output_format(const char *format_str, const char *output_format_str) {
     const char *raw = format_str ? format_str : output_format_str;
-    if (!raw) raw = getenv("HERMES_COMMAND_STT_FORMAT");
-    if (!raw) raw = getenv("HERMES_COMMAND_STT_OUTPUT_FORMAT");
+    if (!raw) raw = getenv("SLERMES_COMMAND_STT_FORMAT");
+    if (!raw) raw = getenv("SLERMES_COMMAND_STT_OUTPUT_FORMAT");
     if (!raw) return DEFAULT_COMMAND_STT_OUTPUT_FORMAT;
 
     /* Normalize to lowercase */
@@ -1081,7 +1081,7 @@ static char *transcribe_command_stt(const char *file_path,
     const char *model = model_override ? model_override : "";
 
     /* Create temp directory */
-    char tmpdir[] = "/tmp/hermes-cmd-stt-XXXXXX";
+    char tmpdir[] = "/tmp/slermes-cmd-stt-XXXXXX";
     if (!mkdtemp(tmpdir))
         return make_result(false, "", "Failed to create temp directory", provider_name);
 
@@ -1150,7 +1150,7 @@ static char *transcribe_local(const char *file_path, const char *model) {
     /* Get model path from config or use default */
     const char *model_path = NULL;
     
-    /* Try to get from hermes config if available */
+    /* Try to get from slermes config if available */
     /* For now, check standard locations */
     static const char *search_paths[] = {
         "./models/ggml-base.en.bin",
@@ -1525,7 +1525,7 @@ static char *transcribe_xai(const char *file_path, const char *model) {
     char boundary[64];
     generate_boundary(boundary, sizeof(boundary));
 
-    const char *language = getenv("HERMES_LOCAL_STT_LANGUAGE");
+    const char *language = getenv("SLERMES_LOCAL_STT_LANGUAGE");
     if (!language || !*language) language = "en";
 
     multipart_part_t text_parts[] = {
@@ -1809,7 +1809,7 @@ static char *transcribe_elevenlabs(const char *file_path, const char *model) {
  * Port of Python tools/transcription_tools.py:_transcribe_local_command(). */
 static char *transcribe_local_command(const char *file_path, const char *model) {
     /* Check if local command is configured */
-    const char *cmd_template = getenv("HERMES_LOCAL_STT_COMMAND");
+    const char *cmd_template = getenv("SLERMES_LOCAL_STT_COMMAND");
     if (!cmd_template || !*cmd_template) {
         /* Try to auto-detect whisper binary */
         const char *whisper_bin = getenv("WHISPER_BINARY");
@@ -1829,7 +1829,7 @@ static char *transcribe_local_command(const char *file_path, const char *model) 
             }
         }
         if (!whisper_bin || !*whisper_bin)
-            return make_result(false, "", "No local STT command configured (set HERMES_LOCAL_STT_COMMAND or ensure 'whisper' is in PATH)", TRANSCRIBE_PROVIDER_LOCAL_CMD);
+            return make_result(false, "", "No local STT command configured (set SLERMES_LOCAL_STT_COMMAND or ensure 'whisper' is in PATH)", TRANSCRIBE_PROVIDER_LOCAL_CMD);
         
         /* Build default command template */
         static char default_template[1024];
@@ -1839,13 +1839,13 @@ static char *transcribe_local_command(const char *file_path, const char *model) 
         cmd_template = default_template;
     }
 
-    const char *language = getenv("HERMES_LOCAL_STT_LANGUAGE");
+    const char *language = getenv("SLERMES_LOCAL_STT_LANGUAGE");
     if (!language || !*language) language = "en";
 
     const char *model_name = model ? model : TRANSCRIBE_DEFAULT_MODEL_GROQ;  /* fallback to a valid model */
 
     /* Create temp directory for output */
-    char tmpdir[] = "/tmp/hermes_stt_XXXXXX";
+    char tmpdir[] = "/tmp/slermes_stt_XXXXXX";
     if (!mkdtemp(tmpdir)) {
         return make_result(false, "", "Failed to create temp directory", TRANSCRIBE_PROVIDER_LOCAL_CMD);
     }
@@ -1934,7 +1934,7 @@ static char *transcribe_local_command(const char *file_path, const char *model) 
  *  Port of Python tools/transcription_tools.py:_dispatch_to_plugin_provider().
  * ================================================================ */
 
-static char *transcribe_plugin_provider(const hermes_config_t *cfg,
+static char *transcribe_plugin_provider(const slermes_config_t *cfg,
                                          const char *file_path,
                                          const char *provider_name,
                                          const char *model,
@@ -2023,7 +2023,7 @@ static bool has_env(const char *name) {
 
 static const char *detect_provider(void) {
     /* Check explicit config via env */
-    const char *explicit = getenv("HERMES_STT_PROVIDER");
+    const char *explicit = getenv("SLERMES_STT_PROVIDER");
     if (explicit && *explicit) {
         if (strcmp(explicit, "groq") == 0)
             return has_env("GROQ_API_KEY") ? TRANSCRIBE_PROVIDER_GROQ : NULL;
@@ -2086,9 +2086,9 @@ char *transcribe_audio(const char *file_path, const char *model) {
         return validation_err;  /* Already a JSON result string */
 
     /* Check if STT is disabled */
-    const char *disabled = getenv("HERMES_STT_DISABLED");
+    const char *disabled = getenv("SLERMES_STT_DISABLED");
     if (disabled && (strcmp(disabled, "true") == 0 || strcmp(disabled, "1") == 0))
-        return make_result(false, "", "STT is disabled (HERMES_STT_DISABLED=true)", NULL);
+        return make_result(false, "", "STT is disabled (SLERMES_STT_DISABLED=true)", NULL);
 
     /* Detect provider */
     const char *provider = detect_provider();
@@ -2114,7 +2114,7 @@ char *transcribe_audio(const char *file_path, const char *model) {
         return transcribe_elevenlabs(file_path, model);
     if (strcmp(provider, TRANSCRIBE_PROVIDER_LOCAL_CMD) == 0) {
         /* Check if explicit "local" was requested (faster-whisper stub) */
-        const char *explicit = getenv("HERMES_STT_PROVIDER");
+        const char *explicit = getenv("SLERMES_STT_PROVIDER");
         if (explicit && strcmp(explicit, "local") == 0)
             return transcribe_local(file_path, model);
         return transcribe_local_command(file_path, model);

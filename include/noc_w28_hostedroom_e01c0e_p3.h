@@ -13,7 +13,7 @@
 #define NOC_W28_HOSTEDROOM_E01C0E_P3_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

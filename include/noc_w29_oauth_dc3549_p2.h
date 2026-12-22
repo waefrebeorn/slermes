@@ -1,6 +1,6 @@
 /*
  * noc_w29_oauth_dc3549_p2.h - C surface for upstream
- * hermes_cli/web_routers/oauth.py (gate w29_oauth_dc3549_p2).
+ * slermes_cli/web_routers/oauth.py (gate w29_oauth_dc3549_p2).
  *
  * Device-code flow values: the Codex transport error classification, provider
  * error-detail extraction, the device-code start message, the usercode interval
@@ -11,7 +11,7 @@
 #ifndef NOC_W29_OAUTH_DC3549_P2_H
 #define NOC_W29_OAUTH_DC3549_P2_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

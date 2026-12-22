@@ -1,9 +1,9 @@
 /*
- * skill_commands.c — Skill slash-command support for Hermes C.
+ * skill_commands.c — Skill slash-command support for Slermes C.
  * Port of Python agent/skill_commands.py (523 lines).
  *
  * Provides:
- * - skill_cmd_scan() — scan ~/.hermes/skills/, parse frontmatter, build /slug cache
+ * - skill_cmd_scan() — scan ~/.slermes/skills/, parse frontmatter, build /slug cache
  * - skill_cmd_scan_filtered() — scan with disabled-skill filtering
  * - skill_cmd_get() / skill_cmd_get_all() — cached accessors
  * - skill_cmd_resolve() — normalize user input to canonical slug
@@ -12,10 +12,10 @@
  * - skill_cmd_is_disabled() — check if a skill is in the disabled list
  */
 
-#include "hermes_skill_commands.h"
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
-#include "hermes_system_prompt.h"
+#include "slermes_skill_commands.h"
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
+#include "slermes_system_prompt.h"
 #include "skill_utils.h"
 #include "yaml.h"
 #include <stdio.h>
@@ -83,7 +83,7 @@ static void trim_right(char *s) {
  * ================================================================ */
 
 /* Extract config vars from a skill's SKILL.md frontmatter.
- * Parses the metadata.hermes.config YAML block and populates
+ * Parses the metadata.slermes.config YAML block and populates
  * sk->config_vars[]. Returns the number of config vars found.
  * Uses line-by-line parsing since our YAML parser doesn't support
  * numeric list indices in dot-paths. */
@@ -93,7 +93,7 @@ static int extract_skill_config_vars_from_file(const char *md_path, skill_cmd_en
 
     char line[4096];
     int in_fm = 0, fm_ended = 0;
-    int in_metadata = 0, in_hermes = 0, in_config = 0;
+    int in_metadata = 0, in_slermes = 0, in_config = 0;
     int config_indent = 0;
     int count = 0;
     char cur_key[128] = "", cur_desc[256] = "", cur_default[512] = "";
@@ -128,7 +128,7 @@ static int extract_skill_config_vars_from_file(const char *md_path, skill_cmd_en
                     sk->config_vars[count].resolved[0] = '\0';
                     count++;
                 }
-                in_config = in_hermes = in_metadata = 0;
+                in_config = in_slermes = in_metadata = 0;
                 cur_key[0] = cur_desc[0] = cur_default[0] = '\0';
                 continue;
             }
@@ -154,12 +154,12 @@ static int extract_skill_config_vars_from_file(const char *md_path, skill_cmd_en
                 while (*val == ' ') val++;
                 strncpy(cur_default, val, sizeof(cur_default) - 1);
             }
-        } else if (in_hermes) {
-            if (indent <= 6) { in_hermes = 0; in_metadata = 0; continue; }
+        } else if (in_slermes) {
+            if (indent <= 6) { in_slermes = 0; in_metadata = 0; continue; }
             if (strstr(line, "config:")) { in_config = 1; config_indent = indent; }
         } else if (in_metadata) {
             if (indent <= 2) { in_metadata = 0; continue; }
-            if (strstr(line, "hermes:")) { in_hermes = 1; }
+            if (strstr(line, "slermes:")) { in_slermes = 1; }
         } else {
             if (strstr(line, "metadata:")) { in_metadata = 1; }
         }
@@ -183,12 +183,12 @@ static int extract_skill_config_vars_from_file(const char *md_path, skill_cmd_en
  * and stores the resolved value (or default if not set). */
 /* Port of Python: _inject_skill_config */
 static void skill_config_inject(void) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
 
     char config_path[4096];
-    snprintf(config_path, sizeof(config_path), "%s/.hermes/config.yaml", home);
+    snprintf(config_path, sizeof(config_path), "%s/.slermes/config.yaml", home);
     struct stat st;
     if (stat(config_path, &st) != 0 || !S_ISREG(st.st_mode)) {
         snprintf(config_path, sizeof(config_path), "%s/.slermes/config.yaml", home);
@@ -318,16 +318,16 @@ static int extract_fm(const char *line, const char *key,
     return 1;
 }
 
-/* Determine skills directory: try HERMES_HOME, HOME, then fallback */
+/* Determine skills directory: try SLERMES_HOME, HOME, then fallback */
 static const char *get_skills_dir(void) {
     static char buf[SKILL_CMD_PATH_MAX];
     if (buf[0]) return buf;
 
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
 
-    snprintf(buf, sizeof(buf), "%s/.hermes/skills", home);
+    snprintf(buf, sizeof(buf), "%s/.slermes/skills", home);
     struct stat st;
     if (stat(buf, &st) != 0 || !S_ISDIR(st.st_mode)) {
         snprintf(buf, sizeof(buf), "%s/.slermes/skills", home);
@@ -347,11 +347,11 @@ static const char *get_config_path(void) {
     static char buf[SKILL_CMD_PATH_MAX];
     if (buf[0]) return buf;
 
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
 
-    snprintf(buf, sizeof(buf), "%s/.hermes/config.yaml", home);
+    snprintf(buf, sizeof(buf), "%s/.slermes/config.yaml", home);
     struct stat st;
     if (stat(buf, &st) != 0 || !S_ISREG(st.st_mode)) {
         snprintf(buf, sizeof(buf), "%s/.slermes/config.yaml", home);
@@ -479,14 +479,14 @@ static int scan_skills_dir(void) {
 
     /* SK03: Scan all dirs — local + external from config */
     const char *config_path = get_config_path();
-    const char *hermes_home = getenv("HERMES_HOME");
-    if (!hermes_home) hermes_home = getenv("HOME");
-    if (!hermes_home) hermes_home = slermes_home_fallback();
+    const char *slermes_home = getenv("SLERMES_HOME");
+    if (!slermes_home) slermes_home = getenv("HOME");
+    if (!slermes_home) slermes_home = slermes_home_fallback();
 
     size_t ndirs = 0;
     char **all_dirs = skill_get_all_dirs(
         config_path && config_path[0] ? config_path : NULL,
-        hermes_home, sdir, &ndirs);
+        slermes_home, sdir, &ndirs);
 
     if (all_dirs) {
         for (size_t i = 0; i < ndirs; i++) {
@@ -973,9 +973,9 @@ int build_preloaded_skills_prompt(const char *skill_identifiers,
 
 /* Port of Python: _resolve_skill_commands_platform — get current platform scope */
 const char *resolve_skill_commands_platform(void) {
-    const char *platform = getenv("HERMES_PLATFORM");
+    const char *platform = getenv("SLERMES_PLATFORM");
     if (platform && platform[0]) return platform;
-    platform = getenv("HERMES_SESSION_PLATFORM");
+    platform = getenv("SLERMES_SESSION_PLATFORM");
     if (platform && platform[0]) return platform;
     return NULL;
 }
@@ -1055,7 +1055,7 @@ void skill_payload_free(skill_cmd_payload_t *p)
  * port_agent_skill_commands.c — faithful C11 port of the skill-scaffolding
  * extractor surface of agent/skill_commands.py.
  *
- * When a user invokes a /skill (or /bundle), Hermes expands the turn into a
+ * When a user invokes a /skill (or /bundle), Slermes expands the turn into a
  * model-facing message embedding the full skill body plus scaffolding. Any
  * surface that summarizes a user turn from raw content (session titles,
  * sidebar previews, /rewind picker) must recover what the user actually

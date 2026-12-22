@@ -9,7 +9,7 @@
  * PoP: w24_environmen_cdf1db_save_payload @ agent/verify/environment.py:save_manifest
  * PoP: w24_environmen_cdf1db_constants @ agent/verify/environment.py:MANIFEST_VERSION
  *
- * The manifest at ``<project>/.hermes/environment.json`` is the user-editable
+ * The manifest at ``<project>/.slermes/environment.json`` is the user-editable
  * source of truth: when present and valid it wins over fresh detection, and
  * any read/parse/shape problem degrades to fresh detection.  That degradation
  * rule, the tolerant recipe loader behind it (this module's names and grok's
@@ -24,7 +24,7 @@
 #include <string.h>
 #include "noc_w24_environmen_cdf1db.h"
 
-#define ENV_RELPATH ".hermes/environment.json"
+#define ENV_RELPATH ".slermes/environment.json"
 
 static int env_truthy(const json_t *v) {
     if (!v) return 0;

@@ -24,7 +24,7 @@
  * harness #includes "cron/lifecycle_guard_flow2.c". All symbols are static
  * with the lg2_ prefix.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #define PCRE2_CODE_UNIT_WIDTH 8
 #include <pcre2.h>
@@ -576,7 +576,7 @@ static const char *LG2_PAT_INTERPRETER = "^pythonw?(?:\\d+(?:\\.\\d+)*)?(?:\\.ex
 static const char *LG2_PAT_ERE_TAIL = "[.*+?\\\\\\[\\](){}|].*$";
 static const char *LG2_PAT_ERE_WILDCARD = "^[.*+?$\\s]*$";
 static const char *LG2_PAT_KILL_VERB = "(?i)\\b(?:kill|taskkill|stop-process)\\b";
-static const char *LG2_PAT_CMDLINE = "(?i)hermes_cli|\\bhermes\\b[^\\n]*\\bgateway\\b|\\bgateway\\b[^\\n]*\\bhermes\\b";
+static const char *LG2_PAT_CMDLINE = "(?i)slermes_cli|\\bslermes\\b[^\\n]*\\bgateway\\b|\\bgateway\\b[^\\n]*\\bslermes\\b";
 static const char *LG2_PAT_LINE_CONT = "\\\\\\r?\\n[ \\t]*";
 static const char *LG2_PAT_ARGV_PUNCT = "[\\[\\],]+";
 static const char *LG2_PAT_REDIRECT = "\\d*(?:<<<|<<-|<<|<>|>>|>\\||<|>)";
@@ -587,11 +587,11 @@ static const char *LG2_PAT_SUBST = "`([^`]*)`|\\$\\(([^()]*)\\)";
 static const char *LG2_PAT_TASKKILL_FILTER = "(?i)\\s*['\"]?imagename\\s+eq\\s+(\\S+)";
 static const char *LG2_PAT_GATEWAY_LIFECYCLE =
     "(?i)"
-    "(?:(?<![/\\w.\\-])hermes(?:\\.(?:exe|cmd|bat|com|ps1))?\\s+gateway\\s+(?:restart|stop|uninstall)\\b)"
-    "|(?:launchctl\\s+(?:kickstart|unload|load|stop|restart|submit|bootstrap|bootout|remove|disable)\\b[^\\n]*\\bhermes[.\\-]?gateway)"
-    "|(?:systemctl\\s+(?:-\\S+\\s+)*(?:restart|stop|start)\\b[^\\n]*\\bhermes[.\\-]?gateway)"
-    "|(?:\\b(?:p?kill|taskkill|stop-process)\\b[^\\n]*\\bhermes\\b[^\\n]*\\bgateway)"
-    "|(?:\\b(?:p?kill|taskkill|stop-process)\\b[^\\n]*\\bgateway\\b[^\\n]*\\bhermes)";
+    "(?:(?<![/\\w.\\-])slermes(?:\\.(?:exe|cmd|bat|com|ps1))?\\s+gateway\\s+(?:restart|stop|uninstall)\\b)"
+    "|(?:launchctl\\s+(?:kickstart|unload|load|stop|restart|submit|bootstrap|bootout|remove|disable)\\b[^\\n]*\\bslermes[.\\-]?gateway)"
+    "|(?:systemctl\\s+(?:-\\S+\\s+)*(?:restart|stop|start)\\b[^\\n]*\\bslermes[.\\-]?gateway)"
+    "|(?:\\b(?:p?kill|taskkill|stop-process)\\b[^\\n]*\\bslermes\\b[^\\n]*\\bgateway)"
+    "|(?:\\b(?:p?kill|taskkill|stop-process)\\b[^\\n]*\\bgateway\\b[^\\n]*\\bslermes)";
 
 static const char *lg2_host_interp(lg2_ctx *ctx) {
     const char *v = json_get_str(ctx->env, "host_interpreter_name", "python.exe");
@@ -826,7 +826,7 @@ static json_t *lg2_pattern_reaches_host_interpreter(lg2_ctx *ctx, const char *pa
     lg2_match_free(&wm);
     if (!ok) {
         char *rl = lg2_lower_dup(rs);
-        ok = lg2_contains(rl, "hermes");
+        ok = lg2_contains(rl, "slermes");
         free(rl);
     }
     free(rs); free(core); free(head); free(rest);

@@ -1,6 +1,6 @@
 /*
  * noc_w32_clituirunt_1dc8f7.h - C surface for upstream
- * hermes_cli/cli_tui_runtime_mixin.py (gate w32_clituirunt_1dc8f7).
+ * slermes_cli/cli_tui_runtime_mixin.py (gate w32_clituirunt_1dc8f7).
  *
  * The pure decision core of the classic-TUI run loop: which session a quit
  * closes, the held-input tri-state, the prompt_toolkit Application kwargs,
@@ -14,7 +14,7 @@
 #define NOC_W32_CLITUIRUNT_1DC8F7_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

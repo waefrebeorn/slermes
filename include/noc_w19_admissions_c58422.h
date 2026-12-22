@@ -1,7 +1,7 @@
 /* noc_w19_admissions_c58422.h - public C API for persistence/authority/admissions.py port. */
 #ifndef NOC_W19_ADMISSIONS_C58422_H
 #define NOC_W19_ADMISSIONS_C58422_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

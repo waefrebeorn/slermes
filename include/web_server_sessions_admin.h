@@ -1,8 +1,8 @@
 /*
  * web_server_sessions_admin.h — sessions admin cluster (faithful C11 port
  * of count_empty_sessions / delete_empty_sessions / session_count /
- * message_count from hermes_state.py and the get_session_stats endpoint
- * aggregation from hermes_cli/web_server.py).
+ * message_count from slermes_state.py and the get_session_stats endpoint
+ * aggregation from slermes_cli/web_server.py).
  *
  * All functions open the sqlite DB at db_path read-only (or read-write for
  * the delete) per call — the dashboard endpoints open a fresh SessionDB per

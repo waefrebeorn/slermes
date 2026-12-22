@@ -1,5 +1,5 @@
-#ifndef HERMES_CREDENTIAL_FILES_H
-#define HERMES_CREDENTIAL_FILES_H
+#ifndef SLERMES_CREDENTIAL_FILES_H
+#define SLERMES_CREDENTIAL_FILES_H
 
 /*
  * credential_files.h — File passthrough registry for remote terminal backends.
@@ -57,8 +57,8 @@ credfiles_registry_t *credfiles_get_registry(void);
 
 /**
  * Register a credential file for mounting into remote sandboxes.
- * @param relative_path  Path relative to HERMES_HOME (e.g. "google_token.json")
- * @param container_base Container base path (default: "/root/.hermes")
+ * @param relative_path  Path relative to SLERMES_HOME (e.g. "google_token.json")
+ * @param container_base Container base path (default: "/root/.slermes")
  * @return true if file exists and was registered
  */
 bool credfiles_register_file(const char *relative_path,
@@ -117,13 +117,13 @@ credfiles_path_list_t credfiles_get_cache_mounts(const char *container_base);
 /* ── Utility ── */
 
 /**
- * Resolve HERMES_HOME path.
- * Returns the value of HERMES_HOME env var, or ~/.hermes as fallback.
+ * Resolve SLERMES_HOME path.
+ * Returns the value of SLERMES_HOME env var, or ~/.slermes as fallback.
  */
-const char *credfiles_get_hermes_home(void);
+const char *credfiles_get_slermes_home(void);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* HERMES_CREDENTIAL_FILES_H */
+#endif /* SLERMES_CREDENTIAL_FILES_H */

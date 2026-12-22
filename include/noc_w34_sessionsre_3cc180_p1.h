@@ -1,8 +1,8 @@
 /*
  * noc_w34_sessionsre_3cc180_p1.h - C surface for upstream
- * hermes_cli/sessions_repair_profiles.py (gate w34_sessionsre_3cc180_p1).
+ * slermes_cli/sessions_repair_profiles.py (gate w34_sessionsre_3cc180_p1).
  *
- * The scan half of `hermes sessions repair-profiles`: which rows a store's
+ * The scan half of `slermes sessions repair-profiles`: which rows a store's
  * crossed-profile scan turns into which finding, and why.  Every store handle
  * (the repair API of a state.db) is a seam -- the answers it would give arrive
  * in the request object, and what is ported is the decision those answers
@@ -36,7 +36,7 @@
 #define NOC_W34_SESSIONSRE_3CC180_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

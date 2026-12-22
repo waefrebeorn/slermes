@@ -1,6 +1,6 @@
 /*
  * terminal_image.c — C11 port of the pure string/color/grid helpers in upstream
- * Hermes agent/terminal_image.py.
+ * Slermes agent/terminal_image.py.
  *
  * PoP: w7_terminalima_83613a_kitty_color_hex @ agent/terminal_image.py:kitty_color_hex
  * PoP: w7_terminalima_83613a_cell_box @ agent/terminal_image.py:cell_box

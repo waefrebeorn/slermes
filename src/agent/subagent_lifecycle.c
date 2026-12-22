@@ -14,9 +14,9 @@
 #include <time.h>
 #include <unistd.h>
 #include <pthread.h>
-#include "hermes_json.h"
-#include "hermes_crypto.h"
-#include "hermes_subagent_lifecycle.h"
+#include "slermes_json.h"
+#include "slermes_crypto.h"
+#include "slermes_subagent_lifecycle.h"
 
 /* ── Module-level state ──────────────────────────────────── */
 
@@ -310,11 +310,11 @@ int subagent_validate_request(const subagent_launch_request_t *r, char **error_o
         return -1;
     }
     if (r->working_directory != NULL) {
-        if (error_out) *error_out = strdup("working_directory is not supported because Hermes delegates use isolated task environments.");
+        if (error_out) *error_out = strdup("working_directory is not supported because Slermes delegates use isolated task environments.");
         return -1;
     }
     if (r->blocked_tools && r->blocked_tools[0]) {
-        if (error_out) *error_out = strdup("Per-tool blocking is not supported; use allowed_toolsets. Hermes always blocks unsafe child tools.");
+        if (error_out) *error_out = strdup("Per-tool blocking is not supported; use allowed_toolsets. Slermes always blocks unsafe child tools.");
         return -1;
     }
     if (r->metadata) {
@@ -499,7 +499,7 @@ int subagent_service_launch(
     /* Resolve parent */
     void *parent = svc->parent_resolver ? svc->parent_resolver() : NULL;
     if (!parent) {
-        if (error_out) *error_out = strdup("No active Hermes parent session is available.");
+        if (error_out) *error_out = strdup("No active Slermes parent session is available.");
         return -1;
     }
     /* NOTE: full launch requires delegate_tool integration.

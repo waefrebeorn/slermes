@@ -442,7 +442,7 @@ static size_t rp_marker(char *buf, size_t n, long long omitted, long long total)
     rp_thousands(omitted, o, sizeof o);
     rp_thousands(total, t, sizeof t);
     return (size_t)snprintf(buf, n,
-        "\xe2\x9f\xaaHERMES-CONTEXT-COMPRESSION: %s of %s chars omitted here by Hermes's "
+        "\xe2\x9f\xaaSLERMES-CONTEXT-COMPRESSION: %s of %s chars omitted here by Slermes's "
         "context compressor.\xe2\x9f\xab", o, t);
 }
 

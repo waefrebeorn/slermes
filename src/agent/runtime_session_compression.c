@@ -1,5 +1,5 @@
 /*
- * runtime_session_compression.c - real C11 port of the argument projections in upstream Hermes
+ * runtime_session_compression.c - real C11 port of the argument projections in upstream Slermes
  * agent/runtime_session_compression.py. The owner's _apply RPC and the SessionDB write stay
  * Python-side; the closed-handoff projection, the receipt re-scoping and the coercion of the
  * compression counters are here.

@@ -14,5 +14,5 @@ md5_hex, parse_image_size, get_image_format, build_file_msg all ported below).
 The upload/download transport lives in src/plugins/platforms/yuanbao/yuanbao.c.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_gateway_yuanbao.h"
+#include "slermes_core_types.h"
+#include "slermes_gateway_yuanbao.h"

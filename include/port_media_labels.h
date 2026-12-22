@@ -1,8 +1,8 @@
 /*
  * port_media_labels.h — pure formatting/derivation helpers, one unit:
  *   gateway/relay/media.py  media_base_url, is_relay_media_url
- *   hermes_cli/platforms.py _plugin_label
- *   hermes_cli/browser_credential.py generation_of
+ *   slermes_cli/platforms.py _plugin_label
+ *   slermes_cli/browser_credential.py generation_of
  */
 #ifndef PORT_MEDIA_LABELS_H
 #define PORT_MEDIA_LABELS_H

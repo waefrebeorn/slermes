@@ -1,5 +1,5 @@
 /*
- * env_probe.c — System capability probe for Hermes C.
+ * env_probe.c — System capability probe for Slermes C.
  * Port of Python tools/env_probe.py.
  *
  * Probes system capabilities (GPU, key binaries, OS, disk, memory)
@@ -7,9 +7,9 @@
  * Only reports notable/non-default findings to save tokens.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -296,7 +296,7 @@ void registry_init_env_probe(void) {
  */
 
 #define _GNU_SOURCE
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -749,7 +749,7 @@ int cli_tools_env_probe__build_probe_line(
     }
     pos += snprintf(line_out + pos, line_size - (size_t)pos, ".");
 
-    hermes_log(LOG_DEBUG, "env_probe", "probe_line: %s", line_out);
+    slermes_log(LOG_DEBUG, "env_probe", "probe_line: %s", line_out);
     return 0;
 }
 
@@ -815,7 +815,7 @@ void cli_tools_env_probe__reset_cache_for_tests(void)
  * command runners — the same pattern the Python local runner uses. No "N/A".
  */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 
 

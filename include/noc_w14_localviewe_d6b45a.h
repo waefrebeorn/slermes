@@ -1,7 +1,7 @@
 #ifndef NOC_W14_LOCALVIEWE_D6B45A_H
 #define NOC_W14_LOCALVIEWE_D6B45A_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of the local-viewer progress payload projection in
  * gateway/local_viewer_events.py (gate w14_localviewe_d6b45a).

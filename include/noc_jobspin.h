@@ -1,6 +1,6 @@
 #ifndef NOC_JOBSPIN_H
 #define NOC_JOBSPIN_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of cron/jobs_model_pin.py:_main_model_pin's pure decision logic.
  * Returns the Python (provider, model) tuple as a 2-element JSON array whose

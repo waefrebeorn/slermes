@@ -23,7 +23,7 @@
  *    asyncio.CancelledError escape; every other builtin is an Exception subclass.
  * =========================================================================== */
 
-#include "hermes_cch_flow.h"  /* pulls in lib/libjson/json.h (json_t + API) */
+#include "slermes_cch_flow.h"  /* pulls in lib/libjson/json.h (json_t + API) */
 #include "slermes_py_helpers.h"
 
 #include <string.h>

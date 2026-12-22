@@ -1,4 +1,4 @@
-/* dirname_test: hermes_dirname against the cases the tree actually produces.
+/* dirname_test: slermes_dirname against the cases the tree actually produces.
  *
  * The CRT dirname() faulted on "C:\Users\tester\repo" -- a corrupted return address inside the
  * C runtime, so the caller had no way to survive it. This is the replacement, and these are the shapes
@@ -14,7 +14,7 @@ static int failures;
 static void check(const char *in, const char *want) {
     char buf[512];
     snprintf(buf, sizeof buf, "%s", in);
-    char *got = hermes_dirname(buf);
+    char *got = slermes_dirname(buf);
     int ok = strcmp(got, want) == 0;
     printf("%s dirname(%s) = %s (want %s)\n", ok ? "PASS" : "FAIL", in, got, want);
     if (!ok) failures++;

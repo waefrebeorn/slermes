@@ -5,7 +5,7 @@
  * map to this file since the feishu drive tool provides the client infrastructure.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,7 +25,7 @@ static feishu_local_t _feishu_local = {NULL};
 void cli_tools_feishu_drive_tool_set_client(void *client)
 {
     _feishu_local.client = client;
-    hermes_log(LOG_DEBUG, "feishu", "client set");
+    slermes_log(LOG_DEBUG, "feishu", "client set");
 }
 
 /* PoP: cli_tools_feishu_drive_tool_get_client @ tools/feishu_lark.py:get_client */
@@ -65,7 +65,7 @@ int cli_tools_feishu_drive_tool__check_feishu(void)
     const char *ve = getenv("VIRTUAL_ENV");
     const char *hp = getenv("HOME");
     const char *pyhome = getenv("PYTHONHOME");
-    const char *cfg_py = getenv("HERMES_PYTHON");
+    const char *cfg_py = getenv("SLERMES_PYTHON");
     const char *roots[4] = { ve, hp, pyhome, cfg_py };
     for (int r = 0; r < 4 && roots[r]; r++) {
         char p[4096];

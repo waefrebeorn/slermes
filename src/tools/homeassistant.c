@@ -1,5 +1,5 @@
 /*
- * homeassistant.c — HomeAssistant tools for Hermes C.
+ * homeassistant.c — HomeAssistant tools for Slermes C.
  * REST API wrappers for HA instance control.
  * Requires HASS_TOKEN + HASS_URL env vars.
  */
@@ -7,10 +7,10 @@
 
 /* PoP: Home Assistant tool (port of tools/homeassistant_tool) */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

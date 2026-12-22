@@ -1,5 +1,5 @@
 /*
- * server_requests.c - C home for upstream Hermes tui_gateway/server_requests.py.
+ * server_requests.c - C home for upstream Slermes tui_gateway/server_requests.py.
  * PoP: w15_serverrequ_cdbd30_can_replay_request @ tui_gateway/server_requests.py:can_replay_request
  * PoP: w15_serverrequ_cdbd30_is_not_shown @ tui_gateway/server_requests.py:_is_not_shown
  * PoP: w15_serverrequ_cdbd30_is_response_frame @ tui_gateway/server_requests.py:is_response_frame
@@ -8,7 +8,7 @@
  * blocking waits and transport sinks are live process state and stay with the
  * live Python owner; these helpers are the pure wire-level decisions.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 #include "noc_w15_serverrequ_cdbd30.h"
 

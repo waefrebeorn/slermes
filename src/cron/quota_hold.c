@@ -1,5 +1,5 @@
 /*
- * quota_hold.c — real C11 port of upstream Hermes cron/quota_hold.py.
+ * quota_hold.c — real C11 port of upstream Slermes cron/quota_hold.py.
  *
  * PoP: quotahold_hold_seconds @ cron/quota_hold.py:hold_seconds_from_failure
  * PoP: quotahold_hold_active @ cron/quota_hold.py:hold_active

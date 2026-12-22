@@ -1,7 +1,7 @@
 #ifndef NOC_W14_HOSTEDROOM_818B6C_H
 #define NOC_W14_HOSTEDROOM_818B6C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of the pure validation leaves in gateway/hosted_rooms_common.py
  * (gate w14_hostedroom_818b6c). Each function mirrors a live helper whose

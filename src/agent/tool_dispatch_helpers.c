@@ -11,7 +11,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <regex.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "libtooldispatch/tool_dispatch_helpers.h"
 
 /* From port_agent_core_helpers.c (agent/tool_dispatch_helpers.py:_canonical_path). */

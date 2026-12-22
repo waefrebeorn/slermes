@@ -1,6 +1,6 @@
 /*
  * process_registry_env_log.c -- real C11 port of the incremental sandbox log
- * poll of upstream Hermes tools/process_registry_env_log.py.
+ * poll of upstream Slermes tools/process_registry_env_log.py.
  *
  * PoP: w22_processreg_cd9f60_log_delta_command @ tools/process_registry_env_log.py:log_delta_command
  * PoP: w22_processreg_cd9f60_parse_log_delta_reply @ tools/process_registry_env_log.py:parse_log_delta_reply
@@ -11,7 +11,7 @@
  * boundary walk-back, the final `echo` + spliced tail). The exec handle that
  * `fallback_exit_code` calls is the seam: its two `output` strings come in.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_processreg_606e65.h"
 
 #include <stdio.h>

@@ -9,7 +9,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "desktop_state.h"
 
 typedef struct {

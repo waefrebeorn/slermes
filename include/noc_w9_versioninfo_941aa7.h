@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w9_versioninfo_941aa7_derived_version @ hermes_cli/version_info.py:_derived_version
+/* PoP: w9_versioninfo_941aa7_derived_version @ slermes_cli/version_info.py:_derived_version
  * distance_str is a decimal int64 string; "" is the None sentinel, as is
  * short_commit.  Returns a JSON string. */
 struct json_t *w9_versioninfo_941aa7_derived_version(const char *base_version,
@@ -15,11 +15,11 @@ struct json_t *w9_versioninfo_941aa7_derived_version(const char *base_version,
                                                      int dirty,
                                                      const char *short_commit);
 
-/* PoP: w9_versioninfo_941aa7_parse_nonnegative @ hermes_cli/version_info.py:_parse_nonnegative
+/* PoP: w9_versioninfo_941aa7_parse_nonnegative @ slermes_cli/version_info.py:_parse_nonnegative
  * int(value or "") with a >= 0 guard; invalid/negative -> JSON null. */
 struct json_t *w9_versioninfo_941aa7_parse_nonnegative(const char *value);
 
-/* PoP: w9_versioninfo_941aa7_display_version @ hermes_cli/version_info.py:VersionInfo.display_version
+/* PoP: w9_versioninfo_941aa7_display_version @ slermes_cli/version_info.py:VersionInfo.display_version
  * The property seam: base == "unknown" -> derived_version, otherwise
  * _derived_version(base, distance) with dirty/short_commit defaults. */
 struct json_t *w9_versioninfo_941aa7_display_version(const char *base_version,

@@ -1,7 +1,7 @@
 #ifndef NOC_W7_ARGVALIDATI_B61680_H
 #define NOC_W7_ARGVALIDATI_B61680_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Public C API for the pure argument-check helpers of tools/arg_validation.py
  * (gate w7_argvalidati_b61680). argval_ prefix avoids collisions with the

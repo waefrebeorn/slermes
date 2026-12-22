@@ -2,16 +2,16 @@
  * approval.h — minimal public API for the process-approval subsystem.
  *
  * This header exists so god-header-free ports (e.g. src/tools/port_approval.c)
- * can call the live approval primitives without pulling in hermes.h. Only the
+ * can call the live approval primitives without pulling in slermes.h. Only the
  * small set of functions one module may legitimately call from another is
  * declared here; everything else stays file-local.
  */
 
-#ifndef HERMES_APPROVAL_H
-#define HERMES_APPROVAL_H
+#ifndef SLERMES_APPROVAL_H
+#define SLERMES_APPROVAL_H
 
 #include <stdbool.h>
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -23,7 +23,7 @@ void approval_set_yolo(bool enabled);
 /* True when YOLO mode is active for the current session. */
 bool approval_is_yolo_enabled(void);
 
-/* True when process-scoped YOLO mode was frozen at startup (HERMES_YOLO_MODE
+/* True when process-scoped YOLO mode was frozen at startup (SLERMES_YOLO_MODE
  * read once at import — a mid-process skill cannot flip it). */
 bool is_yolo_mode_frozen(void);
 
@@ -81,15 +81,15 @@ int approval_get_timeout(void);
  * Forward declaration so approval.c can use it for derive_glob. */
 bool apr_has_allowlist_shell_operator(const char *command);
 
-/* PoP: parse_apply_indices @ hermes_cli/approvals_suggest.py:parse_apply_indices */
+/* PoP: parse_apply_indices @ slermes_cli/approvals_suggest.py:parse_apply_indices */
 /* Returns count, or -1 on ValueError (invalid/out of range/no valid). */
 int approval_parse_apply_indices(const char *spec, int total, int *out, int max_out);
 
-/* PoP: derive_glob @ hermes_cli/approvals_suggest.py:derive_glob */
+/* PoP: derive_glob @ slermes_cli/approvals_suggest.py:derive_glob */
 /* Returns a malloc'd command glob, or NULL for compound/unsafe commands. */
 char *approval_derive_glob(const char *normalized);
 
-/* PoP: normalize_command @ hermes_cli/approvals_suggest.py:normalize_command */
+/* PoP: normalize_command @ slermes_cli/approvals_suggest.py:normalize_command */
 /* Returns a malloc'd ANI/NFKC-stripped, whitespace-collapsed command. */
 char *approval_normalize_command(const char *command);
 
@@ -98,7 +98,7 @@ char *approval_normalize_command(const char *command);
 char *apr_detect_dangerous_command(const char *command);
 char *approval_detect_hardline_command(const char *command);
 
-/* PoP: is_unsafe_class @ hermes_cli/approvals_suggest.py:is_unsafe_class */
+/* PoP: is_unsafe_class @ slermes_cli/approvals_suggest.py:is_unsafe_class */
 bool approval_is_unsafe_class(const char *description);
 
 /* ---- denial-breaker + bypass helpers (tools/approval.py) ----
@@ -129,4 +129,4 @@ char *apr2_save_blocked_payload(const char *command);
 }
 #endif
 
-#endif /* HERMES_APPROVAL_H */
+#endif /* SLERMES_APPROVAL_H */

@@ -1,5 +1,5 @@
 /*
- * status_pid_records.c — C port of upstream Hermes gateway/status_pid_records.py.
+ * status_pid_records.c — C port of upstream Slermes gateway/status_pid_records.py.
  *
  * PoP: w13_statuspid_56d22b_previous @ gateway/status_pid_records.py:names_a_previous_gateway
  * PoP: w13_statuspid_56d22b_strict @ gateway/status_pid_records.py:strict_identity_records
@@ -10,7 +10,7 @@
  * fail-closed cases (garbled start time, another LIVE instance).
  */
 #include "noc_w13_statuspid_56d22b.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

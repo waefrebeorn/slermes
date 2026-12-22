@@ -37,14 +37,14 @@
  *    returned by the dispatcher (recorded on the trace before propagation).
  *
  * Seam name table (name -> live call):
- *   load_config                 hermes_cli.config.load_config()
- *   cfg_get                     hermes_cli.config.cfg_get(cfg, *path, default=)
- *   is_managed                  hermes_cli.config.is_managed()
- *   secure_dir                  hermes_cli.config._secure_dir(dir)
+ *   load_config                 slermes_cli.config.load_config()
+ *   cfg_get                     slermes_cli.config.cfg_get(cfg, *path, default=)
+ *   is_managed                  slermes_cli.config.is_managed()
+ *   secure_dir                  slermes_cli.config._secure_dir(dir)
  *   import_pillow               from PIL import Image  (module attr double)
  *   ensure_import               pm.ensure_import("vision")
- *   get_hermes_dir              hermes_constants.get_hermes_dir(sub, old)
- *   make_user_dir               hermes_dir_acl.make_user_dir(dir, ...)
+ *   get_slermes_dir              slermes_constants.get_slermes_dir(sub, old)
+ *   make_user_dir               slermes_dir_acl.make_user_dir(dir, ...)
  *   path.mkdir                  Path.mkdir(parents=, exist_ok=)
  *   os.open                     os.open(path, flags, mode)
  *   os.fdopen                   os.fdopen(fd, "wb") context manager
@@ -119,7 +119,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct va_io_t {
     json_t *(*call)(struct va_io_t *io, const char *name, json_t *args);
@@ -489,7 +489,7 @@ static json_t *va_too_large_message(va_io_t *io, json_t *in) {
     char buf[512];
     snprintf(buf, sizeof buf,
         "Image too large for vision API: base64 payload is %.1f MB "
-        "(limit %.0f MB) even after resizing. Run `hermes pm repair` "
+        "(limit %.0f MB) even after resizing. Run `slermes pm repair` "
         "to restore Pillow for auto-resize, or compress the image manually.",
         mb, limit);
     return json_string(buf);
@@ -570,7 +570,7 @@ static json_t *va_build_native_vision_tool_result(va_io_t *io, json_t *in) {
 /* PoP: va_cfg_auxiliary @ tools/vision_tools.py:_cfg_auxiliary */
 static json_t *va_cfg_auxiliary(va_io_t *io, json_t *in) {
     json_t *def = va_get(in, "default");
-    /* from hermes_cli.config import cfg_get, load_config (silent import);
+    /* from slermes_cli.config import cfg_get, load_config (silent import);
      * return cfg_get(load_config(), "auxiliary", *keys, default=default) */
     json_t *cfg = va_call(io, "load_config", json_object());
     if (va_raised(cfg)) {
@@ -668,7 +668,7 @@ static json_t *va_secure_cache_dir(va_io_t *io, json_t *in) {
     json_t *ga = json_object();
     json_set_hdr(ga, "new_subpath", sub);
     json_set_hdr(ga, "old_name", old);
-    json_t *cache_dir = va_call(io, "get_hermes_dir", ga);
+    json_t *cache_dir = va_call(io, "get_slermes_dir", ga);
     if (va_raised(cache_dir)) return cache_dir;
     /* if _managed_install(): cache_dir.mkdir(parents=True, exist_ok=True); return */
     json_t *mi = va_call(io, "managed_install", json_object());
@@ -694,7 +694,7 @@ static json_t *va_secure_cache_dir(va_io_t *io, json_t *in) {
     json_t *ur = va_call(io, "make_user_dir", ua);
     if (va_raised(ur)) { json_free(cache_dir); return ur; }
     json_free(ur);
-    /* try: from hermes_cli.config import _secure_dir; _secure_dir(cache_dir)
+    /* try: from slermes_cli.config import _secure_dir; _secure_dir(cache_dir)
      * except Exception as exc: logger.debug(...) */
     json_t *sa = json_object();
     json_set(sa, "path", json_copy(cache_dir));

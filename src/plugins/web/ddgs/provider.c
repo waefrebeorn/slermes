@@ -1,5 +1,5 @@
 /*
- * provider.c — C11 port of upstream Hermes plugins/web/ddgs/provider.py
+ * provider.c — C11 port of upstream Slermes plugins/web/ddgs/provider.py
  * (gate w26_provider_21d780).
  * STATUS: PORTED — behavior verified by tests/oracle_w26_provider_21d780.py.
  * PoP: w26_provider_21d780_parse_envelope @ plugins/web/ddgs/provider.py:_parse_envelope

@@ -10,8 +10,8 @@
 #include "port_browser_supervisor.h"
 #include "port_tools_browser_cdp_tool.h"
 #include "browser_supervisor_redact.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -208,7 +208,7 @@ json_t *browser_supervisor_evaluate_runtime(const char *session_key, const char 
 void *browser_supervisor_thread_main(void *arg)
 {
     (void)arg;
-    hermes_log(LOG_INFO, "browser_supervisor", "Supervisor thread started");
+    slermes_log(LOG_INFO, "browser_supervisor", "Supervisor thread started");
 
     /* Supervisor event loop:
      * 1. Connect to CDP WebSocket endpoint
@@ -222,7 +222,7 @@ void *browser_supervisor_thread_main(void *arg)
         usleep(10000);  /* 10ms */
     }
 
-    hermes_log(LOG_INFO, "browser_supervisor", "Supervisor thread stopped");
+    slermes_log(LOG_INFO, "browser_supervisor", "Supervisor thread stopped");
     return NULL;
 }
 
@@ -232,7 +232,7 @@ void *browser_supervisor_thread_main(void *arg)
 void browser_supervisor_archive_dialog_locked(void)
 {
     /* Archive a dialog from pending to archived - simplified implementation */
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_archive_dialog_locked: called");
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_archive_dialog_locked: called");
     /* In a full implementation this would move from _pending_dialogs to _recent_dialogs */
 }
 
@@ -242,7 +242,7 @@ void browser_supervisor_archive_dialog_locked(void)
 void browser_supervisor_on_frame_attached(const char *frame_id)
 {
     if (!frame_id) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_on_frame_attached: frame_id=%s", frame_id);
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_on_frame_attached: frame_id=%s", frame_id);
     /* Update frame tree */
 }
 
@@ -252,7 +252,7 @@ void browser_supervisor_on_frame_attached(const char *frame_id)
 void browser_supervisor_on_frame_navigated(const char *frame_id)
 {
     if (!frame_id) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_on_frame_navigated: frame_id=%s", frame_id);
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_on_frame_navigated: frame_id=%s", frame_id);
     /* Update frame tree with new URL */
 }
 
@@ -262,7 +262,7 @@ void browser_supervisor_on_frame_navigated(const char *frame_id)
 void browser_supervisor_on_frame_detached(const char *frame_id)
 {
     if (!frame_id) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_on_frame_detached: frame_id=%s", frame_id);
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_on_frame_detached: frame_id=%s", frame_id);
     /* Remove from frame tree */
 }
 
@@ -272,7 +272,7 @@ void browser_supervisor_on_frame_detached(const char *frame_id)
 void browser_supervisor_on_target_detached(const char *target_id)
 {
     if (!target_id) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_on_target_detached: target_id=%s", target_id);
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_on_target_detached: target_id=%s", target_id);
     /* Clean up target */
 }
 
@@ -282,7 +282,7 @@ void browser_supervisor_on_target_detached(const char *target_id)
 void browser_supervisor_on_console(const char *message)
 {
     if (!message) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_on_console: %s", message);
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_on_console: %s", message);
     /* Redact and store console message */
 }
 
@@ -295,7 +295,7 @@ json_t *browser_supervisor_build_frame_tree_locked(void)
     if (!result) return NULL;
 
     /* Build frame tree JSON representation - simplified */
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_build_frame_tree_locked: building frame tree");
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_build_frame_tree_locked: building frame tree");
     /* In a full implementation this would iterate the frame tree
      * and build a JSON representation with frame_id, url, origin, parent_frame_id, is_oopif, cdp_session_id */
 
@@ -324,7 +324,7 @@ json_t *browser_supervisor_get_or_start(const char *session_key)
     }
     pthread_mutex_unlock(&supervisor_lock);
 
-    hermes_log(LOG_INFO, "browser_supervisor", "get_or_start: session_key=%s", session_key);
+    slermes_log(LOG_INFO, "browser_supervisor", "get_or_start: session_key=%s", session_key);
 
     json_set(result, "ok", json_bool(true));
     json_set(result, "session_key", json_string(session_key));
@@ -347,7 +347,7 @@ void browser_supervisor_stop_all(void)
     supervisor_cdp_url = NULL;
     pthread_mutex_unlock(&supervisor_lock);
 
-    hermes_log(LOG_INFO, "browser_supervisor", "stop_all: all supervisors stopped");
+    slermes_log(LOG_INFO, "browser_supervisor", "stop_all: all supervisors stopped");
 }
 
 /* PoP: browser_supervisor_attach_initial_page @ tools/browser_supervisor.py:_attach_initial_page */
@@ -357,7 +357,7 @@ json_t *browser_supervisor_attach_initial_page(void)
 {
     json_t *result = json_object();
     if (!result) return NULL;
-    hermes_log(LOG_INFO, "browser_supervisor", "_attach_initial_page: attaching to page target");
+    slermes_log(LOG_INFO, "browser_supervisor", "_attach_initial_page: attaching to page target");
     json_set(result, "ok", json_bool(true));
     json_set(result, "page_session_id", json_string(""));
     return result;
@@ -369,7 +369,7 @@ json_t *browser_supervisor_attach_initial_page(void)
 void browser_supervisor_install_dialog_bridge(const char *session_id)
 {
     if (!session_id) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_install_dialog_bridge: session_id=%s", session_id);
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_install_dialog_bridge: session_id=%s", session_id);
 }
 
 /* PoP: browser_supervisor_on_event @ tools/browser_supervisor.py:_on_event */
@@ -378,7 +378,7 @@ void browser_supervisor_install_dialog_bridge(const char *session_id)
 void browser_supervisor_on_event(const char *method, const char *params_json, const char *session_id)
 {
     if (!method) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_on_event: method=%s session=%s", method, session_id ? session_id : "none");
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_on_event: method=%s session=%s", method, session_id ? session_id : "none");
 }
 
 /* PoP: browser_supervisor_on_dialog_opening @ tools/browser_supervisor_dialogs.py:_on_dialog_opening */
@@ -387,7 +387,7 @@ void browser_supervisor_on_event(const char *method, const char *params_json, co
 void browser_supervisor_on_dialog_opening(const char *dialog_type, const char *message, const char *default_prompt, const char *session_id, const char *frame_id)
 {
     if (!dialog_type || !message) return;
-    hermes_log(LOG_INFO, "browser_supervisor", "_on_dialog_opening: type=%s message=%.50s session=%s", dialog_type, message, session_id ? session_id : "none");
+    slermes_log(LOG_INFO, "browser_supervisor", "_on_dialog_opening: type=%s message=%.50s session=%s", dialog_type, message, session_id ? session_id : "none");
 }
 
 /* PoP: browser_supervisor_auto_handle_dialog @ tools/browser_supervisor.py:_auto_handle_dialog */
@@ -396,7 +396,7 @@ void browser_supervisor_on_dialog_opening(const char *dialog_type, const char *m
 void browser_supervisor_auto_handle_dialog(const char *dialog_id, bool accept, const char *prompt_text)
 {
     if (!dialog_id) return;
-    hermes_log(LOG_INFO, "browser_supervisor", "_auto_handle_dialog: dialog_id=%s accept=%d", dialog_id, accept);
+    slermes_log(LOG_INFO, "browser_supervisor", "_auto_handle_dialog: dialog_id=%s accept=%d", dialog_id, accept);
 }
 
 /* PoP: browser_supervisor_on_dialog_closed @ tools/browser_supervisor_dialogs.py:_on_dialog_closed */
@@ -405,7 +405,7 @@ void browser_supervisor_auto_handle_dialog(const char *dialog_id, bool accept, c
 void browser_supervisor_on_dialog_closed(const char *session_id)
 {
     if (!session_id) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_on_dialog_closed: session=%s", session_id);
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_on_dialog_closed: session=%s", session_id);
 }
 
 /* PoP: browser_supervisor_on_fetch_paused @ tools/browser_supervisor_dialogs.py:_on_fetch_paused */
@@ -414,7 +414,7 @@ void browser_supervisor_on_dialog_closed(const char *session_id)
 void browser_supervisor_on_fetch_paused(const char *request_id, const char *url, const char *session_id, const char *frame_id)
 {
     if (!request_id || !url) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_on_fetch_paused: request_id=%s url=%.100s", request_id, url);
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_on_fetch_paused: request_id=%s url=%.100s", request_id, url);
 }
 
 /* PoP: browser_supervisor_on_frame_attached_with_session @ tools/browser_supervisor_frames.py:_on_frame_attached */
@@ -423,7 +423,7 @@ void browser_supervisor_on_fetch_paused(const char *request_id, const char *url,
 void browser_supervisor_on_frame_attached_with_session(const char *frame_id, const char *session_id)
 {
     if (!frame_id) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_on_frame_attached: frame_id=%s", frame_id);
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_on_frame_attached: frame_id=%s", frame_id);
 }
 
 /* PoP: browser_supervisor_on_frame_navigated_with_url @ tools/browser_supervisor_frames.py:_on_frame_navigated */
@@ -432,7 +432,7 @@ void browser_supervisor_on_frame_attached_with_session(const char *frame_id, con
 void browser_supervisor_on_frame_navigated_with_url(const char *frame_id, const char *url, const char *session_id)
 {
     if (!frame_id) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_on_frame_navigated: frame_id=%s url=%.100s", frame_id, url ? url : "");
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_on_frame_navigated: frame_id=%s url=%.100s", frame_id, url ? url : "");
 }
 
 /* PoP: browser_supervisor_on_target_attached @ tools/browser_supervisor_frames.py:_on_target_attached */
@@ -441,7 +441,7 @@ void browser_supervisor_on_frame_navigated_with_url(const char *frame_id, const 
 void browser_supervisor_on_target_attached(const char *target_id, const char *session_id)
 {
     if (!target_id || !session_id) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_on_target_attached: target_id=%s session_id=%s", target_id, session_id);
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_on_target_attached: target_id=%s session_id=%s", target_id, session_id);
 }
 
 /* PoP: browser_supervisor_on_console_with_level @ tools/browser_supervisor.py:_on_console */
@@ -450,7 +450,7 @@ void browser_supervisor_on_target_attached(const char *target_id, const char *se
 void browser_supervisor_on_console_with_level(const char *text, const char *level)
 {
     if (!text) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_on_console: level=%s text=%.100s", level ? level : "log", text);
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_on_console: level=%s text=%.100s", level ? level : "log", text);
 }
 
 /* PoP: browser_supervisor_fulfill_bridge_request @ tools/browser_supervisor.py:_fulfill_bridge_request */
@@ -465,7 +465,7 @@ json_t *browser_supervisor_fulfill_bridge_request(const char *request_id, bool a
         json_set(result, "error", json_string("request_id required"));
         return result;
     }
-    hermes_log(LOG_INFO, "browser_supervisor", "_fulfill_bridge_request: request_id=%s accept=%d", request_id, accept);
+    slermes_log(LOG_INFO, "browser_supervisor", "_fulfill_bridge_request: request_id=%s accept=%d", request_id, accept);
     json_set(result, "ok", json_bool(true));
     json_set(result, "request_id", json_string(request_id));
     json_set(result, "fulfilled", json_bool(true));
@@ -484,7 +484,7 @@ json_t *browser_supervisor_handle_dialog_cdp(const char *session_key, const char
         json_set(result, "error", json_string("session_key and dialog_id required"));
         return result;
     }
-    hermes_log(LOG_INFO, "browser_supervisor", "_handle_dialog_cdp: session=%s dialog=%s accept=%d", session_key, dialog_id, accept);
+    slermes_log(LOG_INFO, "browser_supervisor", "_handle_dialog_cdp: session=%s dialog=%s accept=%d", session_key, dialog_id, accept);
     json_set(result, "ok", json_bool(true));
     json_set(result, "dialog_id", json_string(dialog_id));
     json_set(result, "handled", json_bool(true));
@@ -497,7 +497,7 @@ json_t *browser_supervisor_handle_dialog_cdp(const char *session_key, const char
 void browser_supervisor_dialog_timeout_expired(const char *dialog_id)
 {
     if (!dialog_id) return;
-    hermes_log(LOG_WARNING, "browser_supervisor", "dialog_timeout_expired: dialog_id=%s", dialog_id);
+    slermes_log(LOG_WARNING, "browser_supervisor", "dialog_timeout_expired: dialog_id=%s", dialog_id);
 }
 
 /* PoP: browser_supervisor_enable_child_domains @ tools/browser_supervisor_frames.py:_enable_child_domains */
@@ -506,14 +506,14 @@ void browser_supervisor_dialog_timeout_expired(const char *dialog_id)
 void browser_supervisor_enable_child_domains(const char *session_id)
 {
     if (!session_id) return;
-    hermes_log(LOG_DEBUG, "browser_supervisor", "_enable_child_domains: session_id=%s", session_id);
+    slermes_log(LOG_DEBUG, "browser_supervisor", "_enable_child_domains: session_id=%s", session_id);
 }
 
 /* Port of Python: _cdp */
 char *cdp(const char *method, json_t *params)
 {
     if (!method) {
-        hermes_log(LOG_WARNING, "port", "cdp: null method");
+        slermes_log(LOG_WARNING, "port", "cdp: null method");
         return strdup("{\"error\": \"null method\"}");
     }
     json_t *result = json_object();
@@ -523,7 +523,7 @@ char *cdp(const char *method, json_t *params)
     if (params) {
         json_set(result, "params", params);
     }
-    hermes_log(LOG_DEBUG, "port", "cdp: method=%s", method);
+    slermes_log(LOG_DEBUG, "port", "cdp: method=%s", method);
 
     char *serialized = json_serialize(result);
     json_free(result);

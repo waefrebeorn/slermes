@@ -1,5 +1,5 @@
 /*
- * method_ctx.c -- faithful C11 port of upstream Hermes tui_gateway/method_ctx.py.
+ * method_ctx.c -- faithful C11 port of upstream Slermes tui_gateway/method_ctx.py.
  *
  * PoP: w9_methodctx_14d3e0_names @ tui_gateway/method_ctx.py:HandlerRegistry.names
  * PoP: w9_methodctx_14d3e0_skip  @ tui_gateway/method_ctx.py:bind_module

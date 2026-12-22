@@ -7,7 +7,7 @@
  * `answer_json` (the theme.apply reply text), `result` (the theme.pick reply) and
  * `elapsed` seconds.  Applying a theme is a 15 s store write; a picker waits 300 s.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -29,14 +29,14 @@ json_t *themeb_theme_request_ex(const json_t *payload, const char *answer_json,
         if (!answer_json || !*answer_json) {
             json_t *o = json_object();
             json_set(o, "success", json_bool(false));
-            json_set(o, "error", json_string("No Hermes Desktop window answered the theme request."));
+            json_set(o, "error", json_string("No Slermes Desktop window answered the theme request."));
             return o;
         }
         json_t *parsed = json_parse(answer_json, NULL);
         if (!parsed) {
             json_t *o = json_object();
             json_set(o, "success", json_bool(false));
-            json_set(o, "error", json_string("No Hermes Desktop window answered the theme request."));
+            json_set(o, "error", json_string("No Slermes Desktop window answered the theme request."));
             return o;
         }
         return parsed;  /* json.loads(answer) */

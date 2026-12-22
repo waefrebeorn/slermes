@@ -5,7 +5,7 @@
  * Processes vc.bot.meeting_invited_v1 events into synthetic gateway MessageEvents.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -71,7 +71,7 @@ int cli_gateway_platforms_feishu_meeting_invite__as_dict(
         }
     }
 
-    hermes_log(LOG_DEBUG, "feishu_meeting", "as_dict: %d fields", *count_out);
+    slermes_log(LOG_DEBUG, "feishu_meeting", "as_dict: %d fields", *count_out);
     return 0;
 }
 
@@ -349,7 +349,7 @@ int cli_gateway_platforms_feishu_meeting_invite_parse_meeting_invited_event(
         *valid_out = 1;
     }
 
-    hermes_log(LOG_DEBUG, "feishu_meeting", "parse_event: valid=%d", *valid_out);
+    slermes_log(LOG_DEBUG, "feishu_meeting", "parse_event: valid=%d", *valid_out);
     return 0;
 }
 
@@ -386,7 +386,7 @@ int cli_gateway_platforms_feishu_meeting_invite_build_meeting_invite_prompt(
         (meeting_topic && *meeting_topic) ? meeting_topic : "unknown",
         inviter, host);
 
-    hermes_log(LOG_DEBUG, "feishu_meeting", "build_prompt: %s", display);
+    slermes_log(LOG_DEBUG, "feishu_meeting", "build_prompt: %s", display);
     return 0;
 }
 
@@ -436,7 +436,7 @@ int cli_gateway_platforms_feishu_meeting_invite_handle_meeting_invited_event(
         &start_ms, &end_ms, &invite_time, &valid);
 
     if (ret != 0 || !valid) {
-        hermes_log(LOG_WARNING, "feishu_meeting", "Dropping malformed meeting invite event");
+        slermes_log(LOG_WARNING, "feishu_meeting", "Dropping malformed meeting invite event");
         return -1;
     }
 
@@ -446,7 +446,7 @@ int cli_gateway_platforms_feishu_meeting_invite_handle_meeting_invited_event(
         prompt_out, prompt_size);
 
     *handled_out = 1;
-    hermes_log(LOG_INFO, "feishu_meeting", "Handled meeting invite: %s from %s",
+    slermes_log(LOG_INFO, "feishu_meeting", "Handled meeting invite: %s from %s",
                meeting_no, inviter_open_id);
     return 0;
 }

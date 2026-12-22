@@ -1,5 +1,5 @@
 /*
- * kanban_tools_schemas.c — C port of upstream Hermes tools/kanban_tools_schemas.py.
+ * kanban_tools_schemas.c — C port of upstream Slermes tools/kanban_tools_schemas.py.
  *
  * PoP: w14_kanbantool_ff0170_prop @ tools/kanban_tools_schemas.py:_prop
  * PoP: w14_kanbantool_ff0170_board_schema_prop @ tools/kanban_tools_schemas.py:_board_schema_prop
@@ -8,14 +8,14 @@
  * _DESC_BOARD is byte-frozen upstream text (the arrow is UTF-8 e2 86 92).
  */
 #include "noc_w14_kanbantool_ff0170.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 
 #define W14KTS_DESC_BOARD \
     "Kanban board slug to target. When omitted, the call resolves the " \
-    "active board the usual way: HERMES_KANBAN_DB env \xe2\x86\x92 " \
-    "HERMES_KANBAN_BOARD env \xe2\x86\x92 the 'current' symlink under the kanban " \
+    "active board the usual way: SLERMES_KANBAN_DB env \xe2\x86\x92 " \
+    "SLERMES_KANBAN_BOARD env \xe2\x86\x92 the 'current' symlink under the kanban " \
     "home \xe2\x86\x92 'default'. Pass an explicit slug only when the caller (e.g. " \
     "a Telegram routing layer) needs to override the env-pinned active " \
     "board for this one call."

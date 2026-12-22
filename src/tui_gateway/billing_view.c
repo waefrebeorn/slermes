@@ -1,6 +1,6 @@
 /*
  * billing_view.c - faithful C11 port of selected pure serializers from
- * upstream Hermes tui_gateway/billing_view.py (gate w11_billingvie_7423e1).
+ * upstream Slermes tui_gateway/billing_view.py (gate w11_billingvie_7423e1).
  *
  * PoP: w11_billingvie_7423e1_wire_str @ tui_gateway/billing_view.py:_wire_str
  * PoP: w11_billingvie_7423e1_billing_pick @ tui_gateway/billing_view.py:_billing_pick

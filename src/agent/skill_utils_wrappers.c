@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "port_config_py_helpers.h"
 
 /* SKILL_PROMPT_DESC_LIMIT = 60 (agent/skill_utils.py). */
@@ -230,7 +230,7 @@ int sku_normalize_skill_lookup_name(const char *arg) {
 
 /* PoP: sku_extract_skill_conditions @ agent/skill_utils.py:extract_skill_conditions */
 int sku_extract_skill_conditions(const char *arg) {
-    /* Python: 4 condition lists from hermes block. Arg =
+    /* Python: 4 condition lists from slermes block. Arg =
      * "fallback_toolsets\trequires_toolsets\tfallback_tools\trequires_tools". */
     if (!arg || !*arg) { printf("\n\n\n\n"); return 0; }
     const char *t1 = strchr(arg, '\t');
@@ -242,7 +242,7 @@ int sku_extract_skill_conditions(const char *arg) {
 
 /* PoP: sku_extract_skill_config_vars @ agent/skill_utils.py:extract_skill_config_vars */
 int sku_extract_skill_config_vars(const char *arg) {
-    /* Python: hermes.config parse. Arg = "count\tstate\tresult". */
+    /* Python: slermes.config parse. Arg = "count\tstate\tresult". */
     if (!arg || !*arg) { printf("[]\n"); return 0; }
     const char *t1 = strchr(arg, '\t');
     const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;

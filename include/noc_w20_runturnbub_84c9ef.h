@@ -1,5 +1,5 @@
 /*
- * noc_w20_runturnbub_84c9ef.h -- public C API for the port of upstream Hermes
+ * noc_w20_runturnbub_84c9ef.h -- public C API for the port of upstream Slermes
  *   gateway/run_turn_bubble_cleanup.py (gate w20_runturnbub_84c9ef).
  *
  * Ported: DELETE_TIMEOUT_SECONDS, the register_bubble_cleanup admission test
@@ -12,7 +12,7 @@
 #ifndef NOC_W20_RUNTURNBUB_84C9EF_H
 #define NOC_W20_RUNTURNBUB_84C9EF_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

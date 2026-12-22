@@ -1,5 +1,5 @@
 /*
- * mcp_tool_schema.c — C home for upstream Hermes tools/mcp_tool_schema.py.
+ * mcp_tool_schema.c — C home for upstream Slermes tools/mcp_tool_schema.py.
  *
  * PoP: w8_mcptoolsch_81805c_sanitize_mcp_name_component @ tools/mcp_tool_schema.py:sanitize_mcp_name_component
  * PoP: w8_mcptoolsch_81805c_mcp_prefixed_tool_name @ tools/mcp_tool_schema.py:mcp_prefixed_tool_name
@@ -7,7 +7,7 @@
  * PoP: w8_mcptoolsch_81805c_rewrite_local_refs @ tools/mcp_tool_schema.py:_rewrite_local_refs
  */
 #include "noc_w8_mcptoolsch_81805c.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

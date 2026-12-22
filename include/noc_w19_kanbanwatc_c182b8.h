@@ -1,7 +1,7 @@
 /* noc_w19_kanbanwatc_c182b8.h - public C API for gateway/kanban_watchers_dispatcher.py. */
 #ifndef NOC_W19_KANBANWATC_C182B8_H
 #define NOC_W19_KANBANWATC_C182B8_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

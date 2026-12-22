@@ -1,7 +1,7 @@
 #ifndef NOC_W13_CONTEXTFIL_B3890C_H
 #define NOC_W13_CONTEXTFIL_B3890C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

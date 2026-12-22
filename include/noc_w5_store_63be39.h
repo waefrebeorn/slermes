@@ -2,7 +2,7 @@
 #define NOC_W5_STORE_63BE39_H
 #include <stddef.h>
 
-/* C home for upstream Hermes pm/store.py (gate w5_store_63be39).
+/* C home for upstream Slermes pm/store.py (gate w5_store_63be39).
  * Only the pure validation / target-decision tail is ported; the download,
  * extraction, digest and lock IO in the Python module stays out of the gate. */
 

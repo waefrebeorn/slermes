@@ -81,7 +81,7 @@ int igr_reset_for_tests(void) {
 
 /* ── Fixture-shaped register decision port ─────────────────────────── */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 static bool igr_in_list(const json_t *arr, const char *val) {
     if (!arr || arr->type != JSON_ARRAY) return false;

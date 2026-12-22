@@ -12,7 +12,7 @@
 #define NOC_W24_UTILS_E39793_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -23,8 +23,8 @@ extern "C" {
  * str()-ed, stripped, and dropped when empty. */
 json_t *w24_utils_e39793_coerce_list(const json_t *value);
 
-/* {qqbot_version?, py_major, py_minor, py_micro, os_name, hermes_version} ->
- * "QQBotAdapter/<qqbot> (Python/<ma>.<mi>.<mc>; <os.lower()>; Hermes/<ver>)". */
+/* {qqbot_version?, py_major, py_minor, py_micro, os_name, slermes_version} ->
+ * "QQBotAdapter/<qqbot> (Python/<ma>.<mi>.<mc>; <os.lower()>; Slermes/<ver>)". */
 json_t *w24_utils_e39793_build_user_agent(const json_t *req);
 
 /* {user_agent} -> {"Content-Type", "Accept", "User-Agent"} (both types are

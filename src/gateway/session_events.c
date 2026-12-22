@@ -1,5 +1,5 @@
 /*
- * session_events.c — C port of upstream Hermes gateway/session_events.py.
+ * session_events.c — C port of upstream Slermes gateway/session_events.py.
  *
  * PoP: w8_sessioneven_e26544_note_progress @ gateway/session_events.py:SessionEvents.note_progress
  * PoP: w8_sessioneven_e26544_progress_for @ gateway/session_events.py:SessionEvents.progress_for
@@ -10,7 +10,7 @@
  * by insertion order, dict.get fallbacks) matches the Python source.
  */
 #include "noc_w8_sessioneven_e26544.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

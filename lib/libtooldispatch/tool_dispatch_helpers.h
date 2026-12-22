@@ -1,5 +1,5 @@
-#ifndef HERMES_TOOL_DISPATCH_HELPERS_H
-#define HERMES_TOOL_DISPATCH_HELPERS_H
+#ifndef SLERMES_TOOL_DISPATCH_HELPERS_H
+#define SLERMES_TOOL_DISPATCH_HELPERS_H
 
 /*
  * tool_dispatch_helpers.h — Stateless tool-dispatch utility functions.
@@ -256,4 +256,4 @@ char *plan_tool_batch_segments(const char *tool_calls_json,
 }
 #endif
 
-#endif /* HERMES_TOOL_DISPATCH_HELPERS_H */
+#endif /* SLERMES_TOOL_DISPATCH_HELPERS_H */

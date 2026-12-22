@@ -7,8 +7,8 @@
  * gateway, cron) can check whether a provider is currently rate-limited
  * before making requests. Prevents retry amplification when RPH is tapped.
  */
-#ifndef HERMES_RATE_GUARD_H
-#define HERMES_RATE_GUARD_H
+#ifndef SLERMES_RATE_GUARD_H
+#define SLERMES_RATE_GUARD_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -19,7 +19,7 @@ extern "C" {
 
 /* ── Constants ──────────────────────────────────────────── */
 
-/** Subdirectory under HERMES_HOME for rate limit state files. */
+/** Subdirectory under SLERMES_HOME for rate limit state files. */
 #define RATE_GUARD_SUBDIR "rate_limits"
 
 /** Default cooldown in seconds when no header data available (5 min). */
@@ -53,7 +53,7 @@ typedef struct {
  *
  * Parses reset time from response headers. Falls back to
  * default_cooldown if no reset info available. Writes to a
- * shared JSON file under HERMES_HOME/rate_limits/<name>.json.
+ * shared JSON file under SLERMES_HOME/rate_limits/<name>.json.
  *
  * @param name       Provider name (e.g. "nous", "openrouter")
  * @param state      Parsed rate-limit state from response headers (or NULL)
@@ -131,4 +131,4 @@ void rate_guard_parse_headers(rate_guard_state_t *state,
 }
 #endif
 
-#endif /* HERMES_RATE_GUARD_H */
+#endif /* SLERMES_RATE_GUARD_H */

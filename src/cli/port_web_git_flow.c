@@ -1,4 +1,4 @@
-/* port_web_git_flow.c — FLOW-core port of hermes_cli/web_git.py.
+/* port_web_git_flow.c — FLOW-core port of slermes_cli/web_git.py.
  * See include/port_web_git_flow.h for the seam table and the representation
  * contract. libjson-only; no real I/O inside the decision core.
  *
@@ -2251,9 +2251,9 @@ static json_t *h_ensure_repo(wgf_io_t *io, const json_t *cwd) {
     if (needs_root) {
         json_t *ca = json_array();
         json_append(ca, json_string("-c"));
-        json_append(ca, json_string("user.email=hermes@localhost"));
+        json_append(ca, json_string("user.email=slermes@localhost"));
         json_append(ca, json_string("-c"));
-        json_append(ca, json_string("user.name=Hermes"));
+        json_append(ca, json_string("user.name=Slermes"));
         json_append(ca, json_string("commit"));
         json_append(ca, json_string("--allow-empty"));
         json_append(ca, json_string("-m"));
@@ -2581,7 +2581,7 @@ static json_t *h_worktree_add(wgf_io_t *io, const json_t *cwd, const json_t *opt
     json_t *slug = h_slugify(slug_arg);
     json_free(slug_arg);
 
-    /* branch = _sanitize_branch(options.get("branch") or "") or f"hermes/{slug}" */
+    /* branch = _sanitize_branch(options.get("branch") or "") or f"slermes/{slug}" */
     json_t *bo = json_obj_get(opts, "branch");
     json_t *sa = json_object();
     json_set(sa, "name", jtruth(bo) ? json_copy(bo) : json_string(""));
@@ -2595,8 +2595,8 @@ static json_t *h_worktree_add(wgf_io_t *io, const json_t *cwd, const json_t *opt
         json_free(san);
         size_t need = strlen(jstr(slug)) + 16;
         char *buf = malloc(need);
-        if (buf) snprintf(buf, need, "hermes/%s", jstr(slug));
-        branch = json_string(buf ? buf : "hermes/");
+        if (buf) snprintf(buf, need, "slermes/%s", jstr(slug));
+        branch = json_string(buf ? buf : "slermes/");
         free(buf);
     }
 

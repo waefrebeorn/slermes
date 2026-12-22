@@ -1,7 +1,7 @@
 #ifndef NOC_W19_SSH_5F7591_H
 #define NOC_W19_SSH_5F7591_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

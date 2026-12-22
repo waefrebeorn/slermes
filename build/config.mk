@@ -14,7 +14,7 @@ SLERMES_RELEASE_DATE ?= 2026.5.29
 # (and CI) builds hit the cache — a clean warm-cache build is ~30s on 24 cores
 # instead of minutes, and no-op rebuilds finish in well under a second.
 # Windows: prefer the winlibs toolchain this tree is actually built with. It is NOT cosmetic -- the msys2 gcc fails on
-# every object with `hermes_win32.h:811: error: static declaration of 'strndup' follows non-static declaration`, because
+# every object with `slermes_win32.h:811: error: static declaration of 'strndup' follows non-static declaration`, because
 # msys2's string.h already declares strndup. Detected by the compiler existing, not by $OS, so a Linux build is unchanged.
 WINLIBS_GCC := $(wildcard C:/winlibs/mingw64/bin/gcc.exe)
 WINLIBS_GXX := $(wildcard C:/winlibs/mingw64/bin/g++.exe)
@@ -165,9 +165,9 @@ endif
 # -MMD -MP: emit a .d file per object listing the headers it actually included, so editing a header rebuilds the
 # objects that include it. Without it every object was rebuilt only when its own .c changed, which does not just cost
 # rebuilds -- it silently measures stale code. Measured cost of not having it: mutating CPMC_LIVE_RETRY_WAIT_CAP_S in
-# include/hermes_credential_pool_model_cooldowns.h and re-baking produced "61 cases, 0 mismatches", because the object
+# include/slermes_credential_pool_model_cooldowns.h and re-baking produced "61 cases, 0 mismatches", because the object
 # was a build older than the header and the exe was relinked around it. The gate looked blind; the build was.
-CFLAGS = -MMD -MP $(PROFILE_OPT) -Wall -Werror=implicit-function-declaration -Wno-pedantic -Wno-attributes -Wno-unused-result -Wno-format-truncation -Wstringop-truncation -Wno-misleading-indentation -Wno-discarded-qualifiers -Wno-unused-parameter -Wno-missing-field-initializers -Wno-format-extra-args -Wno-comment -Wno-format-zero-length -Wno-address -Wno-maybe-uninitialized -Wno-unused-function -include hermes_win32.h -D_GNU_SOURCE -I include/compat -I include -I src -I src/cli -I src/hermes_cli -I src/cron -I src/gateway -I src/tools -I lib -I lib/libwubuoffice/src $(SSL_CFLAGS) $(OS_DEF) $(CFLAGS_EXTRA)
+CFLAGS = -MMD -MP $(PROFILE_OPT) -Wall -Werror=implicit-function-declaration -Wno-pedantic -Wno-attributes -Wno-unused-result -Wno-format-truncation -Wstringop-truncation -Wno-misleading-indentation -Wno-discarded-qualifiers -Wno-unused-parameter -Wno-missing-field-initializers -Wno-format-extra-args -Wno-comment -Wno-format-zero-length -Wno-address -Wno-maybe-uninitialized -Wno-unused-function -include slermes_win32.h -D_GNU_SOURCE -I include/compat -I include -I src -I src/cli -I src/slermes_cli -I src/cron -I src/gateway -I src/tools -I lib -I lib/libwubuoffice/src $(SSL_CFLAGS) $(OS_DEF) $(CFLAGS_EXTRA)
 # PGO (Profile-Guided Optimization) support — two-phase build for max runtime speed.
 # PGO typically yields 5-15% runtime speedup on C codebases (GCC docs: up to 2×).
 # Slermes is heavy on JSON + DB + string processing hot paths — good PGO candidates.
@@ -251,10 +251,10 @@ endif
 # Optional ncurses full-screen TUI (enabled when ncurses is available)
 TUI_INC = -I lib/libncurses/include
 TUI_LIB = lib/libncurses/lib/libncursesw.a lib/libncurses/lib/libpanelw.a
-# These moved to src/hermes_cli/ and the list was never updated, so `make tui` died with
+# These moved to src/slermes_cli/ and the list was never updated, so `make tui` died with
 # "No rule to make target 'src/cli/tui_eventpub.o'". tui_transport.c no longer exists at all.
-TUI_SRC = src/cli/tui_fullscreen.c src/hermes_cli/tui_eventpub.c src/hermes_cli/tui_slash_worker.c src/hermes_cli/tui_entry.c src/hermes_cli/tui_json_rpc.c src/hermes_cli/tui_layout.c src/hermes_cli/tui_render.c src/hermes_cli/tui_websocket.c
-TUI_OBJ = src/cli/tui_fullscreen.o src/hermes_cli/tui_eventpub.o src/hermes_cli/tui_slash_worker.o src/hermes_cli/tui_entry.o src/hermes_cli/tui_json_rpc.o src/hermes_cli/tui_layout.o src/hermes_cli/tui_render.o src/hermes_cli/tui_websocket.o
+TUI_SRC = src/cli/tui_fullscreen.c src/slermes_cli/tui_eventpub.c src/slermes_cli/tui_slash_worker.c src/slermes_cli/tui_entry.c src/slermes_cli/tui_json_rpc.c src/slermes_cli/tui_layout.c src/slermes_cli/tui_render.c src/slermes_cli/tui_websocket.c
+TUI_OBJ = src/cli/tui_fullscreen.o src/slermes_cli/tui_eventpub.o src/slermes_cli/tui_slash_worker.o src/slermes_cli/tui_entry.o src/slermes_cli/tui_json_rpc.o src/slermes_cli/tui_layout.o src/slermes_cli/tui_render.o src/slermes_cli/tui_websocket.o
 
 # Auto-detect: check if local ncurses headers AND libs exist
 ifneq ("$(wildcard lib/libncurses/include/curses.h)","")

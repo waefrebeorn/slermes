@@ -1,5 +1,5 @@
 /*
- * port_profile_describer.h — pure helper from hermes_cli/profile_describer.py
+ * port_profile_describer.h — pure helper from slermes_cli/profile_describer.py
  * _sample_skills. The filesystem skill discovery (_collect_skills) stays
  * unported.
  */

@@ -1,5 +1,5 @@
 /*
- * __init__.c — C home for upstream Hermes plugins/context_engine/__init__.py.
+ * __init__.c — C home for upstream Slermes plugins/context_engine/__init__.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: plugins_context_engine___init___pending @ plugins/context_engine/__init__.py:<module>

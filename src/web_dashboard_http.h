@@ -8,7 +8,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
-#include "hermes_web_dashboard.h"   /* g_session_token */
+#include "slermes_web_dashboard.h"   /* g_session_token */
 
 extern char g_dash_web_dir[1024];   /* set by dashboard_init() */
 #ifndef DASH_BUF

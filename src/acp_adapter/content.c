@@ -1,6 +1,6 @@
 /*
  * content.c — real C11 port of the pure content-block helpers of upstream
- * Hermes acp_adapter/content.py (gate w6_content_cc45ae).
+ * Slermes acp_adapter/content.py (gate w6_content_cc45ae).
  *
  * PoP: acpcont_resource_display_name @ acp_adapter/content.py:_resource_display_name
  * PoP: acpcont_mime_main @ acp_adapter/content.py:_mime_main

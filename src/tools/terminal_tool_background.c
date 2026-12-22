@@ -46,7 +46,7 @@ static const char TTB_CI_HINT[] =
     " do not rely on background-process stdout capture for line-buffered shell loops.";
 
 static const char TTB_AUTO_BG_NOTE[] =
-    "Ran in the background (the trailing & was converted to background=true; Hermes tracks the p"
+    "Ran in the background (the trailing & was converted to background=true; Slermes tracks the p"
     "rocess). Do NOT re-run it. Use process_manage (poll/log/wait/kill, session_id above) to che"
     "ck it.";
 

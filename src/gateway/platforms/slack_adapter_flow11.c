@@ -41,7 +41,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -497,8 +497,8 @@ static bool sa11_env_yes(const char *s) {
 
 /* PoP: sa11_new_web_client @ plugins/platforms/slack/adapter.py:_new_web_client */
 static json_t *sa11_new_web_client(sa11_ctx_t *ctx, const json_t *args) {
-    json_t *aa = sa11_o(); sa11_ss(aa, "label", "HermesAgent");
-    json_t *ua = sa11_call(ctx, "hermes_user_agent", aa);
+    json_t *aa = sa11_o(); sa11_ss(aa, "label", "SlermesAgent");
+    json_t *ua = sa11_call(ctx, "slermes_user_agent", aa);
     if (sa11_is_raise(ua)) return ua;
     json_t *ca = sa11_o();
     json_set(ca, "token", json_copy(json_obj_get(args, "token")));

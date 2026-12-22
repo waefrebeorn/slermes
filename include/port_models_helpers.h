@@ -1,6 +1,6 @@
 /*
  * port_models_helpers.h — public API for the pure, network-free model
- * helper functions ported from hermes_cli/models.py.
+ * helper functions ported from slermes_cli/models.py.
  *
  * These helpers contain no big static catalogs, no live /v1/models fetch,
  * and no file-walking — only string/value coercion, small constant prefix
@@ -25,11 +25,11 @@ extern "C" {
 /* ── Model name coercion ───────────────────────────────────────────── */
 
 /* Strip a leading "vendor/" prefix; returns a malloc'd lowercased string.
- * Caller frees. (PoP: hermes_cli/models.py:_strip_vendor_prefix) */
+ * Caller frees. (PoP: slermes_cli/models.py:_strip_vendor_prefix) */
 char *strip_vendor_prefix(const char *model_id);
 
 /* Strip a trailing ":cloud" / "-cloud" suffix. Returns malloc'd string.
- * (PoP: hermes_cli/models.py:_strip_ollama_cloud_suffix) */
+ * (PoP: slermes_cli/models.py:_strip_ollama_cloud_suffix) */
 char *strip_ollama_cloud_suffix(const char *model_id);
 
 /* Pull modelName out of a recommended-model entry JSON. Returns malloc'd
@@ -43,16 +43,16 @@ char *format_price_per_mtok(const char *per_token_str);
 /* ── Fast-mode capability (single source of truth) ────────────────── */
 
 /* True if model_id is an OpenAI fast-mode model (gpt-/o1/o3/o4, not codex).
- * (PoP: hermes_cli/models.py:_is_openai_fast_model) */
+ * (PoP: slermes_cli/models.py:_is_openai_fast_model) */
 int is_openai_fast_model(const char *model_id);
 
 /* True if model_id is an Anthropic fast-mode model (claude- opus-4-6/-4.6).
- * (PoP: hermes_cli/models.py:_is_anthropic_fast_model) */
+ * (PoP: slermes_cli/models.py:_is_anthropic_fast_model) */
 int is_anthropic_fast_model(const char *model_id);
 
 /* True if model_id supports fast mode (anthropic OR openai). This is the
  * canonical model_supports_fast_mode — catalog modules MUST delegate to it
- * rather than redefining it. (PoP: hermes_cli/models.py:model_supports_fast_mode) */
+ * rather than redefining it. (PoP: slermes_cli/models.py:model_supports_fast_mode) */
 int model_supports_fast_mode(const char *model_id);
 
 /* Returns malloc'd JSON {"speed":"fast"} / {"service_tier":"priority"} or

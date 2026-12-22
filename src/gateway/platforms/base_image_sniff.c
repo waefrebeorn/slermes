@@ -1,5 +1,5 @@
 /*
- * base_image_sniff.c — C port of upstream Hermes gateway/platforms/base_image_sniff.py.
+ * base_image_sniff.c — C port of upstream Slermes gateway/platforms/base_image_sniff.py.
  * PoP: imagesniff_looks_like_image @ gateway/platforms/base_image_sniff.py:_looks_like_image
  *
  * The ISO-BMFF branch calls agent.image_routing._sniff_mime_from_bytes(data[:16])

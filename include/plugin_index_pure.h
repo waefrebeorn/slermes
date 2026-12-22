@@ -1,5 +1,5 @@
-#ifndef HERMES_PLUGIN_INDEX_PURE_H
-#define HERMES_PLUGIN_INDEX_PURE_H
+#ifndef SLERMES_PLUGIN_INDEX_PURE_H
+#define SLERMES_PLUGIN_INDEX_PURE_H
 
 #include <stddef.h>
 
@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* Pure, deterministic helpers ported from hermes_cli/plugin_index.py.
+/* Pure, deterministic helpers ported from slermes_cli/plugin_index.py.
  * All char* returns are malloc'd (free()). */
 
 char *pindex_install_identifier(const char *repo, const char *subdir);
@@ -19,4 +19,4 @@ char *pindex_search_index(const char *entries_json, const char *term, const char
 }
 #endif
 
-#endif /* HERMES_PLUGIN_INDEX_PURE_H */
+#endif /* SLERMES_PLUGIN_INDEX_PURE_H */

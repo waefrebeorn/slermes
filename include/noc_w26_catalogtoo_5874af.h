@@ -12,7 +12,7 @@
 #define NOC_W26_CATALOGTOO_5874AF_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,9 +20,9 @@ extern "C" {
 
 /* The one surface that draws catalog rows. */
 #define CT_NOT_HERE \
-    "manage_catalog is available only in the Hermes desktop app, where the approval card can be drawn. " \
-    "Tell the user to install from a terminal instead: `hermes plugins install <id>` for a plugin, " \
-    "`hermes skills install <id>` for a skill."
+    "manage_catalog is available only in the Slermes desktop app, where the approval card can be drawn. " \
+    "Tell the user to install from a terminal instead: `slermes plugins install <id>` for a plugin, " \
+    "`slermes skills install <id>` for a skill."
 
 /* _check_args(args) -> the error string, or null when the arguments are valid. */
 json_t *w26_catalogtoo_5874af_check_args(const json_t *args);

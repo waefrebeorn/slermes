@@ -1,12 +1,12 @@
 /* noc_w11_rpcdispatc_c1798d.h — public C API for faithful port of upstream
- * Hermes tui_gateway/rpc_dispatch.py (JSON-RPC admission path).
+ * Slermes tui_gateway/rpc_dispatch.py (JSON-RPC admission path).
  *
  * PoP: w11_rpcdispatc_c1798d_admit @ tui_gateway/rpc_dispatch.py:_handle_admitted_request
  */
 #ifndef NOC_W11_RPCDISPATC_C1798D_H
 #define NOC_W11_RPCDISPATC_C1798D_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Faithful port of _handle_admitted_request(req) with every collaborator
  * injected through `io` (scripted seams):

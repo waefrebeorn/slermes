@@ -13,8 +13,8 @@
 bool is_skill_support_path(const char *path) {
     if (!path) return false;
     /* Check if path is within the skill support directory */
-    const char *skill_support = getenv("HERMES_SKILL_SUPPORT");
-    if (!skill_support) skill_support = "/etc/hermes/skills";
+    const char *skill_support = getenv("SLERMES_SKILL_SUPPORT");
+    if (!skill_support) skill_support = "/etc/slermes/skills";
     
     size_t support_len = strlen(skill_support);
     return (strncmp(path, skill_support, support_len) == 0);
@@ -25,7 +25,7 @@ bool is_skill_support_path(const char *path) {
  * port_agent_skill_utils.c — C port of agent/skill_utils.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "path.h"
 #include "skill_utils.h"
 #include <stdio.h>
@@ -65,17 +65,17 @@ void cli_agent_skill_utils__raw_config_cache_clear(void)
 /* Read config.yaml with a shared mtime+size keyed cache. */
 char *cli_agent_skill_utils__load_raw_config(void)
 {
-    const char *config_path = getenv("HERMES_CONFIG_PATH");
+    const char *config_path = getenv("SLERMES_CONFIG_PATH");
     char path[1024];
     if (!config_path || !*config_path) {
-        /* Default: $HERMES_HOME/config.yaml */
-        const char *home = getenv("HERMES_HOME");
+        /* Default: $SLERMES_HOME/config.yaml */
+        const char *home = getenv("SLERMES_HOME");
         if (!home || !*home) {
             home = getenv("HOME");
             if (!home || !*home) {
                 return strdup("{}");
             }
-            snprintf(path, sizeof(path), "%s/.hermes/config.yaml", home);
+            snprintf(path, sizeof(path), "%s/.slermes/config.yaml", home);
             config_path = path;
         } else {
             snprintf(path, sizeof(path), "%s/config.yaml", home);
@@ -101,7 +101,7 @@ char *cli_agent_skill_utils__load_raw_config(void)
     /* Read config.yaml */
     FILE *f = fopen(config_path, "r");
     if (!f) {
-        hermes_log(LOG_DEBUG, "skill_utils", "Cannot read config: %s", config_path);
+        slermes_log(LOG_DEBUG, "skill_utils", "Cannot read config: %s", config_path);
         return strdup("{}");
     }
 
@@ -169,13 +169,13 @@ int cli_agent_skill_utils__is_external_skill_path(const char *path)
     char *candidate = cli_agent_skill_utils__resolve_for_skill_ownership(path);
     if (!candidate) return 0;
 
-    const char *config_path = getenv("HERMES_CONFIG_PATH");
+    const char *config_path = getenv("SLERMES_CONFIG_PATH");
     char cfgbuf[1024];
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char homebuf[1024];
     if (!home || !*home) {
         const char *h = getenv("HOME");
-        if (h && *h) { snprintf(homebuf, sizeof(homebuf), "%s/.hermes", h); home = homebuf; }
+        if (h && *h) { snprintf(homebuf, sizeof(homebuf), "%s/.slermes", h); home = homebuf; }
         else home = "";
     }
     if (!config_path || !*config_path) {
@@ -217,7 +217,7 @@ int cli_agent_skill_utils__is_external_skill_path(const char *path)
 #include <errno.h>
 #include <limits.h>
 #include <unistd.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "skills_guard.h"
 #include "agent_skill_utils_ports.h"
 
@@ -226,7 +226,7 @@ json_t *sku_iter_skill_index_files(const char *skills_dir, const char *filename)
 
 /* PROJECT_SKILLS_SUBDIRS (agent/skill_utils.py:649). */
 static const char *const s_project_skills_subdirs[] = {
-    ".hermes/skills", ".agents/skills", NULL,
+    ".slermes/skills", ".agents/skills", NULL,
 };
 #define PROJECT_ROOT_MAX_DEPTH 64
 
@@ -248,12 +248,12 @@ static bool su_str_in_set(const char *s, const char *const *set) {
     return false;
 }
 
-/* Profile-local skills root: $HERMES_HOME/skills (default ~/.hermes/skills). */
+/* Profile-local skills root: $SLERMES_HOME/skills (default ~/.slermes/skills). */
 static void su_local_skills_dir(char *out, size_t out_size) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     if (!home || !*home) { snprintf(out, out_size, "%s", ""); return; }
-    snprintf(out, out_size, "%s/.hermes/skills", home);
+    snprintf(out, out_size, "%s/.slermes/skills", home);
 }
 
 /* Raw config as a parsed JSON tree. Caller frees. */
@@ -540,7 +540,7 @@ static json_t *su_candidate_project_skills_dirs(const char *root) {
     return dirs;
 }
 
-/* PoP: get_skills_dir @ hermes_constants.py:get_skills_dir (helper reuse).
+/* PoP: get_skills_dir @ slermes_constants.py:get_skills_dir (helper reuse).
  * The primary profile-local skills dir. Caller frees. */
 static char *su_get_skills_dir(void) {
     char local[PATH_MAX];
@@ -557,12 +557,12 @@ static json_t *su_get_external_skills_dirs(void) {
     char local_skills[PATH_MAX];
     su_local_skills_dir(local_skills, sizeof(local_skills));
 
-    const char *config_path = getenv("HERMES_CONFIG_PATH");
+    const char *config_path = getenv("SLERMES_CONFIG_PATH");
     char cfgbuf[1024], homebuf[1024];
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) {
         const char *h = getenv("HOME");
-        if (h && *h) { snprintf(homebuf, sizeof(homebuf), "%s/.hermes", h); home = homebuf; }
+        if (h && *h) { snprintf(homebuf, sizeof(homebuf), "%s/.slermes", h); home = homebuf; }
         else home = "";
     }
     if (!config_path || !*config_path) {
@@ -788,7 +788,7 @@ static int su_strcmp_qsort(const void *a, const void *b) {
 }
 
 /*
- * Walk skills_dir yielding sorted paths matching *filename*. Excludes Hermes
+ * Walk skills_dir yielding sorted paths matching *filename*. Excludes Slermes
  * metadata, VCS, virtualenv/dependency, cache, and skill support dirs; org
  * PoP: sku_iter_skill_index_files @ agent/skill_utils.py:iter_skill_index_files
  */
@@ -848,12 +848,12 @@ bool is_quarantined_project_skill(const char *skill_md) {
         if (strcmp(s_quarantine_cache[i].key, key) == 0)
             return s_quarantine_cache[i].quarantined;
 
-    /* cache dir: HERMES_HOME/cache/project_skill_scans */
+    /* cache dir: SLERMES_HOME/cache/project_skill_scans */
     char cache_dir[PATH_MAX];
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     if (!home || !*home) home = "";
-    snprintf(cache_dir, sizeof(cache_dir), "%s/.hermes/cache/project_skill_scans",
+    snprintf(cache_dir, sizeof(cache_dir), "%s/.slermes/cache/project_skill_scans",
              strcmp(home, "") == 0 ? "" : home);
 
     skills_guard_scan_result_t result;
@@ -864,11 +864,11 @@ bool is_quarantined_project_skill(const char *skill_md) {
     if (rc == 0) {
         quarantined = strcmp(result.verdict, "dangerous") == 0;
         if (quarantined)
-            hermes_log(LOG_WARNING, "skill_utils",
+            slermes_log(LOG_WARNING, "skill_utils",
                        "Project skill quarantined (verdict=dangerous): %s — %s",
                        key, result.summary);
     } else {
-        hermes_log(LOG_WARNING, "skill_utils",
+        slermes_log(LOG_WARNING, "skill_utils",
                    "Project skill scan failed — quarantining (fail closed): %s", key);
         quarantined = true;
     }
@@ -981,10 +981,10 @@ bool skill_utils_is_valid_namespace(const char *candidate)
 }
 
 /* PoP: _project_scan_cache_dir @ agent/skill_utils.py:_project_scan_cache_dir */
-char *hermes_agent_skill_utils_project_scan_cache_dir(void) {
-    /* Python: return get_hermes_home() / "cache" / "project_skill_scans" */
-    extern char *hermes_constants_get_hermes_home(void);
-    const char *home = hermes_constants_get_hermes_home();
+char *slermes_agent_skill_utils_project_scan_cache_dir(void) {
+    /* Python: return get_slermes_home() / "cache" / "project_skill_scans" */
+    extern char *slermes_constants_get_slermes_home(void);
+    const char *home = slermes_constants_get_slermes_home();
     size_t len = strlen(home) + 32;
     char *buf = malloc(len);
     if (!buf) return NULL;
@@ -993,7 +993,7 @@ char *hermes_agent_skill_utils_project_scan_cache_dir(void) {
 }
 
 /* PoP: _project_quarantine_cache_clear @ agent/skill_utils.py:_project_quarantine_cache_clear */
-void hermes_agent_skill_utils_project_quarantine_cache_clear(void) {
+void slermes_agent_skill_utils_project_quarantine_cache_clear(void) {
     /* Python: _PROJECT_QUARANTINE_CACHE.clear() */
 }
 
@@ -1021,7 +1021,7 @@ int agent_skill_utils_u_is_valid_namespace(const char *arg) {
  * (see the `quoted` flag in lib/libyaml/yaml.c) -- otherwise '96000' arrives as a number here.
  * Returns NULL for a document the reference would raise on. */
 #include "yaml.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* The parse already exists in lib/libskillutils (skill_yaml_load -> yaml_doc_t*), so this is
  * the JSON-projected view of THAT function rather than a second parser: two parsers would drift,

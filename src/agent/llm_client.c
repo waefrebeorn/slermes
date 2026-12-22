@@ -1,5 +1,5 @@
 /*
- * llm_client.c — LLM API client for Hermes C.
+ * llm_client.c — LLM API client for Slermes C.
  * Sends chat completions requests via HTTP, parses JSON response.
  * Supports: chat completions, tool calls, streaming (optional), reasoning.
  */
@@ -7,14 +7,14 @@
 /* strcasestr and friends are GNU extensions — musl (alpine) needs
  * _GNU_SOURCE to declare them; glibc exposes them by default. */
 #define _GNU_SOURCE
-#include "hermes_agent.h"
+#include "slermes_agent.h"
 #include "slermes_py_helpers.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include "provider.h"
 #include "provider_metadata.h"
 #include "error_classifier.h"
@@ -24,8 +24,8 @@
 #include <string.h>
 #include <time.h>
 #include <ctype.h>
-#include "hermes_url_safety.h"
-#include "hermes_auth.h"
+#include "slermes_url_safety.h"
+#include "slermes_auth.h"
 #include <sys/stat.h>
 #include "slermes_redact.h"
 #include "context_compressor_pure.h"  /* cc_reinject_pruned_skill_markers, context_compressor__extract_pruned_skill_names */
@@ -65,15 +65,15 @@ static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* Port of Python setup_save_env: update a KEY=VALUE in .env file.
  * Reads existing .env, removes any line starting with KEY=, appends KEY=VALUE.
- * Works with SLERMES_HOME/.env, HERMES_HOME/.env, or ~/.slermes/.env. */
+ * Works with SLERMES_HOME/.env, SLERMES_HOME/.env, or ~/.slermes/.env. */
 static bool update_env_value(const char *key, const char *value) {
     if (!key || !value || !*value) return false;
     const char *home = getenv("SLERMES_HOME");
-    if (!home) home = getenv("HERMES_HOME");
+    if (!home) home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return false;
     char env_path[4096];
-    if (getenv("SLERMES_HOME") || getenv("HERMES_HOME"))
+    if (getenv("SLERMES_HOME") || getenv("SLERMES_HOME"))
         snprintf(env_path, sizeof(env_path), "%s/.env", home);
     else
         snprintf(env_path, sizeof(env_path), "%s/.slermes/.env", home);
@@ -1527,7 +1527,7 @@ bool dump_api_request_debug(
         return false;
 
     char log_path[1024];
-    hermes_log_dir(log_path, sizeof(log_path));
+    slermes_log_dir(log_path, sizeof(log_path));
 
     struct stat st = {0};
     if (stat(log_path, &st) == -1) {

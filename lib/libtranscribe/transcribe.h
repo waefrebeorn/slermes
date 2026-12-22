@@ -2,7 +2,7 @@
 #define LIBTRANSCRIBE_H
 
 /*
- * libtranscribe.h — Audio transcription for Hermes C.
+ * libtranscribe.h — Audio transcription for Slermes C.
  * Port of Python tools/transcription_tools.py.
  *
  * Provides speech-to-text via three HTTP providers:

@@ -1,6 +1,6 @@
 /*
  * noc_w29_pluginsins_4e3ca4_p1.h - C surface for upstream
- * hermes_cli/plugins_install_scan_context.py (gate w29_pluginsins_4e3ca4_p1).
+ * slermes_cli/plugins_install_scan_context.py (gate w29_pluginsins_4e3ca4_p1).
  *
  * Upstream demotes install-scan findings that live in INERT context (docs,
  * CI workflows, locale catalogs, test trees, JSON prose, build-script repo-root
@@ -25,7 +25,7 @@
 #define NOC_W29_PLUGINSINS_4E3CA4_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -59,7 +59,7 @@ int noc_pis_p1_is_locale_catalog(const char *rel_path);
 /* catalog_cap(finding) - catalog severity cap, or NULL for "no cap". */
 const char *noc_pis_p1_catalog_cap(const noc_finding_t *f);
 
-/* is_self_uninstall_doc(finding, line) - `rm` of the plugin's own ~/.hermes dir. */
+/* is_self_uninstall_doc(finding, line) - `rm` of the plugin's own ~/.slermes dir. */
 int noc_pis_p1_is_self_uninstall_doc(const noc_finding_t *f, const char *line);
 
 /* is_test_tree(rel_path) - a test/fixture tree, dunder dir or test-file name. */

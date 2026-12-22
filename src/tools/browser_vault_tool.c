@@ -1,5 +1,5 @@
 /*
- * browser_vault_tool.c — C port of upstream Hermes tools/browser_vault_tool.py.
+ * browser_vault_tool.c — C port of upstream Slermes tools/browser_vault_tool.py.
  *
  * PoP: w11_browservau_c65b17_parse_json_result @ tools/browser_vault_tool.py:_parse_json_result
  * PoP: w11_browservau_c65b17_deep_probe @ tools/browser_vault_tool.py:_deep_probe
@@ -10,7 +10,7 @@
  * secret-handling / CDP paths are deliberately not reproduced here.
  */
 #include "noc_w11_browservau_c65b17.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -155,7 +155,7 @@ struct json_t *w11_browservau_c65b17_unlock(const struct json_t *backends, const
     }
     if (!can_prompt) {
         char msg[1024];
-        snprintf(msg, sizeof(msg), "%s is locked and this session cannot prompt for the master password (headless/cron/API). Unlock it from an interactive Hermes session or the Desktop app first.", display);
+        snprintf(msg, sizeof(msg), "%s is locked and this session cannot prompt for the master password (headless/cron/API). Unlock it from an interactive Slermes session or the Desktop app first.", display);
         json_t *out = json_object();
         json_set(out, "success", json_bool(false));
         json_set(out, "error_type", json_string("unlock_unavailable"));

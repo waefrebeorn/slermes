@@ -18,7 +18,7 @@
  * Returns json_null() when the request is not a bare managed alias, otherwise
  * a JSON array [base_url, api_key] (caller frees). No endpoint is fabricated.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 json_t *auxlocal_bare_llamacpp_endpoint(const char *provider,
         const char *base_url_in, const char *api_key,

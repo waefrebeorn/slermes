@@ -16,7 +16,7 @@
  *
  * Pure C11, ASCII, no VLA, no strdup.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w23_hostedroom_95f0aa.h"
 #include "crypto.h"
 

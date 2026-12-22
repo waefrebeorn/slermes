@@ -1,9 +1,9 @@
 #ifndef NOC_W17_BROWSERCRE_9241F4_H
 #define NOC_W17_BROWSERCRE_9241F4_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Faithful C11 port of hermes_cli/browser_credential.py (gate w17_browsercre_9241f4).
+/* Faithful C11 port of slermes_cli/browser_credential.py (gate w17_browsercre_9241f4).
  * The web_server._SESSION_TOKEN dependency is injected as the `credential` argument
  * so the port stays pure and the oracle can drive it deterministically. */
 json_t *w17_browsercre_9241f4_generation_of(const char *credential);

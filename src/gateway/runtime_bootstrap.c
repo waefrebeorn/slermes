@@ -1,9 +1,9 @@
 /*
- * runtime_bootstrap.c — real C port of upstream Hermes gateway/runtime_bootstrap.py constant tables.
+ * runtime_bootstrap.c — real C port of upstream Slermes gateway/runtime_bootstrap.py constant tables.
  * PoP: cn_325783c15a_constants @ gateway/runtime_bootstrap.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_325783c15a.h"
 
 json_t *cn_325783c15a_constants(void) {

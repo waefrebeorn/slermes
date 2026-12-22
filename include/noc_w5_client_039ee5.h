@@ -1,8 +1,8 @@
 #ifndef NOC_W5_CLIENT_039EE5_H
 #define NOC_W5_CLIENT_039EE5_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes pm/client.py (gate w5_client_039ee5).
+/* C home for upstream Slermes pm/client.py (gate w5_client_039ee5).
  * The worker dispatch is IO/process bound and is injected by the gate; what
  * is ported here is the pure part of each public operation: its sequence
  * guard (Python raises TypeError for a str where a sequence is required) and

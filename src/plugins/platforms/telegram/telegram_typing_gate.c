@@ -17,7 +17,7 @@
  *
  * ASCII source: this module carries no literal text.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_telegramty_a78c8c.h"
 

@@ -1,5 +1,5 @@
 /*
- * api_server_openai_routes.c — C11 home for upstream Hermes
+ * api_server_openai_routes.c — C11 home for upstream Slermes
  * gateway/platforms/api_server_openai_routes.py.
  *
  * STATUS: behavior port of the module's PURE core, proven by three differential
@@ -19,8 +19,8 @@
  *     -> w27_apiservero_1a4ac2_p1_finish_reason
  *   gateway/platforms/api_server_openai_routes.py:_response_status
  *     -> w27_apiservero_1a4ac2_p1_response_status
- *   gateway/platforms/api_server_openai_routes.py:_hermes_extras
- *     -> w27_apiservero_1a4ac2_p1_hermes_extras
+ *   gateway/platforms/api_server_openai_routes.py:_slermes_extras
+ *     -> w27_apiservero_1a4ac2_p1_slermes_extras
  *   gateway/platforms/api_server_openai_routes.py:_settled
  *     -> w27_apiservero_1a4ac2_p1_settled
  *   gateway/platforms/api_server_openai_routes.py:_responses_fingerprint_keys
@@ -68,7 +68,7 @@
  *   already crossed that boundary.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w27_apiservero_1a4ac2_p1.h"
 #include "noc_w27_apiservero_1a4ac2_p2.h"
@@ -462,7 +462,7 @@ json_t *w27_apiservero_1a4ac2_p1_response_status(const json_t *result) {
     return oar_jstr("completed");
 }
 
-json_t *w27_apiservero_1a4ac2_p1_hermes_extras(int completed, int is_partial, int is_failed,
+json_t *w27_apiservero_1a4ac2_p1_slermes_extras(int completed, int is_partial, int is_failed,
                                                const json_t *err_msg, const char *finish_reason,
                                                int budget_exhausted) {
     int fr_length = finish_reason && strcmp(finish_reason, "length") == 0;

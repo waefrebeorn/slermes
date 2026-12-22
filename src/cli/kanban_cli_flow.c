@@ -1,5 +1,5 @@
 /*
- * kanban_cli_flow.c — FLOW cores + leaves of hermes_cli/kanban.py (LIVE
+ * kanban_cli_flow.c — FLOW cores + leaves of slermes_cli/kanban.py (LIVE
  * authority) that NO existing PoP claims by PYTHON name: the flag-parsing
  * leaves (_none_profile, _parse_metadata_flag), the text/args leaves
  * (_joined_words, _stripped_or_none, _ok_or_err, _bulk_ids, _require_ids),
@@ -14,7 +14,7 @@
  *
  * Self-contained C11, libjson-only. Every claimed sibling (_profile_author,
  * _worker_run_id_for, _goal_mode_handoff_rejection) and every foreign
- * collaborator (hermes_cli.kanban_output._err/_obj_dict, kanban_db kb.*,
+ * collaborator (slermes_cli.kanban_output._err/_obj_dict, kanban_db kb.*,
  * kanban_db_connect kbc.connect_closing, gateway.session_context.
  * get_session_env, json.loads/json.dumps, builtin print, sys.stdout.write,
  * the mod.list_triage_ids / run_one / human_ok / op callables) enters through
@@ -82,9 +82,9 @@
  *   _err                      kanban_output._err(msg, rc=1)  args{msg,rc}
  *   _obj_dict                 kanban_output._obj_dict(obj, fields) args{obj,fields}
  *   json.loads / json.dumps   json module functions          args{raw} / {obj}
- *   _profile_author           hermes_cli.kanban._profile_author [claimed] args{}
- *   _worker_run_id_for        hermes_cli.kanban._worker_run_id_for [claimed] args{task_id}
- *   _goal_mode_handoff_rejection  hermes_cli.kanban._goal_mode_handoff_rejection
+ *   _profile_author           slermes_cli.kanban._profile_author [claimed] args{}
+ *   _worker_run_id_for        slermes_cli.kanban._worker_run_id_for [claimed] args{task_id}
+ *   _goal_mode_handoff_rejection  slermes_cli.kanban._goal_mode_handoff_rejection
  *                             [claimed]                      args{task?,evidence}
  *   kb.get_task               kanban_db.get_task(conn, tid)  args{conn,tid}
  *   kb.read_worker_log        kanban_db.read_worker_log(task_id, tail_bytes=)
@@ -115,7 +115,7 @@
 #include <stdarg.h>
 #include <stdbool.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── universal seam plumbing ── */
 
@@ -591,7 +591,7 @@ static json_t *kc_err(kc_io_t *io, const char *msg, double rc) {
 
 /* ═══════════════════════ ported targets ═══════════════════════ */
 
-/* PoP: kc_none_profile @ hermes_cli/kanban.py:_none_profile */
+/* PoP: kc_none_profile @ slermes_cli/kanban.py:_none_profile */
 static json_t *kc_none_profile(const json_t *value) {
     if (!value || value->type != JSON_STRING)
         return kc_raise_fmt("AttributeError", "'%s' object has no attribute 'lower'",
@@ -604,7 +604,7 @@ static json_t *kc_none_profile(const json_t *value) {
     return json_copy(value);
 }
 
-/* PoP: kc_parse_metadata_flag @ hermes_cli/kanban.py:_parse_metadata_flag */
+/* PoP: kc_parse_metadata_flag @ slermes_cli/kanban.py:_parse_metadata_flag */
 static json_t *kc_parse_metadata_flag(kc_io_t *io, const json_t *raw) {
     json_t *out = json_array();
     if (!kc_truthy(raw)) {
@@ -655,7 +655,7 @@ static json_t *kc_parse_metadata_flag(kc_io_t *io, const json_t *raw) {
     return out;
 }
 
-/* PoP: kc_joined_words @ hermes_cli/kanban.py:_joined_words */
+/* PoP: kc_joined_words @ slermes_cli/kanban.py:_joined_words */
 static json_t *kc_joined_words(const json_t *words) {
     if (!kc_truthy(words)) return NULL;
     json_t *err = NULL;
@@ -668,7 +668,7 @@ static json_t *kc_joined_words(const json_t *words) {
     return r;
 }
 
-/* PoP: kc_stripped_or_none @ hermes_cli/kanban.py:_stripped_or_none */
+/* PoP: kc_stripped_or_none @ slermes_cli/kanban.py:_stripped_or_none */
 static json_t *kc_stripped_or_none(const json_t *value) {
     if (!value || value->type == JSON_NULL) return NULL;
     if (value->type != JSON_STRING)
@@ -680,7 +680,7 @@ static json_t *kc_stripped_or_none(const json_t *value) {
     return r;
 }
 
-/* PoP: kc_ok_or_err @ hermes_cli/kanban.py:_ok_or_err */
+/* PoP: kc_ok_or_err @ slermes_cli/kanban.py:_ok_or_err */
 static json_t *kc_ok_or_err(kc_io_t *io, const json_t *ok, const char *fail,
                             const char *done) {
     if (!kc_truthy(ok)) return kc_err(io, fail, 1);
@@ -690,7 +690,7 @@ static json_t *kc_ok_or_err(kc_io_t *io, const json_t *ok, const char *fail,
     return json_number(0);
 }
 
-/* PoP: kc_bulk_ids @ hermes_cli/kanban.py:_bulk_ids */
+/* PoP: kc_bulk_ids @ slermes_cli/kanban.py:_bulk_ids */
 static json_t *kc_bulk_ids(const json_t *args) {
     json_t *tid = kc_ns_attr(args, "task_id");
     if (kc_is_raise(tid)) return tid;
@@ -713,7 +713,7 @@ static json_t *kc_bulk_ids(const json_t *args) {
     return out;
 }
 
-/* PoP: kc_require_ids @ hermes_cli/kanban.py:_require_ids */
+/* PoP: kc_require_ids @ slermes_cli/kanban.py:_require_ids */
 static json_t *kc_require_ids(kc_io_t *io, const json_t *args) {
     json_t *tids = kc_ns_attr(args, "task_ids");
     if (kc_is_raise(tids)) return tids;
@@ -740,7 +740,7 @@ static json_t *kc_require_ids(kc_io_t *io, const json_t *args) {
     return out;
 }
 
-/* PoP: kc_print_diagnostics @ hermes_cli/kanban.py:_print_diagnostics */
+/* PoP: kc_print_diagnostics @ slermes_cli/kanban.py:_print_diagnostics */
 static json_t *kc_print_diagnostics(kc_io_t *io, const json_t *diags,
                                     const char *indent, int with_kind) {
     if (!diags || diags->type != JSON_ARRAY)
@@ -876,7 +876,7 @@ static json_t *kc_print_diagnostics(kc_io_t *io, const json_t *diags,
     return NULL;
 }
 
-/* PoP: kc_print_section @ hermes_cli/kanban.py:_print_section */
+/* PoP: kc_print_section @ slermes_cli/kanban.py:_print_section */
 static json_t *kc_print_section(kc_io_t *io, const char *title, const json_t *lines) {
     json_t *r = kc_print_empty(io);
     if (kc_is_raise(r)) return r;
@@ -895,7 +895,7 @@ static json_t *kc_print_section(kc_io_t *io, const char *title, const json_t *li
     return NULL;
 }
 
-/* PoP: kc_rows_by_task @ hermes_cli/kanban.py:_rows_by_task */
+/* PoP: kc_rows_by_task @ slermes_cli/kanban.py:_rows_by_task */
 static json_t *kc_rows_by_task(kc_io_t *io, const json_t *conn, const char *table,
                                const json_t *ids) {
     (void)conn;  /* the conn double's .execute fires the seam below */
@@ -952,7 +952,7 @@ static json_t *kc_rows_by_task(kc_io_t *io, const json_t *conn, const char *tabl
     return by;
 }
 
-/* PoP: kc_goal_gate_error @ hermes_cli/kanban.py:_goal_gate_error */
+/* PoP: kc_goal_gate_error @ slermes_cli/kanban.py:_goal_gate_error */
 static json_t *kc_goal_gate_error(kc_io_t *io, const json_t *conn, const char *tid,
                                   const char *evidence, const char *handoff,
                                   const char *blocked_hint, const char *continue_hint) {
@@ -994,7 +994,7 @@ static json_t *kc_goal_gate_error(kc_io_t *io, const json_t *conn, const char *t
     return out;
 }
 
-/* PoP: kc_commented @ hermes_cli/kanban.py:_commented
+/* PoP: kc_commented @ slermes_cli/kanban.py:_commented
  * Returns the run(tid) closure as a descriptor; kc_commented_run drives it. */
 static json_t *kc_commented(const json_t *conn, const json_t *reason,
                             const json_t *author, const char *prefix) {
@@ -1031,7 +1031,7 @@ static json_t *kc_commented_run(kc_io_t *io, const json_t *closure, const char *
     return kc_call(io, "op", args);
 }
 
-/* PoP: kc_caller_identity_for_target @ hermes_cli/kanban.py:_caller_identity_for_target */
+/* PoP: kc_caller_identity_for_target @ slermes_cli/kanban.py:_caller_identity_for_target */
 static json_t *kc_caller_identity_for_target(kc_io_t *io, const json_t *platform,
                                              const json_t *chat_id,
                                              const json_t *thread_id,
@@ -1045,8 +1045,8 @@ static json_t *kc_caller_identity_for_target(kc_io_t *io, const json_t *platform
     }
     /* str(get_session_env(K, "")).lower() != str(platform or "").lower() —
      * the three comparisons short-circuit left to right. */
-    const char *keys[3] = {"HERMES_SESSION_PLATFORM", "HERMES_SESSION_CHAT_ID",
-                           "HERMES_SESSION_THREAD_ID"};
+    const char *keys[3] = {"SLERMES_SESSION_PLATFORM", "SLERMES_SESSION_CHAT_ID",
+                           "SLERMES_SESSION_THREAD_ID"};
     const json_t *vals[3] = {platform, chat_id, thread_id};
     int lower[3] = {1, 0, 0};
     int mismatch = 0;
@@ -1073,7 +1073,7 @@ static json_t *kc_caller_identity_for_target(kc_io_t *io, const json_t *platform
         json_append(out, user_id_alt ? json_copy(user_id_alt) : json_null());
         return out;
     }
-    const char *ukeys[2] = {"HERMES_SESSION_USER_ID", "HERMES_SESSION_USER_ID_ALT"};
+    const char *ukeys[2] = {"SLERMES_SESSION_USER_ID", "SLERMES_SESSION_USER_ID_ALT"};
     for (int i = 0; i < 2; i++) {
         json_t *args = json_object();
         json_set(args, "key", json_string(ukeys[i]));
@@ -1090,7 +1090,7 @@ static json_t *kc_caller_identity_for_target(kc_io_t *io, const json_t *platform
     return out;
 }
 
-/* PoP: kc_run_triage_sweep @ hermes_cli/kanban.py:_run_triage_sweep */
+/* PoP: kc_run_triage_sweep @ slermes_cli/kanban.py:_run_triage_sweep */
 static json_t *kc_run_triage_sweep(kc_io_t *io, const json_t *args, const char *verb,
                                    const char *json_key, const json_t *json_fields) {
     int all_flag = kc_truthy(kc_getattr_b(args, "all_triage"));
@@ -1231,7 +1231,7 @@ static json_t *kc_run_triage_sweep(kc_io_t *io, const json_t *args, const char *
     return json_number((ok_count > 0 || ids_empty) ? 0 : 1);
 }
 
-/* PoP: kc_retitled_suffix @ hermes_cli/kanban.py:_retitled_suffix */
+/* PoP: kc_retitled_suffix @ slermes_cli/kanban.py:_retitled_suffix */
 static json_t *kc_retitled_suffix(const json_t *outcome) {
     json_t *nt = kc_ns_attr(outcome, "new_title");
     if (kc_is_raise(nt)) return nt;
@@ -1245,7 +1245,7 @@ static json_t *kc_retitled_suffix(const json_t *outcome) {
     return r;
 }
 
-/* PoP: kc_decompose_ok_line @ hermes_cli/kanban.py:_decompose_ok_line */
+/* PoP: kc_decompose_ok_line @ slermes_cli/kanban.py:_decompose_ok_line */
 static json_t *kc_decompose_ok_line(const json_t *o) {
     json_t *fanout = kc_ns_attr(o, "fanout");
     if (kc_is_raise(fanout)) return fanout;
@@ -1293,7 +1293,7 @@ static json_t *kc_decompose_ok_line(const json_t *o) {
     return r;
 }
 
-/* PoP: kc_cmd_log @ hermes_cli/kanban.py:_cmd_log */
+/* PoP: kc_cmd_log @ slermes_cli/kanban.py:_cmd_log */
 static json_t *kc_cmd_log(kc_io_t *io, const json_t *args) {
     json_t *tid = kc_ns_attr(args, "task_id");
     if (kc_is_raise(tid)) return tid;
@@ -1337,7 +1337,7 @@ static json_t *kc_cmd_log(kc_io_t *io, const json_t *args) {
     return json_number(0);
 }
 
-/* PoP: kc_cmd_request_changes @ hermes_cli/kanban.py:_cmd_request_changes */
+/* PoP: kc_cmd_request_changes @ slermes_cli/kanban.py:_cmd_request_changes */
 static json_t *kc_cmd_request_changes(kc_io_t *io, const json_t *args) {
     json_t *tid = kc_ns_attr(args, "task_id");
     if (kc_is_raise(tid)) return tid;

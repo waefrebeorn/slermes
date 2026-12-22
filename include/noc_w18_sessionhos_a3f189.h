@@ -1,6 +1,6 @@
 /*
  * noc_w18_sessionhos_a3f189.h — public C API for the real C11 port of
- *   upstream Hermes gateway/session_hosted_members.py.
+ *   upstream Slermes gateway/session_hosted_members.py.
  *
  * PoP: w18_sessionhos_a3f189_member_roster      @ gateway/session_hosted_members.py:member_roster
  * PoP: w18_sessionhos_a3f189_served             @ gateway/session_hosted_members.py:_served
@@ -15,7 +15,7 @@
 #ifndef NOC_W18_SESSIONHOS_A3F189_H
 #define NOC_W18_SESSIONHOS_A3F189_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -73,7 +73,7 @@ json_t *w18_sessionhos_a3f189_refuse_unseatable(const json_t *members,
 /* str(Path(value)) on this (Windows) host: '/' -> '\', '.' parts dropped. */
 char *w18_sessionhos_a3f189_path_str(const char *value);
 
-/* hermes_constants.hermes_home_key: resolved home, normcased. */
+/* slermes_constants.slermes_home_key: resolved home, normcased. */
 char *w18_sessionhos_a3f189_home_key(const char *value);
 
 /* gateway.hosted_rooms_common.IDENTIFIER_RE.fullmatch(name). */

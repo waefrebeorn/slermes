@@ -8,7 +8,7 @@
 #ifndef _POSIX_C_SOURCE
 #define _POSIX_C_SOURCE 200809L
 #endif
-#include "hermes_reactions.h"
+#include "slermes_reactions.h"
 
 #include <stdlib.h>
 #include <string.h>

@@ -6,9 +6,9 @@
  * file-scope state of its own.
  */
 #include "tui_stream.h"
-#include "hermes_cli.h"
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
+#include "slermes_cli.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
 #include "tui_views.h"
 #include <curses.h>
 #include <string.h>
@@ -28,7 +28,7 @@
 #include <locale.h>
 #include "budget_tracker.h"
 #include "provider_metadata.h"
-#include "hermes_plugin.h"
+#include "slermes_plugin.h"
 #include "plugin.h"
 #include "tui_eventpub.h"
 #include "tui_slash_worker.h"

@@ -1,10 +1,10 @@
 /*
- * session_prune.c — C home for upstream Hermes gateway/session_prune.py.
+ * session_prune.c — C home for upstream Slermes gateway/session_prune.py.
  *
  * PoP: w8_sessionprun_f0679c_filters @ gateway/session_prune.py:_filters
  * PoP: w8_sessionprun_f0679c_prune_guard @ gateway/session_prune.py:prune
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w8_sessionprun_f0679c.h"

@@ -1,10 +1,10 @@
 /*
- * session_picker_fields.c — C port of upstream Hermes gateway/session_picker_fields.py.
+ * session_picker_fields.c — C port of upstream Slermes gateway/session_picker_fields.py.
  *
  * PoP: w17_sessionpic_8975aa_live_picker_page @ gateway/session_picker_fields.py:live_picker_page
  */
 #include "noc_w17_sessionpic_8975aa.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 json_t *w17_sessionpic_8975aa_live_picker_page(const json_t *sessions,

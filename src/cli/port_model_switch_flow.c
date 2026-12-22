@@ -1,11 +1,11 @@
-/* port_model_switch_flow.c — hermes_cli/model_switch.py switching FLOW.
+/* port_model_switch_flow.c — slermes_cli/model_switch.py switching FLOW.
  *
  * Decision-sequence port: alias resolution ordering, PATH A / PATH B
  * routing, the validation chain, direct-alias credential decisions and the
  * config-write / rollback branches. All file/network/config/credential I/O
  * rides the injected universal seam (msf_call); the harness scripts results
  * and records the ordered trace the oracle diffs against LIVE
- * hermes_cli/model_switch.py driven under the same scripts.
+ * slermes_cli/model_switch.py driven under the same scripts.
  *
  * Representation contract: see include/port_model_switch_flow.h.
  * libjson-only (default oracle deps suffice).
@@ -908,7 +908,7 @@ static json_t *msf_route_alias_fallback(msf_ctx *ctx, json_t *st, const char *ke
 
 /* ── ported leaves ───────────────────────────────────────────────────────── */
 
-/* PoP: msf_provider_identity @ hermes_cli/model_switch.py:_provider_identity */
+/* PoP: msf_provider_identity @ slermes_cli/model_switch.py:_provider_identity */
 json_t *msf_provider_identity(msf_ctx *ctx, const char *name, const json_t *user_providers,
                               const json_t *custom_providers) {
     json_t *pdef = NULL;
@@ -931,7 +931,7 @@ json_t *msf_provider_identity(msf_ctx *ctx, const char *name, const json_t *user
     return msf_call(ctx, "normalize_provider", args);
 }
 
-/* PoP: msf_external_process_catalog @ hermes_cli/model_switch.py:_external_process_catalog */
+/* PoP: msf_external_process_catalog @ slermes_cli/model_switch.py:_external_process_catalog */
 json_t *msf_external_process_catalog(msf_ctx *ctx, const char *provider) {
     json_t *args = json_object();
     msf_arg_str(args, "provider", provider);
@@ -961,7 +961,7 @@ json_t *msf_external_process_catalog(msf_ctx *ctx, const char *provider) {
     return out;
 }
 
-/* PoP: msf_external_process_match @ hermes_cli/model_switch.py:_external_process_match */
+/* PoP: msf_external_process_match @ slermes_cli/model_switch.py:_external_process_match */
 json_t *msf_external_process_match(msf_ctx *ctx, const json_t *catalog, const json_t *aliases,
                                    const char *typed, const char *provider) {
     char *wanted = msf_strip_lower(typed);
@@ -1004,7 +1004,7 @@ json_t *msf_external_process_match(msf_ctx *ctx, const json_t *catalog, const js
     return NULL;
 }
 
-/* PoP: msf_aggregator_catalog_match @ hermes_cli/model_switch.py:_aggregator_catalog_match */
+/* PoP: msf_aggregator_catalog_match @ slermes_cli/model_switch.py:_aggregator_catalog_match */
 json_t *msf_aggregator_catalog_match(msf_ctx *ctx, const char *new_model, const json_t *catalog) {
     (void)ctx;
     char *wanted = msf_lower(new_model);
@@ -1033,7 +1033,7 @@ json_t *msf_aggregator_catalog_match(msf_ctx *ctx, const char *new_model, const 
     return NULL;
 }
 
-/* PoP: msf_config_declares_model @ hermes_cli/model_switch.py:_config_declares_model */
+/* PoP: msf_config_declares_model @ slermes_cli/model_switch.py:_config_declares_model */
 json_t *msf_config_declares_model(msf_ctx *ctx, const char *new_model, const char *target_provider,
                                   const char *base_url, const json_t *user_providers,
                                   const json_t *custom_providers) {
@@ -1082,7 +1082,7 @@ json_t *msf_config_declares_model(msf_ctx *ctx, const char *new_model, const cha
     return json_bool(found);
 }
 
-/* PoP: msf_unknown_provider_message @ hermes_cli/model_switch.py:_unknown_provider_message */
+/* PoP: msf_unknown_provider_message @ slermes_cli/model_switch.py:_unknown_provider_message */
 json_t *msf_unknown_provider_message(msf_ctx *ctx, const char *explicit_provider) {
     json_t *args = json_object();
     msf_arg_str(args, "provider", explicit_provider);
@@ -1096,7 +1096,7 @@ json_t *msf_unknown_provider_message(msf_ctx *ctx, const char *explicit_provider
     }
     json_free(moved);
     msf_sb sb; msf_sb_init(&sb);
-    msf_sb_appendf(&sb, "Unknown provider '%s'. Check 'hermes model' for available "
+    msf_sb_appendf(&sb, "Unknown provider '%s'. Check 'slermes model' for available "
                         "providers, or define it in config.yaml under 'providers:'.",
                    explicit_provider);
     json_t *issues = msf_call(ctx, "validate_config_structure", json_object());
@@ -1105,7 +1105,7 @@ json_t *msf_unknown_provider_message(msf_ctx *ctx, const char *explicit_provider
         if (msf_exc_is_exception(ctx)) msf_exc_clear(ctx);
         else { free(sb.buf); return NULL; }
     } else if (msf_truthy(issues)) {
-        msf_sb_append(&sb, "\n\nRun 'hermes doctor' \xe2\x80\x94 config issues detected:");
+        msf_sb_append(&sb, "\n\nRun 'slermes doctor' \xe2\x80\x94 config issues detected:");
         size_t n = issues->c.count < 3 ? issues->c.count : 3;
         for (size_t i = 0; i < n; i++)
             msf_sb_appendf(&sb, "\n  \xe2\x80\xa2 %s",
@@ -1115,7 +1115,7 @@ json_t *msf_unknown_provider_message(msf_ctx *ctx, const char *explicit_provider
     return msf_sb_json(&sb);
 }
 
-/* PoP: msf_aggregator_alias_error @ hermes_cli/model_switch.py:_aggregator_alias_error */
+/* PoP: msf_aggregator_alias_error @ slermes_cli/model_switch.py:_aggregator_alias_error */
 json_t *msf_aggregator_alias_error(msf_ctx *ctx, const char *explicit_provider, const char *target_provider,
                                    const char *current_provider, const json_t *user_providers,
                                    const json_t *custom_providers) {
@@ -1170,7 +1170,7 @@ json_t *msf_aggregator_alias_error(msf_ctx *ctx, const char *explicit_provider, 
     return msf_sb_json(&sb);
 }
 
-/* PoP: msf_resolve_alias @ hermes_cli/model_switch.py:resolve_alias */
+/* PoP: msf_resolve_alias @ slermes_cli/model_switch.py:resolve_alias */
 json_t *msf_resolve_alias(msf_ctx *ctx, const char *raw_input, const char *current_provider,
                           const json_t *user_providers, const json_t *custom_providers) {
     char *key = msf_strip_lower(raw_input);
@@ -1350,7 +1350,7 @@ out:
     return result;
 }
 
-/* PoP: msf_apply_direct_alias_endpoint @ hermes_cli/model_switch.py:_apply_direct_alias_endpoint */
+/* PoP: msf_apply_direct_alias_endpoint @ slermes_cli/model_switch.py:_apply_direct_alias_endpoint */
 json_t *msf_apply_direct_alias_endpoint(msf_ctx *ctx, json_t *st, const json_t *da) {
     json_t *args = json_object();
     msf_arg_copy(args, "alias", da);
@@ -1453,7 +1453,7 @@ json_t *msf_apply_direct_alias_endpoint(msf_ctx *ctx, json_t *st, const json_t *
     return NULL;
 }
 
-/* PoP: msf_route_explicit_provider @ hermes_cli/model_switch.py:_route_explicit_provider */
+/* PoP: msf_route_explicit_provider @ slermes_cli/model_switch.py:_route_explicit_provider */
 json_t *msf_route_explicit_provider(msf_ctx *ctx, json_t *st) {
     const char *ep = json_get_str(st, "explicit_provider", "");
     json_t *args = json_object();
@@ -1571,7 +1571,7 @@ json_t *msf_route_explicit_provider(msf_ctx *ctx, json_t *st) {
     return NULL;
 }
 
-/* PoP: msf_route_configured_provider @ hermes_cli/model_switch.py:_route_configured_provider */
+/* PoP: msf_route_configured_provider @ slermes_cli/model_switch.py:_route_configured_provider */
 json_t *msf_route_configured_provider(msf_ctx *ctx, json_t *st) {
     json_t *args = json_object();
     msf_arg_str(args, "model_name", json_get_str(st, "new_model", ""));
@@ -1636,7 +1636,7 @@ json_t *msf_route_configured_provider(msf_ctx *ctx, json_t *st) {
     return json_bool(true);
 }
 
-/* PoP: msf_route_from_model_input @ hermes_cli/model_switch.py:_route_from_model_input */
+/* PoP: msf_route_from_model_input @ slermes_cli/model_switch.py:_route_from_model_input */
 json_t *msf_route_from_model_input(msf_ctx *ctx, json_t *st) {
     const char *raw = json_get_str(st, "raw_input", "");
     const char *cur = json_get_str(st, "current_provider", "");
@@ -1789,7 +1789,7 @@ json_t *msf_route_from_model_input(msf_ctx *ctx, json_t *st) {
     return NULL;
 }
 
-/* PoP: msf_validate_switch @ hermes_cli/model_switch.py:_validate_switch */
+/* PoP: msf_validate_switch @ slermes_cli/model_switch.py:_validate_switch */
 json_t *msf_validate_switch(msf_ctx *ctx, json_t *st) {
     char *nm = msf_resolve_named_custom_model_id(ctx, json_get_str(st, "new_model", ""),
                                                  json_get_str(st, "target_provider", ""),
@@ -1945,7 +1945,7 @@ json_t *msf_validate_switch(msf_ctx *ctx, json_t *st) {
 static const char *MSF_ENDPOINT_CREDENTIAL_KEYS[] = {"api_key", "api"};
 static const char *MSF_ENDPOINT_KEY_POINTER_KEYS[] = {"key_env", "api_key_env"};
 
-/* PoP: msf_selection_route_changed @ hermes_cli/model_switch.py:selection_route_changed */
+/* PoP: msf_selection_route_changed @ slermes_cli/model_switch.py:selection_route_changed */
 json_t *msf_selection_route_changed(msf_ctx *ctx, const json_t *model_cfg, const json_t *result) {
     char *mp = msf_str_or_empty(json_obj_get(model_cfg, "provider"));
     char *mpl = msf_strip_lower(mp);
@@ -1971,7 +1971,7 @@ json_t *msf_selection_route_changed(msf_ctx *ctx, const json_t *model_cfg, const
     return json_bool(changed);
 }
 
-/* PoP: msf_model_selection_config_updates @ hermes_cli/model_switch.py:model_selection_config_updates */
+/* PoP: msf_model_selection_config_updates @ slermes_cli/model_switch.py:model_selection_config_updates */
 json_t *msf_model_selection_config_updates(msf_ctx *ctx, const json_t *result,
                                            const json_t *current_model_cfg) {
     const json_t *model_cfg = msf_is_obj(current_model_cfg) ? current_model_cfg : NULL;
@@ -2024,7 +2024,7 @@ json_t *msf_model_selection_config_updates(msf_ctx *ctx, const json_t *result,
     return updates;
 }
 
-/* PoP: msf_merge_selection_updates @ hermes_cli/model_switch.py:_merge_selection_updates */
+/* PoP: msf_merge_selection_updates @ slermes_cli/model_switch.py:_merge_selection_updates */
 json_t *msf_merge_selection_updates(msf_ctx *ctx, const json_t *model_cfg, const json_t *updates,
                                     bool mask_cleared) {
     (void)ctx;
@@ -2042,7 +2042,7 @@ json_t *msf_merge_selection_updates(msf_ctx *ctx, const json_t *model_cfg, const
     return out;
 }
 
-/* PoP: msf_apply_model_selection @ hermes_cli/model_switch.py:apply_model_selection */
+/* PoP: msf_apply_model_selection @ slermes_cli/model_switch.py:apply_model_selection */
 json_t *msf_apply_model_selection(msf_ctx *ctx, const json_t *model_cfg, const json_t *result,
                                   bool mask_cleared) {
     json_t *updates = msf_model_selection_config_updates(ctx, result, model_cfg);
@@ -2052,7 +2052,7 @@ json_t *msf_apply_model_selection(msf_ctx *ctx, const json_t *model_cfg, const j
     return merged;
 }
 
-/* PoP: msf_persist_model_selection @ hermes_cli/model_switch.py:persist_model_selection */
+/* PoP: msf_persist_model_selection @ slermes_cli/model_switch.py:persist_model_selection */
 json_t *msf_persist_model_selection(msf_ctx *ctx, const json_t *result, const char *config_path) {
     char *path = NULL;
     if (config_path && config_path[0]) {

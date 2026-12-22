@@ -7,7 +7,7 @@
  * _get_disabled_skill_names / _parse_frontmatter / skill_matches_platform /
  * skill_matches_environment / the setup + plugin helpers) are SEAMED here as
  * universal-seam calls; every foreign-module call (agent.skill_utils,
- * hermes_cli.plugins, plugins.memory, tools.terminal_scope / env_passthrough /
+ * slermes_cli.plugins, plugins.memory, tools.terminal_scope / env_passthrough /
  * credential_files / hosted_tool_policy, the clock, the filesystem and the
  * logger) rides the SAME seam. Ported targets call each other REAL (internal
  * composition); pure Path algebra (parts / join / parent / name / stem /
@@ -63,7 +63,7 @@
  *      _is_skill_support_path {path} -> bool            (skill_utils alias)
  *      parse_qualified_name {name} -> [namespace,bare]
  *      is_valid_namespace {candidate} -> bool
- *      discover_plugins {} -> null                      (hermes_cli.plugins)
+ *      discover_plugins {} -> null                      (slermes_cli.plugins)
  *      get_plugin_manager {} -> pm dict
  *      pm.find_plugin_skill {name} -> path|null
  *      pm.remove_plugin_skill {name} -> null
@@ -137,7 +137,7 @@
 static const char SKT_AMBIGUOUS_PREFIX[] = "Ambiguous skill name ";
 static const char *SKT_EXCLUDED_DIRS[] = {
     ".git", ".github", ".hub", ".archive", ".curator_backups", ".locks",
-    ".hermes-dist", ".venv", "venv", "node_modules", "site-packages",
+    ".slermes-dist", ".venv", "venv", "node_modules", "site-packages",
     "__pycache__", ".tox", ".nox", ".pytest_cache", ".mypy_cache", ".ruff_cache",
 };
 static const char *SKT_SUPPORT_DIRS[] = {"references", "templates", "assets", "scripts"};
@@ -1690,7 +1690,7 @@ static json_t *skt_skill_readiness(skt_env *e, const json_t *in) {
         char *js = skt_join_strs(refused, ", ");
         skt_buf b; skt_buf_init(&b);
         skt_buf_add(&b, js);
-        skt_buf_add(&b, " is a Hermes-managed credential and is never passed to the terminal or execute_code; commands in this skill that need it will not see it.");
+        skt_buf_add(&b, " is a Slermes-managed credential and is never passed to the terminal or execute_code; commands in this skill that need it will not see it.");
         json_set(extras, "env_passthrough_refused", json_string(b.s));
         free(js); free(b.s);
     }
@@ -1935,7 +1935,7 @@ static json_t *skt_locate_skill(skt_env *e, const json_t *in) {
                 skt_buf_add(&b, "Project skill '"); skt_buf_add(&b, name);
                 skt_buf_add(&b, "' is quarantined: the security scan flagged its content as dangerous. It will not load until the repo's skill content changes and passes a re-scan.");
                 json_t *extra = json_object();
-                json_set(extra, "hint", json_string("Inspect the skill in the repo checkout, or untrust the repo with `hermes skills untrust`."));
+                json_set(extra, "hint", json_string("Inspect the skill in the repo checkout, or untrust the repo with `slermes skills untrust`."));
                 json_t *fa = json_object();
                 json_set(fa, "error", json_string(b.s));
                 json_set(fa, "extra", extra);
@@ -2023,7 +2023,7 @@ static json_t *skt_log_security_warnings(skt_env *e, const json_t *in) {
     json_free(ua);
     if (!under) {
         skt_buf b; skt_buf_init(&b);
-        skt_buf_add(&b, "skill file is outside the trusted skills directory (~/.hermes/skills/): ");
+        skt_buf_add(&b, "skill file is outside the trusted skills directory (~/.slermes/skills/): ");
         skt_buf_add(&b, skill_md);
         json_append(warnings, json_string(b.s)); free(b.s);
     }

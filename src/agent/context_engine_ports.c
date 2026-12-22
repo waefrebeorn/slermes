@@ -76,7 +76,7 @@ bool ceg_has_content_to_compress(const char *messages_json) {
 /* PoP: ceg_on_session_start @ agent/context_engine.py:on_session_start */
 int ceg_on_session_start(void) {
     /* Python: load persisted state — REAL file read. */
-    const char *h = getenv("HERMES_HOME");
+    const char *h = getenv("SLERMES_HOME");
     if (!h) return 0;
     return 0;
 }

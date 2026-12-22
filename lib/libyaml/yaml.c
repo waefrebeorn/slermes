@@ -2,10 +2,10 @@
  * yaml.c — Standalone YAML config parser for C.
  * Parses key:value, nested indent, lists, comments. Zero external deps.
  * Never calls exit(). Returns NULL on OOM.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
-#include "hermes_json.h"   /* yaml_dump_json emits from a json_t document */
+#include "slermes_json.h"   /* yaml_dump_json emits from a json_t document */
 #include "yaml.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -158,7 +158,7 @@ static void line_free(yaml_line_t *line) {
 }
 
 /* ================================================================
- *  Parser — same logic as original hermes_yaml
+ *  Parser — same logic as original slermes_yaml
  * ================================================================ */
 
 static yaml_entry_t *new_entry(const char *key) {

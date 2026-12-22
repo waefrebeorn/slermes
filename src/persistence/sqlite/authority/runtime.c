@@ -1,5 +1,5 @@
 /*
- * runtime.c -- real C11 port of upstream Hermes
+ * runtime.c -- real C11 port of upstream Slermes
  *   persistence/sqlite/authority/runtime.py (module-level pure helpers).
  *
  * ``SQLiteSessionRuntimeRepository`` is a DB wrapper (refusals + store holder + one
@@ -12,7 +12,7 @@
  * PoP: w19_runtime_3ded45_legacy_prepared @ persistence/sqlite/authority/runtime.py:_legacy_prepared
  * PoP: w19_runtime_3ded45_chat_params @ persistence/sqlite/authority/runtime.py:_chat_params
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w19_runtime_3ded45.h"
 #include <stdio.h>

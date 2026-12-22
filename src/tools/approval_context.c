@@ -1,5 +1,5 @@
 /*
- * approval_context.c - C home for upstream Hermes tools/approval_context.py.
+ * approval_context.c - C home for upstream Slermes tools/approval_context.py.
  *
  * PoP: w9_approvalcon_d5abfd_normalize_mode @ tools/approval_context.py:_normalize_approval_mode
  * PoP: w9_approvalcon_d5abfd_format_window @ tools/approval_context.py:format_approval_window
@@ -9,7 +9,7 @@
  */
 #include "noc_w9_approvalcon_d5abfd.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <errno.h>
 #include <math.h>
@@ -107,8 +107,8 @@ struct json_t *w9_approvalcon_d5abfd_prompt_authority(const struct json_t *req, 
                                     const struct json_t *approvers) {
     struct json_t *out = json_object();
     const char *names[3] = {"requester_id", "requester_name", "chat_type"};
-    const char *envs[3] = {"HERMES_SESSION_ACTOR_ID", "HERMES_SESSION_ACTOR_NAME",
-                            "HERMES_SESSION_CHAT_TYPE"};
+    const char *envs[3] = {"SLERMES_SESSION_ACTOR_ID", "SLERMES_SESSION_ACTOR_NAME",
+                            "SLERMES_SESSION_CHAT_TYPE"};
     for (int i = 0; i < 3; ++i) {
         struct json_t *v = req ? json_obj_get(req, names[i]) : NULL;
         char *s;

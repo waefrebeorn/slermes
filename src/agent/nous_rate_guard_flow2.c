@@ -69,7 +69,7 @@
  *   - |wait| < 1e15 (so int(wait) is exact in a C long long).
  * =========================================================================== */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>

@@ -7,8 +7,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <math.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── gateway/hosted_room_discussion.py: discussion + event + task cluster ── */
 

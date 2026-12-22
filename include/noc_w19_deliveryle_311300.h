@@ -1,7 +1,7 @@
 /* noc_w19_deliveryle_311300.h - public C API for persistence/sqlite/gateway/_delivery_ledger.py. */
 #ifndef NOC_W19_DELIVERYLE_311300_H
 #define NOC_W19_DELIVERYLE_311300_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

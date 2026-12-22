@@ -1,13 +1,13 @@
 #ifndef NOC_W21_SESSIONSCM_34A9F9_H
 #define NOC_W21_SESSIONSCM_34A9F9_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/sessions_cmd_journal_mode.py (gate w21_sessionscm_34a9f9).
+/* Port of slermes_cli/sessions_cmd_journal_mode.py (gate w21_sessionscm_34a9f9).
  *
  * `cmd_set_journal_mode` is a console command: its whole observable behaviour is
  * the lines it prints and the exit code it returns. The store admin, the
@@ -29,7 +29,7 @@ extern "C" {
  * the messages.
  */
 
-/* PoP: w21_sessionscm_34a9f9_run_set_journal_mode @ hermes_cli/sessions_cmd_journal_mode.py:cmd_set_journal_mode
+/* PoP: w21_sessionscm_34a9f9_run_set_journal_mode @ slermes_cli/sessions_cmd_journal_mode.py:cmd_set_journal_mode
  * Never NULL. code 0 when the mode was already set or the flip succeeded, 1 for
  * the no-file / no-database / PersistenceError refusals. */
 json_t *w21_sessionscm_34a9f9_run_set_journal_mode(const json_t *req);

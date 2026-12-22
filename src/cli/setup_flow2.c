@@ -1,5 +1,5 @@
 /*
- * setup_flow2.c — FLOW cores + leaves of hermes_cli/setup.py (LIVE authority)
+ * setup_flow2.c — FLOW cores + leaves of slermes_cli/setup.py (LIVE authority)
  * that NO existing PoP claims: the print/info/banner emit leaves, the env-var
  * prompt-and-save leaf, the module-probe leaf, the number/int-setting prompt
  * leaves, the consent-completion leaf, the wizard orchestrators (run_setup_wizard,
@@ -81,12 +81,12 @@
  *   _skip_configured_section    setup_migration._skip_configured_section [claimed]
  *   setup_gateway               setup_platforms.setup_gateway [claimed] {config}
  *   load_config / save_config / get_config_path / get_env_path /
- *   get_hermes_home / get_env_value / ensure_hermes_home / save_env_value
- *                               hermes_cli.config helpers
- *   is_managed / managed_error  hermes_cli.config (in-function import)
- *   backup_config               hermes_cli.config_backups.backup_config
+ *   get_slermes_home / get_env_value / ensure_slermes_home / save_env_value
+ *                               slermes_cli.config helpers
+ *   is_managed / managed_error  slermes_cli.config (in-function import)
+ *   backup_config               slermes_cli.config_backups.backup_config
  *   backup_path.exists          the returned backup path's .exists()
- *   get_active_provider         hermes_cli.auth.get_active_provider
+ *   get_active_provider         slermes_cli.auth.get_active_provider
  *   offer_agent_import          setup_agent_import.offer_agent_import
  *   run_portal_one_shot         setup_quick._run_portal_one_shot
  *   _print_setup_summary        setup_summary._print_setup_summary
@@ -107,7 +107,7 @@
 #include <stdbool.h>
 #include <math.h>
 #include <errno.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── universal seam plumbing ── */
 
@@ -518,7 +518,7 @@ static const char ST2_BANNER_BOTTOM[] =
     "\xe2\x94\x98";
 
 static const char *const ST2_WIZARD_BANNER[] = {
-    ST2_BAR "             " ST2_CADUCEUS " Hermes Agent Setup Wizard                " ST2_BAR,
+    ST2_BAR "             " ST2_CADUCEUS " Slermes Agent Setup Wizard                " ST2_BAR,
     "\xe2\x94\x9c"
     ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH
     ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH
@@ -527,7 +527,7 @@ static const char *const ST2_WIZARD_BANNER[] = {
     ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH
     ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH ST2_DASH
     "\xe2\x94\xa4",
-    ST2_BAR "  Let's configure your Hermes Agent installation.       " ST2_BAR,
+    ST2_BAR "  Let's configure your Slermes Agent installation.       " ST2_BAR,
     ST2_BAR "  Press Ctrl+C at any time to exit.                     " ST2_BAR
 };
 
@@ -535,7 +535,7 @@ static const char *const ST2_RECONFIG_INFO[] = {
     "Running the full wizard " ST2_EMDASH " each prompt shows your current value.",
     "Press Enter to keep it, or type a new value to change it.",
     "",
-    "Tip: jump straight to a section with 'hermes setup model|terminal|",
+    "Tip: jump straight to a section with 'slermes setup model|terminal|",
     "     gateway|tools|agent', or fill only missing items with --quick."
 };
 
@@ -606,7 +606,7 @@ static void st2_nav_free(st2_nav_t *s) {
 
 /* ── ported leaves ── */
 
-/* PoP: st2_info @ hermes_cli/setup.py:_info */
+/* PoP: st2_info @ slermes_cli/setup.py:_info */
 json_t *st2_info(st2_io_t *io, const json_t *lines) {
     if (!lines || lines->type != JSON_ARRAY) return NULL;
     for (size_t i = 0; i < json_len(lines); i++) {
@@ -626,7 +626,7 @@ json_t *st2_info(st2_io_t *io, const json_t *lines) {
     return NULL;
 }
 
-/* PoP: st2_sub_dict @ hermes_cli/setup.py:_sub_dict */
+/* PoP: st2_sub_dict @ slermes_cli/setup.py:_sub_dict */
 json_t *st2_sub_dict(json_t *parent, const char *key) {
     if (!parent || parent->type != JSON_OBJECT)
         return st2_raise_fmt("AttributeError", "'%s' object has no attribute 'get'",
@@ -639,7 +639,7 @@ json_t *st2_sub_dict(json_t *parent, const char *key) {
     return json_copy(child);
 }
 
-/* PoP: st2_section_rule @ hermes_cli/setup.py:_section_rule */
+/* PoP: st2_section_rule @ slermes_cli/setup.py:_section_rule */
 json_t *st2_section_rule(st2_io_t *io, const char *title) {
     json_t *r = st2_print(io, NULL);
     if (st2_is_raise(r)) return r;
@@ -660,7 +660,7 @@ json_t *st2_section_rule(st2_io_t *io, const char *title) {
     return NULL;
 }
 
-/* PoP: st2_print_banner @ hermes_cli/setup.py:_print_banner */
+/* PoP: st2_print_banner @ slermes_cli/setup.py:_print_banner */
 json_t *st2_print_banner(st2_io_t *io, const json_t *lines) {
     json_t *r = st2_print(io, NULL);
     if (st2_is_raise(r)) return r;
@@ -696,7 +696,7 @@ json_t *st2_print_banner(st2_io_t *io, const json_t *lines) {
     return NULL;
 }
 
-/* PoP: st2_module_installed @ hermes_cli/setup.py:_module_installed */
+/* PoP: st2_module_installed @ slermes_cli/setup.py:_module_installed */
 json_t *st2_module_installed(st2_io_t *io, const char *name) {
     json_t *r = st2_call(io, "find_spec", st2_name_args(name));
     if (st2_is_raise(r)) {
@@ -709,7 +709,7 @@ json_t *st2_module_installed(st2_io_t *io, const char *name) {
     return json_bool(found);
 }
 
-/* PoP: st2_prompt_number @ hermes_cli/setup.py:_prompt_number */
+/* PoP: st2_prompt_number @ slermes_cli/setup.py:_prompt_number */
 json_t *st2_prompt_number(st2_io_t *io, const char *label, const json_t *current,
                           const char *cast) {
     char *def = st2_py_str(current);
@@ -740,7 +740,7 @@ json_t *st2_prompt_number(st2_io_t *io, const char *label, const json_t *current
     return out;   /* NULL == parse ValueError -> None */
 }
 
-/* PoP: st2_prompt_int_setting @ hermes_cli/setup.py:_prompt_int_setting */
+/* PoP: st2_prompt_int_setting @ slermes_cli/setup.py:_prompt_int_setting */
 json_t *st2_prompt_int_setting(st2_io_t *io, json_t *section, const char *key,
                                const char *label, const json_t *current) {
     json_t *v = st2_prompt_number(io, label, current, "int");
@@ -765,7 +765,7 @@ json_t *st2_prompt_int_setting(st2_io_t *io, json_t *section, const char *key,
     return NULL;
 }
 
-/* PoP: st2_prompt_and_save_env_var @ hermes_cli/setup.py:_prompt_and_save_env_var */
+/* PoP: st2_prompt_and_save_env_var @ slermes_cli/setup.py:_prompt_and_save_env_var */
 json_t *st2_prompt_and_save_env_var(st2_io_t *io, const json_t *var,
                                     const char *saved_msg, const char *skipped_msg) {
     if (!var || var->type != JSON_OBJECT)
@@ -798,7 +798,7 @@ json_t *st2_prompt_and_save_env_var(st2_io_t *io, const json_t *var,
     return st2_print_msg(io, "print_warning", skipped_msg);
 }
 
-/* PoP: st2_record_setup_completed @ hermes_cli/setup.py:_record_setup_completed */
+/* PoP: st2_record_setup_completed @ slermes_cli/setup.py:_record_setup_completed */
 json_t *st2_record_setup_completed(st2_io_t *io, const json_t *config) {
     json_t *r = st2_call(io, "offer_consent_if_undecided", st2_config_args(config));
     if (st2_is_raise(r)) return r;
@@ -820,18 +820,18 @@ json_t *st2_record_setup_completed(st2_io_t *io, const json_t *config) {
 
 /* ── navigation state ctors / reset / nested closures ── */
 
-/* PoP: st2_nav_state_reset @ hermes_cli/setup.py:reset */
+/* PoP: st2_nav_state_reset @ slermes_cli/setup.py:reset */
 void st2_nav_state_reset(st2_nav_t *s, int section_index, const json_t *replay) {
     st2_nav_reset_core(s, section_index, replay);
 }
 
-/* PoP: st2_nav_state_init @ hermes_cli/setup.py:_SetupNavigationState.__init__ */
+/* PoP: st2_nav_state_init @ slermes_cli/setup.py:_SetupNavigationState.__init__ */
 void st2_nav_state_init(st2_nav_t *s, int section_index, int prompt_index) {
     st2_nav_reset_core(s, section_index, NULL);
     s->prompt_index = prompt_index;
 }
 
-/* PoP: st2_go_back_init @ hermes_cli/setup.py:_SetupGoBack.__init__ */
+/* PoP: st2_go_back_init @ slermes_cli/setup.py:_SetupGoBack.__init__ */
 json_t *st2_go_back_init(int prompt_index) {
     json_t *o = json_object();
     json_set(o, "prompt_index", json_number((double)prompt_index));
@@ -841,7 +841,7 @@ json_t *st2_go_back_init(int prompt_index) {
     return o;
 }
 
-/* PoP: st2_record_answers @ hermes_cli/setup.py:_record_answers */
+/* PoP: st2_record_answers @ slermes_cli/setup.py:_record_answers */
 void st2_record_answers(const st2_nav_t *state, int section_index,
                         json_t *answers_by_section) {
     if (!state) return;
@@ -850,7 +850,7 @@ void st2_record_answers(const st2_nav_t *state, int section_index,
     json_set(answers_by_section, key, json_copy(state->resolved_choices));
 }
 
-/* PoP: st2_skip @ hermes_cli/setup.py:_skip */
+/* PoP: st2_skip @ slermes_cli/setup.py:_skip */
 json_t *st2_skip(st2_io_t *io, const json_t *config, const char *imported_from,
                  const char *key, const char *label) {
     /* bool(imported_from) and _skip_configured_section(config, key, label)
@@ -865,7 +865,7 @@ json_t *st2_skip(st2_io_t *io, const json_t *config, const char *imported_from,
     return r;
 }
 
-/* PoP: st2_gateway_step @ hermes_cli/setup.py:_gateway_step */
+/* PoP: st2_gateway_step @ slermes_cli/setup.py:_gateway_step */
 json_t *st2_gateway_step(st2_io_t *io, json_t *config, const char *imported_from) {
     json_t *s = st2_skip(io, config, imported_from, "gateway", "Messaging Platforms");
     if (st2_is_raise(s)) return s;
@@ -877,7 +877,7 @@ json_t *st2_gateway_step(st2_io_t *io, json_t *config, const char *imported_from
         json_free(r);
         return NULL;
     }
-    /* from hermes_cli.gateway_setup_service import ensure_gateway_service */
+    /* from slermes_cli.gateway_setup_service import ensure_gateway_service */
     json_t *a = json_object();
     json_set(a, "context", json_string("setup"));
     json_set(a, "interactive", json_bool(true));
@@ -890,7 +890,7 @@ json_t *st2_gateway_step(st2_io_t *io, json_t *config, const char *imported_from
 
 /* ── orchestrators ── */
 
-/* PoP: st2_run_setup_section @ hermes_cli/setup.py:_run_setup_section */
+/* PoP: st2_run_setup_section @ slermes_cli/setup.py:_run_setup_section */
 json_t *st2_run_setup_section(st2_io_t *io, json_t *config, const json_t *section) {
     const char *secstr = (section && section->type == JSON_STRING) ? section->str_val : NULL;
     const char *label = NULL;
@@ -915,7 +915,7 @@ json_t *st2_run_setup_section(st2_io_t *io, json_t *config, const json_t *sectio
         if (st2_is_raise(r)) return r;
         return NULL;
     }
-    char *banner = st2_fmt(ST2_BAR "     " ST2_CADUCEUS " Hermes Setup " ST2_EMDASH " %-34s " ST2_BAR,
+    char *banner = st2_fmt(ST2_BAR "     " ST2_CADUCEUS " Slermes Setup " ST2_EMDASH " %-34s " ST2_BAR,
                            label);
     json_t *bl = json_array();
     json_append(bl, json_string(banner ? banner : ""));
@@ -941,8 +941,8 @@ json_t *st2_run_setup_section(st2_io_t *io, json_t *config, const json_t *sectio
     return NULL;
 }
 
-/* PoP: st2_run_full_setup @ hermes_cli/setup.py:_run_full_setup */
-json_t *st2_run_full_setup(st2_io_t *io, json_t *config, const char *hermes_home,
+/* PoP: st2_run_full_setup @ slermes_cli/setup.py:_run_full_setup */
+json_t *st2_run_full_setup(st2_io_t *io, json_t *config, const char *slermes_home,
                            int is_existing, const char *imported_from) {
     json_t *r = st2_print_header(io, "Configuration Location", 0);
     if (st2_is_raise(r)) return r;
@@ -952,7 +952,7 @@ json_t *st2_run_full_setup(st2_io_t *io, json_t *config, const char *hermes_home
     if (st2_is_raise(ep)) { json_free(cp); return ep; }
     char *l1 = st2_fmt("Config file:  %s", st2_jstr(cp));
     char *l2 = st2_fmt("Secrets file: %s", st2_jstr(ep));
-    char *l3 = st2_fmt("Data folder:  %s", hermes_home ? hermes_home : "");
+    char *l3 = st2_fmt("Data folder:  %s", slermes_home ? slermes_home : "");
     char *l4 = st2_fmt("Install dir:  %s", st2_env_str(io, "PROJECT_ROOT", ""));
     json_t *lines = json_array();
     json_append(lines, json_string(l1 ? l1 : ""));
@@ -960,7 +960,7 @@ json_t *st2_run_full_setup(st2_io_t *io, json_t *config, const char *hermes_home
     json_append(lines, json_string(l3 ? l3 : ""));
     json_append(lines, json_string(l4 ? l4 : ""));
     json_append(lines, json_null());
-    json_append(lines, json_string("You can edit these files directly or use 'hermes config edit'"));
+    json_append(lines, json_string("You can edit these files directly or use 'slermes config edit'"));
     free(l1); free(l2); free(l3); free(l4);
     json_free(cp); json_free(ep);
     r = st2_info(io, lines);
@@ -996,7 +996,7 @@ json_t *st2_run_full_setup(st2_io_t *io, json_t *config, const char *hermes_home
     return NULL;
 }
 
-/* PoP: st2_run_setup_wizard_impl @ hermes_cli/setup.py:_run_setup_wizard_impl */
+/* PoP: st2_run_setup_wizard_impl @ slermes_cli/setup.py:_run_setup_wizard_impl */
 json_t *st2_run_setup_wizard_impl(st2_io_t *io, const json_t *args) {
     json_t *ret = NULL;
     json_t *config = NULL, *home = NULL, *cp = NULL, *backup = NULL;
@@ -1004,7 +1004,7 @@ json_t *st2_run_setup_wizard_impl(st2_io_t *io, const json_t *args) {
     char *imported_owned = NULL;
     const char *imported_from = "";
 
-    /* from hermes_cli.config import is_managed, managed_error */
+    /* from slermes_cli.config import is_managed, managed_error */
     r = st2_call(io, "is_managed", json_object());
     if (st2_is_raise(r)) { ret = r; goto done; }
     int managed = st2_truthy(r);
@@ -1015,7 +1015,7 @@ json_t *st2_run_setup_wizard_impl(st2_io_t *io, const json_t *args) {
         json_free(r);
         goto done;
     }
-    r = st2_call(io, "ensure_hermes_home", json_object());
+    r = st2_call(io, "ensure_slermes_home", json_object());
     if (st2_is_raise(r)) { ret = r; goto done; }
     json_free(r);
     cp = st2_call(io, "get_config_path", json_object());
@@ -1052,7 +1052,7 @@ json_t *st2_run_setup_wizard_impl(st2_io_t *io, const json_t *args) {
     int quick_requested = st2_truthy(json_obj_get(args, "quick"));
     config = st2_call(io, "load_config", json_object());
     if (st2_is_raise(config)) { ret = config; config = NULL; goto done; }
-    home = st2_call(io, "get_hermes_home", json_object());
+    home = st2_call(io, "get_slermes_home", json_object());
     if (st2_is_raise(home)) { ret = home; home = NULL; goto done; }
 
     /* Non-interactive environments: args flag short-circuits the TTY probe. */
@@ -1127,7 +1127,7 @@ json_t *st2_run_setup_wizard_impl(st2_io_t *io, const json_t *args) {
         }
         r = st2_print_header(io, "Reconfigure", 1);
         if (st2_is_raise(r)) { ret = r; goto done; }
-        r = st2_print_msg(io, "print_success", "You already have Hermes configured.");
+        r = st2_print_msg(io, "print_success", "You already have Slermes configured.");
         if (st2_is_raise(r)) { ret = r; goto done; }
         {
             json_t *il = json_array();
@@ -1150,7 +1150,7 @@ json_t *st2_run_setup_wizard_impl(st2_io_t *io, const json_t *args) {
         }
         {
             json_t *ha = json_object();
-            json_set(ha, "hermes_home", home ? json_copy(home) : json_null());
+            json_set(ha, "slermes_home", home ? json_copy(home) : json_null());
             r = st2_call(io, "offer_agent_import", ha);
             if (st2_is_raise(r)) { ret = r; goto done; }
             if (r && r->type == JSON_STRING && r->str_val) {
@@ -1164,7 +1164,7 @@ json_t *st2_run_setup_wizard_impl(st2_io_t *io, const json_t *args) {
         if (st2_is_raise(config)) { ret = config; config = NULL; goto done; }
         /* power = setup_quick.first_run_power_rows(config, imported_from)
            labels = [label for _key, label in power] + [label for label, _ in _FIRST_TIME_MODES]
-           pick = prompt_choice("How do you want to power Hermes?", labels, 0)          (setup.py:739-745)
+           pick = prompt_choice("How do you want to power Slermes?", labels, 0)          (setup.py:739-745)
            The port carried a STATIC three-mode menu instead: Quick Setup was offered as a mode of its own, the dynamic
            power rows (a claimed welcome trial, a detected subscription) never appeared, and every answer routed by
            position into _FIRST_TIME_MODES. A first-time user with a live trial landed on "Full setup" -- the wizard they
@@ -1197,7 +1197,7 @@ json_t *st2_run_setup_wizard_impl(st2_io_t *io, const json_t *args) {
             if (labels) labels[npower + (size_t)i] = strdup(fixed_labels[i]);
         }
         json_t *pa = json_object();
-        json_set_hdr(pa, "question", "How do you want to power Hermes?");
+        json_set_hdr(pa, "question", "How do you want to power Slermes?");
         json_set(pa, "choices", choices);
         json_set(pa, "default", json_number(0.0));
         r = st2_call(io, "prompt_choice", pa);
@@ -1285,7 +1285,7 @@ json_t *st2_run_setup_wizard_impl(st2_io_t *io, const json_t *args) {
     {
         json_t *sa = json_object();
         json_set(sa, "config", config ? json_copy(config) : json_null());
-        json_set(sa, "hermes_home", home ? json_copy(home) : json_null());
+        json_set(sa, "slermes_home", home ? json_copy(home) : json_null());
         r = st2_call(io, "_print_setup_summary", sa);
         if (st2_is_raise(r)) { ret = r; goto done; }
         json_free(r);
@@ -1302,7 +1302,7 @@ done:
     return ret;
 }
 
-/* PoP: st2_run_setup_wizard @ hermes_cli/setup.py:run_setup_wizard */
+/* PoP: st2_run_setup_wizard @ slermes_cli/setup.py:run_setup_wizard */
 json_t *st2_run_setup_wizard(st2_io_t *io, const json_t *args) {
     /* with _setup_navigation_scope(): — claimed CM, seamed enter/exit. */
     json_t *enter = st2_call(io, "setup_navigation_scope.enter", json_object());

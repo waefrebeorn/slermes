@@ -15,13 +15,13 @@
  *   blueprint_catalog_resolve_schedule <- _resolve_schedule
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 #include <stdbool.h>
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 
 
@@ -156,7 +156,7 @@ static void urlencode(const char *in, char *out, size_t outsz)
 }
 
 /*
- * Returns malloc'd "hermes://blueprint/<key>?slot=val..." URL. Caller frees.
+ * Returns malloc'd "slermes://blueprint/<key>?slot=val..." URL. Caller frees.
  */
 char *blueprint_catalog_deeplink(const char *key, const char *slots_json, const char *values_json)
 {
@@ -168,7 +168,7 @@ char *blueprint_catalog_deeplink(const char *key, const char *slots_json, const 
     char key_enc[2048];
     urlencode(key, key_enc, sizeof(key_enc));
     char *out = malloc(strlen(key) + 256);
-    sprintf(out, "hermes://blueprint/%s", key_enc);
+    sprintf(out, "slermes://blueprint/%s", key_enc);
     int first = 1;
     if (slots && slots->type == JSON_ARRAY) {
         for (size_t i = 0; i < json_array_size(slots); i++) {
@@ -293,8 +293,8 @@ char *blueprint_catalog_resolve_schedule(const char *schedule_template, const ch
     char repl[16][64];
     int nrepl = 0;
     /* helper to add a replacement */
-#define ADD_REPL(k, v) do { if (nrepl<16){ hermes_strlcpy(repl[nrepl], (k), 31); repl[nrepl][31]='\0'; \
-        hermes_strlcpy(repl[nrepl+1], (v), 63); repl[nrepl+1][63]='\0'; nrepl+=2; } } while(0)
+#define ADD_REPL(k, v) do { if (nrepl<16){ slermes_strlcpy(repl[nrepl], (k), 31); repl[nrepl][31]='\0'; \
+        slermes_strlcpy(repl[nrepl+1], (v), 63); repl[nrepl+1][63]='\0'; nrepl+=2; } } while(0)
 
     const char *sched = schedule_template;
     /* time -> minute/hour */

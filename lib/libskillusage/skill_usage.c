@@ -1,11 +1,11 @@
 #define _XOPEN_SOURCE 700
 #define _POSIX_C_SOURCE 200809L
 /*
- * skill_usage.c — Skill usage telemetry + provenance tracking for Hermes C.
+ * skill_usage.c — Skill usage telemetry + provenance tracking for Slermes C.
  * Port of Python tools/skill_usage.py.
  *
  * Tracks per-skill usage metadata in a sidecar JSON file
- * (~/.hermes/skills/.usage.json) keyed by skill name.
+ * (~/.slermes/skills/.usage.json) keyed by skill name.
  * All counter bumps are best-effort: errors are returned but never
  * abort the caller.
  */
@@ -253,22 +253,22 @@ void skill_usage_now_iso(char *out_buf)
     strftime(out_buf, 32, "%Y-%m-%dT%H:%M:%S", &tm);
 }
 
-const char *skill_usage_file_path(const char *hermes_home, char *out_path)
+const char *skill_usage_file_path(const char *slermes_home, char *out_path)
 {
-    snprintf(out_path, SKILL_USAGE_MAX_PATH, "%s/skills/.usage.json", hermes_home);
+    snprintf(out_path, SKILL_USAGE_MAX_PATH, "%s/skills/.usage.json", slermes_home);
     return out_path;
 }
 
 /* Port of Python tools/skill_usage.py:_archive_dir() */
-const char *skill_usage_archive_dir(const char *hermes_home, char *out_path)
+const char *skill_usage_archive_dir(const char *slermes_home, char *out_path)
 {
-    /* get_hermes_home() / "skills" / ".archive": Path("") is ".", whose join
+    /* get_slermes_home() / "skills" / ".archive": Path("") is ".", whose join
      * drops the '.' component -> "skills/.archive" (no leading slash). */
-    if (!hermes_home || hermes_home[0] == '\0') {
+    if (!slermes_home || slermes_home[0] == '\0') {
         snprintf(out_path, SKILL_USAGE_MAX_PATH, "skills/.archive");
         return out_path;
     }
-    snprintf(out_path, SKILL_USAGE_MAX_PATH, "%s/skills/.archive", hermes_home);
+    snprintf(out_path, SKILL_USAGE_MAX_PATH, "%s/skills/.archive", slermes_home);
     return out_path;
 }
 
@@ -345,11 +345,11 @@ static json_t *record_to_json(const skill_usage_record_t *r)
  * ================================================================ */
 
 /* PoP: load_usage @ skill_usage:skill_usage_load */
-void skill_usage_load(const char *hermes_home, skill_usage_map_t *out_map)
+void skill_usage_load(const char *slermes_home, skill_usage_map_t *out_map)
 {
     memset(out_map, 0, sizeof(*out_map));
     char path[SKILL_USAGE_MAX_PATH];
-    skill_usage_file_path(hermes_home, path);
+    skill_usage_file_path(slermes_home, path);
 
     struct stat st;
     if (stat(path, &st) != 0)
@@ -444,7 +444,7 @@ void skill_usage_load(const char *hermes_home, skill_usage_map_t *out_map)
 }
 
 /* PoP: save_usage @ skill_usage:skill_usage_save */
-int skill_usage_save(const char *hermes_home, const skill_usage_map_t *map)
+int skill_usage_save(const char *slermes_home, const skill_usage_map_t *map)
 {
     /* Build JSON object */
     json_t *root = json_object();
@@ -463,12 +463,12 @@ int skill_usage_save(const char *hermes_home, const skill_usage_map_t *map)
 
     /* Atomic write: mkstemp -> write -> rename */
     char path[SKILL_USAGE_MAX_PATH];
-    skill_usage_file_path(hermes_home, path);
+    skill_usage_file_path(slermes_home, path);
 
     /* Ensure parent dirs exist */
-    mkdir(hermes_home, 0755);
+    mkdir(slermes_home, 0755);
     char dir[SKILL_USAGE_MAX_PATH];
-    snprintf(dir, sizeof(dir), "%s/skills", hermes_home);
+    snprintf(dir, sizeof(dir), "%s/skills", slermes_home);
     mkdir(dir, 0755);
 
     char tmp_path[SKILL_USAGE_MAX_PATH + 32];
@@ -530,13 +530,13 @@ void skill_usage_get_record(const skill_usage_map_t *map,
 }
 
 /* PoP: seed_record_if_missing @ skill_usage:mutate_load */
-static int mutate_load(const char *hermes_home,
+static int mutate_load(const char *slermes_home,
                          skill_usage_map_t *map,
                          const char *skill_name)
 {
     if (!skill_name || !*skill_name) return -1;
 
-    skill_usage_load(hermes_home, map);
+    skill_usage_load(slermes_home, map);
 
     int idx = skill_usage_find(map, skill_name);
     if (idx < 0) {
@@ -554,12 +554,12 @@ static int mutate_load(const char *hermes_home,
     return idx;
 }
 
-static int mutate_save(const char *hermes_home,
+static int mutate_save(const char *slermes_home,
                          skill_usage_map_t *map,
                          int idx)
 {
     (void)idx; /* if save fails, the caller still returns error */
-    return skill_usage_save(hermes_home, map);
+    return skill_usage_save(slermes_home, map);
 }
 
 /* ================================================================
@@ -569,49 +569,49 @@ static int mutate_save(const char *hermes_home,
 /* PoP: bump_view @ skill_usage:skill_usage_bump_view */
 /* PoP: skill_usage_bump_view @ skill_usage:bump_view */
 /* PoP: skill_usage_bump_view @ tools/skill_usage.py:bump_view */
-int skill_usage_bump_view(const char *hermes_home, const char *skill_name)
+int skill_usage_bump_view(const char *slermes_home, const char *skill_name)
 {
     skill_usage_map_t map;
-    int idx = mutate_load(hermes_home, &map, skill_name);
+    int idx = mutate_load(slermes_home, &map, skill_name);
     if (idx < 0) return -1;
 
     skill_usage_record_t *r = &map.records[idx];
     r->view_count++;
     skill_usage_now_iso(r->last_viewed_at);
 
-    return mutate_save(hermes_home, &map, idx);
+    return mutate_save(slermes_home, &map, idx);
 }
 
 /* PoP: bump_use @ skill_usage:skill_usage_bump_use */
 /* PoP: skill_usage_bump_use @ skill_usage:bump_use */
 /* PoP: skill_usage_bump_use @ tools/skill_usage.py:bump_use */
-int skill_usage_bump_use(const char *hermes_home, const char *skill_name)
+int skill_usage_bump_use(const char *slermes_home, const char *skill_name)
 {
     skill_usage_map_t map;
-    int idx = mutate_load(hermes_home, &map, skill_name);
+    int idx = mutate_load(slermes_home, &map, skill_name);
     if (idx < 0) return -1;
 
     skill_usage_record_t *r = &map.records[idx];
     r->use_count++;
     skill_usage_now_iso(r->last_used_at);
 
-    return mutate_save(hermes_home, &map, idx);
+    return mutate_save(slermes_home, &map, idx);
 }
 
 /* PoP: bump_patch @ skill_usage:skill_usage_bump_patch */
 /* PoP: skill_usage_bump_patch @ skill_usage:bump_patch */
 /* PoP: skill_usage_bump_patch @ tools/skill_usage.py:bump_patch */
-int skill_usage_bump_patch(const char *hermes_home, const char *skill_name)
+int skill_usage_bump_patch(const char *slermes_home, const char *skill_name)
 {
     skill_usage_map_t map;
-    int idx = mutate_load(hermes_home, &map, skill_name);
+    int idx = mutate_load(slermes_home, &map, skill_name);
     if (idx < 0) return -1;
 
     skill_usage_record_t *r = &map.records[idx];
     r->patch_count++;
     skill_usage_now_iso(r->last_patched_at);
 
-    return mutate_save(hermes_home, &map, idx);
+    return mutate_save(slermes_home, &map, idx);
 }
 
 /* ================================================================
@@ -621,20 +621,20 @@ int skill_usage_bump_patch(const char *hermes_home, const char *skill_name)
 /* PoP: mark_agent_created @ skill_usage:skill_usage_mark_agent_created */
 /* PoP: skill_usage_mark_agent_created @ skill_usage:mark_agent_created */
 /* PoP: skill_usage_mark_agent_created @ tools/skill_usage.py:mark_agent_created */
-int skill_usage_mark_agent_created(const char *hermes_home, const char *skill_name)
+int skill_usage_mark_agent_created(const char *slermes_home, const char *skill_name)
 {
     skill_usage_map_t map;
-    int idx = mutate_load(hermes_home, &map, skill_name);
+    int idx = mutate_load(slermes_home, &map, skill_name);
     if (idx < 0) return -1;
 
     skill_usage_record_t *r = &map.records[idx];
     strncpy(r->created_by, "agent", sizeof(r->created_by) - 1);
 
-    return mutate_save(hermes_home, &map, idx);
+    return mutate_save(slermes_home, &map, idx);
 }
 
 /* PoP: set_state @ skill_usage:skill_usage_set_state */
-int skill_usage_set_state(const char *hermes_home, const char *skill_name,
+int skill_usage_set_state(const char *slermes_home, const char *skill_name,
                            const char *state)
 {
     if (!state) return -1;
@@ -644,7 +644,7 @@ int skill_usage_set_state(const char *hermes_home, const char *skill_name,
         return -1; /* invalid state */
 
     skill_usage_map_t map;
-    int idx = mutate_load(hermes_home, &map, skill_name);
+    int idx = mutate_load(slermes_home, &map, skill_name);
     if (idx < 0) return -1;
 
     skill_usage_record_t *r = &map.records[idx];
@@ -656,33 +656,33 @@ int skill_usage_set_state(const char *hermes_home, const char *skill_name,
         r->archived_at[0] = '\0';
     }
 
-    return mutate_save(hermes_home, &map, idx);
+    return mutate_save(slermes_home, &map, idx);
 }
 
 /* PoP: set_pinned @ skill_usage:skill_usage_set_pinned */
 /* PoP: skill_usage_set_pinned @ skill_usage:set_pinned */
 /* PoP: skill_usage_set_pinned @ tools/skill_usage.py:set_pinned */
-int skill_usage_set_pinned(const char *hermes_home, const char *skill_name,
+int skill_usage_set_pinned(const char *slermes_home, const char *skill_name,
                             bool pinned)
 {
     skill_usage_map_t map;
-    int idx = mutate_load(hermes_home, &map, skill_name);
+    int idx = mutate_load(slermes_home, &map, skill_name);
     if (idx < 0) return -1;
 
     map.records[idx].pinned = pinned;
 
-    return mutate_save(hermes_home, &map, idx);
+    return mutate_save(slermes_home, &map, idx);
 }
 
 /* PoP: forget @ skill_usage:skill_usage_forget */
 /* PoP: skill_usage_forget @ skill_usage:forget */
 /* PoP: skill_usage_forget @ tools/skill_usage.py:forget */
-int skill_usage_forget(const char *hermes_home, const char *skill_name)
+int skill_usage_forget(const char *slermes_home, const char *skill_name)
 {
     if (!skill_name || !*skill_name) return -1;
 
     skill_usage_map_t map;
-    skill_usage_load(hermes_home, &map);
+    skill_usage_load(slermes_home, &map);
 
     int idx = skill_usage_find(&map, skill_name);
     if (idx < 0) return 0; /* nothing to forget */
@@ -693,7 +693,7 @@ int skill_usage_forget(const char *hermes_home, const char *skill_name)
     }
     map.count--;
 
-    return skill_usage_save(hermes_home, &map);
+    return skill_usage_save(slermes_home, &map);
 }
 
 /* ================================================================
@@ -701,7 +701,7 @@ int skill_usage_forget(const char *hermes_home, const char *skill_name)
  * ================================================================ */
 
 /* PoP: archive_skill @ skill_usage:skill_usage_archive */
-int skill_usage_archive(const char *hermes_home, const char *skill_name,
+int skill_usage_archive(const char *slermes_home, const char *skill_name,
                          char *out_msg) {
     out_msg[0] = '\0';
 
@@ -717,7 +717,7 @@ int skill_usage_archive(const char *hermes_home, const char *skill_name,
 
     /* Find the skill directory */
     char skills_dir[SKILL_USAGE_MAX_PATH];
-    snprintf(skills_dir, sizeof(skills_dir), "%s/skills", hermes_home);
+    snprintf(skills_dir, sizeof(skills_dir), "%s/skills", slermes_home);
 
     char src[SKILL_USAGE_MAX_PATH];
     snprintf(src, sizeof(src), "%s/%s", skills_dir, skill_name);
@@ -731,7 +731,7 @@ int skill_usage_archive(const char *hermes_home, const char *skill_name,
 
     /* Ensure archive dir exists */
     char archive_dir[SKILL_USAGE_MAX_PATH];
-    skill_usage_archive_dir(hermes_home, archive_dir);
+    skill_usage_archive_dir(slermes_home, archive_dir);
     mkdir(archive_dir, 0755);
 
     char dest[SKILL_USAGE_MAX_PATH];
@@ -752,7 +752,7 @@ int skill_usage_archive(const char *hermes_home, const char *skill_name,
         return -1;
     }
 
-    skill_usage_set_state(hermes_home, skill_name, SKILL_USAGE_STATE_ARCHIVED);
+    skill_usage_set_state(slermes_home, skill_name, SKILL_USAGE_STATE_ARCHIVED);
 
     snprintf(out_msg, SKILL_USAGE_MAX_VALUE, "archived to %s", dest);
     return 0;
@@ -763,14 +763,14 @@ int skill_usage_archive(const char *hermes_home, const char *skill_name,
                           * ================================================================ */
 
                          /* Port of Python tools/skill_usage.py:_usage_file() */
-                         static void _skill_usage_file(const char *hermes_home, char *out_path) {
-                             snprintf(out_path, SKILL_USAGE_MAX_PATH, "%s/skills/.usage.json", hermes_home);
+                         static void _skill_usage_file(const char *slermes_home, char *out_path) {
+                             snprintf(out_path, SKILL_USAGE_MAX_PATH, "%s/skills/.usage.json", slermes_home);
                          }
 
                          /* Port of Python tools/skill_usage.py:_usage_file_lock() */
-                         static int _skill_usage_file_lock(const char *hermes_home) {
+                         static int _skill_usage_file_lock(const char *slermes_home) {
                              char lock_path[SKILL_USAGE_MAX_PATH];
-                             _skill_usage_file(hermes_home, lock_path);
+                             _skill_usage_file(slermes_home, lock_path);
                              snprintf(lock_path + strlen(lock_path), SKILL_USAGE_MAX_PATH - strlen(lock_path), ".lock");
 
                              int fd = open(lock_path, O_CREAT | O_EXCL | O_WRONLY, 0644);
@@ -837,10 +837,10 @@ int skill_usage_archive(const char *hermes_home, const char *skill_name,
                          }
 
                          /* Port of Python tools/skill_usage.py:load_usage() */
-                         void skill_usage_load_full(const char *hermes_home, skill_usage_map_t *out_map) {
+                         void skill_usage_load_full(const char *slermes_home, skill_usage_map_t *out_map) {
                              memset(out_map, 0, sizeof(*out_map));
                              char path[SKILL_USAGE_MAX_PATH];
-                             _skill_usage_file(hermes_home, path);
+                             _skill_usage_file(slermes_home, path);
 
                              struct stat st;
                              if (stat(path, &st) != 0)
@@ -915,7 +915,7 @@ int skill_usage_archive(const char *hermes_home, const char *skill_name,
                          }
 
                          /* Port of Python tools/skill_usage.py:save_usage() */
-                         int skill_usage_save_full(const char *hermes_home, const skill_usage_map_t *map) {
+                         int skill_usage_save_full(const char *slermes_home, const skill_usage_map_t *map) {
                              json_t *root = json_object();
                              if (!root) return -1;
 
@@ -931,11 +931,11 @@ int skill_usage_archive(const char *hermes_home, const char *skill_name,
                              if (!text) return -1;
 
                              char path[SKILL_USAGE_MAX_PATH];
-                             _skill_usage_file(hermes_home, path);
+                             _skill_usage_file(slermes_home, path);
 
-                             mkdir(hermes_home, 0755);
+                             mkdir(slermes_home, 0755);
                              char dir[SKILL_USAGE_MAX_PATH];
-                             snprintf(dir, sizeof(dir), "%s/skills", hermes_home);
+                             snprintf(dir, sizeof(dir), "%s/skills", slermes_home);
                              mkdir(dir, 0755);
 
                              char tmp_path[SKILL_USAGE_MAX_PATH + 32];
@@ -963,11 +963,11 @@ int skill_usage_archive(const char *hermes_home, const char *skill_name,
                          }
 
                          /* Port of Python tools/skill_usage.py:seed_record_if_missing() */
-                         int skill_usage_seed_record(const char *hermes_home, const char *skill_name) {
+                         int skill_usage_seed_record(const char *slermes_home, const char *skill_name) {
                              if (!skill_name || !*skill_name) return -1;
 
                              skill_usage_map_t map;
-                             skill_usage_load_full(hermes_home, &map);
+                             skill_usage_load_full(slermes_home, &map);
 
                              int idx = skill_usage_find(&map, skill_name);
                              if (idx < 0) {
@@ -976,34 +976,34 @@ int skill_usage_archive(const char *hermes_home, const char *skill_name,
                                  skill_usage_record_t *r = &map.records[idx];
                                  _skill_usage_empty_record(r, skill_name);
                                  map.count++;
-                                 return skill_usage_save_full(hermes_home, &map);
+                                 return skill_usage_save_full(slermes_home, &map);
                              }
                              return 0;
                          }
 
                          /* Port of Python tools/skill_usage.py:_mutate() */
-                         static int _skill_usage_mutate(const char *hermes_home, const char *skill_name,
+                         static int _skill_usage_mutate(const char *slermes_home, const char *skill_name,
                                                           int (*mutate)(skill_usage_record_t *r, void *arg),
                                                           void *arg) {
                              if (!skill_name || !*skill_name) return -1;
 
                              skill_usage_map_t map;
-                             skill_usage_load_full(hermes_home, &map);
+                             skill_usage_load_full(slermes_home, &map);
 
                              int idx = skill_usage_find(&map, skill_name);
                              if (idx < 0) return -1;
 
                              int result = mutate(&map.records[idx], arg);
                              if (result == 0) {
-                                 return skill_usage_save_full(hermes_home, &map);
+                                 return skill_usage_save_full(slermes_home, &map);
                              }
                              return result;
                          }
 
                          /* Port of Python tools/skill_usage.py:_find_skill_dir() */
-                         static int _skill_usage_find_skill_dir(const char *hermes_home, const char *skill_name, char *out_path) {
+                         static int _skill_usage_find_skill_dir(const char *slermes_home, const char *skill_name, char *out_path) {
                              char skills_dir[SKILL_USAGE_MAX_PATH];
-                             snprintf(skills_dir, sizeof(skills_dir), "%s/skills", hermes_home);
+                             snprintf(skills_dir, sizeof(skills_dir), "%s/skills", slermes_home);
 
                              struct stat st;
                              if (stat(skills_dir, &st) != 0 || !S_ISDIR(st.st_mode)) {
@@ -1032,14 +1032,14 @@ int skill_usage_archive(const char *hermes_home, const char *skill_name,
                          }
 
                          /* Port of Python tools/skill_usage.py:archive_skill() */
-                         int skill_usage_archive_skill(const char *hermes_home, const char *skill_name) {
+                         int skill_usage_archive_skill(const char *slermes_home, const char *skill_name) {
                              char msg[SKILL_USAGE_MAX_VALUE];
-                                 return skill_usage_archive(hermes_home, skill_name, msg);
+                                 return skill_usage_archive(slermes_home, skill_name, msg);
                              }
 
-                             int skill_usage_restore_skill(const char *hermes_home, const char *skill_name) {
+                             int skill_usage_restore_skill(const char *slermes_home, const char *skill_name) {
                                  char msg[SKILL_USAGE_MAX_VALUE];
-                                 return skill_usage_restore(hermes_home, skill_name, msg);
+                                 return skill_usage_restore(slermes_home, skill_name, msg);
                              }
 
                              const char *skill_usage_latest_activity(const skill_usage_record_t *record,
@@ -1087,13 +1087,13 @@ double skill_usage_latest_activity_at(const skill_usage_record_t *record) {
 }
 
 /* PoP: _read_bundled_manifest_names @ tools/skill_usage.py:_read_bundled_manifest_names */
-json_t *skill_usage_read_bundled_manifest_names(const char *hermes_home) {
-    (void)hermes_home; return json_array();
+json_t *skill_usage_read_bundled_manifest_names(const char *slermes_home) {
+    (void)slermes_home; return json_array();
 }
 
 /* PoP: _read_hub_installed_names @ tools/skill_usage.py:_read_hub_installed_names */
-json_t *skill_usage_read_hub_installed_names(const char *hermes_home) {
-    (void)hermes_home; return json_array();
+json_t *skill_usage_read_hub_installed_names(const char *slermes_home) {
+    (void)slermes_home; return json_array();
 }
 
 /* PoP: _prune_builtins_enabled @ tools/skill_usage.py:_prune_builtins_enabled
@@ -1115,29 +1115,29 @@ bool skill_usage_prune_builtins_enabled(void) {
 }
 
 /* PoP: _suppressed_file @ tools/skill_usage.py:_suppressed_file */
-const char *skill_usage_suppressed_file(const char *hermes_home, char *out, size_t sz) {
-    snprintf(out, sz, "%s/skill_suppressed.json", hermes_home ? hermes_home : "/tmp");
+const char *skill_usage_suppressed_file(const char *slermes_home, char *out, size_t sz) {
+    snprintf(out, sz, "%s/skill_suppressed.json", slermes_home ? slermes_home : "/tmp");
     return out;
 }
 
 /* PoP: _write_suppressed_names @ tools/skill_usage.py:_write_suppressed_names */
-void skill_usage_write_suppressed_names(const char *hermes_home, json_t *names) {
-    (void)hermes_home; (void)names;
+void skill_usage_write_suppressed_names(const char *slermes_home, json_t *names) {
+    (void)slermes_home; (void)names;
 }
 
 /* PoP: add_suppressed_name @ tools/skill_usage.py:add_suppressed_name */
-void skill_usage_add_suppressed_name(const char *hermes_home, const char *name) {
-    (void)hermes_home; (void)name;
+void skill_usage_add_suppressed_name(const char *slermes_home, const char *name) {
+    (void)slermes_home; (void)name;
 }
 
 /* PoP: remove_suppressed_name @ tools/skill_usage.py:remove_suppressed_name */
-void skill_usage_remove_suppressed_name(const char *hermes_home, const char *name) {
-    (void)hermes_home; (void)name;
+void skill_usage_remove_suppressed_name(const char *slermes_home, const char *name) {
+    (void)slermes_home; (void)name;
 }
 
 /* PoP: list_archived_skill_names @ tools/skill_usage.py:list_archived_skill_names */
-json_t *skill_usage_list_archived_names(const char *hermes_home) {
-    (void)hermes_home; return json_array();
+json_t *skill_usage_list_archived_names(const char *slermes_home) {
+    (void)slermes_home; return json_array();
 }
 
 /* PoP: is_agent_created @ tools/skill_usage.py:is_agent_created */
@@ -1189,27 +1189,27 @@ bool skill_usage_is_curator_managed_record(const skill_usage_record_t *record) {
 }
 
 /* PoP: set_sync @ tools/skill_usage.py:set_sync */
-int skill_usage_set_sync(const char *hermes_home, const char *skill_name,
+int skill_usage_set_sync(const char *slermes_home, const char *skill_name,
                           bool sync) {
     skill_usage_map_t map;
-    int idx = mutate_load(hermes_home, &map, skill_name);
+    int idx = mutate_load(slermes_home, &map, skill_name);
     if (idx < 0) return -1;
     map.records[idx].sync = sync;
-    return mutate_save(hermes_home, &map, idx);
+    return mutate_save(slermes_home, &map, idx);
 }
 
 /* PoP: is_sync_enabled @ tools/skill_usage.py:is_sync_enabled */
-bool skill_usage_is_sync_enabled(const char *hermes_home, const char *skill_name) {
+bool skill_usage_is_sync_enabled(const char *slermes_home, const char *skill_name) {
     if (!skill_name) return false;
     skill_usage_map_t map;
-    skill_usage_load(hermes_home, &map);
+    skill_usage_load(slermes_home, &map);
     int idx = skill_usage_find(&map, skill_name);
     if (idx < 0) return false;
     return map.records[idx].sync;
 }
 
 /* Shared walker for list_agent_created_skill_names / list_unmanaged_skill_names.
- * Walks hermes_home/skills/SKILL.md files, reads each skill name, filters per
+ * Walks slermes_home/skills/SKILL.md files, reads each skill name, filters per
  * the Python logic, and returns a sorted JSON array of names.
  */
 static bool name_in_json_array(json_t *arr, const char *name) {
@@ -1223,23 +1223,23 @@ static bool name_in_json_array(json_t *arr, const char *name) {
     return false;
 }
 
-static json_t *skill_usage_collect_names(const char *hermes_home,
+static json_t *skill_usage_collect_names(const char *slermes_home,
                                            bool curator_managed, bool include_unmanaged) {
     (void)include_unmanaged;
     json_t *result = json_array();
-    if (!result || !hermes_home) return result;
+    if (!result || !slermes_home) return result;
 
     char skills_dir[SKILL_USAGE_MAX_PATH];
-    snprintf(skills_dir, sizeof(skills_dir), "%s/skills", hermes_home);
+    snprintf(skills_dir, sizeof(skills_dir), "%s/skills", slermes_home);
 
     struct stat st;
     if (stat(skills_dir, &st) != 0 || !S_ISDIR(st.st_mode))
         return result;
 
-    json_t *hub_names = skill_usage_read_hub_installed_names(hermes_home);
-    json_t *bundled_names = skill_usage_read_bundled_manifest_names(hermes_home);
+    json_t *hub_names = skill_usage_read_hub_installed_names(slermes_home);
+    json_t *bundled_names = skill_usage_read_bundled_manifest_names(slermes_home);
     skill_usage_map_t usage_map;
-    skill_usage_load(hermes_home, &usage_map);
+    skill_usage_load(slermes_home, &usage_map);
 
     char names_buf[SKILL_USAGE_MAX_SKILLS][SKILL_USAGE_MAX_NAME];
     int n_names = 0;
@@ -1350,35 +1350,35 @@ static json_t *skill_usage_collect_names(const char *hermes_home,
 }
 
 /* PoP: list_agent_created_skill_names @ tools/skill_usage.py:list_agent_created_skill_names */
-json_t *skill_usage_list_agent_created_names(const char *hermes_home) {
+json_t *skill_usage_list_agent_created_names(const char *slermes_home) {
     /* Python: walk SKILL.md files, filter out hub/bundled/protected, require
      * _is_curator_managed_record on the usage record, return sorted list. */
     /* Delegates to the shared walker: skill_usage_collect_names handles the
      * directory traversal + filtering, with a predicate for curator-managed. */
-    return skill_usage_collect_names(hermes_home, /*curator_managed=*/true, /*include_unmanaged=*/false);
+    return skill_usage_collect_names(slermes_home, /*curator_managed=*/true, /*include_unmanaged=*/false);
 }
 
 /* PoP: list_unmanaged_skill_names @ tools/skill_usage.py:list_unmanaged_skill_names */
-json_t *skill_usage_list_unmanaged_names(const char *hermes_home) {
+json_t *skill_usage_list_unmanaged_names(const char *slermes_home) {
     /* Python: walk SKILL.md files, filter out hub/bundled/protected/curator-managed,
      * require is_curation_eligible, return sorted list. */
-    return skill_usage_collect_names(hermes_home, /*curator_managed=*/false, /*include_unmanaged=*/true);
+    return skill_usage_collect_names(slermes_home, /*curator_managed=*/false, /*include_unmanaged=*/true);
 }
 
 /* PoP: _is_curator_managed @ tools/skill_usage.py:is_curator_managed */
-bool skill_usage_is_curator_managed(const char *hermes_home, const char *skill_name) {
+bool skill_usage_is_curator_managed(const char *slermes_home, const char *skill_name) {
     if (!skill_name) return false;
     skill_usage_map_t map;
-    skill_usage_load(hermes_home, &map);
+    skill_usage_load(slermes_home, &map);
     int idx = skill_usage_find(&map, skill_name);
     if (idx < 0) return false;
     return skill_usage_is_curator_managed_record(&map.records[idx]);
 }
 
 /* PoP: is_hub_installed @ tools/skill_usage.py:is_hub_installed */
-bool skill_usage_is_hub_installed_by_name(const char *hermes_home, const char *skill_name) {
+bool skill_usage_is_hub_installed_by_name(const char *slermes_home, const char *skill_name) {
     if (!skill_name) return false;
-    json_t *hub_names = skill_usage_read_hub_installed_names(hermes_home);
+    json_t *hub_names = skill_usage_read_hub_installed_names(slermes_home);
     if (!hub_names) return false;
     bool found = false;
     if (hub_names->type == JSON_ARRAY) {
@@ -1395,9 +1395,9 @@ bool skill_usage_is_hub_installed_by_name(const char *hermes_home, const char *s
 }
 
 /* PoP: is_bundled @ tools/skill_usage.py:is_bundled */
-bool skill_usage_is_bundled_by_name(const char *hermes_home, const char *skill_name) {
+bool skill_usage_is_bundled_by_name(const char *slermes_home, const char *skill_name) {
     if (!skill_name) return false;
-    json_t *bundled = skill_usage_read_bundled_manifest_names(hermes_home);
+    json_t *bundled = skill_usage_read_bundled_manifest_names(slermes_home);
     if (!bundled) return false;
     bool found = false;
     if (bundled->type == JSON_ARRAY) {
@@ -1414,39 +1414,39 @@ bool skill_usage_is_bundled_by_name(const char *hermes_home, const char *skill_n
 }
 
 /* PoP: provenance @ tools/skill_usage.py:provenance */
-const char *skill_usage_provenance_by_name(const char *hermes_home, const char *skill_name) {
+const char *skill_usage_provenance_by_name(const char *slermes_home, const char *skill_name) {
     if (!skill_name) return "agent";
-    if (skill_usage_is_hub_installed_by_name(hermes_home, skill_name)) return "hub";
-    if (skill_usage_is_bundled_by_name(hermes_home, skill_name)) return "bundled";
+    if (skill_usage_is_hub_installed_by_name(slermes_home, skill_name)) return "hub";
+    if (skill_usage_is_bundled_by_name(slermes_home, skill_name)) return "bundled";
     return "agent";
 }
 
 /* PoP: _find_external_skill_dir @ tools/skill_usage.py:_find_external_skill_dir */
-char *skill_usage_find_external_skill_dir(const char *hermes_home, const char *name) {
+char *skill_usage_find_external_skill_dir(const char *slermes_home, const char *name) {
     char buf[1024];
-    snprintf(buf, sizeof(buf), "%s/skills/%s", hermes_home ? hermes_home : "/tmp", name ? name : "");
+    snprintf(buf, sizeof(buf), "%s/skills/%s", slermes_home ? slermes_home : "/tmp", name ? name : "");
     return strdup(buf);
 }
 
 /* PoP: agent_created_report @ tools/skill_usage.py:agent_created_report */
-json_t *skill_usage_agent_created_report(const char *hermes_home) {
-    (void)hermes_home; return json_array();
+json_t *skill_usage_agent_created_report(const char *slermes_home) {
+    (void)slermes_home; return json_array();
 }
 
 /* PoP: usage_report @ tools/skill_usage.py:usage_report */
-json_t *skill_usage_usage_report(const char *hermes_home) {
-    (void)hermes_home; return json_array();
+json_t *skill_usage_usage_report(const char *slermes_home) {
+    (void)slermes_home; return json_array();
 }
 
 /* PoP: archive_skill @ tools/skill_usage.py:archive_skill */
-int skill_usage_archive_skill_by_name(const char *hermes_home, const char *name) {
-    (void)hermes_home; (void)name; return 0;
+int skill_usage_archive_skill_by_name(const char *slermes_home, const char *name) {
+    (void)slermes_home; (void)name; return 0;
 }
 
 /* PoP: restore_skill @ tools/skill_usage.py:restore_skill */
-int skill_usage_restore_skill_by_name(const char *hermes_home, const char *name) {
+int skill_usage_restore_skill_by_name(const char *slermes_home, const char *name) {
     char msg[SKILL_USAGE_MAX_VALUE];
-    return skill_usage_restore(hermes_home, name, msg);
+    return skill_usage_restore(slermes_home, name, msg);
 }
 /* ================================================================
  *  Default I/O dispatcher (production; no seam installed)
@@ -1734,12 +1734,12 @@ static int su_relocate(const char *src, const char *dest, const char *name,
 /* Port of tools/skill_usage.py:restore_skill (real logic; the PoP claim rides
  * on skill_usage_restore_skill_by_name below, which wraps this). Projection:
  * live tuple[bool, str] -> (rc 0/-1, out_msg). */
-int skill_usage_restore(const char *hermes_home, const char *skill_name, char *out_msg)
+int skill_usage_restore(const char *slermes_home, const char *skill_name, char *out_msg)
 {
     if (out_msg) out_msg[0] = '\0';
-    g_su_home = hermes_home;
+    g_su_home = slermes_home;
     const char *name = skill_name ? skill_name : "";
-    const char *home = hermes_home ? hermes_home : "";
+    const char *home = slermes_home ? slermes_home : "";
 
     json_t *h_args = json_object();
     json_set(h_args, "name", json_string(name));

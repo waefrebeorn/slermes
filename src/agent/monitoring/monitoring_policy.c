@@ -8,7 +8,7 @@
  * persisting fails (read-only home, managed scope), the ephemeral id is still
  * returned and a new one is minted next start.
  *
- * Clearing monitoring.install_id (e.g. `hermes config set
+ * Clearing monitoring.install_id (e.g. `slermes config set
  * monitoring.install_id ""`) rotates the id on the next gateway start.
  */
 #define _GNU_SOURCE

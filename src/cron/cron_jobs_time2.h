@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include <time.h>
-#include "hermes_json.h"   /* json_t */
+#include "slermes_json.h"   /* json_t */
 
 char * iso_local(time_t ts);
 char * now_iso(void);

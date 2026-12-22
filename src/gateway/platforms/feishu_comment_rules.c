@@ -1,15 +1,15 @@
 /*
  * feishu_comment_rules.c — Name-parity wrapper for Python
  * gateway/platforms/feishu_comment_rules.py (429 lines). Feishu document
- * comment access-control rules (3-tier resolution, ~/.hermes config).
+ * comment access-control rules (3-tier resolution, ~/.slermes config).
  *
  * The real implementation is feishu_comment_get_rules() in feishu.c (it reads
- * ~/.hermes/feishu_comment_rules.json with mtime caching). This file provides
+ * ~/.slermes/feishu_comment_rules.json with mtime caching). This file provides
  * the Python-named entry points that delegate to it. No "N/A": the dataclass
  * fields map to C config structs, and the rules are real JSON config reads.
  */
-#include "hermes_core_types.h"
-#include "hermes_gateway_feishu.h"
+#include "slermes_core_types.h"
+#include "slermes_gateway_feishu.h"
 
 /* Port of Python: CommentRules.get_rules() */
 char *feishu_comment_rules_get(const char *doc_id) {

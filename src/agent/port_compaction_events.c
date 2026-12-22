@@ -1,7 +1,7 @@
 /*
  * port_compaction_events.c — Port of agent/compaction_events.py.
  *
- * One content-free ``hermes.compaction`` v1 record per history rewrite and its
+ * One content-free ``slermes.compaction`` v1 record per history rewrite and its
  * fan-out. The payload is flat (OpenTelemetry exporters flatten only top-level
  * keys) and every categorical field comes from a closed set with an ``other``
  * fallback; no field carries message, summary, focus-topic, error or path text.
@@ -43,7 +43,7 @@ static const char *const SPLIT_STATUSES[] = {
 };
 static const char *const TOKEN_COUNT_METHODS[] = {"estimate_rough"};
 
-/* hermes_cli/observability/shared_metrics_contract.py:COMPRESSION_SKIP_CLASSES */
+/* slermes_cli/observability/shared_metrics_contract.py:COMPRESSION_SKIP_CLASSES */
 static const char *const SKIP_CLASSES[] = {
     "attempt_superseded", "empty_post_handoff_window", "explicit_interrupt",
     "insufficient_messages", "lock_contended", "no_compressible_window",
@@ -244,7 +244,7 @@ json_t *ce_payload(json_t *values)
                 json_object_set(p, k, json_copy(v));
         }
     }
-    json_object_set(p, "harness", json_new_string("hermes"));
+    json_object_set(p, "harness", json_new_string("slermes"));
 
     json_object_set(p, "kind",
                     closed_or(json_obj_get(p, "kind"), KINDS, NEOF(KINDS), "other", NULL));

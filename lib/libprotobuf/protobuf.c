@@ -1,6 +1,6 @@
 /*
  * protobuf.c — Minimal protobuf wire-format encoder/decoder for C.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "protobuf.h"

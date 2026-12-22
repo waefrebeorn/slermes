@@ -1,5 +1,5 @@
 /*
- * arg_coercion.c — C port of upstream Hermes tools/arg_coercion.py.
+ * arg_coercion.c — C port of upstream Slermes tools/arg_coercion.py.
  *
  * PoP: argcoerce_coerce_number @ tools/arg_coercion.py:_coerce_number
  * PoP: argcoerce_coerce_boolean @ tools/arg_coercion.py:_coerce_boolean
@@ -12,7 +12,7 @@
  * stub injected in the oracle.
  */
 #include "noc_argcoerce.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <errno.h>
 #include <math.h>

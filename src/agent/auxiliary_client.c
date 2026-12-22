@@ -59,10 +59,10 @@
 #include <math.h>
 #include "slermes_py_helpers.h"
 #include "port_agent_secret_scope.h"
-#include "hermes_logger.h"
-#include "hermes_url_safety.h"
-#include "hermes_auth.h"   /* auth_store_load_provider_state */
-#include "hermes_http.h"    /* http_client_t / http_get_with_headers */
+#include "slermes_logger.h"
+#include "slermes_url_safety.h"
+#include "slermes_auth.h"   /* auth_store_load_provider_state */
+#include "slermes_http.h"    /* http_client_t / http_get_with_headers */
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -118,8 +118,8 @@ static const alias_entry PROVIDER_ALIASES[] = {
 };
 
 /* AG26: Port of Python agent/auxiliary_client.py:_normalize_provider().
- * AG26: Port of Python hermes_cli/providers.py:normalize_provider().
- * AG26: Port of Python hermes_cli/models.py:normalize_provider().
+ * AG26: Port of Python slermes_cli/providers.py:normalize_provider().
+ * AG26: Port of Python slermes_cli/models.py:normalize_provider().
  */
 const char *auxiliary_normalize_provider(const char *provider) {
     if (!provider || provider[0] == '\0')
@@ -326,7 +326,7 @@ void build_or_headers(char *out, size_t out_size,
         "\"X-OpenRouter-Categories\":\"%s\"",
         AUX_OR_REFERER, AUX_OR_TITLE, AUX_OR_CATEGORIES);
 
-    const char *env_cache = getenv("HERMES_OPENROUTER_CACHE");
+    const char *env_cache = getenv("SLERMES_OPENROUTER_CACHE");
     if (env_cache && env_cache[0])
         cache_enabled = aux_is_truthy_env(env_cache);
 
@@ -334,7 +334,7 @@ void build_or_headers(char *out, size_t out_size,
         size_t pos = strlen(out);
         snprintf(out + pos, out_size - pos, ",\"X-OpenRouter-Cache\":\"true\"");
 
-        const char *env_ttl = getenv("HERMES_OPENROUTER_CACHE_TTL");
+        const char *env_ttl = getenv("SLERMES_OPENROUTER_CACHE_TTL");
         if (env_ttl && env_ttl[0]) {
             char *end = NULL;
             long t = strtol(env_ttl, &end, 10);
@@ -364,13 +364,13 @@ void build_nvidia_nim_headers(char *out, size_t out_size,
 }
 
 void build_nous_extra_body(char *out, size_t out_size) {
-    snprintf(out, out_size, "{\"tags\":{\"client\":\"hermes-c\",\"transport\":\"auxiliary\"}}");
+    snprintf(out, out_size, "{\"tags\":{\"client\":\"slermes-c\",\"transport\":\"auxiliary\"}}");
 }
 
 void auxiliary_build_codex_headers(char *out, size_t out_size,
                                     const char *access_token) {
     snprintf(out, out_size,
-        "{\"User-Agent\":\"codex_cli_rs/0.0.0 (Hermes Agent)\","
+        "{\"User-Agent\":\"codex_cli_rs/0.0.0 (Slermes Agent)\","
         "\"originator\":\"codex_cli_rs\"");
 
     if (access_token && access_token[0]) {
@@ -480,9 +480,9 @@ bool validate_base_url(const char *base_url) {
 /* === Nous portal auth / recommended model (port of Python auth/account_usage) ===
 
 /* Faithful to agent/account_usage.py:_read_nous_auth() (line ~1290) +
- * hermes_cli.auth.resolve_nous_runtime_credentials(): load provider "nous"
+ * slermes_cli.auth.resolve_nous_runtime_credentials(): load provider "nous"
  * auth JSON from auth_store and return the access token (NULL if absent/expired).
- * Reuse auth_store_load_provider_state (declared in hermes_auth.h). */
+ * Reuse auth_store_load_provider_state (declared in slermes_auth.h). */
 static json_t *au_load_nous_auth_state(void) {
     return auth_store_load_provider_state("nous");
 }
@@ -868,7 +868,7 @@ static inline void strcpy_safe(char *dst, const char *src, size_t dst_size) {
 }
 
 /* Port of Python: auxiliary_resolve_llm_config() — config resolution */
-bool auxiliary_resolve_llm_config(const hermes_config_t *cfg,
+bool auxiliary_resolve_llm_config(const slermes_config_t *cfg,
                                    const auxiliary_task_config_t *task_cfg,
                                    llm_config_t *out)
 {
@@ -954,7 +954,7 @@ bool auxiliary_resolve_llm_config(const hermes_config_t *cfg,
 }
 
 /* Port of Python: resolve_task() — by name */
-bool resolve_task(const hermes_config_t *cfg,
+bool resolve_task(const slermes_config_t *cfg,
                              const char *task_name,
                              llm_config_t *out)
 {
@@ -1111,7 +1111,7 @@ void log_skip_unhealthy(const char *label, const char *task) {
         if (strcmp(_aux_skip_log[i].label, label) == 0) {
             if (now - _aux_skip_log[i].last_logged < 60) return;
             _aux_skip_log[i].last_logged = now;
-            hermes_log(LOG_INFO, "auxiliary", "Auxiliary %s: skipping %s (recently unhealthy)",
+            slermes_log(LOG_INFO, "auxiliary", "Auxiliary %s: skipping %s (recently unhealthy)",
                task ? task : "call", label);
             return;
         }
@@ -1122,7 +1122,7 @@ void log_skip_unhealthy(const char *label, const char *task) {
         _aux_skip_log[_aux_skip_log_count].last_logged = now;
         _aux_skip_log_count++;
     }
-    hermes_log(LOG_INFO, "auxiliary", "Auxiliary %s: skipping %s (recently unhealthy)",
+    slermes_log(LOG_INFO, "auxiliary", "Auxiliary %s: skipping %s (recently unhealthy)",
                task ? task : "call", label);
 }
 
@@ -1137,11 +1137,11 @@ const char *current_custom_base_url(void) {
 }
 
 /* ================================================================== */
-/*  Tier 2: Config-read functions (hermes_config_t + env)             */
+/*  Tier 2: Config-read functions (slermes_config_t + env)             */
 /* ================================================================== */
 
 /* Port of Python: _read_main_model */
-const char *read_main_model(const hermes_config_t *cfg) {
+const char *read_main_model(const slermes_config_t *cfg) {
     /* Runtime override takes priority */
     if (_rt_model[0]) return _rt_model;
     /* Fall back to config */
@@ -1150,14 +1150,14 @@ const char *read_main_model(const hermes_config_t *cfg) {
 }
 
 /* Port of Python: _read_main_provider */
-const char *read_main_provider(const hermes_config_t *cfg) {
+const char *read_main_provider(const slermes_config_t *cfg) {
     if (_rt_provider[0]) return _rt_provider;
     if (cfg && cfg->provider[0]) return cfg->provider;
     return "";
 }
 
 /* Port of Python: _resolve_custom_runtime() (line 1768) */
-void resolve_custom_runtime(const hermes_config_t *cfg,
+void resolve_custom_runtime(const slermes_config_t *cfg,
                                        char *provider_out, size_t prov_size,
                                        char *model_out, size_t model_size,
                                        char *base_url_out, size_t base_size,
@@ -1191,7 +1191,7 @@ void resolve_custom_runtime(const hermes_config_t *cfg,
 
 /* Port of Python: _get_auxiliary_task_config() (line 4670) */
 /* Returns a pointer to the task config struct (or NULL). */
-const auxiliary_task_config_t *auxiliary_get_task_config(const hermes_config_t *cfg,
+const auxiliary_task_config_t *auxiliary_get_task_config(const slermes_config_t *cfg,
                                                           const char *task_name) {
     if (!cfg || !task_name || !task_name[0]) return NULL;
     if      (strcmp(task_name, "vision")           == 0) return &cfg->auxiliary.vision;
@@ -1209,7 +1209,7 @@ const auxiliary_task_config_t *auxiliary_get_task_config(const hermes_config_t *
 }
 
 /* Port of Python: _get_task_timeout() (line 4714) */
-int get_task_timeout(const hermes_config_t *cfg,
+int get_task_timeout(const slermes_config_t *cfg,
                                 const char *task, int default_val) {
     const auxiliary_task_config_t *tc = auxiliary_get_task_config(cfg, task);
     if (!tc) return default_val;
@@ -1218,7 +1218,7 @@ int get_task_timeout(const hermes_config_t *cfg,
 }
 
 /* Port of Python: _get_task_extra_body() (line 4728) */
-void get_task_extra_body(const hermes_config_t *cfg,
+void get_task_extra_body(const slermes_config_t *cfg,
                                     const char *task, char *out, size_t out_size) {
     if (out) out[0] = '\0';
     const auxiliary_task_config_t *tc = auxiliary_get_task_config(cfg, task);
@@ -1429,7 +1429,7 @@ json_node_t *auxiliary_convert_openai_images_to_anthropic(json_node_t *messages)
 
 /* Port of Python: _resolve_task_provider_model() (line 4589) */
 void resolve_task_provider_model(
-    const hermes_config_t *cfg,
+    const slermes_config_t *cfg,
     const char *task,
     const char *explicit_provider, const char *explicit_model,
     const char *explicit_base_url, const char *explicit_api_key,
@@ -1694,17 +1694,17 @@ bool aux_interrupt_protection(bool active)
 bool aux_interrupt_protection_bridge(void *ctx, void *active)
 {
     if (!ctx) {
-        hermes_log(LOG_WARNING, "port", "aux_interrupt_protection: null context");
+        slermes_log(LOG_WARNING, "port", "aux_interrupt_protection: null context");
         return false;
     }
-    hermes_log(LOG_DEBUG, "port", "aux_interrupt_protection called");
+    slermes_log(LOG_DEBUG, "port", "aux_interrupt_protection called");
     return aux_interrupt_protection(active ? true : false);
 }
 
 
 /* Port of Python: _nous_min_key_ttl_seconds */
 int nous_min_key_ttl_seconds(void) {
-    const char *env = getenv("HERMES_NOUS_MIN_KEY_TTL_SECONDS");
+    const char *env = getenv("SLERMES_NOUS_MIN_KEY_TTL_SECONDS");
     if (env && *env) {
         int val = atoi(env);
         if (val > 60) return val;
@@ -1722,7 +1722,7 @@ bool resolve_nous_pool_runtime_api(bool force_refresh, char *api_key_out, size_t
     /* Try to get credentials from environment */
     const char *api_key = getenv("NOUS_API_KEY");
     if (!api_key) api_key = getenv("NOUS_BILLING_KEY");
-    if (!api_key) api_key = getenv("HERMES_NOUS_API_KEY");
+    if (!api_key) api_key = getenv("SLERMES_NOUS_API_KEY");
 
     const char *base_url = getenv("NOUS_BASE_URL");
     if (!base_url) base_url = getenv("NOUS_PORTAL_URL");
@@ -1896,7 +1896,7 @@ char *auxc_build_or_headers(const char *api_key) {
     /* Python: OpenRouter headers w/ cache toggle (env > config > default on). */
     if (!api_key) return strdup("");
     char *out = NULL;
-    asprintf(&out, "Authorization: Bearer %s\nX-Title: Hermes\nHTTP-Referer: https://hermes-agent.nousresearch.com",
+    asprintf(&out, "Authorization: Bearer %s\nX-Title: Slermes\nHTTP-Referer: https://slermes-agent.nousresearch.com",
              api_key);
     return out;
 }
@@ -1905,7 +1905,7 @@ char *auxc_build_or_headers(const char *api_key) {
 char *auxc_build_nvidia_nim_headers(const char *base_url) {
     /* Python: attribution headers only for integrate.api.nvidia.com. */
     if (base_url && strstr(base_url, "integrate.api.nvidia.com")) {
-        return strdup("X-BILLING-INVOKE-ORIGIN: HermesAgent\n");
+        return strdup("X-BILLING-INVOKE-ORIGIN: SlermesAgent\n");
     }
     return strdup("");
 }
@@ -2526,9 +2526,9 @@ char *auxc_extract_content_or_reasoning(const char *message_json) {
  * Auxiliary client: provider routing, model selection, probe mode.
  */
 
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -2575,7 +2575,7 @@ void aux_resolve_auto_route(char *out_provider, size_t out_sz) {
 }
 
 /* Client → effective-provider tags. Python sets the attribute
- * `_hermes_aux_effective_provider` on the client object so it survives cache
+ * `_slermes_aux_effective_provider` on the client object so it survives cache
  * reuse; C clients are opaque handles, so keep a small side table keyed by the
  * client pointer (mirrors the attribute's lifetime). */
 #define AUX_TAG_MAX 32
@@ -2673,7 +2673,7 @@ const char *aux_take_relay_response_model(void) {
 #include <pthread.h>
 #include <semaphore.h>
 #include <unistd.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "port_agent_relay_llm.h"
 #include "prompt_caching.h"
 
@@ -2958,7 +2958,7 @@ int auxc_relay_async_completion(const char *outcome) {
  * relay_llm_stream_current (the live Relay stream path) or, when no route is
  * active, to the same entry point without route metadata — which runs the raw
  * stream factory directly (Python's client.chat.completions.create fallback
- * branch) since no Hermes turn is inherited. Returns the managed stream
+ * branch) since no Slermes turn is inherited. Returns the managed stream
  * handle, or NULL when no stream factory is installed. */
 relay_llm_managed_stream_t *auxc_relay_sync_stream(
     const char *request_json, const char *metadata_json,
@@ -3677,8 +3677,8 @@ int auxc_is_anthropic_compatible_host_url(const char *url) {
 char *auxc_build_or_headers_core(const json_t *or_config, const char *env_cache,
                                  const char *env_ttl) {
     json_t *headers = json_object();
-    json_set(headers, "HTTP-Referer", json_string("https://hermes-agent.nousresearch.com"));
-    json_set(headers, "X-Title", json_string("Hermes Agent"));
+    json_set(headers, "HTTP-Referer", json_string("https://slermes-agent.nousresearch.com"));
+    json_set(headers, "X-Title", json_string("Slermes Agent"));
     json_set(headers, "X-OpenRouter-Categories", json_string("productivity,cli-agent"));
     const char *ec = env_cache ? env_cache : "";
     while (*ec && isspace((unsigned char)*ec)) ec++;
@@ -3742,7 +3742,7 @@ char *auxc_build_or_headers_core(const json_t *or_config, const char *env_cache,
 char *auxc_build_nvidia_nim_headers_core(const char *base_url) {
     json_t *headers = json_object();
     if (base_url && auxc_host_matches(base_url, "integrate.api.nvidia.com"))
-        json_set(headers, "X-BILLING-INVOKE-ORIGIN", json_string("HermesAgent"));
+        json_set(headers, "X-BILLING-INVOKE-ORIGIN", json_string("SlermesAgent"));
     char *d = json_dumps_default(headers);
     json_free(headers);
     return d;
@@ -4031,7 +4031,7 @@ long auxc_task_minimum_context_length_core(const char *task) {
  * _endpoint_speaks_anthropic_messages/_complete_fallback_destination/
  * _fallback_destination_from_entry/_fallback_destination/
  * _fallback_entry_api_key/_runtime_main_value/_resolve_task_provider_model
- * @ agent/auxiliary_client.py (+hermes_cli/config_providers.py aliases).
+ * @ agent/auxiliary_client.py (+slermes_cli/config_providers.py aliases).
  * JSON-node seams mirror the LIVE config/runtime readers. */
 char *auxc_canonical_api_mode_core(const char *api_mode) {
     char *cleaned = auxc_strip_dup(api_mode ? api_mode : "");
@@ -5903,7 +5903,7 @@ char *auxc_coerce_llm_message_core(const json_t *response) {
 
 char *auxc_effective_provider_for_client_core(const json_t *client_attrs, const char *fallback) {
     if (client_attrs && client_attrs->type == JSON_OBJECT) {
-        json_t *v = json_object_get(client_attrs, "_hermes_aux_effective_provider");
+        json_t *v = json_object_get(client_attrs, "_slermes_aux_effective_provider");
         if (v && v->type == JSON_STRING && v->str_val && *v->str_val)
             return auxc_xstrdup(v->str_val);
     }

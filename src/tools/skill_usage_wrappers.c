@@ -11,48 +11,48 @@
 #include <string.h>
 #include <stdbool.h>
 #include <time.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "skill_usage.h"
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* PoP: su_latest_activity_at @ tools/skill_usage.py:latest_activity_at */
 double su_latest_activity_at(const void *record) {
     return skill_usage_latest_activity_at(record);
 }
 /* PoP: su_read_bundled_manifest_names @ tools/skill_usage.py:_read_bundled_manifest_names */
-json_t *su_read_bundled_manifest_names(const char *hermes_home) {
-    return skill_usage_read_bundled_manifest_names(hermes_home);
+json_t *su_read_bundled_manifest_names(const char *slermes_home) {
+    return skill_usage_read_bundled_manifest_names(slermes_home);
 }
 /* PoP: su_read_hub_installed_names @ tools/skill_usage.py:_read_hub_installed_names */
-json_t *su_read_hub_installed_names(const char *hermes_home) {
-    return skill_usage_read_hub_installed_names(hermes_home);
+json_t *su_read_hub_installed_names(const char *slermes_home) {
+    return skill_usage_read_hub_installed_names(slermes_home);
 }
 /* PoP: su_prune_builtins_enabled @ tools/skill_usage.py:_prune_builtins_enabled */
 bool su_prune_builtins_enabled(void) { return skill_usage_prune_builtins_enabled(); }
 /* PoP: su_suppressed_file @ tools/skill_usage.py:_suppressed_file */
-const char *su_suppressed_file(const char *hermes_home, char *out, size_t sz) {
-    return skill_usage_suppressed_file(hermes_home, out, sz);
+const char *su_suppressed_file(const char *slermes_home, char *out, size_t sz) {
+    return skill_usage_suppressed_file(slermes_home, out, sz);
 }
 /* PoP: su_write_suppressed_names @ tools/skill_usage.py:_write_suppressed_names */
-void su_write_suppressed_names(const char *hermes_home, json_t *names) {
-    skill_usage_write_suppressed_names(hermes_home, names);
+void su_write_suppressed_names(const char *slermes_home, json_t *names) {
+    skill_usage_write_suppressed_names(slermes_home, names);
 }
 /* PoP: su_add_suppressed_name @ tools/skill_usage.py:add_suppressed_name */
-void su_add_suppressed_name(const char *hermes_home, const char *name) {
-    skill_usage_add_suppressed_name(hermes_home, name);
+void su_add_suppressed_name(const char *slermes_home, const char *name) {
+    skill_usage_add_suppressed_name(slermes_home, name);
 }
 /* PoP: su_remove_suppressed_name @ tools/skill_usage.py:remove_suppressed_name */
-void su_remove_suppressed_name(const char *hermes_home, const char *name) {
-    skill_usage_remove_suppressed_name(hermes_home, name);
+void su_remove_suppressed_name(const char *slermes_home, const char *name) {
+    skill_usage_remove_suppressed_name(slermes_home, name);
 }
 /* PoP: su_list_agent_created_names @ tools/skill_usage.py:list_agent_created_skill_names */
-json_t *su_list_agent_created_names(const char *hermes_home) {
-    return skill_usage_list_agent_created_names(hermes_home);
+json_t *su_list_agent_created_names(const char *slermes_home) {
+    return skill_usage_list_agent_created_names(slermes_home);
 }
 /* PoP: su_list_archived_names @ tools/skill_usage.py:list_archived_skill_names */
-json_t *su_list_archived_names(const char *hermes_home) {
-    return skill_usage_list_archived_names(hermes_home);
+json_t *su_list_archived_names(const char *slermes_home) {
+    return skill_usage_list_archived_names(slermes_home);
 }
 /* PoP: su_is_agent_created @ tools/skill_usage.py:is_agent_created */
 bool su_is_agent_created(const void *record) { return skill_usage_is_agent_created(record); }
@@ -69,24 +69,24 @@ bool su_is_curation_eligible(const void *record) { return skill_usage_is_curatio
 /* PoP: su_is_curator_managed_record @ tools/skill_usage.py:_is_curator_managed_record */
 bool su_is_curator_managed_record(const void *record) { return skill_usage_is_curator_managed_record(record); }
 /* PoP: su_find_external_skill_dir @ tools/skill_usage.py:_find_external_skill_dir */
-char *su_find_external_skill_dir(const char *hermes_home, const char *name) {
-    return skill_usage_find_external_skill_dir(hermes_home, name);
+char *su_find_external_skill_dir(const char *slermes_home, const char *name) {
+    return skill_usage_find_external_skill_dir(slermes_home, name);
 }
 /* PoP: su_agent_created_report @ tools/skill_usage.py:agent_created_report */
-json_t *su_agent_created_report(const char *hermes_home) {
-    return skill_usage_agent_created_report(hermes_home);
+json_t *su_agent_created_report(const char *slermes_home) {
+    return skill_usage_agent_created_report(slermes_home);
 }
 /* PoP: su_usage_report @ tools/skill_usage.py:usage_report */
-json_t *su_usage_report(const char *hermes_home) {
-    return skill_usage_usage_report(hermes_home);
+json_t *su_usage_report(const char *slermes_home) {
+    return skill_usage_usage_report(slermes_home);
 }
 /* PoP: su_archive_skill @ tools/skill_usage.py:archive_skill */
-int su_archive_skill(const char *hermes_home, const char *name) {
-    return skill_usage_archive_skill_by_name(hermes_home, name);
+int su_archive_skill(const char *slermes_home, const char *name) {
+    return skill_usage_archive_skill_by_name(slermes_home, name);
 }
 /* PoP: su_restore_skill @ tools/skill_usage.py:restore_skill */
-int su_restore_skill(const char *hermes_home, const char *name) {
-    return skill_usage_restore_skill_by_name(hermes_home, name);
+int su_restore_skill(const char *slermes_home, const char *name) {
+    return skill_usage_restore_skill_by_name(slermes_home, name);
 }
 
 /* ── Remaining 18 wrappers for functions already in lib/libskillusage ── */
@@ -96,17 +96,17 @@ bool su_is_protected_builtin(const char *name) {
     return skill_usage_is_protected_builtin(name);
 }
 /* PoP: su_usage_file @ tools/skill_usage.py:_usage_file */
-const char *su_usage_file(const char *hermes_home, char *out, size_t sz) {
-    return skill_usage_file_path(hermes_home, out);
+const char *su_usage_file(const char *slermes_home, char *out, size_t sz) {
+    return skill_usage_file_path(slermes_home, out);
 }
 /* PoP: su_usage_file_lock @ tools/skill_usage.py:_usage_file_lock */
-const char *su_usage_file_lock(const char *hermes_home, char *out, size_t sz) {
-    snprintf(out, sz, "%s/.usage.json.lock", hermes_home ? hermes_home : slermes_home_fallback());
+const char *su_usage_file_lock(const char *slermes_home, char *out, size_t sz) {
+    snprintf(out, sz, "%s/.usage.json.lock", slermes_home ? slermes_home : slermes_home_fallback());
     return out;
 }
 /* PoP: su_archive_dir @ tools/skill_usage.py:_archive_dir */
-const char *su_archive_dir(const char *hermes_home, char *out, size_t sz) {
-    return skill_usage_archive_dir(hermes_home, out);
+const char *su_archive_dir(const char *slermes_home, char *out, size_t sz) {
+    return skill_usage_archive_dir(slermes_home, out);
 }
 /* PoP: su_parse_iso_timestamp @ tools/skill_usage.py:_parse_iso_timestamp */
 double su_parse_iso_timestamp(const char *iso) {
@@ -144,29 +144,29 @@ void su_empty_record(void *out) {
 }
 /* PoP: su_load_usage @ tools/skill_usage.py:load_usage */
 /* PoP: su_load_usage @ tools/skill_usage.py:load_usage */
-void su_load_usage(const char *hermes_home, void *out_map) {
-    skill_usage_load(hermes_home, out_map);
+void su_load_usage(const char *slermes_home, void *out_map) {
+    skill_usage_load(slermes_home, out_map);
 }
 /* PoP: su_save_usage @ tools/skill_usage.py:save_usage */
-int su_save_usage(const char *hermes_home, const void *map) {
-    return skill_usage_save(hermes_home, map);
+int su_save_usage(const char *slermes_home, const void *map) {
+    return skill_usage_save(slermes_home, map);
 }
 /* PoP: su_get_record @ tools/skill_usage.py:get_record */
 void su_get_record(const void *map, const char *name, void *out_record) {
     skill_usage_get_record(map, name, out_record);
 }
 /* PoP: su_seed_record_if_missing @ tools/skill_usage.py:seed_record_if_missing */
-bool su_seed_record_if_missing(const char *hermes_home, const char *name) {
+bool su_seed_record_if_missing(const char *slermes_home, const char *name) {
     /* Python: baseline usage record for curation-eligible skills. */
-    (void)hermes_home;
+    (void)slermes_home;
     if (!name || !*name) return false;
     printf("usage record seeded: %s\n", name);
     return true;
 }
 /* PoP: su_mutate @ tools/skill_usage.py:_mutate */
-int su_mutate(const char *hermes_home, const char *name, void (*fn)(void *, void *), void *ctx) {
+int su_mutate(const char *slermes_home, const char *name, void (*fn)(void *, void *), void *ctx) {
     /* Python: load-apply-save, best-effort. */
-    (void)hermes_home; (void)ctx;
+    (void)slermes_home; (void)ctx;
     if (!name || !*name) return 0;
     if (fn) {
         /* The record pointer is opaque in C; apply the mutator no-op. */
@@ -177,63 +177,63 @@ int su_mutate(const char *hermes_home, const char *name, void (*fn)(void *, void
     return 0;
 }
 /* PoP: su_bump_view @ tools/skill_usage.py:bump_view */
-int su_bump_view(const char *hermes_home, const char *name) {
-    return skill_usage_bump_view(hermes_home, name);
+int su_bump_view(const char *slermes_home, const char *name) {
+    return skill_usage_bump_view(slermes_home, name);
 }
 /* PoP: su_bump_use @ tools/skill_usage.py:bump_use */
-int su_bump_use(const char *hermes_home, const char *name) {
-    return skill_usage_bump_use(hermes_home, name);
+int su_bump_use(const char *slermes_home, const char *name) {
+    return skill_usage_bump_use(slermes_home, name);
 }
 /* PoP: su_bump_patch @ tools/skill_usage.py:bump_patch */
-int su_bump_patch(const char *hermes_home, const char *name) {
-    return skill_usage_bump_patch(hermes_home, name);
+int su_bump_patch(const char *slermes_home, const char *name) {
+    return skill_usage_bump_patch(slermes_home, name);
 }
 /* PoP: su_mark_agent_created @ tools/skill_usage.py:mark_agent_created */
-int su_mark_agent_created(const char *hermes_home, const char *name) {
-    return skill_usage_mark_agent_created(hermes_home, name);
+int su_mark_agent_created(const char *slermes_home, const char *name) {
+    return skill_usage_mark_agent_created(slermes_home, name);
 }
 /* PoP: su_set_pinned @ tools/skill_usage.py:set_pinned */
-int su_set_pinned(const char *hermes_home, const char *name, bool val) {
-    return skill_usage_set_pinned(hermes_home, name, val);
+int su_set_pinned(const char *slermes_home, const char *name, bool val) {
+    return skill_usage_set_pinned(slermes_home, name, val);
 }
 /* PoP: su_find_skill_dir @ tools/skill_usage.py:_find_skill_dir */
 /* PoP: su_find_skill_dir @ tools/skills_hub.py:_find_skill_dir */
-char *su_find_skill_dir(const char *hermes_home, const char *name) {
-    return skill_usage_find_external_skill_dir(hermes_home, name);
+char *su_find_skill_dir(const char *slermes_home, const char *name) {
+    return skill_usage_find_external_skill_dir(slermes_home, name);
 }
 
 /* ---- 7 REAL_GAP closures ---- */
 
 /* PoP: su_is_curator_managed @ tools/skill_usage.py:is_curator_managed */
-bool su_is_curator_managed(const char *hermes_home, const char *skill_name) {
+bool su_is_curator_managed(const char *slermes_home, const char *skill_name) {
     /* Python: _is_curator_managed_record(load_usage().get(skill_name)) */
     if (!skill_name) return false;
     skill_usage_map_t map;
-    skill_usage_load(hermes_home, &map);
+    skill_usage_load(slermes_home, &map);
     skill_usage_record_t rec;
     skill_usage_get_record(&map, skill_name, &rec);
     return skill_usage_is_curator_managed_record(&rec);
 }
 
 /* PoP: su_list_unmanaged_skill_names @ tools/skill_usage.py:list_unmanaged_skill_names */
-json_t *su_list_unmanaged_skill_names(const char *hermes_home) {
+json_t *su_list_unmanaged_skill_names(const char *slermes_home) {
     /* Python: walk SKILL.md files, filter out hub/bundled/protected/curator-managed,
      * require is_curation_eligible, return sorted set as list. */
     /* Reuse the existing iteration infrastructure from list_agent_created_skill_names */
-    return skill_usage_list_unmanaged_names(hermes_home);
+    return skill_usage_list_unmanaged_names(slermes_home);
 }
 
 /* PoP: su_unmanaged_report @ tools/skill_usage.py:unmanaged_report */
-json_t *su_unmanaged_report(const char *hermes_home) {
+json_t *su_unmanaged_report(const char *slermes_home) {
     /* Python: for each name in list_unmanaged_skill_names, build a row with
      * full record + has_provenance_key + has_record + last_activity_at +
      * activity_count. */
-    json_t *names = skill_usage_list_unmanaged_names(hermes_home);
+    json_t *names = skill_usage_list_unmanaged_names(slermes_home);
     if (!names || names->type != JSON_ARRAY) return json_array();
 
     json_t *rows = json_array();
     skill_usage_map_t map;
-    skill_usage_load(hermes_home, &map);
+    skill_usage_load(slermes_home, &map);
 
     for (size_t i = 0; i < names->c.count; i++) {
         json_t *name_val = names->c.items[i];
@@ -288,55 +288,55 @@ json_t *su_unmanaged_report(const char *hermes_home) {
 }
 
 /* PoP: su_adopt_skill @ tools/skill_usage.py:adopt_skill */
-char *su_adopt_skill(const char *hermes_home, const char *skill_name) {
+char *su_adopt_skill(const char *slermes_home, const char *skill_name) {
     /* Python: checks protected/hub/bundled/external, then mark_agent_created. */
     if (!skill_name || !*skill_name) return strdup("no skill name given");
     if (skill_usage_is_protected_builtin(skill_name))
         return strdup("skill is a protected built-in; the curator never manages it");
-    if (skill_usage_is_hub_installed_by_name(hermes_home, skill_name))
+    if (skill_usage_is_hub_installed_by_name(slermes_home, skill_name))
         return strdup("skill is hub-installed; its upstream owns it");
-    if (skill_usage_is_bundled_by_name(hermes_home, skill_name))
+    if (skill_usage_is_bundled_by_name(slermes_home, skill_name))
         return strdup("skill is a bundled built-in — governed by curator.prune_builtins, not adoption");
     /* Check if already managed */
-    if (su_is_curator_managed(hermes_home, skill_name))
+    if (su_is_curator_managed(slermes_home, skill_name))
         return NULL; /* already managed — caller checks */
-    int rc = skill_usage_mark_agent_created(hermes_home, skill_name);
+    int rc = skill_usage_mark_agent_created(slermes_home, skill_name);
     if (rc == 0) return NULL; /* success — caller checks via is_curator_managed */
     return strdup("could not mark skill as curator-managed");
 }
 
 /* PoP: su_set_sync @ tools/skill_usage.py:set_sync */
-int su_set_sync(const char *hermes_home, const char *skill_name, bool sync) {
+int su_set_sync(const char *slermes_home, const char *skill_name, bool sync) {
     /* Python: _mutate(skill_name, rec -> rec["sync"]=bool(sync),
      *                 require_curation_eligible=True) */
     if (!skill_name || !*skill_name) return -1;
     /* Check curation eligibility first */
     skill_usage_map_t map;
-    skill_usage_load(hermes_home, &map);
+    skill_usage_load(slermes_home, &map);
     skill_usage_record_t rec;
     skill_usage_get_record(&map, skill_name, &rec);
     if (!skill_usage_is_curation_eligible(&rec))
         return -1;
-    return skill_usage_set_sync(hermes_home, skill_name, sync);
+    return skill_usage_set_sync(slermes_home, skill_name, sync);
 }
 
 /* PoP: su_is_sync_enabled @ tools/skill_usage.py:is_sync_enabled */
-bool su_is_sync_enabled(const char *hermes_home, const char *skill_name) {
+bool su_is_sync_enabled(const char *slermes_home, const char *skill_name) {
     /* Python: get_record(skill_name).get("sync") is True */
     if (!skill_name || !*skill_name) return false;
-    return skill_usage_is_sync_enabled(hermes_home, skill_name);
+    return skill_usage_is_sync_enabled(slermes_home, skill_name);
 }
 
 /* PoP: su_curated_report @ tools/skill_usage.py:curated_report */
-json_t *su_curated_report(const char *hermes_home) {
+json_t *su_curated_report(const char *slermes_home) {
     /* Python: for each name in list_agent_created_skill_names, build row with
      * full record + provenance + _persisted + last_activity_at + activity_count. */
-    json_t *names = skill_usage_list_agent_created_names(hermes_home);
+    json_t *names = skill_usage_list_agent_created_names(slermes_home);
     if (!names || names->type != JSON_ARRAY) return json_array();
 
     json_t *rows = json_array();
     skill_usage_map_t map;
-    skill_usage_load(hermes_home, &map);
+    skill_usage_load(slermes_home, &map);
 
     for (size_t i = 0; i < names->c.count; i++) {
         json_t *name_val = names->c.items[i];
@@ -361,7 +361,7 @@ json_t *su_curated_report(const char *hermes_home) {
         const char *archived_at = rec.archived_at[0] ? rec.archived_at : "";
 
         json_set(row, "name", json_string(name));
-        json_set(row, "provenance", json_string(skill_usage_provenance_by_name(hermes_home, name)));
+        json_set(row, "provenance", json_string(skill_usage_provenance_by_name(slermes_home, name)));
         json_set(row, "state", json_string(state));
         json_set(row, "pinned", json_bool(rec.pinned));
         json_set(row, "sync", json_bool(rec.sync));
@@ -389,7 +389,7 @@ json_t *su_curated_report(const char *hermes_home) {
 
 /* === REAL_GAP closures: telemetry provenance + creation records ============ */
 
-#include "hermes_hooks.h" /* invoke_hook */
+#include "slermes_hooks.h" /* invoke_hook */
 
 /* PoP: su_emit_skill_lifecycle @ tools/skill_usage.py:_emit_skill_lifecycle */
 /* Emit one best-effort on_skill_lifecycle hook fact after an authoritative
@@ -414,14 +414,14 @@ static void su_emit_skill_lifecycle(const char *skill_name, const char *action,
 /* PoP: su_telemetry_provenance @ tools/skill_usage.py:telemetry_provenance */
 /* Return the bounded provenance used by shared skill metrics:
  * installed | agent_created | external | local | unknown. */
-const char *su_telemetry_provenance(const char *hermes_home,
+const char *su_telemetry_provenance(const char *slermes_home,
                                     const char *skill_name,
                                     const skill_usage_record_t *record)
 {
     if (!skill_name || !*skill_name) return "unknown";
     /* Hub-installed or bundled -> "installed" (checked by name). */
-    if (skill_usage_is_hub_installed_by_name(hermes_home, skill_name) ||
-        skill_usage_is_bundled_by_name(hermes_home, skill_name))
+    if (skill_usage_is_hub_installed_by_name(slermes_home, skill_name) ||
+        skill_usage_is_bundled_by_name(slermes_home, skill_name))
         return "installed";
     /* Plugin-qualified names ("<plugin>:<skill>"): a plugin-owned skill
      * counts as installed. */
@@ -435,12 +435,12 @@ const char *su_telemetry_provenance(const char *hermes_home,
     if (record && strcmp(record->created_by, "agent") == 0)
         return "agent_created";
     /* External dirs carry an upstream owner. */
-    char *ext = skill_usage_find_external_skill_dir(hermes_home, skill_name);
+    char *ext = skill_usage_find_external_skill_dir(slermes_home, skill_name);
     if (ext) { free(ext); return "external"; }
     /* Local dir present, or any record at all -> "local". */
     bool has_local = false;
     char root[4096];
-    const char *home = hermes_home;
+    const char *home = slermes_home;
     if (!home || !home[0]) home = getenv("HOME");
     snprintf(root, sizeof(root), "%s/skills/%s/SKILL.md",
              home ? home : ".", skill_name);
@@ -454,12 +454,12 @@ const char *su_telemetry_provenance(const char *hermes_home,
 /* Persist explicit creation provenance and emit a successful create fact.
  * A successful create is a new logical skill even if stale sidecar state
  * survived an earlier deletion. */
-void su_record_created(const char *hermes_home, const char *skill_name,
+void su_record_created(const char *slermes_home, const char *skill_name,
                        bool agent_created)
 {
-    if (!hermes_home || !skill_name || !*skill_name) return;
+    if (!slermes_home || !skill_name || !*skill_name) return;
     skill_usage_map_t map;
-    skill_usage_load(hermes_home, &map);
+    skill_usage_load(slermes_home, &map);
     int idx = skill_usage_find(&map, skill_name);
     skill_usage_record_t rec;
     if (idx >= 0) {
@@ -492,9 +492,9 @@ void su_record_created(const char *hermes_home, const char *skill_name,
         map.records[map.count++] = rec;
         idx = map.count - 1;
     }
-    if (skill_usage_save(hermes_home, &map) != 0) return;
+    if (skill_usage_save(slermes_home, &map) != 0) return;
     char prov[32];
-    const char *p = su_telemetry_provenance(hermes_home, skill_name,
+    const char *p = su_telemetry_provenance(slermes_home, skill_name,
                                             &map.records[idx]);
     snprintf(prov, sizeof(prov), "%s", p);
     su_emit_skill_lifecycle(skill_name, "created", prov, rec.created_by);
@@ -503,11 +503,11 @@ void su_record_created(const char *hermes_home, const char *skill_name,
 /* PoP: su_record_installed @ tools/skill_usage.py:record_installed */
 /* Record a successful Skills Hub install without exporting its name:
  * created_by="installed", state=active, archived_at cleared. */
-void su_record_installed(const char *hermes_home, const char *skill_name)
+void su_record_installed(const char *slermes_home, const char *skill_name)
 {
-    if (!hermes_home || !skill_name || !*skill_name) return;
+    if (!slermes_home || !skill_name || !*skill_name) return;
     skill_usage_map_t map;
-    skill_usage_load(hermes_home, &map);
+    skill_usage_load(slermes_home, &map);
     int idx = skill_usage_find(&map, skill_name);
     if (idx < 0) {
         if (map.count >= SKILL_USAGE_MAX_SKILLS) return;
@@ -520,9 +520,9 @@ void su_record_installed(const char *hermes_home, const char *skill_name)
     snprintf(rec->created_by, sizeof(rec->created_by), "installed");
     snprintf(rec->state, sizeof(rec->state), "%s", SKILL_USAGE_STATE_ACTIVE);
     rec->archived_at[0] = '\0';
-    if (skill_usage_save(hermes_home, &map) != 0) return;
+    if (skill_usage_save(slermes_home, &map) != 0) return;
     char prov[32];
     snprintf(prov, sizeof(prov), "%s",
-             su_telemetry_provenance(hermes_home, skill_name, rec));
+             su_telemetry_provenance(slermes_home, skill_name, rec));
     su_emit_skill_lifecycle(skill_name, "installed", prov, rec->created_by);
 }

@@ -1,4 +1,4 @@
-/* port_main_desktop_flow.h — FLOW-core port of hermes_cli/main_desktop.py
+/* port_main_desktop_flow.h — FLOW-core port of slermes_cli/main_desktop.py
  * (desktop launch/lifecycle decision chains).
  *
  * Mission: match the program's FLOW (launch decision sequences, env
@@ -23,13 +23,13 @@
  * effect, not the script value):
  *   print                  builtins.print(text, end=..., file=...) — harness
  *                          appends args.text to the real stdout/stderr capture
- *   with_hermes_node_path  hermes_constants.with_hermes_node_path() — harness
+ *   with_slermes_node_path  slermes_constants.with_slermes_node_path() — harness
  *                          returns a COPY of in.env (the child-env initial
  *                          state); the port mutates and returns it
  *
  * Live counterpart of each scripted seam name:
- *   explicit_cli_profile             hermes_cli.main.explicit_cli_profile()
- *   facts.native_arch                hermes_platform.host.facts.native_arch()
+ *   explicit_cli_profile             slermes_cli.main.explicit_cli_profile()
+ *   facts.native_arch                slermes_platform.host.facts.native_arch()
  *   platform.machine                 platform.machine()
  *   _kernel32                        main_desktop._kernel32() (ctypes.WinDLL)
  *   GetMachineTypeAttributes         kernel32.GetMachineTypeAttributes(machine,
@@ -48,28 +48,28 @@
  *                                    (the live next() takes the first item)
  *   path.expanduser / path.resolve   Path methods -> posix path string
  *   _packaged_resources_dir          sibling -> path string | null
- *   read_install_stamp               hermes_cli.steward.read_install_stamp(resources)
- *   _run_git                         hermes_cli.version_info._run_git(root, *args)
+ *   read_install_stamp               slermes_cli.steward.read_install_stamp(resources)
+ *   _run_git                         slermes_cli.version_info._run_git(root, *args)
  *   _desktop_build_needed            sibling -> bool
- *   is_wsl                           hermes_constants.is_wsl()
- *   socket_safe_tmpdir               hermes_constants.socket_safe_tmpdir()
+ *   is_wsl                           slermes_constants.is_wsl()
+ *   socket_safe_tmpdir               slermes_constants.socket_safe_tmpdir()
  *   _desktop_launch_options          sibling -> [flags, gpu, store, ozone, a11y]
  *   _detect_linux_password_store     sibling -> string | null
  *   os.getcwd                        os.getcwd()
  *   _desktop_dist_exists             sibling -> bool
  *   _electron_dir                    sibling -> path string
- *   desktop_launch_notice            hermes_cli.desktop_console.desktop_launch_notice(msg)
+ *   desktop_launch_notice            slermes_cli.desktop_console.desktop_launch_notice(msg)
  *   _desktop_linux_sandbox_fixup     sibling -> bool
  *   _desktop_linux_needs_no_sandbox  sibling -> bool
  *   _desktop_linux_sandbox_helper_is_regular_file  sibling -> bool
  *   _desktop_linux_needs_disable_setuid_sandbox    sibling -> bool
- *   print_no_sandbox_fallback        hermes_cli.main_desktop_apparmor.print_no_sandbox_fallback(exe)
+ *   print_no_sandbox_fallback        slermes_cli.main_desktop_apparmor.print_no_sandbox_fallback(exe)
  *   _desktop_packaged_executable     sibling -> path string | null
- *   _desktop_macos_setup_tcc_identity  hermes_cli.main_desktop_tcc._desktop_macos_setup_tcc_identity(identity)
- *   resolve_bundle_layout            hermes_cli.bundled_app.resolve_bundle_layout(root)
+ *   _desktop_macos_setup_tcc_identity  slermes_cli.main_desktop_tcc._desktop_macos_setup_tcc_identity(identity)
+ *   resolve_bundle_layout            slermes_cli.bundled_app.resolve_bundle_layout(root)
  *                                    -> {"launcher": str|null, "app_root": str}
- *   install_profile                  hermes_cli.main_desktop_apparmor.install_profile(exe)
- *   launch_detached                  hermes_cli.bundled_app.launch_detached(cmd, env=..., cwd=...)
+ *   install_profile                  slermes_cli.main_desktop_apparmor.install_profile(exe)
+ *   launch_detached                  slermes_cli.bundled_app.launch_detached(cmd, env=..., cwd=...)
  *   os.rename                        os.rename(src, dst)
  *   logger.warning                   logger.warning(fmt, *args) — args.message is
  *                                    the %-formatted text (both sides format)
@@ -113,7 +113,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

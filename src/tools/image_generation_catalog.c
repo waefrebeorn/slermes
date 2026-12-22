@@ -11,7 +11,7 @@
  * FAL_MODELS is embedded verbatim (sets rendered as sorted arrays) from the live
  * Python module; no stubs. Set-valued fields are arrays in the C representation.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

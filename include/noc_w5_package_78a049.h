@@ -2,9 +2,9 @@
 #define NOC_W5_PACKAGE_78A049_H
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes pm/package.py (gate w5_package_78a049).
+/* C home for upstream Slermes pm/package.py (gate w5_package_78a049).
  * The pure declarative helpers are ported; fetch/unpack/verify I/O stays
  * in Python. Every symbol is prefixed with the gate id. */
 

@@ -1,7 +1,7 @@
 /*
  * web_server_events.h — chat-tab event broadcast + PTY channel plumbing of
- * the Hermes dashboard (faithful C11 port of the /api/pub + /api/events +
- * /api/pty support layer in hermes_cli/web_server.py).
+ * the Slermes dashboard (faithful C11 port of the /api/pub + /api/events +
+ * /api/pty support layer in slermes_cli/web_server.py).
  *
  * Covers: _ws_close_reason, _resolve_client_ws_host, _build_gateway_ws_url,
  * _build_sidecar_url, _broadcast_event (subscriber registry),
@@ -29,7 +29,7 @@ char *ws_events_close_reason(const char *text);
 
 /* ── client host / URL builders ─────────────────────────────────────────── */
 
-/* Python _resolve_client_ws_host: HERMES_DASHBOARD_WS_HOST env wins; else
+/* Python _resolve_client_ws_host: SLERMES_DASHBOARD_WS_HOST env wins; else
  * bound_host (wildcards 0.0.0.0/:: become 127.0.0.1); NULL when no host.
  * Returns malloc'd string or NULL. */
 char *ws_events_resolve_client_host(const char *bound_host);

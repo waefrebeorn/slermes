@@ -4,7 +4,7 @@
  * Public C API for the port of agent/model_metadata_memo_bounds.py
  * (gate memobounds). All exported symbols are module-prefixed.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /*
  * remember_endpoint_models decision core. The live function mutates module

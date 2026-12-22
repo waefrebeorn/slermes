@@ -31,7 +31,7 @@
  * #includes "agent/auxiliary_client_flow2.c". acf_ prefix is taken by flow1; this
  * port uses ac2_.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -387,12 +387,12 @@ static json_t *ac2_notify_aux_provider_response(ac2_ctx *ctx, json_t *in) {
 static json_t *ac2_ai_gateway_headers(ac2_ctx *ctx, json_t *in) {
     (void)in;
     json_t *a = json_object();
-    ac2_arg_str(a, "product", "HermesAgent");
-    json_t *ua = ac2_call(ctx, "hermes_user_agent", a);
+    ac2_arg_str(a, "product", "SlermesAgent");
+    json_t *ua = ac2_call(ctx, "slermes_user_agent", a);
     if (ac2_exc_pending(ctx)) { json_free(ua); return NULL; }
     json_t *out = json_object();
-    json_set(out, "HTTP-Referer", json_string("https://hermes-agent.nousresearch.com"));
-    json_set(out, "X-Title", json_string("Hermes Agent"));
+    json_set(out, "HTTP-Referer", json_string("https://slermes-agent.nousresearch.com"));
+    json_set(out, "X-Title", json_string("Slermes Agent"));
     json_set(out, "User-Agent", ua ? ua : json_null());
     return out;
 }
@@ -412,7 +412,7 @@ static json_t *ac2_auth_json_path(ac2_ctx *ctx, json_t *in) {
 static json_t *ac2_codex_base_url_override(ac2_ctx *ctx, json_t *in) {
     (void)in;
     json_t *a = json_object();
-    ac2_arg_str(a, "name", "HERMES_CODEX_BASE_URL");
+    ac2_arg_str(a, "name", "SLERMES_CODEX_BASE_URL");
     json_t *r = ac2_call(ctx, "_scoped_key_env", a);
     if (ac2_exc_pending(ctx)) { json_free(r); return NULL; }
     if (ac2_is_none(r)) { json_free(r); ac2_raise(ctx, "AttributeError", ""); return NULL; }
@@ -593,12 +593,12 @@ static json_t *ac2_endpoint_default_headers(ac2_ctx *ctx, json_t *in) {
                 if (ac2_exc_pending(ctx)) { json_free(m); return NULL; }
                 bool xaim = ac2_truthy(m); json_free(m);
                 if (xaim) {
-                    /* auxiliary_client.py:2216 `headers = {"User-Agent": hermes_user_agent("Hermes-Agent")}` -- the
-                       port called an invented `hermes_xai_default_headers()` seam, so the trace showed a call the
+                    /* auxiliary_client.py:2216 `headers = {"User-Agent": slermes_user_agent("Slermes-Agent")}` -- the
+                       port called an invented `slermes_xai_default_headers()` seam, so the trace showed a call the
                        reference never makes AND a return the reference builds from the user-agent value. */
                     json_t *ua_args = json_object();
-                    ac2_arg_str(ua_args, "product", "Hermes-Agent");
-                    json_t *ua = ac2_call(ctx, "hermes_user_agent", ua_args);   /* args ownership transferred */
+                    ac2_arg_str(ua_args, "product", "Slermes-Agent");
+                    json_t *ua = ac2_call(ctx, "slermes_user_agent", ua_args);   /* args ownership transferred */
                     if (ac2_exc_pending(ctx)) { json_free(ua); return NULL; }
                     /* json_copy of a seam-returned string shares its byte buffer, so copying and then freeing `ua`
                        left `headers` holding freed memory (heap corruption on the first case that reaches here).
@@ -759,7 +759,7 @@ static json_t *ac2_resolve_nous_branch(ac2_ctx *ctx, json_t *in) {
     json_t *def = ac2_t1(r);
     if (ac2_is_none(client)) {
         ac2_log(ctx, "warning",
-                "resolve_provider_client: nous requested but Nous Portal not configured (run: hermes auth)",
+                "resolve_provider_client: nous requested but Nous Portal not configured (run: slermes auth)",
                 json_array(), false);
         json_free(r);
         return ac2_pair(NULL, NULL);
@@ -806,7 +806,7 @@ static json_t *ac2_resolve_xai_oauth_branch(ac2_ctx *ctx, json_t *in) {
     /* em dash U+2014 kept as UTF-8 bytes (ASCII source). */
     json_t *out = ac2_route_or_warn(ctx, req, client, def,
         "resolve_provider_client: xai-oauth requested but no xAI "
-        "OAuth token found (run: hermes model -> xAI Grok OAuth \xe2\x80\x94 SuperGrok / Premium+)",
+        "OAuth token found (run: slermes model -> xAI Grok OAuth \xe2\x80\x94 SuperGrok / Premium+)",
         NULL);
     json_free(r);
     return out;
@@ -826,7 +826,7 @@ static json_t *ac2_resolve_azure_foundry_branch(ac2_ctx *ctx, json_t *in) {
     json_t *def = ac2_t1(r);
     json_t *out = ac2_route_or_warn(ctx, req, client, def,
         "resolve_provider_client: azure-foundry requested but "
-        "runtime resolution failed (run: hermes doctor for diagnostics)", NULL);
+        "runtime resolution failed (run: slermes doctor for diagnostics)", NULL);
     json_free(r);
     return out;
 }
@@ -836,7 +836,7 @@ static json_t *ac2_resolve_openai_codex_branch(ac2_ctx *ctx, json_t *in) {
     json_t *req = ac2_get(in, "req");
     json_t *model = ac2_get(req, "model");
     const char *no_token_msg =
-        "resolve_provider_client: openai-codex requested but no Codex OAuth token found (run: hermes model)";
+        "resolve_provider_client: openai-codex requested but no Codex OAuth token found (run: slermes model)";
     if (!ac2_truthy(model)) {
         ac2_log(ctx, "warning",
                 "resolve_provider_client: openai-codex requested without a "
@@ -911,7 +911,7 @@ static json_t *ac2_discovery_chain_allowed(ac2_ctx *ctx, json_t *in) {
     free(ps);
     ac2_log(ctx, "warning",
             "Auxiliary %s: main provider %s is unavailable and no fallback_chain / fallback_providers is "
-            "configured \xe2\x80\x94 refusing to guess another logged-in provider. Re-authenticate (`hermes model`) "
+            "configured \xe2\x80\x94 refusing to guess another logged-in provider. Re-authenticate (`slermes model`) "
             "or declare a fallback.", aa, false);
     free(ts);
     return json_bool(false);
@@ -964,8 +964,8 @@ static json_t *ac2_warn_stale_openai_base_url(ac2_ctx *ctx, json_t *in, bool *wa
         ac2_log(ctx, "warning",
                 "OPENAI_BASE_URL is set (%s) but model.provider is '%s'. "
                 "Auxiliary clients may route to the wrong endpoint. "
-                "Run: hermes model to reconfigure, or remove "
-                "OPENAI_BASE_URL from ~/.hermes/.env", aa, false);
+                "Run: slermes model to reconfigure, or remove "
+                "OPENAI_BASE_URL from ~/.slermes/.env", aa, false);
         *warned = true;
     }
     free(env_base);
@@ -1359,7 +1359,7 @@ static json_t *ac2_refresh_codex_credentials(ac2_ctx *ctx, json_t *in) {
 static json_t *ac2_refresh_nous_credentials(ac2_ctx *ctx, json_t *in) {
     (void)in;
     json_t *a = json_object();
-    ac2_arg_str(a, "name", "HERMES_NOUS_TIMEOUT_SECONDS");
+    ac2_arg_str(a, "name", "SLERMES_NOUS_TIMEOUT_SECONDS");
     json_set(a, "default", json_number(15));
     json_t *timeout = ac2_call(ctx, "env_float", a);
     if (ac2_exc_pending(ctx)) { json_free(timeout); return NULL; }

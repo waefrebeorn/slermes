@@ -1,6 +1,6 @@
 /*
  * run_turn_runner_approval_transport.c -- real C11 port of the surface decision
- * of upstream Hermes gateway/run_turn_runner_approval_transport.py.
+ * of upstream Slermes gateway/run_turn_runner_approval_transport.py.
  *
  * PoP: w21_runturnrun_ac2ad3_surfaces @ gateway/run_turn_runner_approval_transport.py:NON_MESSAGING_SESSION_SURFACES
  * PoP: w21_runturnrun_ac2ad3_platform_value @ gateway/run_turn_runner_approval_transport.py:approval_transport
@@ -18,7 +18,7 @@
  * the table), which is the opposite of what
  * `session_context.session_is_messaging_surface` would answer for the same text.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_runturnrun_ac2ad3.h"
 

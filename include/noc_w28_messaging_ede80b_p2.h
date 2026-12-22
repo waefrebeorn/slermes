@@ -1,6 +1,6 @@
 /*
  * noc_w28_messaging_ede80b_p2.h — C surface for upstream
- * hermes_cli/web_routers/messaging.py (gate w28_messaging_ede80b_p2).
+ * slermes_cli/web_routers/messaging.py (gate w28_messaging_ede80b_p2).
  *
  * Telegram QR onboarding: user-id normalization, the allowed-id list rules, the
  * pairing-service expiry parse, and the request/response shaping of the three
@@ -15,7 +15,7 @@
 #define NOC_W28_MESSAGING_EDE80B_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

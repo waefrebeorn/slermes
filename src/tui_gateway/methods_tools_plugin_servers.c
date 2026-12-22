@@ -570,7 +570,7 @@ json_t *w21_methodstoo_16216e_plugin_tool_ownership(const json_t *state) {
     core_tools = json_obj_get(state, "core_tools");
     toolsets = json_obj_get(state, "toolsets");
 
-    /* builtin = set(_HERMES_CORE_TOOLS) | every TOOLSETS[...]["tools"] */
+    /* builtin = set(_SLERMES_CORE_TOOLS) | every TOOLSETS[...]["tools"] */
     ms_set_add_all(&builtin, core_tools);
     if (toolsets && toolsets->type == JSON_OBJECT) {
         for (i = 0; i < toolsets->c.count; i++) {

@@ -1,10 +1,10 @@
 /*
- * port_cli_config_load.c — pure helpers from hermes_cli/cli_config_load.py.
+ * port_cli_config_load.c — pure helpers from slermes_cli/cli_config_load.py.
  */
 
 #include "port_cli_config_load.h"
 #include "port_fast_mode.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -112,7 +112,7 @@ char *ccl_merge_file_config(const char *defaults_json, const char *file_json)
     return out;
 }
 
-/* PoP: ccl_cli_config_defaults @ hermes_cli/cli_config_load.py:_cli_config_defaults */
+/* PoP: ccl_cli_config_defaults @ slermes_cli/cli_config_load.py:_cli_config_defaults */
 json_t *ccl_cli_config_defaults(void)
 {
     const char *lit =
@@ -120,9 +120,9 @@ json_t *ccl_cli_config_defaults(void)
         "\"terminal\":{"
         "\"env_type\":\"local\",\"cwd\":\".\",\"home_mode\":\"auto\","
         "\"lifetime_seconds\":300,"
-        "\"docker_image\":\"nousresearch/hermes-sandbox:desktop\","
-        "\"docker_forward_env\":[],\"modal_image\":\"nousresearch/hermes-sandbox:desktop\","
-        "\"daytona_image\":\"nousresearch/hermes-sandbox:desktop\","
+        "\"docker_image\":\"nousresearch/slermes-sandbox:desktop\","
+        "\"docker_forward_env\":[],\"modal_image\":\"nousresearch/slermes-sandbox:desktop\","
+        "\"daytona_image\":\"nousresearch/slermes-sandbox:desktop\","
         "\"docker_volumes\":[],\"docker_mount_cwd_to_workspace\":false,"
         "\"docker_shared_container_key\":\"\"},"
         "\"browser\":{\"inactivity_timeout\":120,\"engine\":\"auto\"},"

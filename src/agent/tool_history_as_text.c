@@ -1,9 +1,9 @@
 /*
- * tool_history_as_text.c — C home for upstream Hermes agent/tool_history_as_text.py.
+ * tool_history_as_text.c — C home for upstream Slermes agent/tool_history_as_text.py.
  * PoP: w13_toolhistor_2d13fe_text_of @ agent/tool_history_as_text.py:_text_of
  * PoP: w13_toolhistor_2d13fe_history @ agent/tool_history_as_text.py:tool_history_for_request
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

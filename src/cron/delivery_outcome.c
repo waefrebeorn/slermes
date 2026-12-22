@@ -1,4 +1,4 @@
-/* delivery_outcome.c — C home for upstream Hermes cron/delivery_outcome.py.
+/* delivery_outcome.c — C home for upstream Slermes cron/delivery_outcome.py.
  *
  * PoP: w7_deliveryout_terminal @ cron/delivery_outcome.py:_terminal
  * PoP: w7_deliveryout_settled_outcome @ cron/delivery_outcome.py:settled_outcome
@@ -6,7 +6,7 @@
  * The queue row is injected by the fixture; only the outcome derivation is ported.
  */
 #include "noc_w7_deliveryout_305ac3.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <string.h>
 

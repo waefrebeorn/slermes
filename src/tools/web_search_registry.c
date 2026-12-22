@@ -1,5 +1,5 @@
 /*
- * web_search_registry.c — Web Search Provider Registry for Hermes C.
+ * web_search_registry.c — Web Search Provider Registry for Slermes C.
  * Port of Python agent/web_search_registry.py (262 lines).
  *
  * Thread-safe provider registry for web search/extract/crawl backends.

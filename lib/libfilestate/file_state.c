@@ -460,6 +460,6 @@ void fs_clear(void) {
 }
 
 bool fs_is_disabled(void) {
-    const char *val = getenv("HERMES_DISABLE_FILE_STATE_GUARD");
+    const char *val = getenv("SLERMES_DISABLE_FILE_STATE_GUARD");
     return (val && strcmp(val, "1") == 0);
 }

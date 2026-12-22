@@ -1,4 +1,4 @@
-/* port_ms_providers_flow.h — hermes_cli/model_switch_providers.py FLOW port.
+/* port_ms_providers_flow.h — slermes_cli/model_switch_providers.py FLOW port.
  *
  * Decision-sequence port of the picker provider-listing pipeline: credential
  * discovery ladders (env / SDK / auth-store / pool), curated-vs-live model-id
@@ -14,32 +14,32 @@
  *
  * Seam names -> live call (None-valued arg keys are omitted on BOTH sides):
  *   read_env                       os.environ.get(name, "") (singleton double)
- *   load_auth_store                hermes_cli.auth._load_auth_store()
+ *   load_auth_store                slermes_cli.auth._load_auth_store()
  *   credential_pool_is_usable      model_switch_providers._credential_pool_is_usable(provider, **kw)
  *   has_vertex_credentials         agent.vertex_adapter.has_vertex_credentials()
- *   get_model_config_dict          hermes_cli.models._get_model_config_dict()
+ *   get_model_config_dict          slermes_cli.models._get_model_config_dict()
  *   has_aws_credentials            agent.bedrock_adapter.has_aws_credentials()
- *   cached_provider_model_ids      hermes_cli.models.cached_provider_model_ids(slug, **kw)
- *   merge_with_models_dev          hermes_cli.models._merge_with_models_dev(slug, model_ids)
- *   without_generation_models      hermes_cli.chat_catalog.without_generation_models(model_ids)
- *   get_pricing_for_provider       hermes_cli.models_pricing.get_pricing_for_provider(provider, **kw)
- *   get_provider_auth_state        hermes_cli.auth.get_provider_auth_state(provider)
- *   check_nous_free_tier           hermes_cli.models.check_nous_free_tier(force_fresh=...)
- *   union_with_portal_free_recommendations  hermes_cli.models.union_with_portal_free_recommendations(ids, pricing, portal)
- *   union_with_portal_paid_recommendations  hermes_cli.models.union_with_portal_paid_recommendations(ids, pricing, portal)
- *   union_with_nous_on_sale_models hermes_cli.models.union_with_nous_on_sale_models(ids, pricing)
- *   nous_policy_allowed_ids        hermes_cli.models_pricing.nous_policy_allowed_ids()
- *   restrict_to_nous_policy        hermes_cli.models_pricing.restrict_to_nous_policy(ids, allowed, rescue_empty=...)
- *   nous_picker_usage              hermes_cli.model_picker_usage.nous_picker_usage(any_age=...)
- *   featured_first                 hermes_cli.model_picker_usage.featured_first(ids, featured)
- *   has_guest                      hermes_cli.anon_auth.has_guest()
- *   guest_allowed                  hermes_cli.anon_auth.guest_allowed()
- *   free_inference_active          hermes_cli.anon_auth.free_inference_active()
+ *   cached_provider_model_ids      slermes_cli.models.cached_provider_model_ids(slug, **kw)
+ *   merge_with_models_dev          slermes_cli.models._merge_with_models_dev(slug, model_ids)
+ *   without_generation_models      slermes_cli.chat_catalog.without_generation_models(model_ids)
+ *   get_pricing_for_provider       slermes_cli.models_pricing.get_pricing_for_provider(provider, **kw)
+ *   get_provider_auth_state        slermes_cli.auth.get_provider_auth_state(provider)
+ *   check_nous_free_tier           slermes_cli.models.check_nous_free_tier(force_fresh=...)
+ *   union_with_portal_free_recommendations  slermes_cli.models.union_with_portal_free_recommendations(ids, pricing, portal)
+ *   union_with_portal_paid_recommendations  slermes_cli.models.union_with_portal_paid_recommendations(ids, pricing, portal)
+ *   union_with_nous_on_sale_models slermes_cli.models.union_with_nous_on_sale_models(ids, pricing)
+ *   nous_policy_allowed_ids        slermes_cli.models_pricing.nous_policy_allowed_ids()
+ *   restrict_to_nous_policy        slermes_cli.models_pricing.restrict_to_nous_policy(ids, allowed, rescue_empty=...)
+ *   nous_picker_usage              slermes_cli.model_picker_usage.nous_picker_usage(any_age=...)
+ *   featured_first                 slermes_cli.model_picker_usage.featured_first(ids, featured)
+ *   has_guest                      slermes_cli.anon_auth.has_guest()
+ *   guest_allowed                  slermes_cli.anon_auth.guest_allowed()
+ *   free_inference_active          slermes_cli.anon_auth.free_inference_active()
  *   fetch_picker_live_models       model_switch_providers._fetch_picker_live_models(api_key, api_url, ncp, preserve, **kw)
- *   cached_fetch_api_models        hermes_cli.models.cached_fetch_api_models(api_key, api_url, **kw)
- *   is_provider_enabled            hermes_cli.config.is_provider_enabled(cfg)
- *   model_requires_account_discovery  hermes_cli.models._model_requires_account_discovery(slug, model)
- *   load_config                    hermes_cli.config.load_config()
+ *   cached_fetch_api_models        slermes_cli.models.cached_fetch_api_models(api_key, api_url, **kw)
+ *   is_provider_enabled            slermes_cli.config.is_provider_enabled(cfg)
+ *   model_requires_account_discovery  slermes_cli.models._model_requires_account_discovery(slug, model)
+ *   load_config                    slermes_cli.config.load_config()
  *   same_base_url_origin           utils.same_base_url_origin(url, base_url)
  *
  * Scripted results (case "io" object, seam name -> script):
@@ -73,7 +73,7 @@
 #ifndef PORT_MS_PROVIDERS_FLOW_H
 #define PORT_MS_PROVIDERS_FLOW_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
 #ifdef __cplusplus
@@ -104,9 +104,9 @@ json_t *msp_discovered_catalog_stale(msp_ctx *ctx, const json_t *entry, const js
 json_t *msp_any_env(msp_ctx *ctx, const json_t *env_vars);
 json_t *msp_skip(msp_ctx *ctx, const json_t *seen, const json_t *excluded, const json_t *keys);
 json_t *msp_auth_store_has_provider(msp_ctx *ctx, const json_t *keys);
-json_t *msp_raw_pool_usable(msp_ctx *ctx, const char *hermes_id, bool for_picker);
+json_t *msp_raw_pool_usable(msp_ctx *ctx, const char *slermes_id, bool for_picker);
 json_t *msp_pool_usable(msp_ctx *ctx, const char *slug, bool for_picker);
-json_t *msp_overlay_has_env_creds(msp_ctx *ctx, const char *pid, const char *hermes_slug,
+json_t *msp_overlay_has_env_creds(msp_ctx *ctx, const char *pid, const char *slermes_slug,
                                   const json_t *overlay);
 json_t *msp_azure_entra_configured(msp_ctx *ctx);
 json_t *msp_has_fast_aws_sdk_signal(msp_ctx *ctx);

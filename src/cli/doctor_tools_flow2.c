@@ -1,5 +1,5 @@
 /* doctor_tools_flow2.c — FLOW-core port of the REMAINING UNCLAIMED defs of
- * hermes_cli/doctor_tools.py.
+ * slermes_cli/doctor_tools.py.
  *
  * doctor_flow2.c already claimed the leaves: _plural, _setup_gated,
  * _pm_tool_path, _pm_package_for_command, _require, _chromium_not_needed_reason.
@@ -49,7 +49,7 @@
 #include <stdbool.h>
 #include <stdarg.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── seam dispatcher + trace + state ───────────────────────────────────── */
 typedef struct dt2_io_t {
@@ -327,7 +327,7 @@ static json_t *dt2_require(dt2_io_t *io, const json_t *cond, const json_t *ok,
 
 /* ══════════════════════ PORTED FLOW FUNCTIONS ═══════════════════════════ */
 
-/* PoP: dt2_doctor_tool @ hermes_cli/doctor_tools.py:_doctor_tool */
+/* PoP: dt2_doctor_tool @ slermes_cli/doctor_tools.py:_doctor_tool */
 json_t *dt2_doctor_tool(dt2_io_t *io, const char *name) {
     /* pm package name (claimed sibling, seamed) */
     json_t *pa = dt2_arg1("command", name);
@@ -374,7 +374,7 @@ json_t *dt2_doctor_tool(dt2_io_t *io, const char *name) {
     return out;
 }
 
-/* PoP: dt2_run_ok @ hermes_cli/doctor_tools.py:_run_ok */
+/* PoP: dt2_run_ok @ slermes_cli/doctor_tools.py:_run_ok */
 json_t *dt2_run_ok(dt2_io_t *io, const char **cmd, size_t ncmd, double timeout) {
     json_t *a = json_object();
     json_t *arr = json_array();
@@ -392,7 +392,7 @@ json_t *dt2_run_ok(dt2_io_t *io, const char **cmd, size_t ncmd, double timeout) 
     return json_bool(rc == 0.0);
 }
 
-/* PoP: dt2_doctor_web_capability_rows @ hermes_cli/doctor_tools.py:_doctor_web_capability_rows */
+/* PoP: dt2_doctor_web_capability_rows @ slermes_cli/doctor_tools.py:_doctor_web_capability_rows */
 json_t *dt2_doctor_web_capability_rows(dt2_io_t *io) {
     json_t *rows = json_array();
     json_t *load = dt2_seam(io, "ensure_web_plugins_loaded", json_object());
@@ -442,7 +442,7 @@ json_t *dt2_doctor_web_capability_rows(dt2_io_t *io) {
     return rows;
 }
 
-/* PoP: dt2_check_git_and_rg @ hermes_cli/doctor_tools.py:_check_git_and_rg */
+/* PoP: dt2_check_git_and_rg @ slermes_cli/doctor_tools.py:_check_git_and_rg */
 json_t *dt2_check_git_and_rg(dt2_io_t *io) {
     json_t *g = dt2_doctor_tool(io, "git");
     if (dt2_raised(g)) return g;
@@ -502,7 +502,7 @@ json_t *dt2_check_git_and_rg(dt2_io_t *io) {
     return NULL;
 }
 
-/* PoP: dt2_check_docker_backend @ hermes_cli/doctor_tools.py:_check_docker_backend */
+/* PoP: dt2_check_docker_backend @ slermes_cli/doctor_tools.py:_check_docker_backend */
 json_t *dt2_check_docker_backend(dt2_io_t *io, const char *terminal_env, bool running_in_container) {
     json_t *dx = dt2_seam(io, "find_docker", json_object());
     if (dt2_raised(dx)) return dx;
@@ -515,7 +515,7 @@ json_t *dt2_check_docker_backend(dt2_io_t *io, const char *terminal_env, bool ru
         if (!has) {
             ret = dt2_fail_and_issue(io, "Docker or Podman not installed",
                 "(needed for the 'docker' terminal backend)",
-                "Install Docker or Podman, or run `hermes setup terminal` to switch backend.");
+                "Install Docker or Podman, or run `slermes setup terminal` to switch backend.");
         } else {
             json_t *ra = dt2_arg1("exe", exe_c);
             json_t *runtime = dt2_seam(io, "docker_runtime_name", ra);
@@ -531,7 +531,7 @@ json_t *dt2_check_docker_backend(dt2_io_t *io, const char *terminal_env, bool ru
             char *unreachable = is_docker ? dt2_fmt("%s daemon not running", rt_c)
                                           : dt2_fmt("%s not reachable", rt_c);
             char *hint_up = dt2_upper_first(hint_c);
-            char *fix = dt2_fmt("%s, or run `hermes setup terminal` to switch backend.", hint_up ? hint_up : "");
+            char *fix = dt2_fmt("%s, or run `slermes setup terminal` to switch backend.", hint_up ? hint_up : "");
             const char *cmdv[2]; cmdv[0] = exe_c; cmdv[1] = "version";
             json_t *cond = dt2_run_ok(io, cmdv, 2, 10);
             if (dt2_raised(cond)) { free(unreachable); free(fix); free(hint_up); free(hint_c); free(rt_c); free(exe_c); return cond; }
@@ -566,7 +566,7 @@ json_t *dt2_check_docker_backend(dt2_io_t *io, const char *terminal_env, bool ru
     return ret;
 }
 
-/* PoP: dt2_check_ssh_backend @ hermes_cli/doctor_tools.py:_check_ssh_backend */
+/* PoP: dt2_check_ssh_backend @ slermes_cli/doctor_tools.py:_check_ssh_backend */
 json_t *dt2_check_ssh_backend(dt2_io_t *io) {
     json_t *ha = dt2_arg1("key", "TERMINAL_SSH_HOST");
     json_t *hv = dt2_seam(io, "os_getenv", ha);
@@ -577,7 +577,7 @@ json_t *dt2_check_ssh_backend(dt2_io_t *io) {
     if (!has_host) {
         json_t *r = dt2_fail_and_issue(io, "SSH host not configured",
             "(needed for the 'ssh' terminal backend)",
-            "run `hermes setup terminal` and enter the SSH host and user.");
+            "run `slermes setup terminal` and enter the SSH host and user.");
         free(host_c); return r;
     }
     const char *keys[3] = {"TERMINAL_SSH_USER", "TERMINAL_SSH_PORT", "TERMINAL_SSH_KEY"};
@@ -617,7 +617,7 @@ json_t *dt2_check_ssh_backend(dt2_io_t *io) {
     return ret;
 }
 
-/* PoP: dt2_check_daytona_backend @ hermes_cli/doctor_tools.py:_check_daytona_backend */
+/* PoP: dt2_check_daytona_backend @ slermes_cli/doctor_tools.py:_check_daytona_backend */
 json_t *dt2_check_daytona_backend(dt2_io_t *io) {
     json_t *ka = dt2_arg1("key", "DAYTONA_API_KEY");
     json_t *kv = dt2_seam(io, "os_getenv", ka);
@@ -626,7 +626,7 @@ json_t *dt2_check_daytona_backend(dt2_io_t *io) {
     json_t *ret = dt2_require(io, json_bool(has),
         json_ok_bad_pair("Daytona API key", "(configured)"),
         json_ok_bad_pair("Daytona API key missing", "(needed for the 'daytona' terminal backend)"),
-        "run `hermes setup terminal` (Daytona) to enter it.");
+        "run `slermes setup terminal` (Daytona) to enter it.");
     if (dt2_raised(ret)) return ret;
     json_free(ret);
     /* Import-failure branch (from daytona import Daytona) is excluded from the
@@ -636,7 +636,7 @@ json_t *dt2_check_daytona_backend(dt2_io_t *io) {
     return NULL;
 }
 
-/* PoP: dt2_check_vercel_backend @ hermes_cli/doctor_tools.py:_check_vercel_backend */
+/* PoP: dt2_check_vercel_backend @ slermes_cli/doctor_tools.py:_check_vercel_backend */
 json_t *dt2_check_vercel_backend(dt2_io_t *io) {
     /* _SUPPORTED_VERCEL_RUNTIMES is an imported module constant, not a seam.
      * Both sides pin the same list (documented in the port header). */
@@ -676,9 +676,9 @@ json_t *dt2_check_vercel_backend(dt2_io_t *io) {
     if (dt2_raised(fs)) { free(runtime); return fs; }
     bool sdk = !dt2_null(fs); json_free(fs);
     json_t *sok = json_array(); json_append(sok, json_string("vercel SDK")); json_append(sok, json_string("(installed)"));
-    json_t *sbad = json_array(); json_append(sbad, json_string("vercel SDK not installed")); json_append(sbad, json_string("(run hermes setup terminal)"));
+    json_t *sbad = json_array(); json_append(sbad, json_string("vercel SDK not installed")); json_append(sbad, json_string("(run slermes setup terminal)"));
     json_t *r3 = dt2_require(io, json_bool(sdk), sok, sbad,
-        "Run hermes setup terminal and select Vercel Sandbox, then restart Hermes");
+        "Run slermes setup terminal and select Vercel Sandbox, then restart Slermes");
     json_free(sok); json_free(sbad);
     if (dt2_raised(r3)) { free(runtime); return r3; }
     json_free(r3);
@@ -726,7 +726,7 @@ json_t *dt2_check_vercel_backend(dt2_io_t *io) {
     return ret;
 }
 
-/* PoP: dt2_check_plugin_backend @ hermes_cli/doctor_tools.py:_check_plugin_backend */
+/* PoP: dt2_check_plugin_backend @ slermes_cli/doctor_tools.py:_check_plugin_backend */
 json_t *dt2_check_plugin_backend(dt2_io_t *io, const char *terminal_env) {
     json_t *d = dt2_seam(io, "discover_plugins", json_object());
     bool fail = false;
@@ -777,7 +777,7 @@ json_t *dt2_check_plugin_backend(dt2_io_t *io, const char *terminal_env) {
     return NULL;
 }
 
-/* PoP: dt2_check_terminal_backend @ hermes_cli/doctor_tools.py:_check_terminal_backend */
+/* PoP: dt2_check_terminal_backend @ slermes_cli/doctor_tools.py:_check_terminal_backend */
 json_t *dt2_check_terminal_backend(dt2_io_t *io) {
     json_t *ea = dt2_arg1("key", "TERMINAL_ENV");
     json_t *ev = dt2_seam(io, "os_getenv", ea);
@@ -810,7 +810,7 @@ json_t *dt2_check_terminal_backend(dt2_io_t *io) {
     return ret;
 }
 
-/* PoP: dt2_check_chromium @ hermes_cli/doctor_tools.py:_check_chromium */
+/* PoP: dt2_check_chromium @ slermes_cli/doctor_tools.py:_check_chromium */
 json_t *dt2_check_chromium(dt2_io_t *io, bool should_fix) {
     json_t *f1 = dt2_seam(io, "chromium_executable", json_object());
     if (dt2_raised(f1)) return f1;
@@ -863,7 +863,7 @@ json_t *dt2_check_chromium(dt2_io_t *io, bool should_fix) {
     return ret;
 }
 
-/* PoP: dt2_check_lightpanda @ hermes_cli/doctor_tools.py:_check_lightpanda */
+/* PoP: dt2_check_lightpanda @ slermes_cli/doctor_tools.py:_check_lightpanda */
 json_t *dt2_check_lightpanda(dt2_io_t *io) {
     json_t *using = dt2_seam(io, "using_lightpanda_engine", json_object());
     if (dt2_raised(using)) return using;
@@ -887,7 +887,7 @@ json_t *dt2_check_lightpanda(dt2_io_t *io) {
     if (!used) {
         char *det = dt2_fmt_warn(reason_c);
         DT2_WARN(io, "browser.engine=lightpanda is shadowed", det ? det : ""); free(det);
-        DT2_INFO(io, "Fix: pick Lightpanda in `hermes tools` → Browser Automation, or set browser.engine: auto");
+        DT2_INFO(io, "Fix: pick Lightpanda in `slermes tools` → Browser Automation, or set browser.engine: auto");
     } else {
         json_t *bin = dt2_seam(io, "find_lightpanda_binary", json_object());
         if (dt2_raised(bin)) { free(reason_c); return bin; }
@@ -909,7 +909,7 @@ json_t *dt2_check_lightpanda(dt2_io_t *io) {
     return ret;
 }
 
-/* PoP: dt2_check_node_and_browser @ hermes_cli/doctor_tools.py:_check_node_and_browser */
+/* PoP: dt2_check_node_and_browser @ slermes_cli/doctor_tools.py:_check_node_and_browser */
 json_t *dt2_check_node_and_browser(dt2_io_t *io, bool should_fix) {
     json_t *pa = dt2_arg1("name", "node");
     json_t *pmnode = dt2_seam(io, "pm_tool_path", pa);
@@ -940,7 +940,7 @@ json_t *dt2_check_node_and_browser(dt2_io_t *io, bool should_fix) {
             if (termux2)
                 DT2_INFO(io, "Node.js not found (optional; install on Termux with: pkg install nodejs)");
             else
-                DT2_WARN(io, "Node.js not found", "(optional; run: hermes pm install node)");
+                DT2_WARN(io, "Node.js not found", "(optional; run: slermes pm install node)");
         }
     }
     json_t *ret = dt2_check_chromium(io, should_fix);
@@ -950,11 +950,11 @@ json_t *dt2_check_node_and_browser(dt2_io_t *io, bool should_fix) {
     return ret;
 }
 
-/* PoP: dt2_audit_one @ hermes_cli/doctor_tools.py:_audit_one */
+/* PoP: dt2_audit_one @ slermes_cli/doctor_tools.py:_audit_one */
 json_t *dt2_audit_one(dt2_io_t *io, const char *tool, const char *cwd, const char *label,
                       const char **audit_extra, size_t nextra) {
-    /* with_hermes_node_path() is called BEFORE the live `try:` -> propagate. */
-    json_t *env = dt2_seam(io, "with_hermes_node_path", json_object());
+    /* with_slermes_node_path() is called BEFORE the live `try:` -> propagate. */
+    json_t *env = dt2_seam(io, "with_slermes_node_path", json_object());
     if (dt2_raised(env)) return env;
     if (nextra > 0) {
         json_free(env);
@@ -996,7 +996,7 @@ json_t *dt2_audit_one(dt2_io_t *io, const char *tool, const char *cwd, const cha
     if (total == 0.0) {
         DT2_OK(io, lbl, "(no known vulnerabilities)");
     } else if (critical > 0.0 || high > 0.0) {
-        const char *remedy = "fix is an upstream lockfile bump — a local manual fix does not persist (the next `hermes update` reinstalls from the committed lockfile)";
+        const char *remedy = "fix is an upstream lockfile bump — a local manual fix does not persist (the next `slermes update` reinstalls from the committed lockfile)";
         char *det = dt2_fmt("(%.0f critical, %.0f high, %.0f moderate — %s)", critical, high, moderate, remedy);
         DT2_WARN(io, lbl, det ? det : ""); free(det);
         if (workspace_scoped) {
@@ -1019,7 +1019,7 @@ json_t *dt2_audit_one(dt2_io_t *io, const char *tool, const char *cwd, const cha
     return NULL;
 }
 
-/* PoP: dt2_check_npm_audit @ hermes_cli/doctor_tools.py:_check_npm_audit */
+/* PoP: dt2_check_npm_audit @ slermes_cli/doctor_tools.py:_check_npm_audit */
 json_t *dt2_check_npm_audit(dt2_io_t *io) {
     /* PROJECT_ROOT is an imported module constant (PathDouble("/proj")), not
      * a seam. Both sides pin it; no trace event. */
@@ -1089,7 +1089,7 @@ json_t *dt2_check_npm_audit(dt2_io_t *io) {
     if (final_termux) {
         DT2_INFO(io, "Termux compatibility fallbacks:");
         static const char *NOTES[] = {
-            "Termux uses the Hermes APT package: pkg install slermes-agent.",
+            "Termux uses the Slermes APT package: pkg install slermes-agent.",
             "Matrix E2EE extra is excluded on Termux (python-olm currently fails to build).",
             "Local faster-whisper extra is excluded on Termux (ctranslate2/av build path unavailable).",
             "STT fallback: use Groq Whisper (set GROQ_API_KEY) or OpenAI Whisper (set VOICE_TOOLS_OPENAI_KEY).",
@@ -1100,7 +1100,7 @@ json_t *dt2_check_npm_audit(dt2_io_t *io) {
     return NULL;
 }
 
-/* PoP: dt2_check_tool_availability @ hermes_cli/doctor_tools.py:_check_tool_availability */
+/* PoP: dt2_check_tool_availability @ slermes_cli/doctor_tools.py:_check_tool_availability */
 json_t *dt2_check_tool_availability(dt2_io_t *io) {
     /* PROJECT_ROOT import constant pinned on both sides; no seam event. */
     json_t *res = dt2_seam(io, "check_tool_availability", json_object());
@@ -1170,7 +1170,7 @@ json_t *dt2_check_tool_availability(dt2_io_t *io) {
         } else {
             /* _TOOLSET_SETUP_HINTS is a module constant with a single entry. */
             detail = strcmp(name, "image_gen") == 0
-                ? strdup("(image generation unavailable — check the provider selection and its key or SDK with 'hermes tools')")
+                ? strdup("(image generation unavailable — check the provider selection and its key or SDK with 'slermes tools')")
                 : strdup("(system dependency not met)");
         }
         DT2_WARN(io, name, detail ? detail : ""); free(detail);
@@ -1182,12 +1182,12 @@ json_t *dt2_check_tool_availability(dt2_io_t *io) {
     json_free(api);
     json_free(av_copy); json_free(un_copy); json_free(web_rows);
     if (api_disabled || web_bad)
-        dt2_append_issue(io, "issues", "Run 'hermes setup' to configure missing API keys for full tool access");
+        dt2_append_issue(io, "issues", "Run 'slermes setup' to configure missing API keys for full tool access");
     json_t *ret = dt2_warn_partially_stripped_toolsets(io);
     return ret;
 }
 
-/* PoP: dt2_warn_partially_stripped_toolsets @ hermes_cli/doctor_tools.py:_warn_partially_stripped_toolsets */
+/* PoP: dt2_warn_partially_stripped_toolsets @ slermes_cli/doctor_tools.py:_warn_partially_stripped_toolsets */
 json_t *dt2_warn_partially_stripped_toolsets(dt2_io_t *io) {
     json_t *cfg = dt2_seam(io, "load_config", json_object());
     if (dt2_raised(cfg)) return cfg;

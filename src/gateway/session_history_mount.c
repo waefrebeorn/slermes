@@ -1,5 +1,5 @@
 /*
- * session_history_mount.c — faithful C11 port of upstream Hermes
+ * session_history_mount.c — faithful C11 port of upstream Slermes
  * gateway/session_history_mount.py (gate w17_sessionhis_4326ac).
  *
  * PoP: w17_sessionhis_4326ac_reader @ gateway/session_history_mount.py:_reader

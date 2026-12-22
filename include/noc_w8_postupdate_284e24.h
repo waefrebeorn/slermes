@@ -1,10 +1,10 @@
 #ifndef NOC_W8_POSTUPDATE_284E24_H
 #define NOC_W8_POSTUPDATE_284E24_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes hermes_cli/post_update.py (gate w8_postupdate_284e24).
+/* C home for upstream Slermes slermes_cli/post_update.py (gate w8_postupdate_284e24).
  *
- * PoP: w8_postupdate_run_steps_ex @ hermes_cli/post_update.py:run_steps
+ * PoP: w8_postupdate_run_steps_ex @ slermes_cli/post_update.py:run_steps
  *
  * Faithful port of run_steps(steps): run each (name, func) in order; a step
  * that raises contributes {"ok": False, "error": str(exc)} while a step that

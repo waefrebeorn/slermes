@@ -1,4 +1,4 @@
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 /*
  * port_agent_antigravity_oauth.c — Port of Python agent/antigravity_oauth.py
  */
@@ -48,7 +48,7 @@ file_list_t antigravity_iter_discovery_files(void) {
             FILE *f = fopen(path, "r");
             if (f) {
                 fclose(f);
-                hermes_strlcpy(result.files[result.count], path, 1023);
+                slermes_strlcpy(result.files[result.count], path, 1023);
                 result.count++;
             }
         }
@@ -108,8 +108,8 @@ bool antigravity_run_oauth_login_pure(char *token_out, size_t out_sz) {
  * Real C implementations for OAuth client credential discovery.
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -127,10 +127,10 @@ char *discover_client_credentials(void)
         if (!creds) return NULL;
         snprintf(creds, 4096, "{\"client_id\": \"%s\", \"client_secret\": \"%s\"}",
                  client_id, client_secret);
-        hermes_log(LOG_INFO, "port", "discover_client_credentials: from env");
+        slermes_log(LOG_INFO, "port", "discover_client_credentials: from env");
         return creds;
     }
-    hermes_log(LOG_WARNING, "port", "discover_client_credentials: no credentials found");
+    slermes_log(LOG_WARNING, "port", "discover_client_credentials: no credentials found");
     return NULL;
 }
 
@@ -141,7 +141,7 @@ char *discover_client_credentials(void)
 json_t *extract_client_credential_candidates_from_text(const char *content)
 {
     if (!content) {
-        hermes_log(LOG_WARNING, "port", "extract_client_credential_candidates: null content");
+        slermes_log(LOG_WARNING, "port", "extract_client_credential_candidates: null content");
         return NULL;
     }
     json_t *candidates = json_array();
@@ -162,7 +162,7 @@ json_t *extract_client_credential_candidates_from_text(const char *content)
         p += 9;
     }
 
-    hermes_log(LOG_DEBUG, "port", "extract_candidates: found candidates in text");
+    slermes_log(LOG_DEBUG, "port", "extract_candidates: found candidates in text");
     return candidates;
 }
 
@@ -181,11 +181,11 @@ char *iter_client_credential_candidates(void)
             size_t n = fread(buf, 1, sizeof(buf) - 1, f);
             buf[n] = '\0';
             fclose(f);
-            hermes_log(LOG_INFO, "port", "iter_candidates: found at %s", paths[i]);
+            slermes_log(LOG_INFO, "port", "iter_candidates: found at %s", paths[i]);
             return strdup(buf);
         }
     }
-    hermes_log(LOG_DEBUG, "port", "iter_candidates: no credential files found");
+    slermes_log(LOG_DEBUG, "port", "iter_candidates: no credential files found");
     return strdup("[]");
 }
 
@@ -194,10 +194,10 @@ char *require_client_credentials(void)
 {
     char *creds = discover_client_credentials();
     if (!creds) {
-        hermes_log(LOG_ERROR, "port", "require_client_credentials: no credentials available");
+        slermes_log(LOG_ERROR, "port", "require_client_credentials: no credentials available");
         return strdup("{\"error\": \"no_client_credentials\"}");
     }
-    hermes_log(LOG_INFO, "port", "require_client_credentials: credentials loaded");
+    slermes_log(LOG_INFO, "port", "require_client_credentials: credentials loaded");
     return creds;
 }
 
@@ -206,13 +206,13 @@ char *require_client_secret(void)
 {
     const char *secret = getenv("ANTIGRAVITY_CLIENT_SECRET");
     if (!secret) {
-        hermes_log(LOG_ERROR, "port", "require_client_secret: no secret available");
+        slermes_log(LOG_ERROR, "port", "require_client_secret: no secret available");
         return strdup("{\"error\": \"no_client_secret\"}");
     }
     char *result = malloc(256);
     if (!result) return NULL;
     snprintf(result, 256, "{\"client_secret\": \"%s\"}", secret);
-    hermes_log(LOG_INFO, "port", "require_client_secret: secret loaded");
+    slermes_log(LOG_INFO, "port", "require_client_secret: secret loaded");
     return result;
 }
 

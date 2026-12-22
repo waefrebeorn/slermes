@@ -1,5 +1,5 @@
 /*
- * skill_preprocessing.c — SKILL.md preprocessing for Hermes C.
+ * skill_preprocessing.c — SKILL.md preprocessing for Slermes C.
  * Port of Python agent/skill_preprocessing.py (139 lines).
  *
  * Provides template variable substitution and inline shell execution
@@ -19,7 +19,7 @@
  *  Template variable substitution
  * ================================================================ */
 
-/* Replace ${HERMES_SKILL_DIR} and ${HERMES_SESSION_ID} tokens.
+/* Replace ${SLERMES_SKILL_DIR} and ${SLERMES_SESSION_ID} tokens.
  * Returns malloc'd string (caller must free) or NULL on error.
  * Unresolved tokens are left in place. */
 /* Port of Python agent/skill_preprocessing.py:substitute_template_vars(). */
@@ -88,9 +88,9 @@ char *substitute_template_vars(const char *content,
 
         /* Substitute if we have a value */
         const char *replacement = NULL;
-        if (strcmp(token, "HERMES_SKILL_DIR") == 0)
+        if (strcmp(token, "SLERMES_SKILL_DIR") == 0)
             replacement = skill_dir;
-        else if (strcmp(token, "HERMES_SESSION_ID") == 0)
+        else if (strcmp(token, "SLERMES_SESSION_ID") == 0)
             replacement = session_id;
 
         if (replacement) {
@@ -276,7 +276,7 @@ char *expand_inline_shell(const char *content, int timeout_sec) {
 
 /* Apply configured SKILL.md preprocessing.
  * Returns malloc'd string (caller must free) or NULL on error.
- * If template_vars is true, substitutes ${HERMES_SKILL_DIR/SESSION_ID}.
+ * If template_vars is true, substitutes ${SLERMES_SKILL_DIR/SESSION_ID}.
  * If inline_shell is true, expands !`cmd` snippets. */
 /* Port of Python agent/skill_preprocessing.py:preprocess_skill_content(). */
 char *preprocess_skill_content(const char *content,

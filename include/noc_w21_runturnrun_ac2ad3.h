@@ -1,7 +1,7 @@
 #ifndef NOC_W21_RUNTURNRUN_AC2AD3_H
 #define NOC_W21_RUNTURNRUN_AC2AD3_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

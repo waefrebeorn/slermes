@@ -1,6 +1,6 @@
 /*
  * noc_w29_oauth_dc3549_p1.h - C surface for upstream
- * hermes_cli/web_routers/oauth.py (gate w29_oauth_dc3549_p1).
+ * slermes_cli/web_routers/oauth.py (gate w29_oauth_dc3549_p1).
  *
  * Accounts-tab surface values: token preview, epoch-ms -> ISO, the status card
  * shapes, the per-provider status dispatch, and the disconnect decisions
@@ -10,7 +10,7 @@
 #ifndef NOC_W29_OAUTH_DC3549_P1_H
 #define NOC_W29_OAUTH_DC3549_P1_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

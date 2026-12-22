@@ -1,5 +1,5 @@
 /*
- * file_operations_lint.c — C port of upstream Hermes tools/file_operations_lint.py.
+ * file_operations_lint.c — C port of upstream Slermes tools/file_operations_lint.py.
  *
  * PoP: w14_fileoperat_46571f_looks_like_linter_unusable @ tools/file_operations_lint.py:_looks_like_linter_unusable
  * PoP: w14_fileoperat_46571f_check_lint_delta @ tools/file_operations_lint.py:LintMixin._check_lint_delta
@@ -8,7 +8,7 @@
  * pre/post LintResult values; the pure delta-filtering logic is ported here.
  */
 #include "noc_w14_fileoperat_46571f.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

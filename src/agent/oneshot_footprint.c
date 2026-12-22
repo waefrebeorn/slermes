@@ -1,5 +1,5 @@
 /*
- * oneshot_footprint.c - real C11 port of upstream Hermes agent/oneshot_footprint.py.
+ * oneshot_footprint.c - real C11 port of upstream Slermes agent/oneshot_footprint.py.
  *
  * PoP: w9_oneshotfoot_1a8e1a_is_single_query_ex @ agent/oneshot_footprint.py:is_single_query_session
  * PoP: w9_oneshotfoot_1a8e1a_agent_is_oneshot    @ agent/oneshot_footprint.py:agent_is_oneshot
@@ -10,7 +10,7 @@
  * and env value from the fixture instead of mutating the CRT environment
  * (Windows setenv("") unsets; Python keeps it).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w9_oneshotfoot_1a8e1a.h"
 #include <string.h>
 
@@ -20,7 +20,7 @@ bool w9_oneshotfoot_1a8e1a_is_single_query_ex(const char *policy_source,
     /* A gateway-owned session's frozen policy wins; source == "oneshot". */
     if (policy_source)
         return strcmp(policy_source, "oneshot") == 0;
-    /* Otherwise str(get_session_env("HERMES_SINGLE_QUERY_SESSION", "") or "") == "1". */
+    /* Otherwise str(get_session_env("SLERMES_SINGLE_QUERY_SESSION", "") or "") == "1". */
     return env_value && strcmp(env_value, "1") == 0;
 }
 

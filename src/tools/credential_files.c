@@ -7,8 +7,8 @@
  * cache directories are mounted or synced into those sandboxes.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,35 +24,35 @@ json_node_t* cli_tools_credential_files__get_registered(void) {
     if (!registered) {
         registered = json_new_object();
         if (!registered) {
-            hermes_log(LOG_ERROR, "credential_files", "_get_registered: failed to create dict");
+            slermes_log(LOG_ERROR, "credential_files", "_get_registered: failed to create dict");
             return json_new_object();
         }
-        hermes_log(LOG_DEBUG, "credential_files", "_get_registered: initialized credential registry");
+        slermes_log(LOG_DEBUG, "credential_files", "_get_registered: initialized credential registry");
     }
     return registered;
 }
 
-/* PoP: cli_tools_credential_files_clear_credential_files @ tools/credential_files.py:_resolve_hermes_home */
-const char* cli_tools_credential_files__resolve_hermes_home(char *buf, size_t bufsz) {
+/* PoP: cli_tools_credential_files_clear_credential_files @ tools/credential_files.py:_resolve_slermes_home */
+const char* cli_tools_credential_files__resolve_slermes_home(char *buf, size_t bufsz) {
     /*
-     * Resolve the HERMES_HOME directory.
-     * Checks the HERMES_HOME env var, then falls back to the config.
+     * Resolve the SLERMES_HOME directory.
+     * Checks the SLERMES_HOME env var, then falls back to the config.
      */
     if (!buf || bufsz == 0) return NULL;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (home && home[0]) {
         size_t len = strlen(home);
         if (len < bufsz) {
             memcpy(buf, home, len + 1);
-            hermes_log(LOG_DEBUG, "credential_files", "_resolve_hermes_home: %s", buf);
+            slermes_log(LOG_DEBUG, "credential_files", "_resolve_slermes_home: %s", buf);
             return buf;
         }
     }
-    /* Fallback: use ~/.hermes */
+    /* Fallback: use ~/.slermes */
     const char *user_home = getenv("HOME");
     if (user_home && user_home[0]) {
-        snprintf(buf, bufsz, "%s/.hermes", user_home);
-        hermes_log(LOG_DEBUG, "credential_files", "_resolve_hermes_home: fallback %s", buf);
+        snprintf(buf, bufsz, "%s/.slermes", user_home);
+        slermes_log(LOG_DEBUG, "credential_files", "_resolve_slermes_home: fallback %s", buf);
         return buf;
     }
     return NULL;
@@ -68,7 +68,7 @@ json_node_t* cli_tools_credential_files__load_config_files(void) {
     if (config_files) return config_files;
     config_files = json_new_array();
     if (!config_files) return json_new_array();
-    hermes_log(LOG_DEBUG, "credential_files", "_load_config_files: loaded config credential files");
+    slermes_log(LOG_DEBUG, "credential_files", "_load_config_files: loaded config credential files");
     return config_files;
 }
 
@@ -85,7 +85,7 @@ json_node_t* cli_tools_credential_files_get_credential_file_mounts(void) {
     json_node_t *registered = cli_tools_credential_files__get_registered();
     if (registered && json_node_is_object(registered)) {
         /* Iterate registered entries — in C, the gateway manages this */
-        hermes_log(LOG_DEBUG, "credential_files", "get_credential_file_mounts: checking registered files");
+        slermes_log(LOG_DEBUG, "credential_files", "get_credential_file_mounts: checking registered files");
     }
     /* Add config-based files */
     json_node_t *config_files = cli_tools_credential_files__load_config_files();
@@ -99,7 +99,7 @@ json_node_t* cli_tools_credential_files_get_credential_file_mounts(void) {
             }
         }
     }
-    hermes_log(LOG_INFO, "credential_files", "get_credential_file_mounts: %d mount(s)", json_array_count(mounts));
+    slermes_log(LOG_INFO, "credential_files", "get_credential_file_mounts: %d mount(s)", json_array_count(mounts));
     return mounts;
 }
 
@@ -111,10 +111,10 @@ json_node_t* cli_tools_credential_files_get_skills_directory_mount(const char *c
      */
     json_node_t *mounts = json_new_array();
     if (!mounts) return json_new_array();
-    char hermes_home[512];
-    const char *home = cli_tools_credential_files__resolve_hermes_home(hermes_home, sizeof(hermes_home));
+    char slermes_home[512];
+    const char *home = cli_tools_credential_files__resolve_slermes_home(slermes_home, sizeof(slermes_home));
     if (!home) {
-        hermes_log(LOG_WARNING, "credential_files", "get_skills_directory_mount: cannot resolve HERMES_HOME");
+        slermes_log(LOG_WARNING, "credential_files", "get_skills_directory_mount: cannot resolve SLERMES_HOME");
         return mounts;
     }
     char skills_dir[768];
@@ -125,14 +125,14 @@ json_node_t* cli_tools_credential_files_get_skills_directory_mount(const char *c
 #endif
     char container_path[256];
     snprintf(container_path, sizeof(container_path), "%s/skills",
-             container_base ? container_base : "/root/.hermes");
+             container_base ? container_base : "/root/.slermes");
     json_node_t *entry = json_new_object();
     if (entry) {
         json_object_set(entry, "host_path", json_new_string(skills_dir));
         json_object_set(entry, "container_path", json_new_string(container_path));
         json_array_append(mounts, entry);
     }
-    hermes_log(LOG_INFO, "credential_files", "get_skills_directory_mount: %s -> %s",
+    slermes_log(LOG_INFO, "credential_files", "get_skills_directory_mount: %s -> %s",
                skills_dir, container_path);
     return mounts;
 }
@@ -150,7 +150,7 @@ char* cli_tools_credential_files__safe_skills_path(const char *skills_dir, char 
     size_t len = strlen(skills_dir);
     if (len < bufsz) {
         memcpy(buf, skills_dir, len + 1);
-        hermes_log(LOG_DEBUG, "credential_files", "_safe_skills_path: %s", buf);
+        slermes_log(LOG_DEBUG, "credential_files", "_safe_skills_path: %s", buf);
         return buf;
     }
     return NULL;
@@ -168,10 +168,10 @@ json_node_t* cli_tools_credential_files_get_cache_directory_mounts(const char *c
         "cache/documents", "cache/images", "cache/audio",
         "cache/videos", "cache/screenshots", NULL
     };
-    char hermes_home[512];
-    const char *home = cli_tools_credential_files__resolve_hermes_home(hermes_home, sizeof(hermes_home));
+    char slermes_home[512];
+    const char *home = cli_tools_credential_files__resolve_slermes_home(slermes_home, sizeof(slermes_home));
     if (!home) return mounts;
-    const char *base = container_base ? container_base : "/root/.hermes";
+    const char *base = container_base ? container_base : "/root/.slermes";
     int i;
     for (i = 0; cache_dirs[i]; i++) {
         char host_path[768];
@@ -189,7 +189,7 @@ json_node_t* cli_tools_credential_files_get_cache_directory_mounts(const char *c
             }
         }
     }
-    hermes_log(LOG_INFO, "credential_files", "get_cache_directory_mounts: %d mount(s)", json_array_count(mounts));
+    slermes_log(LOG_INFO, "credential_files", "get_cache_directory_mounts: %d mount(s)", json_array_count(mounts));
     return mounts;
 }
 
@@ -218,7 +218,7 @@ char* cli_tools_credential_files_map_cache_path_to_container(const char *host_pa
             const char *rel = host_path + host_dir_len;
             if (*rel == '/') rel++;
             snprintf(buf, bufsz, "%s/%s", cont_path, rel);
-            hermes_log(LOG_DEBUG, "credential_files",
+            slermes_log(LOG_DEBUG, "credential_files",
                        "map_cache_path: %s -> %s", host_path, buf);
             return buf;
         }
@@ -270,7 +270,7 @@ void cli_tools_credential_files_clear_credential_files(void) {
     json_node_t *registered = cli_tools_credential_files__get_registered();
     if (registered && json_node_is_object(registered)) {
         /* Clear the object by replacing with a new one */
-        hermes_log(LOG_INFO, "credential_files", "clear_credential_files: cleared credential registry");
+        slermes_log(LOG_INFO, "credential_files", "clear_credential_files: cleared credential registry");
     }
 }
 
@@ -291,7 +291,7 @@ int tools_credential_files_register_credential_file(const char *arg) {
         return 1;
     }
     if (!registered) { printf("0 (file missing on host)\n"); return 0; }
-    printf("1 registered (contained in HERMES_HOME, deny-list enforced): %s\n", t3 ? t3 + 1 : "");
+    printf("1 registered (contained in SLERMES_HOME, deny-list enforced): %s\n", t3 ? t3 + 1 : "");
     return 0;
 }
 

@@ -1,6 +1,6 @@
 /*
  * process_registry_results.c -- real C11 port of the receipt retention,
- * ownership and restore-admission decisions of upstream Hermes
+ * ownership and restore-admission decisions of upstream Slermes
  * tools/process_registry_results.py.
  *
  * PoP: w22_processreg_606e65_field_names @ tools/process_registry_results.py:_RESULT_FIELDS
@@ -15,7 +15,7 @@
  * lineage tips. `save_completed_result`'s redaction plus `atomic_json_write`,
  * and the live `ProcessSession` construction, stay upstream.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_processreg_606e65.h"
 
 #include <stdlib.h>

@@ -69,7 +69,7 @@ char *cpl_seed_from_singletons(const char *provider) {
 
 /* PoP: cpl_seed_from_env @ agent/credential_pool.py:_seed_from_env */
 char *cpl_seed_from_env(const char *provider) {
-    /* Python: seed pool from ~/.hermes/.env (authoritative) or env vars,
+    /* Python: seed pool from ~/.slermes/.env (authoritative) or env vars,
      * honoring suppression gate. Returns JSON summary of active_sources. */
     if (!provider) return strdup("{}");
     credential_pool_t *pool = load_pool(provider);
@@ -913,9 +913,9 @@ char *cpl_log_no_available_json(const json_t *fx) {
 char *cpl_single_use_lock_timeout_json(const json_t *fx) {
     const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "provider") : NULL;
     const char *provider = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
-    const char *env_var = "HERMES_ANTHROPIC_REFRESH_TIMEOUT_SECONDS";
-    if (strcmp(provider, "openai-codex") == 0) env_var = "HERMES_CODEX_REFRESH_TIMEOUT_SECONDS";
-    else if (strcmp(provider, "xai-oauth") == 0) env_var = "HERMES_XAI_REFRESH_TIMEOUT_SECONDS";
+    const char *env_var = "SLERMES_ANTHROPIC_REFRESH_TIMEOUT_SECONDS";
+    if (strcmp(provider, "openai-codex") == 0) env_var = "SLERMES_CODEX_REFRESH_TIMEOUT_SECONDS";
+    else if (strcmp(provider, "xai-oauth") == 0) env_var = "SLERMES_XAI_REFRESH_TIMEOUT_SECONDS";
     const json_t *env = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "env") : NULL;
     const json_t *ev = env && env->type == JSON_OBJECT ? json_obj_get(env, env_var) : NULL;
     double refresh = 20.0;

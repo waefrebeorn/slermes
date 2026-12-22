@@ -1,9 +1,9 @@
 /*
- * artifacts.c — real C port of upstream Hermes persistence/core/artifacts.py constant tables.
+ * artifacts.c — real C port of upstream Slermes persistence/core/artifacts.py constant tables.
  * PoP: cn_43db546fa4_constants @ persistence/core/artifacts.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_43db546fa4.h"
 
 json_t *cn_43db546fa4_constants(void) {

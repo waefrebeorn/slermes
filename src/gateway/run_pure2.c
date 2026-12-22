@@ -1,7 +1,7 @@
 /*
  * run_pure2.c — Faithful C11 ports of the remaining module-level pure
  * helpers from Python gateway/run.py that do NOT require asyncio runtime
- * state or the live hermes_cli.runtime_provider / MessageType machinery.
+ * state or the live slermes_cli.runtime_provider / MessageType machinery.
  *
  * Each function carries a /* PoP: c_fn @ gateway/run.py:py_fn *\/ line so
  * the parity scanner credits it. Helpers that genuinely need the async
@@ -9,8 +9,8 @@
  * on a live adapter queue, _drain_gateway_watch_events) are intentionally
  * NOT ported here and remain REAL_GAP.
  *
- * Reuses existing C infra: hermes_get_home(), hermes_config_t /
- * hermes_config_load(), slermes_redact(), json_node_t (hermes_json.h), getenv().
+ * Reuses existing C infra: slermes_get_home(), slermes_config_t /
+ * slermes_config_load(), slermes_redact(), json_node_t (slermes_json.h), getenv().
  */
 
 /* strcasestr and friends are GNU extensions — musl (alpine) needs
@@ -28,8 +28,8 @@
 #include <time.h>
 #include <unistd.h>
 
-#include "hermes_core_types.h"   /* hermes_config_t, hermes_config_load, hermes_get_home */
-#include "hermes_json.h"         /* json_node_t */
+#include "slermes_core_types.h"   /* slermes_config_t, slermes_config_load, slermes_get_home */
+#include "slermes_json.h"         /* json_node_t */
 #include "profile_store.h"       /* profile_profiles_to_serve */
 #include "gateway_run_pure.h"    /* gateway_strip_auto_continue_noise */
 #include "hash.h"                /* hash_sha256_hex */
@@ -42,15 +42,15 @@ static bool file_exists(const char *path) {
     return access(path, F_OK) == 0;
 }
 
-/* Resolve the Hermes home directory (mirrors get_hermes_home_override()
- * then _hermes_home). The C tree's home resolution is hermes_get_home(). */
-static void gw_hermes_home(char *buf, size_t sz) {
-    const char *override = getenv("HERMES_HOME_OVERRIDE");
+/* Resolve the Slermes home directory (mirrors get_slermes_home_override()
+ * then _slermes_home). The C tree's home resolution is slermes_get_home(). */
+static void gw_slermes_home(char *buf, size_t sz) {
+    const char *override = getenv("SLERMES_HOME_OVERRIDE");
     if (override && *override) {
         snprintf(buf, sz, "%s", override);
         return;
     }
-    hermes_get_home(buf, sz);
+    slermes_get_home(buf, sz);
 }
 
 /* ────────────────── _reconnect_backoff ────────────────── */
@@ -67,8 +67,8 @@ int gw_reconnect_backoff(int attempt) {
 /* PoP: gw_auto_continue_freshness_window @ gateway/run.py:_auto_continue_freshness_window */
 double gw_auto_continue_freshness_window(void) {
     /* Python delegates to gateway.session.auto_continue_freshness_window(),
-     * which reads HERMES_AUTO_CONTINUE_FRESHNESS, default 3600. Same contract. */
-    const char *e = getenv("HERMES_AUTO_CONTINUE_FRESHNESS");
+     * which reads SLERMES_AUTO_CONTINUE_FRESHNESS, default 3600. Same contract. */
+    const char *e = getenv("SLERMES_AUTO_CONTINUE_FRESHNESS");
     if (e && *e) {
         char *end = NULL;
         double d = strtod(e, &end);
@@ -140,30 +140,30 @@ void gw_ensure_ssl_certs(void) {
 
 /* PoP: gw_restart_notification_pending @ gateway/run.py:_restart_notification_pending */
 bool gw_restart_notification_pending(void) {
-    char home[HERMES_PATH_MAX];
-    gw_hermes_home(home, sizeof home);
-    char p[HERMES_PATH_MAX + 32];
+    char home[SLERMES_PATH_MAX];
+    gw_slermes_home(home, sizeof home);
+    char p[SLERMES_PATH_MAX + 32];
     snprintf(p, sizeof p, "%s/.restart_notify.json", home);
     return file_exists(p);
 }
 
 /* PoP: gw_planned_restart_notification_path @ gateway/run.py:_planned_restart_notification_path */
 void gw_planned_restart_notification_path(char *out, size_t cap) {
-    char home[HERMES_PATH_MAX];
-    gw_hermes_home(home, sizeof home);
+    char home[SLERMES_PATH_MAX];
+    gw_slermes_home(home, sizeof home);
     snprintf(out, cap, "%s/.restart_pending.json", home);
 }
 
 /* PoP: gw_planned_restart_notification_pending @ gateway/run.py:_planned_restart_notification_pending */
 bool gw_planned_restart_notification_pending(void) {
-    char p[HERMES_PATH_MAX + 32];
+    char p[SLERMES_PATH_MAX + 32];
     gw_planned_restart_notification_path(p, sizeof p);
     return file_exists(p);
 }
 
 /* PoP: gw_clear_planned_restart_notification @ gateway/run.py:_clear_planned_restart_notification */
 void gw_clear_planned_restart_notification(void) {
-    char p[HERMES_PATH_MAX + 32];
+    char p[SLERMES_PATH_MAX + 32];
     gw_planned_restart_notification_path(p, sizeof p);
     unlink(p);  /* missing_ok=True */
 }
@@ -191,10 +191,10 @@ bool gw_platform_has_bot_credential(const char *platform,
     return false;
 }
 
-/* ────────── _resolve_hermes_bin ────────── */
-/* PoP: gw_resolve_hermes_bin @ gateway/run.py:_resolve_hermes_bin */
-/* Returns malloc'd "hermes" or NULL when no shim is available. */
-char *gw_resolve_hermes_bin(void) {
+/* ────────── _resolve_slermes_bin ────────── */
+/* PoP: gw_resolve_slermes_bin @ gateway/run.py:_resolve_slermes_bin */
+/* Returns malloc'd "slermes" or NULL when no shim is available. */
+char *gw_resolve_slermes_bin(void) {
     const char *path = getenv("PATH");
     if (path) {
         char tmp[4096];
@@ -203,8 +203,8 @@ char *gw_resolve_hermes_bin(void) {
             const char *colon = strchr(start, ':');
             size_t len = colon ? (size_t)(colon - start) : strlen(start);
             if (len && len < sizeof tmp - 16) {
-                snprintf(tmp, sizeof tmp, "%.*s/hermes", (int)len, start);
-                if (access(tmp, X_OK) == 0) return xstrdup("hermes");
+                snprintf(tmp, sizeof tmp, "%.*s/slermes", (int)len, start);
+                if (access(tmp, X_OK) == 0) return xstrdup("slermes");
             }
             if (!colon) break;
             start = colon + 1;
@@ -216,33 +216,33 @@ char *gw_resolve_hermes_bin(void) {
 
 /* ────────── _load_gateway_config ────────── */
 /* PoP: gw_load_gateway_config @ gateway/run.py:_load_gateway_config */
-hermes_config_t *gw_load_gateway_config(void) {
-    hermes_config_t *cfg = calloc(1, sizeof *cfg);
+slermes_config_t *gw_load_gateway_config(void) {
+    slermes_config_t *cfg = calloc(1, sizeof *cfg);
     if (!cfg) return NULL;
-    char home[HERMES_PATH_MAX];
-    gw_hermes_home(home, sizeof home);
-    hermes_config_load(cfg, home);
+    char home[SLERMES_PATH_MAX];
+    gw_slermes_home(home, sizeof home);
+    slermes_config_load(cfg, home);
     return cfg;
 }
 
 /* ────────── _load_gateway_runtime_config ────────── */
 /* PoP: gw_load_gateway_runtime_config @ gateway/run.py:_load_gateway_runtime_config */
-hermes_config_t *gw_load_gateway_runtime_config(void) {
-    /* The C config is already fully expanded by hermes_config_load. */
+slermes_config_t *gw_load_gateway_runtime_config(void) {
+    /* The C config is already fully expanded by slermes_config_load. */
     return gw_load_gateway_config();
 }
 
 /* ────────── _resolve_gateway_model ────────── */
 /* PoP: gw_resolve_gateway_model @ gateway/run.py:_resolve_gateway_model */
-void gw_resolve_gateway_model(const hermes_config_t *cfg, char *out, size_t cap) {
+void gw_resolve_gateway_model(const slermes_config_t *cfg, char *out, size_t cap) {
     out[0] = '\0';
-    const hermes_config_t *c = cfg;
-    hermes_config_t local;
+    const slermes_config_t *c = cfg;
+    slermes_config_t local;
     if (!c) {
         memset(&local, 0, sizeof local);
-        char home[HERMES_PATH_MAX];
-        gw_hermes_home(home, sizeof home);
-        hermes_config_load(&local, home);
+        char home[SLERMES_PATH_MAX];
+        gw_slermes_home(home, sizeof home);
+        slermes_config_load(&local, home);
         c = &local;
     }
     if (c->model[0]) snprintf(out, cap, "%s", c->model);
@@ -489,15 +489,15 @@ char *gw_preserve_queued_followup_history_offset(const char *current_json,
 /* ────────── _bridge_max_turns_from_config ────────── */
 /* PoP: gw_bridge_max_turns_from_config @ gateway/run.py:_bridge_max_turns_from_config */
 void gw_bridge_max_turns_from_config(void) {
-    /* Bridge agent.max_turns → HERMES_MAX_ITERATIONS. */
-    hermes_config_t cfg;
+    /* Bridge agent.max_turns → SLERMES_MAX_ITERATIONS. */
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof cfg);
-    char home[HERMES_PATH_MAX];
-    gw_hermes_home(home, sizeof home);
-    if (hermes_config_load(&cfg, home) && cfg.agent.max_iterations > 0) {
+    char home[SLERMES_PATH_MAX];
+    gw_slermes_home(home, sizeof home);
+    if (slermes_config_load(&cfg, home) && cfg.agent.max_iterations > 0) {
         char buf[32];
         snprintf(buf, sizeof buf, "%d", cfg.agent.max_iterations);
-        setenv("HERMES_MAX_ITERATIONS", buf, 1);
+        setenv("SLERMES_MAX_ITERATIONS", buf, 1);
     }
 }
 
@@ -512,7 +512,7 @@ void gw_reload_runtime_env_preserving_config_authority(void) {
 /* PoP: gw_current_max_iterations @ gateway/run.py:_current_max_iterations */
 int gw_current_max_iterations(void) {
     gw_reload_runtime_env_preserving_config_authority();
-    const char *e = getenv("HERMES_MAX_ITERATIONS");
+    const char *e = getenv("SLERMES_MAX_ITERATIONS");
     if (e && *e) {
         char *end = NULL;
         long v = strtol(e, &end, 10);
@@ -523,7 +523,7 @@ int gw_current_max_iterations(void) {
 
 /* ────────── load_gateway_config_for_runner ────────── */
 /* PoP: gw_load_gateway_config_for_runner @ gateway/run.py:load_gateway_config_for_runner */
-hermes_config_t *gw_load_gateway_config_for_runner(void) {
+slermes_config_t *gw_load_gateway_config_for_runner(void) {
     /* The C tree has no multiplex_profiles scope; identical to load. */
     return gw_load_gateway_config();
 }
@@ -531,7 +531,7 @@ hermes_config_t *gw_load_gateway_config_for_runner(void) {
 /* ────────── _adapter_disconnect_timeout_secs ────────── */
 /* PoP: gw_adapter_disconnect_timeout_secs @ gateway/run_adapters.py:_adapter_disconnect_timeout_secs */
 double gw_adapter_disconnect_timeout_secs(void) {
-    const char *raw = getenv("HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT");
+    const char *raw = getenv("SLERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT");
     if (raw) {
         /* .strip() */
         while (*raw == ' ' || *raw == '\t') raw++;
@@ -556,7 +556,7 @@ double gw_adapter_disconnect_timeout_secs(void) {
 /* ────────── _platform_connect_timeout_secs ────────── */
 /* PoP: gw_platform_connect_timeout_secs @ gateway/run_adapters.py:_platform_connect_timeout_secs */
 double gw_platform_connect_timeout_secs(void) {
-    const char *raw = getenv("HERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT");
+    const char *raw = getenv("SLERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT");
     if (raw) {
         while (*raw == ' ' || *raw == '\t') raw++;
         char buf[64];
@@ -620,7 +620,7 @@ const char *gw_telegram_topic_new_header(const char *platform,
     if (!gw_is_telegram_topic_lane(platform, chat_type, thread_id,
                                    topic_mode_enabled))
         return NULL;
-    return "Started a new Hermes session in this topic.\n\n"
+    return "Started a new Slermes session in this topic.\n\n"
            "Tip: for parallel work, open All Messages and send a message there "
            "to create a separate topic instead of using /new here. /new replaces "
            "the session attached to the current topic.";
@@ -645,7 +645,7 @@ bool gw_is_telegram_dm_topic_target(const char *platform,
 /* ────────── _adapter_credential_fingerprint ──────────
  * Salted, log-safe fingerprint of an adapter's bot token. The caller
  * discovers the token from adapter attrs; this ports the hashing chokepoint:
- *   sha256("hermes-mux:" + token).hexdigest()[:16]
+ *   sha256("slermes-mux:" + token).hexdigest()[:16]
  * Returns malloc'd 17-byte string (16 hex + NUL) or NULL when token empty. */
 /* PoP: gw_adapter_credential_fingerprint @ gateway/run_adapters.py:_adapter_credential_fingerprint */
 char *gw_adapter_credential_fingerprint(const char *token) {
@@ -658,7 +658,7 @@ char *gw_adapter_credential_fingerprint(const char *token) {
                       token[tn-1] == '\n' || token[tn-1] == '\r')) tn--;
     if (tn == 0) return NULL;
 
-    static const char *PREFIX = "hermes-mux:";
+    static const char *PREFIX = "slermes-mux:";
     size_t pn = strlen(PREFIX);
     char *buf = malloc(pn + tn + 1);
     if (!buf) return NULL;
@@ -849,7 +849,7 @@ char *gw_save_voice_modes(const json_t *voice_mode) {
 }
 
 /* ────────── _is_discord_auto_thread_lane ──────────
- * True only for Discord threads Hermes just auto-created. Faithful to the
+ * True only for Discord threads Slermes just auto-created. Faithful to the
  * Python guard on SessionSource fields. auto_thread_created and
  * auto_thread_initial_name are adapter-set flags not carried on the C
  * gw_session_source_t yet, so they are passed in explicitly. */

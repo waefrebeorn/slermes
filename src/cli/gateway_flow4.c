@@ -1,6 +1,6 @@
 /*
  * gateway_flow4.c -- FLOW port of the UNCLAIMED-remainder of
- * hermes_cli/gateway.py (LIVE authority) beyond the flow2 PoP wave.
+ * slermes_cli/gateway.py (LIVE authority) beyond the flow2 PoP wave.
  * Self-contained: libjson only. All functions static gf4_*; the harness
  * (#include "cli/gateway_flow4.c") wires the universal seam to scripted
  * results and records the ordered trace.
@@ -426,7 +426,7 @@ static char *gf4_pathparent(const char *s) {
     memcpy(r, s, n); r[n] = '\0'; return r;
 }
 
-/* PoP: gf4_cmd_run @ hermes_cli/gateway.py:_cmd_run */
+/* PoP: gf4_cmd_run @ slermes_cli/gateway.py:_cmd_run */
 static json_t *gf4_cmd_run(const json_t *in, const gf4_seams_t *s) {
     json_t *r = gf4_call0(s, "redirect_s6");
     if (gf4_is_raise(r)) return r;
@@ -435,7 +435,7 @@ static json_t *gf4_cmd_run(const json_t *in, const gf4_seams_t *s) {
     const json_t *args = json_obj_get(in, "args");
     if (gf4_jtruth(json_obj_get(args, "external_supervisor"))) {
         json_t *a = json_object();
-        json_set(a, "name", json_string("HERMES_EXTERNAL_GATEWAY_SUPERVISOR"));
+        json_set(a, "name", json_string("SLERMES_EXTERNAL_GATEWAY_SUPERVISOR"));
         json_set(a, "value", json_string("1"));
         r = gf4_callkw(s, "setenv", a);
         if (gf4_is_raise(r)) return r;
@@ -450,7 +450,7 @@ static json_t *gf4_cmd_run(const json_t *in, const gf4_seams_t *s) {
     return gf4_callkw(s, "run_gateway", a);
 }
 
-/* PoP: gf4_wait_for_api_server_port_free @ hermes_cli/gateway.py:_wait_for_api_server_port_free */
+/* PoP: gf4_wait_for_api_server_port_free @ slermes_cli/gateway.py:_wait_for_api_server_port_free */
 static json_t *gf4_wait_for_api_server_port_free(const json_t *in, const gf4_seams_t *s) {
     json_t *cfg = gf4_call0(s, "load_config");
     if (gf4_is_raise(cfg)) return cfg;
@@ -500,7 +500,7 @@ static json_t *gf4_wait_for_api_server_port_free(const json_t *in, const gf4_sea
     return ret;
 }
 
-/* PoP: gf4_pm_managed_node_dirs @ hermes_cli/gateway.py:_pm_managed_node_dirs */
+/* PoP: gf4_pm_managed_node_dirs @ slermes_cli/gateway.py:_pm_managed_node_dirs */
 static json_t *gf4_pm_managed_node_dirs(const json_t *in, const gf4_seams_t *s) {
     const char *home = gf4_cstr(json_obj_get(in, "home"), "");
     char *store = gf4_pathjoin(home, "tools");
@@ -536,7 +536,7 @@ static json_t *gf4_pm_managed_node_dirs(const json_t *in, const gf4_seams_t *s) 
     return gf4_sorted_strings(out);
 }
 
-/* PoP: gf4_native_service_homes @ hermes_cli/gateway.py:_native_service_homes */
+/* PoP: gf4_native_service_homes @ slermes_cli/gateway.py:_native_service_homes */
 static json_t *gf4_native_service_homes(const json_t *in, const gf4_seams_t *s) {
     (void)in;
     json_t *a = gf4_call0(s, "account_home");
@@ -553,7 +553,7 @@ static json_t *gf4_native_service_homes(const json_t *in, const gf4_seams_t *s) 
     return gf4_sorted_strings(out);
 }
 
-/* PoP: gf4_windows_process_listing @ hermes_cli/gateway.py:_windows_process_listing */
+/* PoP: gf4_windows_process_listing @ slermes_cli/gateway.py:_windows_process_listing */
 static json_t *gf4_windows_process_listing(const json_t *in, const gf4_seams_t *s) {
     (void)in;
     json_t *a1 = json_object(); json_set(a1, "name", json_string("wmic"));
@@ -603,7 +603,7 @@ static json_t *gf4_windows_process_listing(const json_t *in, const gf4_seams_t *
 }
 
 
-/* PoP: gf4_s6_gateway_snapshot @ hermes_cli/gateway.py:_s6_gateway_snapshot */
+/* PoP: gf4_s6_gateway_snapshot @ slermes_cli/gateway.py:_s6_gateway_snapshot */
 static json_t *gf4_s6_gateway_snapshot(const json_t *in, const gf4_seams_t *s) {
     json_t *dm = gf4_call0(s, "detect_manager");
     if (gf4_is_raise(dm)) return dm;
@@ -651,7 +651,7 @@ static json_t *gf4_s6_gateway_snapshot(const json_t *in, const gf4_seams_t *s) {
     return out;
 }
 
-/* PoP: gf4_reaper_exclusion_pids @ hermes_cli/gateway.py:_reaper_exclusion_pids */
+/* PoP: gf4_reaper_exclusion_pids @ slermes_cli/gateway.py:_reaper_exclusion_pids */
 static json_t *gf4_reaper_exclusion_pids(const json_t *in, const gf4_seams_t *s) {
     json_t *out = json_array();
     json_t *gp = gf4_call0(s, "getpid");
@@ -737,7 +737,7 @@ static json_t *gf4_reaper_exclusion_pids(const json_t *in, const gf4_seams_t *s)
     return gf4_sorted_numbers(out);
 }
 
-/* PoP: gf4_apply_startup_watchdog_config @ hermes_cli/gateway.py:_apply_startup_watchdog_config */
+/* PoP: gf4_apply_startup_watchdog_config @ slermes_cli/gateway.py:_apply_startup_watchdog_config */
 static json_t *gf4_apply_startup_watchdog_config(const json_t *in, const gf4_seams_t *s) {
     (void)in;
     bool bridged = false;
@@ -745,13 +745,13 @@ static json_t *gf4_apply_startup_watchdog_config(const json_t *in, const gf4_sea
     if (gf4_is_raise(cfg)) { if (gf4_caught(cfg, "Exception")) json_free(cfg); else return cfg; }
     else {
         const json_t *gw = json_obj_get(cfg, "gateway");
-        bool has_env_w = json_has(json_obj_get(in, "env"), "HERMES_STARTUP_WATCHDOG");
-        bool has_env_t = json_has(json_obj_get(in, "env"), "HERMES_STARTUP_WATCHDOG_TIMEOUT_S");
+        bool has_env_w = json_has(json_obj_get(in, "env"), "SLERMES_STARTUP_WATCHDOG");
+        bool has_env_t = json_has(json_obj_get(in, "env"), "SLERMES_STARTUP_WATCHDOG_TIMEOUT_S");
         const json_t *swv = json_obj_get(gw, "startup_watchdog");
         bool sw_enabled = true;
         if (swv && swv->type == JSON_BOOL) sw_enabled = swv->bool_val;
         if (!has_env_w && !sw_enabled) {
-            json_t *a = json_object(); json_set(a,"name",json_string("HERMES_STARTUP_WATCHDOG"));
+            json_t *a = json_object(); json_set(a,"name",json_string("SLERMES_STARTUP_WATCHDOG"));
             json_set(a,"value",json_string("0"));
             json_t *r = gf4_callkw(s, "setenv", a);
             if (gf4_is_raise(r)) {
@@ -763,7 +763,7 @@ static json_t *gf4_apply_startup_watchdog_config(const json_t *in, const gf4_sea
         const json_t *tmo = json_obj_get(gw, "startup_watchdog_timeout_seconds");
         if (!has_env_t && tmo && tmo->type != JSON_NULL) {
             char *tv = gf4_numstr(tmo);
-            json_t *a = json_object(); json_set(a,"name",json_string("HERMES_STARTUP_WATCHDOG_TIMEOUT_S"));
+            json_t *a = json_object(); json_set(a,"name",json_string("SLERMES_STARTUP_WATCHDOG_TIMEOUT_S"));
             json_set(a,"value",json_string(tv)); free(tv);
             json_t *r = gf4_callkw(s, "setenv", a);
             if (gf4_is_raise(r)) {
@@ -798,12 +798,12 @@ arm_phase:
     return NULL;
 }
 
-/* PoP: gf4_exit_diag @ hermes_cli/gateway.py:_make_exit_diag.<locals>._exit_diag */
+/* PoP: gf4_exit_diag @ slermes_cli/gateway.py:_make_exit_diag.<locals>._exit_diag */
 static json_t *gf4_exit_diag(const json_t *in, const gf4_seams_t *s) {
     const json_t *env = json_obj_get(in, "env");
-    const char *flag = json_get_str(env, "HERMES_GATEWAY_EXIT_DIAG", "1");
+    const char *flag = json_get_str(env, "SLERMES_GATEWAY_EXIT_DIAG", "1");
     if (strcmp(flag, "1") != 0) return NULL;
-    json_t *h = gf4_call0(s, "get_hermes_home");
+    json_t *h = gf4_call0(s, "get_slermes_home");
     if (gf4_is_raise(h)) { if (gf4_caught(h,"Exception")) { json_free(h); return NULL; } return h; }
     char *logdir = gf4_pathjoin(gf4_cstr(h, ""), "logs"); json_free(h);
     json_t *ma = json_object(); json_set(ma,"path",json_string(logdir));
@@ -849,7 +849,7 @@ static bool gf4_float_parse(const char *s, double *out) {
     *out = d; return true;
 }
 
-/* PoP: gf4_respawn_storm_backoff @ hermes_cli/gateway.py:_respawn_storm_backoff */
+/* PoP: gf4_respawn_storm_backoff @ slermes_cli/gateway.py:_respawn_storm_backoff */
 static json_t *gf4_respawn_storm_backoff(const json_t *in, const gf4_seams_t *s) {
     long long max_starts = 5; double win = 120.0;
     json_t *cfg = gf4_call0(s, "load_config");
@@ -868,11 +868,11 @@ static json_t *gf4_respawn_storm_backoff(const json_t *in, const gf4_seams_t *s)
         json_free(cfg);
     }
     const json_t *env = json_obj_get(in, "env");
-    const json_t *mv = json_obj_get(env, "HERMES_GATEWAY_MAX_STARTS");
+    const json_t *mv = json_obj_get(env, "SLERMES_GATEWAY_MAX_STARTS");
     if (mv && mv->type == JSON_STRING) {
         long long v; if (gf4_int_parse(gf4_jstr(mv), &v)) max_starts = v;
     }
-    const json_t *wv = json_obj_get(env, "HERMES_GATEWAY_START_WINDOW_S");
+    const json_t *wv = json_obj_get(env, "SLERMES_GATEWAY_START_WINDOW_S");
     if (wv && wv->type == JSON_STRING) {
         double v; if (gf4_float_parse(gf4_jstr(wv), &v)) win = v;
     }
@@ -921,7 +921,7 @@ done_respawn:
     return ret;
 }
 
-/* PoP: gf4_install_systemd_from_cli @ hermes_cli/gateway.py:_install_systemd_from_cli */
+/* PoP: gf4_install_systemd_from_cli @ slermes_cli/gateway.py:_install_systemd_from_cli */
 static json_t *gf4_install_systemd_from_cli(const json_t *in, const gf4_seams_t *s) {
     json_t *wr = gf4_call0(s, "is_wsl");
     if (gf4_is_raise(wr)) return wr;
@@ -933,8 +933,8 @@ static json_t *gf4_install_systemd_from_cli(const json_t *in, const gf4_seams_t 
         if (gf4_is_raise(r)) return r; json_free(r);
         json_t *ia = json_object();
         json_t *lines = json_array();
-        json_append(lines, json_string("  Consider running in foreground instead: hermes gateway run"));
-        json_append(lines, json_string("  Or use tmux/screen for persistence: tmux new -s hermes 'hermes gateway run'"));
+        json_append(lines, json_string("  Consider running in foreground instead: slermes gateway run"));
+        json_append(lines, json_string("  Or use tmux/screen for persistence: tmux new -s slermes 'slermes gateway run'"));
         json_set(ia,"lines",lines);
         r = gf4_callkw(s,"info_lines",ia);
         if (gf4_is_raise(r)) return r; json_free(r);
@@ -986,7 +986,7 @@ static json_t *gf4_install_systemd_from_cli(const json_t *in, const gf4_seams_t 
 }
 
 
-/* PoP: gf4_legacy_launchd_labels_for_install @ hermes_cli/gateway.py:legacy_launchd_labels_for_install */
+/* PoP: gf4_legacy_launchd_labels_for_install @ slermes_cli/gateway.py:legacy_launchd_labels_for_install */
 static json_t *gf4_legacy_launchd_labels_for_install(const json_t *in, const gf4_seams_t *s) {
     json_t *hd = gf4_call0(s, "pw_dir");
     if (gf4_is_raise(hd)) {
@@ -1008,7 +1008,7 @@ static json_t *gf4_legacy_launchd_labels_for_install(const json_t *in, const gf4
     bool isdir = gf4_jtruth(ir); json_free(ir);
     if (!isdir) { free(agents); free(root); free(home); return json_array(); }
     json_t *ga = json_object(); json_set(ga,"path",json_string(agents));
-    json_set(ga,"pattern",json_string("ai.hermes.gateway*.plist"));
+    json_set(ga,"pattern",json_string("ai.slermes.gateway*.plist"));
     json_t *gl = gf4_callkw(s,"glob",ga);
     if (gf4_is_raise(gl)) { free(agents); free(root); free(home); return gl; }
     json_t *paths = gf4_sorted_strings(json_copy(json_obj_get(gl,"paths")));
@@ -1025,7 +1025,7 @@ static json_t *gf4_legacy_launchd_labels_for_install(const json_t *in, const gf4
             json_free(paths); free(agents); free(root); free(home); return data;
         }
         const json_t *label = json_obj_get(data,"Label");
-        const json_t *envv = json_obj_get(json_obj_get(data,"EnvironmentVariables"),"HERMES_HOME");
+        const json_t *envv = json_obj_get(json_obj_get(data,"EnvironmentVariables"),"SLERMES_HOME");
         bool have = label && envv;
         char *pinned = have ? gf4_numstr(envv) : NULL;
         json_t *rel = NULL;
@@ -1052,7 +1052,7 @@ static json_t *gf4_legacy_launchd_labels_for_install(const json_t *in, const gf4
                     const char *e = gf4_jstr(json_get(excl,k));
                     if (e && !strcmp(lab, e)) { excluded = true; break; }
                 }
-            bool keep = !excluded && !strncmp(lab, "ai.hermes.gateway", 17);
+            bool keep = !excluded && !strncmp(lab, "ai.slermes.gateway", 17);
             size_t rn = json_len(rel);
             const char *p0 = rn ? gf4_jstr(json_get(rel,0)) : NULL;
             bool okrel = (rn == 0) || (rn == 2 && p0 && !strcmp(p0,"profiles"));
@@ -1065,11 +1065,11 @@ static json_t *gf4_legacy_launchd_labels_for_install(const json_t *in, const gf4
     return gf4_sorted_strings(out);
 }
 
-/* PoP: gf4_prepare_service_launcher @ hermes_cli/gateway.py:_prepare_service_launcher */
+/* PoP: gf4_prepare_service_launcher @ slermes_cli/gateway.py:_prepare_service_launcher */
 static json_t *gf4_prepare_service_launcher(const json_t *in, const gf4_seams_t *s) {
     const char *root0 = "/proj";
     char *root = strdup(root0);
-    json_t *hm = gf4_call0(s,"get_hermes_home");
+    json_t *hm = gf4_call0(s,"get_slermes_home");
     if (gf4_is_raise(hm)) { free(root); return hm; }
     char *home = strdup(gf4_cstr(hm, "")); json_free(hm);
     char *owner_uid = NULL, *owner_user = NULL;
@@ -1104,7 +1104,7 @@ static json_t *gf4_prepare_service_launcher(const json_t *in, const gf4_seams_t 
     }
     bool publish = gf4_jtruth(pub); json_free(pub);
     if (!publish) goto fin_override;
-    char *a1 = gf4_pathjoin(root, ".hermes");
+    char *a1 = gf4_pathjoin(root, ".slermes");
     char *local = gf4_pathjoin(a1, "bin"); free(a1);
     json_t *ea = json_object(); json_set(ea,"root",json_string(root)); json_set(ea,"local",json_string(local));
     json_t *el = gf4_callkw(s,"ensure_launchers",ea);

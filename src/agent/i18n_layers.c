@@ -1,12 +1,12 @@
 /*
- * i18n_layers.c — C home for upstream Hermes agent/i18n_layers.py.
+ * i18n_layers.c — C home for upstream Slermes agent/i18n_layers.py.
  * PoP: w6_i18nlayers_f42323_normalize_language_id @ agent/i18n_layers.py:normalize_language_id
  * PoP: w6_i18nlayers_f42323_is_language_id @ agent/i18n_layers.py:is_language_id
  * PoP: w6_i18nlayers_f42323_flatten @ agent/i18n_layers.py:flatten
  * PoP: w6_i18nlayers_f42323_non_text_leaves @ agent/i18n_layers.py:non_text_leaves
  */
 #include "noc_w6_i18nlayers_f42323.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

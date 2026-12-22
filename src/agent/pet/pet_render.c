@@ -12,8 +12,8 @@
 #include <stdbool.h>
 #include <strings.h>
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "base64.h"
 
 /* ── Sheet opening ───────────────────────────────────────────── */

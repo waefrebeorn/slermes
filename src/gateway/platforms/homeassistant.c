@@ -3,10 +3,10 @@
  * Port of Python gateway/platforms/homeassistant.py.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_gateway_homeassistant.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_gateway_homeassistant.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -75,7 +75,7 @@ json_node_t *ha_poll_messages(http_client_t *http) {
     if (!poll_http) return NULL;
 
     char url[1024];
-    snprintf(url, sizeof(url), "%s/api/states/input_text.hermes_message",
+    snprintf(url, sizeof(url), "%s/api/states/input_text.slermes_message",
              g_ha_url);
 
     char headers[512];
@@ -121,7 +121,7 @@ json_node_t *ha_poll_messages(http_client_t *http) {
             snprintf(reset_url, sizeof(reset_url), "%s/api/services/input_text/set_value",
                      g_ha_url);
             json_node_t *reset_body = json_new_object();
-            json_set(reset_body, "entity_id", json_string("input_text.hermes_message"));
+            json_set(reset_body, "entity_id", json_string("input_text.slermes_message"));
             json_set(reset_body, "value", json_string(""));
             char *reset_body_str = json_serialize(reset_body);
             json_free(reset_body);

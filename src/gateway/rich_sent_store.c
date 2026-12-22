@@ -2,18 +2,18 @@
  * port_gateway_rich_sent_store.c — Port of Python gateway/rich_sent_store.py
  */
 #include <stdio.h>
-#include "hermes_gateway_core.h"
+#include "slermes_gateway_core.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 #include <time.h>
 #include <sys/stat.h>
 #include <unistd.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
-extern void hermes_user_home(char *buf, size_t sz);
+#include "slermes_json.h"
+#include "slermes_logger.h"
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 
 /* Port of Python: lookup */
@@ -30,7 +30,7 @@ rich_sent_result_t rich_sent_store_lookup(const char *chat_id, const char *messa
     /* In C, this would read from a JSON file or database */
     /* Simplified implementation */
     
-    const char *store_dir = getenv("HERMES_HOME");
+    const char *store_dir = getenv("SLERMES_HOME");
     if (!store_dir) store_dir = ".";
     
     char path[1024];
@@ -82,7 +82,7 @@ char *rich_sent_store_path(void)
 {
     /* Resolve the rich sent index store path.
      * Port of Python gateway/rich_sent_store.py:_store_path(). */
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
 

@@ -1,5 +1,5 @@
 /*
- * cron_cli.c — P176: Scheduler CLI handler for Hermes C cron.
+ * cron_cli.c — P176: Scheduler CLI handler for Slermes C cron.
  *
  * Full /cron command support: list, add, edit, remove, pause, resume, run-now.
  * Returns JSON responses for agent integration.
@@ -8,17 +8,17 @@
 
 /* PoP: cron CLI (port of cron) */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_cron.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_cron.h"
+#include "slermes_json.h"
 #include "../cron/scheduler.h" /* Internal header for scheduler state */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
-/* Forward declaration: ported formatter in cli/port_hermes_cli_main_helpers.c
+/* Forward declaration: ported formatter in cli/port_slermes_cli_main_helpers.c
  * (renders an ISO timestamp as "X ago"). Assembles this orphaned helper. */
 char *format_time_ago(const char *iso_ts);
 
@@ -46,7 +46,7 @@ char *cron_cmd_handler(const char *args_json, const char *task_id) {
         const char *home = getenv("SLERMES_HOME") ? getenv("SLERMES_HOME") :
                            getenv("HOME") ? getenv("HOME") : ".";
         char store_path[512];
-        snprintf(store_path, sizeof(store_path), "%s/.hermes/cron_jobs.json", home);
+        snprintf(store_path, sizeof(store_path), "%s/.slermes/cron_jobs.json", home);
         g_cron_store = cron_sqlite_open(store_path);
         if (g_cron_store)
             cron_sqlite_load_jobs(g_cron_store);

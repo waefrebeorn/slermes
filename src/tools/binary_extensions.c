@@ -13,7 +13,7 @@
  * Key functions ported:
  *   is_binary_extension(), is_text_extension()
  */
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <string.h>
 #include <ctype.h>
 #include <stdio.h>

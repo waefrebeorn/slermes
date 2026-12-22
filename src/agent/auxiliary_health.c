@@ -1,5 +1,5 @@
 /*
- * auxiliary_health.c -- C home for upstream Hermes agent/auxiliary_health.py
+ * auxiliary_health.c -- C home for upstream Slermes agent/auxiliary_health.py
  * (wave8 gate w8_auxiliaryhe_a7faf2).
  *
  * PoP: w8_auxiliaryhe_a7faf2_quarantine_ttl @ agent/auxiliary_health.py:fallback_candidate_quarantine_ttl
@@ -8,7 +8,7 @@
  * All registry/label/env lookups are injected as plain values, so the pure
  * decision + string-strip logic is reproduced without importing the runtime.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

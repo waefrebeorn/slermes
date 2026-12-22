@@ -1,13 +1,13 @@
 /*
  * noc_w20_configmode_b2613d.h -- C11 port of the ``model:`` section load/save
- * canon from upstream hermes_cli/config_model_section.py.
+ * canon from upstream slermes_cli/config_model_section.py.
  */
 #ifndef NOC_W20_CONFIGMODE_B2613D_H
 #define NOC_W20_CONFIGMODE_B2613D_H
 
 #include <stddef.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /*
  * _normalize_root_model_keys(config) -> {"config": <normalized>, "warnings": [...]}

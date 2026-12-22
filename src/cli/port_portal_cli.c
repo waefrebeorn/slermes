@@ -1,7 +1,7 @@
 /*
  * port_portal_cli.c
  *
- * Pure helpers ported from hermes_cli/portal_cli.py.
+ * Pure helpers ported from slermes_cli/portal_cli.py.
  *
  *   pc_feature_state <- portal_cli.py:_feature_state
  *
@@ -33,7 +33,7 @@
  *  caller renders the string and the colour.
  * =========================================================================== */
 
-/* PoP: pc_feature_state @ hermes_cli/portal_cli.py:_feature_state */
+/* PoP: pc_feature_state @ slermes_cli/portal_cli.py:_feature_state */
 int pc_feature_state(int managed_by_nous, int active, const char *current_provider)
 {
     if (managed_by_nous) return PC_VIA_NOUS;
@@ -47,7 +47,7 @@ int pc_feature_state(int managed_by_nous, int active, const char *current_provid
  *  Caller frees.
  * =========================================================================== */
 
-/* PoP: _feature_state (rendered text) @ hermes_cli/portal_cli.py:_feature_state */
+/* PoP: _feature_state (rendered text) @ slermes_cli/portal_cli.py:_feature_state */
 char *pc_feature_state_text(int selector, const char *via_nous,
                             const char *current_provider)
 {

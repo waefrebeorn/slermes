@@ -1,9 +1,9 @@
 #ifndef NOC_W18_GATEWAYRES_408385_H
 #define NOC_W18_GATEWAYRES_408385_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Faithful C11 port of hermes_cli/gateway_restart_env.py
+/* Faithful C11 port of slermes_cli/gateway_restart_env.py
  * (gate w18_gatewayres_408385). Late-imported helpers are injected as explicit
  * seams: `resolved_home` is str(get_profile_dir(name)), `supplied` is the union
  * of .env / dotenv / source names, `adapter_secrets` the allowed secret set,

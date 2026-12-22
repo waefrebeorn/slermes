@@ -1,4 +1,4 @@
-#include "hermes_posix_compat.h"
+#include "slermes_posix_compat.h"
 /*
  * shutdown_forensics.c — Capture context when the gateway receives SIGTERM/SIGINT.
  *
@@ -10,9 +10,9 @@
  * as a detached subprocess so it can't block teardown even if /proc is wedged.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_gateway_forensics.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_gateway_forensics.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,7 +23,7 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <errno.h>
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* ================================================================
  *  Internal: signal name lookup
@@ -229,11 +229,11 @@ json_node_t *forensics_snapshot_context(int received_signal) {
     }
 
     /* Takeover/planned-stop markers on disk */
-    const char *hermes_home = getenv("HERMES_HOME");
-    if (hermes_home) {
+    const char *slermes_home = getenv("SLERMES_HOME");
+    if (slermes_home) {
         char takeover_path[1024];
         snprintf(takeover_path, sizeof(takeover_path),
-                 "%s/.gateway-takeover.json", hermes_home);
+                 "%s/.gateway-takeover.json", slermes_home);
         FILE *tf = fopen(takeover_path, "r");
         if (tf) {
             char raw[512] = {0};
@@ -249,7 +249,7 @@ json_node_t *forensics_snapshot_context(int received_signal) {
         }
         char planned_stop_path[1024];
         snprintf(planned_stop_path, sizeof(planned_stop_path),
-                 "%s/.gateway-planned-stop.json", hermes_home);
+                 "%s/.gateway-planned-stop.json", slermes_home);
         FILE *psf = fopen(planned_stop_path, "r");
         if (psf) {
             char raw[512] = {0};
@@ -314,19 +314,19 @@ int forensics_spawn_diagnostic(const char *log_path,
 
     /* Was fork + setsid + close(0) + dup2(fd) + execlp(timeout bash -c ...). The seam owns
      * detaching and the log redirect on both platforms; timeout(1) does not exist on
-     * Windows, so the deadline is enforced by hermes_wait instead of a wrapper binary. */
+     * Windows, so the deadline is enforced by slermes_wait instead of a wrapper binary. */
     char *argv[4];
     argv[0] = (char *)"bash";
     argv[1] = (char *)"-c";
     argv[2] = script;
     argv[3] = NULL;
-    hermes_pid_t child = hermes_spawn_detached(argv, log_path);
-    if (child != (hermes_pid_t)-1 && timeout_seconds > 0) {
+    slermes_pid_t child = slermes_spawn_detached(argv, log_path);
+    if (child != (slermes_pid_t)-1 && timeout_seconds > 0) {
         int status = 0;
-        if (hermes_wait(child, timeout_seconds * 1000, &status) == HERMES_WAIT_TIMEOUT)
-            hermes_kill(child);
+        if (slermes_wait(child, timeout_seconds * 1000, &status) == SLERMES_WAIT_TIMEOUT)
+            slermes_kill(child);
     }
-    return (child == (hermes_pid_t)-1) ? -1 : (int)child;
+    return (child == (slermes_pid_t)-1) ? -1 : (int)child;
 }
 
 /* ================================================================

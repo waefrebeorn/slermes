@@ -1,11 +1,11 @@
 /*
- * gateway_enroll_flow.c — hermes_cli/gateway_enroll.py FLOW + the UNCLAIMED
- * hermes_cli/gateway_multiplex_mode.py leaf cluster (LIVE authority:
- * the upstream/hermes_cli/gateway_enroll.py and
- * the upstream/hermes_cli/gateway_multiplex_mode.py).
+ * gateway_enroll_flow.c — slermes_cli/gateway_enroll.py FLOW + the UNCLAIMED
+ * slermes_cli/gateway_multiplex_mode.py leaf cluster (LIVE authority:
+ * the upstream/slermes_cli/gateway_enroll.py and
+ * the upstream/slermes_cli/gateway_multiplex_mode.py).
  *
  * gateway_enroll.py's six top-level defs are ALL PoP-claimed already
- * (src/hermes_cli/gateway_enroll.c + src/hermes_cli/main_wrappers.c), so the
+ * (src/slermes_cli/gateway_enroll.c + src/slermes_cli/main_wrappers.c), so the
  * enroll flow's claimed siblings are SEAMED, not re-ported. The unclaimed
  * surface is `_fail` plus the entire gateway_multiplex_mode.py module (20
  * defs) — the multiplex verdict cluster that `_warn_if_secondary_multiplex_profile`
@@ -62,14 +62,14 @@
  *   print                     print(line)                       {line}
  *   sys_exit                  sys.exit(code)                    {code}
  *   env_multiplex_override    gateway.config._env_multiplex_profiles_override() {}
- *   config_exists             hermes_cli.config_backend.config_exists(path) {path}
- *   read_user_config_raw      hermes_cli.config.read_user_config_raw(path) {path}
+ *   config_exists             slermes_cli.config_backend.config_exists(path) {path}
+ *   read_user_config_raw      slermes_cli.config.read_user_config_raw(path) {path}
  *   bool_token                gateway.config._bool_token(value) {value}
- *   profile_is_standalone     hermes_cli.profiles.profile_is_standalone(home) {home}
- *   get_default_hermes_root   hermes_constants.get_default_hermes_root() {}
+ *   profile_is_standalone     slermes_cli.profiles.profile_is_standalone(home) {home}
+ *   get_default_slermes_root   slermes_constants.get_default_slermes_root() {}
  *   recorded_served_profiles  gateway_multiplex_served.recorded_served_profiles(root) {default_home}
- *   get_hermes_home           hermes_constants.get_hermes_home() {}
- *   profile_name_for_home     hermes_constants.profile_name_for_home(home) {home}
+ *   get_slermes_home           slermes_constants.get_slermes_home() {}
+ *   profile_name_for_home     slermes_constants.profile_name_for_home(home) {home}
  *   profiles_to_serve         profiles.profiles_to_serve(multiplex=True, include_parked=True) {multiplex, include_parked}
  *   host_supports_migration   gateway_migrate._host_supports_migration() {}
  *   build_migration_plan      gateway_migrate.build_migration_plan() {}
@@ -85,8 +85,8 @@
  *   logger_debug              logger.debug(msg, exc_info=True)  {msg, exc_info}
  *   logger_info               logger.info(msg, *args)           {msg, args}
  *   logger_warning            logger.warning(msg, *args[, exc_info=True]) {msg, args, exc_info?}
- * MIGRATE_COMMAND is a fixed constant ("hermes gateway migrate --multiplex")
- * imported from hermes_cli.gateway_migrate at call time — bound verbatim on
+ * MIGRATE_COMMAND is a fixed constant ("slermes gateway migrate --multiplex")
+ * imported from slermes_cli.gateway_migrate at call time — bound verbatim on
  * both sides, not a seam.
  */
 #ifndef _GNU_SOURCE
@@ -106,7 +106,7 @@
 #define GE2_STANDALONE_PROFILE_REASON "this profile is standalone (gateway.standalone: true); it serves only itself"
 #define GE2_RETIRED_OPT_OUT_REASON "gateway.multiplex_profiles: false is retired and was rewritten to true; one gateway per host serves every profile. A per-profile gateway is `gateway.standalone: true` in that profile's config (temporary shim) or `--force`."
 #define GE2_REWRITTEN_MARKER_NAME ".multiplex_opt_out_rewritten"
-#define GE2_MIGRATE_COMMAND "hermes gateway migrate --multiplex"
+#define GE2_MIGRATE_COMMAND "slermes gateway migrate --multiplex"
 #define GE2_DEFAULT_APPLIES_REASON "gateway.multiplex_profiles unset; default applies"
 
 /* UTF-8 literals for the fixed live constants (box drawing + warning sign). */
@@ -525,7 +525,7 @@ json_t *ge2_flow_box(const json_t *body);  /* defined below; notice lines use it
 json_t *ge2_flow_standalone_warning_lines(const json_t *decision, const json_t *unserved,
                                           const ge2_seams_t *s);  /* log uses it */
 
-/* PoP: ge2_flow_fail @ hermes_cli/gateway_enroll.py:_fail */
+/* PoP: ge2_flow_fail @ slermes_cli/gateway_enroll.py:_fail */
 json_t *ge2_flow_fail(const json_t *lines, const ge2_seams_t *s) {
     if (!ge2_is_arr(lines)) {
         /* for line in lines: None / non-iterable raises before any print. */
@@ -550,7 +550,7 @@ json_t *ge2_flow_fail(const json_t *lines, const ge2_seams_t *s) {
     return ge2_raise_obj("SystemExit", "1");
 }
 
-/* PoP: ge2_flow_explicit_multiplex_flag @ hermes_cli/gateway_multiplex_mode.py:explicit_multiplex_flag */
+/* PoP: ge2_flow_explicit_multiplex_flag @ slermes_cli/gateway_multiplex_mode.py:explicit_multiplex_flag */
 json_t *ge2_flow_explicit_multiplex_flag(const char *default_home, const ge2_seams_t *s) {
     json_t *env = ge2_scall(s, "env_multiplex_override", ge2_args0());
     GE2_PROP(env);
@@ -602,13 +602,13 @@ json_t *ge2_flow_explicit_multiplex_flag(const char *default_home, const ge2_sea
     return ret;
 }
 
-/* PoP: ge2_flow_settled_explicit_flag @ hermes_cli/gateway_multiplex_mode.py:settled_explicit_flag */
+/* PoP: ge2_flow_settled_explicit_flag @ slermes_cli/gateway_multiplex_mode.py:settled_explicit_flag */
 json_t *ge2_flow_settled_explicit_flag(const json_t *value) {
     /* return True if value else None */
     return ge2_jtruth(value) ? json_bool(true) : NULL;
 }
 
-/* PoP: ge2_flow_host_serves_named_profile @ hermes_cli/gateway_multiplex_mode.py:host_serves_named_profile */
+/* PoP: ge2_flow_host_serves_named_profile @ slermes_cli/gateway_multiplex_mode.py:host_serves_named_profile */
 json_t *ge2_flow_host_serves_named_profile(const char *default_home, const char *home,
                                            const ge2_seams_t *s) {
     json_t *a = ge2_args0();
@@ -625,13 +625,13 @@ json_t *ge2_flow_host_serves_named_profile(const char *default_home, const char 
     return ret;
 }
 
-/* PoP: ge2_flow_default_gateway_multiplexes @ hermes_cli/gateway_multiplex_mode.py:default_gateway_multiplexes */
+/* PoP: ge2_flow_default_gateway_multiplexes @ slermes_cli/gateway_multiplex_mode.py:default_gateway_multiplexes */
 json_t *ge2_flow_default_gateway_multiplexes(const char *default_home, const ge2_seams_t *s) {
     char *root = NULL;
     if (default_home) {
         root = ge2_path_norm(default_home);   /* Path(default_home) */
     } else {
-        json_t *r = ge2_scall(s, "get_default_hermes_root", ge2_args0());
+        json_t *r = ge2_scall(s, "get_default_slermes_root", ge2_args0());
         GE2_PROP(r);
         if (ge2_jpresent(r)) {
             /* live root is a Path — normalize the scripted str. */
@@ -657,9 +657,9 @@ json_t *ge2_flow_default_gateway_multiplexes(const char *default_home, const ge2
     return json_bool(ret);
 }
 
-/* PoP: ge2_flow_standalone_launcher @ hermes_cli/gateway_multiplex_mode.py:_standalone_launcher */
+/* PoP: ge2_flow_standalone_launcher @ slermes_cli/gateway_multiplex_mode.py:_standalone_launcher */
 json_t *ge2_flow_standalone_launcher(const ge2_seams_t *s) {
-    json_t *home = ge2_scall(s, "get_hermes_home", ge2_args0());
+    json_t *home = ge2_scall(s, "get_slermes_home", ge2_args0());
     GE2_PROP(home);
     char *hs = ge2_jstr(home) ? strdup(ge2_jstr(home)) : NULL;
     json_free(home);
@@ -679,7 +679,7 @@ json_t *ge2_flow_standalone_launcher(const ge2_seams_t *s) {
     return ge2_scall(s, "profile_is_standalone", a);
 }
 
-/* PoP: ge2_flow_standalone_launcher_decision @ hermes_cli/gateway_multiplex_mode.py:standalone_launcher_decision */
+/* PoP: ge2_flow_standalone_launcher_decision @ slermes_cli/gateway_multiplex_mode.py:standalone_launcher_decision */
 json_t *ge2_flow_standalone_launcher_decision(json_t *config, const ge2_seams_t *s) {
     json_t *sl = ge2_flow_standalone_launcher(s);
     GE2_PROP(sl);
@@ -695,7 +695,7 @@ json_t *ge2_flow_standalone_launcher_decision(json_t *config, const ge2_seams_t 
     return ge2_decision(false, "guard", GE2_STANDALONE_PROFILE_REASON);
 }
 
-/* PoP: ge2_flow_implicit_multiplex_blocker @ hermes_cli/gateway_multiplex_mode.py:implicit_multiplex_blocker */
+/* PoP: ge2_flow_implicit_multiplex_blocker @ slermes_cli/gateway_multiplex_mode.py:implicit_multiplex_blocker */
 json_t *ge2_flow_implicit_multiplex_blocker(const ge2_seams_t *s) {
     json_t *sl = ge2_flow_standalone_launcher(s);
     GE2_PROP(sl);
@@ -824,9 +824,9 @@ json_t *ge2_flow_implicit_multiplex_blocker(const ge2_seams_t *s) {
     return NULL;
 }
 
-/* PoP: ge2_flow_default_profile_home @ hermes_cli/gateway_multiplex_mode.py:_default_profile_home */
+/* PoP: ge2_flow_default_profile_home @ slermes_cli/gateway_multiplex_mode.py:_default_profile_home */
 json_t *ge2_flow_default_profile_home(const ge2_seams_t *s) {
-    json_t *r = ge2_scall(s, "get_default_hermes_root", ge2_args0());
+    json_t *r = ge2_scall(s, "get_default_slermes_root", ge2_args0());
     if (ge2_is_raise(r)) return r;
     /* the live fn returns a Path: normalize like Path.as_posix. */
     if (ge2_is_str(r)) {
@@ -838,7 +838,7 @@ json_t *ge2_flow_default_profile_home(const ge2_seams_t *s) {
     return r;
 }
 
-/* PoP: ge2_flow_persist_resolved_default @ hermes_cli/gateway_multiplex_mode.py:persist_resolved_default */
+/* PoP: ge2_flow_persist_resolved_default @ slermes_cli/gateway_multiplex_mode.py:persist_resolved_default */
 json_t *ge2_flow_persist_resolved_default(const json_t *decision, const char *default_home,
                                           const ge2_seams_t *s) {
     const json_t *enabled = json_obj_get(decision, "enabled");
@@ -960,7 +960,7 @@ done:
     return result;
 }
 
-/* PoP: ge2_flow_retired_opt_out_notice_lines @ hermes_cli/gateway_multiplex_mode.py:retired_opt_out_notice_lines */
+/* PoP: ge2_flow_retired_opt_out_notice_lines @ slermes_cli/gateway_multiplex_mode.py:retired_opt_out_notice_lines */
 json_t *ge2_flow_retired_opt_out_notice_lines(void) {
     json_t *body = json_array();
     json_append(body, json_string(GE2_WARN " gateway.multiplex_profiles: false is retired and was rewritten to true;"));
@@ -972,7 +972,7 @@ json_t *ge2_flow_retired_opt_out_notice_lines(void) {
     return r;
 }
 
-/* PoP: ge2_flow_consume_rewritten_notice @ hermes_cli/gateway_multiplex_mode.py:consume_rewritten_notice */
+/* PoP: ge2_flow_consume_rewritten_notice @ slermes_cli/gateway_multiplex_mode.py:consume_rewritten_notice */
 json_t *ge2_flow_consume_rewritten_notice(const char *default_home, const ge2_seams_t *s) {
     char *dh = NULL;
     if (default_home) {
@@ -1017,7 +1017,7 @@ json_t *ge2_flow_consume_rewritten_notice(const char *default_home, const ge2_se
     return ge2_flow_retired_opt_out_notice_lines();
 }
 
-/* PoP: ge2_flow_box @ hermes_cli/gateway_multiplex_mode.py:_box */
+/* PoP: ge2_flow_box @ slermes_cli/gateway_multiplex_mode.py:_box */
 json_t *ge2_flow_box(const json_t *body) {
     if (!ge2_is_arr(body)) {
         char *m = ge2_xsf("'%s' object is not iterable", ge2_py_type_name(body));
@@ -1077,7 +1077,7 @@ json_t *ge2_flow_box(const json_t *body) {
         free(bot); free(bars);
     }
     return out;
-}/* PoP: ge2_flow_resolve_multiplex_mode @ hermes_cli/gateway_multiplex_mode.py:resolve_multiplex_mode */
+}/* PoP: ge2_flow_resolve_multiplex_mode @ slermes_cli/gateway_multiplex_mode.py:resolve_multiplex_mode */
 json_t *ge2_flow_resolve_multiplex_mode(json_t *config, const ge2_seams_t *s) {
     /* current = getattr(config, "multiplex_profiles", None) — a default
      * getattr never raises, even on a None carrier. */
@@ -1136,7 +1136,7 @@ json_t *ge2_flow_resolve_multiplex_mode(json_t *config, const ge2_seams_t *s) {
     return dec;
 }
 
-/* PoP: ge2_flow_record_multiplex_decision @ hermes_cli/gateway_multiplex_mode.py:record_multiplex_decision */
+/* PoP: ge2_flow_record_multiplex_decision @ slermes_cli/gateway_multiplex_mode.py:record_multiplex_decision */
 json_t *ge2_flow_record_multiplex_decision(const json_t *decision, json_t *state,
                                            const ge2_seams_t *s) {
     json_t *err = NULL;
@@ -1183,7 +1183,7 @@ caught:
     return NULL;
 }
 
-/* PoP: ge2_flow_publish_pending_multiplex_decision @ hermes_cli/gateway_multiplex_mode.py:publish_pending_multiplex_decision */
+/* PoP: ge2_flow_publish_pending_multiplex_decision @ slermes_cli/gateway_multiplex_mode.py:publish_pending_multiplex_decision */
 json_t *ge2_flow_publish_pending_multiplex_decision(json_t *state, const ge2_seams_t *s) {
     const json_t *pend = json_obj_get(state, "pending");
     if (ge2_is_arr(pend) && pend->c.count > 0) {
@@ -1197,7 +1197,7 @@ json_t *ge2_flow_publish_pending_multiplex_decision(json_t *state, const ge2_sea
     return NULL;
 }
 
-/* PoP: ge2_flow_log_multiplex_decision @ hermes_cli/gateway_multiplex_mode.py:log_multiplex_decision */
+/* PoP: ge2_flow_log_multiplex_decision @ slermes_cli/gateway_multiplex_mode.py:log_multiplex_decision */
 json_t *ge2_flow_log_multiplex_decision(const json_t *decision, json_t *state,
                                         const ge2_seams_t *s) {
     json_t *r = ge2_flow_record_multiplex_decision(decision, state, s);
@@ -1270,9 +1270,9 @@ json_t *ge2_flow_log_multiplex_decision(const json_t *decision, json_t *state,
     return NULL;
 }
 
-/* PoP: ge2_flow_unserved_profiles @ hermes_cli/gateway_multiplex_mode.py:unserved_profiles */
+/* PoP: ge2_flow_unserved_profiles @ slermes_cli/gateway_multiplex_mode.py:unserved_profiles */
 json_t *ge2_flow_unserved_profiles(const ge2_seams_t *s) {
-    json_t *home = ge2_scall(s, "get_hermes_home", ge2_args0());
+    json_t *home = ge2_scall(s, "get_slermes_home", ge2_args0());
     GE2_PROP(home);
     char *hs = ge2_jstr(home) ? strdup(ge2_jstr(home)) : NULL;
     json_free(home);
@@ -1324,7 +1324,7 @@ json_t *ge2_flow_unserved_profiles(const ge2_seams_t *s) {
     return out;
 }
 
-/* PoP: ge2_flow_standalone_warning_lines @ hermes_cli/gateway_multiplex_mode.py:standalone_warning_lines */
+/* PoP: ge2_flow_standalone_warning_lines @ slermes_cli/gateway_multiplex_mode.py:standalone_warning_lines */
 json_t *ge2_flow_standalone_warning_lines(const json_t *decision, const json_t *unserved,
                                           const ge2_seams_t *s) {
     const json_t *source = json_obj_get(decision, "source");
@@ -1366,7 +1366,7 @@ json_t *ge2_flow_standalone_warning_lines(const json_t *decision, const json_t *
     return r;
 }
 
-/* PoP: ge2_flow_recorded_standalone_reason @ hermes_cli/gateway_multiplex_mode.py:recorded_standalone_reason */
+/* PoP: ge2_flow_recorded_standalone_reason @ slermes_cli/gateway_multiplex_mode.py:recorded_standalone_reason */
 json_t *ge2_flow_recorded_standalone_reason(const char *state_path, const ge2_seams_t *s) {
     json_t *a = ge2_args0();
     ge2_aset_s(a, "state_path", state_path);
@@ -1406,7 +1406,7 @@ json_t *ge2_flow_recorded_standalone_reason(const char *state_path, const ge2_se
     return ret;
 }
 
-/* PoP: ge2_flow_recorded_standalone_warning_lines @ hermes_cli/gateway_multiplex_mode.py:recorded_standalone_warning_lines */
+/* PoP: ge2_flow_recorded_standalone_warning_lines @ slermes_cli/gateway_multiplex_mode.py:recorded_standalone_warning_lines */
 json_t *ge2_flow_recorded_standalone_warning_lines(const ge2_seams_t *s) {
     json_t *reason = ge2_flow_recorded_standalone_reason(NULL, s);
     GE2_PROP(reason);

@@ -1,5 +1,5 @@
 /*
- * turn_failure_copy.c - C home for upstream Hermes agent/turn_failure_copy.py.
+ * turn_failure_copy.c - C home for upstream Slermes agent/turn_failure_copy.py.
  *
  * PoP: w9_turnfailure_a171e6_stamp_failure @ agent/turn_failure_copy.py:stamp_failure
  * PoP: w9_turnfailure_a171e6_untyped_failed_turn_display_kind @ agent/turn_failure_copy.py:untyped_failed_turn_display_kind

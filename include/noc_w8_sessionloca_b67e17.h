@@ -11,7 +11,7 @@ extern "C" {
  * Ports effort_fields + its clamp_effort call. External lookups are injected seams:
  *   supported_efforts = agent.reasoning_effort.route_supported_efforts(...)
  *   static_tiers      = agent.fast_mode.STATIC_TIERS
- *   fast_override     = hermes_cli.models.resolve_fast_mode_overrides(...)
+ *   fast_override     = slermes_cli.models.resolve_fast_mode_overrides(...)
  * Returns {reasoning_effort, reasoning_effort_wire, service_tier, fast}. Caller frees. */
 struct json_t *w8_sessionloca_b67e17_effort_fields(const struct json_t *config,
     const struct json_t *tier, const struct json_t *model, const struct json_t *provider,

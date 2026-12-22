@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: agent_image_gen_provider_capabilities @ agent/image_gen_provider.py:capabilities */
 /* Base-provider default capabilities. Concrete providers override to

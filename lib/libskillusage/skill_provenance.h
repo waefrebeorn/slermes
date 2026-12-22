@@ -1,5 +1,5 @@
-#ifndef HERMES_SKILL_PROVENANCE_H
-#define HERMES_SKILL_PROVENANCE_H
+#ifndef SLERMES_SKILL_PROVENANCE_H
+#define SLERMES_SKILL_PROVENANCE_H
 
 /*
  * skill_provenance.h — Runtime skill write-origin tracking.
@@ -78,4 +78,4 @@ bool skill_provenance_is_background_review(void);
 }
 #endif
 
-#endif /* HERMES_SKILL_PROVENANCE_H */
+#endif /* SLERMES_SKILL_PROVENANCE_H */

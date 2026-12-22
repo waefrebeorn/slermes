@@ -4,8 +4,8 @@
  * Content search: POSIX extended regex over file lines; file search: fnmatch over names.
  * No subprocess, so it cannot silently degrade to "no matches" when the shell lacks grep.
  */
-#ifndef HERMES_FILE_SEARCH_H
-#define HERMES_FILE_SEARCH_H
+#ifndef SLERMES_FILE_SEARCH_H
+#define SLERMES_FILE_SEARCH_H
 
 #include <stddef.h>
 
@@ -15,4 +15,4 @@
  *   {pattern, path, target, output_mode, match_count, file_count, truncated, matches} */
 char *file_search_run(const char *args_json);
 
-#endif /* HERMES_FILE_SEARCH_H */
+#endif /* SLERMES_FILE_SEARCH_H */

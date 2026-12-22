@@ -1,12 +1,12 @@
 /*
- * session_local_recovery.c — C home for upstream Hermes
+ * session_local_recovery.c — C home for upstream Slermes
  * gateway/session_local_recovery.py.
  *
  * PoP: w18_sessionloc_e14f46_merge_live_in_stored_order @ gateway/session_local_recovery.py:_merge_live_in_stored_order
  */
 #include "noc_w18_sessionloc_e14f46.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

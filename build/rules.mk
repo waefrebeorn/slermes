@@ -19,7 +19,7 @@ src/gui_core.o: src/gui_core.c include/gui_core.h
 src/desktop_gui.o: src/desktop_gui.c include/gui_core.h
 	$(CC) $(CFLAGS) $(DESKTOP_GUI_CFLAGS) -I include -I lib -I lib/libwin32ui -c -o $@ $<
 
-# Pattern rule for .c files — NOTE: hermes.h omitted as explicit dependency
+# Pattern rule for .c files — NOTE: slermes.h omitted as explicit dependency
 # to work around GitHub Actions Make 4.3 pattern-rule resolution issue
 # -I lib added so "libjson/..." and similar prefixed includes resolve
 # (consistent with the lib/%.o rule which uses $(LIB_INCS)).
@@ -32,7 +32,7 @@ src/%.o: src/%.m
 	$(CC) $(CFLAGS) $(TUI_INC) -I include/compat -c -o $@ $<
 
 # Library pattern rule — standalone libs
-# NOTE: -I lib is required so lib/*.c files that include hermes.h can resolve
+# NOTE: -I lib is required so lib/*.c files that include slermes.h can resolve
 # prefixed vendored headers like "libdb/db.h" (same as the src/%.o rule).
 lib/%.o: lib/%.c
 	$(CC) $(CFLAGS) $(LIB_INCS) -I include/compat -I lib -c -o $@ $<
@@ -47,7 +47,7 @@ lib/libtextwrap/textwrap.o: lib/libtextwrap/textwrap.c lib/libtextwrap/textwrap.
 lib/libhash/hash.o: lib/libhash/hash.c
 	$(CC) $(CFLAGS) -I C:/winlibs/extra-inc -I lib/libhash -c $< -o $@
 
-lib/libglob/glob.o: lib/libglob/glob.c lib/libglob/hermes_glob.h
+lib/libglob/glob.o: lib/libglob/glob.c lib/libglob/slermes_glob.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # WuBuOffice (vendored OOXML toolkit): needs POSIX feature macros for
@@ -69,10 +69,10 @@ src/tools/port_tools_read_extract.o: src/tools/port_tools_read_extract.c
 lib/libdifflib/difflib.o: lib/libdifflib/difflib.c lib/libdifflib/difflib.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-lib/libregex/hermes_regex.o: lib/libregex/hermes_regex.c lib/libregex/hermes_regex.h
+lib/libregex/slermes_regex.o: lib/libregex/slermes_regex.c lib/libregex/slermes_regex.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-lib/libsignal/hermes_signal.o: lib/libsignal/hermes_signal.c lib/libsignal/hermes_signal.h
+lib/libsignal/slermes_signal.o: lib/libsignal/slermes_signal.c lib/libsignal/slermes_signal.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 lib/libwebsocket/websocket.o: lib/libwebsocket/websocket.c lib/libwebsocket/websocket.h
@@ -147,7 +147,7 @@ lib/liberrorclassifier/error_classifier.o: lib/liberrorclassifier/error_classifi
 lib/libbudgetconfig/budget_config.o: lib/libbudgetconfig/budget_config.c lib/libbudgetconfig/budget_config.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
-lib/libthreatpatterns/threat_patterns.o: lib/libthreatpatterns/threat_patterns.c lib/libthreatpatterns/threat_patterns.h lib/libregex/hermes_regex.h
+lib/libthreatpatterns/threat_patterns.o: lib/libthreatpatterns/threat_patterns.c lib/libthreatpatterns/threat_patterns.h lib/libregex/slermes_regex.h
 	$(CC) $(CFLAGS) -I lib/libregex -c $< -o $@
 
 lib/libcredentialfiles/credential_files.o: lib/libcredentialfiles/credential_files.c lib/libcredentialfiles/credential_files.h
@@ -297,10 +297,10 @@ lib/libglob.a: lib/libglob/glob.o
 lib/libdifflib.a: lib/libdifflib/difflib.o
 	$(AR) rcs $@ $^
 
-lib/libregex.a: lib/libregex/hermes_regex.o
+lib/libregex.a: lib/libregex/slermes_regex.o
 	$(AR) rcs $@ $^
 
-lib/libsignal.a: lib/libsignal/hermes_signal.o
+lib/libsignal.a: lib/libsignal/slermes_signal.o
 	$(AR) rcs $@ $^
 
 lib/libwebsocket.a: lib/libwebsocket/websocket.o

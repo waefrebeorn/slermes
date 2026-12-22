@@ -2,10 +2,10 @@
  * port_gateway_authz_mixin.c — C port of gateway/authz_mixin.py
  */
 
-#include "hermes_logger.h"
-#include "hermes_gateway_dm.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
+#include "slermes_gateway_dm.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -231,8 +231,8 @@ char *cli_gateway_authz_mixin__platform_gate_env(const char *name, const char *d
  * which config.c owns — no duplicated platform-name index here.
  */
 
-#include "hermes_gateway_slash_access.h"
-#include "hermes_gateway_config.h"
+#include "slermes_gateway_slash_access.h"
+#include "slermes_gateway_config.h"
 #include <string.h>
 #include <strings.h>
 #include <ctype.h>

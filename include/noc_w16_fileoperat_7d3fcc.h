@@ -1,7 +1,7 @@
 #ifndef NOC_W16_FILEOPERAT_7D3FCC_H
 #define NOC_W16_FILEOPERAT_7D3FCC_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

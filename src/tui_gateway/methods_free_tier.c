@@ -1,5 +1,5 @@
 /*
- * methods_free_tier.c — C home for upstream Hermes tui_gateway/methods_free_tier.py.
+ * methods_free_tier.c — C home for upstream Slermes tui_gateway/methods_free_tier.py.
  *
  * PoP: w18_methodsfre_06a22e_ack_notice @ tui_gateway/methods_free_tier.py:_ (free_tier.ack_notice)
  * PoP: w18_methodsfre_06a22e_claim_nudge @ tui_gateway/methods_free_tier.py:_ (free_tier.claim_nudge)

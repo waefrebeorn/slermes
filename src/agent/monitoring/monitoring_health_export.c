@@ -12,8 +12,8 @@
 #include "port_agent_monitoring_health_export.h"
 #include "port_agent_monitoring_health_export_pure.h"
 #include "libjson/json.h"
-#include "hermes_gateway_health.h"
-#include "hermes_logger.h"
+#include "slermes_gateway_health.h"
+#include "slermes_logger.h"
 #include "slermes_home.h"
 #include "gateway_status.h"
 
@@ -154,7 +154,7 @@ void *he_start_metric_provider(const char *config_json) {
     /* Attempt to resolve SDK availability (mirrors Python's import flow).
      * The actual OTLP exporter/reader/provider creation is not available in C. */
     if (!he_require_metrics_sdk(config_json)) {
-        hermes_log(LOG_DEBUG, "gateway_health_export",
+        slermes_log(LOG_DEBUG, "gateway_health_export",
                    "OTLP metrics SDK unavailable; metric provider not started");
         return NULL;
     }
@@ -270,7 +270,7 @@ char *he_diagnostic_log_attributes(const char *event_json)
         if (value->type == JSON_NULL) continue;
 
         char prefixed[256];
-        snprintf(prefixed, sizeof(prefixed), "hermes.%s", key);
+        snprintf(prefixed, sizeof(prefixed), "slermes.%s", key);
         if (value->type == JSON_STRING) {
             /* _redact_string(value)[:500]; redaction is best-effort in
              * Python and falls back to the raw string — here we cap at
@@ -304,7 +304,7 @@ char *he_diagnostic_log_attributes(const char *event_json)
 /* PoP: he_read_gateway_snapshot @ agent/monitoring/gateway_health_export.py:_read_gateway_snapshot */
 char *he_read_gateway_snapshot(const char *config_json) {
     /* Python: build_gateway_health_snapshot(runtime, ...). The C equivalent
-     * uses gw_build_health_snapshot() from hermes_gateway_health.h when the
+     * uses gw_build_health_snapshot() from slermes_gateway_health.h when the
      * runtime state DB is available. Best-effort: return NULL on any failure. */
     const char *home = slermes_home();
     if (!home) return NULL;
@@ -357,11 +357,11 @@ char *he_read_cron_snapshot(void) {
      *
      * The previous body returned "{}" with a comment claiming build_cron_health_snapshot was "not yet ported
      * to C". It IS ported: src/agent/monitoring/cron_health.c::cron_build_health_snapshot already emits
-     * hermes.cron.scheduler.{heartbeat_age_seconds,last_success_age_seconds,catch_up_occurrences} and
-     * hermes.cron.jobs.{enabled,overdue,running}. So the health export was publishing ZERO cron metrics while
+     * slermes.cron.scheduler.{heartbeat_age_seconds,last_success_age_seconds,catch_up_occurrences} and
+     * slermes.cron.jobs.{enabled,overdue,running}. So the health export was publishing ZERO cron metrics while
      * the code that produces six of them sat one call away.
      *
-     * Still missing relative to the reference: hermes.cron.store.writable and hermes.cron.store.skipped_runs,
+     * Still missing relative to the reference: slermes.cron.store.writable and slermes.cron.store.skipped_runs,
      * whose source (store_health.degraded_records) has no C reader yet. Those two stay absent, which is what
      * Python does when the store is unreadable -- but here it is permanent, so the gate for this function stays
      * red until they exist. */
@@ -410,13 +410,13 @@ char *he_read_runtime_snapshot(const char *config_json) {
         (void)base;
         /* Append background metrics. */
         json_t *bg_work = json_object();
-        json_set(bg_work, "name", json_string("hermes.gateway.background_work"));
+        json_set(bg_work, "name", json_string("slermes.gateway.background_work"));
         json_set(bg_work, "value", json_number((double)he_read_background_work_count()));
         json_set(bg_work, "attributes", json_object());
         json_append(metrics, bg_work);
 
         json_t *bg_deleg = json_object();
-        json_set(bg_deleg, "name", json_string("hermes.gateway.background_delegations"));
+        json_set(bg_deleg, "name", json_string("slermes.gateway.background_delegations"));
         json_set(bg_deleg, "value", json_number((double)he_read_background_delegations_count()));
         json_set(bg_deleg, "attributes", json_object());
         json_append(metrics, bg_deleg);
@@ -475,7 +475,7 @@ void he_emit_snapshot_events(const char *config_json) {
                         if (ev) {
                             char *ev_str = json_serialize(ev);
                             if (ev_str) {
-                                hermes_log(LOG_INFO, "gateway_health_export",
+                                slermes_log(LOG_INFO, "gateway_health_export",
                                            "event: %s", ev_str);
                                 free(ev_str);
                             }
@@ -575,7 +575,7 @@ void he_log_streamer_call(void *streamer, const char *batch_json) {
         if (!event || strcmp(event, "gateway_diagnostic") != 0) continue;
         char *ev_str = json_serialize(ev);
         char *attrs = ev_str ? he_diagnostic_log_attributes(ev_str) : strdup("{}");
-        hermes_log(LOG_INFO, "gateway_diagnostics", "diagnostic event attrs: %s",
+        slermes_log(LOG_INFO, "gateway_diagnostics", "diagnostic event attrs: %s",
                    attrs ? attrs : "{}");
         free(attrs);
         free(ev_str);
@@ -594,7 +594,7 @@ void he_log_streamer_shutdown(void *streamer) {
      * (flush + shutdown of any partial state) so the code path mirrors
      * the Python contract — fail-open, never raise. */
     if (!streamer) return;
-    hermes_log(LOG_DEBUG, "gateway_health_export",
+    slermes_log(LOG_DEBUG, "gateway_health_export",
                "log streamer shutdown: OTLP SDK not bundled in C11 build, skipped");
     /* No emitter subscription exists in C (no Python emitter); nothing to
      * unsubscribe. No SDK processor/provider to flush/shutdown. */
@@ -694,7 +694,7 @@ void *he_attach_log_handler(const char *config_json) {
 
     log_handler_t *h = calloc(1, sizeof(log_handler_t));
     if (h) h->active = 1;
-    hermes_log(LOG_DEBUG, "gateway_health",
+    slermes_log(LOG_DEBUG, "gateway_health",
         "Diagnostic log handler attached (stderr event stream)");
     return h;
 }

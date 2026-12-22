@@ -18,8 +18,8 @@
  * Callers receive freshly malloc'd strings (free with free()) or NULL.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "truthy.h"
 #include "port_config_py_helpers.h"
 #include "port_models_net.h"
@@ -35,7 +35,7 @@
 /* PoP: memory_tool_get_memory_dir @ tools/memory_tool.py:get_memory_dir */
 char *memory_tool_get_memory_dir(void) {
     char home[4096];
-    hermes_home_dir(home, sizeof(home));
+    slermes_home_dir(home, sizeof(home));
     size_t l = strlen(home);
     while (l > 0 && (home[l - 1] == '/' || home[l - 1] == ' ')) home[--l] = '\0';
     char *out = (char *)malloc(l + 16);

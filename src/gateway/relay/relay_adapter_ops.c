@@ -23,7 +23,7 @@
 #include <stdbool.h>
 #include <time.h>
 #include <pthread.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── transport dispatch (defined in port_gateway_relay_adapter.c) ────── */
 /* Send an outbound op frame; returns malloc'd result JSON

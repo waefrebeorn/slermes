@@ -1,5 +1,5 @@
 /*
- * redact_connstr.c — C port of upstream Hermes agent/redact_connstr.py.
+ * redact_connstr.c — C port of upstream Slermes agent/redact_connstr.py.
  *
  * PoP: w7_redactconns_217bf3_closes_wrapper @ agent/redact_connstr.py:_closes_wrapper
  * PoP: w7_redactconns_217bf3_kv_value_end @ agent/redact_connstr.py:_kv_value_end
@@ -9,7 +9,7 @@
  * Python compiled regexes (fixed-width lookbehind, IGNORECASE, non-greedy
  * value extents) are reimplemented as direct scans with identical semantics.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w7_redactconns_217bf3.h"
 #include <ctype.h>
 #include <stdlib.h>

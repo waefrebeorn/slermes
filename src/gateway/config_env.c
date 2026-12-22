@@ -13,7 +13,7 @@
  * PoP: cfgwenv_platform_layers @ gateway/config_env.py:_platform_layers
  * PoP: cfgwenv_platform_rank   @ gateway/config_env.py:_platform_rank
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 #include "noc_cfgwenv.h"
 

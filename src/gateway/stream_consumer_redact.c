@@ -1,5 +1,5 @@
 /*
- * stream_consumer_redact.c — real C11 port of upstream Hermes
+ * stream_consumer_redact.c — real C11 port of upstream Slermes
  *   gateway/stream_consumer_redact.py pure boundary helpers.
  * PoP: w18_streamcons_0914fb_probe_start @ gateway/stream_consumer_redact.py:_probe_start
  * PoP: w18_streamcons_0914fb_lookback_start @ gateway/stream_consumer_redact.py:_lookback_start
@@ -7,7 +7,7 @@
  * Offsets are byte offsets; fixtures use ASCII text (the Python functions index
  * code points, which coincide with bytes for ASCII).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w18_streamcons_0914fb.h"
 
 #define TAIL_SCAN 512

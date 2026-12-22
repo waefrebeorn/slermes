@@ -5,7 +5,7 @@
  * Public C API for the port of agent/proxy_bypass.py (gate w6_proxybypass_aae960).
  * All exported symbols are proxybypass_-prefixed. Pure leaf: stdlib only.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* split_host_port(value) -> {"host":str,"port":int|null}. */
 json_t *proxybypass_split_host_port(const char *value);

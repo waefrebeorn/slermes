@@ -1,11 +1,11 @@
 /*
- * run_turn_persistence.c - C home for upstream Hermes gateway/run_turn_persistence.py.
+ * run_turn_persistence.c - C home for upstream Slermes gateway/run_turn_persistence.py.
  * PoP: w16_runturnpe_0c61cf_add_failed_turn_notice @ gateway/run_turn_persistence.py:GatewayTurnPersistenceMixin._hmwa_add_failed_turn_notice
  *
  * Faithful port of the pure decision helper (str coercion + str.strip + the
  * two-way notice join). Async turn/IO machinery stays with the live Python owner.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>

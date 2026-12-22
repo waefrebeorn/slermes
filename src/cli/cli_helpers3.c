@@ -1,17 +1,17 @@
 /*
- * cli_helpers3.c — batch-1 continuation: HermesCLI session/conversation I/O
- * methods ported from cli.py (class HermesCLI) onto the opaque hcli_t handle.
- * Persistence goes through the real hermes_state_db / session-store APIs.
+ * cli_helpers3.c — batch-1 continuation: SlermesCLI session/conversation I/O
+ * methods ported from cli.py (class SlermesCLI) onto the opaque hcli_t handle.
+ * Persistence goes through the real slermes_state_db / session-store APIs.
  * Each function carries a one-line PoP annotation naming its cli.py origin.
  */
 #define _POSIX_C_SOURCE 200809L
 #define _DEFAULT_SOURCE
 
-#include "cli_hermes_cli.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "cli_slermes_cli.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "toolsets.h"
-#include "hermes_state_db.h"
+#include "slermes_state_db.h"
 #include "context_compressor_pure.h"
 
 #include <stdio.h>
@@ -24,13 +24,13 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 
-/* Declared in src/persistence/sqlite/_state/hermes_state_misc.c (PoP:
- * hermes_state.py:delete_session_if_empty); not yet in hermes_state_db.h. */
-extern bool hermes_state_delete_session_if_empty(hermes_state_db_t *db,
+/* Declared in src/persistence/sqlite/_state/slermes_state_misc.c (PoP:
+ * slermes_state.py:delete_session_if_empty); not yet in slermes_state_db.h. */
+extern bool slermes_state_delete_session_if_empty(slermes_state_db_t *db,
                                                  const char *session_id);
 
-/* Declared in src/hermes_cli/session_export_wrappers.c (PoP:
- * hermes_cli/session_export.py). */
+/* Declared in src/slermes_cli/session_export_wrappers.c (PoP:
+ * slermes_cli/session_export.py). */
 extern char *sexp_normalize_save_format(const char *fmt);
 extern char *sexp_render_session_for_save(const json_t *session,
                                           const char *fmt);
@@ -69,7 +69,7 @@ static bool h3_toolset_enabled(const hcli_t *self, const char *name)
     return found;
 }
 
-/* PoP: hcli_show_toolsets @ cli.py:HermesCLI.show_toolsets */
+/* PoP: hcli_show_toolsets @ cli.py:SlermesCLI.show_toolsets */
 void hcli_show_toolsets(hcli_t *self)
 {
     /* all_toolsets = get_all_toolsets() — names come sorted from
@@ -112,7 +112,7 @@ void hcli_show_toolsets(hcli_t *self)
     printf("\n");
 }
 
-/* PoP: hcli_handle_whoami_command @ cli.py:HermesCLI._handle_whoami_command */
+/* PoP: hcli_handle_whoami_command @ cli.py:SlermesCLI._handle_whoami_command */
 void hcli_handle_whoami_command(hcli_t *self)
 {
     (void)self;
@@ -140,7 +140,7 @@ void hcli_handle_whoami_command(hcli_t *self)
     printf("\n");
 }
 
-/* PoP: hcli_list_recent_sessions @ cli.py:HermesCLI._list_recent_sessions */
+/* PoP: hcli_list_recent_sessions @ cli.py:SlermesCLI._list_recent_sessions */
 char *hcli_list_recent_sessions(hcli_t *self, int limit)
 {
     if (!self || !self->session_db)
@@ -149,7 +149,7 @@ char *hcli_list_recent_sessions(hcli_t *self, int limit)
     /* query_session_listing(db, source="cli", current_session_id=…,
      * include_all_sources=False, include_unnamed=True, limit=limit,
      * exclude_sources=["kanban","tool"]) over the rich session listing. */
-    char *rich = hermes_state_list_sessions_rich(self->session_db, false);
+    char *rich = slermes_state_list_sessions_rich(self->session_db, false);
     if (!rich)
         return strdup("[]"); /* except: return [] */
     json_t *rows = json_parse(rich, NULL);
@@ -197,7 +197,7 @@ char *hcli_list_recent_sessions(hcli_t *self, int limit)
     return out;
 }
 
-/* PoP: hcli_discard_session_if_empty @ cli.py:HermesCLI._discard_session_if_empty */
+/* PoP: hcli_discard_session_if_empty @ cli.py:SlermesCLI._discard_session_if_empty */
 bool hcli_discard_session_if_empty(hcli_t *self, const char *session_id)
 {
     if (!self || !self->session_db || !session_id || !*session_id)
@@ -209,15 +209,15 @@ bool hcli_discard_session_if_empty(hcli_t *self, const char *session_id)
         return false;
     /* Delegates the check-and-delete to SessionDB.delete_session_if_empty
      * (only removes rows with no messages, no title, no children). */
-    bool ok = hermes_state_delete_session_if_empty(self->session_db,
+    bool ok = slermes_state_delete_session_if_empty(self->session_db,
                                                    session_id);
     if (!ok)
-        hermes_log(LOG_DEBUG, "cli_helpers3",
+        slermes_log(LOG_DEBUG, "cli_helpers3",
                    "Could not prune empty session %s", session_id);
     return ok;
 }
 
-/* PoP: hcli_launch_session_boundary_memory_flush @ hermes_cli/cli_session_mixin.py:_launch_session_boundary_memory_flush */
+/* PoP: hcli_launch_session_boundary_memory_flush @ slermes_cli/cli_session_mixin.py:_launch_session_boundary_memory_flush */
 bool hcli_launch_session_boundary_memory_flush(hcli_t *self,
                                                const hcli_msg_t *history_snapshot,
                                                size_t history_len,
@@ -245,7 +245,7 @@ bool hcli_launch_session_boundary_memory_flush(hcli_t *self,
     return true;
 }
 
-/* PoP: hcli_consume_pending_resume_selection @ hermes_cli/cli_session_mixin.py:_consume_pending_resume_selection */
+/* PoP: hcli_consume_pending_resume_selection @ slermes_cli/cli_session_mixin.py:_consume_pending_resume_selection */
 int hcli_consume_pending_resume_selection(hcli_t *self, const char *text)
 {
     if (!self)
@@ -287,7 +287,7 @@ int hcli_consume_pending_resume_selection(hcli_t *self, const char *text)
     return HCLI_RESUME_DISPATCHED;
 }
 
-/* PoP: hcli_save_conversation @ cli.py:HermesCLI.save_conversation */
+/* PoP: hcli_save_conversation @ cli.py:SlermesCLI.save_conversation */
 char *hcli_save_conversation(hcli_t *self, const char *cmd)
 {
     static const char *SAVE_USAGE =
@@ -350,13 +350,13 @@ char *hcli_save_conversation(hcli_t *self, const char *cmd)
     json_t *session_data = NULL;
     if (self->session_db && self->session_id && *self->session_id) {
         /* export_session(sid) ≈ get_session row + active messages. */
-        char *sess = hermes_state_get_session(self->session_db,
+        char *sess = slermes_state_get_session(self->session_db,
                                               self->session_id);
         if (sess) {
             session_data = json_parse(sess, NULL);
             free(sess);
         }
-        char *msgs = hermes_state_get_messages_as_conversation(
+        char *msgs = slermes_state_get_messages_as_conversation(
             self->session_db, self->session_id, false);
         if (session_data && msgs) {
             json_t *marr = json_parse(msgs, NULL);
@@ -412,15 +412,15 @@ char *hcli_save_conversation(hcli_t *self, const char *cmd)
         }
     }
 
-    /* saved_dir = <hermes_home>/sessions/saved (mkdir -p). */
-    const char *home = getenv("HERMES_HOME");
+    /* saved_dir = <slermes_home>/sessions/saved (mkdir -p). */
+    const char *home = getenv("SLERMES_HOME");
     char saved_dir[768];
     snprintf(saved_dir, sizeof saved_dir, "%s/sessions/saved",
-             (home && *home) ? home : ".hermes");
+             (home && *home) ? home : ".slermes");
     /* best-effort mkdir -p for sessions/ then saved/ */
     char tmp[768];
     snprintf(tmp, sizeof tmp, "%s/sessions",
-             (home && *home) ? home : ".hermes");
+             (home && *home) ? home : ".slermes");
     mkdir(tmp, 0755);
     if (mkdir(saved_dir, 0755) != 0 && errno != EEXIST) {
         printf("(x_x) Failed to create save directory %s\n", saved_dir);
@@ -429,7 +429,7 @@ char *hcli_save_conversation(hcli_t *self, const char *cmd)
     }
 
     /* path resolution: explicit filename (expanduser, cwd-relative) or
-     * saved_dir/hermes_conversation_<timestamp>.<fmt> */
+     * saved_dir/slermes_conversation_<timestamp>.<fmt> */
     char path[1536];
     if (filename) {
         const char *f = filename;
@@ -449,7 +449,7 @@ char *hcli_save_conversation(hcli_t *self, const char *cmd)
         struct tm tmv;
         localtime_r(&now, &tmv);
         strftime(timestamp, sizeof timestamp, "%Y%m%d_%H%M%S", &tmv);
-        snprintf(path, sizeof path, "%s/hermes_conversation_%s.%s",
+        snprintf(path, sizeof path, "%s/slermes_conversation_%s.%s",
                  saved_dir, timestamp, fmt);
     }
 
@@ -475,7 +475,7 @@ char *hcli_save_conversation(hcli_t *self, const char *cmd)
     snprintf(result, strlen(path) + 64, "%s (%s)", path, label);
     printf("(^_^)v Conversation saved to: %s (%s)\n", path, label);
     if (self->session_id && *self->session_id)
-        printf("       Resume the live session with: hermes --resume %s\n",
+        printf("       Resume the live session with: slermes --resume %s\n",
                self->session_id);
     free(content);
     return result;

@@ -1,5 +1,5 @@
 /*
- * session_search.c — Enhanced session search tool for Hermes C.
+ * session_search.c — Enhanced session search tool for Slermes C.
  * P142: FTS5-like search with ranked results, relevance scoring, snippet generation.
  * P146: Tag filtering support.
  * P147: role_filter, session_id filter, window scroll support.
@@ -11,9 +11,9 @@
 /* strcasestr and friends are GNU extensions — musl (alpine) needs
  * _GNU_SOURCE to declare them; glibc exposes them by default. */
 #define _GNU_SOURCE
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,9 +21,9 @@
 #include <unistd.h>
 #include <dirent.h>
 #include <ctype.h>
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 static const char *SCHEMA = "{"
     "\"type\":\"object\","
@@ -44,10 +44,10 @@ static const char *SCHEMA = "{"
 
 static char *get_sessions_dir(void) {
     static char buf[4096];
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
-    snprintf(buf, sizeof(buf), "%s/.hermes/sessions", home);
+    snprintf(buf, sizeof(buf), "%s/.slermes/sessions", home);
 
     struct stat st;
     if (stat(buf, &st) == 0 && S_ISDIR(st.st_mode))
@@ -68,7 +68,7 @@ static char *get_sessions_dir(void) {
     if (stat(buf, &st) == 0 && S_ISDIR(st.st_mode))
         return buf;
 
-    snprintf(buf, sizeof(buf), "%s/.hermes/sessions", home);
+    snprintf(buf, sizeof(buf), "%s/.slermes/sessions", home);
     return buf;
 }
 

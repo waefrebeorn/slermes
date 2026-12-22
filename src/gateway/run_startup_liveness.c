@@ -1,5 +1,5 @@
 /*
- * run_startup_liveness.c — C port of upstream Hermes gateway/run_startup_liveness.py.
+ * run_startup_liveness.c — C port of upstream Slermes gateway/run_startup_liveness.py.
  *
  * PoP: w16_runstartup_6b6bfb_liveness_plan @ gateway/run_startup_liveness.py:start_loop_liveness_guards
  *
@@ -7,7 +7,7 @@
  * decision plan (config gate, handle presence, float()/int() parameter coercion).
  */
 #include "noc_w16_runstartup_6b6bfb.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

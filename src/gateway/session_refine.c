@@ -1,5 +1,5 @@
 /*
- * session_refine.c — C port of upstream Hermes gateway/session_refine.py.
+ * session_refine.c — C port of upstream Slermes gateway/session_refine.py.
  *
  * PoP: w8_sessionrefi_552870_is_local @ gateway/session_refine.py:_local_session
  * PoP: w8_sessionrefi_552870_focus_tail @ gateway/session_refine.py:refine_local_session
@@ -12,7 +12,7 @@
  * is not available on this host, so the strings are pinned explicitly).
  */
 #include "noc_w8_sessionrefi_552870.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <string.h>
 

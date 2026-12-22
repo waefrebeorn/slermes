@@ -1,6 +1,6 @@
 /*
  * gateway_media.c - faithful C11 port of submit_fingerprint from upstream
- * Hermes acp_adapter/gateway_media.py (gate w11_gatewaymed_35cebd).
+ * Slermes acp_adapter/gateway_media.py (gate w11_gatewaymed_35cebd).
  *
  * PoP: w11_gatewaymed_35cebd_submit_fingerprint @ acp_adapter/gateway_media.py:submit_fingerprint
  *

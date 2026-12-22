@@ -1,7 +1,7 @@
 #ifndef NOC_W10_REASONINGC_80BDDD_H
 #define NOC_W10_REASONINGC_80BDDD_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of agent/reasoning_carriers.py.  Every symbol is prefixed
  * w10_reasoningc_80bddd_.  Each takes one borrowed json_t *args object and

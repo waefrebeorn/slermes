@@ -4,8 +4,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 /* ═══════════════════════════════════════════════════════════════
  *  AGENT_LOOP_REVIVE — faithful C11 ports of the live Python defs.
  *
@@ -302,7 +302,7 @@ json_t *should_yield_tick_to_fresh_gateway(const json_t *in, const al_io *io, js
     disk = al_call0(io, "_current_gateway_code_sha", e);
     if (e->kind) goto cleanup;
     if (!disk) { result = json_null(); have_result = 1; goto cleanup; }
-    home = al_call0(io, "_get_hermes_home", e);
+    home = al_call0(io, "_get_slermes_home", e);
     if (e->kind) goto try_except;
     {
         json_t *oa = json_object();
@@ -470,7 +470,7 @@ void record_delivery_verification(const char *job_id, int success) {
 
 
 /* PoP: get_session_db_timeout @ cron/scheduler_script.py:_get_session_db_timeout */
-/* Composed with _timeout_from_env_or_config: env HERMES_CRON_SESSION_DB_TIMEOUT
+/* Composed with _timeout_from_env_or_config: env SLERMES_CRON_SESSION_DB_TIMEOUT
  * (stripped) parsed as float; else cron.session_db_timeout_seconds config value
  * parsed as float; else 10.0. Unlike sibling timeouts, 0 IS meaningful (passes
  * through). Already-resolved env string + config value are passed in as JSON

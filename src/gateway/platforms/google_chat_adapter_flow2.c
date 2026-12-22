@@ -38,7 +38,7 @@
  *   import.<module>          in-function import {"fromlist":[...]}
  *   google_auth.default      {"scopes":[...]}
  *   service_account.Credentials.from_service_account_info {"info","scopes"}
- *   get_hermes_home / get_scoped_secret / pubsub_v1.SubscriberClient
+ *   get_slermes_home / get_scoped_secret / pubsub_v1.SubscriberClient
  *   retryable_ingress        {} -> scope {"refused":bool}
  *   redact_sensitive_text    {"text"}
  *   message.nack / message.ack
@@ -97,7 +97,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -410,24 +410,24 @@ static json_t *gca2_call(gca2_ctx_t *ctx, const char *name, json_t *args) {
 }
 
 /* gateway/lifecycle_ledger.py:218-232 -- the ledger store no longer does a raw `path.parent.mkdir`:
- *     from hermes_constants import mkdir_under_hermes_home
- *     mkdir_under_hermes_home(path.parent)
- * mkdir_under_hermes_home (hermes_constants.py:495) refuses to materialize a deleted or missing
+ *     from slermes_constants import mkdir_under_slermes_home
+ *     mkdir_under_slermes_home(path.parent)
+ * mkdir_under_slermes_home (slermes_constants.py:495) refuses to materialize a deleted or missing
  * named profile -- "a descendant then raises FileNotFoundError, and the home as path is left missing
  * for the caller's write to fail". A raw mkdir(parents=True) resurrects the deleted home instead, so
  * a delete or rename that lands after the liveness check is silently undone (F28). */
 static json_t *gca2_import_mkdir_under_home(void *ctx) {
     json_t *ia = json_object();
     json_t *fl = json_array();
-    json_append(fl, json_string("mkdir_under_hermes_home"));
+    json_append(fl, json_string("mkdir_under_slermes_home"));
     json_set(ia, "fromlist", fl);
-    return gca2_call(ctx, "import.hermes_constants", ia);
+    return gca2_call(ctx, "import.slermes_constants", ia);
 }
 
-static json_t *gca2_mkdir_under_hermes_home(void *ctx, const char *parent) {
+static json_t *gca2_mkdir_under_slermes_home(void *ctx, const char *parent) {
     json_t *a = json_object();
     json_set(a, "path", json_string(parent));
-    return gca2_call(ctx, "mkdir_under_hermes_home", a);
+    return gca2_call(ctx, "mkdir_under_slermes_home", a);
 }
 
 
@@ -1093,7 +1093,7 @@ static json_t *gca2_store__save(gca2_ctx_t *ctx, const json_t *args) {
     json_t *imp = gca2_import_mkdir_under_home(ctx);
     if (gca2_is_raise(imp)) { ret = imp; goto done; }
     json_free(imp);
-    json_t *mr = gca2_mkdir_under_hermes_home(ctx, parent);
+    json_t *mr = gca2_mkdir_under_slermes_home(ctx, parent);
     if (gca2_is_raise(mr)) { ret = mr; goto done; }
     json_free(mr);
     const json_t *counts = gca2_state(ctx, "_counts");
@@ -1213,12 +1213,12 @@ static json_t *gca2__bot_id_cache_path(gca2_ctx_t *ctx, const json_t *args) {
     (void)args;
     json_t *ia = json_object();
     json_t *fl = json_array();
-    json_append(fl, json_string("get_hermes_home"));
+    json_append(fl, json_string("get_slermes_home"));
     json_set(ia, "fromlist", fl);
-    json_t *imp = gca2_call(ctx, "import.hermes_constants", ia);
+    json_t *imp = gca2_call(ctx, "import.slermes_constants", ia);
     if (gca2_is_raise(imp)) return imp;
     json_free(imp);
-    json_t *home = gca2_call(ctx, "get_hermes_home", json_object());
+    json_t *home = gca2_call(ctx, "get_slermes_home", json_object());
     if (gca2_is_raise(home)) return home;
     const char *h = gca2_str(home);
     char *joined = gca2_path_join(h ? h : "", "google_chat_bot_id.json");
@@ -1241,7 +1241,7 @@ static json_t *gca2__save_cached_bot_id(gca2_ctx_t *ctx, const json_t *args) {
     const char *path_s = gca2_str(path);
     if (!path_s) path_s = "";
     char *parent = gca2_path_dirname(path_s);
-    json_t *mr = gca2_mkdir_under_hermes_home(ctx, parent);
+    json_t *mr = gca2_mkdir_under_slermes_home(ctx, parent);
     free(parent);
     if (gca2_is_raise(mr)) { json_free(path); ret = mr; goto handle; }
     json_free(mr);

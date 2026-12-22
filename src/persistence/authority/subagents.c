@@ -1,5 +1,5 @@
 /*
- * subagents.c - real C11 port of upstream Hermes persistence/authority/subagents.py
+ * subagents.c - real C11 port of upstream Slermes persistence/authority/subagents.py
  * helper functions (the dataclass/Protocol surface stays declarative).
  * PoP: w19_subagents_8f6344_parent_superseded_note @ persistence/authority/subagents.py:parent_superseded_note
  * PoP: w19_subagents_8f6344_owed @ persistence/authority/subagents.py:SubagentRecord.owed

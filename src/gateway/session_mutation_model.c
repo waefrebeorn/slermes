@@ -1,5 +1,5 @@
 /*
- * session_mutation_model.c — C home for upstream Hermes
+ * session_mutation_model.c — C home for upstream Slermes
  * gateway/session_mutation_model.py.
  *
  * PoP: w18_sessionmut_44a137_selected_provider_key_env @ gateway/session_mutation_model.py:_selected_provider_key_env
@@ -8,13 +8,13 @@
 #include "noc_w18_sessionmut_44a137.h"
 #include "slermes_py_helpers.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 
-/* Verbatim copy of hermes_cli.model_switch.MODEL_SWITCH_ERROR_TEXT[reset_with_flags]. */
+/* Verbatim copy of slermes_cli.model_switch.MODEL_SWITCH_ERROR_TEXT[reset_with_flags]. */
 static const char *RESET_WITH_FLAGS_DETAIL =
     "/model reset takes no flags — it clears this session's model override so the "
     "configured default applies again.";

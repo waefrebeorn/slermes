@@ -1,6 +1,6 @@
 /*
  * noc_w31_hostedroom_50fa41_p1.h - C surface for the request-building and
- * error-classification half of upstream Hermes
+ * error-classification half of upstream Slermes
  * tui_gateway/hosted_room_peer_http.py (gate w31_hostedroom_50fa41_p1).
  *
  * Everything here is decided by values: the scoped-run URL path, the wire
@@ -13,7 +13,7 @@
 #define NOC_W31_HOSTEDROOM_50FA41_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

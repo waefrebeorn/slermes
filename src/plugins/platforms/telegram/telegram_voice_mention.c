@@ -1,5 +1,5 @@
 /*
- * telegram_voice_mention.c -- real C11 port of upstream Hermes
+ * telegram_voice_mention.c -- real C11 port of upstream Slermes
  *   plugins/platforms/telegram/telegram_voice_mention.py.
  *
  * PoP: w21_telegramvo_2f1ab7_admit_media @ plugins/platforms/telegram/telegram_voice_mention.py:admit_media
@@ -11,7 +11,7 @@
  * the network+STT seams and arrive as `world` fields; the opt-in check is the
  * real is_truthy_value rule on adapter.config.extra["voice_mention_patterns"].
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_telegramvo_2f1ab7.h"
 
 #include <stdio.h>

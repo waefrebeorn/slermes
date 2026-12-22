@@ -2,7 +2,7 @@
  * provider_meta.h — opaque API for provider display metadata + grouping.
  *
  * Faithful C port of the pure, network-free display-logic slice of
- * hermes_cli/models.py:
+ * slermes_cli/models.py:
  *   - normalize_provider(alias)        (provider alias -> canonical slug)
  *   - provider_label(slug)             (slug/alias -> human label)
  *   - provider_group_for_slug(slug)    (slug -> group_id or "")
@@ -18,10 +18,10 @@
  * Opaque structs + minimal includes. group_providers() returns a heap list
  * of rows the caller must free with provider_group_rows_free().
  *
- * PoP: normalize_provider         @ hermes_cli/models.py:normalize_provider
- * PoP: provider_label             @ hermes_cli/models.py:provider_label
- * PoP: provider_group_for_slug    @ hermes_cli/models.py:provider_group_for_slug
- * PoP: group_providers            @ hermes_cli/models.py:group_providers
+ * PoP: normalize_provider         @ slermes_cli/models.py:normalize_provider
+ * PoP: provider_label             @ slermes_cli/models.py:provider_label
+ * PoP: provider_group_for_slug    @ slermes_cli/models.py:provider_group_for_slug
+ * PoP: group_providers            @ slermes_cli/models.py:group_providers
  */
 
 #ifndef PROVIDER_META_H
@@ -34,7 +34,7 @@
 extern "C" {
 #endif
 
-/* Normalize a provider alias/name to Hermes' canonical provider slug.
+/* Normalize a provider alias/name to Slermes' canonical provider slug.
  * "auto" passes through unchanged. Caller must NOT free (returns a static
  * string or the input-derived canonical slug — see provider_meta note:
  * the returned pointer may point into internal static storage; copy it if

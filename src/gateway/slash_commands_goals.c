@@ -1,5 +1,5 @@
 /*
- * slash_commands_goals.c — C port of upstream Hermes gateway/slash_commands_goals.py.
+ * slash_commands_goals.c — C port of upstream Slermes gateway/slash_commands_goals.py.
  *
  * PoP: w16_slashcomma_10adf9_mgr_call @ gateway/slash_commands_goals.py:_mgr_call
  * PoP: w16_slashcomma_10adf9_quiet_bool @ gateway/slash_commands_goals.py:_quiet_bool
@@ -7,7 +7,7 @@
  */
 #include "noc_w16_slashcomma_10adf9.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

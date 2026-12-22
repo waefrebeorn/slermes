@@ -9,7 +9,7 @@
 
 #define _POSIX_C_SOURCE 200809L
 #include "port_prompt_caching_strip.h"
-#include <hermes_json.h>   /* json_t, json_obj_get/set/del, json_is_* */
+#include <slermes_json.h>   /* json_t, json_obj_get/set/del, json_is_* */
 
 #include <string.h>
 #include <stdlib.h>

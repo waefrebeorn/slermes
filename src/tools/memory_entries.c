@@ -7,7 +7,7 @@
  */
 #include "memory_entries.h"
 #include "memory_store.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "registry.h"  /* live "memory" tool registration */
 #include <stdio.h>
 #include <stdlib.h>

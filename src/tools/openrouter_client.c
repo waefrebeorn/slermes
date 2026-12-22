@@ -2,8 +2,8 @@
  * port_tools_openrouter_client.c — C port of tools/openrouter_client.py
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,13 +28,13 @@ void *cli_tools_openrouter_client_get_async_client(void)
 {
     /* Check if API key is available */
     if (!cli_tools_openrouter_client_check_api_key()) {
-        hermes_log(LOG_WARNING, "openrouter", "OPENROUTER_API_KEY not set");
+        slermes_log(LOG_WARNING, "openrouter", "OPENROUTER_API_KEY not set");
         return NULL;
     }
 
     /* In a full implementation, this would create/reuse an async OpenAI client
      * via the provider router. For now, return a non-NULL sentinel indicating
      * the client could be created (key is present). */
-    hermes_log(LOG_DEBUG, "openrouter", "get_async_client: key available, returning handle");
+    slermes_log(LOG_DEBUG, "openrouter", "get_async_client: key available, returning handle");
     return (void *)(uintptr_t)1; /* sentinel: client available */
 }

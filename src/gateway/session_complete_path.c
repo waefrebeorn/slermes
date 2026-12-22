@@ -11,7 +11,7 @@
  *
  * PoP: sesscomplete_complete @ gateway/session_complete_path.py:complete_path
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 #include "noc_sesscomplete.h"
 

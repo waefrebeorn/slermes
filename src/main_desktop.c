@@ -1,7 +1,7 @@
 /*
  * main_desktop.c — Entry point for the C11 Desktop App
  *
- * Usage: ./hermes-desktop
+ * Usage: ./slermes-desktop
  *
  * This is the main entry point for the native C11 desktop application.
  * It replaces the Electron/TypeScript desktop shell with a native

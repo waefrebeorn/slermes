@@ -1,5 +1,5 @@
 /*
- * recovery.c — C home for upstream Hermes pm/recovery.py (gate w5_recovery_15f063).
+ * recovery.c — C home for upstream Slermes pm/recovery.py (gate w5_recovery_15f063).
  *
  * PoP: w5_recovery_15f063_startup_script @ pm/recovery.py:validate_environment
  * PoP: w5_recovery_15f063_normalize_dependency @ pm/recovery.py:validate_environment

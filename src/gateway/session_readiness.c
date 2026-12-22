@@ -1,11 +1,11 @@
 /*
- * session_readiness.c — C home for upstream Hermes gateway/session_readiness.py.
+ * session_readiness.c — C home for upstream Slermes gateway/session_readiness.py.
  *
  * PoP: w12_sessionrea_defea4_guard @ gateway/session_readiness.py:readiness
  */
 #include "noc_w12_sessionrea_defea4.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

@@ -18,8 +18,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char ASKPASS_PREFIX[] = "SUDO_ASKPASS=\"$__hermes_sudo_dir/a\" ";
-static const char ASKPASS_SUFFIX[] = " \"${__hermes_sudo_o[@]}\"";
+static const char ASKPASS_PREFIX[] = "SUDO_ASKPASS=\"$__slermes_sudo_dir/a\" ";
+static const char ASKPASS_SUFFIX[] = " \"${__slermes_sudo_o[@]}\"";
 
 typedef struct { char *s; size_t n, cap; } SB;
 static void sb_init(SB *b) { b->cap = 64; b->n = 0; b->s = (char *)malloc(b->cap); if (b->s) b->s[0] = 0; }

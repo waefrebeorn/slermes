@@ -5,8 +5,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── tools/code_execution_tool.py: 10 missing functions ── */
 
@@ -32,8 +32,8 @@ char *probe_python(void) { return strdup("{}"); }
 /* PoP: python_environment_prefix @ tools/code_execution_env.py:_python_environment_prefix */
 char *python_environment_prefix(void) { return strdup(""); }
 
-/* ── _uses_hermes_python_environment revival (tail_revive3) ─────────────────
- * Faithful port of tools/code_execution_env.py:_uses_hermes_python_environment.
+/* ── _uses_slermes_python_environment revival (tail_revive3) ─────────────────
+ * Faithful port of tools/code_execution_env.py:_uses_slermes_python_environment.
  * Void signature: python_path, sys.executable, sys.prefix and the seam
  * channel ride module-static call-context slots installed per call by the
  * test harness.
@@ -100,8 +100,8 @@ static json_t *ce_realpath(const char *path) {
     return r;
 }
 
-/* PoP: uses_hermes_python_environment @ tools/code_execution_env.py:_uses_hermes_python_environment */
-int uses_hermes_python_environment(void) {
+/* PoP: uses_slermes_python_environment @ tools/code_execution_env.py:_uses_slermes_python_environment */
+int uses_slermes_python_environment(void) {
     json_free(g_ce_pending_raise);
     g_ce_pending_raise = NULL;
     const char *pp = g_ce_python_path ? g_ce_python_path : "";

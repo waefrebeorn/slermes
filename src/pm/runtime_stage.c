@@ -1,6 +1,6 @@
 /*
  * runtime_stage.c — faithful C11 port of the deterministic planning logic in
- * upstream Hermes pm/runtime_stage.py (gate w6_runtimestag_fecd45).
+ * upstream Slermes pm/runtime_stage.py (gate w6_runtimestag_fecd45).
  *
  * PoP: w6_runtimestag_plan @ pm/runtime_stage.py:stage_runtime
  *
@@ -11,7 +11,7 @@
  * the seam-recorded differential oracle.  No process environment is mutated.
  */
 #include "noc_w6_runtimestag_fecd45.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -131,11 +131,11 @@ json_t *w6_runtimestag_plan(const json_t *in) {
     if (rc != 0) {
         /* pm.package.InstallError.__init__ builds a single composed message:
          *   f"{package}: {cause} — {remedy}"  with remedy defaulting to
-         *   "retry, or run `hermes pm doctor`". */
+         *   "retry, or run `slermes pm doctor`". */
         char *msg = strip_ws(check_stderr);
         char full[1400];
         snprintf(full, sizeof(full),
-                 "pm-runtime: dependency validation failed: %s — retry, or run `hermes pm doctor`",
+                 "pm-runtime: dependency validation failed: %s — retry, or run `slermes pm doctor`",
                  msg);
         json_t *err = json_array();
         json_append(err, json_string(full));

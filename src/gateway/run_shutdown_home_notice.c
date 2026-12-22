@@ -1,5 +1,5 @@
 /*
- * run_shutdown_home_notice.c - real C11 port of upstream Hermes
+ * run_shutdown_home_notice.c - real C11 port of upstream Slermes
  *   gateway/run_shutdown_home_notice.py decision helpers: the broadcast skip
  *   reason, the loop mute, the active-session dedupe and the online-notice debt.
  * PoP: w19_runshutdow_75cb3d_broadcast_skip_reason @ gateway/run_shutdown_home_notice.py:_home_shutdown_broadcast_skip_reason

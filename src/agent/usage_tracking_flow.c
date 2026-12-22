@@ -74,11 +74,11 @@
  *   usage_model_from_account         agent.billing_usage.usage_model_from_account(account)
  *   codex_account_headers            agent.codex_headers.codex_account_headers(token)
  *   codex_principal_identity         agent.credential_pool._codex_principal_identity(token)
- *   clear_codex_pool_quota_cooldowns hermes_cli.auth.clear_codex_pool_quota_cooldowns()
- *   get_provider_auth_state          hermes_cli.auth.get_provider_auth_state(provider)
- *   format_resets_in                 hermes_cli.model_picker_usage.format_resets_in(ms)
- *   render_bar                       hermes_cli.model_picker_usage.render_bar(used)
- *   format_percent_used              hermes_cli.model_picker_usage.format_percent_used(used)
+ *   clear_codex_pool_quota_cooldowns slermes_cli.auth.clear_codex_pool_quota_cooldowns()
+ *   get_provider_auth_state          slermes_cli.auth.get_provider_auth_state(provider)
+ *   format_resets_in                 slermes_cli.model_picker_usage.format_resets_in(ms)
+ *   render_bar                       slermes_cli.model_picker_usage.render_bar(used)
+ *   format_percent_used              slermes_cli.model_picker_usage.format_percent_used(used)
  *   run_bounded_sync                 agent.deadline.run_bounded_sync(fn,timeout,label=)
  *   parse_gauges                     agent.usage_gauges.parse_gauges(gauges)
  *   all_scope                        agent.usage_gauges.all_scope(gauges)
@@ -120,7 +120,7 @@
  *     against Python format() on a randomized corpus.
  * =========================================================================== */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -615,9 +615,9 @@ static const char *ut_typename(const json_t *v)
 #define UT_TAIL_KEEP_OTHER " Past this, large models use your credits."
 #define UT_RESETS_SOON "resets soon"
 #define UT_RESETS_FB_PREFIX "resets "
-#define UT_PAUSED_LINE "Status: included usage paused. Your subscription payment failed. Update your card to restore it. Until then, Hermes uses your credits."
-#define UT_PAUSED_OTHER "Status: included usage paused. See Billing in the Portal. Until then, Hermes uses your credits."
-#define UT_KEEP_OFF_LINE "Keep going on credits: off. Hermes waits for the reset (turn on in /billing topup)."
+#define UT_PAUSED_LINE "Status: included usage paused. Your subscription payment failed. Update your card to restore it. Until then, Slermes uses your credits."
+#define UT_PAUSED_OTHER "Status: included usage paused. See Billing in the Portal. Until then, Slermes uses your credits."
+#define UT_KEEP_OFF_LINE "Keep going on credits: off. Slermes waits for the reset (turn on in /billing topup)."
 #define UT_KEEP_OFF_STATUS "Keep going on credits: off. Nous sessions wait for the reset."
 #define UT_KEEP_ON_LINE "Keep going on credits: on. Uses your credits when included usage runs out."
 #define UT_NOUS_HEADING "Nous Portal balance (a separate account: this session runs on another provider)"

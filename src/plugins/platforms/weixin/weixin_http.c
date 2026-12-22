@@ -6,7 +6,7 @@
  * No file-scope state.
  */
 #include "gateway/platforms/weixin_http.h"
-#include "hermes_json.h"   /* json_t */
+#include "slermes_json.h"   /* json_t */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -75,10 +75,10 @@
 
 /* PoP: _load_sync_buf @ plugins/platforms/weixin/adapter.py:_load_sync_buf */
 /* PoP: weixin_load_sync_buf @ plugins/platforms/weixin/adapter.py:_load_sync_buf */
-char *weixin_load_sync_buf(const char *hermes_home, const char *account_id)
+char *weixin_load_sync_buf(const char *slermes_home, const char *account_id)
 {
-    if (!hermes_home || !account_id) return NULL;
-    char *path = weixin_account_file(hermes_home, account_id);
+    if (!slermes_home || !account_id) return NULL;
+    char *path = weixin_account_file(slermes_home, account_id);
     if (!path) return NULL;
     FILE *f = fopen(path, "r");
     free(path);

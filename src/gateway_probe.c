@@ -1,15 +1,15 @@
 /*
  * gateway_probe.c — Gateway reachability check
  *
- * Probes the Hermes gateway to check if it's reachable and responding.
+ * Probes the Slermes gateway to check if it's reachable and responding.
  * Uses HTTP GET to the gateway's /health or /status endpoint.
  *
  * PoP: gateway_probe @ electron/gateway-ws-probe.cjs
  */
 
 #include "gateway_probe.h"
-#include "hermes_clock.h"
-#include "hermes_core_types.h"
+#include "slermes_clock.h"
+#include "slermes_core_types.h"
 #include "http.h"
 
 #include <stdio.h>

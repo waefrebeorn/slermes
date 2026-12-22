@@ -1,8 +1,8 @@
 #ifndef NOC_W5_FILES_19AE74_H
 #define NOC_W5_FILES_19AE74_H
 
-/* C home for upstream Hermes utils/files.py — gate w5_files_19ae74. */
-#include "hermes_json.h"
+/* C home for upstream Slermes utils/files.py — gate w5_files_19ae74. */
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

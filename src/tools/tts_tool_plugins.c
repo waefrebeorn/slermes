@@ -1,5 +1,5 @@
 /*
- * tts_tool_plugins.c - C home for upstream Hermes tools/tts_tool_plugins.py.
+ * tts_tool_plugins.c - C home for upstream Slermes tools/tts_tool_plugins.py.
  *
  * PoP: w9_ttstoolplu_c91bc9_route_key @ tools/tts_tool_plugins.py:_plugin_route_key
  * PoP: w9_ttstoolplu_c91bc9_voice_kwargs @ tools/tts_tool_plugins.py:_plugin_voice_kwargs
@@ -7,7 +7,7 @@
  * PoP: w9_ttstoolplu_c91bc9_is_available @ tools/tts_tool_plugins.py:_plugin_provider_is_available
  */
 #include "noc_w9_ttstoolplu_c91bc9.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdlib.h>

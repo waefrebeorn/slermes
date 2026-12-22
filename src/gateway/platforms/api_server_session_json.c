@@ -19,7 +19,7 @@
 
 
 
-/* Port of Python hermes_cli/goals.py:to_json(). */
+/* Port of Python slermes_cli/goals.py:to_json(). */
 /* ── Helper: Session JSON Response ────────────────────────────────── */ json_t *session_to_json(db_t *db, const char *session_id)
 {
     session_meta_t meta;

@@ -28,7 +28,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -173,7 +173,7 @@ void provider_profile_mark_builtin_done(void);
 char *provider_profile_get_hostname(provider_profile_t *p);
 
 /* Default fetch_models: GET {models_url | base_url/models} with Bearer auth,
- * Accept: application/json, hermes-cli UA, default_headers. Returns malloc'd
+ * Accept: application/json, slermes-cli UA, default_headers. Returns malloc'd
  * JSON array of model-id strings, or NULL. */
 char *provider_profile_fetch_models_default(provider_profile_t *p,
                                             const char *api_key,

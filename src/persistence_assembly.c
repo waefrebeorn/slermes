@@ -1,6 +1,6 @@
 /*
  * persistence_assembly.c — faithful C11 port of the pure derivation tail of
- * upstream Hermes persistence_assembly.py (gate w5_persistence_4744ac).
+ * upstream Slermes persistence_assembly.py (gate w5_persistence_4744ac).
  *
  * PoP: w5_persistence_4744ac_store_owner_name @ persistence_assembly.py:store_owner_name
  * PoP: w5_persistence_4744ac_state_db @ persistence_assembly.py:_state_db
@@ -12,7 +12,7 @@
  * fixture injects, so no filesystem access is performed here.
  */
 #include "noc_w5_persistence_4744ac.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -73,11 +73,11 @@ struct json_t *w5_persistence_4744ac_store_owner_name(const char *profile_dir,
     return json_null();
 }
 
-struct json_t *w5_persistence_4744ac_state_db(const char *hermes_home_key) {
+struct json_t *w5_persistence_4744ac_state_db(const char *slermes_home_key) {
     char path[8192];
     int rc;
-    if (!hermes_home_key) hermes_home_key = "";
-    rc = snprintf(path, sizeof(path), "%s/state.db", hermes_home_key);
+    if (!slermes_home_key) slermes_home_key = "";
+    rc = snprintf(path, sizeof(path), "%s/state.db", slermes_home_key);
     if (rc < 0 || (size_t)rc >= sizeof(path)) return json_null();
     return json_string(path);
 }
@@ -85,7 +85,7 @@ struct json_t *w5_persistence_4744ac_state_db(const char *hermes_home_key) {
 struct json_t *w5_persistence_4744ac_profile_scope(const char *home,
                                                     const char *profile,
                                                     const char *default_root,
-                                                    const char *hermes_home,
+                                                    const char *slermes_home,
                                                     const char *profile_name_for_home,
                                                     const char *named_profile_home) {
     char target[8192];
@@ -94,7 +94,7 @@ struct json_t *w5_persistence_4744ac_profile_scope(const char *home,
     struct json_t *out;
 
     if (!default_root) default_root = "";
-    if (!hermes_home) hermes_home = "";
+    if (!slermes_home) slermes_home = "";
 
     if (home && *home) {
         snprintf(target, sizeof(target), "%s", home);
@@ -103,7 +103,7 @@ struct json_t *w5_persistence_4744ac_profile_scope(const char *home,
     } else if (profile && *profile) { /* profile == "default" */
         snprintf(target, sizeof(target), "%s", default_root);
     } else {
-        snprintf(target, sizeof(target), "%s", hermes_home);
+        snprintf(target, sizeof(target), "%s", slermes_home);
     }
     canonical = target;
 

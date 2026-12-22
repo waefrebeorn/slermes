@@ -11,7 +11,7 @@
  *   - Leading/trailing decimal points (.5, 1.)
  *   - Explicit + sign on numbers
  *
- * MIT License - WuBu Hermes Project
+ * MIT License - WuBu Slermes Project
  */
 
 #include "json5.h"

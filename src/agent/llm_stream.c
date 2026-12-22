@@ -6,8 +6,8 @@
  * both provider-aware and OpenAI-style streams. No file-scope state.
  */
 #include "llm_stream.h"
-#include "hermes_json.h"
-#include "hermes_clock.h"
+#include "slermes_json.h"
+#include "slermes_clock.h"
 #include "error_classifier.h"
 #include <stdio.h>
 #include <stdlib.h>

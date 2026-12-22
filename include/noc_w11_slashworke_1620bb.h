@@ -1,5 +1,5 @@
 /* noc_w11_slashworke_1620bb.h — public C API for faithful port of upstream
- * Hermes tui_gateway/slash_worker.py (pure protocol helpers).
+ * Slermes tui_gateway/slash_worker.py (pure protocol helpers).
  *
  * PoP: w11_slashworke_1620bb_slash_base @ tui_gateway/slash_worker.py:_slash_base
  * PoP: w11_slashworke_1620bb_reply @ tui_gateway/slash_worker.py:_reply
@@ -7,7 +7,7 @@
 #ifndef NOC_W11_SLASHWORKE_1620BB_H
 #define NOC_W11_SLASHWORKE_1620BB_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* _slash_base(command): strip -> removeprefix("/") -> split(maxsplit=1)[0]
  * -> lower(). Returns a malloc'd string (caller frees). */

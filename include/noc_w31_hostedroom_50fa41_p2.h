@@ -1,6 +1,6 @@
 /*
  * noc_w31_hostedroom_50fa41_p2.h - C surface for the session/run state-machine
- * half of upstream Hermes tui_gateway/hosted_room_peer_http.py
+ * half of upstream Slermes tui_gateway/hosted_room_peer_http.py
  * (gate w31_hostedroom_50fa41_p2).
  *
  * These are the decisions that keep a peer member turn fenced to one room
@@ -14,7 +14,7 @@
 #define NOC_W31_HOSTEDROOM_50FA41_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

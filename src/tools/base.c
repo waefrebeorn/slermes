@@ -4,8 +4,8 @@
  * C implementations for name parity.
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,7 +1,7 @@
 /* noc_w19_runnotific_f48e0a.h - public C API for gateway/run_notifications_ownership.py. */
 #ifndef NOC_W19_RUNNOTIFIC_F48E0A_H
 #define NOC_W19_RUNNOTIFIC_F48E0A_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

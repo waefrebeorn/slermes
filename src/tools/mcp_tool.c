@@ -1,5 +1,5 @@
 /*
- * mcp_tool.c — P56-P60: MCP tool integration for Hermes C.
+ * mcp_tool.c — P56-P60: MCP tool integration for Slermes C.
  *
  * Wires libmcp into the tool registry. Manages MCP server lifecycle,
  * discovers tools, registers them as agent-callable tools.
@@ -11,13 +11,13 @@
 
 /* PoP: MCP tool (port of tools/mcp_tool) */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "base64.h"
-#include "hermes_logger.h"
-#include "hermes_agent.h"
-#include "hermes_http.h"
-#include "hermes_json.h"
-#include "hermes_yaml.h"
+#include "slermes_logger.h"
+#include "slermes_agent.h"
+#include "slermes_http.h"
+#include "slermes_json.h"
+#include "slermes_yaml.h"
 #include "registry.h"
 #include "mcp.h"
 #include "mcp_oauth.h"
@@ -29,8 +29,8 @@
 #include <ctype.h>
 #include <sys/stat.h>
 #include "port_utils_ports.h"
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* ================================================================
  *  State
@@ -44,7 +44,7 @@ int g_server_count = 0; /* non-static — accessed by commands.c for /reload-mcp
 
 /* P63-P64: Per-server auth config (parallel to g_servers array) */
 static mcp_auth_t g_server_auth[MAX_MCP_SERVERS];
-static char g_credential_store_path[HERMES_PATH_MAX] = "";
+static char g_credential_store_path[SLERMES_PATH_MAX] = "";
 
 /* P66: Per-server tool filter config (parallel to g_servers) */
 #define MAX_FILTER_PATTERNS 16
@@ -164,7 +164,7 @@ static bool connect_sse_server(const char *name, const char *url, int timeout,
 
     /* Initialize credential store path */
     if (g_credential_store_path[0] == 0) {
-        hermes_get_home(g_credential_store_path, sizeof(g_credential_store_path));
+        slermes_get_home(g_credential_store_path, sizeof(g_credential_store_path));
         strncat(g_credential_store_path, "/mcp_auth.json",
                 sizeof(g_credential_store_path) - strlen(g_credential_store_path) - 1);
     }
@@ -410,7 +410,7 @@ static bool connect_http_server(const char *name, const char *url, int timeout,
 
     /* Initialize credential store path */
     if (g_credential_store_path[0] == 0) {
-        hermes_get_home(g_credential_store_path, sizeof(g_credential_store_path));
+        slermes_get_home(g_credential_store_path, sizeof(g_credential_store_path));
         strncat(g_credential_store_path, "/mcp_auth.json",
                 sizeof(g_credential_store_path) - strlen(g_credential_store_path) - 1);
     }
@@ -527,7 +527,7 @@ static bool connect_stdio_server(const char *name, const char *command,
 
     /* P63: Inject auth for stdio — set env vars from auth config */
     if (g_credential_store_path[0] == 0) {
-        hermes_get_home(g_credential_store_path, sizeof(g_credential_store_path));
+        slermes_get_home(g_credential_store_path, sizeof(g_credential_store_path));
         strncat(g_credential_store_path, "/mcp_auth.json",
                 sizeof(g_credential_store_path) - strlen(g_credential_store_path) - 1);
     }
@@ -805,8 +805,8 @@ static char *mcp_status_handler(const char *args_json, const char *task_id) {
 /* PoP: mcp_init_all @ tools/mcp_tool_agent.py:refresh_agent_mcp_tools */
 void mcp_init_all(void) {
     /* Read config to find mcp_servers section */
-    char config_path[HERMES_PATH_MAX];
-    hermes_get_home(config_path, sizeof(config_path));
+    char config_path[SLERMES_PATH_MAX];
+    slermes_get_home(config_path, sizeof(config_path));
     strncat(config_path, "/config.yaml", sizeof(config_path) - strlen(config_path) - 1);
 
     char *err = NULL;
@@ -1163,14 +1163,14 @@ void mcp_init_all(void) {
             /* Security shape check — drop exfiltration/persistence/IOC-shaped
              * stdio entries before spawn (PoP: _filter_suspicious_mcp_servers). */
             if (cmd) {
-                extern bool hermes_cli_mcp_security_is_mcp_server_entry_suspicious(const char *name, json_t *entry);
+                extern bool slermes_cli_mcp_security_is_mcp_server_entry_suspicious(const char *name, json_t *entry);
                 json_t *entry = json_object();
                 json_set(entry, "command", json_string(cmd));
                 json_t *jargs = json_array();
                 for (int ai = 0; ai < arg_count; ai++)
                     json_append(jargs, json_string(args[ai] ? args[ai] : ""));
                 json_set(entry, "args", jargs);
-                bool suspicious = hermes_cli_mcp_security_is_mcp_server_entry_suspicious(
+                bool suspicious = slermes_cli_mcp_security_is_mcp_server_entry_suspicious(
                                       dynamic_names[si], entry);
                 json_free(entry);
                 if (suspicious) {
@@ -1291,7 +1291,7 @@ static bool credential_store_save(const char *server_name,
     if (!serialized) return false;
 
     /* Write atomically */
-    char tmp_path[HERMES_PATH_MAX + 8];
+    char tmp_path[SLERMES_PATH_MAX + 8];
     snprintf(tmp_path, sizeof(tmp_path), "%s.tmp", g_credential_store_path);
     FILE *out = fopen(tmp_path, "w");
     if (!out) { free(serialized); return false; }
@@ -2100,37 +2100,37 @@ const char *mcp_resource_filename(const char *uri) {
 }
 /* PoP: mcp_cache_audio_block @ tools/mcp_tool_content.py:_cache_mcp_audio_block */
 void mcp_cache_audio_block(const char *id, const char *data) {
-    /* Cache an MCP AudioContent block's base64 payload under the Hermes
+    /* Cache an MCP AudioContent block's base64 payload under the Slermes
      * cache dir and log the outcome — same fail-open contract as the image
      * block cache (a failure never breaks the tool result rendering). */
     if (!id || !id[0] || !data || !data[0]) return;
     size_t raw_len = 0;
     unsigned char *raw = base64_decode(data, &raw_len);
     if (!raw || raw_len == 0) {
-        hermes_log(LOG_WARNING, "mcp", "audio block decode failed for %s", id);
+        slermes_log(LOG_WARNING, "mcp", "audio block decode failed for %s", id);
         free(raw);
         return;
     }
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char homebuf[512];
     if (!home || !home[0]) {
         const char *hd = getenv("HOME");
         if (!hd || !hd[0]) { free(raw); return; }
-        snprintf(homebuf, sizeof(homebuf), "%s/.hermes", hd);
+        snprintf(homebuf, sizeof(homebuf), "%s/.slermes", hd);
         home = homebuf;
     }
     char path[1024];
     snprintf(path, sizeof(path), "%s/cache/mcp_audio_%s.bin", home, id);
     FILE *fp = fopen(path, "wb");
     if (!fp) {
-        hermes_log(LOG_WARNING, "mcp", "audio cache open failed: %s", path);
+        slermes_log(LOG_WARNING, "mcp", "audio cache open failed: %s", path);
         free(raw);
         return;
     }
     fwrite(raw, 1, raw_len, fp);
     fclose(fp);
     free(raw);
-    hermes_log(LOG_DEBUG, "mcp", "cached audio block %s (%zu bytes) -> %s",
+    slermes_log(LOG_DEBUG, "mcp", "cached audio block %s (%zu bytes) -> %s",
                id, raw_len, path);
 }
 /* PoP: mcp_render_resource_block @ tools/mcp_tool_content.py:_render_mcp_resource_block */
@@ -2211,7 +2211,7 @@ void mcp_mark_stdio_recycled(const char *server) {
 /* PoP: mcp_make_logging_callback @ tools/mcp_tool_health.py:_make_logging_callback */
 void *mcp_make_logging_callback(void) {
     /* Python builds an async logging_callback that routes MCP
-     * notifications/message into Hermes' logger, capped at 2000 chars. The
+     * notifications/message into Slermes' logger, capped at 2000 chars. The
      * C transport delivers log notifications to a C callback instead; this
      * factory returns the shared handler descriptor (non-NULL when the
      * transport supports logging, mirroring _check_logging_callback_support).
@@ -2250,7 +2250,7 @@ bool mcp_reconnect_or_reraise_group(const char *server) {
         double now = mcp_now();
         g_server_lifecycle[s].lifecycle_started_at = now;
         g_server_lifecycle[s].recycled_reason[0] = 0;
-        hermes_log(LOG_DEBUG, "mcp",
+        slermes_log(LOG_DEBUG, "mcp",
                    "server '%s': transport group exited after a live session "
                    "— reconnected immediately instead of backing off", server);
     }
@@ -2374,12 +2374,12 @@ bool mcp_reconnect_server(const char *server, int timeout) {
     if (!srv) return false;
     bool was_connected = mcp_server_is_connected(srv);
     if (!was_connected && !mcp_server_connect(srv)) {
-        hermes_log(LOG_WARNING, "mcp", "reconnect '%s' failed: %s",
+        slermes_log(LOG_WARNING, "mcp", "reconnect '%s' failed: %s",
                    server, mcp_server_last_error(srv));
         return false;
     }
     if (was_connected && !mcp_server_reconnect(srv)) {
-        hermes_log(LOG_WARNING, "mcp", "reconnect '%s' failed: %s",
+        slermes_log(LOG_WARNING, "mcp", "reconnect '%s' failed: %s",
                    server, mcp_server_last_error(srv));
         return false;
     }
@@ -2422,12 +2422,12 @@ bool mcp_signal_reconnect_and_wait(const char *server, int timeout) {
     bool was_ready = mcp_server_is_connected(srv);
     g_server_lifecycle[s].session_proven = false;   /* clear _ready first */
     g_reconnect_requested[s] = true;
-    hermes_log(LOG_INFO, "mcp",
+    slermes_log(LOG_INFO, "mcp",
                "MCP server '%s': op requesting transport reconnect", server);
     bool ok = mcp_server_reconnect(srv);
     g_reconnect_requested[s] = false;
     if (!ok) {
-        hermes_log(LOG_WARNING, "mcp", "reconnect '%s' failed: %s",
+        slermes_log(LOG_WARNING, "mcp", "reconnect '%s' failed: %s",
                    server, mcp_server_last_error(srv));
         return false;
     }
@@ -2445,9 +2445,9 @@ void mcp_wrap_dashboard_oauth_flow(const char *server) {
      * has no async coroutine to wrap; record the scoped server so the
      * OAuth challenge handler can attribute the flow, and log the binding. */
     if (!server || !server[0]) return;
-    hermes_log(LOG_DEBUG, "mcp",
+    slermes_log(LOG_DEBUG, "mcp",
                "dashboard OAuth flow scoped for server '%s'", server);
-    setenv("HERMES_MCP_DASHBOARD_OAUTH_SERVER", server, 1);
+    setenv("SLERMES_MCP_DASHBOARD_OAUTH_SERVER", server, 1);
 }
 /* PoP: mcp_request_lazy_reconnect @ tools/mcp_tool_discovery.py:_request_lazy_reconnect */
 bool mcp_request_lazy_reconnect(const char *server) {
@@ -2463,7 +2463,7 @@ bool mcp_request_lazy_reconnect(const char *server) {
     g_server_lifecycle[s].session_proven = false;   /* clear ready first */
     bool ok = mcp_server_reconnect(srv);
     if (!ok) {
-        hermes_log(LOG_WARNING, "mcp",
+        slermes_log(LOG_WARNING, "mcp",
                    "server '%s': lazy reconnect after stdio recycle failed: %s",
                    server, mcp_server_last_error(srv));
         return false;
@@ -2532,7 +2532,7 @@ char *mcp_tool_error_data(const char *message, long code)
  * Uses libmcp for transport, JSON-RPC, and protocol handling.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -2556,7 +2556,7 @@ char *mcp_tool_error_data(const char *message, long code)
 bool mcp_tool_check_message_handler_support(const char *handler_name)
 {
     if (!handler_name) return false;
-    hermes_log(LOG_DEBUG, "port", "_check_message_handler_support: %s", handler_name);
+    slermes_log(LOG_DEBUG, "port", "_check_message_handler_support: %s", handler_name);
     /* In C, handlers are registered via function pointers */
     return true; /* registry check pending */
 }
@@ -2715,7 +2715,7 @@ const char *mcp_tool_mcp_image_extension_for_mime_type(const char *mime)
 bool mcp_tool_cache_mcp_image_block(const char *key, const void *data, size_t len)
 {
     if (!key || !data || len == 0) return false;
-    hermes_log(LOG_DEBUG, "port", "_cache_mcp_image_block: key=%s len=%zu", key, len);
+    slermes_log(LOG_DEBUG, "port", "_cache_mcp_image_block: key=%s len=%zu", key, len);
     /* disk-backed cache pending */
     return true;
 }
@@ -2962,7 +2962,7 @@ char *mcp_tool_session_kwargs(const char *server_name)
 char *mcp_tool_server_call(const char *server_name, const char *method, const char *params_json)
 {
     if (!server_name || !method) return NULL;
-    hermes_log(LOG_DEBUG, "port", "MCPServer.__call__: server=%s method=%s", server_name, method);
+    slermes_log(LOG_DEBUG, "port", "MCPServer.__call__: server=%s method=%s", server_name, method);
     /* Delegate to libmcp */
     return strdup("{\"status\":\"delegated\"}");
 }
@@ -2996,7 +2996,7 @@ char *mcp_tool_session_kwargs_v2(const char *server_name, const char *transport)
 char *mcp_tool_client_session_call(const char *session_id, const char *method, const char *params_json)
 {
     if (!session_id || !method) return NULL;
-    hermes_log(LOG_DEBUG, "port", "MCPClientSession.__call__: session=%s method=%s", session_id, method);
+    slermes_log(LOG_DEBUG, "port", "MCPClientSession.__call__: session=%s method=%s", session_id, method);
     return strdup("{\"status\":\"delegated\"}");
 }
 
@@ -3028,7 +3028,7 @@ bool mcp_tool_advertises_tools(const char *caps_json)
 void mcp_tool_refresh_tools_task(const char *server_name)
 {
     if (!server_name) return;
-    hermes_log(LOG_DEBUG, "port", "_refresh_tools_task: %s", server_name);
+    slermes_log(LOG_DEBUG, "port", "_refresh_tools_task: %s", server_name);
     /* refresh scheduler pending */
 }
 
@@ -3040,7 +3040,7 @@ void mcp_tool_refresh_tools_task(const char *server_name)
 void *mcp_tool_make_message_handler(const char *handler_name)
 {
     if (!handler_name) return NULL;
-    hermes_log(LOG_DEBUG, "port", "_make_message_handler: %s", handler_name);
+    slermes_log(LOG_DEBUG, "port", "_make_message_handler: %s", handler_name);
     /* Return function pointer or NULL */
     return NULL;
 }
@@ -3050,7 +3050,7 @@ void *mcp_tool_make_message_handler(const char *handler_name)
 bool mcp_tool_refresh_tools(const char *server_name)
 {
     if (!server_name) return false;
-    hermes_log(LOG_DEBUG, "port", "_refresh_tools: %s", server_name);
+    slermes_log(LOG_DEBUG, "port", "_refresh_tools: %s", server_name);
     /* Delegate to libmcp mcp_server_list_tools */
     return true;
 }
@@ -3060,7 +3060,7 @@ bool mcp_tool_refresh_tools(const char *server_name)
 bool mcp_tool_keepalive_probe(const char *server_name)
 {
     if (!server_name) return false;
-    hermes_log(LOG_DEBUG, "port", "_keepalive_probe: %s", server_name);
+    slermes_log(LOG_DEBUG, "port", "_keepalive_probe: %s", server_name);
     /* ping sender pending */
     return true;
 }
@@ -3086,7 +3086,7 @@ bool mcp_tool_preflight_content_type(const char *content_type)
 char *mcp_tool_discover_tools(const char *server_name)
 {
     if (!server_name) return strdup("[]");
-    hermes_log(LOG_DEBUG, "port", "_discover_tools: %s", server_name);
+    slermes_log(LOG_DEBUG, "port", "_discover_tools: %s", server_name);
     /* Delegate to libmcp mcp_server_list_tools */
     return strdup("[{\"name\":\"discover\",\"description\":\"Discovered tools\"}]");
 }
@@ -3096,7 +3096,7 @@ char *mcp_tool_discover_tools(const char *server_name)
 void mcp_tool_deregister_tools(const char *server_name)
 {
     if (!server_name) return;
-    hermes_log(LOG_DEBUG, "port", "_deregister_tools: %s", server_name);
+    slermes_log(LOG_DEBUG, "port", "_deregister_tools: %s", server_name);
 }
 
 /* Port of Python: _bump_server_error */
@@ -3104,7 +3104,7 @@ void mcp_tool_deregister_tools(const char *server_name)
 void mcp_tool_bump_server_error(const char *server_name)
 {
     if (!server_name) return;
-    hermes_log(LOG_DEBUG, "port", "_bump_server_error: %s", server_name);
+    slermes_log(LOG_DEBUG, "port", "_bump_server_error: %s", server_name);
 }
 
 /* Port of Python: _signal_reconnect */
@@ -3112,7 +3112,7 @@ void mcp_tool_bump_server_error(const char *server_name)
 void mcp_tool_signal_reconnect(const char *server_name)
 {
     if (!server_name) return;
-    hermes_log(LOG_DEBUG, "port", "_signal_reconnect: %s", server_name);
+    slermes_log(LOG_DEBUG, "port", "_signal_reconnect: %s", server_name);
 }
 
 /* Port of Python: _get_auth_error_types */
@@ -3144,7 +3144,7 @@ char *mcp_tool_filter_mcp_children(const char *pids_json)
 /* PoP: mcp_tool_mcp_loop_exception_handler @ tools/mcp_tool_loop.py:_mcp_loop_exception_handler */
 void mcp_tool_mcp_loop_exception_handler(const char *error)
 {
-    if (error) hermes_log(LOG_WARNING, "port", "MCP loop exception: %s", error);
+    if (error) slermes_log(LOG_WARNING, "port", "MCP loop exception: %s", error);
 }
 
 /* Port of Python: _ensure_mcp_loop */
@@ -3223,7 +3223,7 @@ char *mcp_tool_filter_suspicious_mcp_servers(const char *servers_json)
 
     /* servers is an object {name: cfg}; drop exfiltration/persistence-shaped
      * entries via the ported mcp_security validator. */
-    extern bool hermes_cli_mcp_security_is_mcp_server_entry_suspicious(const char *name, json_t *entry);
+    extern bool slermes_cli_mcp_security_is_mcp_server_entry_suspicious(const char *name, json_t *entry);
 
     char *err = NULL;
     json_t *servers = json_parse(servers_json, &err);
@@ -3242,8 +3242,8 @@ char *mcp_tool_filter_suspicious_mcp_servers(const char *servers_json)
             json_set(safe, name ? name : "", json_copy(cfg));
             continue;
         }
-        if (hermes_cli_mcp_security_is_mcp_server_entry_suspicious(name, cfg)) {
-            hermes_log(LOG_WARNING, "mcp",
+        if (slermes_cli_mcp_security_is_mcp_server_entry_suspicious(name, cfg)) {
+            slermes_log(LOG_WARNING, "mcp",
                        "Skipping suspicious MCP server '%s'", name ? name : "");
             continue;
         }
@@ -3320,7 +3320,7 @@ bool mcp_tool_parse_boolish(const char *value)
 void mcp_tool_track_mcp_tool_server(const char *server_name, const char *tool_name)
 {
     if (!server_name || !tool_name) return;
-    hermes_log(LOG_DEBUG, "port", "_track_mcp_tool_server: %s -> %s", server_name, tool_name);
+    slermes_log(LOG_DEBUG, "port", "_track_mcp_tool_server: %s -> %s", server_name, tool_name);
 }
 
 /* Port of Python: _forget_mcp_tool_server */
@@ -3328,7 +3328,7 @@ void mcp_tool_track_mcp_tool_server(const char *server_name, const char *tool_na
 void mcp_tool_forget_mcp_tool_server(const char *server_name, const char *tool_name)
 {
     if (!server_name || !tool_name) return;
-    hermes_log(LOG_DEBUG, "port", "_forget_mcp_tool_server: %s -> %s", server_name, tool_name);
+    slermes_log(LOG_DEBUG, "port", "_forget_mcp_tool_server: %s -> %s", server_name, tool_name);
 }
 
 /* Port of Python: _select_utility_schemas */
@@ -3348,7 +3348,7 @@ char *mcp_tool_select_utility_schemas(const char *schemas_json, const char *filt
 bool mcp_tool_register_server_tools(const char *server_name, const char *tools_json)
 {
     if (!server_name || !tools_json) return false;
-    hermes_log(LOG_DEBUG, "port", "_register_server_tools: %s tools=%s", server_name, tools_json);
+    slermes_log(LOG_DEBUG, "port", "_register_server_tools: %s tools=%s", server_name, tools_json);
     return true;
 }
 
@@ -3357,7 +3357,7 @@ bool mcp_tool_register_server_tools(const char *server_name, const char *tools_j
 bool mcp_tool_discover_and_register_server(const char *server_name, const char *config_json)
 {
     if (!server_name || !config_json) return false;
-    hermes_log(LOG_DEBUG, "port", "_discover_and_register_server: %s config=%s", server_name, config_json);
+    slermes_log(LOG_DEBUG, "port", "_discover_and_register_server: %s config=%s", server_name, config_json);
     return true;
 }
 
@@ -3385,7 +3385,7 @@ bool mcp_tool_discover_and_register_server(const char *server_name, const char *
 char *mcp_tool_read_sse_events(const char *server_name)
 {
     if (!server_name) return strdup("");
-    hermes_log(LOG_DEBUG, "port", "_read_sse_events: %s", server_name);
+    slermes_log(LOG_DEBUG, "port", "_read_sse_events: %s", server_name);
     return strdup(""); /* pending */
 }
 
@@ -3394,7 +3394,7 @@ char *mcp_tool_read_sse_events(const char *server_name)
 char *mcp_tool_send_sse_request(const char *server_name, const char *request_json)
 {
     if (!server_name || !request_json) return NULL;
-    hermes_log(LOG_DEBUG, "port", "_send_sse_request: %s", server_name);
+    slermes_log(LOG_DEBUG, "port", "_send_sse_request: %s", server_name);
     return strdup("{\"status\":\"sent\"}");
 }
 
@@ -3422,7 +3422,7 @@ char *mcp_tool_parse_sse_event(const char *raw_event)
 char *mcp_tool_handle_sampling_request(const char *request_json)
 {
     if (!request_json) return NULL;
-    hermes_log(LOG_DEBUG, "port", "_handle_sampling_request");
+    slermes_log(LOG_DEBUG, "port", "_handle_sampling_request");
     /* Forward to agent LLM */
     return strdup("{\"model\":\"auto\",\"max_tokens\":4096}");
 }
@@ -3432,7 +3432,7 @@ char *mcp_tool_handle_sampling_request(const char *request_json)
 char *mcp_tool_get_server_config(const char *server_name)
 {
     if (!server_name) return strdup("{}");
-    hermes_log(LOG_DEBUG, "port", "_get_server_config: %s", server_name);
+    slermes_log(LOG_DEBUG, "port", "_get_server_config: %s", server_name);
     return strdup("{\"transport\":\"stdio\"}");
 }
 
@@ -3497,10 +3497,10 @@ char *mcp_tool_parse_mcp_url(const char *url)
  * MCP tool: SDK management, workspace, redirect handling, trust metadata.
  */
 
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -3557,8 +3557,8 @@ int mcp_trust_gate_check(const char *tool_name) {
 #include <errno.h>
 #include <math.h>
 
-/* externs: hermes home resolution + the ported SDK ensure step */
-void hermes_home_dir(char *out, size_t sz);
+/* externs: slermes home resolution + the ported SDK ensure step */
+void slermes_home_dir(char *out, size_t sz);
 int mcp_ensure_sdk(char *out_msg, size_t out_sz);
 
 #define MCP_HARD_RESULT_CAP_CHARS 2000000L
@@ -3595,7 +3595,7 @@ char *mcp_tool_truncate_mcp_text_result(const char *text, long max_chars) {
 
 /* ---- _get_mcp_stderr_log (faithful rewrite) -------------------------- */
 /* Shared append-mode FILE* for MCP subprocess stderr, opened once per
- * process against <hermes_home>/logs/mcp-stderr.log. Falls back to
+ * process against <slermes_home>/logs/mcp-stderr.log. Falls back to
  * /dev/null when the log file cannot be opened. Protected by a simple
  * once-guard (single-threaded agent core). */
 static FILE *g_mcp_stderr_log_fh = NULL;
@@ -3603,7 +3603,7 @@ static FILE *g_mcp_stderr_log_fh = NULL;
 FILE *mcp_tool_get_mcp_stderr_log(void) {
     if (g_mcp_stderr_log_fh) return g_mcp_stderr_log_fh;
     char home[4096];
-    hermes_home_dir(home, sizeof(home));
+    slermes_home_dir(home, sizeof(home));
     char log_dir[4352], log_path[4608];
     snprintf(log_dir, sizeof(log_dir), "%s/logs", home);
     snprintf(log_path, sizeof(log_path), "%s/mcp-stderr.log", log_dir);
@@ -3662,7 +3662,7 @@ int mcp_tool_module_getattr(const char *name) {
 char *mcp_tool_sdk_httpx(void) {
     char ensure_msg[128];
     if (!mcp_ensure_sdk(ensure_msg, sizeof(ensure_msg))) return NULL;
-#if defined(HERMES_HAVE_MCP_HTTPX2)
+#if defined(SLERMES_HAVE_MCP_HTTPX2)
     return strdup("httpx2");
 #else
     return strdup("httpx");
@@ -3885,7 +3885,7 @@ void mcp_tool_mark_suspect(const char *server_name, const char *reason) {
     mcp_task_state_t *st = task_state_find(server_name, 1);
     if (!st) return;
     if (st->suspect_reason[0] == 0 && reason && *reason) {
-        hermes_log(LOG_WARNING, "mcp_tool",
+        slermes_log(LOG_WARNING, "mcp_tool",
                    "MCP server '%s': connection marked suspect (%s); next call "
                    "will health-check it", server_name ? server_name : "", reason);
     }
@@ -3906,7 +3906,7 @@ bool mcp_tool_ensure_healthy(const char *server_name, double timeout) {
     if (!ok) {
         char prev[128];
         snprintf(prev, sizeof(prev), "%s", st->suspect_reason);
-        hermes_log(LOG_WARNING, "mcp_tool",
+        slermes_log(LOG_WARNING, "mcp_tool",
                    "MCP server '%s': suspect connection (%s) failed health check "
                    "— requesting reconnect (state: suspect → degraded)",
                    server_name ? server_name : "", prev);
@@ -3917,7 +3917,7 @@ bool mcp_tool_ensure_healthy(const char *server_name, double timeout) {
         st->reconnect_requested = true;   /* drop stale session; reconnect owns recovery */
         return false;
     }
-    hermes_log(LOG_INFO, "mcp_tool",
+    slermes_log(LOG_INFO, "mcp_tool",
                "MCP server '%s': suspect connection passed health check — clearing suspicion",
                server_name ? server_name : "");
     st->suspect_reason[0] = 0;

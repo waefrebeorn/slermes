@@ -1,7 +1,7 @@
 #ifndef NOC_W20_CONTEXTCOM_971C8D_H
 #define NOC_W20_CONTEXTCOM_971C8D_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

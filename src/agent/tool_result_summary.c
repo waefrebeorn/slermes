@@ -10,7 +10,7 @@
  * does not grade yet (clarify, cronjob_manage, process_manage) are marked BEST-EFFORT: they keep the
  * shape this port had, not a verified match.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "context_compressor.h"
 #include <stdio.h>
 #include <stdlib.h>

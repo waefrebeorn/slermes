@@ -1,6 +1,6 @@
 /*
- * gateway_cli_flow.c — hermes_cli/gateway.py FLOW cores + leaves (C11 port).
- * LIVE authority: the upstream/hermes_cli/gateway.py
+ * gateway_cli_flow.c — slermes_cli/gateway.py FLOW cores + leaves (C11 port).
+ * LIVE authority: the upstream/slermes_cli/gateway.py
  *
  * Self-contained, libjson-only. Ports the DECISION sequences of the gateway
  * CLI's multiplexer/host-attach guards, systemd scope/reset helpers, runtime
@@ -28,7 +28,7 @@
  * the ordered seam trace + the return value.
  *
  * Seam name table (name -> live call; args key order is part of the trace):
- *   get_hermes_home            hermes_cli.config.get_hermes_home()      args{} ret home str
+ *   get_slermes_home            slermes_cli.config.get_slermes_home()      args{} ret home str
  *   get_service_name           get_service_name()                       args{} ret str
  *   get_systemd_unit_path      get_systemd_unit_path(system=)           args{system} ret path str
  *   path_exists                Path.exists()                            args{path} ret bool
@@ -55,10 +55,10 @@
  *   kill_gateway_processes     kill_gateway_processes()                 args{} ret int
  *   terminate_pid              gateway.status.terminate_pid(pid,force=) args{pid,force} ret null|raise
  *   foreign_systemd_unit_home  gateway_service_owner.foreign_systemd_unit_home(s) args{system} ret str|null
- *   read_raw_config            hermes_cli.config.read_raw_config()      args{} ret dict|null
+ *   read_raw_config            slermes_cli.config.read_raw_config()      args{} ret dict|null
  *   os_getenv                  os.getenv(name)                          args{name} ret str|null
  *   parse                      parse(value)  (_agent_timeout_setting cb) args{value?} ret num
- *   print_info / print_success / print_error / print_warning  hermes_cli.setup.* args{text} ret null
+ *   print_info / print_success / print_error / print_warning  slermes_cli.setup.* args{text} ret null
  *   print                      builtin print(text?)                     args{text?} ret null
  *   emit                       _print_indented emit callback            args{text} ret null
  *   logger.debug               logger.debug(msg,*a,exc_info=)           args{msg,args?,exc_info?} ret null
@@ -69,14 +69,14 @@
  *   decide                     gateway.host_attach.decide(home,replace=) args{home,replace} ret decision|null
  *   standalone_rescan_message  gateway.host_attach.standalone_rescan_message(profile) args{profile} ret str
  *   gateway.describe           HostGateway.describe()                   args{} ret str
- *   get_process_hermes_home    gateway.status._get_process_hermes_home() args{} ret str
- *   same_hermes_home           gateway.status._same_hermes_home(l,r)    args{left,right} ret bool
- *   profile_name_for_home      hermes_constants.profile_name_for_home(home) args{home} ret str|null
- *   display_hermes_home        hermes_constants.display_hermes_home(home) args{home} ret str
- *   profile_is_standalone      hermes_cli.profiles.profile_is_standalone(home) args{home} ret bool
- *   recorded_standalone_warning_lines hermes_cli.gateway_multiplex_mode.recorded_standalone_warning_lines() args{} ret [str]
- *   served_profile_ingress_urls hermes_cli.gateway_multiplex_served.served_profile_ingress_urls(profile) args{profile?} ret dict|null
- *   format_ingress_url_lines   hermes_cli.gateway_multiplex_served.format_ingress_url_lines(per_platform,indent=) args{per_platform,indent} ret [str]
+ *   get_process_slermes_home    gateway.status._get_process_slermes_home() args{} ret str
+ *   same_slermes_home           gateway.status._same_slermes_home(l,r)    args{left,right} ret bool
+ *   profile_name_for_home      slermes_constants.profile_name_for_home(home) args{home} ret str|null
+ *   display_slermes_home        slermes_constants.display_slermes_home(home) args{home} ret str
+ *   profile_is_standalone      slermes_cli.profiles.profile_is_standalone(home) args{home} ret bool
+ *   recorded_standalone_warning_lines slermes_cli.gateway_multiplex_mode.recorded_standalone_warning_lines() args{} ret [str]
+ *   served_profile_ingress_urls slermes_cli.gateway_multiplex_served.served_profile_ingress_urls(profile) args{profile?} ret dict|null
+ *   format_ingress_url_lines   slermes_cli.gateway_multiplex_served.format_ingress_url_lines(per_platform,indent=) args{per_platform,indent} ret [str]
  *
  * Constants embedded (real on both sides, NOT seamed): GATEWAY_SERVICE_RESTART_EXIT_CODE=75,
  * GATEWAY_FATAL_CONFIG_EXIT_CODE=78, ATTACH="attach", REFUSE="refuse", REPLACE_HOST="replace-host",
@@ -276,7 +276,7 @@ static bool gc_cls_timeoutexpired(const char *c) { return !strcmp(c, "TimeoutExp
 
 /* ── leaves ── */
 
-/* PoP: gc_parse_kv_pairs @ hermes_cli/gateway.py:_parse_kv_pairs */
+/* PoP: gc_parse_kv_pairs @ slermes_cli/gateway.py:_parse_kv_pairs */
 json_t *gc_parse_kv_pairs(const json_t *items) {
     json_t *out = json_object();
     if (!is_arr(items)) return out;
@@ -297,7 +297,7 @@ json_t *gc_parse_kv_pairs(const json_t *items) {
     return out;
 }
 
-/* PoP: gc_systemd_cli_bits @ hermes_cli/gateway.py:_systemd_cli_bits */
+/* PoP: gc_systemd_cli_bits @ slermes_cli/gateway.py:_systemd_cli_bits */
 json_t *gc_systemd_cli_bits(bool system) {
     json_t *a = json_array();
     if (system) {
@@ -312,7 +312,7 @@ json_t *gc_systemd_cli_bits(bool system) {
     return a;
 }
 
-/* PoP: gc_runtime_state_pid @ hermes_cli/gateway.py:_runtime_state_pid */
+/* PoP: gc_runtime_state_pid @ slermes_cli/gateway.py:_runtime_state_pid */
 json_t *gc_runtime_state_pid(const json_t *state, const gc_seams_t *s) {
     const json_t *st = state;
     json_t *empty = NULL;
@@ -334,13 +334,13 @@ json_t *gc_runtime_state_pid(const json_t *state, const gc_seams_t *s) {
     return ret;
 }
 
-/* PoP: gc_host_decision_exit_code @ hermes_cli/gateway.py:_host_decision_exit_code */
+/* PoP: gc_host_decision_exit_code @ slermes_cli/gateway.py:_host_decision_exit_code */
 json_t *gc_host_decision_exit_code(const json_t *decision) {
     bool transient = is_obj(decision) ? json_get_bool(decision, "transient", false) : false;
     return json_number(transient ? 75 : 78);
 }
 
-/* PoP: gc_print_info_lines @ hermes_cli/gateway.py:_print_info_lines */
+/* PoP: gc_print_info_lines @ slermes_cli/gateway.py:_print_info_lines */
 json_t *gc_print_info_lines(const json_t *lines, const gc_seams_t *s) {
     if (is_arr(lines)) {
         for (size_t i = 0; i < lines->c.count; i++) {
@@ -354,7 +354,7 @@ json_t *gc_print_info_lines(const json_t *lines, const gc_seams_t *s) {
     return NULL;
 }
 
-/* PoP: gc_print_indented @ hermes_cli/gateway.py:_print_indented */
+/* PoP: gc_print_indented @ slermes_cli/gateway.py:_print_indented */
 json_t *gc_print_indented(const char *text, const gc_seams_t *s) {
     json_t *ls = gc_splitlines(text ? text : "");
     for (size_t i = 0; i < ls->c.count; i++) {
@@ -370,9 +370,9 @@ json_t *gc_print_indented(const char *text, const gc_seams_t *s) {
     return NULL;
 }
 
-/* PoP: gc_current_profile_name @ hermes_cli/gateway.py:_current_profile_name */
+/* PoP: gc_current_profile_name @ slermes_cli/gateway.py:_current_profile_name */
 json_t *gc_current_profile_name(const gc_seams_t *s) {
-    json_t *home = gc_call(s, "get_hermes_home", gc_args0());
+    json_t *home = gc_call(s, "get_slermes_home", gc_args0());
     if (gc_is_raise(home)) return home;
     json_t *args = gc_args0();
     {
@@ -392,7 +392,7 @@ json_t *gc_current_profile_name(const gc_seams_t *s) {
 
 /* ── systemd flows ── */
 
-/* PoP: gc_systemd_unit_is_active @ hermes_cli/gateway.py:_systemd_unit_is_active */
+/* PoP: gc_systemd_unit_is_active @ slermes_cli/gateway.py:_systemd_unit_is_active */
 json_t *gc_systemd_unit_is_active(bool system, const gc_seams_t *s) {
     json_t *a = gc_args0(); gc_set_bool(a, "system", system);
     json_t *up = gc_call(s, "get_systemd_unit_path", a);
@@ -431,7 +431,7 @@ json_t *gc_systemd_unit_is_active(bool system, const gc_seams_t *s) {
     return json_bool(active);
 }
 
-/* PoP: gc_systemctl_show @ hermes_cli/gateway.py:_systemctl_show */
+/* PoP: gc_systemctl_show @ slermes_cli/gateway.py:_systemctl_show */
 json_t *gc_systemctl_show(const json_t *properties, bool system, const gc_seams_t *s) {
     json_t *svc = gc_call(s, "get_service_name", gc_args0());
     if (gc_is_raise(svc)) {
@@ -494,7 +494,7 @@ json_t *gc_systemctl_show(const json_t *properties, bool system, const gc_seams_
     return ret;
 }
 
-/* PoP: gc_systemd_unit_installed @ hermes_cli/gateway.py:_systemd_unit_installed */
+/* PoP: gc_systemd_unit_installed @ slermes_cli/gateway.py:_systemd_unit_installed */
 json_t *gc_systemd_unit_installed(const gc_seams_t *s) {
     json_t *sup = gc_call(s, "supports_systemd_services", gc_args0());
     if (gc_is_raise(sup)) return sup;
@@ -522,7 +522,7 @@ json_t *gc_systemd_unit_installed(const gc_seams_t *s) {
     return json_bool(false);
 }
 
-/* PoP: gc_agent_timeout_setting @ hermes_cli/gateway.py:_agent_timeout_setting */
+/* PoP: gc_agent_timeout_setting @ slermes_cli/gateway.py:_agent_timeout_setting */
 json_t *gc_agent_timeout_setting(const char *env_var, const char *key, const gc_seams_t *s) {
     json_t *ea = gc_args0(); gc_set_str(ea, "name", env_var);
     json_t *env_raw = gc_call(s, "os_getenv", ea);
@@ -561,7 +561,7 @@ json_t *gc_agent_timeout_setting(const char *env_var, const char *key, const gc_
     return ret;
 }
 
-/* PoP: gc_systemd_scope_preamble @ hermes_cli/gateway.py:_systemd_scope_preamble */
+/* PoP: gc_systemd_scope_preamble @ slermes_cli/gateway.py:_systemd_scope_preamble */
 json_t *gc_systemd_scope_preamble(const char *action, bool system,
                                   bool require_installed, bool preflight_user,
                                   const gc_seams_t *s) {
@@ -591,8 +591,8 @@ json_t *gc_systemd_scope_preamble(const char *action, bool system,
     return json_bool(eff);
 }
 
-/* PoP: gc_retire_hermes_replace_dropin @ hermes_cli/gateway.py:_retire_hermes_replace_dropin */
-json_t *gc_retire_hermes_replace_dropin(bool system, const gc_seams_t *s) {
+/* PoP: gc_retire_slermes_replace_dropin @ slermes_cli/gateway.py:_retire_slermes_replace_dropin */
+json_t *gc_retire_slermes_replace_dropin(bool system, const gc_seams_t *s) {
     json_t *a = gc_args0(); gc_set_bool(a, "system", system);
     json_t *up = gc_call(s, "get_systemd_unit_path", a);
     if (gc_is_raise(up)) return up;
@@ -637,7 +637,7 @@ json_t *gc_retire_hermes_replace_dropin(bool system, const gc_seams_t *s) {
     } \
 } while (0)
 
-/* PoP: gc_host_multiplexer_serving @ hermes_cli/gateway.py:host_multiplexer_serving */
+/* PoP: gc_host_multiplexer_serving @ slermes_cli/gateway.py:host_multiplexer_serving */
 json_t *gc_host_multiplexer_serving(const char *profile_name, const gc_seams_t *s) {
     json_t *name = NULL, *gateway = NULL, *home = NULL, *desc = NULL, *r = NULL, *ret = NULL;
     if (profile_name) name = json_string(profile_name);
@@ -650,7 +650,7 @@ json_t *gc_host_multiplexer_serving(const char *profile_name, const gc_seams_t *
     gateway = gc_call(s, "host_gateway_serving", a);
     GC_TRY_RAISE(gateway);
     if (!jpresent(gateway)) { ret = NULL; goto done; }
-    home = gc_call(s, "get_hermes_home", gc_args0());
+    home = gc_call(s, "get_slermes_home", gc_args0());
     GC_TRY_RAISE(home);
     json_t *la = gc_args0();
     gc_set_str(la, "owner_home", json_get_str(gateway, "home", NULL));
@@ -662,7 +662,7 @@ json_t *gc_host_multiplexer_serving(const char *profile_name, const gc_seams_t *
         desc = gc_call(s, "gateway.describe", gc_args0());
         GC_TRY_RAISE(desc);
         json_t *da = gc_args0();
-        gc_set_str(da, "msg", "Host gateway %s belongs to another Hermes home; not ours");
+        gc_set_str(da, "msg", "Host gateway %s belongs to another Slermes home; not ours");
         json_t *arr = json_array();
         json_append(arr, json_string(jstr(desc) ? jstr(desc) : ""));
         json_set(da, "args", arr);
@@ -687,13 +687,13 @@ done:
     return ret;
 }
 
-/* PoP: gc_served_by_another_host_gateway @ hermes_cli/gateway.py:_served_by_another_host_gateway */
+/* PoP: gc_served_by_another_host_gateway @ slermes_cli/gateway.py:_served_by_another_host_gateway */
 json_t *gc_served_by_another_host_gateway(const char *profile_name, const gc_seams_t *s) {
     json_t *gateway = gc_host_multiplexer_serving(profile_name, s);
     if (gc_is_raise(gateway)) return gateway;
     if (!jpresent(gateway)) return NULL;
     json_t *ph = NULL, *sm = NULL, *ret = NULL;
-    ph = gc_call(s, "get_process_hermes_home", gc_args0());
+    ph = gc_call(s, "get_process_slermes_home", gc_args0());
     if (gc_is_raise(ph)) {
         if (gc_is_base_exc(gc_raise_class(ph))) { ret = ph; ph = NULL; goto done; }
         goto catch;
@@ -701,7 +701,7 @@ json_t *gc_served_by_another_host_gateway(const char *profile_name, const gc_sea
     json_t *sa = gc_args0();
     gc_set_str(sa, "left", json_get_str(gateway, "home", NULL));
     gc_set_str(sa, "right", jstr(ph));
-    sm = gc_call(s, "same_hermes_home", sa);
+    sm = gc_call(s, "same_slermes_home", sa);
     if (gc_is_raise(sm)) {
         if (gc_is_base_exc(gc_raise_class(sm))) { ret = sm; sm = NULL; goto done; }
         goto catch;
@@ -725,7 +725,7 @@ done:
     return ret;
 }
 
-/* PoP: gc_host_multiplexer_for_all_verb @ hermes_cli/gateway.py:_host_multiplexer_for_all_verb */
+/* PoP: gc_host_multiplexer_for_all_verb @ slermes_cli/gateway.py:_host_multiplexer_for_all_verb */
 json_t *gc_host_multiplexer_for_all_verb(const gc_seams_t *s) {
     json_t *g = gc_call(s, "host_gateway", gc_args0());
     if (gc_is_raise(g)) {
@@ -742,10 +742,10 @@ json_t *gc_host_multiplexer_for_all_verb(const gc_seams_t *s) {
     return g;
 }
 
-/* PoP: gc_host_multiplexer_is_ours @ hermes_cli/gateway.py:_host_multiplexer_is_ours */
+/* PoP: gc_host_multiplexer_is_ours @ slermes_cli/gateway.py:_host_multiplexer_is_ours */
 json_t *gc_host_multiplexer_is_ours(const json_t *owner, const gc_seams_t *s) {
     if (!jpresent(owner)) return json_bool(false);  /* owner.home AttributeError -> except */
-    json_t *ph = gc_call(s, "get_process_hermes_home", gc_args0());
+    json_t *ph = gc_call(s, "get_process_slermes_home", gc_args0());
     if (gc_is_raise(ph)) {
         if (gc_is_base_exc(gc_raise_class(ph))) return ph;
         json_free(ph); return json_bool(false);
@@ -761,7 +761,7 @@ json_t *gc_host_multiplexer_is_ours(const json_t *owner, const gc_seams_t *s) {
         gc_set_str(sa, "right", nr);
         free(nl); free(nr);
     }
-    json_t *sm = gc_call(s, "same_hermes_home", sa);
+    json_t *sm = gc_call(s, "same_slermes_home", sa);
     json_free(ph);
     if (gc_is_raise(sm)) {
         if (gc_is_base_exc(gc_raise_class(sm))) return sm;
@@ -772,7 +772,7 @@ json_t *gc_host_multiplexer_is_ours(const json_t *owner, const gc_seams_t *s) {
     return ret;
 }
 
-/* PoP: gc_print_unfolded_gateway_note @ hermes_cli/gateway.py:_print_unfolded_gateway_note */
+/* PoP: gc_print_unfolded_gateway_note @ slermes_cli/gateway.py:_print_unfolded_gateway_note */
 json_t *gc_print_unfolded_gateway_note(const json_t *owner, const gc_seams_t *s) {
     /* The comprehension evaluates the iterable find_gateway_pids(all_profiles=True)
      * FIRST; owner.pid is read lazily in the filter afterwards. So the find seam
@@ -808,14 +808,14 @@ json_t *gc_print_unfolded_gateway_note(const json_t *owner, const gc_seams_t *s)
     if (gc_is_raise(r1)) return r1;
     json_free(r1);
     json_t *a2 = gc_args0();
-    gc_set_str(a2, "text", "  They were left running; fold them in with: hermes gateway migrate --multiplex");
+    gc_set_str(a2, "text", "  They were left running; fold them in with: slermes gateway migrate --multiplex");
     json_t *r2 = gc_call(s, "print", a2);
     if (gc_is_raise(r2)) return r2;
     json_free(r2);
     return NULL;
 }
 
-/* PoP: gc_stop_host_multiplexer @ hermes_cli/gateway.py:_stop_host_multiplexer */
+/* PoP: gc_stop_host_multiplexer @ slermes_cli/gateway.py:_stop_host_multiplexer */
 json_t *gc_stop_host_multiplexer(const json_t *owner, const gc_seams_t *s) {
     json_t *stopped = gc_call(s, "kill_gateway_processes", gc_args0());
     if (gc_is_raise(stopped)) return stopped;
@@ -838,7 +838,7 @@ json_t *gc_stop_host_multiplexer(const json_t *owner, const gc_seams_t *s) {
     return json_number(1);
 }
 
-/* PoP: gc_print_multiplex_standalone_reason @ hermes_cli/gateway.py:_print_multiplex_standalone_reason */
+/* PoP: gc_print_multiplex_standalone_reason @ slermes_cli/gateway.py:_print_multiplex_standalone_reason */
 json_t *gc_print_multiplex_standalone_reason(const gc_seams_t *s) {
     json_t *lines = gc_call(s, "recorded_standalone_warning_lines", gc_args0());
     if (gc_is_raise(lines)) return lines;
@@ -855,7 +855,7 @@ json_t *gc_print_multiplex_standalone_reason(const gc_seams_t *s) {
     return NULL;
 }
 
-/* PoP: gc_print_served_ingress_urls @ hermes_cli/gateway.py:_print_served_ingress_urls */
+/* PoP: gc_print_served_ingress_urls @ slermes_cli/gateway.py:_print_served_ingress_urls */
 json_t *gc_print_served_ingress_urls(const char *profile, const gc_seams_t *s) {
     json_t *ua = gc_args0(); gc_set_str(ua, "profile", profile);
     json_t *urls = gc_call(s, "served_profile_ingress_urls", ua);
@@ -919,7 +919,7 @@ static json_t *gc_emit_named(const gc_seams_t *s, const char *name, const char *
 }
 #define GC_PROP(var) do { if (gc_is_raise(var)) { ret = (var); (var) = NULL; goto done; } } while (0)
 
-/* PoP: gc_served_profile_needs_no_service @ hermes_cli/gateway.py:_served_profile_needs_no_service */
+/* PoP: gc_served_profile_needs_no_service @ slermes_cli/gateway.py:_served_profile_needs_no_service */
 json_t *gc_served_profile_needs_no_service(const gc_seams_t *s) {
     json_t *ret = NULL, *r = NULL, *home = NULL, *cpn = NULL, *msg = NULL;
     r = gc_call(s, "named_profile_served", gc_args0());
@@ -929,7 +929,7 @@ json_t *gc_served_profile_needs_no_service(const gc_seams_t *s) {
         ret = gc_named_profile_refused_under_multiplexer(false, s);
         goto done;
     }
-    home = gc_call(s, "get_hermes_home", gc_args0());
+    home = gc_call(s, "get_slermes_home", gc_args0());
     GC_PROP(home);
     json_t *pa = gc_args0(); gc_set_str(pa, "home", jstr(home));
     r = gc_call(s, "profile_is_standalone", pa);
@@ -966,7 +966,7 @@ done:
     return ret;
 }
 
-/* PoP: gc_named_profile_refused_under_multiplexer @ hermes_cli/gateway.py:_named_profile_refused_under_multiplexer */
+/* PoP: gc_named_profile_refused_under_multiplexer @ slermes_cli/gateway.py:_named_profile_refused_under_multiplexer */
 json_t *gc_named_profile_refused_under_multiplexer(bool force, const gc_seams_t *s) {
     if (force) return json_bool(false);
     json_t *ret = NULL, *suffix = NULL, *owner = NULL, *r = NULL;
@@ -979,7 +979,7 @@ json_t *gc_named_profile_refused_under_multiplexer(bool force, const gc_seams_t 
         if (gc_is_base_exc(gc_raise_class(suffix))) { ret = suffix; suffix = NULL; goto done; }
         ret = json_bool(false); goto done;
     }
-    home1 = gc_call(s, "get_hermes_home", gc_args0());
+    home1 = gc_call(s, "get_slermes_home", gc_args0());
     if (gc_is_raise(home1)) { if (gc_is_base_exc(gc_raise_class(home1))) { ret = home1; home1 = NULL; goto done; } ret = json_bool(false); goto done; }
     json_t *a1 = gc_args0();
     {
@@ -994,14 +994,14 @@ json_t *gc_named_profile_refused_under_multiplexer(bool force, const gc_seams_t 
     if (gc_is_raise(pnfh1)) { if (gc_is_base_exc(gc_raise_class(pnfh1))) { ret = pnfh1; pnfh1 = NULL; goto done; } ret = json_bool(false); goto done; }
     bool cond1 = jpresent(pnfh1) && strcmp(jstr(pnfh1) ? jstr(pnfh1) : "", "default") != 0;
     if (cond1) {
-        home2 = gc_call(s, "get_hermes_home", gc_args0());
+        home2 = gc_call(s, "get_slermes_home", gc_args0());
         if (gc_is_raise(home2)) { if (gc_is_base_exc(gc_raise_class(home2))) { ret = home2; home2 = NULL; goto done; } ret = json_bool(false); goto done; }
         json_t *a2 = gc_args0(); gc_set_str(a2, "home", jstr(home2));
         pis = gc_call(s, "profile_is_standalone", a2);
         if (gc_is_raise(pis)) { if (gc_is_base_exc(gc_raise_class(pis))) { ret = pis; pis = NULL; goto done; } ret = json_bool(false); goto done; }
         standalone = jtruth(pis);
     }
-    home3 = gc_call(s, "get_hermes_home", gc_args0());
+    home3 = gc_call(s, "get_slermes_home", gc_args0());
     if (gc_is_raise(home3)) { if (gc_is_base_exc(gc_raise_class(home3))) { ret = home3; home3 = NULL; goto done; } ret = json_bool(false); goto done; }
     json_t *a3 = gc_args0(); gc_set_str(a3, "home", jstr(home3));
     pnfh2 = gc_call(s, "profile_name_for_home", a3);
@@ -1060,39 +1060,39 @@ json_t *gc_named_profile_refused_under_multiplexer(bool force, const gc_seams_t 
         r = gc_print_text(s, "  Manage the host gateway instead:"); GC_PROP(r); json_free(r); r = NULL;
         r = gc_print_text(s, NULL); GC_PROP(r); json_free(r); r = NULL;
         const char *label = jpresent(owner) ? json_get_str(owner, "profile_label", "default") : "default";
-        char *m = xsf("    hermes -p %s gateway restart", label);
+        char *m = xsf("    slermes -p %s gateway restart", label);
         r = gc_print_text(s, m); free(m); GC_PROP(r); json_free(r); r = NULL;
     } else {
         r = gc_print_text(s, "  Install or start the host gateway from the default profile; it serves this one too:"); GC_PROP(r); json_free(r); r = NULL;
         r = gc_print_text(s, NULL); GC_PROP(r); json_free(r); r = NULL;
-        r = gc_print_text(s, "    hermes gateway install"); GC_PROP(r); json_free(r); r = NULL;
+        r = gc_print_text(s, "    slermes gateway install"); GC_PROP(r); json_free(r); r = NULL;
         r = gc_print_text(s, NULL); GC_PROP(r); json_free(r); r = NULL;
         r = gc_print_text(s, "  Or fold an existing per-profile fleet onto one host gateway:"); GC_PROP(r); json_free(r); r = NULL;
         r = gc_print_text(s, NULL); GC_PROP(r); json_free(r); r = NULL;
-        r = gc_print_text(s, "    hermes gateway migrate --multiplex"); GC_PROP(r); json_free(r); r = NULL;
+        r = gc_print_text(s, "    slermes gateway migrate --multiplex"); GC_PROP(r); json_free(r); r = NULL;
     }
     r = gc_print_text(s, NULL); GC_PROP(r); json_free(r); r = NULL;
     r = gc_print_text(s, "  A separate per-profile gateway (for a fleet split across UNIX users or a"); GC_PROP(r); json_free(r); r = NULL;
     {
-        char *m = xsf("  HERMES_HOME outside profiles/) needs --force:  hermes -p %s gateway install --force", suf);
+        char *m = xsf("  SLERMES_HOME outside profiles/) needs --force:  slermes -p %s gateway install --force", suf);
         r = gc_print_text(s, m); free(m); GC_PROP(r); json_free(r); r = NULL;
     }
     r = gc_print_text(s, NULL); GC_PROP(r); json_free(r); r = NULL;
     r = gc_print_text(s, "  Temporary compatibility path while multiplexing gaps are closed: set"); GC_PROP(r); json_free(r); r = NULL;
-    home4 = gc_call(s, "get_hermes_home", gc_args0());
+    home4 = gc_call(s, "get_slermes_home", gc_args0());
     GC_PROP(home4);
     json_t *da = gc_args0(); gc_set_str(da, "home", jstr(home4));
-    dh = gc_call(s, "display_hermes_home", da);
+    dh = gc_call(s, "display_slermes_home", da);
     GC_PROP(dh);
     {
-        /* LIVE: f"... {display_hermes_home(...)}/config.yaml" renders a None
+        /* LIVE: f"... {display_slermes_home(...)}/config.yaml" renders a None
          * result as the literal "None", never an empty string. */
         char *m = xsf("  gateway.standalone: true in %s/config.yaml,", jstr(dh) ? jstr(dh) : "None");
         r = gc_print_text(s, m); free(m); GC_PROP(r); json_free(r); r = NULL;
     }
     r = gc_print_text(s, "  then wait for the host gateway to rescan (<=30s) or send its rescan-profiles control verb."); GC_PROP(r); json_free(r); r = NULL;
     {
-        char *m = xsf("  (%s)", "gateway.standalone is a temporary compatibility shim while multiplexing gaps are fixed; it will be removed once they are \xe2\x80\x94 plan to fold this profile with `hermes gateway migrate --multiplex`.");
+        char *m = xsf("  (%s)", "gateway.standalone is a temporary compatibility shim while multiplexing gaps are fixed; it will be removed once they are \xe2\x80\x94 plan to fold this profile with `slermes gateway migrate --multiplex`.");
         r = gc_print_text(s, m); free(m); GC_PROP(r); json_free(r); r = NULL;
     }
     ret = json_bool(true);
@@ -1104,11 +1104,11 @@ done:
     return ret;
 }
 
-/* PoP: gc_attach_to_host_gateway_or_guard @ hermes_cli/gateway.py:_attach_to_host_gateway_or_guard */
+/* PoP: gc_attach_to_host_gateway_or_guard @ slermes_cli/gateway.py:_attach_to_host_gateway_or_guard */
 json_t *gc_attach_to_host_gateway_or_guard(bool force, bool replace, const gc_seams_t *s) {
     json_t *ret = NULL, *home = NULL, *decision = NULL, *r = NULL;
     if (force) { ret = NULL; goto done; }
-    home = gc_call(s, "get_hermes_home", gc_args0());
+    home = gc_call(s, "get_slermes_home", gc_args0());
     if (gc_is_raise(home)) {
         if (gc_is_base_exc(gc_raise_class(home))) { ret = home; home = NULL; goto done; }
         goto probe_catch;
@@ -1195,7 +1195,7 @@ static json_t *gc_exc_projection(const json_t *spec) {
     return e;
 }
 
-/* PoP: gc_systemd_reset_and_run @ hermes_cli/gateway.py:_systemd_reset_and_run */
+/* PoP: gc_systemd_reset_and_run @ slermes_cli/gateway.py:_systemd_reset_and_run */
 json_t *gc_systemd_reset_and_run(const char *action, bool system,
                                  const json_t *previous_pid, const gc_seams_t *s) {
     json_t *ret = NULL, *svc = NULL, *r = NULL, *result = NULL, *scope = NULL;
@@ -1250,7 +1250,7 @@ json_t *gc_systemd_reset_and_run(const char *action, bool system,
             scope = gc_call(s, "service_scope_label", sa);
             GC_PROP(scope);
             char *m = xsf("Gateway %s service is still restarting after 90s; "
-                          "check `hermes gateway status` or logs for final state.",
+                          "check `slermes gateway status` or logs for final state.",
                           jstr(scope) ? jstr(scope) : "");
             r = gc_print_text(s, m); free(m);
             GC_PROP(r); json_free(r); r = NULL;

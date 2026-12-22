@@ -1,7 +1,7 @@
 #ifndef NOC_W11_REDACTVAUL_87F037_H
 #define NOC_W11_REDACTVAUL_87F037_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of agent/redact_vault_values.py.  Every symbol is prefixed
  * w11_redactvaul_87f037_.  Each function takes one borrowed json_t *args

@@ -17,9 +17,9 @@
  * _GNU_SOURCE to declare them; glibc exposes them by default. */
 #define _GNU_SOURCE
 #include "process_bootstrap.h"
-#include "hermes_proxy_utils.h"
-#include "hermes_http.h"
-#include "hermes_logger.h"
+#include "slermes_proxy_utils.h"
+#include "slermes_http.h"
+#include "slermes_logger.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -57,7 +57,7 @@ static const char *ci_strstr(const char *haystack, const char *needle) {
 const void *load_openai_cls(void) {
     /* C's OpenAI-compatible client is built into the provider system via
      * libhttp. The OpenAI Python SDK class is not instantiable from C. */
-    hermes_log(LOG_DEBUG, "process_bootstrap",
+    slermes_log(LOG_DEBUG, "process_bootstrap",
                "load_openai_cls: OpenAI SDK not available in C, returning NULL");
     return NULL;
 }
@@ -157,7 +157,7 @@ void install_safe_stdio(void) {
     /* Ignore SIGPIPE so broken-pipe writes return EPIPE instead of killing
      * the process; safe_writer_write/flush swallow EPIPE explicitly. */
     signal(SIGPIPE, SIG_IGN);
-    hermes_log(LOG_DEBUG, "process_bootstrap",
+    slermes_log(LOG_DEBUG, "process_bootstrap",
                "install_safe_stdio: SIGPIPE set to SIG_IGN (stdio is crash-resistant)");
 }
 
@@ -196,7 +196,7 @@ struct http_t *build_keepalive_http_client(const char *base_url,
 }
 
 /* PoP: _uses_codex_cloud_transport @ agent/process_bootstrap.py:_uses_codex_cloud_transport */
-int hermes_agent_process_bootstrap_uses_codex_cloud_transport(const char *base_url) {
+int slermes_agent_process_bootstrap_uses_codex_cloud_transport(const char *base_url) {
     /* base_url_hostname(base_url).lower() == "chatgpt.com" AND "/backend-api/codex" in
      * str(base_url).lower(). The old body was a strcasestr() SUBSTRING test, which is
      * exactly what python's docstring warns against: https://chatgpt.com.evil.com and

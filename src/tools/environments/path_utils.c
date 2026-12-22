@@ -1,5 +1,5 @@
 /*
- * path_utils.c — C port of upstream Hermes tools/environments/path_utils.py.
+ * path_utils.c — C port of upstream Slermes tools/environments/path_utils.py.
  * PoP: sanitizeid_sanitize_task_id_for_path @ tools/environments/path_utils.py:sanitize_task_id_for_path
  */
 #include "noc_sanitizeid.h"

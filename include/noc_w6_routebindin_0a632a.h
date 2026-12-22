@@ -1,7 +1,7 @@
 #ifndef NOC_W6_ROUTEBINDIN_0A632A_H
 #define NOC_W6_ROUTEBINDIN_0A632A_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of the client-resolution decision of agent/route_binding.py:
  * resolve_route_entry_client. The heavyweight collaborators (credential pool,

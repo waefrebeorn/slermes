@@ -75,8 +75,8 @@
  *  - message/category in _from_tsserver: str|number|bool (str() projection);
  *    line/offset: number|bool or absent (null/str/list/dict -> TypeError).
  *    Numeric error-message receivers are INTEGERS (int vs float type names).
- *  - truncate/report_for_file/with_hermes_node_path results: str (truncate,
- *    report_for_file) / object with "PATH" (with_hermes_node_path) or raises.
+ *  - truncate/report_for_file/with_slermes_node_path results: str (truncate,
+ *    report_for_file) / object with "PATH" (with_slermes_node_path) or raises.
  *
  * ASCII scope; integral floats == ints (libjson serializes integral doubles
  * as integers; the oracle's canon normalizes integral floats to ints).
@@ -703,13 +703,13 @@ static json_t *lt_run_managed_node_linter(const lt_seams_t *sp, const json_t *sl
         free(m);
         return e;
     }
-    /* executable = shutil.which(tool, path=with_hermes_node_path({"PATH":""})["PATH"]) */
+    /* executable = shutil.which(tool, path=with_slermes_node_path({"PATH":""})["PATH"]) */
     json_t *env0 = json_object();
     json_set(env0, "PATH", json_string(""));
     json_t *a = lt_args();
     lt_j(a, "env", env0);
     json_free(env0);
-    json_t *r1 = lt_call(sp, "with_hermes_node_path", a);
+    json_t *r1 = lt_call(sp, "with_slermes_node_path", a);
     if (lt_raised(r1)) return r1;
     if (!r1 || r1->type != JSON_OBJECT) {
         char *m;
@@ -756,12 +756,12 @@ static json_t *lt_run_managed_node_linter(const lt_seams_t *sp, const json_t *sl
             cwd = c2;
         }
     }
-    /* env=with_hermes_node_path(hermes_subprocess_env()) */
-    json_t *henv = lt_call(sp, "hermes_subprocess_env", lt_args());
+    /* env=with_slermes_node_path(slermes_subprocess_env()) */
+    json_t *henv = lt_call(sp, "slermes_subprocess_env", lt_args());
     if (lt_raised(henv)) { json_free(exe); json_free(cwd); json_free(pathn); return henv; }
     a = lt_args();
     lt_j(a, "env", henv);
-    json_t *env2 = lt_call(sp, "with_hermes_node_path", a);
+    json_t *env2 = lt_call(sp, "with_slermes_node_path", a);
     json_free(henv);
     if (lt_raised(env2)) { json_free(exe); json_free(cwd); json_free(pathn); return env2; }
     json_t *flags = lt_call(sp, "windows_hide_flags", lt_args());
@@ -1012,7 +1012,7 @@ static json_t *lt_sync_supported(const json_t *client) {
     const json_t *sid = lt_oget(client, "server_id");
     if (!sid || sid->type != JSON_STRING || strcmp(sid->str_val, "typescript") != 0)
         return json_bool(false);
-    const json_t *unsup = lt_oget(client, "_hermes_sync_diagnostics_unsupported");
+    const json_t *unsup = lt_oget(client, "_slermes_sync_diagnostics_unsupported");
     return json_bool(!lt_truthy(unsup));
 }
 

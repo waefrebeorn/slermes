@@ -7,12 +7,12 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w16_pluginsdis_42aa3c_is_skipped_plugin_dir @ hermes_cli/plugins_discovery.py:is_skipped_plugin_dir */
+/* PoP: w16_pluginsdis_42aa3c_is_skipped_plugin_dir @ slermes_cli/plugins_discovery.py:is_skipped_plugin_dir */
 struct json_t *w16_pluginsdis_42aa3c_is_skipped_plugin_dir(const char *name);
-/* PoP: w16_pluginsdis_42aa3c_select_entry_point_group @ hermes_cli/plugins_discovery.py:_select_entry_point_group */
+/* PoP: w16_pluginsdis_42aa3c_select_entry_point_group @ slermes_cli/plugins_discovery.py:_select_entry_point_group */
 struct json_t *w16_pluginsdis_42aa3c_select_entry_point_group(const struct json_t *entry_points,
                                                               const char *group);
-/* PoP: w16_pluginsdis_42aa3c_resolve_manifest_winners @ hermes_cli/plugins_discovery.py:resolve_manifest_winners */
+/* PoP: w16_pluginsdis_42aa3c_resolve_manifest_winners @ slermes_cli/plugins_discovery.py:resolve_manifest_winners */
 struct json_t *w16_pluginsdis_42aa3c_resolve_manifest_winners(const struct json_t *manifests);
 
 #ifdef __cplusplus

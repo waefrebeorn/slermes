@@ -22,7 +22,7 @@
  *
  * libjson-only. Self-contained: the harness #includes this file.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

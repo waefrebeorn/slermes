@@ -1,5 +1,5 @@
 /*
- * tts_tool_speaker.c -- faithful C11 port of upstream Hermes tools/tts_tool_speaker.py.
+ * tts_tool_speaker.c -- faithful C11 port of upstream Slermes tools/tts_tool_speaker.py.
  *
  * PoP: w9_ttstoolspe_4e393d_align_int16_chunks @ tools/tts_tool_speaker.py:_align_int16_chunks
  * PoP: w9_ttstoolspe_4e393d_drain_chunks      @ tools/tts_tool_speaker.py:_drain_chunks

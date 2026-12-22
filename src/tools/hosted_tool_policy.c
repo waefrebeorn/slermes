@@ -1,5 +1,5 @@
 /*
- * hosted_tool_policy.c — C port of upstream Hermes tools/hosted_tool_policy.py.
+ * hosted_tool_policy.c — C port of upstream Slermes tools/hosted_tool_policy.py.
  *
  * PoP: w11_hostedtool_48c71a_message @ tools/hosted_tool_policy.py:_message
  * PoP: w11_hostedtool_48c71a_tool_refusal @ tools/hosted_tool_policy.py:hosted_tool_refusal
@@ -13,7 +13,7 @@
  */
 #include "noc_w11_hostedtool_48c71a.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,6 +1,6 @@
 /* skills_hub_flow2.c — FLOW + leaves port of the UNCLAIMED remainder of
- * hermes_cli/skills_hub.py (the claimed siblings live in
- * hermes_cli/commands.c / partial_compress.c / hermes_cli/skills_hub.c and are
+ * slermes_cli/skills_hub.py (the claimed siblings live in
+ * slermes_cli/commands.c / partial_compress.c / slermes_cli/skills_hub.c and are
  * SEAMED or transcribed elsewhere; this wave ports the small shared helpers,
  * identifier/source resolution helpers and slash-argument parsing helpers).
  *
@@ -30,7 +30,7 @@
  * libjson-only. Self-contained: the harness #includes "cli/skills_hub_flow2.c".
  * "sh2_" prefix (the flow1 cli helpers already own cpy_/sh_/others).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -213,7 +213,7 @@ static const char *sh2_trust_style(const char *tl) {
     if (sh2_str_eq(tl, "local"))     return "dim";
     return "dim";
 }
-/* PoP: sh2_trust_cell @ hermes_cli/skills_hub.py:_trust_cell */
+/* PoP: sh2_trust_cell @ slermes_cli/skills_hub.py:_trust_cell */
 static json_t *sh2_trust_cell(sh2_ctx *ctx, json_t *in) {
     (void)ctx;
     const char *tl  = sh2_jstr(sh2_get(in, "trust_level"));
@@ -227,7 +227,7 @@ static json_t *sh2_trust_cell(sh2_ctx *ctx, json_t *in) {
 }
 
 /* text[:width] + ("..." if len(text) > width else "") — ASCII domain. */
-/* PoP: sh2_truncate @ hermes_cli/skills_hub.py:_truncate */
+/* PoP: sh2_truncate @ slermes_cli/skills_hub.py:_truncate */
 static json_t *sh2_truncate(sh2_ctx *ctx, json_t *in) {
     (void)ctx;
     const char *text = sh2_jstr(sh2_get(in, "text"));
@@ -243,7 +243,7 @@ static json_t *sh2_truncate(sh2_ctx *ctx, json_t *in) {
 }
 
 /* ("Identifier", {"style":style,"overflow":"fold","no_wrap":False}) */
-/* PoP: sh2_ident_col @ hermes_cli/skills_hub.py:_ident_col */
+/* PoP: sh2_ident_col @ slermes_cli/skills_hub.py:_ident_col */
 static json_t *sh2_ident_col(sh2_ctx *ctx, json_t *in) {
     (void)ctx;
     const char *style = sh2_jstr(sh2_get(in, "style"));
@@ -258,7 +258,7 @@ static json_t *sh2_ident_col(sh2_ctx *ctx, json_t *in) {
 }
 
 /* {f: getattr(r, f) for f in fields} — all fields present in fixture domain. */
-/* PoP: sh2_row @ hermes_cli/skills_hub.py:_row */
+/* PoP: sh2_row @ slermes_cli/skills_hub.py:_row */
 static json_t *sh2_row(sh2_ctx *ctx, json_t *in) {
     (void)ctx;
     json_t *r = sh2_get(in, "r");
@@ -284,7 +284,7 @@ static json_t *sh2_slug_key_impl(const char *s) {
     buf[n] = '\0';
     return json_string(buf);
 }
-/* PoP: sh2_slug_key @ hermes_cli/skills_hub.py:_slug_key */
+/* PoP: sh2_slug_key @ slermes_cli/skills_hub.py:_slug_key */
 static json_t *sh2_slug_key(sh2_ctx *ctx, json_t *in) {
     (void)ctx;
     return sh2_slug_key_impl(sh2_jstr(sh2_get(in, "text")));
@@ -296,7 +296,7 @@ static const char *sh2_identifier_slug_impl(const char *s) {
     for (const char *p = s; *p; p++) if (*p == '/') last = p;
     return last ? last + 1 : s;
 }
-/* PoP: sh2_identifier_slug @ hermes_cli/skills_hub.py:_identifier_slug */
+/* PoP: sh2_identifier_slug @ slermes_cli/skills_hub.py:_identifier_slug */
 static json_t *sh2_identifier_slug(sh2_ctx *ctx, json_t *in) {
     (void)ctx;
     return json_string(sh2_identifier_slug_impl(sh2_jstr(sh2_get(in, "identifier"))));
@@ -314,7 +314,7 @@ static void sh2_ascii_strip(const char *s, char *out, size_t outsz) {
 
 /* _exact_name_hits(results, name): exact (stripped/lowered) name first, then
  * separator-insensitive slug of display name or identifier trailing slug. */
-/* PoP: sh2_exact_name_hits @ hermes_cli/skills_hub.py:_exact_name_hits */
+/* PoP: sh2_exact_name_hits @ slermes_cli/skills_hub.py:_exact_name_hits */
 static json_t *sh2_exact_name_hits(sh2_ctx *ctx, json_t *in) {
     (void)ctx;
     json_t *results = sh2_get(in, "results");
@@ -351,7 +351,7 @@ static json_t *sh2_exact_name_hits(sh2_ctx *ctx, json_t *in) {
 
 /* any(getattr(src,"is_rate_limited",False) or
  *     getattr(getattr(src,"github",None),"is_rate_limited",False) for src in sources) */
-/* PoP: sh2_hub_rate_limited @ hermes_cli/skills_hub.py:_hub_rate_limited */
+/* PoP: sh2_hub_rate_limited @ slermes_cli/skills_hub.py:_hub_rate_limited */
 static json_t *sh2_hub_rate_limited(sh2_ctx *ctx, json_t *in) {
     (void)ctx;
     json_t *sources = sh2_get(in, "sources");
@@ -371,7 +371,7 @@ static json_t *sh2_hub_rate_limited(sh2_ctx *ctx, json_t *in) {
 
 /* next((r for src in sources
  *   if isinstance(r := getattr(getattr(src,"auth",None),"rejected",None), list) and r), []) */
-/* PoP: sh2_hub_rejected_credentials @ hermes_cli/skills_hub.py:_hub_rejected_credentials */
+/* PoP: sh2_hub_rejected_credentials @ slermes_cli/skills_hub.py:_hub_rejected_credentials */
 static json_t *sh2_hub_rejected_credentials(sh2_ctx *ctx, json_t *in) {
     (void)ctx;
     json_t *sources = sh2_get(in, "sources");
@@ -387,7 +387,7 @@ static json_t *sh2_hub_rejected_credentials(sh2_ctx *ctx, json_t *in) {
 
 /* (getattr(bundle,"metadata",None) or {}).get("upstream_repo")
  *   if bundle.source == "official" else None */
-/* PoP: sh2_upstream_repo @ hermes_cli/skills_hub.py:_upstream_repo */
+/* PoP: sh2_upstream_repo @ slermes_cli/skills_hub.py:_upstream_repo */
 static json_t *sh2_upstream_repo(sh2_ctx *ctx, json_t *in) {
     (void)ctx;
     json_t *bundle = sh2_get(in, "bundle");
@@ -416,7 +416,7 @@ static json_t *sh2_opt_value_impl(const json_t *args, const char *flag,
     if (!first) return json_string(def ? def : "");
     return json_string(last ? found : first);
 }
-/* PoP: sh2_opt_value @ hermes_cli/skills_hub.py:_opt_value */
+/* PoP: sh2_opt_value @ slermes_cli/skills_hub.py:_opt_value */
 static json_t *sh2_opt_value(sh2_ctx *ctx, json_t *in) {
     (void)ctx;
     json_t *dv = sh2_get(in, "default");
@@ -451,14 +451,14 @@ static json_t *sh2_int_or_impl(sh2_ctx *ctx, const char *text, long def) {
     if (sh2_exc_is_value_error(ctx)) { sh2_exc_clear(ctx); return json_number((double)def); }
     return json_null(); /* unreachable */
 }
-/* PoP: sh2_int_or @ hermes_cli/skills_hub.py:_int_or */
+/* PoP: sh2_int_or @ slermes_cli/skills_hub.py:_int_or */
 static json_t *sh2_int_or(sh2_ctx *ctx, json_t *in) {
     long def = (long)sh2_num(sh2_get(in, "default"));
     return sh2_int_or_impl(ctx, sh2_jstr(sh2_get(in, "text")), def);
 }
 
 /* _opt_int = _int_or(_opt_value(args, flag, str(default), last=True), default) */
-/* PoP: sh2_opt_int @ hermes_cli/skills_hub.py:_opt_int */
+/* PoP: sh2_opt_int @ slermes_cli/skills_hub.py:_opt_int */
 static json_t *sh2_opt_int(sh2_ctx *ctx, json_t *in) {
     long def = (long)sh2_num(sh2_get(in, "default"));
     char dbuf[64];
@@ -470,7 +470,7 @@ static json_t *sh2_opt_int(sh2_ctx *ctx, json_t *in) {
 }
 
 /* args[0] if args and not args[0].startswith("--") else None */
-/* PoP: sh2_first_positional @ hermes_cli/skills_hub.py:_first_positional */
+/* PoP: sh2_first_positional @ slermes_cli/skills_hub.py:_first_positional */
 static json_t *sh2_first_positional(sh2_ctx *ctx, json_t *in) {
     (void)ctx;
     json_t *args = sh2_get(in, "args");

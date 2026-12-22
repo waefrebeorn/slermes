@@ -5,14 +5,14 @@
  * context-engine notification staging, and compression telemetry.
  *
  * Reuses (does not duplicate): context.c's context_compressor__* summary
- * classifiers and hermes_state_locks.c's compression-lock surface.
+ * classifiers and slermes_state_locks.c's compression-lock surface.
  */
 #ifndef SLERMES_CONVERSATION_COMPRESSION_H
 #define SLERMES_CONVERSATION_COMPRESSION_H
 
 #include <stdbool.h>
 #include "json.h"
-#include "hermes_state_db.h"
+#include "slermes_state_db.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -86,14 +86,14 @@ void cc_restore_compressor_attempt_state(json_t *state,
                                          const json_t *snapshot,
                                          bool durable_cooldown_authoritative,
                                          const json_t *durable_cooldown_state,
-                                         hermes_state_db_t *db,
+                                         slermes_state_db_t *db,
                                          const char *session_id);
 /* _capture_authoritative_cooldown_under_lease: refresh + snapshot the built-in
  * durable cooldown state under the session lease. Returns authoritative flag
  * and a fresh durable-state object (caller frees *out_durable_state). */
 void cc_capture_authoritative_cooldown_under_lease(json_t *state,
                                                    json_t *attempt_snapshot,
-                                                   hermes_state_db_t *db,
+                                                   slermes_state_db_t *db,
                                                    const char *session_id,
                                                    bool *out_authoritative,
                                                    json_t **out_durable_state);
@@ -131,19 +131,19 @@ typedef struct {
 bool cc_compression_skipped_due_to_lock(const cc_lock_skip_signal_t *sig);
 
 /* ── Rotation recovery ───────────────────────────────────────────────── */
-bool cc_session_was_rotated_by_compression(hermes_state_db_t *db,
+bool cc_session_was_rotated_by_compression(slermes_state_db_t *db,
                                            const char *session_id);
 
 /* _adopt_live_compression_child: resolve→load→revalidate→mutate ordering.
  * On success returns the recovered conversation (json array, caller frees)
  * and writes the adopted child id to *out_child_id (caller frees). */
-json_t *cc_adopt_live_compression_child(hermes_state_db_t *db,
+json_t *cc_adopt_live_compression_child(slermes_state_db_t *db,
                                         const char *parent_session_id,
                                         char **out_child_id);
 
 /* recover_rotated_compression_session: rotation check + bounded holder wait
  * (21 attempts × 50ms while the parent lease is held). */
-json_t *cc_recover_rotated_compression_session(hermes_state_db_t *db,
+json_t *cc_recover_rotated_compression_session(slermes_state_db_t *db,
                                                const char *session_id,
                                                char **out_child_id);
 
@@ -235,7 +235,7 @@ typedef struct cc_codex_compact_result {
 } cc_codex_compact_result_t;
 
 /* Vtable seam the codex transport binds into. NULL entries force the
- * Hermes-native fallback path in cc_compress_context_via_codex_app_server. */
+ * Slermes-native fallback path in cc_compress_context_via_codex_app_server. */
 typedef struct cc_codex_session_vtable {
     cc_codex_compact_result_t (*compact_thread)(void *session);
     void (*close)(void *session);

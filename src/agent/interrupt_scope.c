@@ -1,5 +1,5 @@
 /*
- * interrupt_scope.c — C port of upstream Hermes agent/interrupt_scope.py.
+ * interrupt_scope.c — C port of upstream Slermes agent/interrupt_scope.py.
  *
  * PoP: interruptsc_default_tool_reason @ agent/interrupt_scope.py:_TOOL_REASON_HOST_CANCELLED
  * PoP: interruptsc_replay @ agent/interrupt_scope.py:InterruptScope.cancel
@@ -12,7 +12,7 @@
  * request_hard_interrupt is driven as an explicit recorded seam via replay ops.
  */
 #include "noc_w7_interruptsc_96fc03.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

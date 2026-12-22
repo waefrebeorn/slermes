@@ -1,5 +1,5 @@
 /*
- * provider_route_hooks.c — C port of upstream Hermes agent/provider_route_hooks.py.
+ * provider_route_hooks.c — C port of upstream Slermes agent/provider_route_hooks.py.
  *
  * PoP: w13_providerro_daa14d_freeze @ agent/provider_route_hooks.py:_freeze
  * PoP: w13_providerro_daa14d_forces_max @ agent/provider_route_hooks.py:model_forces_max_completion_tokens
@@ -17,7 +17,7 @@
  * one distinct object per name.
  */
 #include "noc_w13_providerro_daa14d.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

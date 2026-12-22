@@ -5,12 +5,12 @@
  * Signal, Home Assistant, SMS, Feishu, WeCom, DingTalk, QQ Bot,
  * BlueBubbles), the webhook/msgraph server threads, and the
  * weixin/yuanbao bridge threads. Referenced only via the platform
- * dispatch table in hermes_gateway_main().
+ * dispatch table in slermes_gateway_main().
  */
 
 #include "gw_pollers.h"
 #include "gw_server_internals.h"
-#include "hermes_telegram_filter.h"
+#include "slermes_telegram_filter.h"
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>

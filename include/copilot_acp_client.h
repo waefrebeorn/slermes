@@ -13,7 +13,7 @@
 #ifndef COPILOT_ACP_CLIENT_H
 #define COPILOT_ACP_CLIENT_H
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 #ifdef __cplusplus
 extern "C" {

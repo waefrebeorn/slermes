@@ -1,5 +1,5 @@
 /*
- * runtime.c - C11 port of upstream Hermes tools/bot_desktop/runtime.py.
+ * runtime.c - C11 port of upstream Slermes tools/bot_desktop/runtime.py.
  *
  * Gates sharing this file:
  *   w30_runtime_3588a2_p1 - host inquiry, state paths, display band, published env

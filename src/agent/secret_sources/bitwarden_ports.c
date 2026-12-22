@@ -1,4 +1,4 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <time.h>
 /*
@@ -13,7 +13,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_http.h"
+#include "slermes_http.h"
 #include <unistd.h>
 
 static char *lowerdup(const char *s) {
@@ -25,10 +25,10 @@ static char *lowerdup(const char *s) {
 }
 
 /* PoP: bw_find_bws @ agent/secret_sources/bitwarden.py:find_bws */
-char *bw_find_bws(const char *hermes_home) {
+char *bw_find_bws(const char *slermes_home) {
     /* Python: managed copy then PATH. */
     char *managed = NULL;
-    asprintf(&managed, "%s/bin/bws", hermes_home ? hermes_home : "");
+    asprintf(&managed, "%s/bin/bws", slermes_home ? slermes_home : "");
     if (managed && access(managed, X_OK) == 0) return managed;
     free(managed);
     const char *path = getenv("PATH");
@@ -270,10 +270,10 @@ char *bw_classify_bws_error(const char *error) {
 /* PoP: bw_clear_caches @ agent/secret_sources/bitwarden.py:clear_caches */
 int bw_clear_caches(void) {
     /* Python: clear cached vault/status — REAL fs cache remove. */
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char path[1400];
     if (home) snprintf(path, sizeof(path), "%s/cache/bw_vault.json", home);
-    else snprintf(path, sizeof(path), "%s/.hermes/cache/bw_vault.json", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(path, sizeof(path), "%s/.slermes/cache/bw_vault.json", getenv("HOME") ? getenv("HOME") : ".");
     if (access(path, F_OK) == 0) unlink(path);
     return 0;
 }

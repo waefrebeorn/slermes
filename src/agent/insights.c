@@ -36,9 +36,9 @@
 #include <stdarg.h>
 #include <stdint.h>
 
-#include "hermes_insights.h"
-#include "hermes_db.h"
-#include "hermes_json.h"
+#include "slermes_insights.h"
+#include "slermes_db.h"
+#include "slermes_json.h"
 #include "usage_pricing.h"
 
 /* ══════════════════════════════════════════════════════════════
@@ -769,7 +769,7 @@ char *insights_format_terminal(const insights_report_t *r) {
     append_line(&buf, &cap, &len,
         "  ╔══════════════════════════════════════════════════════════╗");
     append_line(&buf, &cap, &len,
-        "  ║                    📊 Hermes Insights                    ║");
+        "  ║                    📊 Slermes Insights                    ║");
 
     char period_label[128];
     snprintf(period_label, sizeof(period_label), "Last %d days", r->days);
@@ -1049,11 +1049,11 @@ char *insights_format_gateway(const insights_report_t *r) {
     /* Header */
     if (r->source_filter[0])
         append_fmt(&buf, &cap, &len,
-            "📊 **Hermes Insights** — Last %d days (%s)\n",
+            "📊 **Slermes Insights** — Last %d days (%s)\n",
             r->days, r->source_filter);
     else
         append_fmt(&buf, &cap, &len,
-            "📊 **Hermes Insights** — Last %d days\n",
+            "📊 **Slermes Insights** — Last %d days\n",
             r->days);
 
     /* Overview */
@@ -1244,8 +1244,8 @@ char *insights_get_usage_breakdown(db_t *db, int days, const char *source) {
  * Provides session stats, tool usage, skill usage, and message statistics.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1257,12 +1257,12 @@ json_node_t* cli_insights__get_sessions(const char *state_dir, int limit) {
      * Returns a JSON array of session objects.
      */
     if (!state_dir) {
-        hermes_log(LOG_WARNING, "insights", "_get_sessions: NULL state_dir");
+        slermes_log(LOG_WARNING, "insights", "_get_sessions: NULL state_dir");
         return json_new_array();
     }
     json_node_t *sessions = json_new_array();
     if (!sessions) return json_new_array();
-    hermes_log(LOG_DEBUG, "insights", "_get_sessions: dir=%s limit=%d", state_dir, limit);
+    slermes_log(LOG_DEBUG, "insights", "_get_sessions: dir=%s limit=%d", state_dir, limit);
     /* In C, session reading is managed by the session module */
     return sessions;
 }
@@ -1277,7 +1277,7 @@ json_node_t* cli_insights__get_tool_usage(json_node_t *sessions) {
     if (!usage) return NULL;
     if (sessions && json_node_is_array(sessions)) {
         int n = json_array_count(sessions);
-        hermes_log(LOG_DEBUG, "insights", "_get_tool_usage: %d session(s)", n);
+        slermes_log(LOG_DEBUG, "insights", "_get_tool_usage: %d session(s)", n);
     }
     return usage;
 }
@@ -1292,7 +1292,7 @@ json_node_t* cli_insights__get_skill_usage(json_node_t *sessions) {
     if (!usage) return NULL;
     if (sessions && json_node_is_array(sessions)) {
         int n = json_array_count(sessions);
-        hermes_log(LOG_DEBUG, "insights", "_get_skill_usage: %d session(s)", n);
+        slermes_log(LOG_DEBUG, "insights", "_get_skill_usage: %d session(s)", n);
     }
     return usage;
 }
@@ -1310,7 +1310,7 @@ json_node_t* cli_insights__get_message_stats(json_node_t *sessions) {
     json_object_set(stats, "avg_messages_per_session", json_new_number(0));
     if (sessions && json_node_is_array(sessions)) {
         int n = json_array_count(sessions);
-        hermes_log(LOG_DEBUG, "insights", "_get_message_stats: %d session(s)", n);
+        slermes_log(LOG_DEBUG, "insights", "_get_message_stats: %d session(s)", n);
     }
     return stats;
 }
@@ -1329,7 +1329,7 @@ json_node_t* cli_insights__compute_overview(json_node_t *sessions) {
     json_object_set(overview, "tool_usage", tool_usage ? tool_usage : json_new_object());
     json_object_set(overview, "skill_usage", skill_usage ? skill_usage : json_new_object());
     json_object_set(overview, "message_stats", msg_stats ? msg_stats : json_new_object());
-    hermes_log(LOG_DEBUG, "insights", "_compute_overview: computed overview");
+    slermes_log(LOG_DEBUG, "insights", "_compute_overview: computed overview");
     return overview;
 }
 
@@ -1343,7 +1343,7 @@ json_node_t* cli_insights__compute_model_breakdown(json_node_t *sessions) {
     if (!breakdown) return NULL;
     if (sessions && json_node_is_array(sessions)) {
         int n = json_array_count(sessions);
-        hermes_log(LOG_DEBUG, "insights", "_compute_model_breakdown: %d session(s)", n);
+        slermes_log(LOG_DEBUG, "insights", "_compute_model_breakdown: %d session(s)", n);
     }
     return breakdown;
 }
@@ -1358,7 +1358,7 @@ json_node_t* cli_insights__compute_platform_breakdown(json_node_t *sessions) {
     if (!breakdown) return NULL;
     if (sessions && json_node_is_array(sessions)) {
         int n = json_array_count(sessions);
-        hermes_log(LOG_DEBUG, "insights", "_compute_platform_breakdown: %d session(s)", n);
+        slermes_log(LOG_DEBUG, "insights", "_compute_platform_breakdown: %d session(s)", n);
     }
     return breakdown;
 }
@@ -1373,7 +1373,7 @@ json_node_t* cli_insights__compute_tool_breakdown(json_node_t *sessions) {
     if (!breakdown) return json_new_array();
     if (sessions && json_node_is_array(sessions)) {
         int n = json_array_count(sessions);
-        hermes_log(LOG_DEBUG, "insights", "_compute_tool_breakdown: %d session(s)", n);
+        slermes_log(LOG_DEBUG, "insights", "_compute_tool_breakdown: %d session(s)", n);
     }
     return breakdown;
 }
@@ -1388,7 +1388,7 @@ json_node_t* cli_insights__compute_skill_breakdown(json_node_t *sessions) {
     if (!breakdown) return json_new_array();
     if (sessions && json_node_is_array(sessions)) {
         int n = json_array_count(sessions);
-        hermes_log(LOG_DEBUG, "insights", "_compute_skill_breakdown: %d session(s)", n);
+        slermes_log(LOG_DEBUG, "insights", "_compute_skill_breakdown: %d session(s)", n);
     }
     return breakdown;
 }
@@ -1413,7 +1413,7 @@ char* cli_insights__format_report(json_node_t *overview, char *buf, size_t bufsz
             pos += snprintf(buf + pos, bufsz - pos, "Total messages: %d\n", json_node_get_int(total));
         }
     }
-    hermes_log(LOG_DEBUG, "insights", "_format_report: formatted %d chars", pos);
+    slermes_log(LOG_DEBUG, "insights", "_format_report: formatted %d chars", pos);
     return buf;
 }
 
@@ -1424,7 +1424,7 @@ json_node_t* cli_insights__export_json(json_node_t *overview) {
      * Returns a JSON object suitable for serialization.
      */
     if (!overview) return json_new_object();
-    hermes_log(LOG_DEBUG, "insights", "_export_json: exporting insights");
+    slermes_log(LOG_DEBUG, "insights", "_export_json: exporting insights");
     return overview;
 }
 

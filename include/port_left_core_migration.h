@@ -1,6 +1,6 @@
 /*
  * port_left_core_migration.h -- pure helpers ported from
- * hermes_cli/left_core_migration.py (the "left core" migration notices:
+ * slermes_cli/left_core_migration.py (the "left core" migration notices:
  * features that moved out of core into plugins).
  *
  * Only the network-free, filesystem-free slice is here; the notice rendering

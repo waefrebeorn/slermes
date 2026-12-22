@@ -1,5 +1,5 @@
 /*
- * clarify_batch.c — C port of upstream Hermes tools/clarify_batch.py.
+ * clarify_batch.c — C port of upstream Slermes tools/clarify_batch.py.
  * PoP: clarbatch_settle_batch @ tools/clarify_batch.py:settle_batch
  */
 #include "noc_clarbatch.h"

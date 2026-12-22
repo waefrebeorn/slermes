@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── Cluster 1: manifest + identity + config + eligibility ──────────────
  * Port of tools/skills_sync_client.py (L118-L547). */

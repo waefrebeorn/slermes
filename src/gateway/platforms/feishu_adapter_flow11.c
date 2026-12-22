@@ -38,7 +38,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdbool.h>
@@ -480,18 +480,18 @@ static json_t *fa11__load_settings(fa11_ctx_t *ctx, const json_t *args) {
     SC("FEISHU_BOT_NAME", ""); fa11_set_s(s, "bot_name", tmp);
 
     double x;
-    { json_t *a = fa11_args(); fa11_set_s(a, "name", "HERMES_FEISHU_DEDUP_CACHE_SIZE"); json_set(a, "default", json_number(2048));
+    { json_t *a = fa11_args(); fa11_set_s(a, "name", "SLERMES_FEISHU_DEDUP_CACHE_SIZE"); json_set(a, "default", json_number(2048));
       json_t *r = fa11_call(ctx, "env_int", a); if (fa11_is_raise(r)) return r; x = fa11_num(r, 2048); json_free(r);
       if (x < 32) x = 32; json_set(s, "dedup_cache_size", json_number(x)); }
-    { json_t *a = fa11_args(); fa11_set_s(a, "name", "HERMES_FEISHU_TEXT_BATCH_DELAY_SECONDS"); json_set(a, "default", json_number(0.6));
+    { json_t *a = fa11_args(); fa11_set_s(a, "name", "SLERMES_FEISHU_TEXT_BATCH_DELAY_SECONDS"); json_set(a, "default", json_number(0.6));
       json_t *r = fa11_call(ctx, "env_float", a); if (fa11_is_raise(r)) return r; x = fa11_num(r, 0.6); json_free(r); json_set(s, "text_batch_delay_seconds", json_number(x)); }
-    { json_t *a = fa11_args(); fa11_set_s(a, "name", "HERMES_FEISHU_TEXT_BATCH_SPLIT_DELAY_SECONDS"); json_set(a, "default", json_number(2.0));
+    { json_t *a = fa11_args(); fa11_set_s(a, "name", "SLERMES_FEISHU_TEXT_BATCH_SPLIT_DELAY_SECONDS"); json_set(a, "default", json_number(2.0));
       json_t *r = fa11_call(ctx, "env_float", a); if (fa11_is_raise(r)) return r; x = fa11_num(r, 2.0); json_free(r); json_set(s, "text_batch_split_delay_seconds", json_number(x)); }
-    { json_t *a = fa11_args(); fa11_set_s(a, "name", "HERMES_FEISHU_TEXT_BATCH_MAX_MESSAGES"); json_set(a, "default", json_number(8));
+    { json_t *a = fa11_args(); fa11_set_s(a, "name", "SLERMES_FEISHU_TEXT_BATCH_MAX_MESSAGES"); json_set(a, "default", json_number(8));
       json_t *r = fa11_call(ctx, "env_int", a); if (fa11_is_raise(r)) return r; x = fa11_num(r, 8); json_free(r); if (x < 1) x = 1; json_set(s, "text_batch_max_messages", json_number(x)); }
-    { json_t *a = fa11_args(); fa11_set_s(a, "name", "HERMES_FEISHU_TEXT_BATCH_MAX_CHARS"); json_set(a, "default", json_number(4000));
+    { json_t *a = fa11_args(); fa11_set_s(a, "name", "SLERMES_FEISHU_TEXT_BATCH_MAX_CHARS"); json_set(a, "default", json_number(4000));
       json_t *r = fa11_call(ctx, "env_int", a); if (fa11_is_raise(r)) return r; x = fa11_num(r, 4000); json_free(r); if (x < 1) x = 1; json_set(s, "text_batch_max_chars", json_number(x)); }
-    { json_t *a = fa11_args(); fa11_set_s(a, "name", "HERMES_FEISHU_MEDIA_BATCH_DELAY_SECONDS"); json_set(a, "default", json_number(0.8));
+    { json_t *a = fa11_args(); fa11_set_s(a, "name", "SLERMES_FEISHU_MEDIA_BATCH_DELAY_SECONDS"); json_set(a, "default", json_number(0.8));
       json_t *r = fa11_call(ctx, "env_float", a); if (fa11_is_raise(r)) return r; x = fa11_num(r, 0.8); json_free(r); json_set(s, "media_batch_delay_seconds", json_number(x)); }
 
     EOS("webhook_host", "FEISHU_WEBHOOK_HOST", "127.0.0.1"); fa11_set_s(s, "webhook_host", tmp);

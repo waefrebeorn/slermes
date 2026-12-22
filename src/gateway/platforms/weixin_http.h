@@ -18,6 +18,6 @@ void ensure_weixin_dir(void);
 void ctx_token_path(char *buf, size_t sz);
 
 /* defined in weixin_crypto.c */
-char *weixin_account_file(const char *hermes_home, const char *account_id);
+char *weixin_account_file(const char *slermes_home, const char *account_id);
 
 #endif /* WEIXIN_HTTP_H */

@@ -2,8 +2,8 @@
  * imagegen.c — canonical C11 port of agent/pet/generate/imagegen.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -74,7 +74,7 @@ int agent_pet_generate_imagegen_u_save_local(const char *arg) {
         memcpy(url, arg, rlen); url[rlen] = '\0';
         char cmd[2400];
         snprintf(cmd, sizeof(cmd),
-                 "curl -sS --max-time 60 -o /tmp/hermes_img_%d %s 2>/dev/null && echo /tmp/hermes_img_%d || echo /tmp/hermes_img_%d",
+                 "curl -sS --max-time 60 -o /tmp/slermes_img_%d %s 2>/dev/null && echo /tmp/slermes_img_%d || echo /tmp/slermes_img_%d",
                  (int)getpid(), url, (int)getpid(), (int)getpid());
         FILE *fp = popen(cmd, "r");
         if (!fp) { printf("\n"); return 1; }

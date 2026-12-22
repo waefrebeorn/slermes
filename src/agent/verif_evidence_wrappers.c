@@ -11,8 +11,8 @@
 #include <ctype.h>
 #include <time.h>
 #include <limits.h>
-#include "hermes_json.h"
-extern void hermes_user_home(char *buf, size_t sz);
+#include "slermes_json.h"
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
@@ -33,12 +33,12 @@ int vev_u_retention_cutoff(const char *arg) {
 
 /* PoP: vev_u_db_path @ agent/verification_evidence.py:_db_path */
 int vev_u_db_path(const char *arg) {
-    /* Python: get_hermes_home() / "verification_evidence.db". */
+    /* Python: get_slermes_home() / "verification_evidence.db". */
     (void)arg;
-    const char *hh = getenv("HERMES_HOME");
+    const char *hh = getenv("SLERMES_HOME");
     char base[1024];
     if (hh && *hh) snprintf(base, sizeof(base), "%s", hh);
-    else snprintf(base, sizeof(base), "%s/.hermes", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(base, sizeof(base), "%s/.slermes", getenv("HOME") ? getenv("HOME") : ".");
     printf("%s/verification_evidence.db\n", base);
     return 0;
 }
@@ -315,7 +315,7 @@ int vev_u_is_under_root(const char *arg) {
 }
 
 /* PoP: list @ agent/verification_evidence.py:_ad_hoc_script_args */
-/* Python: detect a hermes-verify-/hermes-ad-hoc-* script under temp dir and
+/* Python: detect a slermes-verify-/slermes-ad-hoc-* script under temp dir and
  * return its trailing args. Real C: parse token list (tab-sep), apply
  * _strip_command_prefix, check first candidate for ad-hoc script path. */
 int vev_u_ad_hoc_script_args(const char *arg) {
@@ -354,8 +354,8 @@ int vev_u_ad_hoc_script_args(const char *arg) {
     size_t bl = strlen(bn);
     if (bl > sizeof(name) - 1) bl = sizeof(name) - 1;
     memcpy(name, bn, bl); name[bl] = '\0';
-    bool is_adhoc = (strncmp(name, "hermes-verify-", 14) == 0 ||
-                     strncmp(name, "hermes-ad-hoc-", 14) == 0);
+    bool is_adhoc = (strncmp(name, "slermes-verify-", 14) == 0 ||
+                     strncmp(name, "slermes-ad-hoc-", 14) == 0);
     if (is_adhoc) {
         /* _is_under_temp_dir(command) && ! _is_under_root(command, root) */
         char *tmp = getenv("TMPDIR");

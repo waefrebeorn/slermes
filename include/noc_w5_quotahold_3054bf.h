@@ -10,7 +10,7 @@
  * ISO-8601 strings parsed to UTC seconds. Job-mutating helpers return the
  * updated job object.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of hold_seconds_from_failure(). `chain` is an array of
  * {"rate_limited":bool, "retry_after":number|null, "text":str} in cause order.

@@ -1,5 +1,5 @@
 /*
- * port_auth_commands.h — pure helpers from hermes_cli/auth_commands.py.
+ * port_auth_commands.h — pure helpers from slermes_cli/auth_commands.py.
  * The entry-object fields the live functions read are parameters here.
  */
 #ifndef PORT_AUTH_COMMANDS_H

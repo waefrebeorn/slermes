@@ -1,15 +1,15 @@
 #ifndef NOC_W22_UIPREFEREN_DD30C7_H
 #define NOC_W22_UIPREFEREN_DD30C7_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/web_routers/ui_preferences.py (gate w22_uipreferen_dd30c7).
+/* Port of slermes_cli/web_routers/ui_preferences.py (gate w22_uipreferen_dd30c7).
  *
- * The module is thin HTTP over `hermes_cli.ui_preferences`: the preferences
+ * The module is thin HTTP over `slermes_cli.ui_preferences`: the preferences
  * store (`read_preferences` / `write_preferences`, its doc, its busy lock and
  * its file) is the seam stubbed out of the oracle. What the router itself
  * decides is pure and ported here:
@@ -25,17 +25,17 @@ extern "C" {
  *   - routes: the two routes the APIRouter declares.
  */
 
-/* PoP: w22_uipreferen_dd30c7_model @ hermes_cli/web_routers/ui_preferences.py:PreferencesPatch
+/* PoP: w22_uipreferen_dd30c7_model @ slermes_cli/web_routers/ui_preferences.py:PreferencesPatch
  * -> {"valid": bool, "values": {k: str|null} | null, "seed": bool | null}
  * `valid` false carries nulls; it is the FastAPI 422 branch. */
 json_t *w22_uipreferen_dd30c7_model(const json_t *body);
 
-/* PoP: w22_uipreferen_dd30c7_routes @ hermes_cli/web_routers/ui_preferences.py:router
+/* PoP: w22_uipreferen_dd30c7_routes @ slermes_cli/web_routers/ui_preferences.py:router
  * [{"method": "GET", "path": "/api/ui-preferences"},
  *  {"method": "PATCH", "path": "/api/ui-preferences"}] */
 json_t *w22_uipreferen_dd30c7_routes(void);
 
-/* PoP: w22_uipreferen_dd30c7_get @ hermes_cli/web_routers/ui_preferences.py:get_ui_preferences
+/* PoP: w22_uipreferen_dd30c7_get @ slermes_cli/web_routers/ui_preferences.py:get_ui_preferences
  * error_kind: "" | "busy" | "error" (the store raising PreferencesBusy /
  * PreferencesError). -> {"status": 200|500|503, "body": <doc>|null,
  *                        "detail": <str>|null}
@@ -43,7 +43,7 @@ json_t *w22_uipreferen_dd30c7_routes(void);
 json_t *w22_uipreferen_dd30c7_get(const json_t *doc, const char *error_kind,
                                   const char *error_msg);
 
-/* PoP: w22_uipreferen_dd30c7_patch @ hermes_cli/web_routers/ui_preferences.py:patch_ui_preferences
+/* PoP: w22_uipreferen_dd30c7_patch @ slermes_cli/web_routers/ui_preferences.py:patch_ui_preferences
  * body: the raw request object (validated through the model first; an invalid
  * body is the router's 422 and never reaches the store).
  * error_kind: "" | "busy" | "error" for the store's write.

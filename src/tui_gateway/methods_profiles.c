@@ -1,5 +1,5 @@
 /*
- * methods_profiles.c - C home for upstream Hermes tui_gateway/methods_profiles.py.
+ * methods_profiles.c - C home for upstream Slermes tui_gateway/methods_profiles.py.
  * PoP: w16_methodspro_1e5967_model_provider_params @ tui_gateway/methods_profiles.py:_model_provider_params
  * PoP: w16_methodspro_1e5967_clean_revisions @ tui_gateway/methods_profiles.py:_clean_revisions
  * PoP: w16_methodspro_1e5967_clean_names @ tui_gateway/methods_profiles.py:_clean_names
@@ -8,7 +8,7 @@
  * Faithful ports of the module's pure request/name/revision helpers. The
  * registered profile RPCs own live config/DB state and stay with live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -124,7 +124,7 @@ struct json_t *w16_methodspro_1e5967_clean_names(const struct json_t *values) {
 }
 
 struct json_t *w16_methodspro_1e5967_bots_title(const struct json_t *ui_meta) {
-    json_t *bots = json_obj_get(ui_meta, "hermes-bots");
+    json_t *bots = json_obj_get(ui_meta, "slermes-bots");
     return (bots && bots->type == JSON_OBJECT)
         ? jcopy(json_obj_get(bots, "title")) : json_null();
 }

@@ -1,13 +1,13 @@
 #ifndef NOC_W16_GATEWAYMUT_FDC014_H
 #define NOC_W16_GATEWAYMUT_FDC014_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* PoP port of hermes_cli/gateway_mutations.py (gate w16_gatewaymut_fdc014). */
+/* PoP port of slermes_cli/gateway_mutations.py (gate w16_gatewaymut_fdc014). */
 
 /* model_refusal_text(refusal, confirmed): guarded-model refusal explanation. */
 json_t *w16_gatewaymut_fdc014_model_refusal_text(const json_t *refusal, int confirmed);

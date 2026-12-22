@@ -1,5 +1,5 @@
 /*
- * approval_human_wait.c — C home for upstream Hermes tools/approval_human_wait.py.
+ * approval_human_wait.c — C home for upstream Slermes tools/approval_human_wait.py.
  * PoP: w12_approvalhu_7fc5ff_clamped_window_seconds @ tools/approval_human_wait.py:_clamped_window_seconds
  * PoP: w12_approvalhu_7fc5ff_ceiling @ tools/approval_human_wait.py:human_wait_ceiling
  */

@@ -1,6 +1,6 @@
 /*
  * noc_w24_pause_6e1faf.h - C surface for upstream
- * hermes_cli/subcommands/pause.py (gate w24_pause_6e1faf).
+ * slermes_cli/subcommands/pause.py (gate w24_pause_6e1faf).
  *
  * The emergency-stop subcommand's value layer: the two printed reports
  * (pause/resume) and the argparse surface (help, description, --reason
@@ -11,7 +11,7 @@
 #define W24_PAUSE_6E1FAF_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

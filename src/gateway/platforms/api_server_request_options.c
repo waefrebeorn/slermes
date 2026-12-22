@@ -1,6 +1,6 @@
 /*
  * api_server_request_options.c -- real C11 port of the per-request
- * `model_options` readers of upstream Hermes
+ * `model_options` readers of upstream Slermes
  *   gateway/platforms/api_server_request_options.py.
  *
  * PoP: w21_apiserverr_960557_reasoning_config @ gateway/platforms/api_server_request_options.py:_request_reasoning_config
@@ -13,7 +13,7 @@
  * `_REQUEST_OPTION_MISSING` sentinel are re-implemented here verbatim, since
  * the lazy import exists only to dodge the facade's import cycle.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_apiserverr_960557.h"
 
 #include <ctype.h>

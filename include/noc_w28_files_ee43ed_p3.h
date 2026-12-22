@@ -1,6 +1,6 @@
 /*
  * noc_w28_files_ee43ed_p3.h - C surface for the QUERY PARSING / COERCION /
- * PAYLOAD DECODING partition of upstream hermes_cli/web_routers/files.py
+ * PAYLOAD DECODING partition of upstream slermes_cli/web_routers/files.py
  * (gate w28_files_ee43ed_p3).
  *
  * What an inbound request MEANS before it touches the disk: data-URL decoding
@@ -13,7 +13,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

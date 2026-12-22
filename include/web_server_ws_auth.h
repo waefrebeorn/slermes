@@ -1,6 +1,6 @@
 /*
  * web_server_ws_auth.h — WebSocket upgrade gate family (faithful C11 port
- * of the _ws_* auth cluster in hermes_cli/web_server.py).
+ * of the _ws_* auth cluster in slermes_cli/web_server.py).
  *
  * The Python functions read `app.state` + the Starlette WebSocket object;
  * the C port takes the same facts through explicit structs so the gate is

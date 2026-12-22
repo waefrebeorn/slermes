@@ -1,7 +1,7 @@
 /*
- * update_receipt.h — C11 port of hermes_cli/update_receipt.py
+ * update_receipt.h — C11 port of slermes_cli/update_receipt.py
  *
- * Structured update receipts (<HERMES_HOME>/logs/update_receipts/) +
+ * Structured update receipts (<SLERMES_HOME>/logs/update_receipts/) +
  * post-update fleet version verification. Every public entry point is
  * exception-swallowing by construction; the module singleton gives the
  * updater exactly-once finalization.
@@ -9,14 +9,14 @@
 #ifndef SLERMES_UPDATE_RECEIPT_H
 #define SLERMES_UPDATE_RECEIPT_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* UpdateReceipt @ hermes_cli/update_receipt.py:UpdateReceipt */
+/* UpdateReceipt @ slermes_cli/update_receipt.py:UpdateReceipt */
 typedef struct update_receipt update_receipt_t;
 
 /* __init__ @ UpdateReceipt.__init__ */

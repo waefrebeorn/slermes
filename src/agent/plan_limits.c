@@ -1,5 +1,5 @@
 /*
- * plan_limits.c — C port of upstream Hermes agent/plan_limits.py.
+ * plan_limits.c — C port of upstream Slermes agent/plan_limits.py.
  *
  * PoP: planlimits_model_label @ agent/plan_limits.py:model_label
  * PoP: planlimits_credits_action @ agent/plan_limits.py:credits_action
@@ -7,7 +7,7 @@
  * PoP: planlimits_next_steps @ agent/plan_limits.py:limit_next_steps_from_payload
  */
 #include "noc_planlimits.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

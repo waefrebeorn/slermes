@@ -9,7 +9,7 @@
  *
  * Produces human-readable one-liners from API error strings. Handles Cloudflare
  * HTML pages, JSON body errors, and malformed streaming responses. (GAP 3 from
- * the original hermes_gap_fixes.c monolith — split into a self-contained module.)
+ * the original slermes_gap_fixes.c monolith — split into a self-contained module.)
  */
 
 /*

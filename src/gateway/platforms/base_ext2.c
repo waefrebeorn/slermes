@@ -18,11 +18,11 @@
  *   cache_media_bytes                 -> gw_cache_media_bytes
  */
 
-#include "hermes_gateway_core.h"
+#include "slermes_gateway_core.h"
 #include "base.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_logger.h"
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
@@ -64,23 +64,23 @@ static bool is_under_denied_prefix(const char *resolved) {
         }
     }
 
-    // Check Hermes directories
-    char *hermes_home = getenv("HERMES_HOME");
-    if (!hermes_home && home) {
-        size_t len = strlen(home) + strlen("/.hermes") + 1;
-        hermes_home = malloc(len);
-        snprintf(hermes_home, len, "%s/.hermes", home);
+    // Check Slermes directories
+    char *slermes_home = getenv("SLERMES_HOME");
+    if (!slermes_home && home) {
+        size_t len = strlen(home) + strlen("/.slermes") + 1;
+        slermes_home = malloc(len);
+        snprintf(slermes_home, len, "%s/.slermes", home);
     }
 
-    if (hermes_home) {
-        const char *hermes_denied[] = {".env", "auth.json", "credentials", "config.yaml"};
-        for (size_t i = 0; i < sizeof(hermes_denied)/sizeof(hermes_denied[0]); i++) {
-            size_t len = strlen(hermes_home) + 1 + strlen(hermes_denied[i]) + 1;
+    if (slermes_home) {
+        const char *slermes_denied[] = {".env", "auth.json", "credentials", "config.yaml"};
+        for (size_t i = 0; i < sizeof(slermes_denied)/sizeof(slermes_denied[0]); i++) {
+            size_t len = strlen(slermes_home) + 1 + strlen(slermes_denied[i]) + 1;
             char *path = malloc(len);
-            snprintf(path, len, "%s/%s", hermes_home, hermes_denied[i]);
+            snprintf(path, len, "%s/%s", slermes_home, slermes_denied[i]);
             if (strcmp(resolved, path) == 0) {
                 free(path);
-                if (hermes_home != getenv("HERMES_HOME")) free(hermes_home);
+                if (slermes_home != getenv("SLERMES_HOME")) free(slermes_home);
                 return true;
             }
             free(path);
@@ -89,12 +89,12 @@ static bool is_under_denied_prefix(const char *resolved) {
 
     for (size_t i = 0; i < sizeof(denied_prefixes)/sizeof(denied_prefixes[0]); i++) {
         if (strncmp(resolved, denied_prefixes[i], strlen(denied_prefixes[i])) == 0) {
-            if (hermes_home && hermes_home != getenv("HERMES_HOME")) free(hermes_home);
+            if (slermes_home && slermes_home != getenv("SLERMES_HOME")) free(slermes_home);
             return true;
         }
     }
 
-    if (hermes_home && hermes_home != getenv("HERMES_HOME")) free(hermes_home);
+    if (slermes_home && slermes_home != getenv("SLERMES_HOME")) free(slermes_home);
     return false;
 }
 
@@ -159,19 +159,19 @@ char *validate_media_delivery_path(const char *path) {
     };
 
     char *home = getenv("HOME");
-    char *hermes_home = getenv("HERMES_HOME");
-    if (!hermes_home && home) {
-        size_t len = strlen(home) + strlen("/.hermes") + 1;
-        hermes_home = malloc(len);
-        snprintf(hermes_home, len, "%s/.hermes", home);
+    char *slermes_home = getenv("SLERMES_HOME");
+    if (!slermes_home && home) {
+        size_t len = strlen(home) + strlen("/.slermes") + 1;
+        slermes_home = malloc(len);
+        snprintf(slermes_home, len, "%s/.slermes", home);
     }
 
     bool allowed = false;
-    if (hermes_home) {
+    if (slermes_home) {
         for (size_t i = 0; i < sizeof(allowed_roots)/sizeof(allowed_roots[0]); i++) {
-            size_t len = strlen(hermes_home) + 1 + strlen(allowed_roots[i]) + 1;
+            size_t len = strlen(slermes_home) + 1 + strlen(allowed_roots[i]) + 1;
             char *root = malloc(len);
-            snprintf(root, len, "%s/%s", hermes_home, allowed_roots[i]);
+            snprintf(root, len, "%s/%s", slermes_home, allowed_roots[i]);
 
             if (strncmp(resolved, root, strlen(root)) == 0) {
                 allowed = true;
@@ -182,7 +182,7 @@ char *validate_media_delivery_path(const char *path) {
     }
 
     if (!allowed) {
-        char *extra_dirs = getenv("HERMES_MEDIA_ALLOW_DIRS");
+        char *extra_dirs = getenv("SLERMES_MEDIA_ALLOW_DIRS");
         if (extra_dirs) {
             char *dirs = strdup(extra_dirs);
             char *token = strtok(dirs, ":,");
@@ -211,7 +211,7 @@ char *validate_media_delivery_path(const char *path) {
         }
     }
 
-    if (hermes_home && hermes_home != getenv("HERMES_HOME")) free(hermes_home);
+    if (slermes_home && slermes_home != getenv("SLERMES_HOME")) free(slermes_home);
 
     if (allowed) return resolved;
 
@@ -238,7 +238,7 @@ char *validate_media_delivery_path(const char *path) {
 
 /* Port of Python: _media_delivery_strict_mode */
 bool gw_media_delivery_strict_mode(void) {
-    char *raw = getenv("HERMES_MEDIA_DELIVERY_STRICT");
+    char *raw = getenv("SLERMES_MEDIA_DELIVERY_STRICT");
     if (!raw) return false;
     return (strcmp(raw, "1") == 0 || strcasecmp(raw, "true") == 0 ||
             strcasecmp(raw, "yes") == 0 || strcasecmp(raw, "on") == 0);
@@ -246,14 +246,14 @@ bool gw_media_delivery_strict_mode(void) {
 
 /* Port of Python: _media_delivery_recency_seconds */
 double gw_media_delivery_recency_seconds(void) {
-    char *raw = getenv("HERMES_MEDIA_TRUST_RECENT");
+    char *raw = getenv("SLERMES_MEDIA_TRUST_RECENT");
     if (!raw || strcmp(raw, "") == 0 || strcasecmp(raw, "0") == 0 ||
         strcasecmp(raw, "false") == 0 || strcasecmp(raw, "no") == 0 ||
         strcasecmp(raw, "off") == 0) {
         return 0.0;
     }
 
-    char *custom = getenv("HERMES_MEDIA_TRUST_RECENT_SECONDS");
+    char *custom = getenv("SLERMES_MEDIA_TRUST_RECENT_SECONDS");
     if (custom && *custom) {
         double seconds = atof(custom);
         return seconds > 0 ? seconds : 0.0;

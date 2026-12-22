@@ -8,8 +8,8 @@
 #include "slermes_py_helpers.h"
 #include "cron_jobs.h"
 #include "cron_jobs_time.h"
-#include "hermes_strutil.h"
-#include "hermes_fs.h"
+#include "slermes_strutil.h"
+#include "slermes_fs.h"
 #include "slermes_home.h"
 #include "datetime.h"
 #include "cron.h"
@@ -41,9 +41,9 @@
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }

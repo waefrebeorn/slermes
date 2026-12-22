@@ -1,5 +1,5 @@
 /*
- * set_theme_tool.c — C home for upstream Hermes tools/set_theme_tool.py.
+ * set_theme_tool.c — C home for upstream Slermes tools/set_theme_tool.py.
  * PoP: w7_setthemeto_ee2735_accent_error @ tools/set_theme_tool.py:_accent_error
  * PoP: w7_setthemeto_ee2735_set_theme_tool @ tools/set_theme_tool.py:set_theme_tool
  *
@@ -126,7 +126,7 @@ json_t *w7_setthemeto_ee2735_set_theme_tool(json_t *accent, json_t *mode, json_t
     json_t *values, *out;
     const char *v;
     char *t;
-    if (!callback) return tool_error_obj("set_theme is only available in the Hermes desktop app.");
+    if (!callback) return tool_error_obj("set_theme is only available in the Slermes desktop app.");
     values = json_object();
     t = NULL; v = jstr(accent); if (v && (t = strip_ws(v)) && *t) { json_set(values, "accent", json_string(t)); } if (t) { free(t); t = NULL; }
     t = NULL; v = jstr(mode);   if (v && (t = strip_ws(v)) && *t) { json_set(values, "mode", json_string(t)); }   if (t) { free(t); t = NULL; }

@@ -11,7 +11,7 @@
  * and live here.  `update` is modelled by its result: the fixture supplies the
  * value it returned, and Python's None means "remove the key".
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_modelconfi_0c8013.h"
 
 #include <ctype.h>

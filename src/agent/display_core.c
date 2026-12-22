@@ -1,11 +1,11 @@
 /*
- * display_core.c — Terminal display for Hermes C.
+ * display_core.c — Terminal display for Slermes C.
  * ANSI escape codes only. No ncurses dependency.
  * Provides: display_init, display_reset, display_printf, progress, spinner, panel.
  */
 
-#include "hermes_display.h"
-#include "hermes_json.h"
+#include "slermes_display.h"
+#include "slermes_json.h"
 #include "skin.h"
 #include "ansi.h"
 #include "display_diff.h"
@@ -20,8 +20,8 @@
 #include <limits.h>
 #include <libgen.h>
 #include <errno.h>
-#include "hermes_tokenizer.h"
-#include "hermes_tool_result.h"
+#include "slermes_tokenizer.h"
+#include "slermes_tool_result.h"
 
 /* ================================================================
  *  State
@@ -1176,7 +1176,7 @@ void display_statusbar(const char *model, const char *session_id,
 
     /* D19: Context usage % */
     char ctx_str[32] = "";
-    size_t ctx_max = hermes_token_context_size(model);
+    size_t ctx_max = slermes_token_context_size(model);
     if (ctx_max > 0 && token_count > 0) {
         int ctx_pct = (int)((double)token_count / ctx_max * 100.0);
         if (ctx_pct > 100) ctx_pct = 100;
@@ -2240,7 +2240,7 @@ char *display_diff_path(const char *abs_path) {
 
 #define DISPLAY_MAX_SNAPSHOT_PATHS 32
 
-/* The struct is now defined in hermes_display.h */
+/* The struct is now defined in slermes_display.h */
 
 
 /* Create a new snapshot */

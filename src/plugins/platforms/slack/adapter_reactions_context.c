@@ -1,6 +1,6 @@
 /*
  * adapter_reactions_context.c -- real C11 port of the emoji-reaction marker
- * upstream Hermes renders into Slack thread context
+ * upstream Slermes renders into Slack thread context
  *   plugins/platforms/slack/adapter_reactions_context.py.
  *
  * PoP: w21_adapterrea_e0609e_slack_reactions_marker @ plugins/platforms/slack/adapter_reactions_context.py:slack_reactions_marker

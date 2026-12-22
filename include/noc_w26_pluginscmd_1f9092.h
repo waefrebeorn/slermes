@@ -1,8 +1,8 @@
 /*
  * noc_w26_pluginscmd_1f9092.h - C surface for upstream
- * hermes_cli/plugins_cmd_capabilities.py (gate w26_pluginscmd_1f9092).
+ * slermes_cli/plugins_cmd_capabilities.py (gate w26_pluginscmd_1f9092).
  *
- * The capability-consent surface of ``hermes plugins capabilities``: the
+ * The capability-consent surface of ``slermes plugins capabilities``: the
  * manifest declaration normalizer, the registry filter, and the capability
  * registry the consent screen and the declared-vs-granted table are built from.
  * The console, the config file, the disk manifests and the TTY prompt are
@@ -12,7 +12,7 @@
 #define NOC_W26_PLUGINSCMD_1F9092_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

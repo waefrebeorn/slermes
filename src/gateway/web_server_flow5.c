@@ -1,11 +1,11 @@
 /*
  * web_server_flow5.c — FLOW port of the FINAL UNCLAIMED surface of
- * hermes_cli/web_server.py (LIVE authority). Self-contained: libjson only. All
+ * slermes_cli/web_server.py (LIVE authority). Self-contained: libjson only. All
  * functions static ws5_*; the harness (#include "gateway/web_server_flow5.c")
  * wires the universal seam to scripted results and records the ordered trace.
  *
  * PoP GREP (CRLF-aware, tree-wide src/include/lib): of the 50 defs in
- * hermes_cli/web_server.py, 49 carry a PoP annotation crediting that module.
+ * slermes_cli/web_server.py, 49 carry a PoP annotation crediting that module.
  * The single UNCLAIMED def is the async self-test driver:
  *   _dashboard_selftest_loop  (L615)  -> static ws5_dashboard_selftest_loop
  * The watercup gate is real__..._dashboard_selftest_loop (unported). Its
@@ -206,7 +206,7 @@ static bool ws5_is_base_exc(const json_t *r) {
 
 /* ── the ported flow ── */
 
-/* PoP: ws5_dashboard_selftest_loop @ hermes_cli/web_server.py:_dashboard_selftest_loop */
+/* PoP: ws5_dashboard_selftest_loop @ slermes_cli/web_server.py:_dashboard_selftest_loop */
 static json_t *ws5_dashboard_selftest_loop(const ws5_seams_t *s, const json_t *app_state) {
     /* try: import httpx */
     json_t *imp = ws5_call0(s, "import_httpx");

@@ -18,9 +18,9 @@
  */
 #include "file_search.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-#include "hermes_regex.h"   /* the project's regex wrapper; a raw <regex.h> here resolves to a
+#include "slermes_regex.h"   /* the project's regex wrapper; a raw <regex.h> here resolves to a
                              * compat header whose struct does not match the linked implementation */
 
 #include <dirent.h>

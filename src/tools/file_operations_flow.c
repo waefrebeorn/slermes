@@ -134,7 +134,7 @@
 #include <stdarg.h>
 #include <stdbool.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── universal seam plumbing ── */
 
@@ -1102,7 +1102,7 @@ static json_t *fo_matches_size(fo_io_t *io, const char *data_hex, const char *si
 /* PoP: fo_fenced_read @ tools/file_operations.py:_fenced_read */
 static json_t *fo_fenced_read(fo_io_t *io, const char *body, const json_t *more) {
     json_t *sa = json_object();
-    json_set(sa, "prefix", json_string("__HERMES_RB_"));
+    json_set(sa, "prefix", json_string("__SLERMES_RB_"));
     json_t *sent = fo_call(io, "new_sentinel", sa);
     if (fo_is_raise(sent)) return sent;
     char *mark = fo_fmt("echo %s", fo_jstr(sent));
@@ -1172,8 +1172,8 @@ static json_t *fo_probe_regular_file(fo_io_t *io, const char *path) {
     if (fo_is_raise(q)) return q;
     char *cmd = fo_fmt(
         "if [ -f %s ]; then wc -c < %s 2>/dev/null; "
-        "elif [ -e %s ] || [ -L %s ]; then echo __hermes_not_regular__; "
-        "else echo __hermes_missing__; fi", fo_jstr(q), fo_jstr(q), fo_jstr(q), fo_jstr(q));
+        "elif [ -e %s ] || [ -L %s ]; then echo __slermes_not_regular__; "
+        "else echo __slermes_missing__; fi", fo_jstr(q), fo_jstr(q), fo_jstr(q), fo_jstr(q));
     json_free(q);
     json_t *ea = json_object();
     json_set(ea, "command", json_string(cmd));
@@ -1189,9 +1189,9 @@ static json_t *fo_probe_regular_file(fo_io_t *io, const char *path) {
     char *stat_output = fo_strip(fo_jstr(fr));
     json_free(fr);
     json_t *ret = NULL;
-    if (strcmp(stat_output, "__hermes_missing__") == 0)
+    if (strcmp(stat_output, "__slermes_missing__") == 0)
         ret = fo_tuple2(json_number(0), json_string("missing"));
-    else if (strcmp(stat_output, "__hermes_not_regular__") == 0)
+    else if (strcmp(stat_output, "__slermes_not_regular__") == 0)
         ret = fo_tuple2(json_number(0), json_string("not_regular"));
     else if ((long long)json_get_num(exec, "exit_code", 0) != 0) {
         const char *ce = json_get_str(exec, "cwd_error", "");

@@ -1,9 +1,9 @@
 #ifndef NOC_W17_GATEWAYCON_0AB9ED_H
 #define NOC_W17_GATEWAYCON_0AB9ED_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Faithful C11 port of hermes_cli/gateway_connection.py (gate w17_gatewaycon_0ab9ed).
+/* Faithful C11 port of slermes_cli/gateway_connection.py (gate w17_gatewaycon_0ab9ed).
  * Epoch arguments are decimal strings; NULL reproduces Python's None. */
 json_t *w17_gatewaycon_0ab9ed_lost_before(int is_exception, const char *connection_epoch,
                                           const char *epoch);

@@ -9,13 +9,13 @@
  * Uses SSH ControlMaster for connection reuse.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* Quote one shell word (LIVE shlex.quote via the gated port). */
 static char *ssh_q(const char *s) { return hcsstuck_shlex_quote(s ? s : ""); }
@@ -36,11 +36,11 @@ static int ssh_run(const char *command) {
     if (!command || !command[0]) return -1;
     int status = system(command);
     if (status == -1) {
-        hermes_log(LOG_ERROR, "ssh_env", "ssh_run: failed to spawn shell");
+        slermes_log(LOG_ERROR, "ssh_env", "ssh_run: failed to spawn shell");
         return -1;
     }
     if (WIFEXITED(status) && WEXITSTATUS(status) == 0) return 0;
-    hermes_log(LOG_ERROR, "ssh_env", "ssh_run: remote command exited %d",
+    slermes_log(LOG_ERROR, "ssh_env", "ssh_run: remote command exited %d",
                WIFEXITED(status) ? WEXITSTATUS(status) : -1);
     return -1;
 }
@@ -55,7 +55,7 @@ int cli_tools_environments_ssh__ensure_ssh_available(void) {
     int scp_found = 0;
     const char *path_env = getenv("PATH");
     if (!path_env) {
-        hermes_log(LOG_ERROR, "ssh_env", "_ensure_ssh_available: PATH not set");
+        slermes_log(LOG_ERROR, "ssh_env", "_ensure_ssh_available: PATH not set");
         return -1;
     }
     /* Check common locations */
@@ -72,16 +72,16 @@ int cli_tools_environments_ssh__ensure_ssh_available(void) {
         if (access(buf, X_OK) == 0) { scp_found = 1; break; }
     }
     if (!ssh_found) {
-        hermes_log(LOG_ERROR, "ssh_env",
+        slermes_log(LOG_ERROR, "ssh_env",
                    "_ensure_ssh_available: ssh not found in PATH. Install OpenSSH client.");
         return -1;
     }
     if (!scp_found) {
-        hermes_log(LOG_ERROR, "ssh_env",
+        slermes_log(LOG_ERROR, "ssh_env",
                    "_ensure_ssh_available: scp not found in PATH. Install OpenSSH client.");
         return -1;
     }
-    hermes_log(LOG_DEBUG, "ssh_env", "_ensure_ssh_available: ssh and scp found");
+    slermes_log(LOG_DEBUG, "ssh_env", "_ensure_ssh_available: ssh and scp found");
     return 0;
 }
 
@@ -113,7 +113,7 @@ int cli_tools_environments_ssh__build_ssh_command(char *buf, size_t bufsz,
         written += snprintf(buf + written, bufsz - written, " %s", quh);
     }
     free(qsock); free(quh); free(qkey);
-    hermes_log(LOG_DEBUG, "ssh_env",
+    slermes_log(LOG_DEBUG, "ssh_env",
                "_build_ssh_command: host=%s@%d port=%d", user, port, port);
     return written;
 }
@@ -125,10 +125,10 @@ int cli_tools_environments_ssh__establish_connection(const char *user, const cha
      * Returns 0 on success, -1 on failure.
      */
     if (!user || !host) {
-        hermes_log(LOG_ERROR, "ssh_env", "_establish_connection: NULL user or host");
+        slermes_log(LOG_ERROR, "ssh_env", "_establish_connection: NULL user or host");
         return -1;
     }
-    hermes_log(LOG_INFO, "ssh_env",
+    slermes_log(LOG_INFO, "ssh_env",
                "_establish_connection: connecting to %s@%s:%d", user, host, port);
     /* Real ControlMaster handshake: open a master connection in the
      * background (-fN) so subsequent ssh/scp reuse it. */
@@ -156,7 +156,7 @@ int cli_tools_environments_ssh__detect_remote_home(const char *user, char *buf, 
     } else {
         len = snprintf(buf, bufsz, "/home/%s", user);
     }
-    hermes_log(LOG_DEBUG, "ssh_env",
+    slermes_log(LOG_DEBUG, "ssh_env",
                "_detect_remote_home: user=%s home=%s", user, buf);
     return len;
 }
@@ -164,15 +164,15 @@ int cli_tools_environments_ssh__detect_remote_home(const char *user, char *buf, 
 /* PoP: cli_tools_environments_ssh__ensure_remote_dirs @ tools/environments/ssh.py:_ensure_remote_dirs */
 int cli_tools_environments_ssh__ensure_remote_dirs(const char *remote_home) {
     /*
-     * Create base ~/.hermes directory tree on remote in one SSH call.
-     * Creates: .hermes, .hermes/skills, .hermes/credentials, .hermes/cache
+     * Create base ~/.slermes directory tree on remote in one SSH call.
+     * Creates: .slermes, .slermes/skills, .slermes/credentials, .slermes/cache
      */
     if (!remote_home || !remote_home[0]) {
-        hermes_log(LOG_ERROR, "ssh_env", "_ensure_remote_dirs: NULL remote_home");
+        slermes_log(LOG_ERROR, "ssh_env", "_ensure_remote_dirs: NULL remote_home");
         return -1;
     }
-    hermes_log(LOG_INFO, "ssh_env",
-               "_ensure_remote_dirs: .hermes tree at %s (created lazily by upload/exec paths)", remote_home);
+    slermes_log(LOG_INFO, "ssh_env",
+               "_ensure_remote_dirs: .slermes tree at %s (created lazily by upload/exec paths)", remote_home);
     /* The C port flattened the SSHEnvironment class; this helper's Python
      * signature only receives remote_home (no user/host). Parent directories
      * are created inline by _scp_upload / _ssh_bulk_upload / _run_bash, which
@@ -190,10 +190,10 @@ int cli_tools_environments_ssh__scp_upload(const char *host_path, const char *re
      * Returns 0 on success, -1 on failure.
      */
     if (!host_path || !remote_path) {
-        hermes_log(LOG_ERROR, "ssh_env", "_scp_upload: NULL path");
+        slermes_log(LOG_ERROR, "ssh_env", "_scp_upload: NULL path");
         return -1;
     }
-    hermes_log(LOG_INFO, "ssh_env",
+    slermes_log(LOG_INFO, "ssh_env",
                "_scp_upload: %s -> %s@%s:%s", host_path, user, host, remote_path);
     /* Real upload: scp with a leading mkdir -p on the remote parent so the
      * destination directory exists, then copy the file. */
@@ -238,16 +238,16 @@ int cli_tools_environments_ssh__ssh_bulk_upload(const char *user, const char *ho
      * Returns 0 on success, -1 on failure.
      */
     if (!user || !host || !files || file_count <= 0) {
-        hermes_log(LOG_ERROR, "ssh_env", "_ssh_bulk_upload: invalid parameters");
+        slermes_log(LOG_ERROR, "ssh_env", "_ssh_bulk_upload: invalid parameters");
         return -1;
     }
-    hermes_log(LOG_INFO, "ssh_env",
+    slermes_log(LOG_INFO, "ssh_env",
                "_ssh_bulk_upload: uploading %d file(s) to %s@%s:%s",
-               file_count, user, host, remote_base ? remote_base : "~/.hermes");
+               file_count, user, host, remote_base ? remote_base : "~/.slermes");
     /* Real bulk upload: tar the local files and pipe through ssh to tar x on
      * the remote. Mirrors Python's _ssh_bulk_upload (one TCP stream). */
     char base[1024];
-    snprintf(base, sizeof(base), "%s", remote_base ? remote_base : "~/.hermes");
+    snprintf(base, sizeof(base), "%s", remote_base ? remote_base : "~/.slermes");
     char cmd[8192];
     int n = -1;
     {
@@ -288,19 +288,19 @@ int cli_tools_environments_ssh__ssh_bulk_download(const char *user, const char *
                                                    const char *remote_base,
                                                    const char *local_dest) {
     /*
-     * Download remote .hermes/ as a tar archive.
+     * Download remote .slermes/ as a tar archive.
      * Returns 0 on success, -1 on failure.
      */
     if (!user || !host || !local_dest) {
-        hermes_log(LOG_ERROR, "ssh_env", "_ssh_bulk_download: invalid parameters");
+        slermes_log(LOG_ERROR, "ssh_env", "_ssh_bulk_download: invalid parameters");
         return -1;
     }
-    hermes_log(LOG_INFO, "ssh_env",
+    slermes_log(LOG_INFO, "ssh_env",
                "_ssh_bulk_download: downloading %s@%s:%s -> %s",
-               user, host, remote_base ? remote_base : "~/.hermes", local_dest);
+               user, host, remote_base ? remote_base : "~/.slermes", local_dest);
     /* Real download: ssh tar cf - on the remote, redirected to a local file. */
     char base[1024];
-    snprintf(base, sizeof(base), "%s", remote_base ? remote_base : "~/.hermes");
+    snprintf(base, sizeof(base), "%s", remote_base ? remote_base : "~/.slermes");
     char cmd[8192];
     int n = -1;
     {
@@ -332,10 +332,10 @@ int cli_tools_environments_ssh__ssh_delete(const char *user, const char *host,
      * Returns 0 on success, -1 on failure.
      */
     if (!user || !host || !remote_paths || path_count <= 0) {
-        hermes_log(LOG_ERROR, "ssh_env", "_ssh_delete: invalid parameters");
+        slermes_log(LOG_ERROR, "ssh_env", "_ssh_delete: invalid parameters");
         return -1;
     }
-    hermes_log(LOG_INFO, "ssh_env",
+    slermes_log(LOG_INFO, "ssh_env",
                "_ssh_delete: deleting %d path(s) on %s@%s", path_count, user, host);
     /* Real batch delete: ssh ... "rm -f <quoted paths>" */
     char cmd[8192];
@@ -371,10 +371,10 @@ int cli_tools_environments_ssh__run_bash(const char *user, const char *host,
      * Returns 0 on success, -1 on error.
      */
     if (!user || !host || !cmd_string) {
-        hermes_log(LOG_ERROR, "ssh_env", "_run_bash: invalid parameters");
+        slermes_log(LOG_ERROR, "ssh_env", "_run_bash: invalid parameters");
         return -1;
     }
-    hermes_log(LOG_INFO, "ssh_env",
+    slermes_log(LOG_INFO, "ssh_env",
                "_run_bash: %s@%s cmd=%.60s login=%d timeout=%d",
                user, host, cmd_string, login_shell, timeout);
 

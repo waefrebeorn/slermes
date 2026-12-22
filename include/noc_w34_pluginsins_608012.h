@@ -1,6 +1,6 @@
 /*
  * noc_w34_pluginsins_608012.h — C surface for upstream
- * hermes_cli/plugins_install_scan.py (gate w34_pluginsins_608012).
+ * slermes_cli/plugins_install_scan.py (gate w34_pluginsins_608012).
  *
  * The pure decision core of the plugin-guard scanner: how a path classifies
  * (code / python / js / doc prose / CI workflow / locale catalog / test tree /
@@ -26,7 +26,7 @@
 #define NOC_W34_PLUGINSINS_608012_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

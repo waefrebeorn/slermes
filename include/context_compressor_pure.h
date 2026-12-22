@@ -31,7 +31,7 @@
 extern "C" {
 #endif
 
-#include "hermes_json.h"  /* defines json_t (opaque struct) */
+#include "slermes_json.h"  /* defines json_t (opaque struct) */
 
 /* ── Stateful tracker structs (mirror ContextCompressor instance fields) ── */
 /* Compression-guard state: cooldown + anti-thrashing counters. */

@@ -1,5 +1,5 @@
 /*
- * run_auto_resume.c — C home for upstream Hermes gateway/run_auto_resume.py.
+ * run_auto_resume.c — C home for upstream Slermes gateway/run_auto_resume.py.
  *
  * PoP: w9_runautores_9a4e1c_session_route @ gateway/run_auto_resume.py:_session_route
  *
@@ -10,7 +10,7 @@
  */
 #include "noc_w9_runautores_9a4e1c.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

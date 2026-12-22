@@ -72,7 +72,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct dp_io_t {
     json_t *(*call)(struct dp_io_t *io, const char *name, json_t *args);

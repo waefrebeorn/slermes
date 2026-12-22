@@ -1,5 +1,5 @@
-#ifndef HERMES_IMAGE_ROUTING_H
-#define HERMES_IMAGE_ROUTING_H
+#ifndef SLERMES_IMAGE_ROUTING_H
+#define SLERMES_IMAGE_ROUTING_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -30,7 +30,7 @@ struct json_t;
  *
  * provider: active inference provider ID (e.g. "anthropic", "openrouter").
  * model:    active model slug.
- * cfg:      loaded config (hermes_config_t), or NULL for auto-behaviour.
+ * cfg:      loaded config (slermes_config_t), or NULL for auto-behaviour.
  *
  * Returns a static string "native" or "text" — do NOT free.
  */
@@ -161,4 +161,4 @@ bool should_probe_ollama_vision(const char *provider, const char *base_url);
  * optional Pillow), so this returns NULL and sets *out_len=0 — caller skips. */
 unsigned char *image_routing__transcode_to_png(const unsigned char *raw, size_t raw_len, size_t *out_len);
 
-#endif /* HERMES_IMAGE_ROUTING_H */
+#endif /* SLERMES_IMAGE_ROUTING_H */

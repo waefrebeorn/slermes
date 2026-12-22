@@ -1,13 +1,13 @@
 #ifndef NOC_W20_WINDOWSAPP_53B288_H
 #define NOC_W20_WINDOWSAPP_53B288_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/windows_appinstaller_update.py (gate w20_windowsapp_53b288).
+/* Port of slermes_cli/windows_appinstaller_update.py (gate w20_windowsapp_53b288).
  *
  * The module is a thin probe over the WinRT projection; the port keeps its
  * decision table and payload shapes and takes the projection's collisions in
@@ -21,12 +21,12 @@ extern "C" {
  * main() prints, plus the exit code it returns.
  */
 
-/* PoP: w20_windowsapp_53b288_run @ hermes_cli/windows_appinstaller_update.py:main
+/* PoP: w20_windowsapp_53b288_run @ slermes_cli/windows_appinstaller_update.py:main
  * 0 = no update / not packaged, 2 = update available, 1 = unknown or error.
  * Only NO_UPDATES is a "no"; UNKNOWN and ERROR stay unknown. */
 json_t *w20_windowsapp_53b288_run(const json_t *spec);
 
-/* PoP: w20_windowsapp_53b288_availability_name @ hermes_cli/windows_appinstaller_update.py:main
+/* PoP: w20_windowsapp_53b288_availability_name @ slermes_cli/windows_appinstaller_update.py:main
  * The PackageUpdateAvailability member name for 0..4, or NULL for anything the
  * enum would reject (Python raises ValueError there). */
 const char *w20_windowsapp_53b288_availability_name(double value);

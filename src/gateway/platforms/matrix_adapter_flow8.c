@@ -26,7 +26,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -372,7 +372,7 @@ static json_t *ma8_connect_authenticate(ma8_ctx_t *ctx, const json_t *args) {
         json_t *a = json_object();
         ma8_set_str(a, "identifier", cfg_user);
         ma8_set_str(a, "password", pw);
-        json_set_hdr(a, "device_name", "Hermes Agent");
+        json_set_hdr(a, "device_name", "Slermes Agent");
         if (cfg_dev && *cfg_dev) ma8_set_str(a, "device_id", cfg_dev);
         else json_set(a, "device_id", json_null());
         json_t *r = ma8_call(ctx, "client.login", a);
@@ -445,7 +445,7 @@ static json_t *ma8_connect_setup_e2ee(ma8_ctx_t *ctx, const json_t *args) {
         json_free(r);
     }
     const char *acct = json_get_str(self, "_user_id", "");
-    if (!acct || !*acct) acct = "hermes";
+    if (!acct || !*acct) acct = "slermes";
     const char *dbp = json_get_str(self, "_crypto_db_path", "");
     char url[512];
     snprintf(url, sizeof url, "sqlite:///%s", dbp ? dbp : "");

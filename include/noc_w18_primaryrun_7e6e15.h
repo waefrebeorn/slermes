@@ -1,9 +1,9 @@
 #ifndef NOC_W18_PRIMARYRUN_7E6E15_H
 #define NOC_W18_PRIMARYRUN_7E6E15_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes agent/primary_runtime_snapshot.py.
+/* C home for upstream Slermes agent/primary_runtime_snapshot.py.
  * runtime_entry_owner() is a controlled seam: its result is supplied as `owner`.
  * SNAPSHOT_OWNER_KEY == "custom_entry". */
 

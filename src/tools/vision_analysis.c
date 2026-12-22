@@ -10,7 +10,7 @@
  */
 
 #include "vision_analysis_native.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: va_colors @ tools/vision_analysis.py:colors */
 char *va_colors(const char *path) {

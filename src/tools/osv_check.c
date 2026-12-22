@@ -2,9 +2,9 @@
  * port_tools_osv_check.c — C port of tools/osv_check.py
  */
 
-#include "hermes_logger.h"
-#include "hermes_http.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_http.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -111,7 +111,7 @@ const char *cli_tools_osv_check_check_package_for_malware(
     }
     /* In the full implementation, this queries the OSV API. */
     /* For the CLI port, we return NULL (clean/unknown). */
-    hermes_log(LOG_DEBUG, "osv",
+    slermes_log(LOG_DEBUG, "osv",
                "OSV check: %s/%s — API query not available in CLI port",
                ecosystem, package);
     return NULL;

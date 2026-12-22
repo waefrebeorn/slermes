@@ -1,5 +1,5 @@
 /*
- * command.c -- real C11 port of upstream Hermes
+ * command.c -- real C11 port of upstream Slermes
  *   agent/secret_sources/command.py (the ``secrets.command`` helper source).
  *
  * PoP: w20_command_79acbf_unquote_dotenv_value @ agent/secret_sources/command.py:unquote_dotenv_value
@@ -11,7 +11,7 @@
  * discard) needs a live process table and stays upstream; the port models the
  * decision shaping around it with the child's stdout injected.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_command_79acbf.h"
 

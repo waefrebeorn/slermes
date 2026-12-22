@@ -1,6 +1,6 @@
 #ifndef NOC_W11_MODELMETAD_06AB9B_H
 #define NOC_W11_MODELMETAD_06AB9B_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of agent/model_metadata_http.py (gate w11_modelmetad_06ab9b). */
 /* Injected seams: settings = get_custom_provider_tls_settings(base_url) result;

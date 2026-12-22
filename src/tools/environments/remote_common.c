@@ -231,7 +231,7 @@ json_t *w24_remotecomm_c4bdad_client_env_with(const json_t *values, const json_t
 json_t *w24_remotecomm_c4bdad_resolve_passthrough(const json_t *explicit_forward,
                                                   const json_t *passthrough,
                                                   const json_t *env,
-                                                  const json_t *hermes_env,
+                                                  const json_t *slermes_env,
                                                   const json_t *multiplex,
                                                   const json_t *internal_secret,
                                                   const json_t *blocklisted,
@@ -266,7 +266,7 @@ json_t *w24_remotecomm_c4bdad_resolve_passthrough(const json_t *explicit_forward
     for (i = 0; i < forward.n; i++) {
         const char *key = forward.items[i];
         const json_t *value = json_obj_get(env, key);
-        if (!rc_truthy(value)) value = json_obj_get(hermes_env, key);   /* `or` */
+        if (!rc_truthy(value)) value = json_obj_get(slermes_env, key);   /* `or` */
         if (value && value->type != JSON_NULL) {
             json_set(exec, key, json_copy(value));
         } else if (multi && !rc_set_has(&global_scope, key) && rc_is_shell_env_name(key)) {

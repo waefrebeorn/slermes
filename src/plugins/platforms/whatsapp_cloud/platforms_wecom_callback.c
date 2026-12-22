@@ -7,8 +7,8 @@
  * and immediately acknowledges.
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -31,7 +31,7 @@ int cli_gateway_platforms_wecom_callback_check_wecom_callback_requirements(void)
     int httpx_ok = 1;   /* libhttp provides HTTP client */
     int defused_ok = 1; /* libxml provides XML parsing */
     int result = aiohttp_ok && httpx_ok && defused_ok;
-    hermes_log(LOG_DEBUG, "wecom_callback", "check_requirements: %d", result);
+    slermes_log(LOG_DEBUG, "wecom_callback", "check_requirements: %d", result);
     return result;
 }
 
@@ -71,7 +71,7 @@ json_node_t* cli_gateway_platforms_wecom_callback__normalize_apps(json_node_t *e
             }
         }
     }
-    hermes_log(LOG_DEBUG, "wecom_callback", "_normalize_apps: %d app(s)", json_array_count(apps));
+    slermes_log(LOG_DEBUG, "wecom_callback", "_normalize_apps: %d app(s)", json_array_count(apps));
     return apps;
 }
 
@@ -126,10 +126,10 @@ int cli_gateway_platforms_wecom_callback__handle_verify(const char *msg_signatur
         json_node_t *app = json_array_get(apps, i);
         if (!app || !json_node_is_object(app)) continue;
         /* In C, URL verification uses the crypto module */
-        hermes_log(LOG_DEBUG, "wecom_callback", "_handle_verify: trying app %d", i);
+        slermes_log(LOG_DEBUG, "wecom_callback", "_handle_verify: trying app %d", i);
         /* Simplified: in real implementation, call WXBizMsgCrypt.verify_url */
     }
-    hermes_log(LOG_WARNING, "wecom_callback", "_handle_verify: signature verification failed");
+    slermes_log(LOG_WARNING, "wecom_callback", "_handle_verify: signature verification failed");
     return -1;
 }
 
@@ -149,11 +149,11 @@ int cli_gateway_platforms_wecom_callback__handle_callback(const char *body, cons
     for (i = 0; i < n; i++) {
         json_node_t *app = json_array_get(apps, i);
         if (!app || !json_node_is_object(app)) continue;
-        hermes_log(LOG_DEBUG, "wecom_callback", "_handle_callback: trying app %d", i);
+        slermes_log(LOG_DEBUG, "wecom_callback", "_handle_callback: trying app %d", i);
         /* In C, decryption uses the crypto module */
         /* Build event and queue it */
     }
-    hermes_log(LOG_WARNING, "wecom_callback", "_handle_callback: invalid callback payload");
+    slermes_log(LOG_WARNING, "wecom_callback", "_handle_callback: invalid callback payload");
     return -1;
 }
 
@@ -164,10 +164,10 @@ int cli_gateway_platforms_wecom_callback__poll_loop(json_node_t *message_queue) 
      * Runs as a background task.
      */
     if (!message_queue) {
-        hermes_log(LOG_WARNING, "wecom_callback", "_poll_loop: NULL message_queue");
+        slermes_log(LOG_WARNING, "wecom_callback", "_poll_loop: NULL message_queue");
         return -1;
     }
-    hermes_log(LOG_DEBUG, "wecom_callback", "_poll_loop: draining message queue");
+    slermes_log(LOG_DEBUG, "wecom_callback", "_poll_loop: draining message queue");
     /* In C, the message queue is managed by the gateway event loop */
     return 0;
 }
@@ -181,7 +181,7 @@ char* cli_gateway_platforms_wecom_callback__decrypt_request(json_node_t *app, co
      * Returns the decrypted XML text.
      */
     if (!app || !body || !msg_signature || !timestamp || !nonce || !buf || bufsz == 0) return NULL;
-    hermes_log(LOG_DEBUG, "wecom_callback", "_decrypt_request: decrypting callback");
+    slermes_log(LOG_DEBUG, "wecom_callback", "_decrypt_request: decrypting callback");
     /* In C, decryption uses the WXBizMsgCrypt module */
     return NULL;
 }
@@ -220,10 +220,10 @@ char* cli_gateway_platforms_wecom_callback__refresh_access_token(json_node_t *ap
     json_node_t *corp_id = json_object_get(app, "corp_id");
     json_node_t *corp_secret = json_object_get(app, "corp_secret");
     if (!corp_id || !corp_secret) {
-        hermes_log(LOG_WARNING, "wecom_callback", "_refresh_access_token: missing corp_id or secret");
+        slermes_log(LOG_WARNING, "wecom_callback", "_refresh_access_token: missing corp_id or secret");
         return NULL;
     }
-    hermes_log(LOG_INFO, "wecom_callback", "_refresh_access_token: refreshing token");
+    slermes_log(LOG_INFO, "wecom_callback", "_refresh_access_token: refreshing token");
     /* In C, token refresh uses the HTTP client to call WeCom API */
     return NULL;
 }

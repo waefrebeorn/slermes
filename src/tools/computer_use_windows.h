@@ -8,7 +8,7 @@
 
 #include <stdbool.h>
 #include "computer_use_util.h"
-#include "hermes_computer_use.h"   /* cu_backend_t */
+#include "slermes_computer_use.h"   /* cu_backend_t */
 
 cu_backend_t * make_windows_backend(void);
 

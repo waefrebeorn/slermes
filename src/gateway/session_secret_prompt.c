@@ -1,11 +1,11 @@
 /*
- * session_secret_prompt.c — C port of upstream Hermes gateway/session_secret_prompt.py.
+ * session_secret_prompt.c — C port of upstream Slermes gateway/session_secret_prompt.py.
  *
  * PoP: w17_sessionsec_8ec442_skipped @ gateway/session_secret_prompt.py:_skipped
  * PoP: w17_sessionsec_8ec442_callback_result @ gateway/session_secret_prompt.py:secret_prompt_scope.<locals>.callback
  */
 #include "noc_w17_sessionsec_8ec442.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 json_t *w17_sessionsec_8ec442_skipped(const char *var_name, const char *reason,

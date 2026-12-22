@@ -3,13 +3,13 @@
  *
  * Real implementation home for the Python module it ports (no longer a
  * name-parity stub). Public prototypes stay in include/gateway_helpers.h
- * (or hermes_gateway.h); callers are unchanged.
+ * (or slermes_gateway.h); callers are unchanged.
  */
 
 #include "gateway_helpers.h"
-#include "hermes_json.h"
-#include "hermes_gateway_runtime_footer.h"
-#include "hermes_system_prompt.h"
+#include "slermes_json.h"
+#include "slermes_gateway_runtime_footer.h"
+#include "slermes_system_prompt.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

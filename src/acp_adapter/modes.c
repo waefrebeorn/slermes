@@ -1,5 +1,5 @@
 /*
- * modes.c — C port of upstream Hermes `acp_adapter/modes.py`.
+ * modes.c — C port of upstream Slermes `acp_adapter/modes.py`.
  *
  * PoP: acp_modes_default_mode @ acp_adapter/modes.py:DEFAULT_MODE
  * PoP: acp_modes_default_edit_approval_policy @ acp_adapter/modes.py:DEFAULT_EDIT_APPROVAL_POLICY
@@ -14,7 +14,7 @@
  * dict.get semantics: an absent key returns the caller's fallback (or NULL,
  * emitted as JSON null, for the two-argument form).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stddef.h>
 #include <string.h>
 

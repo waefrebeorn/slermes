@@ -5,8 +5,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── gateway/session.py: 11 missing functions ── */
 
@@ -192,7 +192,7 @@ json_t *profile_home_for_key(sp_io_t *io, json_t *in) {
             return out;
         }
     }
-    /* try: from hermes_cli.profiles import get_profile_dir, profile_exists;
+    /* try: from slermes_cli.profiles import get_profile_dir, profile_exists;
      *      if profile_exists(profile): home = Path(get_profile_dir(profile))
      * except Exception as exc: logger.debug(...); home = None */
     json_t *home = NULL;

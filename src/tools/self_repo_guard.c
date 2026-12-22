@@ -17,8 +17,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "self_repo_guard.h"
 
 /* Reuse from port_approval.c (non-static, not in a shared header). */
@@ -1187,10 +1187,10 @@ bool srg_detect_self_repo_git_mutation(const char *command, const char *cwd,
 /* ── _block_message(operation, root) ── */
 /* PoP: srg_block_message @ tools/self_repo_guard.py:_block_message */
 char *srg_block_message(const char *operation, const char *root) {
-    const char *fmt = "Blocked: `%s` would rewrite Hermes's live source checkout "
+    const char *fmt = "Blocked: `%s` would rewrite Slermes's live source checkout "
                       "(%s) and can mix module versions in this running process. "
                       "Use a separate worktree or temporary clone. To change this "
-                      "checkout, stop Hermes, run the command externally, then restart Hermes.";
+                      "checkout, stop Slermes, run the command externally, then restart Slermes.";
     size_t n = strlen(fmt) + (operation ? strlen(operation) : 0) + (root ? strlen(root) : 0) + 8;
     char *out = malloc(n);
     if (out) snprintf(out, n, fmt, operation ? operation : "", root ? root : "");

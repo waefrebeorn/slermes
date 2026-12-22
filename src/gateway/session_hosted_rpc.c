@@ -1,9 +1,9 @@
 /*
- * session_hosted_rpc.c — real C port of upstream Hermes gateway/session_hosted_rpc.py constant tables.
+ * session_hosted_rpc.c — real C port of upstream Slermes gateway/session_hosted_rpc.py constant tables.
  * PoP: cn_4fad7bc068_constants @ gateway/session_hosted_rpc.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_4fad7bc068.h"
 
 json_t *cn_4fad7bc068_constants(void) {

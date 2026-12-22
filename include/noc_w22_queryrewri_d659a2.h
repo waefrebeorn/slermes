@@ -1,7 +1,7 @@
 #ifndef NOC_W22_QUERYREWRI_D659A2_H
 #define NOC_W22_QUERYREWRI_D659A2_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

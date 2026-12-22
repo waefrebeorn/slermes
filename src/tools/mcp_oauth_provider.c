@@ -1,5 +1,5 @@
 /*
- * mcp_oauth_provider.c — C port of upstream Hermes tools/mcp_oauth_provider.py.
+ * mcp_oauth_provider.c — C port of upstream Slermes tools/mcp_oauth_provider.py.
  *
  * PoP: w11_mcpoauthp_5e630c_metadata_issuer @ tools/mcp_oauth_provider.py:_metadata_issuer
  * PoP: w11_mcpoauthp_5e630c_asm_discovery_failure @ tools/mcp_oauth_provider.py:_asm_discovery_failure
@@ -11,7 +11,7 @@
  * urlsplit is transcribed in C so no Python object model is needed here.
  */
 #include "noc_w11_mcpoauthp_5e630c.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

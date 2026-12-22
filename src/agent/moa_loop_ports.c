@@ -10,7 +10,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include "json.h"
-#include "hermes_agent.h"
+#include "slermes_agent.h"
 #include "port_provider_registry.h"
 
 static char *lowerdup(const char *s) {

@@ -1,7 +1,7 @@
 #ifndef NOC_W11_TURNEMPTY_94BDEF_H
 #define NOC_W11_TURNEMPTY_94BDEF_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of agent/turn_empty_response.py (pure helpers).  Every symbol is
  * prefixed w11_turnempty_94bdef_.  Each takes one borrowed json_t *args

@@ -1,11 +1,11 @@
 /*
- * noc_w21_codexrunti_5cdf58.h -- public C API for the C11 port of upstream Hermes
- *   hermes_cli/subcommands/codex_runtime.py
+ * noc_w21_codexrunti_5cdf58.h -- public C API for the C11 port of upstream Slermes
+ *   slermes_cli/subcommands/codex_runtime.py
  *
- * `hermes codex-runtime migrate` prints either MigrationReport.summary() or the
+ * `slermes codex-runtime migrate` prints either MigrationReport.summary() or the
  * dataclass payload as JSON, and exits 1 when the report carries errors. Both
  * projections are ported here; the migration itself
- * (hermes_cli.codex_runtime_plugin_migration.migrate) stays upstream -- it
+ * (slermes_cli.codex_runtime_plugin_migration.migrate) stays upstream -- it
  * reads config and rewrites ~/.codex/config.toml.
  *
  * Every exported symbol carries the w21_codexrunti_5cdf58_ prefix.
@@ -13,7 +13,7 @@
 #ifndef NOC_W21_CODEXRUNTI_5CDF58_H
 #define NOC_W21_CODEXRUNTI_5CDF58_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -2,7 +2,7 @@
  * fallback_cooldown_flow.c -- FLOW + leaf port of agent/fallback_cooldown.py
  * (primary rate-limit cooldown arming + per-session model entitlement
  * rejection markers) plus its UNCLAIMED leaf neighborhood:
- *   hermes_cli/route_identity.py  provider_owns_route, drop_stale_model_route,
+ *   slermes_cli/route_identity.py  provider_owns_route, drop_stale_model_route,
  *                               drop_credentials_of_other_route
  *   agent/error_classifier.py     _error_obj, _json_dict,
  *                               _usage_window_display_message,
@@ -34,9 +34,9 @@
  * _has_usage_limit_transient_signal / _rate_limit_reset_seconds -> _error_obj).
  * Claimed siblings are SEAMED: _parse_absolute_timestamp
  * (agent/credential_pool_timestamps.py, cpl_parse_absolute_timestamp),
- * normalize_route_base_url (hermes_cli/route_identity.py,
+ * normalize_route_base_url (slermes_cli/route_identity.py,
  * config_normalize_route_base_url), normalize_model_for_provider
- * (hermes_cli/model_normalize.py, model_normalize_for_provider).
+ * (slermes_cli/model_normalize.py, model_normalize_for_provider).
  *
  * BaseException kinds (SystemExit, KeyboardInterrupt, GeneratorExit,
  * CancelledError) PASS THROUGH the one `except Exception` site
@@ -48,20 +48,20 @@
  *   parse_absolute_timestamp        agent.credential_pool._parse_absolute_timestamp(reset_at)
  *   time.time                       time.time()
  *   time.monotonic                  time.monotonic()
- *   load_config                     hermes_cli.config.load_config()
- *   normalize_route_base_url        hermes_cli.route_identity.normalize_route_base_url(base_url)
+ *   load_config                     slermes_cli.config.load_config()
+ *   normalize_route_base_url        slermes_cli.route_identity.normalize_route_base_url(base_url)
  *   logging.info                    logging.info(fmt, *args)
  *   logger.warning                  logger.warning(fmt, *args)
  *   pool.has_available              pool.has_available(model=...)
  *   buffer_diagnostic_status        agent._buffer_diagnostic_status(text)
- *   normalize_model_for_provider    hermes_cli.model_normalize.normalize_model_for_provider(model, provider)
+ *   normalize_model_for_provider    slermes_cli.model_normalize.normalize_model_for_provider(model, provider)
  *   base_url_hostname               utils.base_url_hostname(url)
- *   normalize_provider              hermes_cli.providers.normalize_provider(raw)
- *   resolve_user_provider           hermes_cli.providers.resolve_user_provider(raw, providers_cfg)
- *   resolve_custom_provider         hermes_cli.providers.resolve_custom_provider(raw, custom_cfg)
- *   get_provider                    hermes_cli.providers.get_provider(canonical, allow_network=False)
+ *   normalize_provider              slermes_cli.providers.normalize_provider(raw)
+ *   resolve_user_provider           slermes_cli.providers.resolve_user_provider(raw, providers_cfg)
+ *   resolve_custom_provider         slermes_cli.providers.resolve_custom_provider(raw, custom_cfg)
+ *   get_provider                    slermes_cli.providers.get_provider(canonical, allow_network=False)
  *   infer_provider_from_url         agent.model_metadata._infer_provider_from_url(str(base_url))
- *   clear_model_endpoint_credentials hermes_cli.config.clear_model_endpoint_credentials(model_cfg, clear_api_mode=False)
+ *   clear_model_endpoint_credentials slermes_cli.config.clear_model_endpoint_credentials(model_cfg, clear_api_mode=False)
  *   parse_retry_after_seconds       agent.retry_utils.parse_retry_after_seconds(value)
  *   reset_delay_from_message        agent.retry_utils.reset_delay_from_message(error_msg)
  *
@@ -115,7 +115,7 @@
  *     like live's arbitrary-precision min; integral floats normalize).
  * =========================================================================== */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -926,9 +926,9 @@ json_t *fc_arm_rate_limit_cooldown(fc_io_t *io, const json_t *in, json_t *st)
         source = "exponential fallback";
     }
     json_free(pd);
-    /* `hermes_time.deadline_clock()` (agent/fallback_cooldown.py:103), NOT time.monotonic(): deadline_clock is a
+    /* `slermes_time.deadline_clock()` (agent/fallback_cooldown.py:103), NOT time.monotonic(): deadline_clock is a
        process-local expiry clock that INCLUDES suspend (BOOTTIME-like), and _rate_limited_until is compared against the
-       same function (hermes_time.py:44-52). With monotonic a laptop that sleeps through its cooldown wakes with the
+       same function (slermes_time.py:44-52). With monotonic a laptop that sleeps through its cooldown wakes with the
        deadline already expired and immediately retries the provider that rate-limited it. */
     json_t *mono = fc_call(io, "deadline_clock", fc_args());
     if (fc_is_raise(mono)) { json_free(agent); return mono; }
@@ -1026,7 +1026,7 @@ json_t *fc_mark_entitlement_rejected_model(fc_io_t *io, const json_t *in, json_t
     char *text = fc_xfmt(
         "\xf0\x9f\x9a\xab This account is not entitled to %s via %s; it will be "
         "skipped until restart. Switch to an entitled model via /model or "
-        "`hermes model`.", model, provider);
+        "`slermes model`.", model, provider);
     json_t *a = fc_args();
     json_set(a, "text", json_string(text ? text : ""));
     free(text);
@@ -1067,7 +1067,7 @@ json_t *fc_is_entitlement_rejected(fc_io_t *io, const json_t *in, json_t *st)
 }
 
 /* ===========================================================================
- * hermes_cli/route_identity.py leaves
+ * slermes_cli/route_identity.py leaves
  * =========================================================================== */
 
 /* provider_owns_route: True/False/None ownership verdict. The `or` between
@@ -1190,7 +1190,7 @@ static json_t *fc_provider_owns_route_core(fc_io_t *io, const json_t *provider,
     return json_bool(eq);
 }
 
-/* PoP: fc_provider_owns_route @ hermes_cli/route_identity.py:provider_owns_route */
+/* PoP: fc_provider_owns_route @ slermes_cli/route_identity.py:provider_owns_route */
 json_t *fc_provider_owns_route(fc_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -1200,7 +1200,7 @@ json_t *fc_provider_owns_route(fc_io_t *io, const json_t *in, json_t *st)
 
 /* drop_stale_model_route: (popped {key: old value}, unverified) tuple; the
  * owned/None/False verdict gates popping base_url + api_mode in order. */
-/* PoP: fc_drop_stale_model_route @ hermes_cli/route_identity.py:drop_stale_model_route */
+/* PoP: fc_drop_stale_model_route @ slermes_cli/route_identity.py:drop_stale_model_route */
 json_t *fc_drop_stale_model_route(fc_io_t *io, const json_t *in, json_t *st)
 {
     const json_t *mc = fc_get(in, "model_cfg");
@@ -1256,7 +1256,7 @@ json_t *fc_drop_stale_model_route(fc_io_t *io, const json_t *in, json_t *st)
  * clear_model_endpoint_credentials whose live effect (pop the four credential
  * keys; clear_api_mode=False at this call site) the port applies after the
  * seam returns non-raise. The oracle stub applies the identical effect. */
-/* PoP: fc_drop_credentials_of_other_route @ hermes_cli/route_identity.py:drop_credentials_of_other_route */
+/* PoP: fc_drop_credentials_of_other_route @ slermes_cli/route_identity.py:drop_credentials_of_other_route */
 json_t *fc_drop_credentials_of_other_route(fc_io_t *io, const json_t *in, json_t *st)
 {
     const json_t *mc = fc_get(in, "model_cfg");

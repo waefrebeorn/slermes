@@ -5,14 +5,14 @@
  *
  * Manages curator state persistence and provides status for CLI.
  * Port of Python agent/curator.py (1843 lines).
- * State is stored in <hermes_home>/skills/.curator_state as JSON.
+ * State is stored in <slermes_home>/skills/.curator_state as JSON.
  */
 /* shlex.quote port, gated 20/20 against live python (see the shlex_quote gate).
  * Used here because these mkdir calls go through system(), which adds a shell python's
  * subprocess list-form never invokes -- an unquoted path is an injection point. */
-#include "noc_w5_hermesconst_b6148b.h"
-#include "hermes_curator.h"
-#include "hermes_json.h"
+#include "noc_w5_slermesconst_b6148b.h"
+#include "slermes_curator.h"
+#include "slermes_json.h"
 #include "skill_usage.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,17 +25,17 @@
 
 /* Port of Python: _state_file */
 static void state_path(char *buf, size_t sz) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     if (!home) home = ".";
     snprintf(buf, sz, "%s/skills/.curator_state", home);
 }
 
-/* ── Helper: get HERMES_HOME ───────────────────────────────────── */
+/* ── Helper: get SLERMES_HOME ───────────────────────────────────── */
 
-static const char *get_hermes_home_dir(void) {
-    const char *home = getenv("HERMES_HOME");
+static const char *get_slermes_home_dir(void) {
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     if (!home) home = ".";
@@ -164,7 +164,7 @@ bool is_enabled(void) {
 
 /* Port of Python: get_interval_hours */
 int get_interval_hours(void) {
-    const char *env = getenv("HERMES_CURATOR_INTERVAL_HOURS");
+    const char *env = getenv("SLERMES_CURATOR_INTERVAL_HOURS");
     if (env && *env) {
         long val = strtol(env, NULL, 10);
         if (val > 0) return (int)val;
@@ -174,7 +174,7 @@ int get_interval_hours(void) {
 
 /* Port of Python: get_min_idle_hours */
 double get_min_idle_hours(void) {
-    const char *env = getenv("HERMES_CURATOR_MIN_IDLE_HOURS");
+    const char *env = getenv("SLERMES_CURATOR_MIN_IDLE_HOURS");
     if (env && *env) {
         double val = strtod(env, NULL);
         if (val > 0.0) return val;
@@ -184,7 +184,7 @@ double get_min_idle_hours(void) {
 
 /* Port of Python: get_stale_after_days */
 int get_stale_after_days(void) {
-    const char *env = getenv("HERMES_CURATOR_STALE_AFTER_DAYS");
+    const char *env = getenv("SLERMES_CURATOR_STALE_AFTER_DAYS");
     if (env && *env) {
         long val = strtol(env, NULL, 10);
         if (val > 0) return (int)val;
@@ -194,7 +194,7 @@ int get_stale_after_days(void) {
 
 /* Port of Python: get_archive_after_days */
 int get_archive_after_days(void) {
-    const char *env = getenv("HERMES_CURATOR_ARCHIVE_AFTER_DAYS");
+    const char *env = getenv("SLERMES_CURATOR_ARCHIVE_AFTER_DAYS");
     if (env && *env) {
         long val = strtol(env, NULL, 10);
         if (val > 0) return (int)val;
@@ -204,7 +204,7 @@ int get_archive_after_days(void) {
 
 /* Port of Python: get_prune_builtins */
 bool get_prune_builtins(void) {
-    const char *env = getenv("HERMES_CURATOR_PRUNE_BUILTINS");
+    const char *env = getenv("SLERMES_CURATOR_PRUNE_BUILTINS");
     if (env) {
         if (strcmp(env, "0") == 0 || strcmp(env, "false") == 0 ||
             strcmp(env, "no") == 0 || strcmp(env, "off") == 0)
@@ -217,7 +217,7 @@ bool get_prune_builtins(void) {
 /* Port of Python: _reports_root — path builder for report dirs.
    Kept for API completeness. */
 __attribute__((used)) static void reports_root(char *buf, size_t sz) {
-    const char *home = get_hermes_home_dir();
+    const char *home = get_slermes_home_dir();
     snprintf(buf, sz, "%s/logs/curator", home);
     /* Ensure directory exists */
     char mkdir_cmd[2048];
@@ -278,7 +278,7 @@ curator_transition_counts_t apply_automatic_transitions(void) {
     curator_transition_counts_t counts;
     memset(&counts, 0, sizeof(counts));
 
-    const char *home = get_hermes_home_dir();
+    const char *home = get_slermes_home_dir();
 
     skill_usage_map_t map;
     skill_usage_load(home, &map);
@@ -341,7 +341,7 @@ curator_transition_counts_t apply_automatic_transitions(void) {
  * Returns a dynamically allocated string that the caller must free.
  */
 char *render_candidate_list(void) {
-    const char *home = get_hermes_home_dir();
+    const char *home = get_slermes_home_dir();
 
     skill_usage_map_t map;
     skill_usage_load(home, &map);
@@ -441,7 +441,7 @@ bool load_state(curator_state_t *state) {
     return true;
 }
 
-/* Port of Python hermes_cli/proxy/adapters/nous_portal.py:_save_state(). */
+/* Port of Python slermes_cli/proxy/adapters/nous_portal.py:_save_state(). */
 /* Port of Python agent/curator.py:save_state(). */
 void save_state(const curator_state_t *state) {
     if (!state) return;

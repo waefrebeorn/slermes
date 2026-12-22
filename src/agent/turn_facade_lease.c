@@ -1,5 +1,5 @@
 /*
- * turn_facade_lease.c - C home for upstream Hermes agent/turn_facade_lease.py.
+ * turn_facade_lease.c - C home for upstream Slermes agent/turn_facade_lease.py.
  *
  * PoP: w9_turnfacade_6bc551_committed_lease_expiry @ agent/turn_facade_lease.py:_committed_lease_expiry
  * PoP: w9_turnfacade_6bc551_current_session_id @ agent/turn_facade_lease.py:DurableTurnLease._current_session_id

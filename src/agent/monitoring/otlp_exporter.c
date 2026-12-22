@@ -1,4 +1,4 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 /*
  * port_otlp_exporter.c — pure helpers from agent/monitoring/otlp_exporter.py.
  *
@@ -18,15 +18,15 @@
 #include "port_otlp_exporter.h"
 #include "port_agent_monitoring_health_export.h"
 #include "slermes_redact.h"
-#include "hermes_gateway_health.h"
-#include "hermes_logger.h"
+#include "slermes_gateway_health.h"
+#include "slermes_logger.h"
 #include "libjson/json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* ── Shared function: identical body to gateway_health_export's _otlp_config ── */
 
@@ -193,7 +193,7 @@ static char *redact_for_export_impl(const char *text, bool rewrite_secret_litera
     char *q3 = out;
     while ((q3 = strstr(q3, "gh")) != NULL) {
         char prefix[4];
-        hermes_strlcpy(prefix, q3, 4);
+        slermes_strlcpy(prefix, q3, 4);
         prefix[3] = '\0'; /* gh + X */
         char c = prefix[2];
         if (c == 'p' || c == 'o' || c == 'u' || c == 's' || c == 'r') {
@@ -346,9 +346,9 @@ char *otlp_exporter_span_attrs(const char *event_json)
     if (err) { free(err); }
     if (!ev || ev->type != JSON_OBJECT) {
         if (ev) json_free(ev);
-        /* attrs = {"hermes.event": kind or "unknown"} */
+        /* attrs = {"slermes.event": kind or "unknown"} */
         json_t *out = json_object();
-        json_set(out, "hermes.event", json_string("unknown"));
+        json_set(out, "slermes.event", json_string("unknown"));
         char *s = json_serialize(out);
         json_free(out);
         return s;
@@ -358,7 +358,7 @@ char *otlp_exporter_span_attrs(const char *event_json)
     const char *kind = kind_j && kind_j->type == JSON_STRING ? kind_j->str_val : NULL;
 
     json_t *out = json_object();
-    json_set(out, "hermes.event", json_string(kind ? kind : "unknown"));
+    json_set(out, "slermes.event", json_string(kind ? kind : "unknown"));
 
     /* keep_by_kind columns */
     static const char *const *cols = NULL;
@@ -394,7 +394,7 @@ char *otlp_exporter_span_attrs(const char *event_json)
             json_t *vj = json_obj_get(ev, col);
             if (!vj) continue;
             char key[256];
-            snprintf(key, sizeof(key), "hermes.%s", col);
+            snprintf(key, sizeof(key), "slermes.%s", col);
             if (vj->type == JSON_STRING) {
                 const char *v = vj->str_val;
                 /* redact_for_export(v): slermes_redact_force (force=True), then
@@ -456,7 +456,7 @@ bool otlp_exporter_is_available(void) { /* Python default is also a no-op */
 char *otlp_exporter_resource_attributes(const char *config_json) {
     json_t *out = json_object();
     /* service.name */
-    json_set(out, "service.name", json_string("hermes-gateway"));
+    json_set(out, "service.name", json_string("slermes-gateway"));
     /* service.instance.id = _safe_instance_id(_install_id(config)) */
     char *iid = gw_safe_instance_id(config_json ? config_json : "");
     if (iid) {
@@ -566,7 +566,7 @@ otlp_streamer_t *otlp_exporter_start_streaming(const char *config_json) {
     if (!otlp_exporter_is_enabled(config_json)) return NULL;
     /* In C the OTel SDK is always unavailable — mirror Python's "enabled but
      * SDK missing" path: log a warning and return NULL (never raises). */
-    hermes_log(LOG_WARNING, "otlp",
+    slermes_log(LOG_WARNING, "otlp",
               "monitoring.export.otlp.enabled but the OTLP SDK is not "
               "available in this native build; install 'slermes-agent[otlp]' "
               "on the Python side. Export disabled.");

@@ -1,5 +1,5 @@
 /*
- * auxiliary_managed_local.c - C home for upstream Hermes agent/auxiliary_managed_local.py.
+ * auxiliary_managed_local.c - C home for upstream Slermes agent/auxiliary_managed_local.py.
  * PoP: w16_auxiliarym_09359b_netloc @ agent/auxiliary_managed_local.py:urlparse(base).netloc.lower()
  * PoP: w16_auxiliarym_09359b_managed @ agent/auxiliary_managed_local.py:_is_managed_local_endpoint
  *
@@ -8,7 +8,7 @@
  * is injected as the 'managed' netloc argument (the oracle patches the live
  * helper to return it), exactly as the env/file seam guidance requires.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdlib.h>

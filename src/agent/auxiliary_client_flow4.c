@@ -27,7 +27,7 @@
  * libjson-only. acf_/ac2_/ac3_ prefixes are taken by flow1/2/3; this port
  * uses ac4_.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -546,12 +546,12 @@ static json_t *ac4_wrap_transport(ac4_ctx *ctx, const json_t *req, json_t *clien
         bool codex = ac4_str_eq(ac4_gets(client, "kind"), "codex");
         if (codex) out = json_obj_get(client, "real_client");
         if (out && out->type == JSON_OBJECT)
-            json_set(out, "_hermes_aux_effective_provider", json_string("actual"));
+            json_set(out, "_slermes_aux_effective_provider", json_string("actual"));
         json_set(st, "api_mode", json_string(orig_mode));
         json_set(st, "base_url", json_string(base_url ? base_url : ""));
         json_set(st, "flag", codex ? json_null() : json_string("actual"));
         json_t *rf = (codex && out && out->type == JSON_OBJECT)
-                     ? json_obj_get(out, "_hermes_aux_effective_provider") : NULL;
+                     ? json_obj_get(out, "_slermes_aux_effective_provider") : NULL;
         json_set(st, "real_flag", rf ? json_copy(rf) : json_null());
         free(orig_mode); free(eff_mode); *state_out = st;
         return out ? json_copy(out) : NULL;
@@ -913,7 +913,7 @@ static json_t *ac4_resolve_call_client(ac4_ctx *ctx, const char *task,
     if (ac4_is_none(client)) {
         char buf[512];
         snprintf(buf, sizeof buf,
-            "No LLM provider configured for task=%s provider=%s. Run: hermes setup",
+            "No LLM provider configured for task=%s provider=%s. Run: slermes setup",
             task ? task : "None", resolved_provider ? resolved_provider : "");
         ac4_raise(ctx, "AuxiliaryClientUnavailable", buf);
         json_free(effective); json_free(final_model); json_free(client);

@@ -4,8 +4,8 @@
  *
  * Opaque handle + vtable-style accessors, backed by lib/libtranscribe.
  */
-#ifndef HERMES_TRANSCRIPTION_PROVIDER_H
-#define HERMES_TRANSCRIPTION_PROVIDER_H
+#ifndef SLERMES_TRANSCRIPTION_PROVIDER_H
+#define SLERMES_TRANSCRIPTION_PROVIDER_H
 
 #include <stdbool.h>
 
@@ -36,4 +36,4 @@ void transcription_provider_register(const char *name, const char *type);
 }
 #endif
 
-#endif /* HERMES_TRANSCRIPTION_PROVIDER_H */
+#endif /* SLERMES_TRANSCRIPTION_PROVIDER_H */

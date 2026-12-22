@@ -1,10 +1,10 @@
 #ifndef NOC_W8_CONFHOME_736BC7_H
 #define NOC_W8_CONFHOME_736BC7_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes hermes_cli/config_home.py (gate w8_confighome_736bc7).
+/* C home for upstream Slermes slermes_cli/config_home.py (gate w8_confighome_736bc7).
  *
- * PoP: w8_confighome_config_load_issue_ex @ hermes_cli/config_home.py:config_load_issue
+ * PoP: w8_confighome_config_load_issue_ex @ slermes_cli/config_home.py:config_load_issue
  *
  * config_load_issue(exc) classifies the exception that broke config loading.
  * HomeInitializationError and OSError yield a storage-unavailable ConfigIssue

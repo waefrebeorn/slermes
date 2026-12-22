@@ -2,7 +2,7 @@
  * port_gateway_hooks.c — C port of gateway/hooks.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,7 +33,7 @@ static int g_loaded_hooks_count = 0;
 void cli_gateway_hooks__register_builtin_hooks(void)
 {
     /* No built-in hooks shipped. The registry is the drop-in point. */
-    hermes_log(LOG_DEBUG, "hooks", "register_builtin_hooks: none shipped (extension point)");
+    slermes_log(LOG_DEBUG, "hooks", "register_builtin_hooks: none shipped (extension point)");
 }
 
 /* PoP: string @ gateway/hooks.py:loaded_hooks */
@@ -75,7 +75,7 @@ int cli_gateway_hooks_discover_and_load(const char *hooks_dir)
         return g_loaded_hooks_count;
     }
     /* CLI port: hook discovery requires filesystem scan + dynamic module load. */
-    hermes_log(LOG_DEBUG, "hooks", "hook discovery skipped in CLI port (dir: %s)", hooks_dir);
+    slermes_log(LOG_DEBUG, "hooks", "hook discovery skipped in CLI port (dir: %s)", hooks_dir);
     return g_loaded_hooks_count;
 }
 
@@ -104,7 +104,7 @@ int cli_gateway_hooks_emit(const char *event_type, const char *context_json)
     }
     (void)context_json;
     /* CLI port: async handler dispatch not available. */
-    hermes_log(LOG_DEBUG, "hooks", "emit(%s) — CLI port, no-op", event_type);
+    slermes_log(LOG_DEBUG, "hooks", "emit(%s) — CLI port, no-op", event_type);
     return 0;
 }
 
@@ -121,6 +121,6 @@ int cli_gateway_hooks_emit_collect(
     }
     (void)context_json;
     /* CLI port: async handler dispatch not available. */
-    hermes_log(LOG_DEBUG, "hooks", "emit_collect(%s) — CLI port, no-op", event_type);
+    slermes_log(LOG_DEBUG, "hooks", "emit_collect(%s) — CLI port, no-op", event_type);
     return 0;
 }

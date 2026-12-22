@@ -1,5 +1,5 @@
 /*
- * noc_w32_toolsmcppl_39bf88.h - C surface for upstream Hermes
+ * noc_w32_toolsmcppl_39bf88.h - C surface for upstream Slermes
  * tui_gateway/contracts/tools_mcp_plugins.py (gate w32_toolsmcppl_39bf88).
  *
  * The upstream module declares no functions: it IS the wire contract for
@@ -32,7 +32,7 @@
 #define NOC_W32_TOOLSMCPPL_39BF88_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -80,7 +80,7 @@
  * libjson-only (default oracle deps suffice). Self-contained: the harness
  * #includes "tools/web_tools_flow.c".
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -1191,7 +1191,7 @@ static json_t *wt_disabled_plugin_error(const char *capability, const char *disa
     char buf[1024];
     snprintf(buf, sizeof(buf),
              "web.%s_backend is set to '%s', but its plugin ('%s') is disabled in config. "
-             "Re-enable it with `hermes plugins enable %s` (or remove it from plugins.disabled).",
+             "Re-enable it with `slermes plugins enable %s` (or remove it from plugins.disabled).",
              capability, vendor, disabled_key, disabled_key);
     return json_string(buf);
 }

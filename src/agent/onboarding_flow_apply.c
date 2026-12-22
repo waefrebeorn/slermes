@@ -8,7 +8,7 @@
  * catalog (task table + per-OS gates), which is data ported separately. `eligible_ids` supplies them.
  */
 #include "onboarding_flow_apply.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -190,8 +190,8 @@ static char *pick_error(const json_t *options, const json_t *eligible) {
             const char *id = (o && o->type == JSON_OBJECT) ? json_get_str(o, "id", NULL) : NULL;
             char one[256] = "";
             if (!id) snprintf(one, sizeof one, "each option is {\"id\": ..., \"label\": ...}");
-            else if (strcmp(id, "hermes") == 0)
-                snprintf(one, sizeof one, "hermes is added last by itself; do not pick it");
+            else if (strcmp(id, "slermes") == 0)
+                snprintf(one, sizeof one, "slermes is added last by itself; do not pick it");
             else if (!array_has_str(eligible, id))
                 snprintf(one, sizeof one, "'%s' is not an eligible id", id);
             else {
@@ -281,7 +281,7 @@ static bool values_accept(const char *beat_id, const json_t *answer, const json_
     if (strcmp(beat_id, "build") == 0) {
         v = json_get_str(answer, "build", NULL);
         if (!v) return false;
-        if (strcmp(v, "hermes") == 0 || strcmp(v, "own") == 0) return true;
+        if (strcmp(v, "slermes") == 0 || strcmp(v, "own") == 0) return true;
         if (array_has_str(eligible, v)) return true;
         const json_t *opts = picks ? json_obj_get(picks, "build_options") : NULL;
         if (opts && opts->type == JSON_ARRAY) {
@@ -551,7 +551,7 @@ static step_t h_recorded(json_t *record, const json_t *event, const json_t *fact
         bool ok = false;
         for (int i = 0; b->values[i]; i++) if (strcmp(b->values[i], value) == 0) ok = true;
         if (strcmp(beat_id, "build") == 0) {
-            ok = strcmp(value, "hermes") == 0 || strcmp(value, "own") == 0 || array_has_str(eligible, value);
+            ok = strcmp(value, "slermes") == 0 || strcmp(value, "own") == 0 || array_has_str(eligible, value);
             const json_t *opts = obj(record, "picks") ? json_obj_get(obj(record, "picks"), "build_options") : NULL;
             if (!ok && opts && opts->type == JSON_ARRAY) {
                 for (size_t i = 0; i < json_len((json_t *)opts); i++) {
@@ -569,7 +569,7 @@ static step_t h_recorded(json_t *record, const json_t *event, const json_t *fact
                 }
             char msg[400];
             if (strcmp(beat_id, "build") == 0)
-                snprintf(msg, sizeof msg, "value for build must be one of the card's ids, hermes or own.");
+                snprintf(msg, sizeof msg, "value for build must be one of the card's ids, slermes or own.");
             else
                 snprintf(msg, sizeof msg, "value for %s must be one of: %s.", beat_id, list);
             set_str(s.result, "error", msg);

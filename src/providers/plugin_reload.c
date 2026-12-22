@@ -1,5 +1,5 @@
 /*
- * plugin_reload.c — C home for upstream Hermes providers/plugin_reload.py.
+ * plugin_reload.c — C home for upstream Slermes providers/plugin_reload.py.
  *
  * PoP: w9_pluginreloa_37afa1_tree_fingerprint @ providers/plugin_reload.py:tree_fingerprint
  *
@@ -8,7 +8,7 @@
  * self-contained SHA-1 implementation is included so the module has no link
  * dependency beyond libjson.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

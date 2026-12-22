@@ -20,7 +20,7 @@
  *  REAL (inline C call): ported siblings call each other directly.  The oracle
  *    extracts the SAME live defs into one namespace, so the composition and
  *    seam ordering are identical on both sides.
- *  SEAMED (pa2_call, scripted): get_hermes_home, os.getenv, os.getpid,
+ *  SEAMED (pa2_call, scripted): get_slermes_home, os.getenv, os.getpid,
  *    os.open/fdopen/close/fsync, uuid4_hex, path.exists/mkdir/unlink/replace,
  *    json.load/dump, auth_store_lock, time.time, safe_call, get_scoped_secret,
  *    config.get_env_value/save_env_value (in-function imports),
@@ -51,7 +51,7 @@
  *   credential_pool/providers/headers is outside the live domain.
  * - get_scoped_secret / config getters return str or null (no containers).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -812,7 +812,7 @@ static json_t *pa2__pool_first(pa2_ctx_t *ctx, const json_t *auth, const char *k
 /* PoP: pa2__auth_json_path @ plugins/platforms/photon/auth.py:_auth_json_path */
 static json_t *pa2__auth_json_path(pa2_ctx_t *ctx, const json_t *a) {
     (void)a;
-    json_t *h = pa2_call(ctx, "get_hermes_home", pa2_args());
+    json_t *h = pa2_call(ctx, "get_slermes_home", pa2_args());
     if (pa2_is_raise(h)) return h;
     char *p = pa2_join(pa2_str(h) ? pa2_str(h) : "", "auth.json");
     json_free(h);
@@ -855,12 +855,12 @@ static json_t *pa2__save_auth(pa2_ctx_t *ctx, const json_t *data) {
     if (pa2_is_raise(path)) return path;
     const char *ps = json_string_value(path);
     char *par = pa2_parent(ps);
-    /* The reference calls mkdir_under_hermes_home(path.parent) (plugins/platforms/photon/auth.py:_save_auth),
+    /* The reference calls mkdir_under_slermes_home(path.parent) (plugins/platforms/photon/auth.py:_save_auth),
      * not Path.mkdir -- the helper is the seam, and it is the one that raises for a dead profile home. Emitting a
      * path.mkdir event here put a call in the trace the reference never makes. */
     json_t *margs = pa2_args();
     pa2_set_s(margs, "path", par);
-    json_t *m = pa2_call(ctx, "mkdir_under_hermes_home", margs);
+    json_t *m = pa2_call(ctx, "mkdir_under_slermes_home", margs);
     free(par);
     if (pa2_is_raise(m)) { json_free(path); return m; }
     json_free(m);

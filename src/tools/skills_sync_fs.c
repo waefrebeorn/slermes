@@ -17,16 +17,16 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include <openssl/md5.h>
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* Home fallback when no home env is configured: <user home>/<dotdir>,
  * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -52,20 +52,20 @@ static void walk_dir(const char *root, const char *rel, walk_file_t on_file, voi
     int n = 0;
     while ((entry = readdir(dir)) != NULL && n < 1024) {
         if (entry->d_name[0] == '.') continue;
-        hermes_strlcpy(names[n], entry->d_name, 255);
+        slermes_strlcpy(names[n], entry->d_name, 255);
         names[n][255] = '\0';
         n++;
     }
     closedir(dir);
     /* insertion sort by name */
     for (int i = 1; i < n; i++) {
-        char key[256]; hermes_strlcpy(key, names[i], 255); key[255] = '\0';
+        char key[256]; slermes_strlcpy(key, names[i], 255); key[255] = '\0';
         int j = i - 1;
         while (j >= 0 && strcmp(names[j], key) > 0) {
-            hermes_strlcpy(names[j + 1], names[j], 255); names[j + 1][255] = '\0';
+            slermes_strlcpy(names[j + 1], names[j], 255); names[j + 1][255] = '\0';
             j--;
         }
-        hermes_strlcpy(names[j + 1], key, 255); names[j + 1][255] = '\0';
+        slermes_strlcpy(names[j + 1], key, 255); names[j + 1][255] = '\0';
     }
 
     for (int i = 0; i < n; i++) {
@@ -180,8 +180,8 @@ char *skills_sync_fs_compute_relative_dest(const char *skill_dir,
         return NULL;
 
     const char *rel = skill_dir + bundled_len + 1;
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
 
     size_t needed = strlen(home) + 8 + strlen(rel) + 1;
     char *dest = malloc(needed);

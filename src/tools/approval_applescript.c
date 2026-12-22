@@ -1,5 +1,5 @@
 /*
- * approval_applescript.c — C port of upstream Hermes tools/approval_applescript.py.
+ * approval_applescript.c — C port of upstream Slermes tools/approval_applescript.py.
  *
  * PoP: w14_approvalap_72b623_mentions_osascript @ tools/approval_applescript.py:_mentions_osascript
  * PoP: w14_approvalap_72b623_strip_layout @ tools/approval_applescript.py:_strip_layout
@@ -10,7 +10,7 @@
  * reproduced here; these three helpers do real, faithful work on their own.
  */
 #include "noc_w14_approvalap_72b623.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

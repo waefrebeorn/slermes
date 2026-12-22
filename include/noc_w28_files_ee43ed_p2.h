@@ -1,6 +1,6 @@
 /*
  * noc_w28_files_ee43ed_p2.h - C surface for the LISTING / ENTRY SHAPING /
- * SIZE & MIME partition of upstream hermes_cli/web_routers/files.py (gate
+ * SIZE & MIME partition of upstream slermes_cli/web_routers/files.py (gate
  * w28_files_ee43ed_p2).
  *
  * What a directory listing and a file response LOOK like: the MIME and preview
@@ -13,7 +13,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,7 +34,7 @@ bool w28_files_ee43ed_p2_looks_binary(const json_t *bytes);
 /* {locked, can_change_path} -> the *_managed_response_meta keys (no path text). */
 json_t *w28_files_ee43ed_p2_managed_response_meta(const json_t *req);
 
-/* {forced_root, hermes_home, default_root} -> {root_kind, locked, can_change_path}. */
+/* {forced_root, slermes_home, default_root} -> {root_kind, locked, can_change_path}. */
 json_t *w28_files_ee43ed_p2_managed_files_policy(const json_t *req);
 
 /* {size, max_bytes} -> {ok, size, status, detail}: the 413 admission check. */

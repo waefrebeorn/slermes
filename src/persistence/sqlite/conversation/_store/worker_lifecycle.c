@@ -1,6 +1,6 @@
 /*
  * worker_lifecycle.c -- real C11 port of the write-transaction body of upstream
- * Hermes persistence/sqlite/conversation/_store/worker_lifecycle.py.
+ * Slermes persistence/sqlite/conversation/_store/worker_lifecycle.py.
  *
  * PoP: w20_workerlife_dacc9a_insert @ persistence/sqlite/conversation/_store/worker_lifecycle.py:insert_session_row_in_transaction
  *
@@ -15,7 +15,7 @@
  * separators and ensure_ascii; parameter strings are ASCII in practice, and
  * non-ASCII is emitted as \uXXXX like ensure_ascii does.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_workerlife_dacc9a.h"
 

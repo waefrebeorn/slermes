@@ -7,8 +7,8 @@
  */
 #include "codex_responses_adapter.h"
 #include "slermes_identity.h"
-#include "hermes_json.h"
-#include "hermes_crypto.h"
+#include "slermes_json.h"
+#include "slermes_crypto.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

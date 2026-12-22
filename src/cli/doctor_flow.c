@@ -1,15 +1,15 @@
 /* doctor_flow.c — FLOW-core port of the UNCLAIMED doctor-diagnostic surface.
  *
  * Defining modules (PoP credits the DEFINING module, not the re-exporting
- * hermes_cli/doctor.py facade):
- *   hermes_cli/doctor.py        run_doctor, _ack_advisory, _print_summary,
+ * slermes_cli/doctor.py facade):
+ *   slermes_cli/doctor.py        run_doctor, _ack_advisory, _print_summary,
  *                               _login_row, _check_auth_providers,
  *                               _check_api_connectivity
- *   hermes_cli/doctor_report.py _mark, check_bool, Finding.merge, ensure_dir,
+ *   slermes_cli/doctor_report.py _mark, check_bool, Finding.merge, ensure_dir,
  *                               warn_on_error
- *   hermes_cli/doctor_live.py   maybe_run_live_checks, _keyed_probe, _probe_audio
- *   hermes_cli/doctor_state.py  _bits, host_gateway_note, _session_count
- *   hermes_cli/doctor_config.py _endpoint_url, _check_retired_session_reset,
+ *   slermes_cli/doctor_live.py   maybe_run_live_checks, _keyed_probe, _probe_audio
+ *   slermes_cli/doctor_state.py  _bits, host_gateway_note, _session_count
+ *   slermes_cli/doctor_config.py _endpoint_url, _check_retired_session_reset,
  *                               _check_xai_retirement
  *
  * Universal seam: every collaborator / I/O call goes through
@@ -55,7 +55,7 @@
 #include <stdarg.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── message-constant glyphs (byte-pinned UTF-8) ───────────────────────── */
 #define DOC_CROSS  "\xe2\x9c\x97"   /* ✗ */
@@ -74,7 +74,7 @@
 #define DOC_BOX_H  "\xe2\x94\x80"   /* ─ */
 #define DOC_BOX_V  "\xe2\x94\x82"   /* │ */
 
-/* Colors (hermes_cli/colors.py) — ANSI codes passed to the color seam. */
+/* Colors (slermes_cli/colors.py) — ANSI codes passed to the color seam. */
 #define DOC_RESET  "\x1b[0m"
 #define DOC_BOLD   "\x1b[1m"
 #define DOC_DIM    "\x1b[2m"
@@ -360,11 +360,11 @@ static char *doc_color(doc_flow_io_t *io, const char *text, const char *code) {
 }
 
 /* ════════════════════════════════════════════════════════════════════════
- * hermes_cli/doctor_report.py
+ * slermes_cli/doctor_report.py
  * ════════════════════════════════════════════════════════════════════════ */
 
 /* _mark(glyph, col) -> a closure marker. The closure body is doc_mark_call. */
-/* PoP: doc_mark @ hermes_cli/doctor_report.py:_mark */
+/* PoP: doc_mark @ slermes_cli/doctor_report.py:_mark */
 json_t *doc_mark(doc_flow_io_t *io, const char *glyph, const char *col) {
     (void)io;
     json_t *c = json_object();
@@ -397,7 +397,7 @@ static json_t *doc_mark_call(doc_flow_io_t *io, const json_t *closure,
     return json_null();
 }
 
-/* PoP: doc_check_bool @ hermes_cli/doctor_report.py:check_bool */
+/* PoP: doc_check_bool @ slermes_cli/doctor_report.py:check_bool */
 json_t *doc_check_bool(doc_flow_io_t *io, const json_t *cond, const json_t *ok,
                        const json_t *bad, bool fail) {
     bool c = doc_truthy(cond);
@@ -415,14 +415,14 @@ json_t *doc_check_bool(doc_flow_io_t *io, const json_t *cond, const json_t *ok,
     return json_bool(c);
 }
 
-/* PoP: doc_finding_merge @ hermes_cli/doctor_report.py:merge */
+/* PoP: doc_finding_merge @ slermes_cli/doctor_report.py:merge */
 json_t *doc_finding_merge(doc_flow_io_t *io, const json_t *other) {
     json_t *self = doc_finding_get(io);
     doc_finding_merge_into(self, other);
     return json_null();
 }
 
-/* PoP: doc_ensure_dir @ hermes_cli/doctor_report.py:ensure_dir */
+/* PoP: doc_ensure_dir @ slermes_cli/doctor_report.py:ensure_dir */
 json_t *doc_ensure_dir(doc_flow_io_t *io, bool should_fix, const char *path,
                        const char *exists_msg, const char *created_msg,
                        const char *missing_msg) {
@@ -453,7 +453,7 @@ json_t *doc_ensure_dir(doc_flow_io_t *io, bool should_fix, const char *path,
     return json_null();
 }
 
-/* PoP: doc_warn_on_error @ hermes_cli/doctor_report.py:warn_on_error */
+/* PoP: doc_warn_on_error @ slermes_cli/doctor_report.py:warn_on_error */
 json_t *doc_warn_on_error(doc_flow_io_t *io, const char *text, const char *detail,
                           const char *report_kind, const char *body_seam) {
     json_t *r = doc_seam(io, body_seam, json_object());
@@ -583,10 +583,10 @@ static void doc_color_print(doc_flow_io_t *io, const char *text, const char *cod
 }
 
 /* ════════════════════════════════════════════════════════════════════════
- * hermes_cli/doctor.py
+ * slermes_cli/doctor.py
  * ════════════════════════════════════════════════════════════════════════ */
 
-/* PoP: doc_login_row @ hermes_cli/doctor.py:_login_row */
+/* PoP: doc_login_row @ slermes_cli/doctor.py:_login_row */
 json_t *doc_login_row(doc_flow_io_t *io, const char *label, const json_t *status,
                       const char *ok_detail, bool show_error) {
     const json_t *logged = json_obj_get(status, "logged_in");
@@ -606,7 +606,7 @@ json_t *doc_login_row(doc_flow_io_t *io, const char *label, const json_t *status
     return lb;
 }
 
-/* PoP: doc_print_summary @ hermes_cli/doctor.py:_print_summary */
+/* PoP: doc_print_summary @ slermes_cli/doctor.py:_print_summary */
 json_t *doc_print_summary(doc_flow_io_t *io, bool should_fix) {
     json_t *total = doc_finding_get(io);
     doc_print_empty(io);
@@ -639,7 +639,7 @@ json_t *doc_print_summary(doc_flow_io_t *io, bool should_fix) {
         doc_print(io, numbered);
         json_t *issues = json_obj_get(total, "issues");
         if (!should_fix && doc_is_arr(issues) && issues->c.count > 0) {
-            doc_color_print(io, "  Tip: run 'hermes doctor --fix' to auto-fix what's possible.", DOC_DIM);
+            doc_color_print(io, "  Tip: run 'slermes doctor --fix' to auto-fix what's possible.", DOC_DIM);
         }
     } else {
         doc_color_print(io, bar, DOC_GREEN);
@@ -650,7 +650,7 @@ json_t *doc_print_summary(doc_flow_io_t *io, bool should_fix) {
     return json_null();
 }
 
-/* PoP: doc_ack_advisory @ hermes_cli/doctor.py:_ack_advisory */
+/* PoP: doc_ack_advisory @ slermes_cli/doctor.py:_ack_advisory */
 json_t *doc_ack_advisory(doc_flow_io_t *io, const char *ack_target,
                          const json_t *advisory_ids, const char *dhh) {
     json_t *imp = doc_seam(io, "advisories_import", json_object());
@@ -678,8 +678,8 @@ json_t *doc_ack_advisory(doc_flow_io_t *io, const char *ack_target,
         return json_null();
     }
     char *msg = doc_fmt("  " DOC_CROSS " Could not save the acknowledgement for %s. Make sure %s/config.yaml is "
-                        "writable (`hermes config path` prints the exact file), then re-run "
-                        "`hermes doctor --ack %s`.", ack_target, dhh ? dhh : "", ack_target);
+                        "writable (`slermes config path` prints the exact file), then re-run "
+                        "`slermes doctor --ack %s`.", ack_target, dhh ? dhh : "", ack_target);
     doc_color_print(io, msg, DOC_RED);
     free(msg);
     return doc_make_raise_code("SystemExit", 1);
@@ -692,14 +692,14 @@ static char *doc_banner(int which) {
     else {
         char *s17 = doc_repeat(" ", 17);
         char *s24 = doc_repeat(" ", 24);
-        out = doc_fmt("%s%s%s Hermes Doctor%s%s", DOC_BOX_V, s17, DOC_STETH, s24, DOC_BOX_V);
+        out = doc_fmt("%s%s%s Slermes Doctor%s%s", DOC_BOX_V, s17, DOC_STETH, s24, DOC_BOX_V);
         free(s17); free(s24);
     }
     free(h);
     return out;
 }
 
-/* PoP: doc_check_auth_providers @ hermes_cli/doctor.py:_check_auth_providers */
+/* PoP: doc_check_auth_providers @ slermes_cli/doctor.py:_check_auth_providers */
 json_t *doc_check_auth_providers(doc_flow_io_t *io, bool should_fix) {
     (void)should_fix;
     json_t *r = NULL, *exc = NULL;
@@ -770,7 +770,7 @@ b2_done:
     return json_null();
 }
 
-/* PoP: doc_check_api_connectivity @ hermes_cli/doctor.py:_check_api_connectivity */
+/* PoP: doc_check_api_connectivity @ slermes_cli/doctor.py:_check_api_connectivity */
 json_t *doc_check_api_connectivity(doc_flow_io_t *io, bool should_fix) {
     (void)should_fix;
     json_t *f = doc_finding_get(io);
@@ -818,12 +818,12 @@ json_t *doc_check_api_connectivity(doc_flow_io_t *io, bool should_fix) {
     return json_null();
 }
 
-/* PoP: doc_run_doctor @ hermes_cli/doctor.py:run_doctor */
+/* PoP: doc_run_doctor @ slermes_cli/doctor.py:run_doctor */
 json_t *doc_run_doctor(doc_flow_io_t *io, const json_t *args, const json_t *checks,
                        const json_t *advisory_ids, const char *dhh) {
     bool should_fix = doc_truthy(json_obj_get(args, "fix"));
     json_t *ea = json_object();
-    json_set(ea, "key", json_string("HERMES_INTERACTIVE"));
+    json_set(ea, "key", json_string("SLERMES_INTERACTIVE"));
     json_set(ea, "value", json_string("1"));
     json_t *er = doc_seam(io, "os_environ_setdefault", ea);
     if (doc_raised(er)) return er;
@@ -907,10 +907,10 @@ static json_t *doc_probe_result(const char *name, const char *status, const char
 }
 
 /* ════════════════════════════════════════════════════════════════════════
- * hermes_cli/doctor_live.py
+ * slermes_cli/doctor_live.py
  * ════════════════════════════════════════════════════════════════════════ */
 
-/* PoP: doc_maybe_run_live_checks @ hermes_cli/doctor_live.py:maybe_run_live_checks */
+/* PoP: doc_maybe_run_live_checks @ slermes_cli/doctor_live.py:maybe_run_live_checks */
 json_t *doc_maybe_run_live_checks(doc_flow_io_t *io, const json_t *args) {
     if (!doc_truthy(json_obj_get(args, "live"))) return json_null();
     json_t *a = json_object();
@@ -928,7 +928,7 @@ json_t *doc_maybe_run_live_checks(doc_flow_io_t *io, const json_t *args) {
     return r;
 }
 
-/* PoP: doc_keyed_probe @ hermes_cli/doctor_live.py:_keyed_probe */
+/* PoP: doc_keyed_probe @ slermes_cli/doctor_live.py:_keyed_probe */
 json_t *doc_keyed_probe(doc_flow_io_t *io, const char *name, const char *url,
                         const char *env_var, const char *scheme, double timeout) {
     json_t *ga = json_object();
@@ -968,7 +968,7 @@ static const doc_audio_probe_t DOC_AUDIO_PROBES[] = {
     {NULL, NULL, NULL, NULL},
 };
 
-/* PoP: doc_probe_audio @ hermes_cli/doctor_live.py:_probe_audio */
+/* PoP: doc_probe_audio @ slermes_cli/doctor_live.py:_probe_audio */
 json_t *doc_probe_audio(doc_flow_io_t *io, const char *kind, const json_t *config, double timeout) {
     char *name = doc_upper(kind);
     const json_t *section = json_obj_get(config, kind);
@@ -1037,10 +1037,10 @@ json_t *doc_probe_audio(doc_flow_io_t *io, const char *kind, const json_t *confi
 }
 
 /* ════════════════════════════════════════════════════════════════════════
- * hermes_cli/doctor_state.py
+ * slermes_cli/doctor_state.py
  * ════════════════════════════════════════════════════════════════════════ */
 
-/* PoP: doc_bits @ hermes_cli/doctor_state.py:_bits */
+/* PoP: doc_bits @ slermes_cli/doctor_state.py:_bits */
 json_t *doc_bits(doc_flow_io_t *io, const json_t *pairs) {
     json_t *out = json_array();
     size_t n = doc_is_arr(pairs) ? pairs->c.count : 0;
@@ -1056,7 +1056,7 @@ json_t *doc_bits(doc_flow_io_t *io, const json_t *pairs) {
     return out;
 }
 
-/* PoP: doc_host_gateway_note @ hermes_cli/doctor_state.py:host_gateway_note */
+/* PoP: doc_host_gateway_note @ slermes_cli/doctor_state.py:host_gateway_note */
 json_t *doc_host_gateway_note(doc_flow_io_t *io) {
     json_t *imp = doc_seam(io, "host_topology_import", json_object());
     if (doc_raised(imp)) {
@@ -1081,7 +1081,7 @@ json_t *doc_host_gateway_note(doc_flow_io_t *io) {
     return out;
 }
 
-/* PoP: doc_session_count @ hermes_cli/doctor_state.py:_session_count */
+/* PoP: doc_session_count @ slermes_cli/doctor_state.py:_session_count */
 json_t *doc_session_count(doc_flow_io_t *io, const char *path) {
     json_t *a = json_object();
     json_set(a, "path", json_string(path ? path : ""));
@@ -1093,10 +1093,10 @@ json_t *doc_session_count(doc_flow_io_t *io, const char *path) {
 }
 
 /* ════════════════════════════════════════════════════════════════════════
- * hermes_cli/doctor_config.py
+ * slermes_cli/doctor_config.py
  * ════════════════════════════════════════════════════════════════════════ */
 
-/* PoP: doc_endpoint_url @ hermes_cli/doctor_config.py:_endpoint_url */
+/* PoP: doc_endpoint_url @ slermes_cli/doctor_config.py:_endpoint_url */
 json_t *doc_endpoint_url(doc_flow_io_t *io, const json_t *entry) {
     (void)io;
     const json_t *url = NULL;
@@ -1115,7 +1115,7 @@ json_t *doc_endpoint_url(doc_flow_io_t *io, const json_t *entry) {
     return out;
 }
 
-/* PoP: doc_check_retired_session_reset @ hermes_cli/doctor_config.py:_check_retired_session_reset */
+/* PoP: doc_check_retired_session_reset @ slermes_cli/doctor_config.py:_check_retired_session_reset */
 json_t *doc_check_retired_session_reset(doc_flow_io_t *io, bool should_fix) {
     (void)should_fix;
     json_t *f = doc_finding_get(io);
@@ -1161,7 +1161,7 @@ json_t *doc_check_retired_session_reset(doc_flow_io_t *io, bool should_fix) {
     return json_null();
 }
 
-/* PoP: doc_check_xai_retirement @ hermes_cli/doctor_config.py:_check_xai_retirement */
+/* PoP: doc_check_xai_retirement @ slermes_cli/doctor_config.py:_check_xai_retirement */
 json_t *doc_check_xai_retirement(doc_flow_io_t *io, bool should_fix, const char *migration_url) {
     (void)should_fix;
     json_t *f = doc_finding_get(io);

@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ---- STT provider config predicates (Port of tools/transcription_tools.py) ---- */
 

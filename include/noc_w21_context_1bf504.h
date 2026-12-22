@@ -1,7 +1,7 @@
 #ifndef NOC_W21_CONTEXT_1BF504_H
 #define NOC_W21_CONTEXT_1BF504_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -11,9 +11,9 @@ extern "C" {
  *
  * `ProfileScope` names the one profile a store handle is bound to. Its
  * `profile_dir` is resolved once, when the scope is built, by the
- * `hermes_constants.hermes_home_key` rule: `Path(path).expanduser()` then
+ * `slermes_constants.slermes_home_key` rule: `Path(path).expanduser()` then
  * `resolve(strict=True)` with a lenient `resolve(strict=False)` fallback for a
- * folder not on disk yet. `hermes_home_key` is that folder's `normcase`, and
+ * folder not on disk yet. `slermes_home_key` is that folder's `normcase`, and
  * equality uses that key only. `name` is a label: it never selects storage and
  * is not part of equality.
  *
@@ -42,14 +42,14 @@ char *w21_context_1bf504_canonical_home_key(const char *path);
 /* PoP: w21_context_1bf504_scope @ persistence/core/context.py:ProfileScope.__post_init__
  * Build a scope from its two given fields:
  *   {"status":"ok","profile_dir":<resolved>,"name":<label>,
- *    "hermes_home_key":<normcase>}
+ *    "slermes_home_key":<normcase>}
  * or {"status":"error","type":"ValueError","message":...} for an empty
  * profile_dir ("ProfileScope.profile_dir must be non-empty") or an empty name
  * ("ProfileScope.name must be non-empty"). */
 json_t *w21_context_1bf504_scope(const char *profile_dir, const char *name);
 
 /* PoP: w21_context_1bf504_scope_equal @ persistence/core/context.py:ProfileScope.__eq__
- * Equality of two scopes built from the given fields: the `hermes_home_key`
+ * Equality of two scopes built from the given fields: the `slermes_home_key`
  * alone, never the label.
  *   {"status":"ok","equal":true|false} | {"status":"error",...} */
 json_t *w21_context_1bf504_scope_equal(const char *dir_a, const char *name_a,

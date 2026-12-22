@@ -13,7 +13,7 @@
  * display-metadata decode plus `_is_model_only_row` from the store's
  * messages module (a pure reader of the row's `display_metadata` column).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_compaction_8a06a1.h"
 

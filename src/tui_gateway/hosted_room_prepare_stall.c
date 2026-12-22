@@ -1,6 +1,6 @@
 /*
  * hosted_room_prepare_stall.c -- real C11 port of the stall bookkeeping of
- * upstream Hermes tui_gateway/hosted_room_prepare_stall.py.
+ * upstream Slermes tui_gateway/hosted_room_prepare_stall.py.
  *
  * PoP: w21_hostedroom_0f248d_describe @ tui_gateway/hosted_room_prepare_stall.py:_describe
  * PoP: w21_hostedroom_0f248d_feed @ tui_gateway/hosted_room_prepare_stall.py:PrepareStallTracker.failed
@@ -20,7 +20,7 @@
  * (`PermanentStoreError`, `TransientStoreError`, `AuthorityConflictError`, ...).
  * The driver's classification of an exception is the feed's `kind` input.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_hostedroom_0f248d.h"
 

@@ -1,5 +1,5 @@
 /*
- * edit_approval.c — ACP edit approval protocol for Hermes C.
+ * edit_approval.c — ACP edit approval protocol for Slermes C.
  *
  * Pre-execution approval hook for file-mutation tools (write_file, patch).
  */
@@ -7,7 +7,7 @@
 /* PoP: ACP edit approval (port of acp_adapter) */
 
 #include "acp/edit_approval.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

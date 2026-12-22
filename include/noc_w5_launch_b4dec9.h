@@ -1,8 +1,8 @@
 #ifndef NOC_W5_LAUNCH_B4DEC9_H
 #define NOC_W5_LAUNCH_B4DEC9_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes pm/launch.py (gate w5_launch_b4dec9).
+/* C home for upstream Slermes pm/launch.py (gate w5_launch_b4dec9).
  * launch.py is a thin orchestrator: truststore injection + worker-lease +
  * delegation to pm.cli.main, plus one module-level sys.path insert. Both
  * observable behaviours are ported; the injected side effects are recorded

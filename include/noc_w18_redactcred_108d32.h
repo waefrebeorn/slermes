@@ -1,9 +1,9 @@
 #ifndef NOC_W18_REDACTCRED_108D32_H
 #define NOC_W18_REDACTCRED_108D32_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes agent/redact_credential_stores.py (regex-grammar helpers).
+/* C home for upstream Slermes agent/redact_credential_stores.py (regex-grammar helpers).
  * outside_spans' fn is a controlled seam, instantiated here as ASCII upper(). */
 
 /* -> [[start,end], ...] byte spans of credential_process keys below an INI header */

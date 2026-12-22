@@ -1,7 +1,7 @@
 /* noc_w19_schedulerd_4551a7.h - public C API for cron/scheduler_delivery_standalone.py. */
 #ifndef NOC_W19_SCHEDULERD_4551A7_H
 #define NOC_W19_SCHEDULERD_4551A7_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

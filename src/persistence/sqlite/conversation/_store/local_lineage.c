@@ -14,7 +14,7 @@
  * reason -- they live in other modules -- and _commit_local_target's three
  * UPDATEs are reported as the commit result instead of being executed.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w22_locallinea_3bb0fd.h"
 

@@ -1,6 +1,6 @@
 /*
  * port_kanban_db_dispatch.h -- pure helpers ported from
- * hermes_cli/kanban_db_dispatch.py.
+ * slermes_cli/kanban_db_dispatch.py.
  *
  * The sqlite / process / signal half stays in Python.
  */

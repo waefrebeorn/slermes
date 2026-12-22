@@ -13,7 +13,7 @@
  */
 
 #include "chat_composer.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "clipboard.h"
 
 #include <stdio.h>
@@ -156,7 +156,7 @@ bool composer_delete(composer_t *c) {
     return true;
 }
 
-/* PoP: composer_move_cursor @ hermes_cli/prompt_stash.py:move_cursor */
+/* PoP: composer_move_cursor @ slermes_cli/prompt_stash.py:move_cursor */
 void composer_move_cursor(composer_t *c, int delta) {
     if (!c) return;
     int new_pos = c->cursor_pos + delta;

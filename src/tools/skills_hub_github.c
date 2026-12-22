@@ -1,5 +1,5 @@
 /*
- * skills_hub_github.c -- faithful C11 port of upstream Hermes
+ * skills_hub_github.c -- faithful C11 port of upstream Slermes
  * tools/skills_hub_github.py (gate w10_skillshub_742005).
  *
  * PoP: w10_skillshub_742005_github_provider_for     @ tools/skills_hub_github.py:github_provider_for

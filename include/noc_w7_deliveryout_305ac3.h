@@ -1,9 +1,9 @@
 #ifndef NOC_W7_DELIVERYOUT_305AC3_H
 #define NOC_W7_DELIVERYOUT_305AC3_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
-/* C home for upstream Hermes cron/delivery_outcome.py (gate w7_deliveryout_305ac3).
+/* C home for upstream Slermes cron/delivery_outcome.py (gate w7_deliveryout_305ac3).
  * Pure terminal-status decisions; the DB/queue writes stay in the caller. */
 
 /* PoP: w7_deliveryout_terminal @ cron/delivery_outcome.py:_terminal

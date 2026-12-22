@@ -1,4 +1,4 @@
-/* port_models_catalog_flow.h — hermes_cli/models.py catalog/selection FLOW port.
+/* port_models_catalog_flow.h — slermes_cli/models.py catalog/selection FLOW port.
  *
  * Decision-sequence port of the model-catalog listing/filtering ladder,
  * provider/model resolution, alias canonicalization and cache-serve decisions.
@@ -12,20 +12,20 @@
  *
  * Seam names -> live call (all args are borrowed JSON objects; None-valued
  * keys are omitted on BOTH sides):
- *   load_config                          hermes_cli.config.load_config()
+ *   load_config                          slermes_cli.config.load_config()
  *   get_model_config_dict                models._get_model_config_dict()
  *   get_provider_profile                 providers.get_provider_profile(provider)
  *   list_providers                       providers.list_providers()
- *   resolve_api_key_provider_credentials hermes_cli.auth.resolve_api_key_provider_credentials(provider)
- *   registry_entry                       hermes_cli.auth.PROVIDER_REGISTRY.get(provider)
+ *   resolve_api_key_provider_credentials slermes_cli.auth.resolve_api_key_provider_credentials(provider)
+ *   registry_entry                       slermes_cli.auth.PROVIDER_REGISTRY.get(provider)
  *   relay_probe_api_key                  auth_declared_providers.relay_probe_api_key(provider, relay, api_key, base_url)
  *   fetch_api_models                     models.fetch_api_models(api_key, base_url)
  *   fetch_models                         profile.fetch_models(**kwargs)
- *   model_alias_canonical                hermes_cli.model_search.model_alias_canonical(key)
+ *   model_alias_canonical                slermes_cli.model_search.model_alias_canonical(key)
  *   detect_static_provider_for_model     models.detect_static_provider_for_model(model_name, current_provider)
  *   model_in_provider_catalog            models._model_in_provider_catalog(name_lower, providers)
  *   find_openrouter_slug                 models._find_openrouter_slug(model_name)
- *   normalize_route_base_url             hermes_cli.route_identity.normalize_route_base_url(base_url)
+ *   normalize_route_base_url             slermes_cli.route_identity.normalize_route_base_url(base_url)
  *
  * Scripted results (case "io" object, seam name -> script):
  *   - absent key            -> single None result
@@ -51,7 +51,7 @@
 #ifndef PORT_MODELS_CATALOG_FLOW_H
 #define PORT_MODELS_CATALOG_FLOW_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
 #ifdef __cplusplus

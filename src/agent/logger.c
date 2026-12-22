@@ -1,5 +1,5 @@
 /*
- * logger.c — Structured logger for C Hermes agent.
+ * logger.c — Structured logger for C Slermes agent.
  *
  * Writes agent.log and errors.log in Python-compatible format:
  *   2026-05-26 12:34:56,789 LEVEL module: message
@@ -10,7 +10,7 @@
 
 /* PoP: logging (C infrastructure) */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,7 +46,7 @@ static int   g_ctx_iteration    = -1;
  *  Helpers
  * ────────────────────────────────────────────── */
 
-const char *hermes_log_level_name(log_level_t level) {
+const char *slermes_log_level_name(log_level_t level) {
     switch (level) {
         case LOG_DEBUG:    return "DEBUG";
         case LOG_INFO:     return "INFO";
@@ -76,7 +76,7 @@ static void format_timestamp(char *buf, size_t sz) {
 }
 
 /* Rotate a log file if it exceeds LOG_MAX_BYTES */
-/* PoP: _rotate_if_needed @ hermes_cli/dashboard_auth/audit.py:_rotate_if_needed */
+/* PoP: _rotate_if_needed @ slermes_cli/dashboard_auth/audit.py:_rotate_if_needed */
 static void rotate_if_needed(FILE **fpp, const char *path) {
     if (!path) return;
     if (ftell(*fpp) < LOG_MAX_BYTES) return;
@@ -120,7 +120,7 @@ void setup_logging(void) {
 
     /* Resolve log directory */
     const char *home_env = getenv("SLERMES_HOME");
-    if (!home_env) home_env = getenv("HERMES_HOME");
+    if (!home_env) home_env = getenv("SLERMES_HOME");
     if (!home_env) home_env = getenv("HOME");
     if (!home_env) {
         pthread_mutex_unlock(&g_log_lock);
@@ -143,7 +143,7 @@ void setup_logging(void) {
     pthread_mutex_unlock(&g_log_lock);
 }
 
-void hermes_log(log_level_t level, const char *module, const char *fmt, ...) {
+void slermes_log(log_level_t level, const char *module, const char *fmt, ...) {
     /* Lazy init on first use */
     if (!g_log_inited) setup_logging();
 
@@ -157,7 +157,7 @@ void hermes_log(log_level_t level, const char *module, const char *fmt, ...) {
     vsnprintf(msg, sizeof(msg), fmt, args);
     va_end(args);
 
-    const char *lvl_name = hermes_log_level_name(level);
+    const char *lvl_name = slermes_log_level_name(level);
 
     pthread_mutex_lock(&g_log_lock);
 
@@ -185,7 +185,7 @@ void hermes_log(log_level_t level, const char *module, const char *fmt, ...) {
     pthread_mutex_unlock(&g_log_lock);
 }
 
-void hermes_log_set_context(const char *session_id, const char *model,
+void slermes_log_set_context(const char *session_id, const char *model,
                              const char *provider, int iteration) {
     pthread_mutex_lock(&g_log_lock);
     if (session_id) {
@@ -205,11 +205,11 @@ void hermes_log_set_context(const char *session_id, const char *model,
     pthread_mutex_unlock(&g_log_lock);
 }
 
-const char *hermes_log_session_id(void) {
+const char *slermes_log_session_id(void) {
     return g_ctx_session;
 }
 
-void hermes_log_shutdown(void) {
+void slermes_log_shutdown(void) {
     pthread_mutex_lock(&g_log_lock);
     if (g_log_fp) { fclose(g_log_fp); g_log_fp = NULL; }
     if (g_err_fp) { fclose(g_err_fp); g_err_fp = NULL; }

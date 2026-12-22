@@ -1,7 +1,7 @@
 #ifndef NOC_W22_MEDIA_6187D8_H
 #define NOC_W22_MEDIA_6187D8_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

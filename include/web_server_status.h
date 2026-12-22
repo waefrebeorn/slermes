@@ -1,7 +1,7 @@
 /*
- * web_server_status.h — operational backbone of the Hermes dashboard
+ * web_server_status.h — operational backbone of the Slermes dashboard
  * (faithful C11 port of the status/health/session/lifecycle surface in
- * hermes_cli/web_server.py).
+ * slermes_cli/web_server.py).
  *
  * This is the HEAVY dependency layer that the dashboard status page and the
  * rest of web_server.py's routes sit on. It is implemented with REAL behavior
@@ -14,7 +14,7 @@
  *                             chat-argv lock, error ring)
  *   - desktop cron ticker   → real periodic scheduler_run_job firing
  *
- * Reuses existing slermes plumbing: hermes_http (http_new/http_get),
+ * Reuses existing slermes plumbing: slermes_http (http_new/http_get),
  * slermes_home() + SLERMES_FILE_STATE_DB + sqlite3, and the cron scheduler
  * runtime (scheduler_run_job) finished earlier in this port.
  */
@@ -87,7 +87,7 @@ bool ws_dashboard_selftest_once(void);
 bool ws_is_accepted_host(const char *host_header, const char *bound_host);
 
 /* ── lifecycle (Python _lifespan / _start_desktop_cron_ticker) ────────── */
-/* Start the desktop cron ticker (HERMES_DESKTOP=1). Fires the real cron
+/* Start the desktop cron ticker (SLERMES_DESKTOP=1). Fires the real cron
  * scheduler every `interval` seconds until stopped. Returns false if not in
  * desktop mode or if the ticker is already running. */
 bool ws_start_desktop_cron_ticker(int interval_seconds);

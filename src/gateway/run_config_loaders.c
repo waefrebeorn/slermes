@@ -1,5 +1,5 @@
 /*
- * run_config_loaders.c — C port of upstream Hermes gateway/run_config_loaders.py.
+ * run_config_loaders.c — C port of upstream Slermes gateway/run_config_loaders.py.
  *
  * PoP: w13_runconfig_65d8f6_busy_modes_from_config @ gateway/run_config_loaders.py:GatewayConfigLoadersMixin._busy_modes_from_config
  * PoP: w13_runconfig_65d8f6_busy_text_timing_from_config @ gateway/run_config_loaders.py:GatewayConfigLoadersMixin._busy_text_timing_from_config
@@ -9,7 +9,7 @@
  * JSON seam; cfg_get's nested-dict lookup is mirrored locally.
  */
 #include "noc_w13_runconfig_65d8f6.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>

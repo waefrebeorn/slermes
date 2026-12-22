@@ -10,7 +10,7 @@
 #ifndef SLERMES_BROWSER_CONTROL_BROKER_H
 #define SLERMES_BROWSER_CONTROL_BROKER_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stddef.h>
 
 #ifdef __cplusplus

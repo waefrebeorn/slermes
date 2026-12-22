@@ -1,5 +1,5 @@
 /*
- * _maintenance.c - real C11 port of upstream Hermes persistence/sqlite/admin/_maintenance.py
+ * _maintenance.c - real C11 port of upstream Slermes persistence/sqlite/admin/_maintenance.py
  * pure helpers: the adaptive FTS chunk size, the teardown/vacuum progress payloads and the
  * page-stat arithmetic. Everything that opens state.db stays in the Python store.
  * PoP: w19_maintenanc_c262d4_next_chunk_rows @ persistence/sqlite/admin/_maintenance.py:_FtsStorageOptimizer._next_chunk_rows

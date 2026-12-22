@@ -3,13 +3,13 @@
  *
  * The module resolves the channel override a chat turn runs on for display
  * (/new banner, /footer preview). Its runtime collaborators -- the config,
- * source carrier, gateway.run resolvers and hermes_cli provider-identity helper
+ * source carrier, gateway.run resolvers and slermes_cli provider-identity helper
  * -- are injected through the seam parameters, leaving the module's own decision
  * logic fully reproduced here.
  *
  * PoP: sessinfo_route @ gateway/session_info_route.py:channel_override_route
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 #include "noc_sessinfo.h"
 

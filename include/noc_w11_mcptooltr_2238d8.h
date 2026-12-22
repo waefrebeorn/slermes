@@ -1,7 +1,7 @@
 #ifndef NOC_W11_MCPTOOLTR_2238D8_H
 #define NOC_W11_MCPTOOLTR_2238D8_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of tools/mcp_tool_transport.py (gate w11_mcptooltr_2238d8). */
 

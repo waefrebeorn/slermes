@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* Observable surface of the trivial Hermes acp_adapter/__init__.py shim.
+/* Observable surface of the trivial Slermes acp_adapter/__init__.py shim.
  * The upstream module is a single docstring; it binds no non-dunder names. */
 
 /* PoP: w7_init_79d453_doc @ acp_adapter/__init__.py:__doc__ */

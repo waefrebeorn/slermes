@@ -19,8 +19,8 @@
 #include <unistd.h>
 
 #include "libyaml/yaml.h"      /* json_t */
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "agent_cache_pressure.h"
 
 /* Reuse the already-ported own-cgroup-path reader from cgroup_cleanup.

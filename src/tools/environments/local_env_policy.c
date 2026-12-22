@@ -4,7 +4,7 @@
  *
  * PoP: w31_localenvpo_3ff534_snake_field @ tools/environments/local_env_policy.py:_snake_field
  * PoP: w31_localenvpo_3ff534_matches_terminal_first_party_prefix @ tools/environments/local_env_policy.py:_matches_terminal_first_party_prefix
- * PoP: w31_localenvpo_3ff534_is_hermes_internal_secret @ tools/environments/local_env_policy.py:_is_hermes_internal_secret
+ * PoP: w31_localenvpo_3ff534_is_slermes_internal_secret @ tools/environments/local_env_policy.py:_is_slermes_internal_secret
  * PoP: w31_localenvpo_3ff534_is_provider_env_blocklisted @ tools/environments/local_env_policy.py:_is_provider_env_blocklisted
  * PoP: w31_localenvpo_3ff534_is_profile_gate_env @ tools/environments/local_env_policy.py:is_profile_gate_env
  * PoP: w31_localenvpo_3ff534_carry_gateway_profile_pin @ tools/environments/local_env_policy.py:carry_gateway_profile_pin
@@ -15,7 +15,7 @@
  * PoP: w31_localenvpo_3ff534_constants @ tools/environments/local_env_policy.py:<module constants>
  *
  * Seams (left to the caller, no I/O here): os.environ (BUZZ_MANAGED_AGENT /
- * HERMES_GATEWAY_EXTERNAL_SUPERVISOR are passed in as the env dict),
+ * SLERMES_GATEWAY_EXTERNAL_SUPERVISOR are passed in as the env dict),
  * gateway.session_context.get_session_env, the provider/adapter registries and
  * OPTIONAL_ENV_VARS that grow _PROVIDER_ENV_BLOCKLIST, the per-home plugin
  * manifests, the secret-source registry, and the gateway Platform enum behind
@@ -40,13 +40,13 @@ static const char *const LV_TERMINAL_FIRST_PARTY_PREFIXES[] = { "BUZZ_" };
 
 /* _SUPERVISED_PROCESS_IDENTITY_VARS */
 static const char *const LV_SUPERVISED_IDENTITY_VARS[] = {
-    "HERMES_LAUNCHD_LABEL", "HERMES_GATEWAY_EXTERNAL_SUPERVISOR", "NOTIFY_SOCKET",
+    "SLERMES_LAUNCHD_LABEL", "SLERMES_GATEWAY_EXTERNAL_SUPERVISOR", "NOTIFY_SOCKET",
     "WATCHDOG_USEC", "WATCHDOG_PID",
 };
 #define LV_SUPERVISED_IDENTITY_N (sizeof LV_SUPERVISED_IDENTITY_VARS / sizeof *LV_SUPERVISED_IDENTITY_VARS)
 
 /* GATEWAY_PROFILE_PIN_ENV */
-static const char *const LV_GATEWAY_PROFILE_PIN_ENV = "HERMES_GATEWAY_PROFILE_PIN";
+static const char *const LV_GATEWAY_PROFILE_PIN_ENV = "SLERMES_GATEWAY_PROFILE_PIN";
 
 /* _PROFILE_GATE_ENV_MARKERS */
 static const char *const LV_PROFILE_GATE_MARKERS[] = {
@@ -61,7 +61,7 @@ static const char *const LV_EXTRA_GATE_PREFIXES[] = { "GATEWAY", "QQ" };
 #define LV_EXTRA_GATE_PREFIXES_N (sizeof LV_EXTRA_GATE_PREFIXES / sizeof *LV_EXTRA_GATE_PREFIXES)
 
 /* BRIDGED_ENV_MARKER_PREFIX (gateway.bridged_env) */
-static const char *const LV_BRIDGED_MARKER_PREFIX = "HERMES_BRIDGED_";
+static const char *const LV_BRIDGED_MARKER_PREFIX = "SLERMES_BRIDGED_";
 
 /* _STATIC_PROVIDER_ENV_BLOCKLIST - the one blocklist the module owns as data;
  * every other member is derived at import time and arrives as `extra`. */
@@ -81,17 +81,17 @@ static const char *const LV_STATIC_PROVIDER_BLOCKLIST[] = {
     "SIGNAL_ALLOWED_USERS", "SIGNAL_GROUP_ALLOWED_USERS", "SIGNAL_HOME_CHANNEL",
     "SIGNAL_HOME_CHANNEL_NAME", "SIGNAL_IGNORE_STORIES",
     "EMAIL_ADDRESS", "EMAIL_PASSWORD", "EMAIL_IMAP_HOST", "EMAIL_SMTP_HOST",
-    "EMAIL_HOME_ADDRESS", "EMAIL_HOME_ADDRESS_NAME", "HERMES_DASHBOARD_SESSION_TOKEN",
-    "HERMES_TUI_SIDECAR_URL", "HERMES_TUI_GATEWAY_URL",
+    "EMAIL_HOME_ADDRESS", "EMAIL_HOME_ADDRESS_NAME", "SLERMES_DASHBOARD_SESSION_TOKEN",
+    "SLERMES_TUI_SIDECAR_URL", "SLERMES_TUI_GATEWAY_URL",
     "GATEWAY_ALLOWED_USERS", "GH_TOKEN", "GITHUB_APP_ID", "GITHUB_APP_PRIVATE_KEY_PATH",
     "GITHUB_APP_INSTALLATION_ID", "MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET",
     "DAYTONA_API_KEY", "GATEWAY_RELAY_ID", "GATEWAY_RELAY_SECRET",
     "GATEWAY_RELAY_DELIVERY_KEY", "VERCEL_OIDC_TOKEN", "VERCEL_TOKEN",
     "VERCEL_PROJECT_ID", "VERCEL_TEAM_ID",
     "NOUS_API_KEY", "QWEN_API_KEY",
-    "HERMES_ANON_API_SECRET", "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD",
-    "HERMES_DASHBOARD_BASIC_AUTH_SECRET", "HERMES_DASHBOARD_DRAIN_SECRET",
-    "HERMES_DASHBOARD_OIDC_CLIENT_SECRET", "HERMES_MEET_REALTIME_KEY",
+    "SLERMES_ANON_API_SECRET", "SLERMES_DASHBOARD_BASIC_AUTH_PASSWORD",
+    "SLERMES_DASHBOARD_BASIC_AUTH_SECRET", "SLERMES_DASHBOARD_DRAIN_SECRET",
+    "SLERMES_DASHBOARD_OIDC_CLIENT_SECRET", "SLERMES_MEET_REALTIME_KEY",
 
     /* Eight entries the static set gained upstream (BRV/DAYTONA-era providers plus the gateway relay/status URLs and
        the two Gemini aliases); the C list stopped at 77 and the constants case counted them. */
@@ -361,9 +361,9 @@ json_t *w31_localenvpo_3ff534_matches_terminal_first_party_prefix(const json_t *
 }
 
 /* ------------------------------------------------------------------ */
-/* _is_hermes_internal_secret                                          */
+/* _is_slermes_internal_secret                                          */
 /* ------------------------------------------------------------------ */
-json_t *w31_localenvpo_3ff534_is_hermes_internal_secret(const json_t *key)
+json_t *w31_localenvpo_3ff534_is_slermes_internal_secret(const json_t *key)
 {
     char *raw = lv_py_str(key);
     char *up = lv_upper_dup(raw ? raw : "");
@@ -374,10 +374,10 @@ json_t *w31_localenvpo_3ff534_is_hermes_internal_secret(const json_t *key)
     } else if (lv_starts(up, "AUXILIARY_")
                && (lv_ends(up, "_API_KEY") || lv_ends(up, "_BASE_URL"))) {
         hit = 1;
-    } else if (strcmp(up, "HERMES_MODEL_API_KEY") == 0
-               || strcmp(up, "HERMES_DELEGATION_API_KEY") == 0) {
+    } else if (strcmp(up, "SLERMES_MODEL_API_KEY") == 0
+               || strcmp(up, "SLERMES_DELEGATION_API_KEY") == 0) {
         hit = 1;
-    } else if ((lv_starts(up, "HERMES_CUSTOM_") || lv_starts(up, "HERMES_PROVIDER_"))
+    } else if ((lv_starts(up, "SLERMES_CUSTOM_") || lv_starts(up, "SLERMES_PROVIDER_"))
                && lv_ends(up, "_API_KEY")) {
         hit = 1;
     } else if (lv_starts(up, "GATEWAY_RELAY_")
@@ -400,7 +400,7 @@ json_t *w31_localenvpo_3ff534_is_provider_env_blocklisted(const json_t *name,
     char *up = lv_upper_dup(raw ? raw : "");
     int hit = 0;
 
-    /* `name in _HERMES_PROVIDER_ENV_BLOCKLIST or upper in _HERMES_PROVIDER_ENV_BLOCKLIST` */
+    /* `name in _SLERMES_PROVIDER_ENV_BLOCKLIST or upper in _SLERMES_PROVIDER_ENV_BLOCKLIST` */
     if (lv_in_static_blocklist(raw) || lv_in_static_blocklist(up)
         || lv_in_array(extra, raw) || lv_in_array(extra, up)) {
         hit = 1;
@@ -422,7 +422,7 @@ static int lv_profile_gate_str(const char *raw, const json_t *prefixes)
     size_t i, n;
     int marker = 0, hit = 0;
 
-    if (lv_starts(up, "HERMES_") || lv_starts(up, "_")) {
+    if (lv_starts(up, "SLERMES_") || lv_starts(up, "_")) {
         free(up);
         return 0;
     }
@@ -467,9 +467,9 @@ static int lv_gateway_pin_marker(const json_t *env)
     int pin = 0;
 
     if (!env || env->type != JSON_OBJECT) return 0;
-    child = json_obj_get(env, "HERMES_SUPERVISED_CHILD");
+    child = json_obj_get(env, "SLERMES_SUPERVISED_CHILD");
     if (lv_truthy(child)) return 1;
-    sup = json_obj_get(env, "HERMES_GATEWAY_EXTERNAL_SUPERVISOR");
+    sup = json_obj_get(env, "SLERMES_GATEWAY_EXTERNAL_SUPERVISOR");
     raw = lv_py_str(sup);
     stripped = lv_strip_dup(raw ? raw : "");
     low = lv_lower_dup(stripped ? stripped : "");

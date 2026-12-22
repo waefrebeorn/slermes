@@ -8,7 +8,7 @@
  * The pure listener decisions are ported with their runtime facts resolved by
  * the caller (networking/async side effects are not part of these leaves).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of _listener_public_url(webapp): NULL when no webapp, else its
  * public_url. Returns json string|null (caller frees). */

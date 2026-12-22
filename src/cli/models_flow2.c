@@ -1,5 +1,5 @@
 /* models_flow2.c — FLOW + leaves port of the UNCLAIMED remainder of
- * hermes_cli/models.py (the claimed siblings live in port_models_catalog_flow.c
+ * slermes_cli/models.py (the claimed siblings live in port_models_catalog_flow.c
  * / port_models_validate.c / models_pricing / models_catalog_static and are
  * SEAMED here).
  *
@@ -11,7 +11,7 @@
  * (cached_fetch_api_models). ALL collaborator I/O (claimed siblings,
  * foreign-module imports, credential/pool/clock reads, logger) rides the
  * injected universal seam md2_call; the harness scripts results and records
- * the ordered trace the oracle diffs against LIVE hermes_cli/models.py under
+ * the ordered trace the oracle diffs against LIVE slermes_cli/models.py under
  * the same scripts. Ported functions call each other REAL (internal
  * composition: _live_result_entry -> _cache_entry, _model_requires_account_discovery
  * -> _normalized_cache_slug, _static_catalog -> _chat_catalog_rows,
@@ -46,7 +46,7 @@
  * #includes "cli/models_flow2.c". mcat_ prefix is taken by flow1; this port
  * uses md2_.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -522,7 +522,7 @@ static bool md2_env_set_has(const md2_ctx *ctx, const char *key, const char *val
 
 /* ── pricing / Portal union cluster ──────────────────────────────────────── */
 
-/* PoP: md2_zero_priced @ hermes_cli/models.py:_zero_priced */
+/* PoP: md2_zero_priced @ slermes_cli/models.py:_zero_priced */
 static json_t *md2_zero_priced(md2_ctx *ctx, json_t *in) {
     (void)ctx;
     json_t *pricing = md2_get(in, "pricing");
@@ -545,7 +545,7 @@ static json_t *md2_zero_priced(md2_ctx *ctx, json_t *in) {
     return json_bool(result);
 }
 
-/* PoP: md2_is_subscription_billed @ hermes_cli/models.py:_is_subscription_billed */
+/* PoP: md2_is_subscription_billed @ slermes_cli/models.py:_is_subscription_billed */
 static json_t *md2_is_subscription_billed(md2_ctx *ctx, json_t *in) {
     (void)ctx;
     json_t *entry = md2_get(in, "entry");
@@ -553,7 +553,7 @@ static json_t *md2_is_subscription_billed(md2_ctx *ctx, json_t *in) {
     return json_bool(r);
 }
 
-/* PoP: md2_union_with_portal_recommendations @ hermes_cli/models.py:_union_with_portal_recommendations */
+/* PoP: md2_union_with_portal_recommendations @ slermes_cli/models.py:_union_with_portal_recommendations */
 static json_t *md2_union_with_portal_recommendations(md2_ctx *ctx, json_t *in) {
     const char *tier_key = json_get_str(in, "tier_key", "");
     json_t *curated_ids = md2_get(in, "curated_ids");
@@ -624,7 +624,7 @@ static int md2_sale_cmp(const void *a, const void *b) {
     return strcmp(x->mid, y->mid);
 }
 
-/* PoP: md2_union_with_nous_on_sale_models @ hermes_cli/models.py:union_with_nous_on_sale_models */
+/* PoP: md2_union_with_nous_on_sale_models @ slermes_cli/models.py:union_with_nous_on_sale_models */
 static json_t *md2_union_with_nous_on_sale_models(md2_ctx *ctx, json_t *in) {
     json_t *curated_ids = md2_get(in, "curated_ids");
     json_t *pricing = md2_get(in, "pricing");
@@ -689,13 +689,13 @@ fail:
     return NULL;
 }
 
-/* PoP: md2_pricing_profile_key @ hermes_cli/models.py:_pricing_profile_key */
+/* PoP: md2_pricing_profile_key @ slermes_cli/models.py:_pricing_profile_key */
 static json_t *md2_pricing_profile_key(md2_ctx *ctx, json_t *in) {
     (void)in;
-    return md2_call(ctx, "hermes_home_key", json_object());
+    return md2_call(ctx, "slermes_home_key", json_object());
 }
 
-/* PoP: md2_get_cached_nous_free_tier @ hermes_cli/models.py:get_cached_nous_free_tier */
+/* PoP: md2_get_cached_nous_free_tier @ slermes_cli/models.py:get_cached_nous_free_tier */
 static json_t *md2_get_cached_nous_free_tier(md2_ctx *ctx, json_t *in) {
     json_t *key = md2_pricing_profile_key(ctx, in);
     if (md2_exc_pending(ctx)) { json_free(key); return NULL; }
@@ -716,7 +716,7 @@ static json_t *md2_get_cached_nous_free_tier(md2_ctx *ctx, json_t *in) {
 
 /* ── Anthropic frontier / fast-mode / ultrafast cluster ──────────────────── */
 
-/* PoP: md2_is_anthropic_frontier_tier @ hermes_cli/models.py:_is_anthropic_frontier_tier */
+/* PoP: md2_is_anthropic_frontier_tier @ slermes_cli/models.py:_is_anthropic_frontier_tier */
 static json_t *md2_is_anthropic_frontier_tier(md2_ctx *ctx, json_t *in) {
     char *raw0 = md2_str_or_empty(md2_get(in, "model_id"));
     json_t *a = json_object();
@@ -735,7 +735,7 @@ static json_t *md2_is_anthropic_frontier_tier(md2_ctx *ctx, json_t *in) {
     return json_bool(result);
 }
 
-/* PoP: md2_anthropic_models_url @ hermes_cli/models.py:_anthropic_models_url */
+/* PoP: md2_anthropic_models_url @ slermes_cli/models.py:_anthropic_models_url */
 static json_t *md2_anthropic_models_url(md2_ctx *ctx, json_t *in) {
     (void)ctx;
     json_t *bu = md2_get(in, "base_url");
@@ -772,7 +772,7 @@ static json_t *md2_anthropic_models_url(md2_ctx *ctx, json_t *in) {
     return out;
 }
 
-/* PoP: md2_anthropic_next_cursor @ hermes_cli/models.py:_anthropic_next_cursor */
+/* PoP: md2_anthropic_next_cursor @ slermes_cli/models.py:_anthropic_next_cursor */
 static json_t *md2_anthropic_next_cursor(md2_ctx *ctx, json_t *in, json_t *seen) {
     (void)ctx;
     json_t *page = md2_get(in, "page");
@@ -786,7 +786,7 @@ static json_t *md2_anthropic_next_cursor(md2_ctx *ctx, json_t *in, json_t *seen)
     return json_string(last->str_val);
 }
 
-/* PoP: md2_fast_mode_route_supported @ hermes_cli/models.py:_fast_mode_route_supported */
+/* PoP: md2_fast_mode_route_supported @ slermes_cli/models.py:_fast_mode_route_supported */
 static json_t *md2_fast_mode_route_supported(md2_ctx *ctx, json_t *in) {
     json_t *model_id = md2_get(in, "model_id");
     const char *provider = json_get_str(in, "provider", NULL);
@@ -856,7 +856,7 @@ static json_t *md2_fast_mode_route_supported(md2_ctx *ctx, json_t *in) {
     return json_bool(result);
 }
 
-/* PoP: md2_model_supports_ultrafast @ hermes_cli/models.py:model_supports_ultrafast */
+/* PoP: md2_model_supports_ultrafast @ slermes_cli/models.py:model_supports_ultrafast */
 static json_t *md2_model_supports_ultrafast(md2_ctx *ctx, json_t *in) {
     char *mid0 = md2_str_or_empty(md2_get(in, "model_id"));
     json_t *sa = json_object();
@@ -878,7 +878,7 @@ static json_t *md2_model_supports_ultrafast(md2_ctx *ctx, json_t *in) {
 
 /* ── provider cache-row cluster ──────────────────────────────────────────── */
 
-/* PoP: md2_cache_entry @ hermes_cli/models.py:_cache_entry */
+/* PoP: md2_cache_entry @ slermes_cli/models.py:_cache_entry */
 static json_t *md2_cache_entry(md2_ctx *ctx, const char *fp, json_t *models, json_t *at) {
     json_t *out = json_object();
     json_set(out, "fp", json_string(fp ? fp : ""));
@@ -893,7 +893,7 @@ static json_t *md2_cache_entry(md2_ctx *ctx, const char *fp, json_t *models, jso
     return out;
 }
 
-/* PoP: md2_live_result_entry @ hermes_cli/models.py:_live_result_entry */
+/* PoP: md2_live_result_entry @ slermes_cli/models.py:_live_result_entry */
 static json_t *md2_live_result_entry(md2_ctx *ctx, json_t *in) {
     const char *fp = json_get_str(in, "fp", "");
     json_t *live = md2_get(in, "live");
@@ -921,7 +921,7 @@ static json_t *md2_live_result_entry(md2_ctx *ctx, json_t *in) {
     return base;
 }
 
-/* PoP: md2_normalized_cache_slug @ hermes_cli/models.py:_normalized_cache_slug */
+/* PoP: md2_normalized_cache_slug @ slermes_cli/models.py:_normalized_cache_slug */
 static json_t *md2_normalized_cache_slug(md2_ctx *ctx, json_t *in) {
     json_t *provider = md2_get(in, "provider");
     char *s0 = md2_str_or_empty(provider);
@@ -948,7 +948,7 @@ static json_t *md2_normalized_cache_slug(md2_ctx *ctx, json_t *in) {
     return out;
 }
 
-/* PoP: md2_model_requires_account_discovery @ hermes_cli/models.py:_model_requires_account_discovery */
+/* PoP: md2_model_requires_account_discovery @ slermes_cli/models.py:_model_requires_account_discovery */
 static json_t *md2_model_requires_account_discovery(md2_ctx *ctx, json_t *in) {
     const char *model = json_get_str(in, "model", "");
     json_t *slug = md2_normalized_cache_slug(ctx, in);
@@ -971,7 +971,7 @@ static json_t *md2_model_requires_account_discovery(md2_ctx *ctx, json_t *in) {
     return json_bool(false);
 }
 
-/* PoP: md2_ollama_native_probe_reachable @ hermes_cli/models.py:_ollama_native_probe_reachable */
+/* PoP: md2_ollama_native_probe_reachable @ slermes_cli/models.py:_ollama_native_probe_reachable */
 static json_t *md2_ollama_native_probe_reachable(md2_ctx *ctx, json_t *in) {
     (void)in;
     json_t *base = md2_call(ctx, "get_ollama_base_url", json_object());
@@ -997,7 +997,7 @@ static json_t *md2_ollama_native_probe_reachable(md2_ctx *ctx, json_t *in) {
     return json_bool(r);
 }
 
-/* PoP: md2_resolve_anthropic_pool_catalog_credentials @ hermes_cli/models.py:_resolve_anthropic_pool_catalog_credentials */
+/* PoP: md2_resolve_anthropic_pool_catalog_credentials @ slermes_cli/models.py:_resolve_anthropic_pool_catalog_credentials */
 static json_t *md2_resolve_anthropic_pool_catalog_credentials(md2_ctx *ctx, json_t *in) {
     (void)in;
     const char *auth_type = md2_env_str(ctx, "auth_type_api_key", "api_key");
@@ -1039,7 +1039,7 @@ static json_t *md2_resolve_anthropic_pool_catalog_credentials(md2_ctx *ctx, json
 
 /* ── probe / deepinfra / chat-catalog leaves ─────────────────────────────── */
 
-/* PoP: md2_probe_neg_key @ hermes_cli/models.py:_probe_neg_key */
+/* PoP: md2_probe_neg_key @ slermes_cli/models.py:_probe_neg_key */
 static json_t *md2_probe_neg_key(md2_ctx *ctx, json_t *in) {
     json_t *ba = json_object();
     md2_arg_str(ba, "base_url", json_get_str(in, "base_url", ""));
@@ -1063,7 +1063,7 @@ static json_t *md2_probe_neg_key(md2_ctx *ctx, json_t *in) {
     return out;
 }
 
-/* PoP: md2_probe_result @ hermes_cli/models.py:_probe_result */
+/* PoP: md2_probe_result @ slermes_cli/models.py:_probe_result */
 static json_t *md2_probe_result(md2_ctx *ctx, json_t *in) {
     (void)ctx;
     json_t *out = json_object();
@@ -1075,7 +1075,7 @@ static json_t *md2_probe_result(md2_ctx *ctx, json_t *in) {
     return out;
 }
 
-/* PoP: md2_deepinfra_env @ hermes_cli/models.py:_deepinfra_env */
+/* PoP: md2_deepinfra_env @ slermes_cli/models.py:_deepinfra_env */
 static json_t *md2_deepinfra_env(md2_ctx *ctx, json_t *in) {
     json_t *ka = json_object();
     md2_arg_str(ka, "key", json_get_str(in, "key", ""));
@@ -1090,7 +1090,7 @@ static json_t *md2_deepinfra_env(md2_ctx *ctx, json_t *in) {
     return out;
 }
 
-/* PoP: md2_chat_catalog_rows @ hermes_cli/models.py:_chat_catalog_rows */
+/* PoP: md2_chat_catalog_rows @ slermes_cli/models.py:_chat_catalog_rows */
 static json_t *md2_chat_catalog_rows(md2_ctx *ctx, json_t *models) {
     json_t *a = json_object();
     md2_arg(a, "models", models);
@@ -1099,7 +1099,7 @@ static json_t *md2_chat_catalog_rows(md2_ctx *ctx, json_t *models) {
 
 /* ── per-provider catalog fetchers ───────────────────────────────────────── */
 
-/* PoP: md2_codex_catalog @ hermes_cli/models.py:_codex_catalog */
+/* PoP: md2_codex_catalog @ slermes_cli/models.py:_codex_catalog */
 static json_t *md2_codex_catalog(md2_ctx *ctx, json_t *in) {
     (void)in;
     json_t *access_token = NULL;   /* owned copies */
@@ -1140,7 +1140,7 @@ call:;
     return md2_call(ctx, "get_codex_model_ids", ga);
 }
 
-/* PoP: md2_nous_catalog @ hermes_cli/models.py:_nous_catalog */
+/* PoP: md2_nous_catalog @ slermes_cli/models.py:_nous_catalog */
 static json_t *md2_nous_catalog(md2_ctx *ctx, json_t *in) {
     (void)in;
     /* with background_caller(): creds = resolve_nous_runtime_credentials() */
@@ -1187,7 +1187,7 @@ fallback:;
     return NULL;
 }
 
-/* PoP: md2_anthropic_catalog @ hermes_cli/models.py:_anthropic_catalog */
+/* PoP: md2_anthropic_catalog @ slermes_cli/models.py:_anthropic_catalog */
 static json_t *md2_anthropic_catalog(md2_ctx *ctx, json_t *in) {
     (void)in;
     json_t *model_cfg = md2_call(ctx, "get_model_config_dict", json_object());
@@ -1240,7 +1240,7 @@ static json_t *md2_anthropic_catalog(md2_ctx *ctx, json_t *in) {
     return md2_call(ctx, "merge_unique", ma);
 }
 
-/* PoP: md2_static_catalog @ hermes_cli/models.py:_static_catalog */
+/* PoP: md2_static_catalog @ slermes_cli/models.py:_static_catalog */
 static json_t *md2_static_catalog(md2_ctx *ctx, json_t *in) {
     const char *normalized = json_get_str(in, "normalized", "");
     json_t *fetcher = md2_get(in, "fetcher");
@@ -1289,7 +1289,7 @@ static json_t *md2_static_catalog(md2_ctx *ctx, json_t *in) {
 
 /* ── locked cache-row writer ─────────────────────────────────────────────── */
 
-/* PoP: md2_store_cache_entry @ hermes_cli/models.py:_store_cache_entry */
+/* PoP: md2_store_cache_entry @ slermes_cli/models.py:_store_cache_entry */
 static json_t *md2_store_cache_entry(md2_ctx *ctx, const char *cache_key, json_t *entry) {
     json_t *path = md2_call(ctx, "provider_models_cache_path", json_object());
     if (md2_exc_pending(ctx)) { json_free(path); return NULL; }
@@ -1359,7 +1359,7 @@ static json_t *md2_cfa_live(md2_ctx *ctx, json_t *in) {
     return md2_call(ctx, "fetch_api_models", fa);
 }
 
-/* PoP: md2_cached_fetch_api_models @ hermes_cli/models.py:cached_fetch_api_models */
+/* PoP: md2_cached_fetch_api_models @ slermes_cli/models.py:cached_fetch_api_models */
 static json_t *md2_cached_fetch_api_models(md2_ctx *ctx, json_t *in) {
     bool cache_only = json_get_bool(in, "cache_only", false);
     bool force_refresh = json_get_bool(in, "force_refresh", false);

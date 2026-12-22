@@ -19,7 +19,7 @@
 
 #include <stdbool.h>
 
-#include "hermes_json.h"   /* json_t */
+#include "slermes_json.h"   /* json_t */
 
 /* Result of one monitor-source evaluation (port of MonitorOutcome dataclass). */
 typedef struct {

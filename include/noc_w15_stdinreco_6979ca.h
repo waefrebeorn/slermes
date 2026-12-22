@@ -12,7 +12,7 @@
  * the flag state, the diagnostic string and the recovery timestamps; the
  * window filter, rate cap, log strings and return value are reproduced exactly.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Returns a newly allocated diagnostic string (caller frees).
  * fgetfl_error != NULL => "F_GETFL error: <err>"; otherwise O_NONBLOCK bit

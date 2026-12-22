@@ -14,7 +14,7 @@
 #define W24_ENVIRONMEN_CDF1DB_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -22,9 +22,9 @@ extern "C" {
 
 /* MANIFEST_VERSION and the manifest's path under a project root. */
 #define W24_ENVIRONMEN_CDF1DB_MANIFEST_VERSION 1
-#define W24_ENVIRONMEN_CDF1DB_MANIFEST_RELPATH ".hermes/environment.json"
+#define W24_ENVIRONMEN_CDF1DB_MANIFEST_RELPATH ".slermes/environment.json"
 
-/* {"root": <path>} -> "<root>/.hermes/environment.json" (POSIX join; an empty
+/* {"root": <path>} -> "<root>/.slermes/environment.json" (POSIX join; an empty
  * root has no prefix). */
 json_t *w24_environmen_cdf1db_manifest_path(const json_t *req);
 
@@ -45,7 +45,7 @@ json_t *w24_environmen_cdf1db_source(const json_t *req);
  * recipe cannot be built (``None.to_dict()``). */
 json_t *w24_environmen_cdf1db_save_payload(const json_t *req);
 
-/* {"manifest_version": 1, "manifest_relpath": ".hermes/environment.json"}. */
+/* {"manifest_version": 1, "manifest_relpath": ".slermes/environment.json"}. */
 json_t *w24_environmen_cdf1db_constants(void);
 
 #ifdef __cplusplus

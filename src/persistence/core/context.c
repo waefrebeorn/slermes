@@ -16,7 +16,7 @@
  * target) of the deepest existing prefix, then appends the rest verbatim --
  * the same two-phase answer CPython's Windows `realpath` gives.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_context_1bf504.h"
 
@@ -351,7 +351,7 @@ json_t *w21_context_1bf504_scope(const char *profile_dir, const char *name) {
     json_set(out, "status", json_string("ok"));
     json_set(out, "profile_dir", json_string(resolved));
     json_set(out, "name", json_string(name));
-    json_set(out, "hermes_home_key", json_string(key ? key : ""));
+    json_set(out, "slermes_home_key", json_string(key ? key : ""));
     free(resolved);
     free(key);
     return out;

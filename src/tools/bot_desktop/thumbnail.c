@@ -1,5 +1,5 @@
 /*
- * thumbnail.c -- real C11 port of upstream Hermes tools/bot_desktop/thumbnail.py.
+ * thumbnail.c -- real C11 port of upstream Slermes tools/bot_desktop/thumbnail.py.
  *
  * PoP: w21_thumbnail_f864e8_thumbnail_data_url @ tools/bot_desktop/thumbnail.py:thumbnail_data_url
  * PoP: w21_thumbnail_f864e8_thumbnail_size @ tools/bot_desktop/thumbnail.py:thumbnail_data_url

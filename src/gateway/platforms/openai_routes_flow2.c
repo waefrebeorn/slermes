@@ -1387,7 +1387,7 @@ json_t *or2_prepare_sse_response(const json_t *request, const json_t *session_id
             json_free(headers);
             return r;
         }
-        json_set(headers, "X-Hermes-Session-Id", json_copy(session_id));
+        json_set(headers, "X-Slermes-Session-Id", json_copy(session_id));
     }
     if (jtruth(gateway_session_key)) {
         if (!is_obj(headers)) {
@@ -1397,7 +1397,7 @@ json_t *or2_prepare_sse_response(const json_t *request, const json_t *session_id
             json_free(headers);
             return r;
         }
-        json_set(headers, "X-Hermes-Session-Key", json_copy(gateway_session_key));
+        json_set(headers, "X-Slermes-Session-Key", json_copy(gateway_session_key));
     }
     a = json_object();
     aset_n(a, "status", 200);
@@ -1427,8 +1427,8 @@ json_t *or2_replay_sse_responses(const json_t *request, const json_t *replay, co
     if (!is_obj(replay)) return raise_attr(replay, "get");
     const json_t *headers = json_obj_get(replay, "headers");
     json_t *h = jtruth(headers) ? json_copy(headers) : json_object();
-    const json_t *sid = json_obj_get(h, "X-Hermes-Session-Id");
-    const json_t *gsk = json_obj_get(h, "X-Hermes-Session-Key");
+    const json_t *sid = json_obj_get(h, "X-Slermes-Session-Id");
+    const json_t *gsk = json_obj_get(h, "X-Slermes-Session-Key");
     json_t *resp = or2_prepare_sse_response(request, sid, gsk, sp);
     if (or2_is_raise(resp)) { json_free(h); return resp; }
     const json_t *events = json_obj_get(replay, "events");

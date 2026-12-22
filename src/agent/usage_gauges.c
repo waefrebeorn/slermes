@@ -9,7 +9,7 @@
  * PoP: w6_usagegauges_1dd126_top_tier_gauge @ agent/usage_gauges.py:top_tier_gauge
  * PoP: w6_usagegauges_1dd126_binding_gauge @ agent/usage_gauges.py:binding_gauge
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -123,7 +123,7 @@ struct json_t *w6_usagegauges_1dd126_parse_gauges(const struct json_t *value) {
     return out;
 }
 
-/* Hermes's words for the ids it knows: (title, "for", limit name, short). */
+/* Slermes's words for the ids it knows: (title, "for", limit name, short). */
 static const char * const *words_for(const char *id) {
     static const char *const day[]    = { "Today", "today", "daily", "today" };
     static const char *const week[]   = { "This week", "this week", "weekly", "week" };

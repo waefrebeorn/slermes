@@ -1,7 +1,7 @@
 /* noc_w19_profilerep_3b4c1c.h - public C API for persistence/sqlite/admin/profile_repair.py. */
 #ifndef NOC_W19_PROFILEREP_3B4C1C_H
 #define NOC_W19_PROFILEREP_3B4C1C_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

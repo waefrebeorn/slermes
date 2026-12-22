@@ -289,9 +289,9 @@ static json_t *ts3_drop_close(ts3_env *e, const json_t *in) {
 static json_t *ts3_enable_gateway_prompts(ts3_env *e, const json_t *in) {
     (void)in;
     json_t *a = json_object();
-    json_set(a, "HERMES_GATEWAY_SESSION", json_string("1"));
-    json_set(a, "HERMES_EXEC_ASK", json_string("1"));
-    json_set(a, "HERMES_INTERACTIVE", json_string("1"));
+    json_set(a, "SLERMES_GATEWAY_SESSION", json_string("1"));
+    json_set(a, "SLERMES_EXEC_ASK", json_string("1"));
+    json_set(a, "SLERMES_INTERACTIVE", json_string("1"));
     json_t *r = ts3_call(e, "environ_update", a);
     if (ts3_is_raise(r)) return ts3_prop(e, r);
     json_free(r);

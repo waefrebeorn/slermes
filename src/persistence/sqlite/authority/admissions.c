@@ -1,5 +1,5 @@
 /*
- * admissions.c - real C11 port of the row -> record projections in upstream Hermes
+ * admissions.c - real C11 port of the row -> record projections in upstream Slermes
  * persistence/sqlite/authority/admissions.py. The SQL verbs (_admission_store/_admission_owner/
  * _admission_media calls under `refused()`) stay Python-side; the projection every verb answers
  * through, and its error contract, is here.

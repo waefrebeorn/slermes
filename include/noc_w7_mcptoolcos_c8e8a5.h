@@ -1,7 +1,7 @@
 #ifndef NOC_W7_MCPTOOLCOS_C8E8A5_H
 #define NOC_W7_MCPTOOLCOS_C8E8A5_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Public C API for the pure cost helpers of tools/mcp_tool_costs.py
  * (gate w7_mcptoolcos_c8e8a5). mcptcost_ prefix avoids collisions with the

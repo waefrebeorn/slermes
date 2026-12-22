@@ -1,5 +1,5 @@
 /*
- * sandbox_escape.c — O14: Sandbox escape detection for Hermes C.
+ * sandbox_escape.c — O14: Sandbox escape detection for Slermes C.
  *
  * Checks command strings and file paths for escape patterns before
  * they reach subprocess execution. Integrates with exec_code and
@@ -20,8 +20,8 @@
 
 /* PoP: sandbox escape detection (C infrastructure) */
 
-#include "hermes_core_types.h"
-#include "hermes_sandbox.h"
+#include "slermes_core_types.h"
+#include "slermes_sandbox.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

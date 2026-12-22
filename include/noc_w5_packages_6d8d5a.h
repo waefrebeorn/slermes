@@ -1,8 +1,8 @@
 #ifndef NOC_W5_PACKAGES_6D8D5A_H
 #define NOC_W5_PACKAGES_6D8D5A_H
 
-/* C home for upstream Hermes pm/packages.py — gate w5_packages_6d8d5a. */
-#include "hermes_json.h"
+/* C home for upstream Slermes pm/packages.py — gate w5_packages_6d8d5a. */
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

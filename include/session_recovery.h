@@ -1,6 +1,6 @@
 /* session_recovery.h — offline, non-destructive recovery for a damaged
- * Hermes session database. Faithful C11 port of
- * hermes_cli/session_recovery.py. All report structures are json_t objects
+ * Slermes session database. Faithful C11 port of
+ * slermes_cli/session_recovery.py. All report structures are json_t objects
  * mirroring the Python dict shapes exactly.
  *
  * The recovery path deliberately avoids in-place repair:
@@ -16,7 +16,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h" /* json_t */
+#include "slermes_json.h" /* json_t */
 
 /* Error classes (mirrors SessionRecoveryError hierarchy). */
 typedef enum {

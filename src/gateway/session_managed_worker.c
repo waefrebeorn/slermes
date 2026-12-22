@@ -1,5 +1,5 @@
 /*
- * session_managed_worker.c — C home for upstream Hermes
+ * session_managed_worker.c — C home for upstream Slermes
  * gateway/session_managed_worker.py.
  *
  * PoP: w18_sessionman_98782b_continuation_path @ gateway/session_managed_worker.py:_continuation_path
@@ -8,7 +8,7 @@
  */
 #include "noc_w18_sessionman_98782b.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

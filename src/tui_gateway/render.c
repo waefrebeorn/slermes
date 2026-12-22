@@ -1,5 +1,5 @@
 /*
- * render.c — real C11 port of upstream Hermes tui_gateway/render.py.
+ * render.c — real C11 port of upstream Slermes tui_gateway/render.py.
  *
  * PoP: tuirnd_invoke @ tui_gateway/render.py:_rich
  * PoP: tuirnd_render_message @ tui_gateway/render.py:render_message

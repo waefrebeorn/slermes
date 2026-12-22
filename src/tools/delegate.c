@@ -1,14 +1,14 @@
 /*
- * delegate.c — Delegate task tool for Hermes C.
+ * delegate.c — Delegate task tool for Slermes C.
  * Port of Python tools/delegate_tool.py.
  * Spawns child agents with isolated context and restricted toolsets.
  * JSON interface: { "action": "start", "goal": "...", "context": "...", "subtasks": [...], "max_concurrent_children": N, "child_max_turns": M, "orchestrator": true }
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
-#include "hermes_tool_config.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_tool_config.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -351,7 +351,7 @@ static void delegate_health(json_node_t *result) {
 static const char *delegate_subagent_auto_deny(const char *command, const char *description)
 {
     (void)command; (void)description;
-    hermes_log(LOG_WARNING, "delegate",
+    slermes_log(LOG_WARNING, "delegate",
         "Subagent auto-denied dangerous command: %s (%s). "
         "Set delegation.subagent_auto_approve: true to allow.",
         command ? command : "", description ? description : "");
@@ -363,7 +363,7 @@ static const char *delegate_subagent_auto_deny(const char *command, const char *
 static const char *delegate_subagent_auto_approve(const char *command, const char *description)
 {
     (void)command; (void)description;
-    hermes_log(LOG_WARNING, "delegate",
+    slermes_log(LOG_WARNING, "delegate",
         "Subagent auto-approved dangerous command: %s (%s)",
         command ? command : "", description ? description : "");
     return "once";
@@ -710,14 +710,14 @@ static int delegate_get_max_concurrent_children(void)
             if (result > 10) {
                 if (!g_high_concurrency_warned) {
                     g_high_concurrency_warned = true;
-                    hermes_log(LOG_WARNING, "delegate",
+                    slermes_log(LOG_WARNING, "delegate",
                         "delegation.max_concurrent_children=%d: each child consumes API tokens "
                         "independently. High values multiply cost linearly.", result);
                 }
             }
             return result;
         }
-        hermes_log(LOG_WARNING, "delegate",
+        slermes_log(LOG_WARNING, "delegate",
             "delegation.max_concurrent_children=%s is not a valid integer; using default %d",
             val, DEL_DEFAULT_MAX_CONCURRENT_CHILDREN);
         return DEL_DEFAULT_MAX_CONCURRENT_CHILDREN;
@@ -737,7 +737,7 @@ static int delegate_get_max_async_children(void)
     if (val && val[0]) {
         long r = strtol(val, NULL, 10);
         if (r >= 1) return (int)r;
-        hermes_log(LOG_WARNING, "delegate",
+        slermes_log(LOG_WARNING, "delegate",
             "delegation.max_async_children=%s is not a valid integer; using default %d",
             val, DEL_DEFAULT_MAX_ASYNC_CHILDREN);
         return DEL_DEFAULT_MAX_ASYNC_CHILDREN;
@@ -759,7 +759,7 @@ static double delegate_get_child_timeout(void)
         double parsed = strtod(val, &end);
         if (end != val && *end == '\0')
             return (parsed <= 0.0) ? 0.0 : (parsed < 30.0 ? 30.0 : parsed);
-        hermes_log(LOG_WARNING, "delegate",
+        slermes_log(LOG_WARNING, "delegate",
             "delegation.child_timeout_seconds=%s is not a valid number; using default (no timeout)", val);
     }
     const char *env = getenv("DELEGATION_CHILD_TIMEOUT_SECONDS");
@@ -778,13 +778,13 @@ static int delegate_get_max_spawn_depth(void)
     char *end = NULL;
     long ival = strtol(val, &end, 10);
     if (end == val || *end != '\0') {
-        hermes_log(LOG_WARNING, "delegate",
+        slermes_log(LOG_WARNING, "delegate",
             "delegation.max_spawn_depth=%s is not a valid integer; using default %d", val, DEL_DEFAULT_MAX_SPAWN_DEPTH);
         return DEL_DEFAULT_MAX_SPAWN_DEPTH;
     }
     long floored = (ival < DEL_MIN_SPAWN_DEPTH) ? DEL_MIN_SPAWN_DEPTH : ival;
     if (floored != ival) {
-        hermes_log(LOG_WARNING, "delegate",
+        slermes_log(LOG_WARNING, "delegate",
             "delegation.max_spawn_depth=%ld below floor %d; using %ld", ival, DEL_MIN_SPAWN_DEPTH, floored);
     }
     return (int)floored;
@@ -963,7 +963,7 @@ void delegate_normalize_role(const char *r, char *out, size_t out_sz)
     if (strcmp(norm, "leaf") == 0 || strcmp(norm, "orchestrator") == 0) {
         snprintf(out, out_sz, "%s", norm);
     } else {
-        hermes_log(LOG_WARNING, "delegate", "Unknown delegate_task role=%s, coercing to 'leaf'", r);
+        slermes_log(LOG_WARNING, "delegate", "Unknown delegate_task role=%s, coercing to 'leaf'", r);
         snprintf(out, out_sz, "leaf");
     }
 }

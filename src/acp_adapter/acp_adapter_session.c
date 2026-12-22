@@ -8,8 +8,8 @@
  * the helpers here are the pure surface the session object uses.
  */
 #define _GNU_SOURCE
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,8 +21,8 @@
 /* ── cwd helpers ─────────────────────────────────────────────────────── */
 
 /*
- * Delegates to hermes_constants.translate_cwd_for_wsl_backend — ported in
- * src/hermes_constants.c (WSL backend translation). Native Linux/macOS keeps
+ * Delegates to slermes_constants.translate_cwd_for_wsl_backend — ported in
+ * src/slermes_constants.c (WSL backend translation). Native Linux/macOS keeps
  * PoP: acps_translate_acp_cwd @ acp_adapter/session.py:_translate_acp_cwd
  */
 static int hcs_is_wsl(void) {
@@ -41,8 +41,8 @@ static int hcs_is_wsl(void) {
 }
 
 /*
- * Normalize a cross-boundary cwd when Hermes runs inside WSL. No-op off WSL
- * PoP: hc_translate_cwd_for_wsl_backend @ hermes_constants.py:translate_cwd_for_wsl_backend
+ * Normalize a cross-boundary cwd when Slermes runs inside WSL. No-op off WSL
+ * PoP: hc_translate_cwd_for_wsl_backend @ slermes_constants.py:translate_cwd_for_wsl_backend
  */
 int hc_translate_cwd_for_wsl_backend(const char *cwd, char *out, size_t out_sz) {
     if (!hcs_is_wsl()) return 0;  /* keep original */

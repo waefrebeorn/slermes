@@ -1,5 +1,5 @@
 /*
- * tour_presets.c — real C11 port of upstream Hermes tools/tour_presets.py.
+ * tour_presets.c — real C11 port of upstream Slermes tools/tour_presets.py.
  *
  * PoP: tourpresets_is_valid @ tools/tour_presets.py:TourPreset
  * PoP: tourpresets_coerce @ tools/tour_presets.py:TourPreset

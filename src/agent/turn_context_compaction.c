@@ -1,5 +1,5 @@
 /*
- * turn_context_compaction.c — real C11 port of upstream Hermes
+ * turn_context_compaction.c — real C11 port of upstream Slermes
  * agent/turn_context_compaction.py (gate w17_turncontex_eb8405).
  *
  * PoP: w17_turncontex_eb8405_blocked_reason @ agent/turn_context_compaction.py:_blocked_compress_reason

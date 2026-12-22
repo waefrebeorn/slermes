@@ -9,7 +9,7 @@
  * are injected through `owns_table` / explicit arguments so behaviour is pure.
  */
 #include "noc_w18_processreg_e1509d.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <string.h>
 

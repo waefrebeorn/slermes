@@ -1,8 +1,8 @@
 /*
  * noc_w26_gatewayrun_1eda26.h - C surface for upstream
- * hermes_cli/gateway_runtime_tickets.py (gate w26_gatewayrun_1eda26).
+ * slermes_cli/gateway_runtime_tickets.py (gate w26_gatewayrun_1eda26).
  *
- * ``hermes gateway tickets --serve``: the one-channel ticket protocol.  The
+ * ``slermes gateway tickets --serve``: the one-channel ticket protocol.  The
  * line reader (including the 64 KiB refusal), the whole request validator, the
  * reply shape and the error codes are pure functions of the bytes on the wire
  * plus what the profile registry and the mint say.  Both of those are seams.
@@ -11,7 +11,7 @@
 #define NOC_W26_GATEWAYRUN_1EDA26_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

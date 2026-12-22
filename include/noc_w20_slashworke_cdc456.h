@@ -1,7 +1,7 @@
 #ifndef NOC_W20_SLASHWORKE_CDC456_H
 #define NOC_W20_SLASHWORKE_CDC456_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -18,7 +18,7 @@ extern "C" {
 /* PoP: w20_slashworke_cdc456_prepend_tool_paths @ tui_gateway/slash_worker_client.py:_prepend_tool_paths
  * Request: {"env_path": str|null, "managed_home": str|null, "managed_error": bool,
  *           "executable": str, "home_dir": str, "store_first": bool}
- *   "managed_bin" is `str(Path(get_hermes_home())/"bin")` resolved by the
+ *   "managed_bin" is `str(Path(get_slermes_home())/"bin")` resolved by the
  *   caller; it is empty when that read failed.  "executable" is
  *   sys.executable and "home_dir" is Path.home(), from which the venv bin dir
  *   and ~/.local/bin are derived.

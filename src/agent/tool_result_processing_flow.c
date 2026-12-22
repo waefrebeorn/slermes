@@ -64,7 +64,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -922,7 +922,7 @@ json_t *trp_commit_tool_result(const json_t *in, const trp_io_t *io,
     json_t *ret = NULL;
     json_t *a, *r;
 
-    /* from hermes_cli.observability.shared_metrics_harness import observe_tool_outcome */
+    /* from slermes_cli.observability.shared_metrics_harness import observe_tool_outcome */
     r = trp_call(io, "import_observe_tool_outcome", json_object(), exc);
     if (*exc) goto done;
     json_free(r);

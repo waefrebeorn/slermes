@@ -1,11 +1,11 @@
 /*
- * run_idle_exit.c — C home for upstream Hermes gateway/run_idle_exit.py.
+ * run_idle_exit.c — C home for upstream Slermes gateway/run_idle_exit.py.
  *
  * PoP: w8_runidleexi_e437ab_idle_seconds @ gateway/run_idle_exit.py:idle_exit_seconds
  * PoP: w8_runidleexi_e437ab_client_busy @ gateway/run_idle_exit.py:_client_busy
  * PoP: w8_runidleexi_e437ab_exit_reason @ gateway/run_idle_exit.py:_begin_idle_exit
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>

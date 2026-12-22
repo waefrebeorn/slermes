@@ -1,13 +1,13 @@
 #ifndef NOC_W16_KANBANDBC_E9B464_H
 #define NOC_W16_KANBANDBC_E9B464_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* PoP port of hermes_cli/kanban_db_context.py (gate w16_kanbandbc_e9b464). */
+/* PoP port of slermes_cli/kanban_db_context.py (gate w16_kanbandbc_e9b464). */
 
 /* _relative_age(ts, now): relative age string for an epoch-seconds value. */
 json_t *w16_kanbandbc_e9b464_relative_age(const char *ts_str, const char *now_str);

@@ -14,7 +14,7 @@
 #include <unistd.h>
 #include <signal.h>
 #include "libjson/json.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "port_utils_ports.h"
 
 /* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
@@ -34,7 +34,7 @@ static char *lowerdup(const char *s) {
     return d;
 }
 
-/* PoP: tts_get_env_value @ hermes_cli/config.py:get_env_value */
+/* PoP: tts_get_env_value @ slermes_cli/config.py:get_env_value */
 char *tts_get_env_value(const char *key, const char *env_val) {
     /* Python: read through live config module (test-patchable). */
     if (env_val && *env_val) return strdup(env_val);
@@ -272,7 +272,7 @@ char *tts_configured_command_tts_output_path(const char *config_json) {
     /* Python: temp path w/ provider output_format extension. */
     char *fmt = tts_get_command_tts_output_format(config_json, NULL);
     char *out = NULL;
-    asprintf(&out, "%s/hermes_tts_%ld.%s", slermes_temp_dir_cached(), (long)rand(), fmt ? fmt : "wav");
+    asprintf(&out, "%s/slermes_tts_%ld.%s", slermes_temp_dir_cached(), (long)rand(), fmt ? fmt : "wav");
     free(fmt);
     return out;
 }
@@ -507,10 +507,10 @@ bool tts_check_piper_available(void) {
 }
 
 /* PoP: tts_get_piper_voices_dir @ tools/tts_tool_local.py:_get_piper_voices_dir */
-char *tts_get_piper_voices_dir(const char *hermes_home) {
-    /* Python: ~/.hermes/cache/piper-voices/. */
+char *tts_get_piper_voices_dir(const char *slermes_home) {
+    /* Python: ~/.slermes/cache/piper-voices/. */
     char *out = NULL;
-    asprintf(&out, "%s/cache/piper-voices", hermes_home ? hermes_home : "~/.hermes");
+    asprintf(&out, "%s/cache/piper-voices", slermes_home ? slermes_home : "~/.slermes");
     return out;
 }
 
@@ -859,7 +859,7 @@ char *tts_sync_player_synthesize_to_tmp(tts_sync_player_t *player, const char *c
     /* Python: tempfile + text_to_speech_tool. */
     if (!player || player->stopped || !cleaned) return NULL;
     char tmp_path[256];
-    snprintf(tmp_path, sizeof(tmp_path), "%s/hermes_tts_%ld.mp3", slermes_temp_dir_cached(),
+    snprintf(tmp_path, sizeof(tmp_path), "%s/slermes_tts_%ld.mp3", slermes_temp_dir_cached(),
              (long)(rand() ^ (long)cleaned));
     /* In C, actual synthesis goes through the TTS tool. Here we create
      * an empty temp file (the synthesis is done by the caller). */

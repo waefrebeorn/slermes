@@ -1,5 +1,5 @@
 /*
- * server.c — real C11 port of the pure dispatch leaves of upstream Hermes
+ * server.c — real C11 port of the pure dispatch leaves of upstream Slermes
  * tui_gateway/server.py (gate w6_server_8d971d).
  *
  * PoP: tuisrv_ok @ tui_gateway/server.py:_ok
@@ -126,20 +126,20 @@ static char *tuisrv_lower_dup(const char *s) {
 
 json_t *tuisrv_cli_exec_blocked(const json_t *argv) {
     if (!argv || argv->type != JSON_ARRAY || json_len(argv) == 0)
-        return json_string("bare `hermes` is interactive — use `/hermes chat -q …` or run `hermes` in another terminal");
+        return json_string("bare `slermes` is interactive — use `/slermes chat -q …` or run `slermes` in another terminal");
     json_t *a0 = json_get(argv, 0);
     char *h0 = tuisrv_lower_dup(a0 && a0->type == JSON_STRING ? a0->str_val : "");
     char *h1 = json_len(argv) > 1 ? tuisrv_lower_dup(
         (json_get(argv, 1) && json_get(argv, 1)->type == JSON_STRING) ? json_get(argv, 1)->str_val : "") : NULL;
     const char *msg = NULL;
     if (h0 && !strcmp(h0, "setup"))
-        msg = "`hermes setup` needs a full terminal — run it outside the TUI";
+        msg = "`slermes setup` needs a full terminal — run it outside the TUI";
     else if (h0 && !strcmp(h0, "gateway"))
-        msg = "`hermes gateway` is long-running — run it in another terminal";
+        msg = "`slermes gateway` is long-running — run it in another terminal";
     else if (h0 && h1 && !strcmp(h0, "sessions") && !strcmp(h1, "browse"))
-        msg = "`hermes sessions browse` is interactive — use /resume here, or run browse in another terminal";
+        msg = "`slermes sessions browse` is interactive — use /resume here, or run browse in another terminal";
     else if (h0 && h1 && !strcmp(h0, "config") && !strcmp(h1, "edit"))
-        msg = "`hermes config edit` needs $EDITOR in a real terminal";
+        msg = "`slermes config edit` needs $EDITOR in a real terminal";
     free(h0); free(h1);
     return msg ? json_string(msg) : json_null();
 }

@@ -43,7 +43,7 @@ bool toolsets_validate(const char *name);
 char **toolsets_get_names(size_t *out_n);
 
 /* PoP: toolsets_bundle_non_core_tools @ toolsets.py:bundle_non_core_tools
- * A hermes-* bundle's platform-specific tools excluding core. */
+ * A slermes-* bundle's platform-specific tools excluding core. */
 char **toolsets_bundle_non_core_tools(const char *toolset_name, size_t *out_n);
 
 /* PoP: toolsets_create_custom @ toolsets.py:create_custom_toolset
@@ -52,7 +52,7 @@ void toolsets_create_custom(const char *name, const char *description,
                             const char *const *tools, size_t n_tools,
                             const char *const *includes, size_t n_includes);
 
-/* Core tool list (mirrors _HERMES_CORE_TOOLS). NULL-terminated. */
+/* Core tool list (mirrors _SLERMES_CORE_TOOLS). NULL-terminated. */
 const char *const *toolsets_core_tools(void);
 
 void toolsets_free_list(char **list, size_t n);

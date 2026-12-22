@@ -1,5 +1,5 @@
 /*
- * noc_w33_configfree_3f224a.h - C surface for upstream Hermes
+ * noc_w33_configfree_3f224a.h - C surface for upstream Slermes
  * tui_gateway/contracts/config_free_tier_control.py (gate w33_configfree_3f224a).
  *
  * The contracts module is the wire shape of the free-tier control surface:
@@ -9,9 +9,9 @@
  * shape are decided by five pure bodies:
  *
  *   tui_gateway/methods_free_tier.py : the ``free_tier.status`` payload assembly
- *   hermes_cli/anon_auth.py          : the entitlement predicates and failure copy
- *   hermes_cli/anon_challenge.py     : challenge parsing, payload and host-outcome match
- *   hermes_cli/welcome_trial.py      : the claim ladder (why the trial is not claimable)
+ *   slermes_cli/anon_auth.py          : the entitlement predicates and failure copy
+ *   slermes_cli/anon_challenge.py     : challenge parsing, payload and host-outcome match
+ *   slermes_cli/welcome_trial.py      : the claim ladder (why the trial is not claimable)
  *
  * Every I/O seam stays outside: the auth-store state, the config ``nous.guest``
  * switch, the mint memo, the install probe, the process clock and the offer
@@ -22,7 +22,7 @@
 #define NOC_W33_CONFIGFREE_3F224A_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -46,31 +46,31 @@ extern "C" {
 json_t *w33_configfree_3f224a_status_payload(const json_t *identity);
 
 /*
- * PoP: w33_configfree_3f224a_guest_state @ hermes_cli/anon_auth.py:is_guest_state
+ * PoP: w33_configfree_3f224a_guest_state @ slermes_cli/anon_auth.py:is_guest_state
  * 1 when state is an object whose auth_method is "anonymous".
  */
 int w33_configfree_3f224a_guest_state(const json_t *state);
 
 /*
- * PoP: w33_configfree_3f224a_free_inference @ hermes_cli/anon_auth.py:free_inference_active
+ * PoP: w33_configfree_3f224a_free_inference @ slermes_cli/anon_auth.py:free_inference_active
  * guest state, welcome_claim is literally true, and guests are allowed here.
  */
 int w33_configfree_3f224a_free_inference(const json_t *state, int guest_allowed);
 
 /*
- * PoP: w33_configfree_3f224a_guest_without_tier @ hermes_cli/anon_auth.py:guest_without_free_tier
+ * PoP: w33_configfree_3f224a_guest_without_tier @ slermes_cli/anon_auth.py:guest_without_free_tier
  * a guest that does not carry inference here (connectors only).
  */
 int w33_configfree_3f224a_guest_without_tier(const json_t *state, int guest_allowed);
 
 /*
- * PoP: w33_configfree_3f224a_notice_pending @ hermes_cli/anon_auth.py:guest_notice_pending
+ * PoP: w33_configfree_3f224a_notice_pending @ slermes_cli/anon_auth.py:guest_notice_pending
  * free inference is active and guest_notice_shown is not set on the identity.
  */
 int w33_configfree_3f224a_notice_pending(const json_t *state, int guest_allowed);
 
 /*
- * PoP: w33_configfree_3f224a_failure_copy @ hermes_cli/anon_auth.py:anon_failure_copy
+ * PoP: w33_configfree_3f224a_failure_copy @ slermes_cli/anon_auth.py:anon_failure_copy
  * The surface-agnostic sentence for a free-tier failure code; retry_after is the
  * raw value (number / string / null), null when absent.  Unknown codes fall back
  * to the server-error sentence.
@@ -78,14 +78,14 @@ int w33_configfree_3f224a_notice_pending(const json_t *state, int guest_allowed)
 json_t *w33_configfree_3f224a_failure_copy(const char *code, const json_t *retry_after);
 
 /*
- * PoP: w33_configfree_3f224a_mint_payload @ hermes_cli/anon_auth.py:MintFailure.as_payload
+ * PoP: w33_configfree_3f224a_mint_payload @ slermes_cli/anon_auth.py:MintFailure.as_payload
  * failure = {code, message, retryable, retry_after, not_before}, now the process
  * clock -> {error_code, error, retryable, retry_after}; null for no failure.
  */
 json_t *w33_configfree_3f224a_mint_payload(const json_t *failure, double now);
 
 /*
- * PoP: w33_configfree_3f224a_challenge_parse @ hermes_cli/anon_challenge.py:parse_browser_challenge
+ * PoP: w33_configfree_3f224a_challenge_parse @ slermes_cli/anon_challenge.py:parse_browser_challenge
  * payload = the 428 body, portal_base_url the exchange's own origin ->
  * {url, required, expires_in, interval, message, attempt} for the first
  * browser challenge this client can run, or null.
@@ -93,7 +93,7 @@ json_t *w33_configfree_3f224a_mint_payload(const json_t *failure, double now);
 json_t *w33_configfree_3f224a_challenge_parse(const json_t *payload, const char *portal_base_url);
 
 /*
- * PoP: w33_configfree_3f224a_challenge_payload @ hermes_cli/anon_challenge.py:pending_challenge
+ * PoP: w33_configfree_3f224a_challenge_payload @ slermes_cli/anon_challenge.py:pending_challenge
  * rec = {pending, deadline, outcome}, now the monotonic clock -> the
  * free_tier.status challenge payload with expires_in = ceil(deadline - now),
  * or null when nothing is pending / it expired / the host already ended it.
@@ -101,14 +101,14 @@ json_t *w33_configfree_3f224a_challenge_parse(const json_t *payload, const char 
 json_t *w33_configfree_3f224a_challenge_payload(const json_t *rec, double now);
 
 /*
- * PoP: w33_configfree_3f224a_challenge_outcome @ hermes_cli/anon_challenge.py:record_host_outcome
+ * PoP: w33_configfree_3f224a_challenge_outcome @ slermes_cli/anon_challenge.py:record_host_outcome
  * 1 when (url, attempt) names the live pending attempt of rec (and is not
  * expired): the presentation hint is accepted.
  */
 int w33_configfree_3f224a_challenge_outcome(const json_t *rec, const char *url, long attempt, double now);
 
 /*
- * PoP: w33_configfree_3f224a_claim_blocker @ hermes_cli/welcome_trial.py:claim_blocker
+ * PoP: w33_configfree_3f224a_claim_blocker @ slermes_cli/welcome_trial.py:claim_blocker
  * ask = {assume_fresh, configured, provider_configured,
  *        on_local_desktop_backend, guest_allowed, has_nous_identity,
  *        machine_used, trial_reserved} -> why the welcome trial cannot be

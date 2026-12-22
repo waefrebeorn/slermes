@@ -1,9 +1,9 @@
 /*
- * __init__.c — C port of upstream Hermes gateway/__init__.py (lazy export table).
+ * __init__.c — C port of upstream Slermes gateway/__init__.py (lazy export table).
  * PoP: w6_init_0d6087_all @ gateway/__init__.py:__all__
  * PoP: w6_init_0d6087_target @ gateway/__init__.py:_EXPORTS
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w6_init_0d6087.h"
 #include <string.h>
 static const char *const EXPORTS[][2] = {

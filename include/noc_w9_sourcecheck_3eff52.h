@@ -7,14 +7,14 @@ extern "C" {
 
 struct json_t;
 
-/* PoP: w9_sourcecheck_3eff52_is_full_sha @ hermes_cli/source_check.py:_is_full_sha */
+/* PoP: w9_sourcecheck_3eff52_is_full_sha @ slermes_cli/source_check.py:_is_full_sha */
 int w9_sourcecheck_3eff52_is_full_sha(const struct json_t *value);
-/* PoP: w9_sourcecheck_3eff52_configured_branch @ hermes_cli/source_check.py:_configured_branch */
+/* PoP: w9_sourcecheck_3eff52_configured_branch @ slermes_cli/source_check.py:_configured_branch */
 struct json_t *w9_sourcecheck_3eff52_configured_branch(const struct json_t *desktop_config);
-/* PoP: w9_sourcecheck_3eff52_checked_out_branch @ hermes_cli/source_check.py:_checked_out_branch */
+/* PoP: w9_sourcecheck_3eff52_checked_out_branch @ slermes_cli/source_check.py:_checked_out_branch */
 struct json_t *w9_sourcecheck_3eff52_checked_out_branch(const struct json_t *current_branch,
                                                        const struct json_t *fallback);
-/* PoP: w9_sourcecheck_3eff52_branch_remote @ hermes_cli/source_check.py:_branch_remote */
+/* PoP: w9_sourcecheck_3eff52_branch_remote @ slermes_cli/source_check.py:_branch_remote */
 struct json_t *w9_sourcecheck_3eff52_branch_remote(int embedded, const char *repository,
                                                    const char *origin, const char *selected_branch);
 

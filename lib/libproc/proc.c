@@ -1,7 +1,7 @@
 /*
  * proc.c — Process monitoring via /proc for Linux.
  * Reads /proc/[pid]/stat, /proc/[pid]/status, /proc/meminfo, /proc/loadavg.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "proc.h"

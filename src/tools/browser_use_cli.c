@@ -1,5 +1,5 @@
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,10 +10,10 @@
  * Browser Use CLI management: backend detection, CLI install, workspace, screenshots.
  */
 
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,9 +21,9 @@
 #include <time.h>
 #include <unistd.h>
 #include <ctype.h>
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* Backend disabled sentinel */
 #define BACKEND_DISABLED "__disabled__"
@@ -53,7 +53,7 @@ void bu_read_browser_cfg(char *out_backend, size_t out_backend_sz,
     *out_use_cloud = 0;
 
     const char *home = getenv("SLERMES_HOME");
-    if (!home) home = getenv("HERMES_HOME");
+    if (!home) home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return;
 
@@ -155,7 +155,7 @@ char *bu_default_downgrade_notice(void) {
 
 /* PoP: bu_managed_bin_dir @ tools/browser_use_cli.py:_managed_bin_dir */
 void bu_managed_bin_dir(char *out, size_t out_sz) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) { out[0] = '\0'; return; }
     snprintf(out, out_sz, "%s/bin", home);
@@ -199,7 +199,7 @@ void bu_workspace_dir(const char *task_id, char *out, size_t out_sz) {
         snprintf(out, out_sz, "%s", existing);
         return;
     }
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) { out[0] = '\0'; return; }
 

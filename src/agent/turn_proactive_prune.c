@@ -1,5 +1,5 @@
 /*
- * turn_proactive_prune.c — C home for upstream Hermes agent/turn_proactive_prune.py.
+ * turn_proactive_prune.c — C home for upstream Slermes agent/turn_proactive_prune.py.
  * PoP: w13_turnproact_a1162e_route_offload @ agent/turn_proactive_prune.py:route_change_offload
  * PoP: w13_turnproact_a1162e_offload_cold @ agent/turn_proactive_prune.py:offload_cold_history
  *
@@ -9,7 +9,7 @@
  * decides — window reason, compression enable, per-route dedup identity check,
  * cache-cold check and the length-preserving commit gate — is ported here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w13_turnproact_a1162e.h"

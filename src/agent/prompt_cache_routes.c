@@ -1,5 +1,5 @@
 /*
- * prompt_cache_routes.c — C home for upstream Hermes agent/prompt_cache_routes.py.
+ * prompt_cache_routes.c — C home for upstream Slermes agent/prompt_cache_routes.py.
  *
  * Faithful C11 ports of the module's pure helpers: finite-number checks,
  * well-formedness, bounded gap/session push, distinct-session counting, the

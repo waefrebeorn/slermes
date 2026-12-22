@@ -1,7 +1,7 @@
 /*
  * db.c — File-based JSON session store for C.
  * Each session = one .json file on disk + .meta.json sidecar.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "db.h"

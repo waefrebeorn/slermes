@@ -1,5 +1,5 @@
 /*
- * store.c — C port of upstream Hermes pm/store.py (gate w5_store_63be39).
+ * store.c — C port of upstream Slermes pm/store.py (gate w5_store_63be39).
  *
  * PoP: w5_store_63be39_entry_component @ pm/store.py:entry_component
  * PoP: w5_store_63be39_fetch_entry_name @ pm/store.py:fetch_entry_name

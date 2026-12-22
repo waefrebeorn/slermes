@@ -1,5 +1,5 @@
 /*
- * plugins_state.c — faithful C11 port of the pure helpers in upstream Hermes
+ * plugins_state.c — faithful C11 port of the pure helpers in upstream Slermes
  * pm/plugins_state.py (gate w6_pluginsstat_d01aee).
  *
  * PoP: w6_pluginsstat_enabled_from_config    @ pm/plugins_state.py:_enabled_from_config
@@ -39,7 +39,7 @@
  * `manifest_name` seam.
  */
 #include "noc_w6_pluginsstat_d01aee.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -58,7 +58,7 @@ static int has_content(const char *s) {
     return 0;
 }
 
-/* ── hermes_cli.left_core_migration rows that carry a bundled key ──────────
+/* ── slermes_cli.left_core_migration rows that carry a bundled key ──────────
  * (plugin, plugin_key, plugin_names) of every LEFT_CORE row with a
  * `plugin_key`: legacy_plugin_alias() maps a core-era key or manifest name to
  * its catalog plugin, legacy_plugin_keys() is its inverse. */

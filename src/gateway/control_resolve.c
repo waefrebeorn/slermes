@@ -1,11 +1,11 @@
 /*
- * control_resolve.c — C home for upstream Hermes gateway/control_resolve.py.
+ * control_resolve.c — C home for upstream Slermes gateway/control_resolve.py.
  *
  * PoP: w9_controlreso_e0962d_plain @ gateway/control_resolve.py:_plain_spelling
  * PoP: w9_controlreso_e0962d_requested @ gateway/control_resolve.py:_requested_home
  * PoP: w9_controlreso_e0962d_constants @ gateway/control_resolve.py:RESOLVE_VERB/RESOLVE_PROTOCOL
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w9_controlreso_e0962d.h"

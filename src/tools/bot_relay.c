@@ -25,7 +25,7 @@
 
 #include "uuid.h"
 #include "port_config_py_helpers.h"
-#include "libregex/hermes_regex.h"
+#include "libregex/slermes_regex.h"
 #include "port_utils_ports.h"
 
 /* ROSTER_FRESH_SECONDS @ tools/bot_relay.py:60 */
@@ -518,7 +518,7 @@ int write_reply(const char *root, const char *envelope_id, const char *reply,
 json_t *local_delivery_command(const char *profile, const char *query_file)
 {
     static const char *argv[] = {
-        "hermes", "-p", NULL, "chat", "--in", "~", "-c", "Bot Chat",
+        "slermes", "-p", NULL, "chat", "--in", "~", "-c", "Bot Chat",
         "--create-if-missing", "-Q", "--query-file", NULL,
     };
     json_t *cmd = json_array();

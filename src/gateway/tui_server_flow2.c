@@ -43,7 +43,7 @@
 /* ── live module constants (byte-exact) ───────────────────────────────────── */
 static const char TS2_MODEL_SWITCH_PREFIX[] =
     "[System: The active model for this chat has changed to ";
-static const char TS2_ENV_ORPHAN_GRACE[] = "HERMES_TUI_WS_ORPHAN_REAP_GRACE_S";
+static const char TS2_ENV_ORPHAN_GRACE[] = "SLERMES_TUI_WS_ORPHAN_REAP_GRACE_S";
 static const char TS2_CFG_ORPHAN_GRACE[] = "ws_orphan_reap_grace_s";
 static const double TS2_ORPHAN_GRACE_DEFAULT = 20.0;
 static const double TS2_DEFAULT_SCALE = 0.33;   /* agent.pet.constants.DEFAULT_SCALE */
@@ -530,7 +530,7 @@ static json_t *ts2_response_profile_name(ts2_env *e, const json_t *in) {
 /* PoP: ts2_pet_gen_root @ tui_gateway/server.py:_pet_gen_root */
 static json_t *ts2_pet_gen_root(ts2_env *e, const json_t *in) {
     (void)in;
-    json_t *home = ts2_call0(e, "get_hermes_home");
+    json_t *home = ts2_call0(e, "get_slermes_home");
     if (ts2_is_raise(home)) return ts2_prop(e, home);
     const char *hs = ts2_str(home);
     char *p1 = ts2_path_join(hs ? hs : "", "cache");
@@ -552,7 +552,7 @@ static json_t *ts2_pet_gen_root(ts2_env *e, const json_t *in) {
 /* PoP: ts2_spawn_trees_root @ tui_gateway/server.py:_spawn_trees_root */
 static json_t *ts2_spawn_trees_root(ts2_env *e, const json_t *in) {
     (void)in;
-    json_t *home = ts2_call0(e, "get_hermes_home");
+    json_t *home = ts2_call0(e, "get_slermes_home");
     if (ts2_is_raise(home)) return ts2_prop(e, home);
     const char *hs = ts2_str(home);
     char *p = ts2_path_join(hs ? hs : "", "spawn-trees");

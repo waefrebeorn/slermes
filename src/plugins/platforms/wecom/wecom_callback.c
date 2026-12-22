@@ -3,8 +3,8 @@
  * Port of Python gateway/platforms/wecom_callback.py.
  */
 
-#include "hermes_wecom_callback.h"
-#include "hermes_gateway_wecom.h"
+#include "slermes_wecom_callback.h"
+#include "slermes_gateway_wecom.h"
 #include <stdio.h>
 #include <string.h>
 

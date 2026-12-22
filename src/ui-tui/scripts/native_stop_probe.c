@@ -1,5 +1,5 @@
 /*
- * native_stop_probe.c — C home for upstream Hermes ui-tui/scripts/native_stop_probe.py.
+ * native_stop_probe.c — C home for upstream Slermes ui-tui/scripts/native_stop_probe.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: ui_tui_scripts_native_stop_probe_pending @ ui-tui/scripts/native_stop_probe.py:<module>

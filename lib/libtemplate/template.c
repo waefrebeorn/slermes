@@ -1,7 +1,7 @@
 /*
  * template.c — Standalone template engine for C.
  * Replaces Python jinja2. Compiles to opcodes, then renders.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "template.h"

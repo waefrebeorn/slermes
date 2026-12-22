@@ -5,7 +5,7 @@
  * Implements OAuth flow for Google/Gemini API access.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libhttp/http.h"
 #include "libjson/json.h"
 #include <stdio.h>
@@ -57,9 +57,9 @@ void cli_agent_google_oauth_log_message(const char *format, const char *arg)
     if (!format) return;
 
     if (arg) {
-        hermes_log(LOG_DEBUG, "google_oauth", format, arg);
+        slermes_log(LOG_DEBUG, "google_oauth", format, arg);
     } else {
-        hermes_log(LOG_DEBUG, "google_oauth", "%s", format);
+        slermes_log(LOG_DEBUG, "google_oauth", "%s", format);
     }
 }
 
@@ -175,7 +175,7 @@ int cli_agent_google_oauth_start_oauth_flow(
 
     *port_out = DEFAULT_REDIRECT_PORT;
 
-    hermes_log(LOG_INFO, "google_oauth", "OAuth flow started (force=%d browser=%d)",
+    slermes_log(LOG_INFO, "google_oauth", "OAuth flow started (force=%d browser=%d)",
                force_relogin, open_browser);
     return 0;
 }
@@ -223,15 +223,15 @@ int cli_agent_google_oauth__paste_mode_login(
                 if (expires_ms_out) *expires_ms_out = (long long)(time(NULL) + (long)expires_in) * 1000;
                 *success_out = 1;
                 rc = 0;
-                hermes_log(LOG_INFO, "google_oauth", "Paste mode login exchanged code for tokens");
+                slermes_log(LOG_INFO, "google_oauth", "Paste mode login exchanged code for tokens");
             } else {
                 const char *err = json_get_str(doc, "error_description", json_get_str(doc, "error", "unknown"));
-                hermes_log(LOG_ERROR, "google_oauth", "token exchange failed: %s", err ? err : "unknown");
+                slermes_log(LOG_ERROR, "google_oauth", "token exchange failed: %s", err ? err : "unknown");
             }
         }
         if (doc) json_free(doc);
     } else {
-        hermes_log(LOG_ERROR, "google_oauth", "token endpoint HTTP %d", res ? res->status : -1);
+        slermes_log(LOG_ERROR, "google_oauth", "token endpoint HTTP %d", res ? res->status : -1);
     }
     if (res) http_resp_free(res);
     http_free(http);
@@ -260,7 +260,7 @@ int cli_agent_google_oauth_run_gemini_oauth_login_pure(
     /* Headless: caller must have supplied the code via auth_code path already.
      * In pure-headless mode there is no browser; report that a code is needed. */
     if (headless) {
-        hermes_log(LOG_WARNING, "google_oauth",
+        slermes_log(LOG_WARNING, "google_oauth",
                    "Gemini OAuth headless flow requires an authorization code; "
                    "use _paste_mode_login with the pasted code");
         return -1;
@@ -285,7 +285,7 @@ int cli_agent_google_oauth_run_gemini_oauth_login_pure(
 
     char redirect_uri[256];
     snprintf(redirect_uri, sizeof(redirect_uri), "http://localhost:%d%s", port, CALLBACK_PATH);
-    hermes_log(LOG_INFO, "google_oauth",
+    slermes_log(LOG_INFO, "google_oauth",
                "Open this URL in your browser to authorize:\n"
                "https://accounts.google.com/o/oauth2/v2/auth?client_id=%s&redirect_uri=%s"
                "&response_type=code&scope=https://www.googleapis.com/auth/generative-language",
@@ -319,7 +319,7 @@ int cli_agent_google_oauth_run_gemini_oauth_login_pure(
     close(srv);
 
     if (!code[0]) {
-        hermes_log(LOG_ERROR, "google_oauth", "No authorization code received from callback");
+        slermes_log(LOG_ERROR, "google_oauth", "No authorization code received from callback");
         return -1;
     }
 

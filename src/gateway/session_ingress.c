@@ -1,5 +1,5 @@
 /*
- * session_ingress.c — C home for upstream Hermes gateway/session_ingress.py.
+ * session_ingress.c — C home for upstream Slermes gateway/session_ingress.py.
  *
  * PoP: w9_sessioningr_2d59a9_row_turn_author @ gateway/session_ingress.py:row_turn_author
  * PoP: w9_sessioningr_2d59a9_pause_notice   @ gateway/session_ingress.py:pause_notice
@@ -12,7 +12,7 @@
  */
 #include "noc_w9_sessioningr_2d59a9.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -49,15 +49,15 @@ struct json_t *w9_sessioningr_2d59a9_pause_notice(const char *reason,
     char buf[2048];
 
     if (!strcmp(r, "runtime_draining")) {
-        return json_string("⏳ Hermes is restarting — your message is saved and will be answered when it is back.");
+        return json_string("⏳ Slermes is restarting — your message is saved and will be answered when it is back.");
     }
     if (!strcmp(r, "session_busy")) {
         return json_string("⏳ Your message is saved and will be answered when the work running in this conversation finishes.");
     }
     if (!strcmp(r, "unknown_execution")) {
-        const char *discard = slack ? "/hermes discard" : "/discard";
+        const char *discard = slack ? "/slermes discard" : "/discard";
         snprintf(buf, sizeof buf,
-                 "⏸️ This conversation is paused: a previous turn did not finish when Hermes restarted, "
+                 "⏸️ This conversation is paused: a previous turn did not finish when Slermes restarted, "
                  "and only you know whether to send it again. Your message is saved. Send %s to drop "
                  "the lost turn and continue (it is not re-run), or /reset to start a fresh conversation.",
                  discard);

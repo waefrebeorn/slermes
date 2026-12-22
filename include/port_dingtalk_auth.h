@@ -1,5 +1,5 @@
 /*
- * port_dingtalk_auth.h -- pure helpers ported from hermes_cli/dingtalk_auth.py.
+ * port_dingtalk_auth.h -- pure helpers ported from slermes_cli/dingtalk_auth.py.
  *
  * The device-flow HTTP calls stay in Python; only the response interpretation
  * is here.
@@ -8,7 +8,7 @@
 #define PORT_DINGTALK_AUTH_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* dingtalk_auth.py:poll_registration's status line - the known states
  * (WAITING/SUCCESS/FAIL/EXPIRED) uppercased, anything else "UNKNOWN".

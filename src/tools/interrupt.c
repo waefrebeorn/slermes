@@ -1,4 +1,4 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 /*
  * port_interrupt.c — C port of tools/interrupt.py (select helpers)
@@ -9,7 +9,7 @@
  * thread-scoped set with pthread_self() keys under a mutex.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -7,7 +7,7 @@
  * `resolve_checkpoint_ref` is fully pure: it never touches the store, the
  * filesystem or the clock, so the whole function is ported (no seam).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_refs_0a533f.h"
 
 #include <stdio.h>

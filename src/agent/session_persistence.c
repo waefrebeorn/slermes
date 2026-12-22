@@ -1,5 +1,5 @@
 /*
- * session_persistence.c — C home for upstream Hermes agent/session_persistence.py.
+ * session_persistence.c — C home for upstream Slermes agent/session_persistence.py.
  *
  * Faithful C11 ports of the pure session-persistence helpers: the persist
  * override admission test, the merged-turn-prefix content override, and the

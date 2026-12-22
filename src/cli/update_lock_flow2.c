@@ -1,6 +1,6 @@
 /*
  * update_lock_flow2.c — FLOW-core port of the UNCLAIMED remainder of
- * hermes_cli/update_lock.py (LIVE authority). Sibling to port_update_lock_flow.c
+ * slermes_cli/update_lock.py (LIVE authority). Sibling to port_update_lock_flow.c
  * (update_lock_flow), which claims the marker parse / incarnation / judge /
  * release / reclaim / claim state machine. This file ports the functions that
  * PoP grep shows are still unclaimed: the checkout-lock path + kernel-lock
@@ -80,7 +80,7 @@
  *   _pid_alive                   _pid_alive(pid) -> bool  [claimed]
  *   _handoff_pid                 _handoff_pid() -> int|null  [claimed]
  *   _is_ancestor_pid             _is_ancestor_pid(pid) -> bool  [claimed]
- *   looks_like_gateway_command_line / _hermes_holder_subcommand  (_is_runtime_host)
+ *   looks_like_gateway_command_line / _slermes_holder_subcommand  (_is_runtime_host)
  *   _runtime_host_below          _runtime_host_below(pid) -> bool
  *   _parse_marker                _parse_marker(raw, mtime=) -> marker spec
  *   _read_bytes                  _read_bytes(path) -> bytes|null
@@ -118,7 +118,7 @@
 #include <stdbool.h>
 #include <math.h>
 #include <inttypes.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #define UL2_U32_MAX 4294967295ULL
 #define UL2_U64_MAX 18446744073709551615ULL
@@ -385,7 +385,7 @@ static char *marker_base_hex(const unsigned char *raw, size_t raw_len) {
 }
 
 /* ════════════════════════════════════════════════════════════════════════ */
-/* PoP: ul2_git_common_dir @ hermes_cli/update_lock.py:_git_common_dir */
+/* PoP: ul2_git_common_dir @ slermes_cli/update_lock.py:_git_common_dir */
 static json_t *ul2_git_common_dir(ul2_io_t *io, json_t *in) {
     const char *root = json_get_str(in, "root", "");
     char *dot = posix_join(root, ".git");
@@ -462,7 +462,7 @@ done:
     return r;
 }
 
-/* PoP: ul2_checkout_lock_path @ hermes_cli/update_lock.py:checkout_lock_path */
+/* PoP: ul2_checkout_lock_path @ slermes_cli/update_lock.py:checkout_lock_path */
 static json_t *ul2_checkout_lock_path(ul2_io_t *io, json_t *in) {
     json_t *ir = json_obj_get(in, "install_root");
     char *root = NULL;
@@ -480,10 +480,10 @@ static json_t *ul2_checkout_lock_path(ul2_io_t *io, json_t *in) {
     if (ul2_raised(common)) { free(root); return common; }
     json_t *r;
     if (j_is_null(common)) {
-        char *j = posix_join(root, ".hermes-update.lock");
+        char *j = posix_join(root, ".slermes-update.lock");
         r = json_string(j); free(j);
     } else {
-        char *j = posix_join(jstr(common), "hermes-update.lock");
+        char *j = posix_join(jstr(common), "slermes-update.lock");
         r = json_string(j); free(j);
     }
     json_free(common);
@@ -532,7 +532,7 @@ static int py_int_coerce(const json_t *v, long long *out) {
     return 1;                                             /* containers TypeError */
 }
 
-/* PoP: ul2_incarnation_live @ hermes_cli/update_lock.py:incarnation_live */
+/* PoP: ul2_incarnation_live @ slermes_cli/update_lock.py:incarnation_live */
 static json_t *ul2_incarnation_live(ul2_io_t *io, json_t *in) {
     json_t *pidn = json_obj_get(in, "pid");
     long long pid;
@@ -557,7 +557,7 @@ static json_t *ul2_incarnation_live(ul2_io_t *io, json_t *in) {
     return r;
 }
 
-/* PoP: ul2_real_world @ hermes_cli/update_lock.py:_real_world */
+/* PoP: ul2_real_world @ slermes_cli/update_lock.py:_real_world */
 static json_t *ul2_real_world(ul2_io_t *io, json_t *in) {
     (void)in;
     json_t *pid = ul2_call(io, "os.getpid", NULL);
@@ -574,7 +574,7 @@ static json_t *ul2_real_world(ul2_io_t *io, json_t *in) {
     return w;
 }
 
-/* PoP: ul2_identity_line @ hermes_cli/update_lock.py:_identity_line */
+/* PoP: ul2_identity_line @ slermes_cli/update_lock.py:_identity_line */
 static json_t *ul2_identity_line(ul2_io_t *io, json_t *in) {
     json_t *a = json_object();
     json_t *pid = json_obj_get(in, "pid");
@@ -589,7 +589,7 @@ static json_t *ul2_identity_line(ul2_io_t *io, json_t *in) {
     return json_string(buf);
 }
 
-/* PoP: ul2_is_runtime_host @ hermes_cli/update_lock.py:_is_runtime_host */
+/* PoP: ul2_is_runtime_host @ slermes_cli/update_lock.py:_is_runtime_host */
 static json_t *ul2_is_runtime_host(ul2_io_t *io, json_t *in) {
     json_t *cmd = json_obj_get(in, "cmdline");
     /* line = " ".join(cmdline) */
@@ -612,7 +612,7 @@ static json_t *ul2_is_runtime_host(ul2_io_t *io, json_t *in) {
     if (jtruth(g)) { json_free(g); free(line); return json_bool(true); }
     json_free(g);
     a = json_object(); json_set_hdr(a, "line", line);
-    json_t *h = ul2_call(io, "_hermes_holder_subcommand", a); json_free(a);
+    json_t *h = ul2_call(io, "_slermes_holder_subcommand", a); json_free(a);
     free(line);
     if (ul2_raised(h)) return h;
     const char *s = jstr(h);
@@ -621,7 +621,7 @@ static json_t *ul2_is_runtime_host(ul2_io_t *io, json_t *in) {
     return json_bool(in_set);
 }
 
-/* PoP: ul2_read_bytes @ hermes_cli/update_lock.py:_read_bytes */
+/* PoP: ul2_read_bytes @ slermes_cli/update_lock.py:_read_bytes */
 static json_t *ul2_read_bytes(ul2_io_t *io, json_t *in) {
     const char *path = json_get_str(in, "path", "");
     json_t *a = json_object(); json_set_hdr(a, "path", path);
@@ -633,7 +633,7 @@ static json_t *ul2_read_bytes(ul2_io_t *io, json_t *in) {
     return r;
 }
 
-/* PoP: ul2_read_marker @ hermes_cli/update_lock.py:_read_marker */
+/* PoP: ul2_read_marker @ slermes_cli/update_lock.py:_read_marker */
 static json_t *ul2_read_marker(ul2_io_t *io, json_t *in) {
     const char *path = json_get_str(in, "path", "");
     json_t *a = json_object(); json_set_hdr(a, "path", path);
@@ -662,7 +662,7 @@ static json_t *ul2_read_marker(ul2_io_t *io, json_t *in) {
     return r;
 }
 
-/* PoP: ul2_tmp_sibling @ hermes_cli/update_lock.py:_tmp_sibling */
+/* PoP: ul2_tmp_sibling @ slermes_cli/update_lock.py:_tmp_sibling */
 static json_t *ul2_tmp_sibling(ul2_io_t *io, json_t *in) {
     const char *path = json_get_str(in, "path", "");
     json_t *pid = ul2_call(io, "os.getpid", NULL);
@@ -683,7 +683,7 @@ static json_t *ul2_tmp_sibling(ul2_io_t *io, json_t *in) {
     return r;
 }
 
-/* PoP: ul2_tmp_writer_gone @ hermes_cli/update_lock.py:_tmp_writer_gone */
+/* PoP: ul2_tmp_writer_gone @ slermes_cli/update_lock.py:_tmp_writer_gone */
 static json_t *ul2_tmp_writer_gone(ul2_io_t *io, json_t *in) {
     json_t *own = json_obj_get(in, "owner");
     if (j_is_null(own)) return json_bool(true);
@@ -713,7 +713,7 @@ static json_t *ul2_tmp_writer_gone(ul2_io_t *io, json_t *in) {
     return json_bool((t - mt) > UL2_TMP_STALE);
 }
 
-/* PoP: ul2_marker_mutex_path @ hermes_cli/update_lock.py:marker_mutex_path */
+/* PoP: ul2_marker_mutex_path @ slermes_cli/update_lock.py:marker_mutex_path */
 static json_t *ul2_marker_mutex_path(ul2_io_t *io, json_t *in) {
     (void)io;
     const char *path = json_get_str(in, "path", "");
@@ -734,7 +734,7 @@ static bool int_line_fullmatch(const char *s) {
     return true;
 }
 
-/* PoP: ul2_sweep_dead_tmp_siblings @ hermes_cli/update_lock.py:_sweep_dead_tmp_siblings */
+/* PoP: ul2_sweep_dead_tmp_siblings @ slermes_cli/update_lock.py:_sweep_dead_tmp_siblings */
 static json_t *ul2_sweep_dead_tmp_siblings(ul2_io_t *io, json_t *in) {
     const char *path = json_get_str(in, "path", "");
     char *name = posix_name(path);
@@ -804,7 +804,7 @@ static json_t *ul2_sweep_dead_tmp_siblings(ul2_io_t *io, json_t *in) {
     return json_null();
 }
 
-/* PoP: ul2_compare_and_swap @ hermes_cli/update_lock.py:_compare_and_swap */
+/* PoP: ul2_compare_and_swap @ slermes_cli/update_lock.py:_compare_and_swap */
 static json_t *ul2_compare_and_swap(ul2_io_t *io, json_t *in) {
     const char *path = json_get_str(in, "path", "");
     const char *expected = json_get_str(in, "expected", "");
@@ -871,7 +871,7 @@ body_done:
     return ret ? ret : json_bool(false);
 }
 
-/* PoP: ul2_legacy_profile_claims @ hermes_cli/update_lock.py:legacy_profile_claims */
+/* PoP: ul2_legacy_profile_claims @ slermes_cli/update_lock.py:legacy_profile_claims */
 static json_t *ul2_legacy_profile_claims(ul2_io_t *io, json_t *in) {
     json_t *rootn = json_obj_get(in, "root");
     char *root = NULL;
@@ -897,7 +897,7 @@ static json_t *ul2_legacy_profile_claims(ul2_io_t *io, json_t *in) {
     if (entries && entries->type == JSON_ARRAY) {
         for (size_t i = 0; i < entries->c.count && !err; i++) {
             const char *profile = jstr(entries->c.items[i]);
-            char *mp = posix_join(profile, ".hermes-update-in-progress");
+            char *mp = posix_join(profile, ".slermes-update-in-progress");
             a = json_object(); json_set_hdr(a, "path", mp);
             json_t *marker = ul2_call(io, "_read_marker", a); json_free(a);
             free(mp);
@@ -938,7 +938,7 @@ static json_t *ul2_legacy_profile_claims(ul2_io_t *io, json_t *in) {
     return claims;
 }
 
-/* PoP: ul2_lock_holder @ hermes_cli/update_lock.py:_lock_holder */
+/* PoP: ul2_lock_holder @ slermes_cli/update_lock.py:_lock_holder */
 static json_t *ul2_lock_holder(ul2_io_t *io, json_t *in) {
     const char *path = json_get_str(in, "path", "");
     json_t *a = json_object(); json_set_hdr(a, "path", path);
@@ -988,7 +988,7 @@ static json_t *ul2_lock_holder(ul2_io_t *io, json_t *in) {
     return h;
 }
 
-/* PoP: ul2_lock_with_contention_wait @ hermes_cli/update_lock.py:_lock_with_contention_wait */
+/* PoP: ul2_lock_with_contention_wait @ slermes_cli/update_lock.py:_lock_with_contention_wait */
 static json_t *ul2_lock_with_contention_wait(ul2_io_t *io, json_t *in) {
     double fd = json_get_num(in, "fd", 0);
     const char *path = json_get_str(in, "path", "");
@@ -1025,7 +1025,7 @@ static json_t *ul2_lock_with_contention_wait(ul2_io_t *io, json_t *in) {
     return json_bool(false);
 }
 
-/* PoP: ul2_held_by_our_windows_ancestor @ hermes_cli/update_lock.py:_held_by_our_windows_ancestor */
+/* PoP: ul2_held_by_our_windows_ancestor @ slermes_cli/update_lock.py:_held_by_our_windows_ancestor */
 static json_t *ul2_held_by_our_windows_ancestor(ul2_io_t *io, json_t *in) {
     const char *platform = json_get_str(in, "platform", "linux");
     if (strcmp(platform, "win32") != 0) return json_bool(false);
@@ -1064,7 +1064,7 @@ static json_t *ul2_held_by_our_windows_ancestor(ul2_io_t *io, json_t *in) {
     return anc;
 }
 
-/* PoP: ul2_release_checkout @ hermes_cli/update_lock.py:_release_checkout */
+/* PoP: ul2_release_checkout @ slermes_cli/update_lock.py:_release_checkout */
 static json_t *ul2_release_checkout(ul2_io_t *io, json_t *in) {
     json_t *held = json_obj_get(in, "held");
     if (j_is_null(held)) return json_null();
@@ -1119,7 +1119,7 @@ done:
     return json_null();
 }
 
-/* PoP: ul2_checkout_lock_fds @ hermes_cli/update_lock.py:checkout_lock_fds */
+/* PoP: ul2_checkout_lock_fds @ slermes_cli/update_lock.py:checkout_lock_fds */
 static json_t *ul2_checkout_lock_fds(ul2_io_t *io, json_t *in) {
     const char *platform = json_get_str(in, "platform", "linux");
     if (strcmp(platform, "win32") == 0) return json_array();
@@ -1145,7 +1145,7 @@ static json_t *ul2_checkout_lock_fds(ul2_io_t *io, json_t *in) {
     return r;
 }
 
-/* PoP: ul2_custody_spawn_kwargs @ hermes_cli/update_lock.py:custody_spawn_kwargs */
+/* PoP: ul2_custody_spawn_kwargs @ slermes_cli/update_lock.py:custody_spawn_kwargs */
 static json_t *ul2_custody_spawn_kwargs(ul2_io_t *io, json_t *in) {
     (void)io;
     const char *platform = json_get_str(in, "platform", "linux");
@@ -1160,7 +1160,7 @@ static json_t *ul2_custody_spawn_kwargs(ul2_io_t *io, json_t *in) {
     return r;
 }
 
-/* PoP: ul2_holds_checkout_lock @ hermes_cli/update_lock.py:holds_checkout_lock */
+/* PoP: ul2_holds_checkout_lock @ slermes_cli/update_lock.py:holds_checkout_lock */
 static json_t *ul2_holds_checkout_lock(ul2_io_t *io, json_t *in) {
     json_t *held = json_obj_get(in, "held");
     if (j_is_null(held)) return json_bool(false);
@@ -1182,7 +1182,7 @@ static json_t *ul2_holds_checkout_lock(ul2_io_t *io, json_t *in) {
     return json_bool(eq);
 }
 
-/* PoP: ul2_update_in_progress @ hermes_cli/update_lock.py:update_in_progress */
+/* PoP: ul2_update_in_progress @ slermes_cli/update_lock.py:update_in_progress */
 static json_t *ul2_update_in_progress(ul2_io_t *io, json_t *in) {
     json_t *ir = json_obj_get(in, "install_root");
     json_t *a = json_object();
@@ -1200,7 +1200,7 @@ static json_t *ul2_update_in_progress(ul2_io_t *io, json_t *in) {
     return json_bool(r);
 }
 
-/* PoP: ul2_checkout_lock_held @ hermes_cli/update_lock.py:checkout_lock_held */
+/* PoP: ul2_checkout_lock_held @ slermes_cli/update_lock.py:checkout_lock_held */
 static json_t *ul2_checkout_lock_held(ul2_io_t *io, json_t *in) {
     json_t *ir = json_obj_get(in, "install_root");
     json_t *a = json_object(); json_set(a, "install_root", ir ? json_copy(ir) : json_null());
@@ -1250,7 +1250,7 @@ static json_t *ul2_checkout_lock_held(ul2_io_t *io, json_t *in) {
     return ret;
 }
 
-/* PoP: ul2_marker_unwritable @ hermes_cli/update_lock.py:_marker_unwritable */
+/* PoP: ul2_marker_unwritable @ slermes_cli/update_lock.py:_marker_unwritable */
 static json_t *ul2_marker_unwritable(ul2_io_t *io, json_t *in) {
     (void)io;
     const char *path = json_get_str(in, "path", "");
@@ -1266,7 +1266,7 @@ static json_t *ul2_marker_unwritable(ul2_io_t *io, json_t *in) {
     return r;
 }
 
-/* PoP: ul2_release_marker @ hermes_cli/update_lock.py:_release_marker */
+/* PoP: ul2_release_marker @ slermes_cli/update_lock.py:_release_marker */
 static json_t *ul2_release_marker(ul2_io_t *io, json_t *in) {
     const char *path = json_get_str(in, "path", "");
     json_t *a = json_object(); json_set_hdr(a, "path", path);
@@ -1311,7 +1311,7 @@ exit:
 
 /* ── UpdateLock methods (self model injected as in.self) ─────────────────── */
 
-/* PoP: ul2_acquire_checkout @ hermes_cli/update_lock.py:UpdateLock.acquire_checkout */
+/* PoP: ul2_acquire_checkout @ slermes_cli/update_lock.py:UpdateLock.acquire_checkout */
 static json_t *ul2_acquire_checkout(ul2_io_t *io, json_t *in) {
     json_t *self = json_obj_get(in, "self");
     if (json_get_bool(self, "_checkout", false)) return json_bool(true);
@@ -1329,7 +1329,7 @@ static json_t *ul2_acquire_checkout(ul2_io_t *io, json_t *in) {
     return json_bool(true);
 }
 
-/* PoP: ul2_checkout_held_elsewhere @ hermes_cli/update_lock.py:UpdateLock._checkout_held_elsewhere */
+/* PoP: ul2_checkout_held_elsewhere @ slermes_cli/update_lock.py:UpdateLock._checkout_held_elsewhere */
 static json_t *ul2_checkout_held_elsewhere(ul2_io_t *io, json_t *in) {
     json_t *self = json_obj_get(in, "self");
     if (json_get_bool(self, "_checkout", false)) return json_bool(false);
@@ -1355,7 +1355,7 @@ static json_t *ul2_checkout_held_elsewhere(ul2_io_t *io, json_t *in) {
     return json_bool(r);
 }
 
-/* PoP: ul2_is_partner @ hermes_cli/update_lock.py:UpdateLock._is_partner */
+/* PoP: ul2_is_partner @ slermes_cli/update_lock.py:UpdateLock._is_partner */
 static json_t *ul2_is_partner(ul2_io_t *io, json_t *in) {
     long long pid = (long long)json_get_num(in, "pid", 0);
     json_t *pidr = ul2_call(io, "os.getpid", NULL);
@@ -1375,7 +1375,7 @@ static json_t *ul2_is_partner(ul2_io_t *io, json_t *in) {
     return anc;
 }
 
-/* PoP: ul2_adopt_or_refuse @ hermes_cli/update_lock.py:UpdateLock._adopt_or_refuse */
+/* PoP: ul2_adopt_or_refuse @ slermes_cli/update_lock.py:UpdateLock._adopt_or_refuse */
 static json_t *ul2_adopt_or_refuse(ul2_io_t *io, json_t *in) {
     json_t *self = json_obj_get(in, "self");
     json_t *existing = json_obj_get(in, "marker");
@@ -1489,7 +1489,7 @@ static json_t *ul2_adopt_or_refuse(ul2_io_t *io, json_t *in) {
     return json_bool(true);
 }
 
-/* PoP: ul2_drop_checkout @ hermes_cli/update_lock.py:UpdateLock._drop_checkout */
+/* PoP: ul2_drop_checkout @ slermes_cli/update_lock.py:UpdateLock._drop_checkout */
 static json_t *ul2_drop_checkout(ul2_io_t *io, json_t *in) {
     json_t *self = json_obj_get(in, "self");
     if (json_get_bool(self, "_checkout", false)) {

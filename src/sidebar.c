@@ -151,7 +151,7 @@ static void draw_profile_section(app_state_t *app, int x, int y, int w) {
     gc_draw_text(app_get_window(app), font, "H", avatar.x + 6, avatar.y + 2, GC_RGB(0xff,0xff,0xff));
     
     /* Name and status */
-    gc_draw_text(app_get_window(app), font, "Hermes Agent", x + 52, pr_y + 4, t->text);
+    gc_draw_text(app_get_window(app), font, "Slermes Agent", x + 52, pr_y + 4, t->text);
     
     const char *status = app_gateway_connected(app) ? "\xe2\x80\xa2 Connected" : "\xe2\x80\xa2 Offline";
     gc_color_t status_color = app_gateway_connected(app) ? t->success : t->text_dim;

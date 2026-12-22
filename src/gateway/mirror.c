@@ -8,10 +8,10 @@
  * transcript so the receiving-side agent has context about what was sent.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_gateway_mirror.h"
-#include "hermes_json.h"
-#include "hermes_db.h"
+#include "slermes_core_types.h"
+#include "slermes_gateway_mirror.h"
+#include "slermes_json.h"
+#include "slermes_db.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,7 +29,7 @@
 static const char *mirror_sessions_dir(void) {
     static char dir[1024] = {0};
     if (dir[0] == '\0') {
-        const char *home = getenv("HERMES_HOME");
+        const char *home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
         if (home) {
             snprintf(dir, sizeof(dir), "%s/sessions", home);

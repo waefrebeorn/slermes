@@ -7,10 +7,10 @@ struct json_t;
 extern "C" {
 #endif
 
-/* C home for upstream Hermes hermes_cli/config_effective.py (gate w15_configeffe_5314b2).
+/* C home for upstream Slermes slermes_cli/config_effective.py (gate w15_configeffe_5314b2).
  * All results are freshly allocated json_t values freed by the caller. */
 
-/* PoP: w15_configeffe_5314b2_effective @ hermes_cli/config_effective.py:_effective
+/* PoP: w15_configeffe_5314b2_effective @ slermes_cli/config_effective.py:_effective
  * Replays the exact _effective pipeline: ${VAR} expansion of the user layer,
  * managed overlay (deep-merge on top), then root model-key canonicalization.
  * `env` injects the process environment; `managed` injects the managed layer. */

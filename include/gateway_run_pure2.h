@@ -12,8 +12,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "hermes_core_types.h"   /* hermes_config_t */
-#include "hermes_json.h"         /* json_node_t */
+#include "slermes_core_types.h"   /* slermes_config_t */
+#include "slermes_json.h"         /* json_node_t */
 #include "agent_cache_pressure.h"  /* agent_cache_bounds_t */
 
 #ifdef __cplusplus
@@ -62,21 +62,21 @@ bool gw_platform_has_bot_credential(const char *platform,
                                      const char *token,
                                      const char *api_key);
 
-/* run.py _resolve_hermes_bin — returns malloc'd "hermes" or NULL. */
-/* PoP: gw_resolve_hermes_bin @ gateway/run.py:_resolve_hermes_bin */
-char *gw_resolve_hermes_bin(void);
+/* run.py _resolve_slermes_bin — returns malloc'd "slermes" or NULL. */
+/* PoP: gw_resolve_slermes_bin @ gateway/run.py:_resolve_slermes_bin */
+char *gw_resolve_slermes_bin(void);
 
-/* run.py _load_gateway_config — returns heap hermes_config_t* (caller frees). */
+/* run.py _load_gateway_config — returns heap slermes_config_t* (caller frees). */
 /* PoP: gw_load_gateway_config @ gateway/run.py:_load_gateway_config */
-hermes_config_t *gw_load_gateway_config(void);
+slermes_config_t *gw_load_gateway_config(void);
 
 /* run.py _load_gateway_runtime_config */
 /* PoP: gw_load_gateway_runtime_config @ gateway/run.py:_load_gateway_runtime_config */
-hermes_config_t *gw_load_gateway_runtime_config(void);
+slermes_config_t *gw_load_gateway_runtime_config(void);
 
 /* run.py _resolve_gateway_model */
 /* PoP: gw_resolve_gateway_model @ gateway/run.py:_resolve_gateway_model */
-void gw_resolve_gateway_model(const hermes_config_t *cfg, char *out, size_t cap);
+void gw_resolve_gateway_model(const slermes_config_t *cfg, char *out, size_t cap);
 
 /* run.py _channel_override_lookup_keys — fills out_keys[cap] malloc'd strings. */
 /* PoP: gw_channel_override_lookup_keys @ gateway/run.py:_channel_override_lookup_keys */
@@ -133,7 +133,7 @@ int gw_current_max_iterations(void);
 
 /* run.py load_gateway_config_for_runner */
 /* PoP: gw_load_gateway_config_for_runner @ gateway/run.py:load_gateway_config_for_runner */
-hermes_config_t *gw_load_gateway_config_for_runner(void);
+slermes_config_t *gw_load_gateway_config_for_runner(void);
 
 /* run.py _adapter_disconnect_timeout_secs — env-tunable disconnect timeout. */
 /* PoP: gw_adapter_disconnect_timeout_secs @ gateway/run.py:_adapter_disconnect_timeout_secs */

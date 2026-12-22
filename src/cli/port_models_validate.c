@@ -1,5 +1,5 @@
 /*
- * port_models_validate.c — Port of hermes_cli/models_validate.py::_non_public_host:
+ * port_models_validate.c — Port of slermes_cli/models_validate.py::_non_public_host:
  * classify a host as a user's own endpoint rather than a vendor catalog host.
  * Loopback, LAN, single-label and RFC1918-ish IPv4 addresses all qualify.
  */
@@ -16,7 +16,7 @@ static int ends_with(const char *s, const char *suffix)
     return ls >= lf && strcmp(s + (ls - lf), suffix) == 0;
 }
 
-/* PoP: mv_non_public_host @ hermes_cli/models_validate.py:_non_public_host */
+/* PoP: mv_non_public_host @ slermes_cli/models_validate.py:_non_public_host */
 int mv_non_public_host(const char *host)
 {
     char buf[512];

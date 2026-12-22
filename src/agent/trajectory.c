@@ -8,7 +8,7 @@
  *   - save_trajectory()             — JSONL append
  */
 
-#include "hermes_trajectory.h"
+#include "slermes_trajectory.h"
 #include "../lib/libjson/json.h"
 #include <stdio.h>
 #include <stdlib.h>

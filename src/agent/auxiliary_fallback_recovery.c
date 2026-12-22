@@ -1,5 +1,5 @@
 /*
- * auxiliary_fallback_recovery.c — C home for upstream Hermes agent/auxiliary_fallback_recovery.py.
+ * auxiliary_fallback_recovery.c — C home for upstream Slermes agent/auxiliary_fallback_recovery.py.
  * STATUS: BEHAVIOR PORT — value->value parameter-rung parity, gate w25_auxiliaryf_40632a.
  * PoP: agent_auxiliary_fallback_recovery_pending @ agent/auxiliary_fallback_recovery.py:<module>
  * PoP: w25_auxiliaryf_40632a_reapply_repairs @ agent/auxiliary_fallback_recovery.py:reapply_repairs

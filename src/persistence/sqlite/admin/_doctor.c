@@ -1,5 +1,5 @@
 /*
- * _doctor.c - real C11 port of upstream Hermes persistence/sqlite/admin/_doctor.py
+ * _doctor.c - real C11 port of upstream Slermes persistence/sqlite/admin/_doctor.py
  * pure helpers: the on-disk header journal mode, the mode-conversion admission
  * refusal, and the newest mtime over a set of stat results.
  * PoP: w19_doctor_60f499_header_mode @ persistence/sqlite/admin/_doctor.py:_header_mode
@@ -64,7 +64,7 @@ json_t *w19_doctor_60f499_refusal(const char *target, const char *current, int o
     if (!current) return json_null();
     if (!strcmp(current, "not-a-database") || !strncmp(current, "unknown(", 8)) {
         return json_printf_string(
-            "its file header reads %s, so it is not a Hermes SQLite store this command "
+            "its file header reads %s, so it is not a Slermes SQLite store this command "
             "can convert (pass --db PATH to point at one).", current, NULL);
     }
     if (target && !strcmp(target, "wal") && on_cross_vm_fs) {

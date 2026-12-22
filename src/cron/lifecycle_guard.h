@@ -20,7 +20,7 @@ char *cron_lifecycle_resolve_script_path(const char *script_path);
 /* PoP: _read_script_for_scanning @ cron/lifecycle_guard.py:_read_script_for_scanning */
 /* Read a cron script with the bounded terminal-script scanner. Non-regular or
  * oversized inputs fail closed by returning the lifecycle-shaped sentinel
- * "hermes gateway restart"; missing/unreadable paths return "".
+ * "slermes gateway restart"; missing/unreadable paths return "".
  * Returns a malloc'd string (caller frees). */
 char *cron_lifecycle_read_script_for_scanning(const char *script_path);
 

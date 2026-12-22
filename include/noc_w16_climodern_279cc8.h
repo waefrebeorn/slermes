@@ -1,9 +1,9 @@
 #ifndef NOC_W16_CLIMODERN_279CC8_H
 #define NOC_W16_CLIMODERN_279CC8_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream hermes_cli/cli_modern_layout.py.
+/* C home for upstream slermes_cli/cli_modern_layout.py.
  * Pure display-config and ANSI-row helpers of the glyph layout. */
 
 json_t *w16_climodern_279cc8_layout_from_config(const json_t *display);

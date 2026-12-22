@@ -1,7 +1,7 @@
 #ifndef NOC_W9_INTERRUPTCO_7C8A77_H
 #define NOC_W9_INTERRUPTCO_7C8A77_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of the pure reason/issuer helpers and steer-admission logic in
  * agent/interrupt_control.py. Every symbol is prefixed w9_interruptco_7c8a77_

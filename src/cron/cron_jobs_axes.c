@@ -9,8 +9,8 @@
 
 char * normalize_optional_text(const json_t *value, bool strip_trailing_slash);
 #include "cron_jobs.h"
-#include "hermes_strutil.h"
-#include "hermes_fs.h"
+#include "slermes_strutil.h"
+#include "slermes_fs.h"
 #include "slermes_home.h"
 #include "datetime.h"
 #include "cron.h"
@@ -147,7 +147,7 @@ char *normalize_optional_text(const json_t *value, bool strip_trailing_slash) {
 
 
 /* PoP: cronjobs_machine_id @ cron/jobs.py:_machine_id */ char *machine_id(void) {
-    const char *explicit = getenv("HERMES_MACHINE_ID");
+    const char *explicit = getenv("SLERMES_MACHINE_ID");
     if (explicit) {
         char *e = str_strip_dup(explicit);
         if (e && *e) return e;

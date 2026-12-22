@@ -1,11 +1,11 @@
 #ifndef PORT_GATEWAY_COMMAND_ERRORS_H
 #define PORT_GATEWAY_COMMAND_ERRORS_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Port of Python: hermes_cli/gateway_command_errors.py
+/* Port of Python: slermes_cli/gateway_command_errors.py
  *
- * User-facing copy for `hermes gateway start/stop/restart` failures on
+ * User-facing copy for `slermes gateway start/stop/restart` failures on
  * systemd hosts. Pure formatting; no subprocess calls.
  */
 
@@ -24,7 +24,7 @@ const char *gce_verb_for(const char *cmd);
 const char *gce_journal_hint(void);
 
 /* Python's str(subprocess.CalledProcessError) for an argv-style command:
- *   Command '['systemctl', '--user', 'restart', 'hermes-gateway']' returned
+ *   Command '['systemctl', '--user', 'restart', 'slermes-gateway']' returned
  *   non-zero exit status N.
  * Returns a malloc'd string (caller frees) or NULL. */
 char *gce_called_process_error_text(const char *const *argv, int argc,

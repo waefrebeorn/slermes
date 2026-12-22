@@ -5,7 +5,7 @@
  * libcrypto.h — Standalone crypto library for C.
  * OpenSSL-based. Replaces Python's cryptography + PyJWT.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  *
  * Features:
  *   - SHA-256 hashing
@@ -98,10 +98,10 @@ char *crypto_hex_encode(const unsigned char *data, size_t len);
 /* XOR-based obfuscation using derived key. NOT production-grade security.
  * Uses SHA-256 to derive a keystream from the passphrase, then XORs
  * data with it. Output is hex-encoded. */
-unsigned char *hermes_encrypt(const unsigned char *plaintext, size_t pt_len,
+unsigned char *slermes_encrypt(const unsigned char *plaintext, size_t pt_len,
                                const unsigned char *key, size_t *out_len);
 /* Port of Python gateway/platforms/wecom_crypto.py:decrypt(). */
-unsigned char *hermes_decrypt(const unsigned char *ciphertext, size_t ct_len,
+unsigned char *slermes_decrypt(const unsigned char *ciphertext, size_t ct_len,
                                const unsigned char *key, size_t *out_len);
 
 /* === AES-256-GCM Encryption (L12) === */

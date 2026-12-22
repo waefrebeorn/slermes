@@ -5,8 +5,8 @@
 
 #include "api_server_adapter.h"
 #include "content_payload.h"
-#include "hermes_gateway_webhook.h"
-#include "hermes_json.h"
+#include "slermes_gateway_webhook.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -305,13 +305,13 @@ void api_server_handle_chat_completions(api_server_adapter_t *adapter, int clien
     }
 
     if (partial || failed || !completed) {
-        json_t *hermes = json_object();
-        json_set(hermes, "completed", json_bool(completed));
-        json_set(hermes, "partial", json_bool(partial));
-        json_set(hermes, "failed", json_bool(failed));
-        if (error[0]) json_set(hermes, "error", json_string(error));
-        json_set(hermes, "error_code", json_string(finish_reason == "length" ? "output_truncated" : "agent_error"));
-        json_set(resp, "hermes", hermes);
+        json_t *slermes = json_object();
+        json_set(slermes, "completed", json_bool(completed));
+        json_set(slermes, "partial", json_bool(partial));
+        json_set(slermes, "failed", json_bool(failed));
+        if (error[0]) json_set(slermes, "error", json_string(error));
+        json_set(slermes, "error_code", json_string(finish_reason == "length" ? "output_truncated" : "agent_error"));
+        json_set(resp, "slermes", slermes);
     }
 
     char *out = json_serialize(resp);
@@ -368,7 +368,7 @@ void api_server_handle_session_chat(api_server_adapter_t *adapter, int client_fd
     }
 
     json_t *resp = json_object();
-    json_set(resp, "object", json_string("hermes.session.chat.completion"));
+    json_set(resp, "object", json_string("slermes.session.chat.completion"));
     json_set(resp, "session_id", json_string(session_id));
     if (model && *model) json_set(resp, "model", json_string(model));
     json_t *msg = json_object();

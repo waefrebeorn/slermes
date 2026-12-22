@@ -71,7 +71,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <math.h>
@@ -745,12 +745,12 @@ static json_t *pr_core_ships_platform(pr_io_t *io, const json_t *in, json_t *st)
     return json_bool(in_bundled ? true : false);
 }
 
-/* -- current_scope_key (staticmethod): return hermes_home_key() -- */
+/* -- current_scope_key (staticmethod): return slermes_home_key() -- */
 /* PoP: pr_current_scope_key @ gateway/platform_registry.py:current_scope_key */
 static json_t *pr_current_scope_key(pr_io_t *io, const json_t *in, json_t *st)
 {
     (void)in; (void)st;
-    return pr_call(io, "hermes_home_key", pr_args());
+    return pr_call(io, "slermes_home_key", pr_args());
 }
 
 /* -- _scope_maps: (entries, deferred) for a scope; create auto-vivifies -- */

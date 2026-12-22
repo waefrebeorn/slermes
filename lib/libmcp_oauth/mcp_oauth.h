@@ -12,7 +12,7 @@
  * The caller (mcp_tool.c / mcp_server) wires the resulting access token
  * into mcp_server_set_headers() as "Authorization: Bearer <token>".
  *
- * File layout under HERMES_HOME:
+ * File layout under SLERMES_HOME:
  *   mcp-tokens/<server_name>.json         -- tokens
  *   mcp-tokens/<server_name>.client.json   -- client info
  *   mcp-tokens/<server_name>.meta.json     -- OAuth server metadata

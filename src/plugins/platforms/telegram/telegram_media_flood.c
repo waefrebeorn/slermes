@@ -1,5 +1,5 @@
 /*
- * telegram_media_flood.c - real C11 port of upstream Hermes
+ * telegram_media_flood.c - real C11 port of upstream Slermes
  *   plugins/platforms/telegram/telegram_media_flood.py pure decision helpers.
  * The rest of that module is asyncio/network plumbing (Bot API calls, deferred tasks);
  * what is portable is the flood-window arithmetic and the recovery branch lattice.
@@ -7,7 +7,7 @@
  * PoP: w19_telegramme_82fdeb_known_window_message @ plugins/platforms/telegram/telegram_media_flood.py:_KnownFloodWindow
  * PoP: w19_telegramme_82fdeb_recover_action @ plugins/platforms/telegram/telegram_media_flood.py:TelegramMediaFloodMixin._media_flood_recover
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_telegramme_82fdeb.h"
 #include <math.h>
 #include <stdio.h>

@@ -1,6 +1,6 @@
 /*
  * delegate_tool_resumable.c — faithful C11 port of the pure helpers in
- * tools/delegate_tool_resumable.py (upstream Hermes quarry).
+ * tools/delegate_tool_resumable.py (upstream Slermes quarry).
  *
  * PoP: w18_delegateto_d76c3e_classify @ tools/delegate_tool_resumable.py:classify
  * PoP: w18_delegateto_d76c3e_endpoint_identity @ tools/delegate_tool_resumable.py:endpoint_identity
@@ -9,7 +9,7 @@
  * dependencies. `time.time()` is injected as `now` so the port is deterministic.
  */
 #include "noc_w18_delegateto_d76c3e.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

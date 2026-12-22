@@ -1,5 +1,5 @@
 /*
- * contract.c -- real C11 port of the tables and enums in upstream Hermes
+ * contract.c -- real C11 port of the tables and enums in upstream Slermes
  *   tools/connectors/contract.py.
  *
  * PoP: w20_contract_80eced_resolves @ tools/connectors/contract.py:resolves
@@ -13,7 +13,7 @@
  * ported here; `operation.py` (which enforces it against a live catalog) is a
  * separate module and stays upstream.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_contract_80eced.h"
 
 #include <string.h>

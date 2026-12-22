@@ -1,5 +1,5 @@
 /*
- * pruning.c - real C11 port of upstream Hermes agent/checkpoints/pruning.py.
+ * pruning.c - real C11 port of upstream Slermes agent/checkpoints/pruning.py.
  * Everything git-shaped here is pure decision logic over already-captured git output (the
  * run_git / dir_size collaborators are injected on the Python side and become plain arguments
  * here); the file lock and subprocess plumbing stay in Python.
@@ -11,7 +11,7 @@
  * PoP: w19_pruning_c083bd_drop_one_round @ agent/checkpoints/pruning.py:Pruner.drop_one_round
  * PoP: w19_pruning_c083bd_enforce_size @ agent/checkpoints/pruning.py:Pruner.enforce_size
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w19_pruning_c083bd.h"
 #include <stdio.h>

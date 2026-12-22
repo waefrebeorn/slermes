@@ -1,5 +1,5 @@
 /* main_cli_flow2.c — FLOW + leaves port of the UNCLAIMED remainder of
- * hermes_cli/main.py (the claimed siblings live in port_main_cli_flow.c /
+ * slermes_cli/main.py (the claimed siblings live in port_main_cli_flow.c /
  * main_u_* / mn_* and are SEAMED here).
  *
  * Decision-sequence port: pid1 warning, git fingerprint reader, auth-store
@@ -12,7 +12,7 @@
  * foreign-module imports, os/sys/subprocess/threading/logging/json reads, print,
  * path methods, logger) rides the injected universal seam mc2_call; the harness
  * scripts results and records the ordered trace the oracle diffs against LIVE
- * hermes_cli/main.py under the same scripts. Ported functions call each other
+ * slermes_cli/main.py under the same scripts. Ported functions call each other
  * REAL (internal composition: _register_plugin_cli_commands ->
  * _first_positional_argv / _attach_plugin_cli_command /
  * _resolve_deferred_platform_cli_command; _resolve_chat_session_args ->
@@ -42,7 +42,7 @@
  * #includes "cli/main_cli_flow2.c". main_cli / mcl_ prefixes are taken by flow1;
  * this port uses mc2_.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -515,7 +515,7 @@ static json_t *mc2_t1(const json_t *r) { return mc2_is_arr(r) ? json_get(r, 1) :
 
 /* ── pid1 warning ────────────────────────────────────────────────────────── */
 
-/* PoP: mc2_warn_if_unsupervised_pid1 @ hermes_cli/main.py:_warn_if_unsupervised_pid1 */
+/* PoP: mc2_warn_if_unsupervised_pid1 @ slermes_cli/main.py:_warn_if_unsupervised_pid1 */
 static json_t *mc2_warn_if_unsupervised_pid1(mc2_ctx *ctx, json_t *in) {
     json_t *pid = mc2_get(in, "pid");
     json_t *eff = NULL;
@@ -531,7 +531,7 @@ static json_t *mc2_warn_if_unsupervised_pid1(mc2_ctx *ctx, json_t *in) {
     if (owned_eff) json_free(eff);
     if (!is_one) return json_null();
     mc2_print(ctx,
-        "[hermes] WARNING: this process is PID 1 with no init above it "
+        "[slermes] WARNING: this process is PID 1 with no init above it "
         "(entrypoint override?). Orphaned child processes will not be "
         "reaped and will accumulate as zombies. Use the image's default "
         "ENTRYPOINT (docker/entrypoint-dispatch.sh) instead of overriding "
@@ -543,7 +543,7 @@ static json_t *mc2_warn_if_unsupervised_pid1(mc2_ctx *ctx, json_t *in) {
 
 /* ── git revision fingerprint ────────────────────────────────────────────── */
 
-/* PoP: mc2_read_git_revision_fingerprint @ hermes_cli/main.py:_read_git_revision_fingerprint */
+/* PoP: mc2_read_git_revision_fingerprint @ slermes_cli/main.py:_read_git_revision_fingerprint */
 static json_t *mc2_read_git_revision_fingerprint(mc2_ctx *ctx, json_t *in) {
     const char *root = json_get_str(in, "repo_root", "");
     char *git_dir = mc2_path_join(root, ".git");
@@ -702,7 +702,7 @@ done:
 
 /* ── auth store login probe ──────────────────────────────────────────────── */
 
-/* PoP: mc2_auth_store_logged_in @ hermes_cli/main.py:_auth_store_logged_in */
+/* PoP: mc2_auth_store_logged_in @ slermes_cli/main.py:_auth_store_logged_in */
 static json_t *mc2_auth_store_logged_in(mc2_ctx *ctx, json_t *in) {
     const char *auth_file = json_get_str(in, "auth_file", "");
     json_t *registry = mc2_get(in, "registry");
@@ -755,11 +755,11 @@ suppress:
 
 /* ── workspace key resolver ──────────────────────────────────────────────── */
 
-/* PoP: mc2_resolve_workspace_key @ hermes_cli/main.py:_resolve_workspace_key */
+/* PoP: mc2_resolve_workspace_key @ slermes_cli/main.py:_resolve_workspace_key */
 static json_t *mc2_resolve_workspace_key(mc2_ctx *ctx, json_t *in) {
     (void)in;
     /* main.py:1121-1129:
-     *     from hermes_cli._subprocess_compat import bounded_git_probe
+     *     from slermes_cli._subprocess_compat import bounded_git_probe
      *     top = bounded_git_probe(["git", "rev-parse", "--show-toplevel"], timeout=5, env=os.environ)
      *     if top: return os.path.abspath(top)
      *     try: return os.getcwd()
@@ -811,7 +811,7 @@ static void mc2_body_scripted(mc2_ctx *ctx, json_t *reader, void *arg) {
     }
 }
 
-/* PoP: mc2_session_db @ hermes_cli/main.py:_session_db */
+/* PoP: mc2_session_db @ slermes_cli/main.py:_session_db */
 static json_t *mc2_session_db(mc2_ctx *ctx, json_t *in, mc2_body_fn body, void *body_arg) {
     (void)in;
     json_t *store = NULL;
@@ -819,7 +819,7 @@ static json_t *mc2_session_db(mc2_ctx *ctx, json_t *in, mc2_body_fn body, void *
     bool entered = false;
     json_t *r = NULL;
     /* setup try block */
-    json_t *home = mc2_call(ctx, "get_hermes_home", json_object());
+    json_t *home = mc2_call(ctx, "get_slermes_home", json_object());
     if (mc2_exc_pending(ctx)) {
         if (mc2_exc_is_exception(ctx)) { mc2_exc_clear(ctx); json_free(home); goto yield_phase; }
         json_free(home); goto finally;
@@ -936,7 +936,7 @@ static void mc2_body_chat_restore(mc2_ctx *ctx, json_t *reader, void *arg) {
     json_free(session);
 }
 
-/* PoP: mc2_resolve_chat_session_args @ hermes_cli/main.py:_resolve_chat_session_args */
+/* PoP: mc2_resolve_chat_session_args @ slermes_cli/main.py:_resolve_chat_session_args */
 static json_t *mc2_resolve_chat_session_args(mc2_ctx *ctx, json_t *in, json_t **args_out) {
     *args_out = NULL;
     json_t *args_src = mc2_get(in, "args");
@@ -966,7 +966,7 @@ static json_t *mc2_resolve_chat_session_args(mc2_ctx *ctx, json_t *in, json_t **
                 snprintf(buf, sizeof buf, "No previous %s session found to resume.", use_tui ? "TUI" : "CLI");
                 mc2_print(ctx, buf, NULL);
                 if (mc2_exc_pending(ctx)) { json_free(last); goto done; }
-                mc2_print(ctx, "Use 'hermes sessions list' to see available sessions.", NULL);
+                mc2_print(ctx, "Use 'slermes sessions list' to see available sessions.", NULL);
                 if (mc2_exc_pending(ctx)) { json_free(last); goto done; }
                 json_free(last);
                 mc2_sys_exit(ctx, json_number(1));
@@ -1013,17 +1013,17 @@ done:
 
 /* ── xAI retirement warning ──────────────────────────────────────────────── */
 
-/* PoP: mc2_warn_retired_xai_models @ hermes_cli/main.py:_warn_retired_xai_models */
+/* PoP: mc2_warn_retired_xai_models @ slermes_cli/main.py:_warn_retired_xai_models */
 static json_t *mc2_warn_retired_xai_models(mc2_ctx *ctx, json_t *in) {
     (void)in;
     /* main.py:1368-1376:
      *     try:
-     *         from hermes_cli.config import load_config
-     *         from hermes_cli.model_retirement import warn_retired_models_at_startup
+     *         from slermes_cli.config import load_config
+     *         from slermes_cli.model_retirement import warn_retired_models_at_startup
      *         warn_retired_models_at_startup(load_config())
      *     except Exception:
      *         pass
-     * The retirement text (xAI, retired Codex primary) moved into hermes_cli.model_retirement: main.py only loads the
+     * The retirement text (xAI, retired Codex primary) moved into slermes_cli.model_retirement: main.py only loads the
      * config and hands it over. The port still carried the whole rendering path -- find_retired_xai_refs,
      * format_issue and four sys.stderr.write calls -- none of which the reference performs any more, so the reference
      * traced nothing and six cases looked like C-only events.
@@ -1050,7 +1050,7 @@ suppress:
 /* inner _skills_dir_is_unseeded(): True/False; Exception -> False */
 static bool mc2_skills_unseeded(mc2_ctx *ctx, bool *propagate) {
     *propagate = false;
-    json_t *home = mc2_call(ctx, "get_hermes_home", json_object());
+    json_t *home = mc2_call(ctx, "get_slermes_home", json_object());
     if (mc2_exc_pending(ctx)) {
         if (mc2_exc_is_exception(ctx)) { mc2_exc_clear(ctx); json_free(home); return false; }
         *propagate = true; json_free(home); return false;
@@ -1088,7 +1088,7 @@ static void mc2_skills_sync_bg(mc2_ctx *ctx, bool *propagate) {
     }
 }
 
-/* PoP: mc2_start_chat_background_prefetch @ hermes_cli/main.py:_start_chat_background_prefetch */
+/* PoP: mc2_start_chat_background_prefetch @ slermes_cli/main.py:_start_chat_background_prefetch */
 static json_t *mc2_start_chat_background_prefetch(mc2_ctx *ctx, json_t *in) {
     (void)in;
     json_t *pf = mc2_call(ctx, "_termux_should_prefetch_update_check", json_object());
@@ -1136,7 +1136,7 @@ static json_t *mc2_start_chat_background_prefetch(mc2_ctx *ctx, json_t *in) {
 
 /* ── forward-command factory ─────────────────────────────────────────────── */
 
-/* PoP: mc2_forward_command @ hermes_cli/main.py:_forward_command */
+/* PoP: mc2_forward_command @ slermes_cli/main.py:_forward_command */
 static json_t *mc2_forward_command(mc2_ctx *ctx, json_t *in) {
     const char *name = json_get_str(in, "name", "");
     const char *module = json_get_str(in, "module", "");
@@ -1165,7 +1165,7 @@ static json_t *mc2_forward_command(mc2_ctx *ctx, json_t *in) {
 
 /* ── provider resolution ─────────────────────────────────────────────────── */
 
-/* PoP: mc2_resolve_active_provider @ hermes_cli/main.py:_resolve_active_provider */
+/* PoP: mc2_resolve_active_provider @ slermes_cli/main.py:_resolve_active_provider */
 static json_t *mc2_resolve_active_provider(mc2_ctx *ctx, json_t *in) {
     json_t *config = mc2_get(in, "config");
     json_t *model_cfg = mc2_get(in, "model_cfg");
@@ -1244,8 +1244,8 @@ static json_t *mc2_resolve_active_provider(mc2_ctx *ctx, json_t *in) {
             json_t *hint = mc2_call(ctx, "provider_install_hint", a);
             if (mc2_exc_pending(ctx)) { json_free(hint); goto fail; }
             char *h = mc2_truthy(hint) ? mc2_pystr(hint) :
-                strdup("Check 'hermes model' for available providers, or run "
-                       "'hermes doctor' to diagnose config issues.");
+                strdup("Check 'slermes model' for available providers, or run "
+                       "'slermes doctor' to diagnose config issues.");
             json_free(hint);
             size_t n = strlen(effective) + strlen(h) + 80;
             char *buf = (char *)malloc(n);
@@ -1311,7 +1311,7 @@ fail:
 
 /* ── provider picker ─────────────────────────────────────────────────────── */
 
-/* PoP: mc2_pick_provider @ hermes_cli/main.py:_pick_provider */
+/* PoP: mc2_pick_provider @ slermes_cli/main.py:_pick_provider */
 static json_t *mc2_pick_provider(mc2_ctx *ctx, json_t *in) {
     json_t *config = mc2_get(in, "config");
     json_t *active = mc2_get(in, "active");
@@ -1386,7 +1386,7 @@ static json_t *mc2_pick_provider(mc2_ctx *ctx, json_t *in) {
 
 /* ── dashboard runtime prep ──────────────────────────────────────────────── */
 
-/* PoP: mc2_dashboard_prepare_runtime @ hermes_cli/main.py:_dashboard_prepare_runtime */
+/* PoP: mc2_dashboard_prepare_runtime @ slermes_cli/main.py:_dashboard_prepare_runtime */
 static json_t *mc2_dashboard_prepare_runtime(mc2_ctx *ctx, json_t *in) {
     json_t *args = mc2_get(in, "args");
     bool headless = json_get_bool(in, "headless_backend", false);
@@ -1462,7 +1462,7 @@ static json_t *mc2_dashboard_prepare_runtime(mc2_ctx *ctx, json_t *in) {
 
 /* ── argv / plugin-discovery leaves ──────────────────────────────────────── */
 
-/* PoP: mc2_first_positional_argv @ hermes_cli/main.py:_first_positional_argv */
+/* PoP: mc2_first_positional_argv @ slermes_cli/main.py:_first_positional_argv */
 static json_t *mc2_first_positional_argv(mc2_ctx *ctx, json_t *in) {
     (void)in;
     json_t *argv = mc2_get(ctx->env, "argv");
@@ -1476,7 +1476,7 @@ static json_t *mc2_first_positional_argv(mc2_ctx *ctx, json_t *in) {
     return ret;
 }
 
-/* PoP: mc2_resolve_deferred_platform_cli_command @ hermes_cli/main.py:_resolve_deferred_platform_cli_command */
+/* PoP: mc2_resolve_deferred_platform_cli_command @ slermes_cli/main.py:_resolve_deferred_platform_cli_command */
 static json_t *mc2_resolve_deferred_platform_cli_command(mc2_ctx *ctx, const char *command_name) {
     if (!command_name || !command_name[0]) return json_null();
     json_t *a = json_object(); mc2_arg_str(a, "name", command_name);
@@ -1495,7 +1495,7 @@ static json_t *mc2_resolve_deferred_platform_cli_command(mc2_ctx *ctx, const cha
     return json_null();
 }
 
-/* PoP: mc2_agent_subcommand_selected @ hermes_cli/main.py:_agent_subcommand_selected */
+/* PoP: mc2_agent_subcommand_selected @ slermes_cli/main.py:_agent_subcommand_selected */
 static json_t *mc2_agent_subcommand_selected(mc2_ctx *ctx, json_t *in) {
     json_t *args = mc2_get(in, "args");
     json_t *command = mc2_ns_get(ctx, args, "command");
@@ -1519,7 +1519,7 @@ static json_t *mc2_agent_subcommand_selected(mc2_ctx *ctx, json_t *in) {
     return json_bool(false);
 }
 
-/* PoP: mc2_chat_runs_at_gateway @ hermes_cli/main.py:_chat_runs_at_gateway */
+/* PoP: mc2_chat_runs_at_gateway @ slermes_cli/main.py:_chat_runs_at_gateway */
 static json_t *mc2_chat_runs_at_gateway(mc2_ctx *ctx, json_t *in) {
     json_t *args = mc2_get(in, "args");
     json_t *command = mc2_ns_get(ctx, args, "command");
@@ -1528,13 +1528,13 @@ static json_t *mc2_chat_runs_at_gateway(mc2_ctx *ctx, json_t *in) {
     return json_bool(yes);
 }
 
-/* PoP: mc2_apply_user_config_bypass @ hermes_cli/main.py:_apply_user_config_bypass */
+/* PoP: mc2_apply_user_config_bypass @ slermes_cli/main.py:_apply_user_config_bypass */
 static json_t *mc2_apply_user_config_bypass(mc2_ctx *ctx, json_t *in) {
     json_t *args = mc2_get(in, "args");
     json_t *flag = mc2_get_def(args, "ignore_user_config", NULL);
     if (mc2_truthy(flag)) {
         json_t *a = json_object();
-        mc2_arg_str(a, "key", "HERMES_IGNORE_USER_CONFIG");
+        mc2_arg_str(a, "key", "SLERMES_IGNORE_USER_CONFIG");
         mc2_arg_str(a, "value", "1");
         json_t *r = mc2_call(ctx, "os.environ.set", a);
         json_free(r);
@@ -1545,7 +1545,7 @@ static json_t *mc2_apply_user_config_bypass(mc2_ctx *ctx, json_t *in) {
 
 /* ── launch leaves ───────────────────────────────────────────────────────── */
 
-/* PoP: mc2_run_oneshot_from_args @ hermes_cli/main.py:_run_oneshot_from_args */
+/* PoP: mc2_run_oneshot_from_args @ slermes_cli/main.py:_run_oneshot_from_args */
 static json_t *mc2_run_oneshot_from_args(mc2_ctx *ctx, json_t *in) {
     json_t *a = json_object(); mc2_arg(a, "args", mc2_get(in, "args"));
     json_t *code = mc2_call(ctx, "launch_gateway_chat", a);
@@ -1554,7 +1554,7 @@ static json_t *mc2_run_oneshot_from_args(mc2_ctx *ctx, json_t *in) {
     return NULL;
 }
 
-/* PoP: mc2_enable_cpu_profile @ hermes_cli/main.py:_enable_cpu_profile */
+/* PoP: mc2_enable_cpu_profile @ slermes_cli/main.py:_enable_cpu_profile */
 static json_t *mc2_enable_cpu_profile(mc2_ctx *ctx, json_t *in) {
     json_t *a = json_object(); mc2_arg(a, "args", mc2_get(in, "args"));
     json_t *r = mc2_call(ctx, "enable_cpu_profile_from_args", a);
@@ -1563,7 +1563,7 @@ static json_t *mc2_enable_cpu_profile(mc2_ctx *ctx, json_t *in) {
     return json_null();
 }
 
-/* PoP: mc2_light_chat_parser @ hermes_cli/main.py:_light_chat_parser */
+/* PoP: mc2_light_chat_parser @ slermes_cli/main.py:_light_chat_parser */
 static json_t *mc2_light_chat_parser(mc2_ctx *ctx, json_t *in) {
     (void)in;
     json_t *r = mc2_call(ctx, "build_top_level_parser", json_object());
@@ -1587,7 +1587,7 @@ static json_t *mc2_light_chat_parser(mc2_ctx *ctx, json_t *in) {
     return ret;
 }
 
-/* PoP: mc2_promote_top_level_resume @ hermes_cli/main.py:_promote_top_level_resume */
+/* PoP: mc2_promote_top_level_resume @ slermes_cli/main.py:_promote_top_level_resume */
 static json_t *mc2_promote_top_level_resume(mc2_ctx *ctx, json_t *in, json_t **args_out) {
     *args_out = NULL;
     json_t *args_src = mc2_get(in, "args");
@@ -1609,10 +1609,10 @@ static json_t *mc2_promote_top_level_resume(mc2_ctx *ctx, json_t *in, json_t **a
     return json_null();
 }
 
-/* PoP: mc2_try_fast_serve_launch @ hermes_cli/main.py:_try_fast_serve_launch */
+/* PoP: mc2_try_fast_serve_launch @ slermes_cli/main.py:_try_fast_serve_launch */
 static json_t *mc2_try_fast_serve_launch(mc2_ctx *ctx, json_t *in) {
     (void)in;
-    json_t *a = json_object(); mc2_arg_str(a, "name", "HERMES_DISABLE_FAST_SERVE_LAUNCH");
+    json_t *a = json_object(); mc2_arg_str(a, "name", "SLERMES_DISABLE_FAST_SERVE_LAUNCH");
     json_t *dis = mc2_call(ctx, "os.environ.get", a);
     if (mc2_exc_pending(ctx)) { json_free(dis); return NULL; }
     bool disabled = mc2_is_str(dis) && mc2_str_eq(mc2_jstr(dis), "1");
@@ -1665,7 +1665,7 @@ static json_t *mc2_try_fast_serve_launch(mc2_ctx *ctx, json_t *in) {
 
 /* ── plugin CLI registration ─────────────────────────────────────────────── */
 
-/* PoP: mc2_attach_plugin_cli_command @ hermes_cli/main.py:_attach_plugin_cli_command */
+/* PoP: mc2_attach_plugin_cli_command @ slermes_cli/main.py:_attach_plugin_cli_command */
 static json_t *mc2_attach_plugin_cli_command(mc2_ctx *ctx, json_t *cmd_info) {
     json_t *name = mc2_get(cmd_info, "name");
     if (!name) { mc2_raise(ctx, "KeyError", "'name'"); return NULL; }
@@ -1698,7 +1698,7 @@ static json_t *mc2_attach_plugin_cli_command(mc2_ctx *ctx, json_t *cmd_info) {
     return json_null();
 }
 
-/* PoP: mc2_register_plugin_cli_commands @ hermes_cli/main.py:_register_plugin_cli_commands */
+/* PoP: mc2_register_plugin_cli_commands @ slermes_cli/main.py:_register_plugin_cli_commands */
 static json_t *mc2_register_plugin_cli_commands(mc2_ctx *ctx, json_t *in) {
     (void)in;
     json_t *need = mc2_call(ctx, "_plugin_cli_discovery_needed", json_object());

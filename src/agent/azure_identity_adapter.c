@@ -4,7 +4,7 @@
  * Faithful C11 port of agent/azure_identity_adapter.py (571 lines).
  * Implements the DefaultAzureCredential resolution chain that Python's
  * azure-identity SDK provides, against the Entra ID token endpoint, so
- * Hermes can do keyless auth to Microsoft Foundry. No "N/A" — every
+ * Slermes can do keyless auth to Microsoft Foundry. No "N/A" — every
  * Python function has a real C implementation here.
  *
  * Credential chain attempted (mirrors azure-identity's Environment /
@@ -21,8 +21,8 @@
  * exactly one credential + one live token are cached per process.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 #include "libhttp/http.h"
 #include "libjson/json.h"
 #include "libbase64/base64.h"

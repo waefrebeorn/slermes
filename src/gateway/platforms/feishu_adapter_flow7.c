@@ -64,7 +64,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdbool.h>
@@ -367,7 +367,7 @@ static json_t *fa7__begin_registration(fa7_ctx_t *ctx, const json_t *args) {
     const json_t *qv = json_obj_get(res, "verification_uri_complete");
     const char *q = fa7_str(qv) ? fa7_str(qv) : "";
     char qr[1024];
-    snprintf(qr, sizeof qr, "%s%sfrom=hermes&tp=hermes", q, (strchr(q, '?') ? "&" : "?"));
+    snprintf(qr, sizeof qr, "%s%sfrom=slermes&tp=slermes", q, (strchr(q, '?') ? "&" : "?"));
     json_t *out = json_object();
     fa7_set_copy(out, "device_code", dc);
     fa7_set_s(out, "qr_url", qr);

@@ -1,5 +1,5 @@
 /* config_migrations_flow2.c — FLOW-core C11 port of the UNCLAIMED remainder of
- * hermes_cli/config_migrations.py (the table-driven config migration registry).
+ * slermes_cli/config_migrations.py (the table-driven config migration registry).
  *
  * Sibling of the claimed config_migrations.c / config_migration_flow.c ports:
  * the claimed siblings (_cfg, support_floor_message, run_migrations and the
@@ -60,7 +60,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── byte-pinned message constants (generated from the quarry source) ────── */
 #define CMG2_M41_ADD_PRE "removed legacy Bot Mode section from SOUL.md ("
@@ -68,7 +68,7 @@
 #define CMG2_M41_PRINT_SUF ") \xe2" "\x80" "\x94 Bot Chat sessions now get the live roster instead."
 #define CMG2_M45_ADD_PRE "enabled the connections toolset for "
 #define CMG2_M45_PRINT_PRE "  \xe2" "\x9c" "\x93 Enabled the Connections toolset (Gmail, Linear, Notion, local MCP servers) for "
-#define CMG2_M45_PRINT_SUF ". Uncheck Connections in `hermes tools` to turn it off."
+#define CMG2_M45_PRINT_SUF ". Uncheck Connections in `slermes tools` to turn it off."
 #define CMG2_M46_ADD_PRE "mcp_servers: disabled \xe2" "\x86" "\x92 enabled: false ("
 #define CMG2_M46_ADD_SUF ")"
 #define CMG2_M46_PRINT_PRE "  \xe2" "\x9c" "\x93 Turned off MCP servers the profile editor had marked disabled: "
@@ -85,7 +85,7 @@
 #define CMG2_M49_PRINT_SUF ")"
 #define CMG2_M49_ENV_PRINT "  \xe2" "\x9c" "\x93 Cleared TERMINAL_VERCEL_RUNTIME from .env (was the old default; the image is used instead)"
 #define CMG2_M50_ADD "removed security.tirith_* (scanner no longer bundled)"
-#define CMG2_M50_PRINT "  \xe2" "\x9c" "\x93 Removed security.tirith_* \xe2" "\x80" "\x94 the tirith scanner is no longer bundled with Hermes."
+#define CMG2_M50_PRINT "  \xe2" "\x9c" "\x93 Removed security.tirith_* \xe2" "\x80" "\x94 the tirith scanner is no longer bundled with Slermes."
 #define CMG2_M54_INFO "  \xe2" "\x84" "\xb9 prompt_caching.cache_ttl: \"5m\" pins every session to the 5m cache tier; the default is now \"auto\" (1h for sessions you type into). Remove the line to follow it."
 #define CMG2_M54_ADD "removed prompt_caching.cache_ttl: \"5m\" (seeded by the config template)"
 #define CMG2_M54_PRINT "  \xe2" "\x9c" "\x93 Removed the template-seeded prompt_caching.cache_ttl: \"5m\". Prompt caching now follows \"auto\": the 1h tier for sessions you type into, 5m for subagents, cron and other machine-paced runs. Set cache_ttl: \"5m\" to pin the old behaviour."
@@ -97,11 +97,11 @@
 #define CMG2_M44_ROW0_ADD "curator.stale_after_days=14 (was: 30)"
 #define CMG2_M44_ROW0_PRINT "  \xe2" "\x9c" "\x93 curator.stale_after_days 30\xe2" "\x86" "\x92" "14 \xe2" "\x80" "\x94 unused skills are flagged stale after two weeks."
 #define CMG2_M44_ROW1_ADD "curator.archive_after_days=30 (was: 90)"
-#define CMG2_M44_ROW1_PRINT "  \xe2" "\x9c" "\x93 curator.archive_after_days 90\xe2" "\x86" "\x92" "30 \xe2" "\x80" "\x94 skills unused for a month are archived to skills/.archive/ (recoverable with `hermes curator restore`). Set it back to 90 to keep the old window."
+#define CMG2_M44_ROW1_PRINT "  \xe2" "\x9c" "\x93 curator.archive_after_days 90\xe2" "\x86" "\x92" "30 \xe2" "\x80" "\x94 skills unused for a month are archived to skills/.archive/ (recoverable with `slermes curator restore`). Set it back to 90 to keep the old window."
 
 /* ── module constants (quarry config_migrations.py / config_defaults.py) ─── */
 #define CMG2_PROTOCOL_HEADING "## Messaging other agents"
-#define CMG2_DEFAULT_SANDBOX_IMAGE "nousresearch/hermes-sandbox:desktop"
+#define CMG2_DEFAULT_SANDBOX_IMAGE "nousresearch/slermes-sandbox:desktop"
 #define CMG2_DEFAULT_VERCEL_IMAGE "vercel/sandbox/universal:latest"
 #define CMG2_LEGACY_VERCEL_RUNTIME "node24"
 static const char *CMG2_LEGACY_SANDBOX_IMAGES[] = {
@@ -760,7 +760,7 @@ static bool cmg2_template_ttl_line(const char *line) {
 /* ===================================================================
  * _local_files_allowed  (config_migrations.py:38)
  * =================================================================== */
-/* PoP: cmg2_local_files_allowed @ hermes_cli/config_migrations.py:_local_files_allowed */
+/* PoP: cmg2_local_files_allowed @ slermes_cli/config_migrations.py:_local_files_allowed */
 static json_t *cmg2_local_files_allowed(cmg2_flow_io_t *io) {
     json_t *r = cmg2_seam(io, "CONFIG_ONLY.get", json_object());
     if (cmg2_raised(r)) return r;
@@ -772,7 +772,7 @@ static json_t *cmg2_local_files_allowed(cmg2_flow_io_t *io) {
 /* ===================================================================
  * read_raw_config  (config_migrations.py:62)  — _cfg().read_raw_config()
  * =================================================================== */
-/* PoP: cmg2_read_raw_config @ hermes_cli/config_migrations.py:read_raw_config */
+/* PoP: cmg2_read_raw_config @ slermes_cli/config_migrations.py:read_raw_config */
 static json_t *cmg2_read_raw_config(cmg2_flow_io_t *io) {
     json_t *cfg = cmg2_seam(io, "cfg", json_object());
     if (cmg2_raised(cfg)) return cfg;
@@ -783,7 +783,7 @@ static json_t *cmg2_read_raw_config(cmg2_flow_io_t *io) {
 /* ===================================================================
  * _persist_migration  (config_migrations.py:66)
  * =================================================================== */
-/* PoP: cmg2_persist_migration @ hermes_cli/config_migrations.py:_persist_migration */
+/* PoP: cmg2_persist_migration @ slermes_cli/config_migrations.py:_persist_migration */
 static json_t *cmg2_persist_migration(cmg2_flow_io_t *io, const json_t *config) {
     json_t *cfg = cmg2_seam(io, "cfg", json_object());
     if (cmg2_raised(cfg)) return cfg;
@@ -797,7 +797,7 @@ static json_t *cmg2_persist_migration(cmg2_flow_io_t *io, const json_t *config) 
  * _dict_at  (config_migrations.py:70)  — config[key] if dict else fresh {}
  * Returns a BORROWED child (aliasing) or a FRESH object (*fresh=true).
  * =================================================================== */
-/* PoP: cmg2_dict_at @ hermes_cli/config_migrations.py:_dict_at */
+/* PoP: cmg2_dict_at @ slermes_cli/config_migrations.py:_dict_at */
 static json_t *cmg2_dict_at(const json_t *config, const char *key, bool *fresh) {
     json_t *v = json_obj_get(config, key);
     if (cmg2_is_obj(v)) { *fresh = false; return v; }
@@ -808,7 +808,7 @@ static json_t *cmg2_dict_at(const json_t *config, const char *key, bool *fresh) 
 /* ===================================================================
  * _commit  (config_migrations.py:76)
  * =================================================================== */
-/* PoP: cmg2_commit @ hermes_cli/config_migrations.py:_commit */
+/* PoP: cmg2_commit @ slermes_cli/config_migrations.py:_commit */
 static json_t *cmg2_commit(cmg2_flow_io_t *io, const json_t *config, json_t *results,
                            bool quiet, const char *added, const char *message) {
     json_t *r = cmg2_persist_migration(io, config);
@@ -829,7 +829,7 @@ static json_t *cmg2_commit(cmg2_flow_io_t *io, const json_t *config, json_t *res
 /* ===================================================================
  * _lower_is  (config_migrations.py:147)  — factory; predicate applied by caller
  * =================================================================== */
-/* PoP: cmg2_lower_is @ hermes_cli/config_migrations.py:_lower_is */
+/* PoP: cmg2_lower_is @ slermes_cli/config_migrations.py:_lower_is */
 static json_t *cmg2_lower_is(const char *word) {
     json_t *d = json_object();
     json_set(d, "kind", json_string("lower_is"));
@@ -841,7 +841,7 @@ static json_t *cmg2_lower_is(const char *word) {
  * _rewrite_stale_default  (config_migrations.py:119)  — partial factory
  * Projects to {"__partial__":"_rewrite_key","kw":{...,match:{kind:eq,value:old}}}.
  * =================================================================== */
-/* PoP: cmg2_rewrite_stale_default @ hermes_cli/config_migrations.py:_rewrite_stale_default */
+/* PoP: cmg2_rewrite_stale_default @ slermes_cli/config_migrations.py:_rewrite_stale_default */
 static json_t *cmg2_rewrite_stale_default(const json_t *old, const json_t *kw) {
     json_t *out = json_object();
     json_set(out, "__partial__", json_string("_rewrite_key"));
@@ -861,7 +861,7 @@ static json_t *cmg2_rewrite_stale_default(const json_t *old, const json_t *kw) {
 /* ===================================================================
  * _rewrite_key  (config_migrations.py:90)
  * =================================================================== */
-/* PoP: cmg2_rewrite_key @ hermes_cli/config_migrations.py:_rewrite_key */
+/* PoP: cmg2_rewrite_key @ slermes_cli/config_migrations.py:_rewrite_key */
 static json_t *cmg2_rewrite_key(cmg2_flow_io_t *io, json_t *results, bool quiet,
                                 const char *section, const char *key,
                                 const json_t *match, const json_t *new_val,
@@ -904,7 +904,7 @@ static json_t *cmg2_rewrite_key(cmg2_flow_io_t *io, json_t *results, bool quiet,
  * _rewrite_stale_defaults  (config_migrations.py:125)  — ONE write for all due rows
  * rows: array of [key, old, new, added, message].
  * =================================================================== */
-/* PoP: cmg2_rewrite_stale_defaults @ hermes_cli/config_migrations.py:_rewrite_stale_defaults */
+/* PoP: cmg2_rewrite_stale_defaults @ slermes_cli/config_migrations.py:_rewrite_stale_defaults */
 static json_t *cmg2_rewrite_stale_defaults(cmg2_flow_io_t *io, json_t *results, bool quiet,
                                            const char *section, const json_t *rows) {
     json_t *config = cmg2_read_raw_config(io);
@@ -974,7 +974,7 @@ static json_t *cmg2_rewrite_stale_defaults(cmg2_flow_io_t *io, json_t *results, 
 /* ===================================================================
  * _prompt_caching_child_lines  (config_migrations.py:766)  — pure
  * =================================================================== */
-/* PoP: cmg2_prompt_caching_child_lines @ hermes_cli/config_migrations.py:_prompt_caching_child_lines */
+/* PoP: cmg2_prompt_caching_child_lines @ slermes_cli/config_migrations.py:_prompt_caching_child_lines */
 static json_t *cmg2_prompt_caching_child_lines(const json_t *text) {
     if (!cmg2_is_str(text)) return cmg2_attr_raise(text, "splitlines");
     json_t *lines = cmg2_splitlines(cmg2_sval(text));
@@ -1007,7 +1007,7 @@ static json_t *cmg2_prompt_caching_child_lines(const json_t *text) {
  * outer try/except Exception -> return []; inner try (open+fast_safe_load)
  * except Exception -> manifest={}. BaseException kinds pass through both.
  * =================================================================== */
-/* PoP: cmg2_installed_user_plugins @ hermes_cli/config_migrations.py:_installed_user_plugins */
+/* PoP: cmg2_installed_user_plugins @ slermes_cli/config_migrations.py:_installed_user_plugins */
 static json_t *cmg2_installed_user_plugins(cmg2_flow_io_t *io, const json_t *disabled) {
     json_t *found = json_array();
     json_t *pend = NULL;
@@ -1018,7 +1018,7 @@ static json_t *cmg2_installed_user_plugins(cmg2_flow_io_t *io, const json_t *dis
     if (cmg2_raised(cfg)) { json_free(found); return cfg; }   /* _c=_cfg() is OUTSIDE try */
     json_free(cfg);
 
-    home = cmg2_seam(io, "config.get_hermes_home", json_object());
+    home = cmg2_seam(io, "config.get_slermes_home", json_object());
     if (cmg2_raised(home)) { pend = home; home = NULL; goto outer; }
     if (!cmg2_is_str(home)) { pend = cmg2_truediv_raise(home, "str"); goto outer; }
     pdir = cmg2_path_join(cmg2_sval(home), "plugins");
@@ -1113,23 +1113,23 @@ outer:
  * _migrate_to_41  (config_migrations.py:578)  — SOUL.md legacy section strip
  * per-profile try/except OSError -> continue; other kinds propagate.
  * =================================================================== */
-/* PoP: cmg2_migrate_to_41 @ hermes_cli/config_migrations.py:_migrate_to_41 */
+/* PoP: cmg2_migrate_to_41 @ slermes_cli/config_migrations.py:_migrate_to_41 */
 static json_t *cmg2_migrate_to_41(cmg2_flow_io_t *io, json_t *results, bool quiet) {
     json_t *r = cmg2_local_files_allowed(io);
     if (cmg2_raised(r)) return r;
     bool allowed = cmg2_truthy(r); json_free(r);
     if (!allowed) return json_null();
     /* imports (not in a try -> any raise propagates) */
-    r = cmg2_import_check(io, "get_hermes_home");
+    r = cmg2_import_check(io, "get_slermes_home");
     if (cmg2_raised(r)) return r;
     json_free(r);
     r = cmg2_import_check(io, "_roster");
     if (cmg2_raised(r)) return r;
     json_free(r);
 
-    json_t *home = cmg2_seam(io, "get_hermes_home", json_object());
+    json_t *home = cmg2_seam(io, "get_slermes_home", json_object());
     if (cmg2_raised(home)) return home;
-    json_t *root = cmg2_seam(io, "_hermes_root", ({ json_t *a = json_object(); json_set(a, "home", json_copy(home)); a; }));
+    json_t *root = cmg2_seam(io, "_slermes_root", ({ json_t *a = json_object(); json_set(a, "home", json_copy(home)); a; }));
     json_free(home);
     if (cmg2_raised(root)) return root;
     json_t *roster = cmg2_seam(io, "_roster", ({ json_t *a = json_object(); json_set(a, "root", json_copy(root)); a; }));
@@ -1235,7 +1235,7 @@ static json_t *cmg2_migrate_to_41(cmg2_flow_io_t *io, json_t *results, bool quie
 /* ===================================================================
  * _migrate_to_44  (config_migrations.py:728)  — partial(_rewrite_stale_defaults)
  * =================================================================== */
-/* PoP: cmg2_migrate_to_44 @ hermes_cli/config_migrations.py:_migrate_to_44 */
+/* PoP: cmg2_migrate_to_44 @ slermes_cli/config_migrations.py:_migrate_to_44 */
 static json_t *cmg2_migrate_to_44(cmg2_flow_io_t *io, json_t *results, bool quiet) {
     json_t *rows = json_array();
     json_t *r0 = json_array();
@@ -1260,7 +1260,7 @@ static json_t *cmg2_migrate_to_44(cmg2_flow_io_t *io, json_t *results, bool quie
 /* ===================================================================
  * _migrate_to_45  (config_migrations.py:604)  — connections toolset backfill
  * =================================================================== */
-/* PoP: cmg2_migrate_to_45 @ hermes_cli/config_migrations.py:_migrate_to_45 */
+/* PoP: cmg2_migrate_to_45 @ slermes_cli/config_migrations.py:_migrate_to_45 */
 static json_t *cmg2_migrate_to_45(cmg2_flow_io_t *io, json_t *results, bool quiet) {
     json_t *r = cmg2_import_check(io, "parse_config_string_list");
     if (cmg2_raised(r)) return r;
@@ -1365,7 +1365,7 @@ static json_t *cmg2_migrate_to_45(cmg2_flow_io_t *io, json_t *results, bool quie
 /* ===================================================================
  * _migrate_to_46  (config_migrations.py:651)  — disabled:true -> enabled:false
  * =================================================================== */
-/* PoP: cmg2_migrate_to_46 @ hermes_cli/config_migrations.py:_migrate_to_46 */
+/* PoP: cmg2_migrate_to_46 @ slermes_cli/config_migrations.py:_migrate_to_46 */
 static json_t *cmg2_migrate_to_46(cmg2_flow_io_t *io, json_t *results, bool quiet) {
     json_t *r = cmg2_import_check(io, "_parse_boolish");
     if (cmg2_raised(r)) return r;
@@ -1410,7 +1410,7 @@ static json_t *cmg2_migrate_to_46(cmg2_flow_io_t *io, json_t *results, bool quie
 /* ===================================================================
  * _migrate_to_48  (config_migrations.py:677)  — drop stale sandbox images
  * =================================================================== */
-/* PoP: cmg2_migrate_to_48 @ hermes_cli/config_migrations.py:_migrate_to_48 */
+/* PoP: cmg2_migrate_to_48 @ slermes_cli/config_migrations.py:_migrate_to_48 */
 static json_t *cmg2_migrate_to_48(cmg2_flow_io_t *io, json_t *results, bool quiet) {
     static const char *keys[] = {"docker_image", "modal_image", "daytona_image", "singularity_image", NULL};
     json_t *rows = json_array();
@@ -1443,7 +1443,7 @@ static json_t *cmg2_migrate_to_48(cmg2_flow_io_t *io, json_t *results, bool quie
 /* ===================================================================
  * _migrate_to_49  (config_migrations.py:702)  — drop seeded Vercel runtime
  * =================================================================== */
-/* PoP: cmg2_migrate_to_49 @ hermes_cli/config_migrations.py:_migrate_to_49 */
+/* PoP: cmg2_migrate_to_49 @ slermes_cli/config_migrations.py:_migrate_to_49 */
 static json_t *cmg2_migrate_to_49(cmg2_flow_io_t *io, json_t *results, bool quiet) {
     char *added = cmg2_join3(CMG2_M49_ADD_PRE, CMG2_DEFAULT_VERCEL_IMAGE, CMG2_M49_ADD_SUF);
     char *message = cmg2_join3(CMG2_M49_PRINT_PRE, CMG2_DEFAULT_VERCEL_IMAGE, CMG2_M49_PRINT_SUF);
@@ -1493,7 +1493,7 @@ static json_t *cmg2_migrate_to_49(cmg2_flow_io_t *io, json_t *results, bool quie
 /* ===================================================================
  * _migrate_to_50  (config_migrations.py:740)  — drop retired tirith keys
  * =================================================================== */
-/* PoP: cmg2_migrate_to_50 @ hermes_cli/config_migrations.py:_migrate_to_50 */
+/* PoP: cmg2_migrate_to_50 @ slermes_cli/config_migrations.py:_migrate_to_50 */
 static json_t *cmg2_migrate_to_50(cmg2_flow_io_t *io, json_t *results, bool quiet) {
     json_t *config = cmg2_read_raw_config(io);
     if (cmg2_raised(config)) return config;
@@ -1516,7 +1516,7 @@ static json_t *cmg2_migrate_to_50(cmg2_flow_io_t *io, json_t *results, bool quie
 /* ===================================================================
  * _migrate_to_54  (config_migrations.py:789)  — template-seeded cache_ttl
  * =================================================================== */
-/* PoP: cmg2_migrate_to_54 @ hermes_cli/config_migrations.py:_migrate_to_54 */
+/* PoP: cmg2_migrate_to_54 @ slermes_cli/config_migrations.py:_migrate_to_54 */
 static json_t *cmg2_migrate_to_54(cmg2_flow_io_t *io, json_t *results, bool quiet) {
     json_t *config = cmg2_read_raw_config(io);
     if (cmg2_raised(config)) return config;
@@ -1577,14 +1577,14 @@ static json_t *cmg2_migrate_to_54(cmg2_flow_io_t *io, json_t *results, bool quie
  * disable_suspicious_mcp_servers  (config_migrations.py:816)
  * import try/except Exception -> return; call raises propagate (no try).
  * =================================================================== */
-/* PoP: cmg2_disable_suspicious_mcp_servers @ hermes_cli/config_migrations.py:disable_suspicious_mcp_servers */
+/* PoP: cmg2_disable_suspicious_mcp_servers @ slermes_cli/config_migrations.py:disable_suspicious_mcp_servers */
 static json_t *cmg2_disable_suspicious_mcp_servers(cmg2_flow_io_t *io, json_t *results, bool quiet) {
     json_t *config = cmg2_read_raw_config(io);
     if (cmg2_raised(config)) return config;
     if (!cmg2_is_obj(config)) { json_t *e = cmg2_attr_raise(config, "get"); json_free(config); return e; }
     json_t *servers = json_obj_get(config, "mcp_servers");
     if (!cmg2_is_obj(servers)) { json_free(config); return json_null(); }
-    /* try: from hermes_cli.mcp_security import validate_mcp_server_entry */
+    /* try: from slermes_cli.mcp_security import validate_mcp_server_entry */
     json_t *imp = cmg2_import_check(io, "validate_mcp_server_entry");
     if (cmg2_raised(imp)) {
         if (json_obj_get(imp, "__untrace__") && cmg2_exc_is_exception(cmg2_raise_type(imp))) {

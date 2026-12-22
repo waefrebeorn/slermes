@@ -1,27 +1,27 @@
 /*
- * server.c — Multi-platform gateway server for Hermes C.
+ * server.c — Multi-platform gateway server for Slermes C.
  * Supports Telegram, Discord, Slack, Matrix, Mattermost, Webhook, WhatsApp.
  * Platforms run concurrently via pthread. Each gets its own HTTP client.
  * Configured via --platform flag (single) or config.yaml gateway.platforms list.
  */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "gw_server_internals.h"
 #include "gw_pollers.h"
-#include "hermes_agent.h"
-#include "hermes_gateway_core.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_agent.h"
+#include "slermes_gateway_core.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include "gateway_helpers.h"
-#include "hermes_skill_commands.h"
-#include "hermes_logger.h"
-#include "hermes_telegram_filter.h"
-#include "hermes_gateway_runner.h"
+#include "slermes_skill_commands.h"
+#include "slermes_logger.h"
+#include "slermes_telegram_filter.h"
+#include "slermes_gateway_runner.h"
 #include "port_gateway_run_agent.h"
-#include "hermes_gateway_runtime.h"
-#include "hermes_gateway.h"
+#include "slermes_gateway_runtime.h"
+#include "slermes_gateway.h"
 #include "approval.h"
-#include "hermes_cdp.h"
+#include "slermes_cdp.h"
 #include <pthread.h>
 #include <errno.h>
 #include <stdio.h>
@@ -35,15 +35,15 @@
 #include <sys/stat.h>
 #include <dirent.h>
 
-#include "hermes_gateway_config.h"
+#include "slermes_gateway_config.h"
 #include "port_gateway_run_deps.h"
 #include "agent_estop.h"      /* estop gate + /pause */
-#include "hermes_cli/cli_cmd_parity.h"   /* cmd_pause (estop engage/disengage) */
+#include "slermes_cli/cli_cmd_parity.h"   /* cmd_pause (estop engage/disengage) */
 #include "slermes_redact.h"
-#include "hermes_tirith.h"
-#include "hermes_cron.h"
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+#include "slermes_tirith.h"
+#include "slermes_cron.h"
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* ============================================================================
  *  Hook pipeline appliers (defined here; declared in gw_server_internals.h).
@@ -108,7 +108,7 @@ gateway_state_t g_gw;
 /* Shared GatewayRunner: owns the faithful session-state maps (model/reasoning
  * overrides, run-generation tokens, sidecar notes, native images) that the
  * turn core (gateway_runner_run_agent_inner) reads. Created in
- * hermes_gateway_main, used by process_update. */
+ * slermes_gateway_main, used by process_update. */
 GatewayRunner *g_runner = NULL;   /* shared GatewayRunner — extern in gw_server_internals.h */
 
 /* Promoted gateway globals (declared extern in gw_server_internals.h).
@@ -991,9 +991,9 @@ void process_update(const char *platform, const char *chat_id, const char *text)
             return;
         } else if (strcmp(cmd_buf, "reload") == 0) {
             /* Re-read config (env vars already loaded at startup) */
-            hermes_config_t cfg;
-            hermes_config_load(&cfg, NULL);
-            hermes_config_load_env(&cfg);
+            slermes_config_t cfg;
+            slermes_config_load(&cfg, NULL);
+            slermes_config_load_env(&cfg);
             /* Update gateway agent config with any new values */
             if (cfg.model[0]) snprintf(g_gw.agent.llm.model, sizeof(g_gw.agent.llm.model), "%s", cfg.model);
             if (cfg.provider[0]) snprintf(g_gw.agent.llm.provider, sizeof(g_gw.agent.llm.provider), "%s", cfg.provider);
@@ -1055,7 +1055,7 @@ void process_update(const char *platform, const char *chat_id, const char *text)
                 free(paused);
             } else {
                 gateway_send(platform, chat_id,
-                    "⏸️ Hermes is paused. New work is on hold; run `/pause off` to pick things back up.");
+                    "⏸️ Slermes is paused. New work is on hold; run `/pause off` to pick things back up.");
             }
             free(modified_text);
             return;
@@ -1166,10 +1166,10 @@ typedef struct {
 } platform_def_t;
 
 
-/* Port of Python hermes_cli/gateway.py:_setup_whatsapp(). */
+/* Port of Python slermes_cli/gateway.py:_setup_whatsapp(). */
 
 
-/* Port of Python hermes_cli/gateway.py:_setup_signal(). */
+/* Port of Python slermes_cli/gateway.py:_setup_signal(). */
 
 /* Setup for API Server platform */
 
@@ -1181,15 +1181,15 @@ typedef struct {
 /* SMS setup + thread */
 
 
-/* Port of Python hermes_cli/gateway.py:_setup_feishu(). */
+/* Port of Python slermes_cli/gateway.py:_setup_feishu(). */
 /* Feishu setup */
 
 
-/* Port of Python hermes_cli/gateway.py:_setup_wecom(). */
+/* Port of Python slermes_cli/gateway.py:_setup_wecom(). */
 /* WeCom setup */
 
 
-/* Port of Python hermes_cli/gateway.py:_setup_dingtalk(). */
+/* Port of Python slermes_cli/gateway.py:_setup_dingtalk(). */
 /* DingTalk setup */
 
 
@@ -1200,7 +1200,7 @@ typedef struct {
 
 
 /* ================================================================
- *  Get port from env with HERMES_ or SLERMES_ prefix
+ *  Get port from env with SLERMES_ or SLERMES_ prefix
  * ================================================================ */
 
 
@@ -1215,7 +1215,7 @@ extern bool weixin_init(const char *token, const char *account_id);
 extern void weixin_start(void);
 extern void weixin_stop(void);
 
-/* Port of Python hermes_cli/gateway.py:_setup_weixin(). */
+/* Port of Python slermes_cli/gateway.py:_setup_weixin(). */
 
 
 /* yuanbao setup + thread */
@@ -1227,16 +1227,16 @@ extern void yuanbao_stop(void);
 
 
 
-/* Port of Python hermes_cli/dump.py:_gateway_status(). */
+/* Port of Python slermes_cli/dump.py:_gateway_status(). */
 /* ── Gateway subcommand: status ───────────────────────────────── */
 
-/* Port of Python hermes_cli/gateway.py:_gateway_list(). */
+/* Port of Python slermes_cli/gateway.py:_gateway_list(). */
 /* ── Gateway subcommand: list ─────────────────────────────────── */
 
 /* Periodic cleanup thread — evicts idle sessions every 60s */
 
 
-int hermes_gateway_main(int argc, char **argv) {
+int slermes_gateway_main(int argc, char **argv) {
     /* Subcommand dispatch */
     if (argc > 1 && argv[1] && argv[1][0] != '-') {
         if (strcmp(argv[1], "status") == 0)
@@ -1256,8 +1256,8 @@ int hermes_gateway_main(int argc, char **argv) {
     g_gw.tg_offset = 0;
 
     /* Load config to get gateway settings (overrides defaults below) */
-    hermes_config_load(&g_gw.config, NULL);
-    hermes_config_load_env(&g_gw.config);
+    slermes_config_load(&g_gw.config, NULL);
+    slermes_config_load_env(&g_gw.config);
     /* Load the authoritative gateway_config_t (per-platform `extra` settings
      * such as authorization_is_upstream / dm_policy / unauthorized_dm_behavior)
      * that the authz mixin reads. */
@@ -1303,7 +1303,7 @@ int hermes_gateway_main(int argc, char **argv) {
     pthread_mutex_init(&g_gw.pool_mutex, NULL);
     /* 5A-222: Configurable keepalive from env (matching Python _http_client_limits) */
     {
-        const char *env_keepalive = getenv("HERMES_GATEWAY_KEEPALIVE_EXPIRY");
+        const char *env_keepalive = getenv("SLERMES_GATEWAY_KEEPALIVE_EXPIRY");
         if (env_keepalive) {
             double val = atof(env_keepalive);
             if (val > 0) g_gw.pool_keepalive_expiry = val;
@@ -1318,7 +1318,7 @@ int hermes_gateway_main(int argc, char **argv) {
     {
         char db_path[GW_PATH_MAX];
         const char *home = getenv("SLERMES_HOME");
-        if (!home) home = getenv("HERMES_HOME");
+        if (!home) home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
         snprintf(db_path, sizeof(db_path), "%s/.slermes/sessions", home ? home : slermes_home_fallback());
         snprintf(g_gw.session_db_path, sizeof(g_gw.session_db_path), "%s", db_path);
@@ -1333,8 +1333,8 @@ int hermes_gateway_main(int argc, char **argv) {
     }
 
     /* Load config */
-    hermes_config_load(&g_gw.config, NULL);
-    hermes_config_load_env(&g_gw.config);
+    slermes_config_load(&g_gw.config, NULL);
+    slermes_config_load_env(&g_gw.config);
 
     /* Create default HTTP client */
     g_gw.http = http_client_new_with_retry(30, 3, 1000);
@@ -1411,8 +1411,8 @@ int hermes_gateway_main(int argc, char **argv) {
         snprintf(platforms_buf, sizeof(platforms_buf), "%s",
                  g_gw.config.gateway_platforms);
     } else {
-        /* Default: try env var HERMES_GATEWAY_PLATFORMS */
-        const char *env_platforms = getenv("HERMES_GATEWAY_PLATFORMS");
+        /* Default: try env var SLERMES_GATEWAY_PLATFORMS */
+        const char *env_platforms = getenv("SLERMES_GATEWAY_PLATFORMS");
         if (env_platforms)
             snprintf(platforms_buf, sizeof(platforms_buf), "%s", env_platforms);
         else
@@ -1516,7 +1516,7 @@ int hermes_gateway_main(int argc, char **argv) {
 
     /* Set cron notification channel from env var (format: "platform:chat_id") */
     {
-        const char *cron_chan = getenv("HERMES_CRON_NOTIFY_CHANNEL");
+        const char *cron_chan = getenv("SLERMES_CRON_NOTIFY_CHANNEL");
         if (cron_chan && cron_chan[0]) {
             cron_notify_set_channel(cron_chan);
             printf("[gateway] Cron notification channel: %s\n", cron_chan);
@@ -1532,7 +1532,7 @@ int hermes_gateway_main(int argc, char **argv) {
      * Gated by dispatch_in_gateway config (default true). */
     {
         /* Read dispatch_in_gateway from config/env */
-        const char *env_dispatch = getenv("HERMES_KANBAN_DISPATCH_IN_GATEWAY");
+        const char *env_dispatch = getenv("SLERMES_KANBAN_DISPATCH_IN_GATEWAY");
         g_gw.kanban_notifier_enabled = true;  /* default */
         if (env_dispatch && env_dispatch[0]) {
             if (strcmp(env_dispatch, "0") == 0 || strcmp(env_dispatch, "false") == 0 ||

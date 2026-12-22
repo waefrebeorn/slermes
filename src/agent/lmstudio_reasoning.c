@@ -9,7 +9,7 @@
  */
 
 #include "lmstudio_reasoning.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

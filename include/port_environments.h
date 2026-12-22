@@ -6,7 +6,7 @@
 /* pm/environments.py — dependency-environment path resolution.
  *
  * The install key, the state directory, the venv layout: every launcher and
- * `scripts/run-in-hermes-env` path needs these, and 50 reference modules import
+ * `scripts/run-in-slermes-env` path needs these, and 50 reference modules import
  * them. Paths are joined with "/" (valid on every platform the C tree runs on);
  * the oracle normalizes Python's "\" for comparison.
  *

@@ -5,8 +5,8 @@
  */
 
 #define _GNU_SOURCE
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include "json.h"
 #include <stdbool.h>
 #include <stdlib.h>
@@ -23,9 +23,9 @@
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -34,19 +34,19 @@ static const char *home_fallback_dir(const char *dotdir) {
 char *pending_dir(const char *subsystem)
 {
     if (!subsystem) {
-        hermes_log(LOG_WARNING, "port", "pending_dir: null subsystem");
-        { char _p[1024]; snprintf(_p, sizeof(_p), "%s/approvals", home_fallback_dir(".hermes")); return strdup(_p); }
+        slermes_log(LOG_WARNING, "port", "pending_dir: null subsystem");
+        { char _p[1024]; snprintf(_p, sizeof(_p), "%s/approvals", home_fallback_dir(".slermes")); return strdup(_p); }
     }
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
     char *path = malloc(4096);
     if (!path) return NULL;
     snprintf(path, 4096, "%s/approvals/%s", home, subsystem);
     struct stat st;
     if (stat(path, &st) != 0) {
-        hermes_log(LOG_DEBUG, "port", "pending_dir: creating %s", path);
+        slermes_log(LOG_DEBUG, "port", "pending_dir: creating %s", path);
     }
-    hermes_log(LOG_DEBUG, "port", "pending_dir: subsystem=%s path=%s", subsystem, path);
+    slermes_log(LOG_DEBUG, "port", "pending_dir: subsystem=%s path=%s", subsystem, path);
     return path;
 }
 
@@ -71,27 +71,27 @@ static int port_pending_cmp_created_at(const json_t **a, const json_t **b)
 char *list_pending(const char *subsystem)
 {
     if (!subsystem) {
-        hermes_log(LOG_WARNING, "port", "list_pending: null subsystem");
+        slermes_log(LOG_WARNING, "port", "list_pending: null subsystem");
         return strdup("[]");
     }
 
     char *dir = pending_dir(subsystem);
     if (!dir) {
-        hermes_log(LOG_ERROR, "port", "list_pending: pending_dir OOM");
+        slermes_log(LOG_ERROR, "port", "list_pending: pending_dir OOM");
         return strdup("[]");
     }
 
     /* If the directory itself doesn't exist, Python returns [] silently. */
     struct stat st;
     if (stat(dir, &st) != 0 || !S_ISDIR(st.st_mode)) {
-        hermes_log(LOG_DEBUG, "port", "list_pending: dir '%s' missing, returning []", dir);
+        slermes_log(LOG_DEBUG, "port", "list_pending: dir '%s' missing, returning []", dir);
         free(dir);
         return strdup("[]");
     }
 
     DIR *dp = opendir(dir);
     if (!dp) {
-        hermes_log(LOG_ERROR, "port", "list_pending: opendir('%s') failed: %s",
+        slermes_log(LOG_ERROR, "port", "list_pending: opendir('%s') failed: %s",
                    dir, strerror(errno));
         free(dir);
         return strdup("[]");
@@ -120,7 +120,7 @@ char *list_pending(const char *subsystem)
         char *jerr = NULL;
         json_t *doc = json_parse_file(fullpath, &jerr);
         if (!doc) {
-            hermes_log(LOG_WARNING, "port",
+            slermes_log(LOG_WARNING, "port",
                        "list_pending: skipping unreadable pending record '%s': %s",
                        fullpath, jerr ? jerr : "(unknown)");
             free(jerr);
@@ -133,7 +133,7 @@ char *list_pending(const char *subsystem)
             json_t **grown = realloc(records, new_cap * sizeof(*records));
             if (!grown) {
                 json_free(doc);
-                hermes_log(LOG_ERROR, "port", "list_pending: OOM growing records");
+                slermes_log(LOG_ERROR, "port", "list_pending: OOM growing records");
                 break;
             }
             records = grown;
@@ -178,7 +178,7 @@ char *list_pending(const char *subsystem)
     free(records);
 
     if (!txt) {
-        hermes_log(LOG_ERROR, "port", "list_pending: serialize failed");
+        slermes_log(LOG_ERROR, "port", "list_pending: serialize failed");
         return strdup("[]");
     }
     return txt;

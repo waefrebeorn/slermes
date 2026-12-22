@@ -11,7 +11,7 @@
  *
  * Per-turn file write verification. Tracks write_file/patch outcomes and
  * renders a failure footer at turn end. (GAP 2 from the original
- * hermes_gap_fixes.c monolith — split into a self-contained module.)
+ * slermes_gap_fixes.c monolith — split into a self-contained module.)
  */
 
 /* Max tracked mutations per turn */

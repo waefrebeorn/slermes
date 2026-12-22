@@ -11,8 +11,8 @@
  */
 
 #include "port_hosted_room_execution_policy.h"
-#include "hermes_json_strutil.h"
-#include "hermes_strutil.h"
+#include "slermes_json_strutil.h"
+#include "slermes_strutil.h"
 #include "crypto.h"
 
 #include <ctype.h>

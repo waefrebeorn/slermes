@@ -1,5 +1,5 @@
 /*
- * noc_w21_managerpro_68c845.h -- public C API for the port of upstream Hermes
+ * noc_w21_managerpro_68c845.h -- public C API for the port of upstream Slermes
  *   agent/checkpoints/manager_profile_rename.py (gate w21_managerpro_68c845).
  *
  * Ported: the ledger rekey of _rebase_ledger_paths (Windows PurePath
@@ -11,7 +11,7 @@
 #ifndef NOC_W21_MANAGERPRO_68C845_H
 #define NOC_W21_MANAGERPRO_68C845_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

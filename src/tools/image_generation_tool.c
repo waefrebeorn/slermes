@@ -9,8 +9,8 @@
 
 #include "port_image_generation_tool.h"
 #include "image_gen_path.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include "fal_common.h"
 #include <stdlib.h>
 #include <string.h>
@@ -305,14 +305,14 @@ static const fal_model_t *fal_find_model(const char *model_id)
 /* PoP: image_gen_resolve_managed_fal_gateway @ tools/image_generation_tool.py:_resolve_managed_fal_gateway */
 json_t *image_gen_resolve_managed_fal_gateway(void)
 {
-    hermes_log(LOG_DEBUG, "port", "image_gen_resolve_managed_fal_gateway called");
+    slermes_log(LOG_DEBUG, "port", "image_gen_resolve_managed_fal_gateway called");
 
     /* 1. Check if direct FAL credentials available and user doesn't prefer gateway */
     const char *fal_key = getenv("FAL_KEY");
-    const char *prefers_gw = getenv("HERMES_PREFERS_GATEWAY_IMAGE_GEN");
+    const char *prefers_gw = getenv("SLERMES_PREFERS_GATEWAY_IMAGE_GEN");
 
     if (fal_key && strlen(fal_key) > 0 && (!prefers_gw || strcmp(prefers_gw, "true") != 0)) {
-        hermes_log(LOG_DEBUG, "port", "Direct FAL_KEY available, skipping managed gateway");
+        slermes_log(LOG_DEBUG, "port", "Direct FAL_KEY available, skipping managed gateway");
         return NULL;  /* Use direct FAL */
     }
 
@@ -320,19 +320,19 @@ json_t *image_gen_resolve_managed_fal_gateway(void)
     /* Note: In the Python this calls resolve_managed_tool_gateway("fal-queue") from tools.gateway.resolver.
      * In C, we check for managed gateway env vars that would be set by the gateway infrastructure.
      */
-    const char *managed_gateway_origin = getenv("HERMES_MANAGED_FAL_GATEWAY_ORIGIN");
-    const char *nous_user_token = getenv("HERMES_NOUX_USER_TOKEN");
+    const char *managed_gateway_origin = getenv("SLERMES_MANAGED_FAL_GATEWAY_ORIGIN");
+    const char *nous_user_token = getenv("SLERMES_NOUX_USER_TOKEN");
 
     if (managed_gateway_origin && strlen(managed_gateway_origin) > 0 &&
         nous_user_token && strlen(nous_user_token) > 0) {
         json_t *gateway = json_object();
         json_object_set(gateway, "gateway_origin", json_new_string(managed_gateway_origin));
         json_object_set(gateway, "nous_user_token", json_new_string(nous_user_token));
-        hermes_log(LOG_DEBUG, "port", "Resolved managed FAL gateway: %s", managed_gateway_origin);
+        slermes_log(LOG_DEBUG, "port", "Resolved managed FAL gateway: %s", managed_gateway_origin);
         return gateway;
     }
 
-    hermes_log(LOG_DEBUG, "port", "No managed FAL gateway available");
+    slermes_log(LOG_DEBUG, "port", "No managed FAL gateway available");
     return NULL;
 }
 
@@ -348,7 +348,7 @@ json_t *image_gen_submit_fal_request(const char *model, json_t *arguments)
         return err;
     }
 
-    hermes_log(LOG_INFO, "port", "image_gen_submit_fal_request: model=%s", model);
+    slermes_log(LOG_INFO, "port", "image_gen_submit_fal_request: model=%s", model);
 
     /* Build request body */
     char *args_json = json_dumps(arguments, 0);
@@ -414,7 +414,7 @@ json_t *image_gen_submit_fal_request(const char *model, json_t *arguments)
     snprintf(auth_hdr, sizeof(auth_hdr), "Authorization: Key %s", auth_token);
 
     /* Submit the request */
-    hermes_log(LOG_DEBUG, "port", "POST %s", url);
+    slermes_log(LOG_DEBUG, "port", "POST %s", url);
     http_resp_t *resp = http_post_json_auth(h, url, body, auth_hdr);
     free(body);
 
@@ -426,7 +426,7 @@ json_t *image_gen_submit_fal_request(const char *model, json_t *arguments)
     }
 
     if (resp->status != 200 && resp->status != 202) {
-        hermes_log(LOG_ERROR, "port", "FAL submit failed: HTTP %d: %s", resp->status, resp->body ? resp->body : "no body");
+        slermes_log(LOG_ERROR, "port", "FAL submit failed: HTTP %d: %s", resp->status, resp->body ? resp->body : "no body");
         json_t *err = json_object();
         json_object_set(err, "error", json_new_string(fal_error_from_http(resp)));
         http_resp_free(resp);
@@ -520,12 +520,12 @@ json_t *image_gen_submit_fal_request(const char *model, json_t *arguments)
 
 json_t *image_gen_resolve_fal_model(void)
 {
-    hermes_log(LOG_DEBUG, "port", "image_gen_resolve_fal_model called");
+    slermes_log(LOG_DEBUG, "port", "image_gen_resolve_fal_model called");
 
     const char *model_id = NULL;
 
     /* 1. Check config.yaml for image_gen.model */
-    const char *configured = getenv("HERMES_IMAGE_GEN_MODEL");
+    const char *configured = getenv("SLERMES_IMAGE_GEN_MODEL");
     if (configured && strlen(configured) > 0) {
         model_id = configured;
     }
@@ -546,7 +546,7 @@ json_t *image_gen_resolve_fal_model(void)
     /* 4. Validate model exists */
     const fal_model_t *model = fal_find_model(model_id);
     if (!model) {
-        hermes_log(LOG_WARNING, "port", "Unknown FAL model '%s', falling back to %s",
+        slermes_log(LOG_WARNING, "port", "Unknown FAL model '%s', falling back to %s",
                    model_id, DEFAULT_MODEL);
         model = fal_find_model(DEFAULT_MODEL);
         model_id = DEFAULT_MODEL;
@@ -666,7 +666,7 @@ json_t *image_gen_upscale_image(const char *image_url, const char *original_prom
 {
     if (!image_url || !original_prompt) return NULL;
 
-    hermes_log(LOG_INFO, "port", "image_gen_upscale_image: upscaling with Clarity Upscaler");
+    slermes_log(LOG_INFO, "port", "image_gen_upscale_image: upscaling with Clarity Upscaler");
 
     json_t *upscaler_args = json_object();
     json_object_set(upscaler_args, "image_url", json_new_string(image_url));
@@ -708,11 +708,11 @@ json_t *image_gen_active_terminal_env(const char *task_id)
      */
     if (!task_id) task_id = "default";
 
-    hermes_log(LOG_DEBUG, "port", "image_gen_active_terminal_env: task_id=%s", task_id);
+    slermes_log(LOG_DEBUG, "port", "image_gen_active_terminal_env: task_id=%s", task_id);
 
     /* Try to get from environment first (set by terminal tool) */
     char env_key[128];
-    snprintf(env_key, sizeof(env_key), "HERMES_TERMINAL_ENV_%s", task_id);
+    snprintf(env_key, sizeof(env_key), "SLERMES_TERMINAL_ENV_%s", task_id);
     const char *backend = getenv(env_key);
     if (!backend) backend = getenv("TERMINAL_ENV");
 
@@ -724,7 +724,7 @@ json_t *image_gen_active_terminal_env(const char *task_id)
     }
 
     /* Remote home path if applicable */
-    const char *remote_home = getenv("HERMES_REMOTE_HOME");
+    const char *remote_home = getenv("SLERMES_REMOTE_HOME");
     if (remote_home) {
         json_object_set(env, "_remote_home", json_new_string(remote_home));
     }
@@ -757,9 +757,9 @@ char *image_gen_agent_cache_base_for_env(json_t *env)
         if (remote && json_is_string(remote)) {
             const char *val = json_string_value(remote);
             if (val && *val) {
-                char *result = malloc(strlen(val) + 8);  /* + "/.hermes" */
+                char *result = malloc(strlen(val) + 8);  /* + "/.slermes" */
                 if (result) {
-                    snprintf(result, strlen(val) + 8, "%s/.hermes", val);
+                    snprintf(result, strlen(val) + 8, "%s/.slermes", val);
                     return result;
                 }
             }
@@ -772,7 +772,7 @@ char *image_gen_agent_cache_base_for_env(json_t *env)
             if (strcmp(b, "docker") == 0 ||
                 strcmp(b, "singularity") == 0 ||
                 strcmp(b, "modal") == 0) {
-                return strdup("/root/.hermes");
+                return strdup("/root/.slermes");
             }
         }
     }
@@ -783,10 +783,10 @@ char *image_gen_agent_cache_base_for_env(json_t *env)
         if (strcmp(terminal_env, "docker") == 0 ||
             strcmp(terminal_env, "singularity") == 0 ||
             strcmp(terminal_env, "modal") == 0) {
-            return strdup("/root/.hermes");
+            return strdup("/root/.slermes");
         }
         if (strcmp(terminal_env, "ssh") == 0) {
-            return strdup("~/.hermes");
+            return strdup("~/.slermes");
         }
     }
 
@@ -842,7 +842,7 @@ void image_gen_force_artifact_sync(json_t *env)
         if (sync_fn) {
             /* Force-resync call path with force=true.
              * Here we just log that sync would be triggered. */
-            hermes_log(LOG_DEBUG, "port", "image_gen_force_artifact_sync: would trigger sync_manager.sync(force=True)");
+            slermes_log(LOG_DEBUG, "port", "image_gen_force_artifact_sync: would trigger sync_manager.sync(force=True)");
         }
     }
 }
@@ -1035,13 +1035,13 @@ json_t *maybe_route_managed_krea(const char *prompt, const char *aspect_ratio,
      */
 
     /* Check if provider is explicitly krea (handled elsewhere) */
-    const char *provider = getenv("HERMES_IMAGE_GEN_PROVIDER");
+    const char *provider = getenv("SLERMES_IMAGE_GEN_PROVIDER");
     if (provider && strcmp(provider, "krea") == 0) {
         return NULL;
     }
 
     /* Check configured model is native krea */
-    const char *configured_model = getenv("HERMES_IMAGE_GEN_MODEL");
+    const char *configured_model = getenv("SLERMES_IMAGE_GEN_MODEL");
     if (!configured_model) return NULL;
 
     char *normalized = image_gen_normalize_krea_model(configured_model);
@@ -1052,13 +1052,13 @@ json_t *maybe_route_managed_krea(const char *prompt, const char *aspect_ratio,
     free(normalized);
 
     /* Check managed Krea gateway availability */
-    const char *krea_gateway = getenv("HERMES_MANAGED_KREA_GATEWAY_ORIGIN");
-    const char *krea_token = getenv("HERMES_NOUX_USER_TOKEN");
+    const char *krea_gateway = getenv("SLERMES_MANAGED_KREA_GATEWAY_ORIGIN");
+    const char *krea_token = getenv("SLERMES_NOUX_USER_TOKEN");
     if (!krea_gateway || !krea_token || strlen(krea_gateway) == 0 || strlen(krea_token) == 0) {
         return NULL;
     }
 
-    hermes_log(LOG_DEBUG, "port", "Routing to managed Krea gateway");
+    slermes_log(LOG_DEBUG, "port", "Routing to managed Krea gateway");
 
     /* Build request */
     json_t *kwargs = json_object();
@@ -1112,11 +1112,11 @@ char *image_gen_handle_image_generate(json_t *args, json_t *kw)
 
     /* Route to plugin provider if configured */
     json_t *dispatched = NULL;
-    const char *provider = getenv("HERMES_IMAGE_GEN_PROVIDER");
+    const char *provider = getenv("SLERMES_IMAGE_GEN_PROVIDER");
     if (provider && strlen(provider) > 0) {
         /* In Python: _dispatch_to_plugin_provider()
          * In C: real dispatch check — provider resolved from env, routed here. */
-        hermes_log(LOG_DEBUG, "port", "Dispatching to plugin provider: %s", provider);
+        slermes_log(LOG_DEBUG, "port", "Dispatching to plugin provider: %s", provider);
         /* Actual plugin provider call would occur here. */
     }
 
@@ -1281,7 +1281,7 @@ bool image_gen_check_fal_api_key(void)
 /* PoP: image_gen_build_no_backend_setup_message @ tools/image_generation_tool.py:_build_no_backend_setup_message */
 char *image_gen_build_no_backend_setup_message(void)
 {
-    const char *managed_str = getenv("HERMES_MANAGED_NOUS_TOOLS_ENABLED");
+    const char *managed_str = getenv("SLERMES_MANAGED_NOUS_TOOLS_ENABLED");
     bool managed = managed_str && strcmp(managed_str, "true") == 0;
 
     /* Calculate required size */
@@ -1291,9 +1291,9 @@ char *image_gen_build_no_backend_setup_message(void)
     size_t gw_len = managed ? 0 : strlen("  - Managed FAL gateway unavailable\n");
     size_t action_len = strlen("\nTo enable image generation, do one of:\n"
         "  1. Get a free API key at https://fal.ai and set FAL_KEY=<your-key> (then restart the session)\n");
-    size_t managed_action_len = managed ? strlen("  2. Sign in to a Nous account that has the managed FAL gateway enabled (`hermes setup`)\n") : 0;
-    size_t plugin_len = strlen("  2. Configure a different image_gen provider via `hermes tools` → Image Generation "
-        "(run `hermes plugins list` to see installed backends)\n");
+    size_t managed_action_len = managed ? strlen("  2. Sign in to a Nous account that has the managed FAL gateway enabled (`slermes setup`)\n") : 0;
+    size_t plugin_len = strlen("  2. Configure a different image_gen provider via `slermes tools` → Image Generation "
+        "(run `slermes plugins list` to see installed backends)\n");
 
     size_t total = base_len + req_len + gw_len + action_len + managed_action_len + plugin_len + 1;
     char *result = malloc(total);
@@ -1312,11 +1312,11 @@ char *image_gen_build_no_backend_setup_message(void)
         "  1. Get a free API key at https://fal.ai and set FAL_KEY=<your-key> (then restart the session)\n");
     if (managed) {
         p += snprintf(p, total - (p - result),
-            "  2. Sign in to a Nous account that has the managed FAL gateway enabled (`hermes setup`)\n");
+            "  2. Sign in to a Nous account that has the managed FAL gateway enabled (`slermes setup`)\n");
     }
     p += snprintf(p, total - (p - result),
-        "  2. Configure a different image_gen provider via `hermes tools` → Image Generation "
-        "(run `hermes plugins list` to see installed backends)\n");
+        "  2. Configure a different image_gen provider via `slermes tools` → Image Generation "
+        "(run `slermes plugins list` to see installed backends)\n");
 
     return result;
 }
@@ -1385,7 +1385,7 @@ char *active_image_capabilities(void)
         json_object_set(caps, "openai", json_new_string("available"));
     }
     json_object_set(caps, "stable_diffusion", json_new_string("available"));
-    hermes_log(LOG_DEBUG, "port", "active_image_capabilities: queried");
+    slermes_log(LOG_DEBUG, "port", "active_image_capabilities: queried");
     return json_dumps(caps, 0);
 }
 
@@ -1400,7 +1400,7 @@ char *build_dynamic_image_schema(void)
     json_object_set(props, "height", json_object());
     json_object_set(props, "style", json_object());
     json_object_set(schema, "properties", props);
-    hermes_log(LOG_DEBUG, "port", "build_dynamic_image_schema: built");
+    slermes_log(LOG_DEBUG, "port", "build_dynamic_image_schema: built");
     return json_dumps(schema, 0);
 }
 
@@ -1410,7 +1410,7 @@ char *build_fal_edit_payload(const char *model_id, const char *prompt,
 {
     (void)model_id; (void)prompt; (void)image_urls; (void)aspect_ratio;
     (void)seed; (void)overrides;
-    hermes_log(LOG_WARNING, "port",
+    slermes_log(LOG_WARNING, "port",
         "build_fal_edit_payload: deprecated; use image_gen_build_fal_edit_payload");
     return strdup("{\"error\": \"use image_gen_build_fal_edit_payload\"}");
 }
@@ -1429,10 +1429,10 @@ int image_gen_load_fal_client(void)
     const char *fal_key = getenv("FAL_KEY");
     if (fal_key && fal_key[0]) {
         loaded = true;
-        hermes_log(LOG_INFO, "port", "image_gen_load_fal_client: FAL_KEY found, client ready");
+        slermes_log(LOG_INFO, "port", "image_gen_load_fal_client: FAL_KEY found, client ready");
         return 1;
     }
-    hermes_log(LOG_WARNING, "port", "image_gen_load_fal_client: no FAL_KEY configured");
+    slermes_log(LOG_WARNING, "port", "image_gen_load_fal_client: no FAL_KEY configured");
     return 0;
 }
 
@@ -1470,7 +1470,7 @@ json_t *image_gen_get_managed_fal_client(json_t *managed_gateway)
     json_set(result, "nous_user_token", json_string(token));
     json_set(result, "fal_loaded", json_bool(true));
 
-    hermes_log(LOG_INFO, "port", "image_gen_get_managed_fal_client: origin=%s", origin);
+    slermes_log(LOG_INFO, "port", "image_gen_get_managed_fal_client: origin=%s", origin);
     return result;
 }
 
@@ -1480,14 +1480,14 @@ json_t *image_gen_get_managed_fal_client(json_t *managed_gateway)
 char *image_gen_read_configured_image_model(void)
 {
     /* Check environment variable first */
-    const char *env_model = getenv("HERMES_IMAGE_GEN_MODEL");
+    const char *env_model = getenv("SLERMES_IMAGE_GEN_MODEL");
     if (env_model && env_model[0]) {
-        hermes_log(LOG_DEBUG, "port", "image_gen_read_configured_image_model: env=%s", env_model);
+        slermes_log(LOG_DEBUG, "port", "image_gen_read_configured_image_model: env=%s", env_model);
         return strdup(env_model);
     }
 
     /* Default FAL model */
-    hermes_log(LOG_DEBUG, "port", "image_gen_read_configured_image_model: using default");
+    slermes_log(LOG_DEBUG, "port", "image_gen_read_configured_image_model: using default");
     return strdup("fal-ai/flux-2/klein/9b");
 }
 
@@ -1496,14 +1496,14 @@ char *image_gen_read_configured_image_model(void)
  * Reads image_gen.provider from config. Returns provider name or NULL (defaults to "fal"). */
 char *image_gen_read_configured_image_provider(void)
 {
-    const char *env_provider = getenv("HERMES_IMAGE_GEN_PROVIDER");
+    const char *env_provider = getenv("SLERMES_IMAGE_GEN_PROVIDER");
     if (env_provider && env_provider[0]) {
-        hermes_log(LOG_DEBUG, "port", "image_gen_read_configured_image_provider: env=%s", env_provider);
+        slermes_log(LOG_DEBUG, "port", "image_gen_read_configured_image_provider: env=%s", env_provider);
         return strdup(env_provider);
     }
 
     /* Default provider is FAL */
-    hermes_log(LOG_DEBUG, "port", "image_gen_read_configured_image_provider: using default fal");
+    slermes_log(LOG_DEBUG, "port", "image_gen_read_configured_image_provider: using default fal");
     return strdup("fal");
 }
 
@@ -1536,9 +1536,9 @@ int tools_image_generation_tool_u_dispatch_to_plugin_provider(const char *arg) {
     return 0;
 }
 
-/* ── hermes_cli/tools_config.py:_fal_model_catalog ─────────────────────── */
+/* ── slermes_cli/tools_config.py:_fal_model_catalog ─────────────────────── */
 
-/* PoP: tools_config_fal_model_catalog @ hermes_cli/tools_config_providers.py:_fal_model_catalog */
+/* PoP: tools_config_fal_model_catalog @ slermes_cli/tools_config_providers.py:_fal_model_catalog */
 /* Lazy-load the FAL model catalog: fills *catalog_out with
  * {model_id: {display, speed, strengths, price}} and *default_model with the
  * module DEFAULT_MODEL. Returns false when the catalog table is empty. */

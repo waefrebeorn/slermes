@@ -1,7 +1,7 @@
 /* noc_w19_prunerewri_17bd63.h - public C API for persistence/sqlite/conversation/_store/prune_rewrite.py port. */
 #ifndef NOC_W19_PRUNEREWRI_17BD63_H
 #define NOC_W19_PRUNEREWRI_17BD63_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

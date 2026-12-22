@@ -5,8 +5,8 @@
  * subagents touch the same file. Thread-safe via pthreads.
  */
 
-#ifndef HERMES_FILE_STATE_H
-#define HERMES_FILE_STATE_H
+#ifndef SLERMES_FILE_STATE_H
+#define SLERMES_FILE_STATE_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -69,11 +69,11 @@ void fs_known_reads(const char *task_id, char out[][256], int *out_count);
 /** fs_clear() — Reset all state. Intended for tests. */
 void fs_clear(void);
 
-/** fs_is_disabled() — True if HERMES_DISABLE_FILE_STATE_GUARD=1. */
+/** fs_is_disabled() — True if SLERMES_DISABLE_FILE_STATE_GUARD=1. */
 bool fs_is_disabled(void);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* HERMES_FILE_STATE_H */
+#endif /* SLERMES_FILE_STATE_H */

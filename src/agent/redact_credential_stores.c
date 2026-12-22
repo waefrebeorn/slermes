@@ -1,5 +1,5 @@
 /*
- * redact_credential_stores.c — C port of upstream Hermes agent/redact_credential_stores.py.
+ * redact_credential_stores.c — C port of upstream Slermes agent/redact_credential_stores.py.
  *
  * PoP: w18_redactcred_108d32_aws_keys @ agent/redact_credential_stores.py:aws_credential_process_keys
  * PoP: w18_redactcred_108d32_outside @ agent/redact_credential_stores.py:outside_spans

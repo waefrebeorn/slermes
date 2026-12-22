@@ -11,7 +11,7 @@
 #ifndef NOC_W21_AGENTRUNTI_DF442E_H
 #define NOC_W21_AGENTRUNTI_DF442E_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Current wording (_INTERRUPTED_PLACEHOLDER). Never NULL, never freed. */
 const char *w21_agentrunti_df442e_interrupted_placeholder(void);

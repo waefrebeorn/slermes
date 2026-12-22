@@ -2,9 +2,9 @@
  * xai_video_tools.c — canonical C11 port of tools/xai_video_tools.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
-#include "hermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_core_types.h"
 #include "registry.h"
 #include "libhttp/http.h"
 
@@ -65,7 +65,7 @@ int tools_xai_video_tools_u_provider_not_configured_error(const char *arg) {
     json_set(o, "success", json_bool(false));
     json_set(o, "error", json_string(
         "xAI video edit/extend tools require `video_gen.provider` to be "
-        "configured as `xai` via `hermes tools` -> Video Generation."));
+        "configured as `xai` via `slermes tools` -> Video Generation."));
     json_set(o, "error_type", json_string("provider_not_configured"));
     json_set(o, "provider", json_string("xai"));
     char *s = json_serialize(o);
@@ -151,7 +151,7 @@ int tools_xai_video_tools_u_handle_xai_video_extend(const char *arg) {
 #define XVT_POLL_SLEEP_MS 2000
 
 static const char *XVT_AUTH_REQUIRED =
-    "No xAI credentials found. Sign in via `hermes auth add xai-oauth` "
+    "No xAI credentials found. Sign in via `slermes auth add xai-oauth` "
     "(SuperGrok / Premium+) or set XAI_API_KEY from https://console.x.ai/.";
 
 static char *xvt_err(const char *msg, const char *type, const char *prompt) {
@@ -168,7 +168,7 @@ static char *xvt_err(const char *msg, const char *type, const char *prompt) {
 /* "video_gen:" -> "provider:" out of the profile's config.yaml, by text (no yaml dependency). */
 static char *xvt_video_gen_provider(void) {
     char home[1024], path[1200];
-    hermes_get_home(home, sizeof home);
+    slermes_get_home(home, sizeof home);
     if (!home[0]) return NULL;
     snprintf(path, sizeof path, "%s/config.yaml", home);
 
@@ -205,7 +205,7 @@ static char *xvt_video_gen_provider(void) {
 }
 
 static bool xvt_provider_is_xai(void) {
-    const char *env = getenv("HERMES_VIDEO_GEN_PROVIDER");
+    const char *env = getenv("SLERMES_VIDEO_GEN_PROVIDER");
     if (env && *env) return strcasecmp(env, "xai") == 0;
     char *v = xvt_video_gen_provider();
     bool ok = v && strcasecmp(v, "xai") == 0;
@@ -349,7 +349,7 @@ static char *xvt_run(const char *args_json, const char *op, const char *endpoint
         json_t *o = json_object();
         json_set(o, "success", json_bool(false));
         json_set(o, "error", json_string("xAI video edit/extend tools require `video_gen.provider` "
-                                         "to be configured as `xai` via `hermes tools` -> Video Generation."));
+                                         "to be configured as `xai` via `slermes tools` -> Video Generation."));
         json_set(o, "error_type", json_string("provider_not_configured"));
         json_set(o, "provider", json_string("xai"));
         char *t = json_serialize(o);

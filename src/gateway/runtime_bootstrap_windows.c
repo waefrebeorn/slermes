@@ -128,8 +128,8 @@ json_t *w34_runtimeboo_7f06de_refused_owner_remedy(const json_t *req) {
     if (reason && !strcmp(reason, REFUSED_ELEVATED)) {
         static const char *const fmt =
             "The running gateway (PID %s) was started as administrator, so this non-elevated "
-            "app cannot reach it. Stop it from an administrator prompt (hermes gateway stop), then "
-            "start Hermes without elevation";
+            "app cannot reach it. Stop it from an administrator prompt (slermes gateway stop), then "
+            "start Slermes without elevation";
         need = strlen(fmt) + strlen(pid_text) + 1;
         buf = (char *)malloc(need);
         if (!buf) return json_null();
@@ -137,7 +137,7 @@ json_t *w34_runtimeboo_7f06de_refused_owner_remedy(const json_t *req) {
     } else {
         static const char *const fmt =
             "The running gateway (PID %s) runs in another Windows logon session (%s, e.g. a "
-            "boot-time scheduled task), so this app cannot reach it. Stop it (hermes gateway stop from an "
+            "boot-time scheduled task), so this app cannot reach it. Stop it (slermes gateway stop from an "
             "administrator prompt) and let only one auto-start task launch the gateway";
         if (has_session) {
             char sess[64];

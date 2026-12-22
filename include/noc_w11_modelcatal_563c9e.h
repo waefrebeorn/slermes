@@ -2,7 +2,7 @@
 #define NOC_W11_MODELCATAL_563C9E_H
 
 /* C API for the acp_adapter/model_catalog.py port (gate w11_modelcatal_563c9e). */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* encode_model_choice(provider, model) -> malloc'd str */
 char *w11_modelcatal_563c9e_encode_model_choice(const char *provider, const char *model);

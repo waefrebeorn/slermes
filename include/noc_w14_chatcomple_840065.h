@@ -2,7 +2,7 @@
 #define NOC_W14_CHATCOMPLE_840065_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Faithful C11 port of upstream agent/chat_completion_local.py. */
 

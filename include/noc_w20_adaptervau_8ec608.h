@@ -1,7 +1,7 @@
 #ifndef NOC_W20_ADAPTERVAU_8EC608_H
 #define NOC_W20_ADAPTERVAU_8EC608_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -13,11 +13,11 @@ extern "C" {
  *
  * Only the turn's author may open the modal, the code is never posted or
  * logged, and the modal title/label are cut to Discord's UTF-16 field budget.
- * discord.py, the shared _HermesView base and the i18n catalog stay upstream;
+ * discord.py, the shared _SlermesView base and the i18n catalog stay upstream;
  * the localized notice/footer strings are the keys this card selects.
  */
 
-/* _INPUT_ID ("hermes_vault_code_value"), _MODAL_TEXT_LIMIT (45) and
+/* _INPUT_ID ("slermes_vault_code_value"), _MODAL_TEXT_LIMIT (45) and
  * _HINT_LIMIT (300). */
 const char *w20_adaptervau_8ec608_input_id(void);
 int w20_adaptervau_8ec608_modal_text_limit(void);

@@ -1,6 +1,6 @@
 #ifndef NOC_W9_STATUSLOCK_CE2CE2_H
 #define NOC_W9_STATUSLOCK_CE2CE2_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of gateway/status_lock_dir.py — scoped-lock-dir report state. */
 void    w9_statuslock_ce2ce2_reset(void);

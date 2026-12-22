@@ -12,15 +12,15 @@
  * PoP: faithful port of tools/kanban_tools.py handlers.
  */
 
-#include "hermes_kanban.h"
-#include "hermes_json.h"
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
+#include "slermes_kanban.h"
+#include "slermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
 #include "kanban_db.h"
 #include "base64.h"
 #include "libhttp/http.h"
 
-/* src/hermes_cli/kanban_db.c -- the review transitions; no header declares them. */
+/* src/slermes_cli/kanban_db.c -- the review transitions; no header declares them. */
 int kanban_request_changes(const char *task_id, const char *reason,
                            char *out_impl, size_t out_sz);
 int kanban_request_review(sqlite3 *conn, const char *task_id, const char *summary,
@@ -43,17 +43,17 @@ int kanban_request_review(sqlite3 *conn, const char *task_id, const char *summar
 /* ---- scoping helpers (ported from kanban_tools.py) ---- */
 
 static bool kanban_mode(void) {
-    return getenv("HERMES_KANBAN_TASK") != NULL;
+    return getenv("SLERMES_KANBAN_TASK") != NULL;
 }
 static bool kanban_orchestrator(void) {
-    return getenv("HERMES_KANBAN_TASK") == NULL;
+    return getenv("SLERMES_KANBAN_TASK") == NULL;
 }
 static const char *default_task_id(const char *arg) {
     if (arg && *arg) return arg;
-    return getenv("HERMES_KANBAN_TASK");
+    return getenv("SLERMES_KANBAN_TASK");
 }
 static const char *enforce_ownership(const char *tid) {
-    const char *env_tid = getenv("HERMES_KANBAN_TASK");
+    const char *env_tid = getenv("SLERMES_KANBAN_TASK");
     if (!env_tid) return NULL;
     if (strcmp(tid, env_tid) != 0) return "worker is scoped to a different task";
     return NULL;
@@ -74,7 +74,7 @@ static char *handle_show(const char *args_json, const char *task_id) {
     const char *tid = default_task_id(json_get_str(args, "task_id", ""));
     if (!tid || !*tid) {
         json_free(args);
-        return strdup("{\"error\":\"task_id is required (or set HERMES_KANBAN_TASK)\"}");
+        return strdup("{\"error\":\"task_id is required (or set SLERMES_KANBAN_TASK)\"}");
     }
     json_t *task = kanban_show_task(tid);   /* upstream shape: {task, parents, unsatisfied_parents, ...} */
     if (!task) {
@@ -294,7 +294,7 @@ static char *handle_comment(const char *args_json, const char *task_id) {
 static char *handle_create(const char *args_json, const char *task_id) {
     (void)task_id;
     if (!kanban_orchestrator())
-        return strdup("{\"error\":\"Kanban orchestration blocked: sub-agent scope (HERMES_KANBAN_TASK set)\"}");
+        return strdup("{\"error\":\"Kanban orchestration blocked: sub-agent scope (SLERMES_KANBAN_TASK set)\"}");
     json_t *args = json_parse(args_json, NULL);
     if (!args) return strdup("{\"error\":\"Invalid JSON\"}");
     kanban_task_spec_t spec;
@@ -318,7 +318,7 @@ static char *handle_create(const char *args_json, const char *task_id) {
         json_free(args);
         return strdup("{\"error\":\"initial_status must be one of: blocked, running\"}");
     }
-    spec.created_by = getenv("HERMES_PROFILE");
+    spec.created_by = getenv("SLERMES_PROFILE");
     if (!spec.created_by || !*spec.created_by) spec.created_by = "worker";
     if (!*spec.title || !*spec.assignee) {
         json_free(args);
@@ -419,7 +419,7 @@ static char *handle_link(const char *args_json, const char *task_id) {
 /* ==================================================================
  *  Attachments and the review handoff.
  *
- *  The engine (src/hermes_cli/kanban_tasks.c, kanban_db.c) already implements
+ *  The engine (src/slermes_cli/kanban_tasks.c, kanban_db.c) already implements
  *  kdb_add_attachment / kdb_list_attachments / kanban_request_review; these
  *  handlers are the tool-facing half, with the same worker scoping the other
  *  kanban handlers use.
@@ -436,7 +436,7 @@ static char *handle_attachments(const char *args_json, const char *task_id) {
     (void)task_id;
     json_t *args = json_parse(args_json ? args_json : "{}", NULL);
     const char *tid = default_task_id(args ? json_get_str(args, "task_id", "") : NULL);
-    if (!tid || !*tid) { json_free(args); return kb_err("task_id is required (or set HERMES_KANBAN_TASK)"); }
+    if (!tid || !*tid) { json_free(args); return kb_err("task_id is required (or set SLERMES_KANBAN_TASK)"); }
     const char *scope = enforce_ownership(tid);
     if (scope) { json_free(args); return kb_err(scope); }
 
@@ -486,7 +486,7 @@ static char *handle_attach(const char *args_json, const char *task_id) {
     const char *b64 = args ? json_get_str(args, "content_base64", "") : "";
     const char *ctype = args ? json_get_str(args, "content_type", "") : "";
 
-    if (!tid || !*tid) { json_free(args); return kb_err("task_id is required (or set HERMES_KANBAN_TASK)"); }
+    if (!tid || !*tid) { json_free(args); return kb_err("task_id is required (or set SLERMES_KANBAN_TASK)"); }
     if (!name || !*name) { json_free(args); return kb_err("filename is required"); }
     if (!b64 || !*b64) { json_free(args); return kb_err("content_base64 is required"); }
     const char *scope = enforce_ownership(tid);
@@ -505,7 +505,7 @@ static char *handle_attach(const char *args_json, const char *task_id) {
         free(bytes); json_free(args); return kb_err("task_id is not a valid path component");
     }
     char home[1024], dir[1200], stored[1600];
-    hermes_get_home(home, sizeof home);
+    slermes_get_home(home, sizeof home);
     /* mkdir(2) creates one level: build the chain, ignoring EEXIST at each step. */
     snprintf(dir, sizeof dir, "%s/kanban", home);
     mkdir(dir, 0755);
@@ -529,7 +529,7 @@ static char *handle_attach(const char *args_json, const char *task_id) {
     if (!conn) { json_free(args); return kb_err("cannot open the kanban board"); }
     int rc = kdb_add_attachment(conn, tid, leaf_name(name), stored,
                                 ctype && *ctype ? ctype : "application/octet-stream",
-                                (long)nbytes, getenv("HERMES_PROFILE") ? getenv("HERMES_PROFILE") : "hermes");
+                                (long)nbytes, getenv("SLERMES_PROFILE") ? getenv("SLERMES_PROFILE") : "slermes");
     kdb_close(conn);
 
     if (rc <= 0) { json_free(args); return kb_err("the board rejected the attachment (unknown task?)"); }
@@ -557,7 +557,7 @@ static char *handle_attach_url(const char *args_json, const char *task_id) {
     const char *name = args ? json_get_str(args, "filename", "") : "";
     const char *ctype = args ? json_get_str(args, "content_type", "") : "";
 
-    if (!tid || !*tid) { json_free(args); return kb_err("task_id is required (or set HERMES_KANBAN_TASK)"); }
+    if (!tid || !*tid) { json_free(args); return kb_err("task_id is required (or set SLERMES_KANBAN_TASK)"); }
     if (!url || !*url) { json_free(args); return kb_err("url is required"); }
     if (strncmp(url, "http://", 7) != 0 && strncmp(url, "https://", 8) != 0) {
         json_free(args); return kb_err("url must be http:// or https://");
@@ -601,7 +601,7 @@ static char *handle_attach_url(const char *args_json, const char *task_id) {
     }
 
     char home[1024], dir[1200], stored[1600];
-    hermes_get_home(home, sizeof home);
+    slermes_get_home(home, sizeof home);
     snprintf(dir, sizeof dir, "%s/kanban", home);              mkdir(dir, 0755);
     snprintf(dir, sizeof dir, "%s/kanban/attachments", home);  mkdir(dir, 0755);
     snprintf(dir, sizeof dir, "%s/kanban/attachments/%s", home, tid); mkdir(dir, 0755);
@@ -623,7 +623,7 @@ static char *handle_attach_url(const char *args_json, const char *task_id) {
     if (!conn) { json_free(args); return kb_err("cannot open the kanban board"); }
     int rc = kdb_add_attachment(conn, tid, leaf_name(name), stored,
                                 ctype && *ctype ? ctype : "application/octet-stream",
-                                (long)nbytes, getenv("HERMES_PROFILE") ? getenv("HERMES_PROFILE") : "hermes");
+                                (long)nbytes, getenv("SLERMES_PROFILE") ? getenv("SLERMES_PROFILE") : "slermes");
     kdb_close(conn);
     if (rc <= 0) { json_free(args); return kb_err("the board rejected the attachment (unknown task?)"); }
 
@@ -648,7 +648,7 @@ static char *handle_request_changes(const char *args_json, const char *task_id) 
     const char *tid = default_task_id(args ? json_get_str(args, "task_id", "") : NULL);
     const char *reason = args ? json_get_str(args, "reason", "") : "";
 
-    if (!tid || !*tid) { json_free(args); return kb_err("task_id is required (or set HERMES_KANBAN_TASK)"); }
+    if (!tid || !*tid) { json_free(args); return kb_err("task_id is required (or set SLERMES_KANBAN_TASK)"); }
     if (!reason || !*reason) {
         json_free(args);
         return kb_err("reason is required - describe the changes needed");
@@ -681,7 +681,7 @@ static char *handle_request_review(const char *args_json, const char *task_id) {
     const char *reviewer = args ? json_get_str(args, "reviewer", "") : "";
     const json_t *meta = args ? json_obj_get(args, "metadata") : NULL;
 
-    if (!tid || !*tid) { json_free(args); return kb_err("task_id is required (or set HERMES_KANBAN_TASK)"); }
+    if (!tid || !*tid) { json_free(args); return kb_err("task_id is required (or set SLERMES_KANBAN_TASK)"); }
     if (!summary || !*summary) { json_free(args); return kb_err("summary is required - describe what was implemented and how it was verified"); }
     const char *scope = enforce_ownership(tid);
     if (scope) { json_free(args); return kb_err(scope); }
@@ -718,7 +718,7 @@ static char *handle_request_review(const char *args_json, const char *task_id) {
 void registry_init_kanban(void) {
     registry_register("kanban_show",
         "Read a task's full state — title, body, assignee, parent task handoffs, your prior attempts on this task if any, comments, and recent events. Use this to (re)orient yourself before starting work, especially on retries.",
-        "{\"type\":\"object\",\"properties\":{\"task_id\":{\"type\":\"string\",\"description\":\"Task id. If omitted, defaults to HERMES_KANBAN_TASK from the env.\"}},\"required\":[]}",
+        "{\"type\":\"object\",\"properties\":{\"task_id\":{\"type\":\"string\",\"description\":\"Task id. If omitted, defaults to SLERMES_KANBAN_TASK from the env.\"}},\"required\":[]}",
         handle_show);
     registry_register("kanban_list",
         "List Kanban task summaries so an orchestrator profile can discover work to route. Supports assignee, status, tenant, include_archived, and limit filters. Orchestrator-only.",
@@ -754,23 +754,23 @@ void registry_init_kanban(void) {
         handle_unblock);
     registry_register("kanban_attachments",
         "List a task's attached files, with the absolute on-disk path you can read. Rows carry id, filename, content_type, size and uploader.",
-        "{\"type\":\"object\",\"properties\":{\"task_id\":{\"type\":\"string\",\"description\":\"Task id. If omitted, defaults to HERMES_KANBAN_TASK from the env.\"}},\"required\":[]}",
+        "{\"type\":\"object\",\"properties\":{\"task_id\":{\"type\":\"string\",\"description\":\"Task id. If omitted, defaults to SLERMES_KANBAN_TASK from the env.\"}},\"required\":[]}",
         handle_attachments);
     registry_register("kanban_attach",
         "Attach a file to a task by passing its bytes inline (base64). Stored as a real attachment (not a comment link), capped at 25 MB.",
-        "{\"type\":\"object\",\"properties\":{\"task_id\":{\"type\":\"string\",\"description\":\"Task id. If omitted, defaults to HERMES_KANBAN_TASK from the env.\"},\"filename\":{\"type\":\"string\",\"description\":\"File name to store it under. Directory components are stripped.\"},\"content_base64\":{\"type\":\"string\",\"description\":\"The file contents, base64-encoded. Max 25 MB decoded.\"},\"content_type\":{\"type\":\"string\",\"description\":\"Optional MIME type.\"}},\"required\":[\"filename\",\"content_base64\"]}",
+        "{\"type\":\"object\",\"properties\":{\"task_id\":{\"type\":\"string\",\"description\":\"Task id. If omitted, defaults to SLERMES_KANBAN_TASK from the env.\"},\"filename\":{\"type\":\"string\",\"description\":\"File name to store it under. Directory components are stripped.\"},\"content_base64\":{\"type\":\"string\",\"description\":\"The file contents, base64-encoded. Max 25 MB decoded.\"},\"content_type\":{\"type\":\"string\",\"description\":\"Optional MIME type.\"}},\"required\":[\"filename\",\"content_base64\"]}",
         handle_attach);
     registry_register("kanban_request_review",
         "Hand a finished, self-verified task to a reviewer. Moves the task to the review column. Unlike kanban_block this is not a blocker.",
-        "{\"type\":\"object\",\"properties\":{\"task_id\":{\"type\":\"string\",\"description\":\"Task id. If omitted, defaults to HERMES_KANBAN_TASK from the env.\"},\"summary\":{\"type\":\"string\",\"description\":\"What was implemented and how it was verified, in one or two sentences.\"},\"reviewer\":{\"type\":\"string\",\"description\":\"Optional reviewer profile.\"},\"metadata\":{\"type\":\"object\",\"description\":\"Optional structured metadata for the event payload.\"}},\"required\":[\"summary\"]}",
+        "{\"type\":\"object\",\"properties\":{\"task_id\":{\"type\":\"string\",\"description\":\"Task id. If omitted, defaults to SLERMES_KANBAN_TASK from the env.\"},\"summary\":{\"type\":\"string\",\"description\":\"What was implemented and how it was verified, in one or two sentences.\"},\"reviewer\":{\"type\":\"string\",\"description\":\"Optional reviewer profile.\"},\"metadata\":{\"type\":\"object\",\"description\":\"Optional structured metadata for the event payload.\"}},\"required\":[\"summary\"]}",
         handle_request_review);
     registry_register("kanban_request_changes",
         "Return a review-owned task to its implementer with the changes that are needed. Moves the card out of review and reassigns it to whoever implemented it.",
-        "{\"type\":\"object\",\"properties\":{\"task_id\":{\"type\":\"string\",\"description\":\"Task id. If omitted, defaults to HERMES_KANBAN_TASK from the env.\"},\"reason\":{\"type\":\"string\",\"description\":\"Describe the changes needed. Required.\"}},\"required\":[\"reason\"]}",
+        "{\"type\":\"object\",\"properties\":{\"task_id\":{\"type\":\"string\",\"description\":\"Task id. If omitted, defaults to SLERMES_KANBAN_TASK from the env.\"},\"reason\":{\"type\":\"string\",\"description\":\"Describe the changes needed. Required.\"}},\"required\":[\"reason\"]}",
         handle_request_changes);
     registry_register("kanban_attach_url",
         "Attach a file to a task by URL. Fetches the content, stores it as a real attachment under the task's attachments dir (25 MB cap) and records it on the board.",
-        "{\"type\":\"object\",\"properties\":{\"task_id\":{\"type\":\"string\",\"description\":\"Task id. If omitted, defaults to HERMES_KANBAN_TASK from the env.\"},\"url\":{\"type\":\"string\",\"description\":\"http(s) URL to fetch.\"},\"filename\":{\"type\":\"string\",\"description\":\"File name to store it under; defaults to the URL's last path segment.\"},\"content_type\":{\"type\":\"string\",\"description\":\"Optional MIME type.\"}},\"required\":[\"url\"]}",
+        "{\"type\":\"object\",\"properties\":{\"task_id\":{\"type\":\"string\",\"description\":\"Task id. If omitted, defaults to SLERMES_KANBAN_TASK from the env.\"},\"url\":{\"type\":\"string\",\"description\":\"http(s) URL to fetch.\"},\"filename\":{\"type\":\"string\",\"description\":\"File name to store it under; defaults to the URL's last path segment.\"},\"content_type\":{\"type\":\"string\",\"description\":\"Optional MIME type.\"}},\"required\":[\"url\"]}",
         handle_attach_url);
     registry_register("kanban_link",
         "Add a parent->child dependency edge. Cycles and self-links rejected.",

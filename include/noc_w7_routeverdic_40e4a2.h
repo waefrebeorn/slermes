@@ -2,7 +2,7 @@
 #define NOC_W7_ROUTEVERDIC_40E4A2_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

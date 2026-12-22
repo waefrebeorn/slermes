@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: plugcmd_invoke_plugin_command @ hermes_cli/plugin_command_dispatch.py:invoke_plugin_command
+/* PoP: plugcmd_invoke_plugin_command @ slermes_cli/plugin_command_dispatch.py:invoke_plugin_command
  *
  * `params` is the handler's inspect.Parameter list, each
  *   {"name": <str>, "kind": "POSITIONAL_ONLY"|"POSITIONAL_OR_KEYWORD"|

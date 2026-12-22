@@ -1,19 +1,19 @@
 /*
- * sanitize.c — P166: Output sanitization for Hermes C.
+ * sanitize.c — P166: Output sanitization for Slermes C.
  *
  * Strips sensitive data from tool results before LLM injection.
  * Works with the redact module to ensure outputs are clean.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "slermes_redact.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 
-#include "hermes_sanitize.h"
+#include "slermes_sanitize.h"
 
 /* ================================================================
  *  Sanitization Rules
@@ -272,7 +272,7 @@ bool sanitize_json_surrogates(void *json_obj) {
  *  Main Sanitization Entry Point
  * ================================================================ */
 
-char *hermes_sanitize_output(const char *tool_name, const char *raw_output) {
+char *slermes_sanitize_output(const char *tool_name, const char *raw_output) {
     if (!raw_output) return NULL;
     if (!tool_name) return strdup(raw_output);
 

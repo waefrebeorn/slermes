@@ -13,7 +13,7 @@
 #define NOC_W30_FEISHUCOMM_6493FB_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

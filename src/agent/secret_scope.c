@@ -1,5 +1,5 @@
 /*
- * secret_scope.c — faithful C11 port of upstream Hermes agent/secret_scope.py.
+ * secret_scope.c — faithful C11 port of upstream Slermes agent/secret_scope.py.
  *
  * PoP: secretscope_strip_inline_comment @ agent/secret_scope.py:_strip_inline_comment
  * PoP: secretscope_parse_env_value @ agent/secret_scope.py:_parse_env_value

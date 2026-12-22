@@ -1,6 +1,6 @@
 /*
  * noc_w32_tools_f39c80_p2.h — C surface for upstream
- * hermes_cli/web_routers/tools.py (gate w32_tools_f39c80_p2).
+ * slermes_cli/web_routers/tools.py (gate w32_tools_f39c80_p2).
  *
  * The toolsets-matrix / config-panel / write half of the tools dashboard
  * router: the GET /api/tools/toolsets row build (config-only switches read
@@ -14,7 +14,7 @@
  * SEAMS (never modelled here): config.yaml load/save, the profile scope /
  * config-write scope / CONFIG_MUTATION_LOCK, .env get/save, the provider
  * catalogs and their readiness/entitlement readers, apply_provider_selection,
- * spawn_profile_action/_spawn_hermes_action, and the web tool dispatcher's
+ * spawn_profile_action/_spawn_slermes_action, and the web tool dispatcher's
  * active-backend resolution.  The oracle patches those in and compares only
  * what the values decide.
  *
@@ -25,7 +25,7 @@
 #define NOC_W32_TOOLS_F39C80_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

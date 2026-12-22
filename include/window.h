@@ -384,7 +384,7 @@ int  window_list_hotkeys(window_t *w, window_hotkey_t *out, int max_count);
  * ═══════════════════════════════════════════════════════════════════════ */
 
 /* PoP: window_deep_link @ apps/desktop/src/app/window/index.tsx */
-/* Handle hermes:// deep link URL */
+/* Handle slermes:// deep link URL */
 typedef void (*deep_link_cb)(const char *url, const char *action, const char *params);
 
 void window_set_deep_link_callback(window_t *w, deep_link_cb cb);

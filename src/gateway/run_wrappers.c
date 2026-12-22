@@ -10,8 +10,8 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include "gateway_status.h"
-#include "hermes_json.h"
-#include "hermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_core_types.h"
 #include "yaml.h"
 #include "agent_cache_pressure.h"
 #include "gateway_run_pure2.h"  /* gw_load_gateway_config */
@@ -680,9 +680,9 @@ int grun_u_get_system_prompt_for_channel(const char *arg) {
     char *thread_id = strtok_r(NULL, "\t", &save);
     char *parent_id = strtok_r(NULL, "\t", &save);
     if (!platform || !*platform || !chat_id || !*chat_id) { printf("\n"); return 0; }
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    if (!hermes_config_load(&cfg, NULL)) { printf("\n"); return 0; }
+    if (!slermes_config_load(&cfg, NULL)) { printf("\n"); return 0; }
     char *err = NULL;
     yaml_doc_t *doc = yaml_parse_file(cfg.config_path, &err);
     if (!doc) { free(err); printf("\n"); return 0; }
@@ -955,7 +955,7 @@ int grun_u_suspend_stuck_loop_sessions(const char *arg) {
 int grun_u_launch_detached_restart_command(const char *arg) {
     /* Python: detached helper. Arg =
      * "launched\tstate\tresult". */
-    if (!arg || !*arg) { printf("0 (no hermes bin)\n"); return 0; }
+    if (!arg || !*arg) { printf("0 (no slermes bin)\n"); return 0; }
     const char *t1 = strchr(arg, '\t');
     const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
     int launched = arg[0] == '1';
@@ -1218,7 +1218,7 @@ int grun_u_start_secondary_profile_adapters(const char *arg) {
     const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
     int state = t1 && t1[1] == '1';
     if (!state) { printf("0\n"); return 0; }
-    printf("%s secondary adapter(s) connected (per-profile HERMES_HOME + secret scope; source.profile stamped)%s\n", t2 ? t2 + 1 : "0", (t2 && t2[1] == '1') ? "" : "");
+    printf("%s secondary adapter(s) connected (per-profile SLERMES_HOME + secret scope; source.profile stamped)%s\n", t2 ? t2 + 1 : "0", (t2 && t2[1] == '1') ? "" : "");
     return 0;
 }
 
@@ -1946,7 +1946,7 @@ int grun_u_send_home_channel_startup_notifications(const char *arg) {
     const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
     int state = t1 && t1[1] == '1';
     if (!state) { printf("0\n"); return 0; }
-    printf("♻️ Gateway online — Hermes is back and ready. (%s home channel(s); skip_targets dedup)%s\n", t2 ? t2 + 1 : "0", (t2 && t2[1] == '1') ? "" : "");
+    printf("♻️ Gateway online — Slermes is back and ready. (%s home channel(s); skip_targets dedup)%s\n", t2 ? t2 + 1 : "0", (t2 && t2[1] == '1') ? "" : "");
     return 0;
 }
 
@@ -3021,7 +3021,7 @@ bool grun_u_await_startup_boot_sends(const char *claimed_json,
 
 void grun_u_schedule_slow_reconnect_watcher_respawn(int attempt);
 void grun_u_spawn_reconnect_watcher_with_retry(int attempt);
-extern double gw_default_heartbeat_interval_s(void);   /* hermes_constants seam */
+extern double gw_default_heartbeat_interval_s(void);   /* slermes_constants seam */
 __attribute__((weak)) double gw_default_heartbeat_interval_s(void) { return 60.0; }
 
 /* Runner-seam vtable: liveness + watcher state the supervised helpers
@@ -3171,7 +3171,7 @@ void grun_u_spawn_reconnect_watcher(void) {
  * ════════════════════════════════════════════════════════════════════ */
 #include <limits.h>
 
-#define GRUN_GATEWAY_KIND "hermes-gateway"
+#define GRUN_GATEWAY_KIND "slermes-gateway"
 
 /* POSIX os.path.normpath: collapse "//", "/./" and resolve ".." textually. */
 static void grun_normpath(const char *src, char *dst, size_t n) {
@@ -3201,7 +3201,7 @@ static void grun_normpath(const char *src, char *dst, size_t n) {
 }
 
 static void grun_canonical_home(const char *home, char *out, size_t n) {
-    /* _canonical_hermes_home: expanduser + resolve(strict=False). */
+    /* _canonical_slermes_home: expanduser + resolve(strict=False). */
     char expanded[PATH_MAX];
     if (home && home[0] == '~' && (home[1] == '/' || home[1] == '\0')) {
         const char *h = getenv("HOME") ? getenv("HOME") : "";
@@ -3215,7 +3215,7 @@ static void grun_canonical_home(const char *home, char *out, size_t n) {
         grun_normpath(expanded, out, n);
 }
 
-static bool grun_same_hermes_home(const char *left, const char *right) {
+static bool grun_same_slermes_home(const char *left, const char *right) {
     /* normcase(canonical(left)) == normcase(canonical(right)); POSIX
      * normcase is the identity. */
     char a[PATH_MAX], b[PATH_MAX];
@@ -3224,14 +3224,14 @@ static bool grun_same_hermes_home(const char *left, const char *right) {
     return strcmp(a, b) == 0;
 }
 
-static void grun_our_hermes_home(char *out, size_t n) {
-    /* _get_process_hermes_home: env HERMES_HOME (stripped) or platform
-     * default ~/.hermes — never the context-local override. */
-    const char *env = getenv("HERMES_HOME");
+static void grun_our_slermes_home(char *out, size_t n) {
+    /* _get_process_slermes_home: env SLERMES_HOME (stripped) or platform
+     * default ~/.slermes — never the context-local override. */
+    const char *env = getenv("SLERMES_HOME");
     if (env && env[strspn(env, " \t")])
         snprintf(out, n, "%s", env);
     else
-        snprintf(out, n, "%s/.hermes", getenv("HOME") ? getenv("HOME") : ".");
+        snprintf(out, n, "%s/.slermes", getenv("HOME") ? getenv("HOME") : ".");
 }
 
 /* shlex.split with fallback to whitespace splitting. */
@@ -3274,9 +3274,9 @@ static bool grun_flag_value(char tokens[][512], size_t nt, const char *flag,
     return found;
 }
 
-/* HERMES_HOME=<path> env-style assignment on the argv, token-exact. */
+/* SLERMES_HOME=<path> env-style assignment on the argv, token-exact. */
 static bool grun_env_home_value(char tokens[][512], size_t nt, char *out, size_t out_sz) {
-    const char *prefix = "HERMES_HOME=";
+    const char *prefix = "SLERMES_HOME=";
     size_t plen = strlen(prefix);
     for (size_t i = nt; i-- > 0;) {
         if (strncmp(tokens[i], prefix, plen) == 0) {
@@ -3320,7 +3320,7 @@ bool gw_looks_like_profile_conflict_from_cmdline(const char *command, const char
     bool have_home = false;
     do {
         char hv[1024];
-        if (grun_flag_value(tokens, nt, "--hermes-home", hv, sizeof(hv))) have_home = true;
+        if (grun_flag_value(tokens, nt, "--slermes-home", hv, sizeof(hv))) have_home = true;
         char ev[1024];
         if (!have_home && grun_env_home_value(tokens, nt, ev, sizeof(ev)))
             snprintf(hv, sizeof(hv), "%s", ev);
@@ -3378,10 +3378,10 @@ bool gw_replace_target_belongs_to_other_profile(int existing_pid) {
      * persisted identity record ALONE (exact same-home equality), bound to
      * the live target by exact PID + start-time identity. Missing,
      * legacy, conflicting, stale-bound, or unprovable identity → refuse
-     * (fail closed). The readable argv carries no HERMES_HOME, so it is a
+     * (fail closed). The readable argv carries no SLERMES_HOME, so it is a
      * CONSISTENCY check only — never authority. */
     char our_home[PATH_MAX];
-    grun_our_hermes_home(our_home, sizeof(our_home));
+    grun_our_slermes_home(our_home, sizeof(our_home));
 
     /* ── Authorize from the persisted identity record ── */
     char pid_path[PATH_MAX];
@@ -3454,17 +3454,17 @@ bool gw_replace_target_belongs_to_other_profile(int existing_pid) {
         json_free(record);
         return true;
     }
-    const char *recorded_home = json_string_value_safe(json_obj_get(record, "hermes_home"));
+    const char *recorded_home = json_string_value_safe(json_obj_get(record, "slermes_home"));
     if (!recorded_home || !recorded_home[strspn(recorded_home, " \t")]) {
-        /* Legacy record without hermes_home cannot prove ownership. */
-        fprintf(stderr, "WARNING Refusing --replace: pid record predates hermes_home "
+        /* Legacy record without slermes_home cannot prove ownership. */
+        fprintf(stderr, "WARNING Refusing --replace: pid record predates slermes_home "
                 "stampings; ownership of PID %d unprovable.\n", existing_pid);
         json_free(record);
         return true;
     }
-    if (!grun_same_hermes_home(recorded_home, our_home)) {
+    if (!grun_same_slermes_home(recorded_home, our_home)) {
         fprintf(stderr, "ERROR Refusing --replace: pid record belongs to a different "
-                "HERMES_HOME (%s, ours %s). Remove the stale PID record or stop the "
+                "SLERMES_HOME (%s, ours %s). Remove the stale PID record or stop the "
                 "owning profile explicitly.\n", recorded_home, our_home);
         json_free(record);
         return true;
@@ -3476,7 +3476,7 @@ bool gw_replace_target_belongs_to_other_profile(int existing_pid) {
     if (live_cmdline &&
         gw_looks_like_profile_conflict_from_cmdline(live_cmdline, our_home)) {
         fprintf(stderr, "ERROR Refusing --replace: target PID %d command line explicitly "
-                "advertises a different profile than HERMES_HOME %s.\n",
+                "advertises a different profile than SLERMES_HOME %s.\n",
                 existing_pid, our_home);
         free(live_cmdline);
         return true;

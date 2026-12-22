@@ -1,5 +1,5 @@
 /*
- * approval_actor.c — C port of upstream Hermes gateway/approval_actor.py.
+ * approval_actor.c — C port of upstream Slermes gateway/approval_actor.py.
  *
  * PoP: approvalact_may_answer @ gateway/approval_actor.py:may_answer
  * PoP: approvalact_refusal @ gateway/approval_actor.py:_refusal
@@ -11,7 +11,7 @@
  */
 #include "noc_w8_approvalact_58fb2a.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,5 +1,5 @@
 /*
- * mcp_tool_errors.c — C home for upstream Hermes tools/mcp_tool_errors.py.
+ * mcp_tool_errors.c — C home for upstream Slermes tools/mcp_tool_errors.py.
  *
  * PoP: w8_mcptoolerr_c679c5_resolve_identity_header @ tools/mcp_tool_errors.py:_resolve_identity_header
  * PoP: w8_mcptoolerr_c679c5_apply_identity_header @ tools/mcp_tool_errors.py:_apply_identity_header
@@ -7,7 +7,7 @@
  * PoP: w8_mcptoolerr_c679c5_shown_url @ tools/mcp_tool_errors.py:_shown_url
  */
 #include "noc_w8_mcptoolerr_c679c5.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -414,7 +414,7 @@ static void mc91_escape(char *out, size_t cap, size_t *pos, const char *s) {
 }
 
 /* PoP: mc91_build_safe_env_json @ tools/mcp/transport.py:_build_safe_env
- * fx = {environ:{}, source_names:[], withheld:[], secrets:{}, hermes_home:str,
+ * fx = {environ:{}, source_names:[], withheld:[], secrets:{}, slermes_home:str,
  *       user_env:{k:{value:str, unset:bool}}|null} -> sorted json object */
 char *mc91_build_safe_env_json(const json_t *fx) {
     static const char *const safe_keys[] = {
@@ -470,13 +470,13 @@ char *mc91_build_safe_env_json(const json_t *fx) {
             if (sv && sv->type != JSON_NULL) json_set(env, key, json_copy(sv));
         }
     }
-    static const char *const kanban_keys[] = {"HERMES_KANBAN_DB", "HERMES_KANBAN_BOARD", NULL};
+    static const char *const kanban_keys[] = {"SLERMES_KANBAN_DB", "SLERMES_KANBAN_BOARD", NULL};
     for (int i = 0; kanban_keys[i]; i++) {
         const json_t *v = environ_obj ? json_obj_get(environ_obj, kanban_keys[i]) : NULL;
         if (v) json_set(env, kanban_keys[i], json_copy(v));
     }
-    const json_t *hh = json_obj_get(fx, "hermes_home");
-    json_set(env, "HERMES_HOME", json_string((hh && hh->type == JSON_STRING && hh->str_val) ? hh->str_val : ""));
+    const json_t *hh = json_obj_get(fx, "slermes_home");
+    json_set(env, "SLERMES_HOME", json_string((hh && hh->type == JSON_STRING && hh->str_val) ? hh->str_val : ""));
     const json_t *user_env = json_obj_get(fx, "user_env");
     if (user_env && user_env->type == JSON_OBJECT && user_env->c.count > 0) {
         for (size_t i = 0; i < user_env->c.count; i++) {

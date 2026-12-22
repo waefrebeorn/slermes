@@ -12,10 +12,10 @@
  * so the parity scanner matches it to the Python symbol.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_file_safety.h"
-#include "hermes_logger.h"
-#include "hermes_tool_config.h"
+#include "slermes_core_types.h"
+#include "slermes_file_safety.h"
+#include "slermes_logger.h"
+#include "slermes_tool_config.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -243,7 +243,7 @@ char *file_tools_configured_terminal_cwd(void)
  * --------------------------------------------------------------------------- */
 /* PoP: file_tools_authoritative_workspace_root @ tools/file_tools_paths.py:_authoritative_workspace_root */
 /* Best-effort absolute workspace root for divergence checks. Caller frees. */
-/* PoP: file_tools_authoritative_workspace_root @ hermes_cli/main.py:_workspace_root */
+/* PoP: file_tools_authoritative_workspace_root @ slermes_cli/main.py:_workspace_root */
 char *file_tools_authoritative_workspace_root(const char *task_id)
 {
     (void)task_id;
@@ -382,19 +382,19 @@ char *file_tools_check_sensitive_path(const char *filepath, const char *task_id)
             }
         }
     }
-    /* Hermes config file is security-sensitive — refuse direct agent writes. */
+    /* Slermes config file is security-sensitive — refuse direct agent writes. */
     if (!err) {
         char cfg_path[PATH_MAX];
-        snprintf(cfg_path, sizeof(cfg_path), "%s/.hermes/config.yaml", getenv("HOME") ? getenv("HOME") : "");
+        snprintf(cfg_path, sizeof(cfg_path), "%s/.slermes/config.yaml", getenv("HOME") ? getenv("HOME") : "");
         char *cfg_rp = file_tools_realpath_dup(cfg_path);
         if (cfg_rp) {
             if (strcmp(resolved_s, cfg_rp) == 0 || strcmp(normalized, cfg_rp) == 0) {
                 size_t need = strlen(filepath) + 200;
                 err = (char *)malloc(need);
                 if (err) snprintf(err, need,
-                    "Refusing to write to Hermes config file: %s\n"
+                    "Refusing to write to Slermes config file: %s\n"
                     "Agent cannot modify security-sensitive configuration. "
-                    "Edit ~/.hermes/config.yaml directly or use 'hermes config' instead.", filepath);
+                    "Edit ~/.slermes/config.yaml directly or use 'slermes config' instead.", filepath);
             }
             free(cfg_rp);
         }

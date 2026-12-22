@@ -1,5 +1,5 @@
 /*
- * credential_pool_timestamps.c — C port of upstream Hermes agent/credential_pool_timestamps.py.
+ * credential_pool_timestamps.c — C port of upstream Slermes agent/credential_pool_timestamps.py.
  * PoP: credtstamp_parse_absolute_timestamp @ agent/credential_pool_timestamps.py:_parse_absolute_timestamp
  *
  * Faithful ordering: None/"" -> None; int/float & bool (bool is an int in

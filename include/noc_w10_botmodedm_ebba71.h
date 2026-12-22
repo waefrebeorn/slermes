@@ -1,6 +1,6 @@
 #ifndef NOC_W10_BOTMODEDm_EBBA71_H
 #define NOC_W10_BOTMODEDm_EBBA71_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of tools/bot_mode_dm_chain.py (gate w10_botmodedm_ebba71). */
 int   w10_botmodedm_ebba71_definitely_not_sent(json_t *ack);

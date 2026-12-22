@@ -1,7 +1,7 @@
 #ifndef NOC_W9_AGENTINITO_5EA913_H
 #define NOC_W9_AGENTINITO_5EA913_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of the local-server (Ollama) num_ctx init helpers in
  * agent/agent_init_ollama.py. Every symbol is prefixed w9_agentinito_5ea913_

@@ -1,5 +1,5 @@
 /*
- * worker.c — C port of upstream Hermes pm/worker.py (gate w5_worker_9c3898).
+ * worker.c — C port of upstream Slermes pm/worker.py (gate w5_worker_9c3898).
  *
  * PoP: w5_worker_9c3898_read_controls @ pm/worker.py:_read_controls
  *

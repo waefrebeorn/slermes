@@ -1,5 +1,5 @@
 /*
- * process_registry_wait.c — C port of upstream Hermes tools/process_registry_wait.py.
+ * process_registry_wait.c — C port of upstream Slermes tools/process_registry_wait.py.
  * PoP: procwait_max_wait_timeout @ tools/process_registry_wait.py:max_wait_timeout
  * PoP: procwait_process_deadline_floor @ tools/process_registry_wait.py:process_deadline_floor
  */

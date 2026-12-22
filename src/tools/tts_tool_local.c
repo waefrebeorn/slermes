@@ -1,5 +1,5 @@
 /*
- * tts_tool_local.c — C home for upstream Hermes tools/tts_tool_local.py.
+ * tts_tool_local.c — C home for upstream Slermes tools/tts_tool_local.py.
  * PoP: w7_ttstoolloc_4467f6_constants @ tools/tts_tool_local.py:<module constants>
  * PoP: w7_ttstoolloc_4467f6_voice_default @ tools/tts_tool_local.py:_resolve_piper_voice_path
  * PoP: w7_ttstoolloc_4467f6_cache_get_or_load @ tools/tts_tool_local.py:_tts_cache_get_or_load

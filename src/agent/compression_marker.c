@@ -1,5 +1,5 @@
 /*
- * compression_marker.c — C home for upstream Hermes agent/compression_marker.py.
+ * compression_marker.c — C home for upstream Slermes agent/compression_marker.py.
  *
  * PoP: w10_compression_8beba6_elision_marker @ agent/compression_marker.py:_elision_marker
  * PoP: w10_compression_8beba6_elision_marker_max_len @ agent/compression_marker.py:ELISION_MARKER_MAX_LEN
@@ -97,7 +97,7 @@ char *w10_compression_8beba6_elision_marker(long long omitted, long long total) 
     char *buf = (char *)malloc(need);
     if (!buf) { free(o); free(t); return xstrdup(""); }
     snprintf(buf, need,
-             "⟪HERMES-CONTEXT-COMPRESSION: %s of %s chars omitted here by Hermes's context compressor.⟫",
+             "⟪SLERMES-CONTEXT-COMPRESSION: %s of %s chars omitted here by Slermes's context compressor.⟫",
              o, t);
     free(o);
     free(t);

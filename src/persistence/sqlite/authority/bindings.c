@@ -1,5 +1,5 @@
 /*
- * bindings.c - real C11 port of upstream Hermes
+ * bindings.c - real C11 port of upstream Slermes
  *   persistence/sqlite/authority/bindings.py record shaping.
  * Every body's SQL lives in the sibling _local/_binding_api/_binding_history modules;
  * what this module owns is the receipt/record conversion, ported here.

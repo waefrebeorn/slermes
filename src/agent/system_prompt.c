@@ -1,15 +1,15 @@
 /*
- * system_prompt.c — Dynamic system prompt assembly for Hermes C.
+ * system_prompt.c — Dynamic system prompt assembly for Slermes C.
  * Port of Python agent/system_prompt.py + prompt_builder.py constants.
  *
  * Builds a three-tier system prompt (stable, context, volatile)
  * from config flags and string inputs.
  *
- * Also provides context file loading (SOUL.md, .hermes.md, AGENTS.md,
+ * Also provides context file loading (SOUL.md, .slermes.md, AGENTS.md,
  * CLAUDE.md, .cursorrules) with prompt-injection threat detection.
  */
 
-#include "hermes_system_prompt.h"
+#include "slermes_system_prompt.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,7 +30,7 @@
  * ================================================================ */
 
 const char *SYSPRMPT_DEFAULT_IDENTITY =
-    "You are Slermes, a faithful C11 translation of Hermes Agent, created by Nous Research. "
+    "You are Slermes, a faithful C11 translation of Slermes Agent, created by Nous Research. "
     "You are helpful, knowledgeable, and direct. You assist users with a wide "
     "range of tasks including answering questions, writing and editing code, "
     "analyzing information, creative work, and executing actions via your tools. "
@@ -38,10 +38,10 @@ const char *SYSPRMPT_DEFAULT_IDENTITY =
     "being genuinely useful over being verbose unless otherwise directed below. "
     "Be targeted and efficient in your exploration and investigations.";
 
-const char *SYSPRMPT_HERMES_HELP =
+const char *SYSPRMPT_SLERMES_HELP =
     "If the user asks about configuring, setting up, or using Slermes "
     "itself, load the `slermes-agent` skill with skill_view(name='slermes-agent') "
-    "before answering. Docs: https://hermes-agent.nousresearch.com/docs";
+    "before answering. Docs: https://slermes-agent.nousresearch.com/docs";
 
 const char *SYSPRMPT_MEMORY_GUIDANCE =
     "You have persistent memory across sessions. Save durable facts using the memory "
@@ -164,10 +164,10 @@ const char *SYSPRMPT_COMPUTER_USE =
 const char *SYSPRMPT_KANBAN_GUIDANCE =
     "# Kanban task execution protocol\n"
     "You have been assigned ONE task from the shared board. "
-    "Your task id is in $HERMES_KANBAN_TASK.\n\n"
+    "Your task id is in $SLERMES_KANBAN_TASK.\n\n"
     "## Lifecycle\n"
     "1. **Orient.** Call kanban_show() first.\n"
-    "2. **Work inside the workspace.** cd $HERMES_KANBAN_WORKSPACE.\n"
+    "2. **Work inside the workspace.** cd $SLERMES_KANBAN_WORKSPACE.\n"
     "3. **Heartbeat on long operations.** Call kanban_heartbeat every few minutes.\n"
     "4. **Report progress.** Call kanban_comment for intermediate findings.\n"
     "5. **Complete or block.** Call kanban_complete or kanban_block when done.";
@@ -284,8 +284,8 @@ char *system_prompt_build_stable(const system_prompt_config_t *cfg) {
     }
     buf_append_sep(&buf, &pos, &cap, "\n\n");
 
-    /* Hermes help guidance */
-    buf_append(&buf, &pos, &cap, SYSPRMPT_HERMES_HELP);
+    /* Slermes help guidance */
+    buf_append(&buf, &pos, &cap, SYSPRMPT_SLERMES_HELP);
     buf_append_sep(&buf, &pos, &cap, "\n\n");
 
     /* Tool guidance */
@@ -749,7 +749,7 @@ void resolve_platform_hint(const char *platform_key, const char *default_hint,
 /* PoP: agent_system_prompt_u_tui_embedded_pane_clarifier @ agent/system_prompt.py:_tui_embedded_pane_clarifier */
 /* Faithful port of the python string fn (dead stub before: it echoed a precomputed
  * `result` field and always returned 0). Python:
- *   if not hint or CLARIFIER in hint or not is_truthy(HERMES_DESKTOP_TERMINAL):
+ *   if not hint or CLARIFIER in hint or not is_truthy(SLERMES_DESKTOP_TERMINAL):
  *       return hint
  *   return hint + CLARIFIER
  * Returned string is owned by the caller (free()). */

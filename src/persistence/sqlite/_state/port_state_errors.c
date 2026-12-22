@@ -401,12 +401,12 @@ char *se_state_db_replaced_message(void)
 
 /* errors.py:_DELETED_WAL_GENERATION_MSG (STORAGE_RECOVERY_DOCS_URL interpolated). */
 static const char SE_DELETED_WAL_GENERATION_MSG[] =
-    "FATAL: session storage stopped writing because another Hermes process still holds a deleted "
+    "FATAL: session storage stopped writing because another Slermes process still holds a deleted "
     "state.db-wal or state.db-shm inode (an old copy of the write-ahead log). Nothing is lost: quit "
-    "every Hermes process on this profile (Desktop app, gateway, dashboard, cron), run `hermes doctor` "
-    "(it names the processes still holding the log), then start Hermes again. Do not delete the WAL "
-    "yourself and do not run `hermes doctor --fix` while they are running. "
-    "Guide: https://hermes-agent.nousresearch.com/docs/user-guide/session-storage-recovery "
+    "every Slermes process on this profile (Desktop app, gateway, dashboard, cron), run `slermes doctor` "
+    "(it names the processes still holding the log), then start Slermes again. Do not delete the WAL "
+    "yourself and do not run `slermes doctor --fix` while they are running. "
+    "Guide: https://slermes-agent.nousresearch.com/docs/user-guide/session-storage-recovery "
     "Detail: the path names a different (or missing) generation than the one this process holds "
     "open; opening or writing through it would mint a second WAL (split-brain). "
     "database.journal_mode: delete is operator containment, not a new default.";
@@ -422,7 +422,7 @@ static const char SE_STATE_DB_CORRUPT_MSG[] =
     "FATAL: state.db reported structural corruption (database disk image is "
     "malformed outside the FTS shadow tables) on a live handle; refusing further "
     "writes, automatic reopen, and the close-time WAL checkpoint on this file. "
-    "Stop the gateway, then run `hermes sessions recover --source <state.db> "
+    "Stop the gateway, then run `slermes sessions recover --source <state.db> "
     "--inspect-only` or restore a snapshot. Unwritten transcripts are diverted to "
     "sessions/<id>.jsonl (and the gateway pending_messages spool).";
 

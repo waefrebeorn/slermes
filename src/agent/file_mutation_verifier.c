@@ -5,13 +5,13 @@
  *
  * Per-turn file write verification. Tracks write_file/patch outcomes and
  * renders a failure footer at turn end. (GAP 2 from the original
- * hermes_gap_fixes.c monolith — split into a self-contained module.)
+ * slermes_gap_fixes.c monolith — split into a self-contained module.)
  */
 
 #include "file_mutation_verifier.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 #include <string.h>
 #include <stdlib.h>

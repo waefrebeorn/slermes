@@ -8,7 +8,7 @@
 #define _GNU_SOURCE
 #include "gateway_run_helpers.h"
 #include "gateway_run_match.h"
-#include "hermes_core_types.h"    /* bool */
+#include "slermes_core_types.h"    /* bool */
 #include "slermes_redact.h"        /* slermes_redact */
 
 #include <stdio.h>
@@ -292,7 +292,7 @@ void gw_format_exec_approval_fallback(const char *command,
              "`%sdeny` to cancel", command_prefix);
     const char *heading = smart_denied
         ? "\xe2\x9a\xa0\xef\xb8\x8f **Smart DENY \xe2\x80\x94 owner override for one operation:**"
-        : "\xe2\x9a\xa0\xef\xb8\x8f **Hermes wants to run a command that needs your OK**";
+        : "\xe2\x9a\xa0\xef\xb8\x8f **Slermes wants to run a command that needs your OK**";
     char buf[8192];
     snprintf(buf, sizeof(buf), "%s\n```\n%s\n```\nWhy it was flagged: %s\n\n",
              heading, command, description);
@@ -1207,7 +1207,7 @@ bool gw_teams_pipeline_plugin_enabled(void)
 {
     /* Check if the teams pipeline plugin is configured.
      * Port of checking for plugin config / imports. */
-    const char *val = getenv("HERMES_TEAMS_PIPELINE_PLUGIN");
+    const char *val = getenv("SLERMES_TEAMS_PIPELINE_PLUGIN");
     if (val && (strcmp(val, "1") == 0 || strcasecmp(val, "true") == 0))
         return true;
     return false;
@@ -1217,11 +1217,11 @@ bool gw_teams_pipeline_plugin_enabled(void)
 void gw_gateway_config_home(char *out, size_t out_size)
 {
     if (!out || out_size == 0) return;
-    /* Port of: return HERMES_HOME / ".hermes" / "gateway" */
-    const char *home = getenv("HERMES_HOME");
+    /* Port of: return SLERMES_HOME / ".slermes" / "gateway" */
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = ".";
-    snprintf(out, out_size, "%s/.hermes/gateway", home);
+    snprintf(out, out_size, "%s/.slermes/gateway", home);
 }
 
 /* PoP: gw_parse_session_key_full @ gateway/run.py:_parse_session_key */
@@ -2063,17 +2063,17 @@ void gw_provider_reply_core(const char *text, char *out, size_t out_size) {
     if (gw2_cat_rate_limit(t))
         reply = "\xe2\x8f\xb1\xef\xb8\x8f The AI model service is rate-limiting requests. Wait a moment, then use /retry.";
     else if (gw2_cat_auth(t))
-        reply = "\xe2\x9a\xa0\xef\xb8\x8f Sign-in to the AI model service failed. Use /login to sign in again, or ask whoever runs this bot to run `hermes doctor` on the host.";
+        reply = "\xe2\x9a\xa0\xef\xb8\x8f Sign-in to the AI model service failed. Use /login to sign in again, or ask whoever runs this bot to run `slermes doctor` on the host.";
     else if (gw2_cat_policy(t))
         reply = "\xe2\x9a\xa0\xef\xb8\x8f The AI model service rejected this request. Try rephrasing your message, or use /model to switch models.";
     else if (gw2_cat_interrupted(t))
-        reply = "\xe2\x9a\xa0\xef\xb8\x8f The connection to the AI model service was interrupted mid-request \xe2\x80\x94 usually transient. Use /retry to try again; if it keeps happening, run `hermes doctor` on the host.";
+        reply = "\xe2\x9a\xa0\xef\xb8\x8f The connection to the AI model service was interrupted mid-request \xe2\x80\x94 usually transient. Use /retry to try again; if it keeps happening, run `slermes doctor` on the host.";
     else if (gw2_cat_unreachable(t))
-        reply = "\xe2\x9a\xa0\xef\xb8\x8f The AI model service isn't reachable right now \xe2\x80\x94 the configured model endpoint is not running or is unreachable. Wait a moment and use /retry; if it persists, run `hermes doctor` on the host.";
+        reply = "\xe2\x9a\xa0\xef\xb8\x8f The AI model service isn't reachable right now \xe2\x80\x94 the configured model endpoint is not running or is unreachable. Wait a moment and use /retry; if it persists, run `slermes doctor` on the host.";
     else if (gw2_cat_connection(t))
-        reply = "\xe2\x9a\xa0\xef\xb8\x8f Hermes could not reach the AI model service (no further detail from the SDK). Use /retry to try again; if it persists, run `hermes doctor` on the host.";
+        reply = "\xe2\x9a\xa0\xef\xb8\x8f Slermes could not reach the AI model service (no further detail from the SDK). Use /retry to try again; if it persists, run `slermes doctor` on the host.";
     else
-        reply = "\xe2\x9a\xa0\xef\xb8\x8f The AI model service kept failing. Use /retry to try again, or /model to switch models. Details are in the gateway log (`hermes logs`).";
+        reply = "\xe2\x9a\xa0\xef\xb8\x8f The AI model service kept failing. Use /retry to try again, or /model to switch models. Details are in the gateway log (`slermes logs`).";
     snprintf(out, out_size, "%s", reply);
 }
 
@@ -2199,7 +2199,7 @@ const char *gw_approval_outcome_core(int kind) {
 /* PoPs (batch4 cores): _skill_slug_from_frontmatter/
  * _check_unavailable_skill decision/_non_conversational_metadata/
  * _interim_metadata/_strip_response_attachments_for_direct_send/
- * _resolve_hermes_bin/_last_transcript_timestamp/_restart_notification_pending/
+ * _resolve_slermes_bin/_last_transcript_timestamp/_restart_notification_pending/
  * _planned_restart_notification_path/_record_hygiene_cooldown/
  * _reset_hygiene_failure_streak/_has_platform_display_override/
  * _get_channel_override/_resolve_gateway_display_bool @ gateway/run.py. */
@@ -2329,11 +2329,11 @@ void gw_strip_attachments_core(const char *cleaned, char *out, size_t out_size) 
     out[n] = '\0';
 }
 
-void gw_resolve_hermes_bin_core(int spec_present, const char *exe,
+void gw_resolve_slermes_bin_core(int spec_present, const char *exe,
                                 int which_present, const char *which_str,
                                 char *out, size_t out_size) {
     if (spec_present) {
-        snprintf(out, out_size, "%s|-m|hermes_cli.main", exe ? exe : "");
+        snprintf(out, out_size, "%s|-m|slermes_cli.main", exe ? exe : "");
     } else if (which_present && which_str && *which_str) {
         snprintf(out, out_size, "%s", which_str);
     } else {
@@ -2739,20 +2739,20 @@ int gw_profile_conflict_core(const char *profile_name, int profile_is_none,
         json_t *tv = tokens->c.items[i];
         const char *tok = (tv && tv->type == JSON_STRING) ? tv->str_val : NULL;
         if (!tok) continue;
-        if (strcmp(tok, "--hermes-home") == 0 && i + 1 < n) {
+        if (strcmp(tok, "--slermes-home") == 0 && i + 1 < n) {
             json_t *nv = tokens->c.items[i + 1];
             home_value = (nv && nv->type == JSON_STRING) ? nv->str_val : NULL;
             i++;
             continue;
         }
-        if (strncmp(tok, "--hermes-home=", 14) == 0)
+        if (strncmp(tok, "--slermes-home=", 14) == 0)
             home_value = tok + 14;
     }
     if (!home_value) {
         for (size_t i = n; i-- > 0;) {
             json_t *tv = tokens->c.items[i];
             const char *tok = (tv && tv->type == JSON_STRING) ? tv->str_val : NULL;
-            if (tok && strncmp(tok, "HERMES_HOME=", 12) == 0) {
+            if (tok && strncmp(tok, "SLERMES_HOME=", 12) == 0) {
                 home_value = tok + 12;
                 break;
             }
@@ -2908,7 +2908,7 @@ void gw_bridge_env_core(int scoped, int exists, int load_raises,
                         char *out, size_t out_size) {
     out[0] = '\0';
     if (scoped || !exists || load_raises) return;
-    /* max_turns raw spelling -> HERMES_MAX_ITERATIONS (null clears) */
+    /* max_turns raw spelling -> SLERMES_MAX_ITERATIONS (null clears) */
     char mt[64];
     mt[0] = '\0';
     int mt_set = 0, mt_clear = 0;
@@ -2932,21 +2932,21 @@ void gw_bridge_env_core(int scoped, int exists, int load_raises,
         }
     }
     if (mt_clear)
-        snprintf(out, out_size, "HERMES_MAX_ITERATIONS=<cleared>");
+        snprintf(out, out_size, "SLERMES_MAX_ITERATIONS=<cleared>");
     else if (mt_set)
-        snprintf(out, out_size, "HERMES_MAX_ITERATIONS=%s", mt);
+        snprintf(out, out_size, "SLERMES_MAX_ITERATIONS=%s", mt);
     if (sessions_cfg && sessions_cfg->type == JSON_OBJECT) {
         json_t *slow = json_object_get(sessions_cfg, "search_slow_ms");
         if (slow && slow->type != JSON_NULL) {
             char piece[128];
             if (slow->type == JSON_STRING)
-                snprintf(piece, sizeof(piece), "HERMES_SEARCH_SLOW_MS=%s", slow->str_val ? slow->str_val : "");
+                snprintf(piece, sizeof(piece), "SLERMES_SEARCH_SLOW_MS=%s", slow->str_val ? slow->str_val : "");
             else if (slow->type == JSON_NUMBER && slow->num_val == floor(slow->num_val))
-                snprintf(piece, sizeof(piece), "HERMES_SEARCH_SLOW_MS=%lld", (long long)slow->num_val);
+                snprintf(piece, sizeof(piece), "SLERMES_SEARCH_SLOW_MS=%lld", (long long)slow->num_val);
             else if (slow->type == JSON_NUMBER)
-                snprintf(piece, sizeof(piece), "HERMES_SEARCH_SLOW_MS=%g", slow->num_val);
+                snprintf(piece, sizeof(piece), "SLERMES_SEARCH_SLOW_MS=%g", slow->num_val);
             else if (slow->type == JSON_BOOL)
-                snprintf(piece, sizeof(piece), "HERMES_SEARCH_SLOW_MS=%s", slow->bool_val ? "True" : "False");
+                snprintf(piece, sizeof(piece), "SLERMES_SEARCH_SLOW_MS=%s", slow->bool_val ? "True" : "False");
             else
                 piece[0] = '\0';
             if (*piece) {
@@ -2985,7 +2985,7 @@ void gw_hygiene_timeout_core(int total_exhausted, char *out, size_t out_size) {
     if (total_exhausted) {
         snprintf(out, out_size, "%s", lead);
     } else {
-        snprintf(out, out_size, "%s If this keeps happening, run `hermes doctor` on the host.", lead);
+        snprintf(out, out_size, "%s If this keeps happening, run `slermes doctor` on the host.", lead);
     }
 }
 
@@ -3499,7 +3499,7 @@ char *gw_thread_metadata_source_core(const json_t *target_meta,
             json_object_set(m, "user_id", json_string(user_id));
     }
     if (profile && *profile && m) {
-        json_object_set(m, "hermes_profile", json_string(profile));
+        json_object_set(m, "slermes_profile", json_string(profile));
     }
     if (!m) return strdup("none");
     char *d = json_dumps_default(m);
@@ -3551,7 +3551,7 @@ void gw_normalize_empty_core(const json_t *result, const char *response,
             return;
         }
         snprintf(out, out_size, "%s",
-            "\xe2\x9a\xa0\xef\xb8\x8f Something went wrong and I couldn't finish this reply. Use /retry to try again, or /new to start a fresh conversation. Technical details are in the gateway log (`hermes logs`).");
+            "\xe2\x9a\xa0\xef\xb8\x8f Something went wrong and I couldn't finish this reply. Use /retry to try again, or /new to start a fresh conversation. Technical details are in the gateway log (`slermes logs`).");
         return;
     }
     json_t *ac_v = r ? json_object_get(r, "api_calls") : NULL;

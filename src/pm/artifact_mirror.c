@@ -1,5 +1,5 @@
 /*
- * artifact_mirror.c — C port of upstream Hermes pm/artifact_mirror.py.
+ * artifact_mirror.c — C port of upstream Slermes pm/artifact_mirror.py.
  *
  * PoP: artmirror_object_key @ pm/artifact_mirror.py:object_key
  * PoP: artmirror_mirror_url @ pm/artifact_mirror.py:mirror_url

@@ -1,5 +1,5 @@
 /*
- * session_cold_review.c - C port of upstream Hermes gateway/session_cold_review.py
+ * session_cold_review.c - C port of upstream Slermes gateway/session_cold_review.py
  *
  * PoP: w14_sessioncol_bf4efd_stored_transcript @ gateway/session_cold_review.py:stored_transcript
  * PoP: w14_sessioncol_bf4efd_is_conversational @ gateway/session_cold_review.py:stored_transcript
@@ -8,7 +8,7 @@
  * a chat with no user/assistant turn answers an empty transcript.
  */
 #include "noc_w14_sessioncol_bf4efd.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

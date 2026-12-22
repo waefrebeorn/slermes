@@ -4,7 +4,7 @@
  * Shared plumbing for the bundled web-search provider plugins: the result
  * shapes (key order is part of the contract — it reaches the model as JSON),
  * the origin-HTTP-status classifiers (the target page's own answer, not the
- * vendor API's), and the `hermes tools` picker schemas.
+ * vendor API's), and the `slermes tools` picker schemas.
  */
 
 #include "port_web_common.h"

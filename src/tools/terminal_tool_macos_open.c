@@ -1,6 +1,6 @@
 /*
  * terminal_tool_macos_open.c -- real C11 port of the macOS ``open`` frontmost
- * raise-ladder of upstream Hermes tools/terminal_tool_macos_open.py.
+ * raise-ladder of upstream Slermes tools/terminal_tool_macos_open.py.
  *
  * PoP: w20_terminalto_4615fc_transform @ tools/terminal_tool_macos_open.py:_transform_macos_open_command
  * PoP: w20_terminalto_4615fc_ladder @ tools/terminal_tool_macos_open.py:_build_macos_open_raise_ladder

@@ -1,8 +1,8 @@
 #ifndef NOC_W10_AUTHZAIKI_F897C0_H
 #define NOC_W10_AUTHZAIKI_F897C0_H
 
-/* PoP: w10_authzaiki_f897c0_resolve_kimi_base_url @ hermes_cli/auth_zai_kimi.py:_resolve_kimi_base_url
- * PoP: w10_authzaiki_f897c0_normalize_lmstudio_runtime_base_url @ hermes_cli/auth_zai_kimi.py:_normalize_lmstudio_runtime_base_url */
+/* PoP: w10_authzaiki_f897c0_resolve_kimi_base_url @ slermes_cli/auth_zai_kimi.py:_resolve_kimi_base_url
+ * PoP: w10_authzaiki_f897c0_normalize_lmstudio_runtime_base_url @ slermes_cli/auth_zai_kimi.py:_normalize_lmstudio_runtime_base_url */
 struct json_t;
 
 #ifdef __cplusplus

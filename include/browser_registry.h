@@ -1,5 +1,5 @@
 /*
- * browser_registry.h — Browser Provider Registry API for Hermes C.
+ * browser_registry.h — Browser Provider Registry API for Slermes C.
  *
  * MS02: Port of Python agent/browser_registry.py.
  * Public API for registering and resolving cloud browser providers.

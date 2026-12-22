@@ -13,7 +13,7 @@
 #define NOC_W25_ACCOUNT_B4E63B_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

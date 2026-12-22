@@ -1,5 +1,5 @@
 /*
- * telegram_ingress.c — C11 port of upstream Hermes
+ * telegram_ingress.c — C11 port of upstream Slermes
  *                      plugins/platforms/telegram/telegram_ingress.py
  *                      (gate w25_telegramin_d02e02).
  *

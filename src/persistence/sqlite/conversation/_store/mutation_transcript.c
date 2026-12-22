@@ -1,5 +1,5 @@
 /*
- * mutation_transcript.c -- real C11 port of the rewind body of upstream Hermes
+ * mutation_transcript.c -- real C11 port of the rewind body of upstream Slermes
  * persistence/sqlite/conversation/_store/mutation_transcript.py.
  *
  * PoP: w21_mutationtr_f4b296_rewind @ persistence/sqlite/conversation/_store/mutation_transcript.py:rewind_in_transaction
@@ -11,7 +11,7 @@
  * scripted per request and recorded, since they belong to messages.py. Every
  * statement this module issues, and every bound parameter, is emitted in order.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_mutationtr_f4b296.h"
 

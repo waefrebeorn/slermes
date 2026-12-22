@@ -58,20 +58,20 @@ char *sv_busy_input_mode(const char *raw)
 /* ===========================================================================
  *  _canonical_profile_request  (server.py:_canonical_profile_request)
  *
- *      if name.casefold() in {".hermes", "hermes"}:
+ *      if name.casefold() in {".slermes", "slermes"}:
  *          if not (profiles_root / normalize(name)).is_dir():
  *              return "default"
  *      return name
  *
  *  `Path(default_home).name` was historically sent as a profile id; those
  *  basenames are installation details. A real named profile of that name wins
- *  ("hermes" is a legal id); otherwise the name fails closed to "default".
- *  `has_hermes_dir` stands in for the profiles-root is_dir() probe.
+ *  ("slermes" is a legal id); otherwise the name fails closed to "default".
+ *  `has_slermes_dir` stands in for the profiles-root is_dir() probe.
  *  Caller frees.
  * =========================================================================== */
 
 /* PoP: _canonical_profile_request @ tui_gateway/server.py:_canonical_profile_request */
-char *sv_canonical_profile(const char *name, int has_hermes_dir)
+char *sv_canonical_profile(const char *name, int has_slermes_dir)
 {
     if (!name) return strdup("default");
 
@@ -83,10 +83,10 @@ char *sv_canonical_profile(const char *name, int has_hermes_dir)
     for (size_t i = 0; i < n; i++) low[i] = (char)tolower((unsigned char)name[i]);
     low[n] = '\0';
 
-    int is_hermes = (strcmp(low, ".hermes") == 0 || strcmp(low, "hermes") == 0);
+    int is_slermes = (strcmp(low, ".slermes") == 0 || strcmp(low, "slermes") == 0);
     free(low);
 
-    if (is_hermes && !has_hermes_dir) return strdup("default");
+    if (is_slermes && !has_slermes_dir) return strdup("default");
     return strdup(name);
 }
 

@@ -1,7 +1,7 @@
 /*
  * plugin_skills.c — Skills management plugin (PLUGIN_SKILL).
  *
- * Scans ~/.hermes/skills/ for skill directories containing SKILL.md files,
+ * Scans ~/.slermes/skills/ for skill directories containing SKILL.md files,
  * parses YAML frontmatter, and provides tools to list/describe/search skills.
  *
  * Build:
@@ -25,9 +25,9 @@
  * Static buffer: use the result immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -408,7 +408,7 @@ const char *plugin_meta_type(void) {
 }
 
 const char *plugin_meta_description(void) {
-    return "Skills management — scan, list, search, and inspect Hermes skill files";
+    return "Skills management — scan, list, search, and inspect Slermes skill files";
 }
 
 /* ================================================================
@@ -436,9 +436,9 @@ int plugin_init(void) {
     if (!home) home = getenv("HOME");
     if (home) {
         snprintf(g_skills_dir, sizeof(g_skills_dir),
-                 "%s/.hermes/skills", home);
+                 "%s/.slermes/skills", home);
     } else {
-        snprintf(g_skills_dir, sizeof(g_skills_dir), "%s/skills", home_fallback_dir(".hermes"));
+        snprintf(g_skills_dir, sizeof(g_skills_dir), "%s/skills", home_fallback_dir(".slermes"));
     }
 
     /* Initial scan */

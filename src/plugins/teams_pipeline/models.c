@@ -15,7 +15,7 @@
  * post-init validation are all reproduced. A datetime field is carried in its
  * UTC `...Z` wire spelling, which is all to_dict ever emits for one.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_models_59cc22.h"
 

@@ -15,7 +15,7 @@
 #define NOC_W30_SEARCH_D40FF0_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

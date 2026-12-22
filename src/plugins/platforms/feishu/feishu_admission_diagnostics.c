@@ -1,6 +1,6 @@
 /*
  * feishu_admission_diagnostics.c -- real C11 port of the operator-facing
- * admission diagnostic in upstream Hermes
+ * admission diagnostic in upstream Slermes
  *   plugins/platforms/feishu/feishu_admission_diagnostics.py.
  *
  * PoP: w22_feishuadmi_eb8884_empty_allowlist_drop_warning @ plugins/platforms/feishu/feishu_admission_diagnostics.py:empty_allowlist_drop_warning
@@ -9,7 +9,7 @@
  * never configured. The rest (the adapter's DEBUG drops, the
  * FEISHU_ALLOWED_USERS parse) is bound to a running adapter and stays upstream.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_feishuadmi_eb8884.h"
 
 #include <stdlib.h>

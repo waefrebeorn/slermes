@@ -1,9 +1,9 @@
 #ifndef NOC_W18_TRANSCRIPTI_9F815D_H
 #define NOC_W18_TRANSCRIPTI_9F815D_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes tools/transcription_streaming.py.
+/* C home for upstream Slermes tools/transcription_streaming.py.
  * resample(): apply a stateful s16le mono Resampler over the ordered hex chunks
  *             and return the concatenated output bytes as a hex string (caller frees).
  * error():    StreamingSession._error(message) envelope. */

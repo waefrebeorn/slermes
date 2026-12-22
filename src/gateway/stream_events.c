@@ -10,14 +10,14 @@
  * Port of Python gateway/stream_dispatch.py:
  *   MessageChunk, MessageStop, Commentary, ToolCallChunk,
  *   ToolCallFinished, LongToolHint, GatewayNotice, StreamEvent
- *   — defined in include/hermes_gateway_stream.h
+ *   — defined in include/slermes_gateway_stream.h
  *
  * Port of Python gateway/stream_dispatch.py:
  *   GatewayEventDispatcher.dispatch() → stream_event_dispatch()
  */
 
-#include "hermes_gateway_stream.h"
-#include "hermes_gateway_core.h"
+#include "slermes_gateway_stream.h"
+#include "slermes_gateway_core.h"
 #include <stddef.h>
 
 /* ================================================================

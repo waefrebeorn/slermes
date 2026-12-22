@@ -51,7 +51,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -583,7 +583,7 @@ static json_t *da8_discard_pending_voice_input(da8_ctx_t *ctx, const json_t *arg
 }
 
 /* ============================ PORTED DEF 11: _disable_all ============================ */
-/* PoP: da8_disable_all @ plugins/platforms/discord/adapter.py:_HermesView._disable_all */
+/* PoP: da8_disable_all @ plugins/platforms/discord/adapter.py:_SlermesView._disable_all */
 static json_t *da8_disable_all(da8_ctx_t *ctx, const json_t *args) {
     (void)args;
     json_t *children = da8_get(ctx->state, "children");
@@ -659,7 +659,7 @@ static json_t *da8_in_bot_thread(da8_ctx_t *ctx, const json_t *args) {
 }
 
 /* ============================ PORTED DEF 15: _check_auth ============================ */
-/* PoP: da8_check_auth @ plugins/platforms/discord/adapter.py:_HermesView._check_auth */
+/* PoP: da8_check_auth @ plugins/platforms/discord/adapter.py:_SlermesView._check_auth */
 static json_t *da8_check_auth(da8_ctx_t *ctx, const json_t *args) {
     json_t *interaction = json_obj_get(args, "interaction");
     json_t *users, *roles;

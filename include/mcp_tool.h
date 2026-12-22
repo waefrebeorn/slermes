@@ -1,7 +1,7 @@
 /*
  * mcp_tool.h — Public API for the MCP (Model Context Protocol) tool bridge.
  *
- * Faithful extraction from the monolithic hermes.h god header (the
+ * Faithful extraction from the monolithic slermes.h god header (the
  * god-header-elimination pass). Defined in src/tools/mcp_tool.c. CLI
  * handler modules (cli_cmd_mcp.c, commands.c) consume the server
  * registration API without pulling in the entire master header.

@@ -1,5 +1,5 @@
 /*
- * hosted_tasks.c — C port of upstream Hermes session_rules/hosted_tasks.py.
+ * hosted_tasks.c — C port of upstream Slermes session_rules/hosted_tasks.py.
  *
  * PoP: w14_hostedtask_5005e2_validate_task_input @ session_rules/hosted_tasks.py:validate_task_input
  *
@@ -8,7 +8,7 @@
  * functions depend on persistence/sibling validators and are not ported here.
  */
 #include "noc_w14_hostedtask_5005e2.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

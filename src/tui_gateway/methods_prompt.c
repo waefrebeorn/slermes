@@ -1,5 +1,5 @@
 /*
- * methods_prompt.c — C port of upstream Hermes tui_gateway/methods_prompt.py.
+ * methods_prompt.c — C port of upstream Slermes tui_gateway/methods_prompt.py.
  *
  * PoP: w14_methodspro_1624be_message_row_id @ tui_gateway/methods_prompt.py:_message_row_id
  * PoP: w14_methodspro_1624be_row_ids_of @ tui_gateway/methods_prompt.py:_row_ids_of
@@ -10,7 +10,7 @@
  * preview-restart constants are explicit fixture seams.
  */
 #include "noc_w14_methodspro_1624be.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

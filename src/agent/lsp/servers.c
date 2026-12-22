@@ -19,7 +19,7 @@
  * answers are the inputs of root_decision), agent.lsp.install auto-install,
  * pm.env_for / installed_package, _detect_python's interpreter scan, the
  * package.json reads of _vue_server_major / _typescript_sdk_dir, the logging
- * behind _warn_once, os.makedirs in hermes_lsp_session_dir, and the psutil
+ * behind _warn_once, os.makedirs in slermes_lsp_session_dir, and the psutil
  * style process/pid bits of the PowerShell spawn string.
  *
  * What is ported is everything that is a pure function of values: which

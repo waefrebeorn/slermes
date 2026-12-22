@@ -1,5 +1,5 @@
 /*
- * port_models_pure.h — second cohesive port module for hermes_cli/models.py.
+ * port_models_pure.h — second cohesive port module for slermes_cli/models.py.
  *
  * Covers the remaining pure/config/disk-cache helpers and the network wrappers
  * (LM Studio, GitHub Copilot, custom /v1 probes, Ollama Cloud disk cache,
@@ -146,7 +146,7 @@ char **models_fetch_api_models(http_fetch_fn fetch, void *ctx,
 /* ── Config / base-url resolvers (injectable) ──────────────────────────── */
 
 /* Faithful port of models.py:_get_custom_base_url. Returns malloc'd base URL
- * from HERMES_CUSTOM_BASE_URL / config, or "" — caller frees. */
+ * from SLERMES_CUSTOM_BASE_URL / config, or "" — caller frees. */
 char *models_get_custom_base_url(void);
 
 /* Faithful port of models.py:_get_model_config_dict. Returns malloc'd JSON
@@ -178,7 +178,7 @@ void models_save_ollama_cloud_cache(const char *json);
 /* ── Nous free-tier / portal recommendation unions ─────────────────────── */
 
 /* Faithful port of models.py:check_nous_free_tier lives in
- * src/hermes_cli/models_net.c as models_check_nous_free_tier(int force_fresh)
+ * src/slermes_cli/models_net.c as models_check_nous_free_tier(int force_fresh)
  * — see include/port_models_net.h (the earlier injectable-resolver variant
  * declared here was never implemented; removed to close the gap for real). */
 

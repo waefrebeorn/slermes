@@ -1,5 +1,5 @@
 /*
- * manifest.c - C11 port of upstream Hermes agent/pet/manifest.py (gate w23_manifest_27beb4).
+ * manifest.c - C11 port of upstream Slermes agent/pet/manifest.py (gate w23_manifest_27beb4).
  * The public HTTP fetch (httpx + the SSRF-safe client), the process-wide cache and the wall
  * clock are seams; the row coercion, the eligibility filter, the cache decision and the slug
  * lookup are ported here and differentially verified against live Python.

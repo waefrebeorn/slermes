@@ -1,5 +1,5 @@
 /*
- * owner_forward.c — C home for upstream Hermes tui_gateway/owner_forward.py.
+ * owner_forward.c — C home for upstream Slermes tui_gateway/owner_forward.py.
  *
  * PoP: ownerforw_forwardable @ tui_gateway/owner_forward.py:forwardable
  * PoP: ownerforw_discover_owner @ tui_gateway/owner_forward.py:discover_owner
@@ -9,7 +9,7 @@
  */
 #include "noc_w13_ownerforwa_a9e844.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

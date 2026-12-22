@@ -1,10 +1,10 @@
 /*
- * local_pythonpath.c — C11 port of upstream Hermes tools/environments/local_pythonpath.py
+ * local_pythonpath.c — C11 port of upstream Slermes tools/environments/local_pythonpath.py
  * (gate w26_localpytho_6351f3).
  * STATUS: PORTED — behavior verified by tests/oracle_w26_localpytho_6351f3.py.
  * PoP: w26_localpytho_6351f3_same_path @ tools/environments/local_pythonpath.py:_same_path
- * PoP: w26_localpytho_6351f3_strip_pythonpath @ tools/environments/local_pythonpath.py:_strip_hermes_owned_pythonpath
- * PoP: w26_localpytho_6351f3_strip_all @ tools/environments/local_pythonpath.py:_strip_hermes_owned_pythonpath_and_runtime_markers
+ * PoP: w26_localpytho_6351f3_strip_pythonpath @ tools/environments/local_pythonpath.py:_strip_slermes_owned_pythonpath
+ * PoP: w26_localpytho_6351f3_strip_all @ tools/environments/local_pythonpath.py:_strip_slermes_owned_pythonpath_and_runtime_markers
  * PoP: w26_localpytho_6351f3_constants @ tools/environments/local_pythonpath.py:_ACTIVE_VENV_MARKER_VARS
  *
  * Seams: site-packages discovery, the validated runtime venv, and the repo-root
@@ -98,7 +98,7 @@ static int lp_same(const char *a, const char *b) {
 /* Python truthiness of a JSON value. */
 static int lp_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
-/* Remove Hermes-owned PYTHONPATH entries. 0 = ok, 1/2 = env or PYTHONPATH is
+/* Remove Slermes-owned PYTHONPATH entries. 0 = ok, 1/2 = env or PYTHONPATH is
  * not the mapping/string live expects (AttributeError there). */
 static int lp_strip(const json_t *env, const json_t *owned, const char *sep,
                     int markers, json_t **out) {

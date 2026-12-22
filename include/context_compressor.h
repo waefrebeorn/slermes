@@ -4,7 +4,7 @@
 #ifndef CONTEXT_COMPRESSOR_H
 #define CONTEXT_COMPRESSOR_H
 
-#include "hermes_json.h"   /* json_t (opaque struct) */
+#include "slermes_json.h"   /* json_t (opaque struct) */
 #include "context_compressor_pure.h"  /* budget + guard structs */
 
 #ifdef __cplusplus

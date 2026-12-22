@@ -1,5 +1,5 @@
 /*
- * patterns.c -- real C11 port of upstream Hermes
+ * patterns.c -- real C11 port of upstream Slermes
  *   plugins/security-guidance/patterns.py: the regex-based security pattern table.
  *
  * The Python module is pure data: three ``_JS_EXTS``/``_PY_EXTS``/``_DOC_EXTS``
@@ -15,7 +15,7 @@
  * PoP: w19_patterns_a4e066_names @ plugins/security-guidance/patterns.py:SECURITY_PATTERNS
  * PoP: w19_patterns_a4e066_count @ plugins/security-guidance/patterns.py:SECURITY_PATTERNS
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_patterns_a4e066.h"
 #include <stddef.h>
 #include <string.h>

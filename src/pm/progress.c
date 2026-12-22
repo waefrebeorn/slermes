@@ -1,5 +1,5 @@
 /*
- * progress.c — C home for upstream Hermes pm/progress.py (gate w5_progress_88711f).
+ * progress.c — C home for upstream Slermes pm/progress.py (gate w5_progress_88711f).
  *
  * PoP: w5_progress_88711f_verbose_output @ pm/progress.py:verbose_output
  * PoP: w5_progress_88711f_ansi_strip      @ pm/progress.py:LiveTail._line
@@ -40,7 +40,7 @@ int w5_progress_88711f_verbose_output(const json_t *env) {
     static const char *const TRUE_SET[]  = {"1", "true", "yes", "on"};
     static const char *const FALSE_SET[] = {"0", "false", "no", "off"};
     char explicit[256];
-    w5p_strip_lower(json_get_str(env, "HERMES_VERBOSE", ""), explicit, sizeof(explicit));
+    w5p_strip_lower(json_get_str(env, "SLERMES_VERBOSE", ""), explicit, sizeof(explicit));
     if (w5p_in_set(explicit, TRUE_SET, 4)) return 1;
     if (w5p_in_set(explicit, FALSE_SET, 4)) return 0;
     static const char *const CI_KEYS[] = {"CI", "GITHUB_ACTIONS"};

@@ -1,5 +1,5 @@
 /* relay_metrics_flow.c — FLOW + leaf port of the UNCLAIMED third-wave remainder
- * of hermes_cli/observability/relay_shared_metrics.py (the relay-metrics module;
+ * of slermes_cli/observability/relay_shared_metrics.py (the relay-metrics module;
  * the task brief named "relay_metrics.py", which does not exist in the quarry —
  * per the skill's defining-module rule every PoP below names the REAL defining
  * module). The claimed siblings live in relay_shared_metrics.c / _flow.c /
@@ -15,7 +15,7 @@
  * gate, and the four module-level runtime-gate wrappers.
  * ALL collaborator I/O (claimed siblings, foreign-module imports, the Relay
  * host/subscriber/store/thread/clock, logger, the _RUNTIMES registry gates,
- * hermes_constants home overrides, pathlib exists) rides the universal seam;
+ * slermes_constants home overrides, pathlib exists) rides the universal seam;
  * the harness scripts results and records the ordered trace the oracle diffs
  * against LIVE relay_shared_metrics.py under the same scripts. Ported functions
  * call each other REAL (internal composition: _emit_install_snapshot_if_due ->
@@ -42,7 +42,7 @@
  *   - context-manager doubles {"__cm__": "<name>"} fire "<name>.__enter__" (args
  *     {}) and "<name>.__exit__" (args {exc: kind-or-null}); a truthy exit result
  *     suppresses a pending body raise, an exit raise OVERRIDES it. The ported
- *     _owner_scope is transcribed (set/reset_hermes_home_override seams around
+ *     _owner_scope is transcribed (set/reset_slermes_home_override seams around
  *     the body; a reset raise overrides a body raise; nothing is suppressed).
  *   - scripts: a bare JSON array is a per-call QUEUE (one result per call); a
  *     list RESULT must be wrapped {"__script__": true, "ret": [...]}. A scripted
@@ -65,7 +65,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -422,7 +422,7 @@ static json_t *rm_run_scoped_core(rm_io_t *io, const json_t *session, const json
     json_set(a, "kwargs", kwargs_obj ? kwargs_obj : json_object());
     return rm_call(io, "host.run_in_session", a);
 }
-/* PoP: rm_run_scoped @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._run_scoped */
+/* PoP: rm_run_scoped @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._run_scoped */
 static json_t *rm_run_scoped(rm_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -471,7 +471,7 @@ static json_t *rm_mark_core(rm_io_t *io, const json_t *session, const json_t *ta
     json_free(cb);
     return r;
 }
-/* PoP: rm_mark @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._mark */
+/* PoP: rm_mark @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._mark */
 static json_t *rm_mark(rm_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -485,7 +485,7 @@ static json_t *rm_mark(rm_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 3. _emit_install_snapshot_if_due — hourly store latch; snapshot mark
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_emit_install_snapshot_if_due @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._emit_install_snapshot_if_due */
+/* PoP: rm_emit_install_snapshot_if_due @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._emit_install_snapshot_if_due */
 static json_t *rm_emit_install_snapshot_if_due(rm_io_t *io, const json_t *in, json_t *st)
 {
     const json_t *session = rm_get(in, "session");
@@ -511,7 +511,7 @@ static json_t *rm_emit_install_snapshot_if_due(rm_io_t *io, const json_t *in, js
     json_free(cfg);
     json_t *fields = rm_call(io, "collect_install_snapshot", ca);
     if (rm_is_raise(fields)) return fields;
-    json_t *r = rm_mark_core(io, session, NULL, "hermes.install.snapshot", fields);
+    json_t *r = rm_mark_core(io, session, NULL, "slermes.install.snapshot", fields);
     json_free(fields);
     if (rm_is_raise(r)) return r;
     json_free(r);
@@ -534,7 +534,7 @@ static json_t *rm_owner_scope_core(rm_io_t *io, json_t *st,
     }
     json_t *a = json_object();
     rm_arg_j(a, "profile_key", pk);
-    json_t *token = rm_call(io, "set_hermes_home_override", a);
+    json_t *token = rm_call(io, "set_slermes_home_override", a);
     if (rm_is_raise(token)) return token;
     json_t *body_raise = NULL;
     if (body_is_export) {
@@ -547,13 +547,13 @@ static json_t *rm_owner_scope_core(rm_io_t *io, json_t *st,
     json_t *ra = json_object();
     rm_arg_j(ra, "token", token);
     json_free(token);
-    json_t *rr = rm_call(io, "reset_hermes_home_override", ra);
+    json_t *rr = rm_call(io, "reset_slermes_home_override", ra);
     if (rm_is_raise(rr)) { json_free(body_raise); return rr; }
     json_free(rr);
     if (body_raise) return body_raise;
     return NULL;
 }
-/* PoP: rm_owner_scope @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._owner_scope */
+/* PoP: rm_owner_scope @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._owner_scope */
 static json_t *rm_owner_scope(rm_io_t *io, const json_t *in, json_t *st)
 {
     return rm_owner_scope_core(io, st, rm_get(in, "body"), false);
@@ -577,7 +577,7 @@ static json_t *rm_flush_and_export_core(rm_io_t *io, const char *failure_message
     json_free(fl);
     return rm_owner_scope_core(io, st, NULL, true);
 }
-/* PoP: rm_flush_and_export @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._flush_and_export */
+/* PoP: rm_flush_and_export @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._flush_and_export */
 static json_t *rm_flush_and_export(rm_io_t *io, const json_t *in, json_t *st)
 {
     return rm_flush_and_export_core(io, json_get_str(in, "failure_message", ""), st);
@@ -587,7 +587,7 @@ static json_t *rm_flush_and_export(rm_io_t *io, const json_t *in, json_t *st)
  * 6. _run_flush_worker — coalescing loop: pending -> one flush pass -> exit
  * (fixture domain: at most one pass; the flush seams never re-set pending)
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_run_flush_worker @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._run_flush_worker */
+/* PoP: rm_run_flush_worker @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._run_flush_worker */
 static json_t *rm_run_flush_worker(rm_io_t *io, const json_t *in, json_t *st)
 {
     for (;;) {
@@ -606,7 +606,7 @@ static json_t *rm_run_flush_worker(rm_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 7. _schedule_flush_and_export — pending flag; one worker thread per runtime
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_schedule_flush_and_export @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._schedule_flush_and_export */
+/* PoP: rm_schedule_flush_and_export @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._schedule_flush_and_export */
 static json_t *rm_schedule_flush_and_export(rm_io_t *io, const json_t *in, json_t *st)
 {
     /* from agent.memory_provider import spawn_context_thread (stub resolves) */
@@ -618,7 +618,7 @@ static json_t *rm_schedule_flush_and_export(rm_io_t *io, const json_t *in, json_
     json_t *a = json_object();
     rm_arg_j(a, "callback", cb);
     json_free(cb);
-    rm_arg_s(a, "name", "hermes-shared-metrics-flush");
+    rm_arg_s(a, "name", "slermes-shared-metrics-flush");
     json_t *args_arr = json_array();
     json_append(args_arr, json_string(json_get_str(in, "failure_message", "")));
     json_set(a, "args", args_arr);
@@ -635,7 +635,7 @@ static json_t *rm_schedule_flush_and_export(rm_io_t *io, const json_t *in, json_
  * 8. _close_and_export — deactivate; close sessions + unseen segments; flush,
  * deregister, release (only when registered)
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_close_and_export @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._close_and_export */
+/* PoP: rm_close_and_export @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._close_and_export */
 static json_t *rm_close_and_export(rm_io_t *io, const json_t *in, json_t *st)
 {
     (void)in;
@@ -683,7 +683,7 @@ static json_t *rm_close_and_export(rm_io_t *io, const json_t *in, json_t *st)
     for (size_t j = 0; j < m; j++) free(unseen[j]);
     free(unseen);
     if (!rm_truth(rm_get(st, "_registered"))) return NULL;
-    json_t *r = rm_flush_and_export_core(io, "Hermes shared-metrics shutdown flush failed", st);
+    json_t *r = rm_flush_and_export_core(io, "Slermes shared-metrics shutdown flush failed", st);
     if (rm_is_raise(r)) return r;
     json_free(r);
     json_t *dr = rm_call(io, "rt._deregister", json_object());
@@ -699,7 +699,7 @@ static json_t *rm_close_and_export(rm_io_t *io, const json_t *in, json_t *st)
  * 9. _share_spent — a rotated-to segment inherits the lineage's spent turns
  * and connector chain
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_share_spent @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._share_spent */
+/* PoP: rm_share_spent @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._share_spent */
 static json_t *rm_share_spent(rm_io_t *io, const json_t *in, json_t *st)
 {
     (void)in;
@@ -748,7 +748,7 @@ static json_t *rm_with_route_run_core(rm_io_t *io, json_t *st, const char *sessi
     json_append(args_arr, json_copy(run));
     return rm_invoke_callable(io, update_cb, args_arr, json_object());
 }
-/* PoP: rm_with_route_run @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._with_route_run */
+/* PoP: rm_with_route_run @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._with_route_run */
 static json_t *rm_with_route_run(rm_io_t *io, const json_t *in, json_t *st)
 {
     return rm_with_route_run_core(io, st, json_get_str(in, "session_id", ""),
@@ -837,7 +837,7 @@ static json_t *rm_close_segment_core(rm_io_t *io, const json_t *in, json_t *st)
     free(key);
     return out;
 }
-/* PoP: rm_close_segment @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._close_segment */
+/* PoP: rm_close_segment @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._close_segment */
 static json_t *rm_close_segment(rm_io_t *io, const json_t *in, json_t *st)
 {
     return rm_close_segment_core(io, in, st);
@@ -853,7 +853,7 @@ static json_t *rm_emit_summary_rows_core(rm_io_t *io, const json_t *session,
 {
     json_t *marks = json_array();
     json_t *row = json_array();
-    json_append(row, json_string("hermes.context_peak"));
+    json_append(row, json_string("slermes.context_peak"));
     if (!rm_is_null(peak)) {
         json_t *f = rm_call(io, "peak.context_peak_fields", json_object());
         if (rm_is_raise(f)) { json_free(row); json_free(marks); return f; }
@@ -863,7 +863,7 @@ static json_t *rm_emit_summary_rows_core(rm_io_t *io, const json_t *session,
     }
     json_append(marks, row);
     row = json_array();
-    json_append(row, json_string("hermes.session"));
+    json_append(row, json_string("slermes.session"));
     if (!rm_is_null(tally)) {
         json_t *f = rm_call(io, "tally.fields", json_object());
         if (rm_is_raise(f)) { json_free(row); json_free(marks); return f; }
@@ -900,7 +900,7 @@ static json_t *rm_emit_summary_rows_core(rm_io_t *io, const json_t *session,
     json_free(r);
     return NULL;
 }
-/* PoP: rm_emit_summary_rows @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._emit_summary_rows */
+/* PoP: rm_emit_summary_rows @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._emit_summary_rows */
 static json_t *rm_emit_summary_rows(rm_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -912,7 +912,7 @@ static json_t *rm_emit_summary_rows(rm_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 13. _close_unseen_segment — close a never-served rotated segment
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_close_unseen_segment @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._close_unseen_segment */
+/* PoP: rm_close_unseen_segment @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._close_unseen_segment */
 static json_t *rm_close_unseen_segment(rm_io_t *io, const json_t *in, json_t *st)
 {
     const char *session_id = json_get_str(in, "session_id", "");
@@ -944,7 +944,7 @@ static json_t *rm_close_unseen_segment(rm_io_t *io, const json_t *in, json_t *st
 /* ══════════════════════════════════════════════════════════════════════════
  * 14. _flush_lineage — backstop: report a conversation, detach its segments
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_flush_lineage @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._flush_lineage */
+/* PoP: rm_flush_lineage @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._flush_lineage */
 static json_t *rm_flush_lineage(rm_io_t *io, const json_t *in, json_t *st)
 {
     const char *key = json_get_str(in, "key", "");
@@ -978,7 +978,7 @@ static json_t *rm_flush_lineage(rm_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 15. _send_exported_packages — consent edge, send gate, one in-flight pass
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_send_exported_packages @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._send_exported_packages */
+/* PoP: rm_send_exported_packages @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._send_exported_packages */
 static json_t *rm_send_exported_packages(rm_io_t *io, const json_t *in, json_t *st)
 {
     (void)in;
@@ -1030,7 +1030,7 @@ static json_t *rm_send_exported_packages(rm_io_t *io, const json_t *in, json_t *
         json_t *a = json_object();
         rm_arg_j(a, "callback", scb);
         json_free(scb);
-        rm_arg_s(a, "name", "hermes-shared-metrics-send");
+        rm_arg_s(a, "name", "slermes-shared-metrics-send");
         json_t *args_arr = json_array();
         json_append(args_arr, endpoint);   /* ownership transfer */
         json_set(a, "args", args_arr);
@@ -1050,10 +1050,10 @@ static json_t *rm_send_exported_packages(rm_io_t *io, const json_t *in, json_t *
  * 16. _run_send_pass — construct the sender (consent closure projected), then
  * one guarded send_pending
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_run_send_pass @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._run_send_pass */
+/* PoP: rm_run_send_pass @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._run_send_pass */
 static json_t *rm_run_send_pass(rm_io_t *io, const json_t *in, json_t *st)
 {
-    /* from hermes_cli.observability.shared_metrics_sender import SharedMetricsSender */
+    /* from slermes_cli.observability.shared_metrics_sender import SharedMetricsSender */
     const json_t *subscriber = rm_get(st, "subscriber");
     const json_t *store = rm_get(subscriber, "store");
     json_t *consent = json_object();
@@ -1087,7 +1087,7 @@ static json_t *rm_run_send_pass(rm_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 17. record_auxiliary_tokens — auxiliary token fields under the scope stack
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_record_auxiliary_tokens @ hermes_cli/observability/relay_shared_metrics.py:_Runtime.record_auxiliary_tokens */
+/* PoP: rm_record_auxiliary_tokens @ slermes_cli/observability/relay_shared_metrics.py:_Runtime.record_auxiliary_tokens */
 static json_t *rm_record_auxiliary_tokens(rm_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -1112,7 +1112,7 @@ static json_t *rm_record_auxiliary_tokens(rm_io_t *io, const json_t *in, json_t 
     rm_arg_j(a, "callback", cb);
     json_free(cb);
     json_t *args_arr = json_array();
-    json_append(args_arr, json_string("hermes.model_tokens"));
+    json_append(args_arr, json_string("slermes.model_tokens"));
     json_set(a, "args", args_arr);
     json_t *kwargs_obj = json_object();
     rm_arg_j(kwargs_obj, "data", tokens);
@@ -1129,7 +1129,7 @@ static json_t *rm_record_auxiliary_tokens(rm_io_t *io, const json_t *in, json_t 
 /* ══════════════════════════════════════════════════════════════════════════
  * 18. record_switch_after — turns-before-switch for a served session
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_record_switch_after @ hermes_cli/observability/relay_shared_metrics.py:_Runtime.record_switch_after */
+/* PoP: rm_record_switch_after @ slermes_cli/observability/relay_shared_metrics.py:_Runtime.record_switch_after */
 static json_t *rm_record_switch_after(rm_io_t *io, const json_t *in, json_t *st)
 {
     const char *session_id = json_get_str(in, "session_id", "");
@@ -1152,7 +1152,7 @@ static json_t *rm_record_switch_after(rm_io_t *io, const json_t *in, json_t *st)
     json_t *fields = rm_call(io, "engagement.switch_after_fields", ta);
     if (rm_is_raise(fields)) return fields;
     json_t *ma = json_object();
-    rm_arg_s(ma, "mark", "hermes.model_switch_after");
+    rm_arg_s(ma, "mark", "slermes.model_switch_after");
     rm_arg_j(ma, "data", fields);
     json_free(fields);
     json_t *r = rm_call(io, "rt.record_process_mark", ma);
@@ -1164,7 +1164,7 @@ static json_t *rm_record_switch_after(rm_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 19. record_friction — friction signal + wasted-turn rows
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_record_friction @ hermes_cli/observability/relay_shared_metrics.py:_Runtime.record_friction */
+/* PoP: rm_record_friction @ slermes_cli/observability/relay_shared_metrics.py:_Runtime.record_friction */
 static json_t *rm_record_friction(rm_io_t *io, const json_t *in, json_t *st)
 {
     const char *signal = json_get_str(in, "signal", "");
@@ -1233,7 +1233,7 @@ static json_t *rm_record_friction(rm_io_t *io, const json_t *in, json_t *st)
     if (rm_is_raise(data)) { json_free(wasted); return data; }
     if (rm_is_null(data)) { json_free(data); json_free(wasted); return NULL; }
     json_t *ma = json_object();
-    rm_arg_s(ma, "mark", "hermes.model_friction");
+    rm_arg_s(ma, "mark", "slermes.model_friction");
     rm_arg_j(ma, "data", data);
     json_free(data);
     json_t *r = rm_call(io, "rt.record_process_mark", ma);
@@ -1315,7 +1315,7 @@ static json_t *rm_reconcile_store_consent_core(rm_io_t *io, const json_t *store,
     if (body_raise) return body_raise;
     return NULL;
 }
-/* PoP: rm_reconcile_store_consent @ hermes_cli/observability/relay_shared_metrics.py:_reconcile_store_consent */
+/* PoP: rm_reconcile_store_consent @ slermes_cli/observability/relay_shared_metrics.py:_reconcile_store_consent */
 static json_t *rm_reconcile_store_consent(rm_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -1327,7 +1327,7 @@ static json_t *rm_reconcile_store_consent(rm_io_t *io, const json_t *in, json_t 
  * 21. _reconcile_send_consent_once — once-per-process gate; path probe;
  * store ctor; REAL _reconcile_store_consent; Exception log-and-swallow
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_reconcile_send_consent_once @ hermes_cli/observability/relay_shared_metrics.py:_reconcile_send_consent_once */
+/* PoP: rm_reconcile_send_consent_once @ slermes_cli/observability/relay_shared_metrics.py:_reconcile_send_consent_once */
 static json_t *rm_reconcile_send_consent_once(rm_io_t *io, const json_t *in, json_t *st)
 {
     (void)in;
@@ -1345,7 +1345,7 @@ static json_t *rm_reconcile_send_consent_once(rm_io_t *io, const json_t *in, jso
         json_free(resolved); resolved = NULL;
         goto warn;
     }
-    home = rm_call(io, "get_hermes_home", json_object());
+    home = rm_call(io, "get_slermes_home", json_object());
     if (rm_is_raise(home)) {
         if (rm_is_base(rm_kind(home))) { json_free(resolved); return home; }
         json_free(home); home = NULL;
@@ -1430,7 +1430,7 @@ warn:
 /* ══════════════════════════════════════════════════════════════════════════
  * 22. record_session_friction (module) — instrumentation gate; _get_runtime
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_record_session_friction @ hermes_cli/observability/relay_shared_metrics.py:record_session_friction */
+/* PoP: rm_record_session_friction @ slermes_cli/observability/relay_shared_metrics.py:record_session_friction */
 static json_t *rm_record_session_friction(rm_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -1460,7 +1460,7 @@ static json_t *rm_record_session_friction(rm_io_t *io, const json_t *in, json_t 
 /* ══════════════════════════════════════════════════════════════════════════
  * 23. record_session_tools (module) — registry lookup; never creates a runtime
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_record_session_tools @ hermes_cli/observability/relay_shared_metrics.py:record_session_tools */
+/* PoP: rm_record_session_tools @ slermes_cli/observability/relay_shared_metrics.py:record_session_tools */
 static json_t *rm_record_session_tools(rm_io_t *io, const json_t *in, json_t *st)
 {
     json_t *pk = rm_call(io, "relay_runtime.current_profile_key", json_object());
@@ -1485,7 +1485,7 @@ static json_t *rm_record_session_tools(rm_io_t *io, const json_t *in, json_t *st
 /* ══════════════════════════════════════════════════════════════════════════
  * 24. record_known_cache_break (module) — instrumentation gate; _get_runtime
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_record_known_cache_break @ hermes_cli/observability/relay_shared_metrics.py:record_known_cache_break */
+/* PoP: rm_record_known_cache_break @ slermes_cli/observability/relay_shared_metrics.py:record_known_cache_break */
 static json_t *rm_record_known_cache_break(rm_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -1515,7 +1515,7 @@ static json_t *rm_record_known_cache_break(rm_io_t *io, const json_t *in, json_t
  * 25. record_model_switch_after (module) — id + enabled + instrumentation
  * gates; registry lookup; never creates a runtime
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm_record_model_switch_after @ hermes_cli/observability/relay_shared_metrics.py:record_model_switch_after */
+/* PoP: rm_record_model_switch_after @ slermes_cli/observability/relay_shared_metrics.py:record_model_switch_after */
 static json_t *rm_record_model_switch_after(rm_io_t *io, const json_t *in, json_t *st)
 {
     const char *session_id = json_get_str(in, "session_id", "");

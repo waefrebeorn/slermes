@@ -38,7 +38,7 @@
  * NULL == None; a {"__raise__":...} object == a propagated exception.
  * Seams used: redact_for_egress {text,urls}; tokenize {text} -> {tokens:[..]};
  * redact_match {text,tokens}; redact_sub {text,tokens}; without_withheld_prompts
- * {messages}; hermes_home_key {}; signature {fn}; initialize_all {kwargs};
+ * {messages}; slermes_home_key {}; signature {fn}; initialize_all {kwargs};
  * say {message}; logger.warning {message}.
  */
 #ifndef _GNU_SOURCE
@@ -544,7 +544,7 @@ static json_t *mm3_manager_init(mm3_seams_t *sp, json_t *st, const json_t *timeo
     if (timeout <= 0)
         return mm3_raise("ValueError", "external_prefetch_timeout must be positive");
     json_set(st, "external_prefetch_timeout", json_number(timeout));  /* line 223 */
-    json_t *h = mm3_call(sp, "hermes_home_key", json_object());        /* line 225 */
+    json_t *h = mm3_call(sp, "slermes_home_key", json_object());        /* line 225 */
     if (mm3_is_raise(h)) return h;
 
     json_set(st, "home_key", h ? h : json_null());
@@ -659,7 +659,7 @@ static json_t *mm3_initialize_for_agent(mm3_seams_t *sp, json_t *st,
             char *msg = mm3_xsf(
                 "\xE2\x9A\xA0 Memory provider '%s' is disabled for this profile: it handed out the "
                 "provider instance another profile already uses. Built-in memory still works; the "
-                "operator can see why with `hermes logs errors`.",
+                "operator can see why with `slermes logs errors`.",
                 mm3_sval(json_obj_get(bp, "name")));
             json_t *a = json_object(); mm3_set_str(a, "message", msg); free(msg);
             json_t *w = mm3_call(sp, say ? "say" : "logger.warning", a);

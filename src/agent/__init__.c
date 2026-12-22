@@ -1,5 +1,5 @@
 /*
- * agent/__init__.c — faithful C11 port of upstream Hermes agent/__init__.py.
+ * agent/__init__.c — faithful C11 port of upstream Slermes agent/__init__.py.
  *
  * PoP: w5_init_6fa241_doc          @ agent/__init__.py:__doc__
  * PoP: w5_init_6fa241_public_names @ agent/__init__.py:<module>

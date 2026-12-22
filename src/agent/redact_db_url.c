@@ -1,5 +1,5 @@
 /*
- * redact_db_url.c — C port of upstream Hermes agent/redact_db_url.py.
+ * redact_db_url.c — C port of upstream Slermes agent/redact_db_url.py.
  *
  * PoP: w6_redactdbur_875c0b_is_userinfo_placeholder @ agent/redact_db_url.py:_is_userinfo_placeholder
  * PoP: w6_redactdbur_875c0b_is_template_value @ agent/redact_db_url.py:_is_template_value

@@ -1,5 +1,5 @@
 /*
- * handoff_target.c — C port of upstream Hermes gateway/handoff_target.py.
+ * handoff_target.c — C port of upstream Slermes gateway/handoff_target.py.
  *
  * PoP: handofftarg_relay_fronts @ gateway/handoff_target.py:_relay_fronts
  * PoP: handofftarg_resolve_handoff_home @ gateway/handoff_target.py:resolve_handoff_home
@@ -9,7 +9,7 @@
  * oracle registers them in sys.modules.
  */
 #include "noc_w8_handofftarg_ecfd33.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

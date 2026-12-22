@@ -1,6 +1,6 @@
 /*
  * noc_w26_datacleanu_bcef92.h - C surface for upstream
- * hermes_cli/data_cleanup_holders.py (gate w26_datacleanu_bcef92).
+ * slermes_cli/data_cleanup_holders.py (gate w26_datacleanu_bcef92).
  *
  * The decision core of the "is this home quiescent enough to wipe?" gate: who
  * answered the gateway's pause request, which supervisor owns a gateway (and
@@ -13,7 +13,7 @@
 #define NOC_W26_DATACLEANU_BCEF92_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

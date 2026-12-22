@@ -1,7 +1,7 @@
 #ifndef PORT_HOSTED_ROOM_EXECUTION_POLICY_H
 #define PORT_HOSTED_ROOM_EXECUTION_POLICY_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of Python: gateway/hosted_room_execution_policy.py
  *
@@ -10,7 +10,7 @@
  *
  * Not ported here: _served_profile_scope / execution_policy_mapping, which
  * read the served profile's own gateway config and approval mode through
- * hermes_cli.config / tools_config / gateway.run. That is live runtime state,
+ * slermes_cli.config / tools_config / gateway.run. That is live runtime state,
  * not a pure transform.
  *
  * Limitation: libjson stores every number as a double, so a document written

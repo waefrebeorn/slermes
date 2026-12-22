@@ -18,14 +18,14 @@
 #define NOC_W30_BASE_0C99D4_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* in: {env: {TERMINAL_SANDBOX_DIR?, HERMES_HOME?, LOCALAPPDATA?,
- *            HERMES_DATA_DIR_SUFFIX?}} -> the sandbox root, posix form. */
+/* in: {env: {TERMINAL_SANDBOX_DIR?, SLERMES_HOME?, LOCALAPPDATA?,
+ *            SLERMES_DATA_DIR_SUFFIX?}} -> the sandbox root, posix form. */
 json_t *w30_base_0c99d4_sandbox_dir(const json_t *in);
 
 /* in: {value, present?} -> bool; only a literal JSON true counts. */

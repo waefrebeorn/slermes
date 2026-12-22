@@ -1,4 +1,4 @@
-/* port_update_lock_flow.h — FLOW-core port of hermes_cli/update_lock.py.
+/* port_update_lock_flow.h — FLOW-core port of slermes_cli/update_lock.py.
  *
  * Mission: match the program's FLOW (decision sequences, call order, branch
  * conditions, state transitions, error paths) of the update-lock state
@@ -77,7 +77,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

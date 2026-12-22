@@ -179,7 +179,7 @@ char *disp_capture_local_edit_snapshot(const char *tool_name, const char *args_j
     return strdup("{}");
 }
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: disp_result_succeeded @ agent/display.py:_result_succeeded */
 bool disp_result_succeeded(const char *result) {
@@ -490,7 +490,7 @@ char *disp_get_cute_tool_message(const char *tool_name, const char *args_json,
  *
  * i18n: the live functions resolve display.* / cli.shared.* templates via
  * agent.i18n.t(); the bundled English (locales/en.yaml) strings are baked
- * in here, and the oracle forces HERMES_LANGUAGE=en so both sides agree.
+ * in here, and the oracle forces SLERMES_LANGUAGE=en so both sides agree.
  * ===================================================================== */
 #include "libjson/json.h"
 #include <math.h>

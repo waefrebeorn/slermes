@@ -45,7 +45,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "noc_w27_adapter_04abb5_p1.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* ── small string helpers ─────────────────────────────────────────────── */
 
@@ -1011,7 +1011,7 @@ json_t *w27_adapter_04abb5_constants(void) {
     json_set(o, "max_cli_message_chars", json_number(900));
     json_set(o, "seen_cap", json_number(500));
     json_set(o, "presentation_mention_separator", json_string("\xe2\x80\x8b"));
-    json_set(o, "ws_membership_sub_id", json_string("hermes-buzz-membership"));
+    json_set(o, "ws_membership_sub_id", json_string("slermes-buzz-membership"));
     return o;
 }
 
@@ -1200,7 +1200,7 @@ json_t *w27_adapter_04abb5_mention_pubkeys(const json_t *in) {
                     /* 65, not 64: the slot is 65 bytes, and a size argument of 64 copies only 63 characters plus the NUL, so any
                      * public key longer than 63 bytes came back truncated (measured: a 64-char key returned 63 chars on
                      * case 'simple', py 64 vs c 63). Pubkeys are fixed-width hex, so this hit every real key. */
-                    hermes_strlcpy(pklists[k] + pkn[k] * 65, pk, 65);
+                    slermes_strlcpy(pklists[k] + pkn[k] * 65, pk, 65);
                     pkn[k]++;
                 }
             }
@@ -1644,7 +1644,7 @@ json_t *w27_adapter_04abb5_subscriptions(const json_t *in) {
                     const json_t *lt = json_obj_get(st, "last_ts");
                     if (lt && lt->type == JSON_NUMBER) last_ts = (double)(long long)lt->num_val;
                 }
-                snprintf(sub_id, sizeof(sub_id), "hermes-buzz-%llu", (unsigned long long)index);
+                snprintf(sub_id, sizeof(sub_id), "slermes-buzz-%llu", (unsigned long long)index);
                 index++;
                 json_append(pair, json_string(sub_id));
                 json_append(pair, json_string(ch));
@@ -1667,10 +1667,10 @@ json_t *w27_adapter_04abb5_subscriptions(const json_t *in) {
         json_set(f, "kinds", kinds);
         json_set(f, "#p", p);
         json_set(f, "since", json_number(since));
-        json_append(pair, json_string("hermes-buzz-membership"));
+        json_append(pair, json_string("slermes-buzz-membership"));
         json_append(pair, json_null());
         json_append(subs, pair);
-        json_append(send, json_string("hermes-buzz-membership"));
+        json_append(send, json_string("slermes-buzz-membership"));
         json_append(send, f);
         json_append(sends, send);
     }
@@ -1704,7 +1704,7 @@ json_t *w27_adapter_04abb5_ws_message(const json_t *in) {
             free(sub_id);
             return out;
         }
-        if (!strcmp(sub_id, "hermes-buzz-membership")) {
+        if (!strcmp(sub_id, "slermes-buzz-membership")) {
             const json_t *created = json_obj_get(event, "created_at");
             double ts = 0;
             if (created && created->type == JSON_NUMBER) ts = (double)(long long)created->num_val;

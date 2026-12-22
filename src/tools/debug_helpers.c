@@ -2,7 +2,7 @@
  * port_tools_debug_helpers.c — C port of tools/debug_helpers.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "debug_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>

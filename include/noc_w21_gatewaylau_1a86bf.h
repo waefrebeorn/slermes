@@ -1,13 +1,13 @@
 #ifndef NOC_W21_GATEWAYLAU_1A86BF_H
 #define NOC_W21_GATEWAYLAU_1A86BF_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/gateway_launchd_runtime.py (gate w21_gatewaylau_1a86bf).
+/* Port of slermes_cli/gateway_launchd_runtime.py (gate w21_gatewaylau_1a86bf).
  *
  * macOS-only module: it boots a one-off launchd job through `/usr/bin/osascript`
  * so a gateway that outlives Desktop keeps its Local Network grant.  The pure
@@ -18,17 +18,17 @@ extern "C" {
  * `gateway_launchd.launchd_program_arguments` (the ProgramArguments array).
  */
 
-#define W21_GATEWAYLAU_1A86BF_LABEL_PREFIX "com.nousresearch.hermes.runtime."
+#define W21_GATEWAYLAU_1A86BF_LABEL_PREFIX "com.nousresearch.slermes.runtime."
 #define W21_GATEWAYLAU_1A86BF_POLL_INTERVAL_S 0.5
 
-/* PoP: w21_gatewaylau_1a86bf_budget @ hermes_cli/gateway_launchd_runtime.py:_budget
+/* PoP: w21_gatewaylau_1a86bf_budget @ slermes_cli/gateway_launchd_runtime.py:_budget
  * `cap` seconds, but never past the caller's startup deadline: the smaller of
  * `cap` and the time left, floored at 0 (0 once the deadline has passed).
  * `deadline` is null or a monotonic timestamp, `now` is what the clock answers.
  * Answer: {"value": <number>}. */
 json_t *w21_gatewaylau_1a86bf_budget(const json_t *deadline, double now, double cap);
 
-/* PoP: w21_gatewaylau_1a86bf_poll @ hermes_cli/gateway_launchd_runtime.py:GatewayJob.poll
+/* PoP: w21_gatewaylau_1a86bf_poll @ slermes_cli/gateway_launchd_runtime.py:GatewayJob.poll
  * One `poll()` call.  `req` carries the job's recorded state and the answers
  * `launchctl`/`pgrep` gave:
  *   {"prev_status": int|null, "elapsed": <seconds since the last check>,
@@ -46,14 +46,14 @@ json_t *w21_gatewaylau_1a86bf_budget(const json_t *deadline, double now, double 
  */
 json_t *w21_gatewaylau_1a86bf_poll(const json_t *req);
 
-/* PoP: w21_gatewaylau_1a86bf_finished_jobs @ hermes_cli/gateway_launchd_runtime.py:_remove_finished_jobs
+/* PoP: w21_gatewaylau_1a86bf_finished_jobs @ slermes_cli/gateway_launchd_runtime.py:_remove_finished_jobs
  * The labels `launchctl list` says are finished: three fields, the first "-"
  * (no pid) and the last starting with LABEL_PREFIX.  `req` is
  * {"rc": <list returncode>, "stdout": <its output>}; a failing `list` yields [].
  * Answer: a JSON array of labels to `remove`. */
 json_t *w21_gatewaylau_1a86bf_finished_jobs(const json_t *req);
 
-/* PoP: w21_gatewaylau_1a86bf_job @ hermes_cli/gateway_launchd_runtime.py:start_gateway_job
+/* PoP: w21_gatewaylau_1a86bf_job @ slermes_cli/gateway_launchd_runtime.py:start_gateway_job
  * The identity a launched job carries, from `req`:
  *   {"command": [...], "hex12": <uuid4().hex[:12]>, "uid": int,
  *    "log_path": <str>, "cwd": <str>, "env": {...}}

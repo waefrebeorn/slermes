@@ -1,5 +1,5 @@
 /*
- * build_env.c — C home for upstream Hermes pm/build_env.py (gate w5_buildenv_1eb2c8).
+ * build_env.c — C home for upstream Slermes pm/build_env.py (gate w5_buildenv_1eb2c8).
  *
  * PoP: w5_buildenv_1eb2c8_parse_requirements @ pm/build_env.py:main
  * PoP: w5_buildenv_1eb2c8_record_selection_invalid @ pm/build_env.py:_check_record_selection

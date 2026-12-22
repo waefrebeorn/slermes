@@ -1,9 +1,9 @@
 #ifndef NOC_W18_GATEWAYCON_03912E_H
 #define NOC_W18_GATEWAYCON_03912E_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Faithful C11 port of upstream Hermes hermes_cli/gateway_connections.py
+/* Faithful C11 port of upstream Slermes slermes_cli/gateway_connections.py
  * (gate w18_gatewaycon_03912e). Each exported symbol is prefixed with the
  * gate key. Arguments mirror the live helper signatures; NULL reproduces
  * Python's None. Strings are copied out of the JSON tree by the callee. */

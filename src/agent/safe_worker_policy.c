@@ -1,5 +1,5 @@
 /*
- * safe_worker_policy.c — C home for upstream Hermes agent/safe_worker_policy.py.
+ * safe_worker_policy.c — C home for upstream Slermes agent/safe_worker_policy.py.
  *
  * Faithful C11 ports of the one-shot worker policy: strict bool validation,
  * config-object validation, the bypass/ordinary distinction (a bypass always

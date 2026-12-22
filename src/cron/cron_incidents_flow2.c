@@ -40,7 +40,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct ci2_io_t {
     json_t *(*call)(struct ci2_io_t *io, const char *name, json_t *args);
@@ -223,7 +223,7 @@ static json_t *ci2_db_path(ci2_io_t *io, const json_t *module_file) {
     if (module_file && module_file->type != JSON_NULL) {
         ret = json_copy(module_file); goto done;
     }
-    json_t *home = ci2_seam(io, "get_hermes_home", NULL);
+    json_t *home = ci2_seam(io, "get_slermes_home", NULL);
     if (ci2_is_raise(home)) { ret = home; goto done; }
     json_t *resolved = ci2_seam(io, "path.resolve", NULL);
     if (ci2_is_raise(resolved)) { ret = resolved; json_free(home); goto done; }
@@ -291,7 +291,7 @@ static json_t *ci2_set_incident_state(ci2_io_t *io, const json_t *state) {
     (void)io;
     const char *s = ci2_str_val(state);
     if (!ci2_valid_state(s)) return json_bool(false);
-    json_t *now = ci2_seam(io, "hermes_now", NULL);
+    json_t *now = ci2_seam(io, "slermes_now", NULL);
     if (ci2_is_raise(now)) return now;                 /* before the `with` */
     json_free(now);
     json_t *ent = ci2_seam(io, "tx.enter", NULL);
@@ -340,7 +340,7 @@ static json_t *ci2_ack_incident(ci2_io_t *io, const json_t *incident_id) {
 /* PoP: ci2_close_incidents @ cron/incidents.py:close_incidents_for_recovered_job */
 static json_t *ci2_close_incidents(ci2_io_t *io, const json_t *job_id) {
     (void)job_id;
-    json_t *now = ci2_seam(io, "hermes_now", NULL);
+    json_t *now = ci2_seam(io, "slermes_now", NULL);
     if (ci2_is_raise(now)) return now;
     json_free(now);
     json_t *ent = ci2_seam(io, "tx.enter", NULL);

@@ -1,7 +1,7 @@
 #ifndef PORT_ACP_CLIENT_H
 #define PORT_ACP_CLIENT_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of Python: agent/acp_client.py — the JSON-RPC / session-model shaping.
  *

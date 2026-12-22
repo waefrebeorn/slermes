@@ -1,5 +1,5 @@
 /*
- * prompt_scan.c -- faithful C11 port of upstream Hermes cron/prompt_scan.py.
+ * prompt_scan.c -- faithful C11 port of upstream Slermes cron/prompt_scan.py.
  *
  * PoP: w6_promptscan_439e13_strip_invisible_unicode @ cron/prompt_scan.py:_strip_invisible_unicode
  */

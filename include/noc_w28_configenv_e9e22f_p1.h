@@ -1,6 +1,6 @@
 /*
  * noc_w28_configenv_e9e22f_p1.h — C surface for upstream
- * hermes_cli/web_routers/config_env.py (gate w28_configenv_e9e22f_p1).
+ * slermes_cli/web_routers/config_env.py (gate w28_configenv_e9e22f_p1).
  *
  * The env-var / Keys-tab half of the dashboard config router: the redaction
  * sentinel the API hands the SPA, the predicate that refuses a masked preview
@@ -17,7 +17,7 @@
 #define NOC_W28_CONFIGENV_E9E22F_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

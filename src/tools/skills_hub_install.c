@@ -1,12 +1,12 @@
 /*
- * skills_hub_install.c — C home for upstream Hermes tools/skills_hub_install.py.
+ * skills_hub_install.c — C home for upstream Slermes tools/skills_hub_install.py.
  * PoP: w11_skillshub_e6cf0a_bundle_content_hash @ tools/skills_hub_install.py:bundle_content_hash
  * PoP: w11_skillshub_e6cf0a_source_matches @ tools/skills_hub_install.py:_source_matches
  *
  * Self-contained SHA-256 (no libcrypto dependency). Bundle contents are
  * injected by the caller; the destructive filesystem operations stay in Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>

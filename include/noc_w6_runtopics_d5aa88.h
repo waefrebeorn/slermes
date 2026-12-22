@@ -10,7 +10,7 @@ extern "C" {
 /* C port of gateway/run_topics.py (gate w6_runtopics_d5aa88).
  * Only the module-level pure helpers and the static/shape predicates of
  * GatewayTopicThreadsMixin are ported; the gateway I/O methods are not.
- * The i18n default title is "Hermes Chat" -- the measured value of
+ * The i18n default title is "Slermes Chat" -- the measured value of
  * t("gateway.topic.default_title") in the live module, not the key. Source fields are passed
  * explicitly: profile, chat_id, thread_id, platform, chat_type, flags. */
 

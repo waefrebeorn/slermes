@@ -13,7 +13,7 @@
 #define NOC_W25_RANGESHIFT_920F52_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

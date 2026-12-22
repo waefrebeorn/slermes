@@ -14,9 +14,9 @@
  * one of queue/steer/interrupt; anything else is "interrupt". Caller frees. */
 char *sv_busy_input_mode(const char *raw);
 
-/* _canonical_profile_request -- ".hermes"/"hermes" canonicalizes to "default"
- * unless a real profile dir of that name exists (`has_hermes_dir`). Caller frees. */
-char *sv_canonical_profile(const char *name, int has_hermes_dir);
+/* _canonical_profile_request -- ".slermes"/"slermes" canonicalizes to "default"
+ * unless a real profile dir of that name exists (`has_slermes_dir`). Caller frees. */
+char *sv_canonical_profile(const char *name, int has_slermes_dir);
 
 /* _current_profile_name -- the active profile, or "default". Caller frees. */
 char *sv_current_profile(const char *active);

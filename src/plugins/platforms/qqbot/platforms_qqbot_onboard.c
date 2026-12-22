@@ -6,7 +6,7 @@
  * q.qq.com create_bind_task / poll_bind_result APIs (faithful to the Python).
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libjson/json.h"
 #include "libhttp/http.h"
 #include "libbase64/base64.h"
@@ -29,7 +29,7 @@
 int qqbot_onboard__render_qr(const char *url)
 {
     if (!url || !url[0]) return 0;
-    hermes_log(LOG_DEBUG, "qqbot_onboard", "QR rendering not available, use URL: %s", url);
+    slermes_log(LOG_DEBUG, "qqbot_onboard", "QR rendering not available, use URL: %s", url);
     return 0;
 }
 
@@ -65,7 +65,7 @@ int qqbot_onboard__create_bind_task(char *task_id, size_t task_id_len,
 
     char headers[256];
     snprintf(headers, sizeof(headers),
-             "Content-Type: application/json\r\nAccept: application/json\r\nUser-Agent: QQBotAdapter/1.0.0 (Hermes/slermes)");
+             "Content-Type: application/json\r\nAccept: application/json\r\nUser-Agent: QQBotAdapter/1.0.0 (Slermes/slermes)");
 
     http_t *http = http_new(QQ_ONBOARD_API_TIMEOUT);
     if (!http) return -1;
@@ -85,7 +85,7 @@ int qqbot_onboard__create_bind_task(char *task_id, size_t task_id_len,
                 }
             } else {
                 const char *msg = json_get_str(doc, "msg", "create_bind_task failed");
-                hermes_log(LOG_ERROR, "qqbot_onboard", "create_bind_task: %s", msg);
+                slermes_log(LOG_ERROR, "qqbot_onboard", "create_bind_task: %s", msg);
             }
         }
         if (doc) json_free(doc);
@@ -94,7 +94,7 @@ int qqbot_onboard__create_bind_task(char *task_id, size_t task_id_len,
     http_free(http);
 
     if (rc == 0)
-        hermes_log(LOG_INFO, "qqbot_onboard", "Created bind task: %s", task_id);
+        slermes_log(LOG_INFO, "qqbot_onboard", "Created bind task: %s", task_id);
     return rc;
 }
 
@@ -120,7 +120,7 @@ int qqbot_onboard__poll_bind_result(const char *task_id, char *bot_appid, size_t
 
     char headers[256];
     snprintf(headers, sizeof(headers),
-             "Content-Type: application/json\r\nAccept: application/json\r\nUser-Agent: QQBotAdapter/1.0.0 (Hermes/slermes)");
+             "Content-Type: application/json\r\nAccept: application/json\r\nUser-Agent: QQBotAdapter/1.0.0 (Slermes/slermes)");
 
     http_t *http = http_new(QQ_ONBOARD_API_TIMEOUT);
     if (!http) return -1;
@@ -144,7 +144,7 @@ int qqbot_onboard__poll_bind_result(const char *task_id, char *bot_appid, size_t
                 }
             } else {
                 const char *msg = json_get_str(doc, "msg", "poll_bind_result failed");
-                hermes_log(LOG_WARNING, "qqbot_onboard", "poll_bind_result: %s", msg);
+                slermes_log(LOG_WARNING, "qqbot_onboard", "poll_bind_result: %s", msg);
             }
         }
         if (doc) json_free(doc);
@@ -152,7 +152,7 @@ int qqbot_onboard__poll_bind_result(const char *task_id, char *bot_appid, size_t
     if (res) http_resp_free(res);
     http_free(http);
 
-    hermes_log(LOG_DEBUG, "qqbot_onboard", "Polled bind result for %s: status=%d", task_id, status);
+    slermes_log(LOG_DEBUG, "qqbot_onboard", "Polled bind result for %s: status=%d", task_id, status);
     return status;
 }
 
@@ -162,7 +162,7 @@ char *qqbot_onboard_build_connect_url(const char *task_id)
     if (!task_id || !task_id[0]) return strdup("");
     char *url = malloc(512);
     if (url)
-        snprintf(url, 512, "https://q.qq.com/qqbot/openclaw/connect.html?task_id=%s&_wv=2&source=hermes", task_id);
+        snprintf(url, 512, "https://q.qq.com/qqbot/openclaw/connect.html?task_id=%s&_wv=2&source=slermes", task_id);
     return url;
 }
 
@@ -207,7 +207,7 @@ int qqbot_onboard_qr_register(int timeout_seconds)
                                                           user_openid, sizeof(user_openid));
             if (status == 2) { /* COMPLETED */
                 printf("  QR scan complete! (App ID: %s)\n", bot_appid);
-                hermes_log(LOG_INFO, "qqbot_onboard", "QR registration successful");
+                slermes_log(LOG_INFO, "qqbot_onboard", "QR registration successful");
                 return 0;
             }
             if (status == 3) { /* EXPIRED */

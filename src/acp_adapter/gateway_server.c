@@ -1,6 +1,6 @@
 /*
  * gateway_server.c — real C11 port of the pure module-level helpers of upstream
- * Hermes acp_adapter/gateway_server.py (gate w13_gatewayser_dc3e2a).
+ * Slermes acp_adapter/gateway_server.py (gate w13_gatewayser_dc3e2a).
  *
  * The GatewayACPAgent class is pure gateway/transport state (async locks, event
  * pump, snapshots); there is no pure computation to port from it. The three

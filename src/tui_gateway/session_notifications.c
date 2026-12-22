@@ -1,5 +1,5 @@
 /*
- * session_notifications.c — C home for upstream Hermes tui_gateway/session_notifications.py.
+ * session_notifications.c — C home for upstream Slermes tui_gateway/session_notifications.py.
  *
  * PoP: w29_sessionnot_c045cd_p1_current_keys @ tui_gateway/session_notifications.py:_notif_current_keys
  * PoP: w29_sessionnot_c045cd_p1_session_matches @ tui_gateway/session_notifications.py:_notif_session_matches

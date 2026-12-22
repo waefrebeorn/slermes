@@ -1,5 +1,5 @@
 /*
- * mcp_tool_events.c — C home for upstream Hermes tools/mcp_tool_events.py.
+ * mcp_tool_events.c — C home for upstream Slermes tools/mcp_tool_events.py.
  *
  * PoP: w8_mcptooleve_88d007_events_enabled @ tools/mcp_tool_events.py:events_enabled
  * PoP: w8_mcptooleve_88d007_callback_url @ tools/mcp_tool_events.py:_callback_url
@@ -9,7 +9,7 @@
  * PoP: w8_mcptooleve_88d007_subscribe_params @ tools/mcp_tool_events.py:_subscribe_params
  */
 #include "noc_w8_mcptooleve_88d007.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -6,8 +6,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <math.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── gateway/platforms/api_server.py: 16 missing functions ── */
 
@@ -461,11 +461,11 @@ char *room_grant_token(void) {
         *sp = '\0';
         const char *scheme = s;
         const char *token = sp + 1;
-        /* scheme.lower() == "hermesroom" (ASCII lower; the live compare is
+        /* scheme.lower() == "slermesroom" (ASCII lower; the live compare is
          * str.lower which is Unicode-aware, but the target is ASCII) */
         int match = strlen(scheme) == 10;
         if (match) {
-            static const char *want = "hermesroom";
+            static const char *want = "slermesroom";
             for (int i = 0; i < 10; i++) {
                 char c = scheme[i];
                 if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
@@ -661,7 +661,7 @@ char *handle_room_member_capabilities(void) {
     /* success body: object + identity fields (KeyError -> except) + target_profile + catalog */
     {
         json_t *body = json_object();
-        json_set_hdr(body, "object", "hermes.room_member.capabilities");
+        json_set_hdr(body, "object", "slermes.room_member.capabilities");
         for (size_t i = 0; i < 5; i++) {
             json_t *v = json_obj_get(claims, fields[i]);
             if (!v) {
@@ -751,7 +751,7 @@ char *handle_room_member_grant_revoke(void) {
     }
     {
         json_t *rbody = json_object();
-        json_set_hdr(rbody, "object", "hermes.room_member.grant.revocation");
+        json_set_hdr(rbody, "object", "slermes.room_member.grant.revocation");
         json_set(rbody, "revoked", json_bool(true));
         json_t *wargs = json_object();
         json_set(wargs, "body", rbody);
@@ -982,7 +982,7 @@ char *handle_room_member_grant_refresh(void) {
     /* success body (OUTSIDE the live try) */
     {
         json_t *rbody = json_object();
-        json_set_hdr(rbody, "object", "hermes.room_member.grant");
+        json_set_hdr(rbody, "object", "slermes.room_member.grant");
         json_set(rbody, "grant", token); token = NULL; /* adopts */
         json_set(rbody, "expires_at", json_number(now + dispatch_ttl));
         json_set(rbody, "status_expires_at", json_number(hard));
@@ -1100,14 +1100,14 @@ char *handle_room_member_invitation(void) {
         asg_park(inv);
         return NULL;
     }
-    /* {"object": "hermes.room_member.invitation", **invitation} */
+    /* {"object": "slermes.room_member.invitation", **invitation} */
     if (!inv || inv->type != JSON_OBJECT) {
         json_free(inv); json_free(pair);
         asg_park(asg_raise_spec("TypeError", "argument of type 'NoneType' is not a mapping"));
         return NULL;
     }
     json_t *rbody = json_object();
-    json_set_hdr(rbody, "object", "hermes.room_member.invitation");
+    json_set_hdr(rbody, "object", "slermes.room_member.invitation");
     for (size_t i = 0; i < inv->c.count; i++)
         json_set(rbody, inv->c.keys[i], json_copy(inv->c.items[i]));
     json_free(inv); json_free(pair);

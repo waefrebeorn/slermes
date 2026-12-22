@@ -1,5 +1,5 @@
 /*
- * mcp_tool_discovery.c — C port of upstream Hermes tools/mcp_tool_discovery.py.
+ * mcp_tool_discovery.c — C port of upstream Slermes tools/mcp_tool_discovery.py.
  *
  * PoP: w11_mcptooldi_fd99f7_connected_summary @ tools/mcp_tool_discovery.py:_connected_summary
  * PoP: w11_mcptooldi_fd99f7_unregistered @ tools/mcp_tool_discovery.py:_unregistered
@@ -12,7 +12,7 @@
  * _server_key / _resolve_server_key are identity), so no live MCP loop runs.
  */
 #include "noc_w11_mcptooldi_fd99f7.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

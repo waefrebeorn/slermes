@@ -488,7 +488,7 @@ bool scheduler_interpreter_shutting_down(const char *error_text)
 /* PoP: scheduler_get_lock_paths @ cron/scheduler.py:_get_lock_paths */
 void scheduler_get_lock_paths(char **lock_dir_out, char **tick_lock_out)
 {
-    char *dir = cronjobs_cron_dir();   /* <HERMES_HOME>/cron, resolved live */
+    char *dir = cronjobs_cron_dir();   /* <SLERMES_HOME>/cron, resolved live */
     if (lock_dir_out) *lock_dir_out = dir ? strdup(dir) : NULL;
     if (tick_lock_out) {
         if (dir) {

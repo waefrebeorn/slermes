@@ -9,7 +9,7 @@
  * byte-range naming and the line parse are pure. dev_t is rebuilt with the
  * Linux glibc packing (kernel exports major:minor as hex).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w22_lockowners_a9d36b.h"
 

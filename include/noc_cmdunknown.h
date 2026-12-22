@@ -1,10 +1,10 @@
 #ifndef NOC_CMDUNKNOWN_H
 #define NOC_CMDUNKNOWN_H
 /*
- * Public C API for the port of hermes_cli/cli_unknown_command.py
+ * Public C API for the port of slermes_cli/cli_unknown_command.py
  * (gate cmdunknown).  All exported symbols carry the cmdunknown_ prefix.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* str.split()[0] when there is a whitespace-delimited token, else the original. */
 char *cmdunknown_command_base(const char *typed);
@@ -14,7 +14,7 @@ char *cmdunknown_command_base(const char *typed);
 char *cmdunknown_close_match(const char *base, const json_t *known);
 
 /*
- * PoP: cmdunknown_unknown_command_lines @ hermes_cli/cli_unknown_command.py:unknown_command_lines
+ * PoP: cmdunknown_unknown_command_lines @ slermes_cli/cli_unknown_command.py:unknown_command_lines
  * Returns the (lead line, pointer line) pair as two malloc'd UTF-8 strings;
  * caller frees both.  `known` is a JSON array of slash-command strings.
  * Uses the English i18n catalog (DEFAULT_LANGUAGE = "en").

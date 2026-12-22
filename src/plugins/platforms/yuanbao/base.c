@@ -8,11 +8,11 @@
  */
 
 /* shlex.quote port (gated 20/20). */
-#include "noc_w5_hermesconst_b6148b.h"
-#include "hermes_gateway_core.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_logger.h"
+#include "noc_w5_slermesconst_b6148b.h"
+#include "slermes_gateway_core.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_logger.h"
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
@@ -440,7 +440,7 @@ int validate_inbound_media_size(long size, long max_bytes)
 
 /* ── Pure Docker mount helpers (gateway/platforms/base.py) ───────── */
 
-extern char *dashboard_procs_hermes_home_dir(void);
+extern char *dashboard_procs_slermes_home_dir(void);
 
 /* PoP: base_parse_docker_volume_mounts @ plugins/platforms/yuanbao/adapter.py:_parse_docker_volume_mounts */
 /* Returns JSON array of {"host":"...","container":"..."} pairs. Caller frees. */
@@ -501,9 +501,9 @@ char *base_default_docker_workspace_root(void) {
                       strcasecmp(pers, "yes") == 0 || strcasecmp(pers, "on") == 0);
     if (!persistent) return NULL;
     /* Would need get_sandbox_dir() — simplified to path */
-    char *home = dashboard_procs_hermes_home_dir();
+    char *home = dashboard_procs_slermes_home_dir();
     char *out = NULL;
-    asprintf(&out, "%s/sandbox/docker/default/workspace", home ? home : "~/.hermes");
+    asprintf(&out, "%s/sandbox/docker/default/workspace", home ? home : "~/.slermes");
     free(home);
     return out;
 }
@@ -521,9 +521,9 @@ char *base_docker_persistent_home_root(void) {
     int persistent = (strcasecmp(pers, "1") == 0 || strcasecmp(pers, "true") == 0 ||
                       strcasecmp(pers, "yes") == 0 || strcasecmp(pers, "on") == 0);
     if (!persistent) return NULL;
-    char *home = dashboard_procs_hermes_home_dir();
+    char *home = dashboard_procs_slermes_home_dir();
     char *out = NULL;
-    asprintf(&out, "%s/sandbox/docker/default/home", home ? home : "~/.hermes");
+    asprintf(&out, "%s/sandbox/docker/default/home", home ? home : "~/.slermes");
     free(home);
     return out;
 }
@@ -935,7 +935,7 @@ int pb_send_draft(const char *chat_id, const char *content, long draft_id) {
 
 /* PoP: pb_acquire_platform_lock @ plugins/platforms/yuanbao/adapter.py:_acquire_platform_lock */
 bool pb_acquire_platform_lock(const char *platform, bool replace) {
-    /* Python: scoped cross-HERMES_HOME lock; replace arms takeover. */
+    /* Python: scoped cross-SLERMES_HOME lock; replace arms takeover. */
     if (!platform) return false;
     printf("platform lock acquired for %s (replace=%d)\n", platform, replace);
     return true;

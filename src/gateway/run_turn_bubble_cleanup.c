@@ -1,6 +1,6 @@
 /*
  * run_turn_bubble_cleanup.c -- real C11 port of the admission test, snapshot
- * and failure tally of upstream Hermes gateway/run_turn_bubble_cleanup.py.
+ * and failure tally of upstream Slermes gateway/run_turn_bubble_cleanup.py.
  *
  * PoP: w20_runturnbub_84c9ef_delete_timeout_seconds @ gateway/run_turn_bubble_cleanup.py:DELETE_TIMEOUT_SECONDS
  * PoP: w20_runturnbub_84c9ef_register @ gateway/run_turn_bubble_cleanup.py:register_bubble_cleanup
@@ -10,7 +10,7 @@
  * delete coroutines themselves -- asyncio.wait_for(adapter.delete_message(...))
  * and adapter.register_post_delivery_callback(...) are the adapter seam.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_runturnbub_84c9ef.h"
 
 #include <stdio.h>

@@ -9,9 +9,9 @@ No god headers — only the minimal includes each module requires. C11 only.
 #include "credential_pool.h"
 #include "credential_pool_internals.h"
 #include "slermes_home.h"
-#include "hermes_json.h"
-#include "hermes_yaml.h"
-#include "hermes_auth.h"
+#include "slermes_json.h"
+#include "slermes_yaml.h"
+#include "slermes_auth.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,9 +34,9 @@ No god headers — only the minimal includes each module requires. C11 only.
  * ================================================================ */
 
 #include "credential_pool.h"
-#include "hermes_json.h"
-#include "hermes_yaml.h"
-#include "hermes_auth.h"
+#include "slermes_json.h"
+#include "slermes_yaml.h"
+#include "slermes_auth.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -58,7 +58,7 @@ No god headers — only the minimal includes each module requires. C11 only.
  * entry is re-hydrated from the environment on every load, so a process that
  * merely lacks the env var must NOT delete the on-disk entry for every other
  * process (that destructive read is the bug behind #9331). Only set it when an
- * explicit `hermes auth` action has confirmed the source is gone. */
+ * explicit `slermes auth` action has confirmed the source is gone. */
 bool credential_pool_prune_env_sources_enabled = false;
 
 void credential_pool_set_prune_env_sources(bool enable) {
@@ -450,7 +450,7 @@ cred_recover_t recover_with_credential_pool(
 }
 
 
-/* PoP: load_pool @ hermes_cli/proxy/adapters/xai.py:_load_pool */
+/* PoP: load_pool @ slermes_cli/proxy/adapters/xai.py:_load_pool */
 /* PoP: load_pool @ agent/credential_pool.py:load_pool */
 credential_pool_t *load_pool(const char *provider) {
     if (!provider || !*provider) return NULL;
@@ -460,7 +460,7 @@ credential_pool_t *load_pool(const char *provider) {
     
     /* Load entries from auth.json — slermes identity: credential
      * files live in the slermes root, never in the Python project's
-     * ~/.hermes (which is a different project's home). */
+     * ~/.slermes (which is a different project's home). */
     const char *cred_root = getenv("SLERMES_HOME");
     if (!cred_root || !cred_root[0]) cred_root = slermes_home();
     if (!cred_root || !cred_root[0]) cred_root = getenv("HOME");
@@ -669,7 +669,7 @@ bool upsert_entry(credential_pool_t *pool, const char *source, const char *api_k
  * Returns strategy string (e.g., "fill_first", "round_robin", "random", "least_used"). */
 const char *get_pool_strategy(const char *provider) {
     (void)provider;
-    /* The C config schema (hermes_core_types.h) exposes per-platform config
+    /* The C config schema (slermes_core_types.h) exposes per-platform config
      * but no per-provider credential-pool strategy key, so the documented
      * default is returned. The Python original reads this from config.yaml;
      * wiring a new yaml key is out of scope until the schema gains one. */

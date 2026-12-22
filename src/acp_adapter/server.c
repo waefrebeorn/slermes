@@ -1,5 +1,5 @@
 /*
- * server.c — C home for upstream Hermes acp_adapter/server.py.
+ * server.c — C home for upstream Slermes acp_adapter/server.py.
  *
  * PoP: w6_server_e95893_flatten_history_text @ acp_adapter/server.py:_flatten_history_text
  * PoP: w6_server_e95893_history_reasoning_text @ acp_adapter/server.py:_history_reasoning_text
@@ -14,7 +14,7 @@
  */
 #include "noc_w6_server_e95893.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

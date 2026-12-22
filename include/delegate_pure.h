@@ -8,12 +8,12 @@
  * the live Python oracle.
  */
 
-#ifndef HERMES_DELEGATE_PURE_H
-#define HERMES_DELEGATE_PURE_H
+#ifndef SLERMES_DELEGATE_PURE_H
+#define SLERMES_DELEGATE_PURE_H
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"   /* json_node_t */
+#include "slermes_json.h"   /* json_node_t */
 
 /* Stable text representation for tool-result content (string/list/dict). */
 char *delegate_stringify_tool_content(const json_node_t *content, char *out, size_t out_sz);
@@ -24,4 +24,4 @@ bool delegate_looks_like_error_output(const json_node_t *content);
 /* Normalize a delegate role to "leaf" or "orchestrator" (unknown -> "leaf"). */
 void delegate_normalize_role(const char *r, char *out, size_t out_sz);
 
-#endif /* HERMES_DELEGATE_PURE_H */
+#endif /* SLERMES_DELEGATE_PURE_H */

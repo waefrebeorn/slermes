@@ -1,5 +1,5 @@
 /*
- * budget_tracker.h — Per-session budget tracking for Hermes C (P84).
+ * budget_tracker.h — Per-session budget tracking for Slermes C (P84).
  *
  * Tracks token usage and cost per session with configurable limits.
  * Issues warnings when approaching limits and can signal the agent
@@ -9,7 +9,7 @@
 #ifndef BUDGET_TRACKER_H
 #define BUDGET_TRACKER_H
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 #ifdef __cplusplus
 extern "C" {

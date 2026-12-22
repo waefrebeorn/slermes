@@ -1,7 +1,7 @@
 #ifndef NOC_W11_SESSIONPER_908F54_H
 #define NOC_W11_SESSIONPER_908F54_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of agent/session_persistence.py (pure helpers).  Every symbol
  * is prefixed w11_sessionper_908f54_.  Each takes one borrowed json_t *args

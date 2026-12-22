@@ -1,5 +1,5 @@
 /*
- * prompt_refresh.c — C port of upstream Hermes agent/prompt_refresh.py.
+ * prompt_refresh.c — C port of upstream Slermes agent/prompt_refresh.py.
  *
  * PoP: w7_promptrefre_f02ec1_session_epoch_key @ agent/prompt_refresh.py:SESSION_EPOCH_KEY
  * PoP: w7_promptrefre_f02ec1_applied_epoch @ agent/prompt_refresh.py:_applied_epoch
@@ -10,7 +10,7 @@
  * spec.epoch / spec.session_id) so the pure epoch comparison logic is testable
  * without constructing a live agent or store.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w7_promptrefre_f02ec1.h"
 #include <stdlib.h>
 #include <string.h>

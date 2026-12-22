@@ -1,5 +1,5 @@
 /*
- * run_plugin_injection.c — C port of upstream Hermes gateway/run_plugin_injection.py.
+ * run_plugin_injection.c — C port of upstream Slermes gateway/run_plugin_injection.py.
  *
  * PoP: w16_runplugin_bf0c8c_plugin_admission @ gateway/run_plugin_injection.py:_plugin_admission
  *
@@ -8,7 +8,7 @@
  */
 #include "noc_w16_runplugin_bf0c8c.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

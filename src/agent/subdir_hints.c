@@ -1,5 +1,5 @@
 /*
- * hermes_subdir_hints.c — Progressive subdirectory hint discovery.
+ * slermes_subdir_hints.c — Progressive subdirectory hint discovery.
  * Port of Python agent/subdirectory_hints.py.
  *
  * When the agent calls tools that reference file paths (read_file, terminal,
@@ -11,8 +11,8 @@
  * MIT License — WuBu Slermes Project
  */
 
-#include "hermes_subdir_hints.h"
-#include "hermes_json.h"
+#include "slermes_subdir_hints.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

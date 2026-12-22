@@ -15,7 +15,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include "port_agent_relay_runtime.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -161,7 +161,7 @@ json_t *relay_llm_execute_async(const json_t *request_json,
                                 bool defer_logical_completion);
 
 /* PoP: execute_current @ agent/relay_llm.py:execute_current */
-/* Runs a provider attempt under the inherited Hermes turn when present. */
+/* Runs a provider attempt under the inherited Slermes turn when present. */
 json_t *relay_llm_execute_current(const json_t *request_json,
                                   relay_llm_provider_callback callback, void *cb_user,
                                   const char *name, const char *model_name,
@@ -181,7 +181,7 @@ typedef struct relay_llm_managed_stream relay_llm_managed_stream_t;
 typedef struct anthropic_stream_accumulator anthropic_stream_accumulator_t;
 
 /* PoP: stream_current @ agent/relay_llm.py:stream_current */
-/* Runs a provider stream under the inherited Hermes turn when present, else
+/* Runs a provider stream under the inherited Slermes turn when present, else
  * returns the raw factory result. When `completed_response_predicate` is set
  * and the factory returns a complete response instead of an iterator, the
  * completed response is returned directly (Python's unwrap). The managed

@@ -12,9 +12,9 @@
 #include <unistd.h>
 #include <dirent.h>
 #include <sys/stat.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "path_security.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -27,7 +27,7 @@ static char *lowerdup(const char *s) {
 /* PoP: skt_skills_dir @ tools/skills_tool.py:_skills_dir */
 char *skt_skills_dir(void) {
     /* Python: active profile skills dir at call time. */
-    const char *h = getenv("HERMES_HOME");
+    const char *h = getenv("SLERMES_HOME");
     if (h && *h) {
         char *out = NULL;
         asprintf(&out, "%s/skills", h);
@@ -38,8 +38,8 @@ char *skt_skills_dir(void) {
 
 /* PoP: skt_load_env @ tools/skills_tool.py:load_env */
 char *skt_load_env(void) {
-    /* Python: HERMES_HOME/.env — REAL read. */
-    const char *h = getenv("HERMES_HOME");
+    /* Python: SLERMES_HOME/.env — REAL read. */
+    const char *h = getenv("SLERMES_HOME");
     char *path = NULL;
     if (h && *h) asprintf(&path, "%s/.env", h);
     else path = strdup(".env");
@@ -228,17 +228,17 @@ static void stt_collect_files(const char *root, const char *rel,
     while ((e = readdir(dir)) != NULL && n < 1024) {
         if (e->d_name[0] == '.' || strcmp(e->d_name, ".") == 0 ||
             strcmp(e->d_name, "..") == 0) continue;
-        hermes_strlcpy(names[n], e->d_name, 255); names[n][255] = '\0';
+        slermes_strlcpy(names[n], e->d_name, 255); names[n][255] = '\0';
         n++;
     }
     closedir(dir);
     for (int i = 1; i < n; i++) {
-        char key[256]; hermes_strlcpy(key, names[i], 255); key[255] = '\0';
+        char key[256]; slermes_strlcpy(key, names[i], 255); key[255] = '\0';
         int j = i - 1;
         while (j >= 0 && strcmp(names[j], key) > 0) {
-            hermes_strlcpy(names[j+1], names[j], 255); names[j+1][255] = '\0'; j--;
+            slermes_strlcpy(names[j+1], names[j], 255); names[j+1][255] = '\0'; j--;
         }
-        hermes_strlcpy(names[j+1], key, 255); names[j+1][255] = '\0';
+        slermes_strlcpy(names[j+1], key, 255); names[j+1][255] = '\0';
     }
     for (int i = 0; i < n; i++) {
         char full[8192], rel2[8192];

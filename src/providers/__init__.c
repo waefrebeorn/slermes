@@ -1,5 +1,5 @@
 /*
- * __init__.c — real C11 port of upstream Hermes providers/__init__.py.
+ * __init__.c — real C11 port of upstream Slermes providers/__init__.py.
  *
  * PoP: init_host_claims @ providers/__init__.py:_host_claims
  * PoP: init_module_name @ providers/__init__.py:_user_module_name
@@ -110,7 +110,7 @@ json_t *init_module_name(const char *name, const char *home_key) {
     char *buf = (char *)malloc(64 + n * 2 + 4);
     json_t *r;
     if (!digest || !buf) { free(digest); free(buf); return json_string(""); }
-    sprintf(buf, "_hermes_user_provider_%s_", digest);
+    sprintf(buf, "_slermes_user_provider_%s_", digest);
     for (size_t i = 0; i < n; i++) {
         size_t k = strlen(buf);
         buf[k] = (name[i] == '-') ? '_' : name[i];

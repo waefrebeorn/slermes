@@ -5,11 +5,11 @@
  */
 
 /* shlex.quote port (gated 20/20). */
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 #include "port_skills_sync.h"
 #include "skills_sync_fs.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,9 +29,9 @@
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -77,11 +77,11 @@ char *dir_hash(const char *directory);
 bool is_tracked_user_modification(const char *origin_hash, const char *user_hash)
 {
     if (!origin_hash || !user_hash) {
-        hermes_log(LOG_WARNING, "port", "is_tracked_user_modification: null parameter");
+        slermes_log(LOG_WARNING, "port", "is_tracked_user_modification: null parameter");
         return false;
     }
     bool modified = (strcmp(origin_hash, user_hash) != 0);
-    hermes_log(LOG_DEBUG, "port", "is_tracked_user_modification: origin=%s user=%s modified=%d",
+    slermes_log(LOG_DEBUG, "port", "is_tracked_user_modification: origin=%s user=%s modified=%d",
                origin_hash, user_hash, modified);
     return modified;
 }
@@ -90,12 +90,12 @@ bool is_tracked_user_modification(const char *origin_hash, const char *user_hash
 char *read_for_diff(const char *path)
 {
     if (!path) {
-        hermes_log(LOG_WARNING, "port", "read_for_diff: null path");
+        slermes_log(LOG_WARNING, "port", "read_for_diff: null path");
         return NULL;
     }
     FILE *f = fopen(path, "r");
     if (!f) {
-        hermes_log(LOG_WARNING, "port", "read_for_diff: cannot open %s", path);
+        slermes_log(LOG_WARNING, "port", "read_for_diff: cannot open %s", path);
         return NULL;
     }
     fseek(f, 0, SEEK_END);
@@ -109,7 +109,7 @@ char *read_for_diff(const char *path)
     size_t n = fread(content, 1, size, f);
     content[n] = '\0';
     fclose(f);
-    hermes_log(LOG_DEBUG, "port", "read_for_diff: read %zu bytes from %s", n, path);
+    slermes_log(LOG_DEBUG, "port", "read_for_diff: read %zu bytes from %s", n, path);
     return content;
 }
 
@@ -117,11 +117,11 @@ char *read_for_diff(const char *path)
 json_t *diff_bundled_skill(const char *name)
 {
     if (!name) {
-        hermes_log(LOG_WARNING, "port", "diff_bundled_skill: null name");
+        slermes_log(LOG_WARNING, "port", "diff_bundled_skill: null name");
         return NULL;
     }
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
     char path[4096];
     snprintf(path, sizeof(path), "%s/skills/%s/SKILL.md", home, name);
     char *content = read_for_diff(path);
@@ -137,15 +137,15 @@ json_t *diff_bundled_skill(const char *name)
     } else {
         json_object_set(result, "has_content", json_new_string("false"));
     }
-    hermes_log(LOG_DEBUG, "port", "diff_bundled_skill: %s", name);
+    slermes_log(LOG_DEBUG, "port", "diff_bundled_skill: %s", name);
     return result;
 }
 
 /* Port of Python: list_user_modified_bundled_skills */
 json_t *list_user_modified_bundled_skills(void)
 {
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
     char skills_dir[4096];
     snprintf(skills_dir, sizeof(skills_dir), "%s/skills", home);
 
@@ -155,7 +155,7 @@ json_t *list_user_modified_bundled_skills(void)
     /* Scan skills directory */
     DIR *dir = opendir(skills_dir);
     if (!dir) {
-        hermes_log(LOG_WARNING, "port", "list_user_modified: cannot open %s", skills_dir);
+        slermes_log(LOG_WARNING, "port", "list_user_modified: cannot open %s", skills_dir);
         return result;
     }
     struct dirent *entry;
@@ -169,7 +169,7 @@ json_t *list_user_modified_bundled_skills(void)
         }
     }
     closedir(dir);
-    hermes_log(LOG_INFO, "port", "list_user_modified_bundled_skills: found skills");
+    slermes_log(LOG_INFO, "port", "list_user_modified_bundled_skills: found skills");
     return result;
 }
 
@@ -179,19 +179,19 @@ json_t *list_user_modified_bundled_skills(void)
 
 #include <openssl/md5.h>
 #include <openssl/sha.h>
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* PoP: get_bundled_dir @ tools/skills_sync.py:_get_bundled_dir */
 /* Port of Python tools/skills_sync.py:_get_bundled_dir().
- * Locates the bundled skills/ directory. Checks HERMES_BUNDLED_SKILLS env var
+ * Locates the bundled skills/ directory. Checks SLERMES_BUNDLED_SKILLS env var
  * first, then wheel-installed data dir, then falls back to relative path. */
 char *get_bundled_dir(void)
 {
-    const char *env = getenv("HERMES_BUNDLED_SKILLS");
+    const char *env = getenv("SLERMES_BUNDLED_SKILLS");
     if (env && *env) return strdup(env);
 
     /* Try wheel-installed data dir */
-    const char *data_dir = getenv("HERMES_DATA_DIR");
+    const char *data_dir = getenv("SLERMES_DATA_DIR");
     if (data_dir && *data_dir) {
         char *path = malloc(strlen(data_dir) + 16);
         if (path) snprintf(path, strlen(data_dir) + 16, "%s/skills", data_dir);
@@ -214,11 +214,11 @@ char *get_bundled_dir(void)
  * Locates the official optional-skills/ directory. */
 char *get_optional_dir(void)
 {
-    const char *env = getenv("HERMES_OPTIONAL_SKILLS");
+    const char *env = getenv("SLERMES_OPTIONAL_SKILLS");
     if (env && *env) return strdup(env);
 
     /* Try wheel-installed data dir */
-    const char *data_dir = getenv("HERMES_DATA_DIR");
+    const char *data_dir = getenv("SLERMES_DATA_DIR");
     if (data_dir && *data_dir) {
         char *path = malloc(strlen(data_dir) + 26);
         if (path) snprintf(path, strlen(data_dir) + 26, "%s/optional-skills", data_dir);
@@ -246,8 +246,8 @@ json_t *build_external_skill_index(void)
     if (!arr) return NULL;
 
     /* Build index by scanning external skill directories */
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
 
     const char *external_dirs[] = {
         "skills/external",
@@ -264,7 +264,7 @@ json_t *build_external_skill_index(void)
 
         struct dirent *entry;
         while ((entry = readdir(dir)) != NULL) {
-            if (hermes_dirent_is_dir(dir_path, entry->d_name) && strcmp(entry->d_name, ".") != 0 && strcmp(entry->d_name, "..") != 0) {
+            if (slermes_dirent_is_dir(dir_path, entry->d_name) && strcmp(entry->d_name, ".") != 0 && strcmp(entry->d_name, "..") != 0) {
                 /* Check for skill.yaml or skill.yml */
                 char skill_yaml[4096];
                 snprintf(skill_yaml, sizeof(skill_yaml), "%s/%s/skill.yaml", dir_path, entry->d_name);
@@ -290,8 +290,8 @@ json_t *build_external_skill_index(void)
  * Reads the manifest as a dict of {skill_name: origin_hash}. */
 json_t *read_manifest(void)
 {
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
 
     char manifest_path[4096];
     snprintf(manifest_path, sizeof(manifest_path), "%s/skills/.manifest", home);
@@ -329,8 +329,8 @@ void write_manifest(json_t *manifest)
 {
     if (!manifest) return;
 
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
 
     char manifest_path[4096];
     char tmp_path[4096];
@@ -387,8 +387,8 @@ json_t *read_suppressed_names(void)
     json_t *arr = json_array();
     if (!arr) return NULL;
 
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
     char path[4096];
     snprintf(path, sizeof(path), "%s/skills/.curator_suppressed", home);
 
@@ -430,7 +430,7 @@ json_t *discover_bundled_skills(const char *bundled_dir)
     struct stack_entry { char path[4096]; } *stack = malloc(1024 * sizeof(struct stack_entry));
     if (!stack) { closedir(dir); return arr; }
     int stack_top = 0;
-    hermes_strlcpy(stack[stack_top++].path, bundled_dir, 4095);
+    slermes_strlcpy(stack[stack_top++].path, bundled_dir, 4095);
     stack[stack_top - 1].path[4095] = '\0';
 
     while (stack_top > 0) {
@@ -450,7 +450,7 @@ json_t *discover_bundled_skills(const char *bundled_dir)
 
             if (S_ISDIR(st.st_mode)) {
                 if (stack_top < 1023) {
-                    hermes_strlcpy(stack[stack_top++].path, full_path, 4095);
+                    slermes_strlcpy(stack[stack_top++].path, full_path, 4095);
                     stack[stack_top - 1].path[4095] = '\0';
                 }
             } else if (strcmp(entry->d_name, "SKILL.md") == 0) {
@@ -521,7 +521,7 @@ json_t *skill_file_list(const char *skill_dir)
     struct stack_entry { char path[4096]; char rel[4096]; } *stack = malloc(1024 * sizeof(struct stack_entry));
     if (!stack) return arr;
     int stack_top = 0;
-    hermes_strlcpy(stack[stack_top].path, skill_dir, 4095);
+    slermes_strlcpy(stack[stack_top].path, skill_dir, 4095);
     stack[stack_top].path[4095] = '\0';
     stack[stack_top].rel[0] = '\0';
     stack_top++;
@@ -541,7 +541,7 @@ json_t *skill_file_list(const char *skill_dir)
             if (cur.rel[0]) {
                 snprintf(full_rel, sizeof(full_rel), "%s/%s", cur.rel, entry->d_name);
             } else {
-                hermes_strlcpy(full_rel, entry->d_name, 4095);
+                slermes_strlcpy(full_rel, entry->d_name, 4095);
                 full_rel[4095] = '\0';
             }
 
@@ -550,9 +550,9 @@ json_t *skill_file_list(const char *skill_dir)
 
             if (S_ISDIR(st.st_mode)) {
                 if (stack_top < 1023) {
-                    hermes_strlcpy(stack[stack_top].path, full_path, 4095);
+                    slermes_strlcpy(stack[stack_top].path, full_path, 4095);
                     stack[stack_top].path[4095] = '\0';
-                    hermes_strlcpy(stack[stack_top].rel, full_rel, 4095);
+                    slermes_strlcpy(stack[stack_top].rel, full_rel, 4095);
                     stack[stack_top].rel[4095] = '\0';
                     stack_top++;
                 }
@@ -604,7 +604,7 @@ json_t *optional_skill_index(void)
     struct stack_entry { char path[4096]; char rel[4096]; } *stack = malloc(1024 * sizeof(struct stack_entry));
     if (!stack) { closedir(dir); free(optional_dir); return index; }
     int stack_top = 0;
-    hermes_strlcpy(stack[stack_top].path, optional_dir, 4095);
+    slermes_strlcpy(stack[stack_top].path, optional_dir, 4095);
     stack[stack_top].path[4095] = '\0';
     stack[stack_top].rel[0] = '\0';
     stack_top++;
@@ -624,7 +624,7 @@ json_t *optional_skill_index(void)
             if (cur.rel[0]) {
                 snprintf(full_rel, sizeof(full_rel), "%s/%s", cur.rel, entry->d_name);
             } else {
-                hermes_strlcpy(full_rel, entry->d_name, 4095);
+                slermes_strlcpy(full_rel, entry->d_name, 4095);
                 full_rel[4095] = '\0';
             }
 
@@ -633,9 +633,9 @@ json_t *optional_skill_index(void)
 
             if (S_ISDIR(st.st_mode)) {
                 if (stack_top < 1023) {
-                    hermes_strlcpy(stack[stack_top].path, full_path, 4095);
+                    slermes_strlcpy(stack[stack_top].path, full_path, 4095);
                     stack[stack_top].path[4095] = '\0';
-                    hermes_strlcpy(stack[stack_top].rel, full_rel, 4095);
+                    slermes_strlcpy(stack[stack_top].rel, full_rel, 4095);
                     stack[stack_top].rel[4095] = '\0';
                     stack_top++;
                 }
@@ -695,8 +695,8 @@ char *move_to_restore_backup(const char *path, const char *backup_root)
 {
     if (!path || !backup_root) return NULL;
 
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
     const char *skills_dir = home;
     char skills_dir_path[4096];
     snprintf(skills_dir_path, sizeof(skills_dir_path), "%s/skills", skills_dir);
@@ -817,8 +817,8 @@ json_t *restore_official_optional_skill(const char *name, bool restore)
     strftime(timestamp, sizeof(timestamp), "%Y%m%d-%H%M%S", utc);
 
     char backup_root[4096];
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
     snprintf(backup_root, sizeof(backup_root), "%s/skills/.restore-backups/official-optional-%s", home, timestamp);
 
     for (size_t i = 0; i < json_len(targets); i++) {
@@ -891,8 +891,8 @@ json_t *backfill_optional_provenance(bool quiet)
     char *optional_dir = get_optional_dir();
     if (!optional_dir || !optional_dir[0]) { free(optional_dir); return backfilled; }
 
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
 
     char lock_path[4096];
     snprintf(lock_path, sizeof(lock_path), "%s/skills/.hub/lock.json", home);
@@ -1011,15 +1011,15 @@ json_t *backfill_optional_provenance(bool quiet)
 
 /* PoP: sync_skills @ tools/skills_sync.py:sync_skills */
 /* Port of Python tools/skills_sync.py:sync_skills().
- * Syncs bundled skills into ~/.hermes/skills/ using the manifest.
+ * Syncs bundled skills into ~/.slermes/skills/ using the manifest.
  * Returns json_t* object with keys: copied, updated, skipped, user_modified, cleaned, total_bundled, etc. */
 json_t *sync_skills(bool quiet)
 {
     json_t *result = json_object();
     if (!result) return NULL;
 
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
 
     char no_bundled_path[4096];
     snprintf(no_bundled_path, sizeof(no_bundled_path), "%s/.no-bundled-skills", home);
@@ -1265,8 +1265,8 @@ void rmtree_writable(const char *path)
 {
     if (!path) return;
 
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
 
     char skills_root[4096];
     snprintf(skills_root, sizeof(skills_root), "%s/skills", home);
@@ -1285,7 +1285,7 @@ void rmtree_writable(const char *path)
     size_t skills_len = strlen(skills_resolved);
     if (strncmp(target_resolved, skills_resolved, skills_len) != 0 ||
         (target_resolved[skills_len] != '/' && target_resolved[skills_len] != '\0')) {
-        hermes_log(LOG_ERROR, "skills_sync", "refusing to rmtree %s: not strictly under %s",
+        slermes_log(LOG_ERROR, "skills_sync", "refusing to rmtree %s: not strictly under %s",
                    target_resolved, skills_resolved);
         free(target_resolved);
         free(skills_resolved);
@@ -1296,7 +1296,7 @@ void rmtree_writable(const char *path)
     struct stack_entry { char path[4096]; bool is_dir; } *stack = malloc(1024 * sizeof(struct stack_entry));
     if (!stack) { free(target_resolved); free(skills_resolved); return; }
     int stack_top = 0;
-    hermes_strlcpy(stack[stack_top].path, target_resolved, 4095);
+    slermes_strlcpy(stack[stack_top].path, target_resolved, 4095);
     stack[stack_top].path[4095] = '\0';
     stack[stack_top].is_dir = true;
     stack_top++;
@@ -1318,7 +1318,7 @@ void rmtree_writable(const char *path)
                     struct stat child_st;
                     if (stat(child_path, &child_st) == 0) {
                         if (stack_top < 1023) {
-                            hermes_strlcpy(stack[stack_top].path, child_path, 4095);
+                            slermes_strlcpy(stack[stack_top].path, child_path, 4095);
                             stack[stack_top].path[4095] = '\0';
                             stack[stack_top].is_dir = S_ISDIR(child_st.st_mode);
                             stack_top++;
@@ -1393,7 +1393,7 @@ json_t *reset_bundled_skill(const char *name, bool restore)
         json_set(result, "ok", json_bool(false));
         json_set(result, "action", json_string("not_in_manifest"));
         char msg[512];
-        snprintf(msg, sizeof(msg), "'%s' is not a tracked bundled skill. Nothing to reset. (Hub-installed skills use `hermes skills uninstall`.)", name);
+        snprintf(msg, sizeof(msg), "'%s' is not a tracked bundled skill. Nothing to reset. (Hub-installed skills use `slermes skills uninstall`.)", name);
         json_set(result, "message", json_string(msg));
         json_set(result, "synced", json_null());
         json_free(manifest);
@@ -1464,8 +1464,8 @@ json_t *set_bundled_skills_opt_out(bool enabled)
     json_t *result = json_object();
     if (!result) return NULL;
 
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
 
     char marker[4096];
     snprintf(marker, sizeof(marker), "%s/.no-bundled-skills", home);
@@ -1476,7 +1476,7 @@ json_t *set_bundled_skills_opt_out(bool enabled)
         mkdir(home, 0755);
         FILE *f = fopen(marker, "w");
         if (f) {
-            fprintf(f, "This profile opted out of bundled-skill seeding (`hermes skills opt-out`).\nDelete this file to re-enable sync on the next `hermes update`.\n");
+            fprintf(f, "This profile opted out of bundled-skill seeding (`slermes skills opt-out`).\nDelete this file to re-enable sync on the next `slermes update`.\n");
             fclose(f);
         }
         bool changed = !existed;
@@ -1493,7 +1493,7 @@ json_t *set_bundled_skills_opt_out(bool enabled)
         }
         bool changed = existed;
         const char *message = changed
-            ? "Opted back in. The next `hermes update` (or `hermes skills opt-in --sync`) will re-seed bundled skills."
+            ? "Opted back in. The next `slermes update` (or `slermes skills opt-in --sync`) will re-seed bundled skills."
             : "Not opted out — no marker to remove.";
         json_set(result, "ok", json_bool(true));
         json_set(result, "changed", json_bool(changed));
@@ -1509,8 +1509,8 @@ json_t *set_bundled_skills_opt_out(bool enabled)
  * Returns true if the active profile carries the opt-out marker. */
 bool is_bundled_skills_opt_out(void)
 {
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
 
     char marker[4096];
     snprintf(marker, sizeof(marker), "%s/.no-bundled-skills", home);

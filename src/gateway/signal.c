@@ -4,13 +4,13 @@
  * C implementations for name parity.
  */
 
-#include "hermes_logger.h"
-#include "hermes_gateway_signal.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_gateway_signal.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* Maximum number of sent message timestamps to track */
 #define MAX_SENT_TIMESTAMPS 256
@@ -88,7 +88,7 @@ void remember_sent_message_timestamp(const char* timestamp)
 
     /* Add new entry */
     if (sent_timestamp_count < MAX_SENT_TIMESTAMPS) {
-        hermes_strlcpy(sent_timestamps[sent_timestamp_count].key, timestamp, 63);
+        slermes_strlcpy(sent_timestamps[sent_timestamp_count].key, timestamp, 63);
         sent_timestamps[sent_timestamp_count].key[63] = '\0';
         sent_timestamps[sent_timestamp_count].active = true;
         sent_timestamp_count++;
@@ -96,7 +96,7 @@ void remember_sent_message_timestamp(const char* timestamp)
         /* FIFO-evict oldest */
         memmove(&sent_timestamps[0], &sent_timestamps[1],
                 (MAX_SENT_TIMESTAMPS - 1) * sizeof(sent_timestamp_entry_t));
-        hermes_strlcpy(sent_timestamps[MAX_SENT_TIMESTAMPS - 1].key, timestamp, 63);
+        slermes_strlcpy(sent_timestamps[MAX_SENT_TIMESTAMPS - 1].key, timestamp, 63);
         sent_timestamps[MAX_SENT_TIMESTAMPS - 1].key[63] = '\0';
         sent_timestamps[MAX_SENT_TIMESTAMPS - 1].active = true;
     }

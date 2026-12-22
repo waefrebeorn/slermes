@@ -1,5 +1,5 @@
 /*
- * moa_alternation.c — C port of upstream Hermes agent/moa_alternation.py.
+ * moa_alternation.c — C port of upstream Slermes agent/moa_alternation.py.
  *
  * PoP: moaalt_destination_key @ agent/moa_alternation.py:destination_key
  * PoP: moaalt_merge_same_role_messages @ agent/moa_alternation.py:merge_same_role_messages
@@ -10,7 +10,7 @@
  */
 #include "noc_w7_moaalternat_e7a67f.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

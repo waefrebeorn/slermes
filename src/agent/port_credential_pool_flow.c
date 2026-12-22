@@ -29,7 +29,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── live module constants (byte-pinned to agent/credential_pool.py) ───── */
 #define CP_STATUS_OK "ok"
@@ -70,7 +70,7 @@ static const char *cp_resync_source(const char *provider) {
 static int cp_anthropic_source_rank(const char *source) {
     if (strcmp(source, "env:ANTHROPIC_TOKEN") == 0) return 0;
     if (strcmp(source, "env:CLAUDE_CODE_OAUTH_TOKEN") == 0) return 1;
-    if (strcmp(source, "hermes_pkce") == 0) return 2;
+    if (strcmp(source, "slermes_pkce") == 0) return 2;
     if (strcmp(source, "claude_code") == 0) return 3;
     if (strcmp(source, "env:ANTHROPIC_API_KEY") == 0) return 4;
     return 5;  /* len(_ANTHROPIC_SOURCE_RANK) */
@@ -621,14 +621,14 @@ bool cp_prune_stale_seeded_entries(cp_flow_io_t *io, json_t *entries,
                 prunable = prune_env_sources;
             } else {
                 /* live: is_borrowed_credential_source(entry.source, entry.provider)
-                 *       or entry.source == "hermes_pkce"
-                 * — the seam fires for EVERY non-env source (even hermes_pkce);
+                 *       or entry.source == "slermes_pkce"
+                 * — the seam fires for EVERY non-env source (even slermes_pkce);
                  * the pkce check is the right operand of `or`, evaluated after. */
                 json_t *a = json_object();
                 json_set(a, "source", json_string(src));
                 json_set(a, "provider", json_string(cp_get_str(e, "provider", cp_provider(io))));
                 json_t *r = seam(io, "is_borrowed_credential_source", a);
-                prunable = cp_truthy(r) || strcmp(src, "hermes_pkce") == 0;
+                prunable = cp_truthy(r) || strcmp(src, "slermes_pkce") == 0;
                 json_free(r);
             }
             keep = !prunable;
@@ -1518,10 +1518,10 @@ json_t *cp_recover_failed_refresh(cp_flow_io_t *io, const json_t *entry, const j
                 cp_log(io, "debug");
                 json_t *pa = json_object();
                 json_set(pa, "refresh_token", json_string(rt_s));
-                /* use_json = synced.source.endswith("hermes_pkce") */
+                /* use_json = synced.source.endswith("slermes_pkce") */
                 const char *ss = cp_get_str(synced, "source", "");
-                size_t sl = strlen(ss), pl = strlen("hermes_pkce");
-                json_set(pa, "use_json", json_bool(sl >= pl && strcmp(ss + sl - pl, "hermes_pkce") == 0));
+                size_t sl = strlen(ss), pl = strlen("slermes_pkce");
+                json_set(pa, "use_json", json_bool(sl >= pl && strcmp(ss + sl - pl, "slermes_pkce") == 0));
                 json_t *refreshed = seam(io, "refresh_anthropic_oauth_pure", pa);
                 if (cp_flow_raised(refreshed)) {
                     cp_log(io, "debug");

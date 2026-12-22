@@ -1,5 +1,5 @@
 /*
- * voice_turn_route.c — C port of upstream Hermes agent/voice_turn_route.py.
+ * voice_turn_route.c — C port of upstream Slermes agent/voice_turn_route.py.
  *
  * PoP: voiceturnr_route_target @ agent/voice_turn_route.py:_route_target
  * PoP: voiceturnr_voice_reasoning @ agent/voice_turn_route.py:_voice_reasoning
@@ -10,7 +10,7 @@
  */
 #include "noc_w8_voiceturnr_3c1c02.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

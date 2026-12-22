@@ -3,10 +3,10 @@
  * (GatewaySlashCommandsMixin) pure-logic / dependency-backed helpers.
  *
  * Reuses existing C subsystems via their opaque public APIs:
- *   - i18n:        i18n_t / i18n_t_fmt          (hermes_i18n.h)
+ *   - i18n:        i18n_t / i18n_t_fmt          (slermes_i18n.h)
  *   - config I/O:  config_py_atomic_config_write (port_config_py_helpers.h)
  *   - slash gate:  slash_policy_for_source / slash_policy_is_admin
- *                                                (hermes_gateway_slash_access.h)
+ *                                                (slermes_gateway_slash_access.h)
  *   - config load: yaml_parse_file / yaml_to_json_string (yaml.h)
  */
 
@@ -18,22 +18,22 @@
 #include <ctype.h>
 #include <limits.h>
 
-#include "hermes_i18n.h"
+#include "slermes_i18n.h"
 #include "port_config_py_helpers.h"
-#include "hermes_gateway_slash_access.h"
-#include "hermes_gateway_types.h"
+#include "slermes_gateway_slash_access.h"
+#include "slermes_gateway_types.h"
 #include "gw_server_internals.h"
 #include "yaml.h"
 #include "checkpoint_manager.h"
 #include "tools/working_diff.h"
 
 /* Declared in src/cli/port_cli_ports_wrappers.c (no shared header yet). */
-extern int hermes_cli_approval_mode_run_approval_mode_command(const char *arg);
+extern int slermes_cli_approval_mode_run_approval_mode_command(const char *arg);
 
 /* Forward declarations for gap ports (defined later in this file). */
 char *slash_gateway_session_diff(const char *cwd, int stat_only);
 
-/* hermes_constants.VALID_REASONING_EFFORTS */
+/* slermes_constants.VALID_REASONING_EFFORTS */
 static const char *const VALID_REASONING_EFFORTS[] = {
     "minimal", "low", "medium", "high", "xhigh", "max", "ultra", NULL
 };
@@ -58,7 +58,7 @@ static char *strip_dup(const char *s) {
 }
 
 /* ───────────────────── parse_reasoning_effort ─────────────────────
- * PoP: reasoning_parse_effort @ hermes_constants.py:parse_reasoning_effort */
+ * PoP: reasoning_parse_effort @ slermes_constants.py:parse_reasoning_effort */
 json_t *reasoning_parse_effort(const char *effort, bool effort_is_bool_false) {
     /* effort is False -> {"enabled": False} */
     if (effort_is_bool_false) {
@@ -641,8 +641,8 @@ char *slash_gateway_session_diff(const char *cwd, int stat_only) {
     if (!cwd || !cwd[0]) cwd = getenv("HOME");
     if (!cwd || !cwd[0]) cwd = ".";
     tool_checkpoint_mgr_t *mgr = checkpoint_manager_create(
-        /* enabled */ getenv("HERMES_GATEWAY_CHECKPOINTS") &&
-            strcasecmp(getenv("HERMES_GATEWAY_CHECKPOINTS"), "1") == 0,
+        /* enabled */ getenv("SLERMES_GATEWAY_CHECKPOINTS") &&
+            strcasecmp(getenv("SLERMES_GATEWAY_CHECKPOINTS"), "1") == 0,
         /* max_snapshots */ 20,
         /* max_total_size_mb */ 500,
         /* max_file_size_mb */ 10);
@@ -716,7 +716,7 @@ char *slash_fenced_truncated_diff(const char *diff) {
 
 /* ---- _handle_approvals_command ---- */
 /* Python: show or persist the profile-wide dangerous-command approval mode.
- * Delegates to hermes_cli.approval_mode.run_approval_mode_command. Returns a
+ * Delegates to slermes_cli.approval_mode.run_approval_mode_command. Returns a
  * json_t with "ok" and the approval-mode message (or the admin-denied
  * string for non-admins attempting a write). */
 /* PoP: slash_handle_approvals @ gateway/slash_commands.py:_handle_approvals_command */
@@ -727,7 +727,7 @@ json_t *slash_handle_approvals(const char *args, bool is_admin) {
         json_set(r, "error", json_string("Only gateway admins can change the persistent approval mode."));
         return r;
     }
-    int mode = hermes_cli_approval_mode_run_approval_mode_command(requested);
+    int mode = slermes_cli_approval_mode_run_approval_mode_command(requested);
     json_set(r, "ok", json_bool(mode >= 0));
     json_set(r, "mode", json_int(mode));
     return r;

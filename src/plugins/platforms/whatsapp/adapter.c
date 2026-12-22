@@ -45,7 +45,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w27_adapter_42b735_p1.h"
 #include "noc_w27_adapter_42b735_p2.h"
 #include "noc_w27_adapter_42b735_p3.h"
@@ -69,7 +69,7 @@ static const char *const WA_BRIDGE_PASSTHROUGH_ENV[] = {
 /* _BRIDGE_CONSUMED_ENV = _BRIDGE_PASSTHROUGH_ENV + (the keys _bridge_env resolves itself) */
 static const char *const WA_BRIDGE_CONSUMED_ENV_EXTRA[] = {
     "WHATSAPP_MODE", "WHATSAPP_REPLY_PREFIX", "WHATSAPP_SEND_READ_RECEIPTS",
-    "HERMES_IMAGE_CACHE_DIR", "HERMES_AUDIO_CACHE_DIR", "HERMES_DOCUMENT_CACHE_DIR",
+    "SLERMES_IMAGE_CACHE_DIR", "SLERMES_AUDIO_CACHE_DIR", "SLERMES_DOCUMENT_CACHE_DIR",
 };
 #define WA_CONSUMED_ENV_N (WA_PASSTHROUGH_ENV_N + \
     (sizeof(WA_BRIDGE_CONSUMED_ENV_EXTRA) / sizeof(WA_BRIDGE_CONSUMED_ENV_EXTRA[0])))
@@ -633,7 +633,7 @@ json_t *w27_adapter_42b735_p2_bridge_died(const json_t *req) {
     if (!detail) detail = "";
     if (has_process && rc && rc->type == JSON_NUMBER && rc->num_val == (double)WA_PASSKEY_REQUIRED_EXIT) {
         code = "whatsapp_passkey_required";
-        detail = "WhatsApp requires passkey verification. Run `hermes whatsapp --passkey-browser EXECUTABLE` "
+        detail = "WhatsApp requires passkey verification. Run `slermes whatsapp --passkey-browser EXECUTABLE` "
                  "in a local interactive terminal, then restart the gateway.";
         retryable = 0;
     }

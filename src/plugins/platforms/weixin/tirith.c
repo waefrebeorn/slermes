@@ -7,9 +7,9 @@
  * PoP annotations link each C function to its Python counterpart.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_tirith.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_tirith.h"
+#include "slermes_json.h"
 #include "libhttp/http.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,9 +40,9 @@ static const char *slermes_temp_dir_cached(void) {
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -85,9 +85,9 @@ char* load_security_config(void) {
     json_set(cfg, "tirith_enabled", json_bool(g_tirith_enabled));
     json_set(cfg, "tirith_path", json_string(g_configured_path));
     json_set(cfg, "security_scan_enabled",
-             json_bool(_env_bool("HERMES_SECURITY_SCAN_ENABLED", true)));
+             json_bool(_env_bool("SLERMES_SECURITY_SCAN_ENABLED", true)));
     json_set(cfg, "security_fail_closed",
-             json_bool(_env_bool("HERMES_SECURITY_FAIL_CLOSED", false)));
+             json_bool(_env_bool("SLERMES_SECURITY_FAIL_CLOSED", false)));
     char *out = json_serialize(cfg);
     json_free(cfg);
     return out ? out : strdup("{}");
@@ -127,15 +127,15 @@ void reset_spawn_warning_state(void) {
     pthread_mutex_unlock(&g_warn_once.lock);
 }
 
-/* PoP: failure_marker_path @ plugins/platforms/weixin/adapter.py:_get_hermes_home */
-static const char* _get_hermes_home(void) {
+/* PoP: failure_marker_path @ plugins/platforms/weixin/adapter.py:_get_slermes_home */
+static const char* _get_slermes_home(void) {
     static char buf[MAX_PATH];
     if (buf[0] == '\0') {
         const char *home = getenv("HOME");
         if (home) {
-            snprintf(buf, sizeof(buf), "%s/.hermes", home);
+            snprintf(buf, sizeof(buf), "%s/.slermes", home);
         } else {
-            strcpy(buf, home_fallback_dir(".hermes"));
+            strcpy(buf, home_fallback_dir(".slermes"));
         }
     }
     return buf;
@@ -143,7 +143,7 @@ static const char* _get_hermes_home(void) {
 
 /* PoP: failure_marker_path @ plugins/platforms/weixin/adapter.py:failure_marker_path */
 static void failure_marker_path(char *out_path, size_t out_len) {
-    snprintf(out_path, out_len, "%s/tirith_failed", _get_hermes_home());
+    snprintf(out_path, out_len, "%s/tirith_failed", _get_slermes_home());
 }
 
 /* PoP: is_install_failed_on_disk @ plugins/platforms/weixin/adapter.py:read_failure_reason */
@@ -183,11 +183,11 @@ void clear_install_failed(void) {
     unlink(path);
 }
 
-/* PoP: unsupported @ plugins/platforms/weixin/adapter.py:hermes_bin_dir */
-/* PoP: unsupported @ plugins/platforms/weixin/adapter.py:hermes_bin_dir */
-/* PoP: unsupported @ plugins/platforms/weixin/adapter.py:hermes_bin_dir */
-static const char* hermes_bin_dir(char *out, size_t out_len) {
-    snprintf(out, out_len, "%s/bin", _get_hermes_home());
+/* PoP: unsupported @ plugins/platforms/weixin/adapter.py:slermes_bin_dir */
+/* PoP: unsupported @ plugins/platforms/weixin/adapter.py:slermes_bin_dir */
+/* PoP: unsupported @ plugins/platforms/weixin/adapter.py:slermes_bin_dir */
+static const char* slermes_bin_dir(char *out, size_t out_len) {
+    snprintf(out, out_len, "%s/bin", _get_slermes_home());
     return out;
 }
 
@@ -415,7 +415,7 @@ static char g_failure_reason[64] = "";
 
 /* PoP: install_tirith @ plugins/platforms/weixin/adapter.py:install_tirith */
 char* install_tirith(bool log_failures) {
-    /* Download + verify + install tirith to $HERMES_HOME/bin/tirith.
+    /* Download + verify + install tirith to $SLERMES_HOME/bin/tirith.
      * Returns malloc'd installed path on success, NULL on failure (with
      * reason recorded for the retryable-failure marker logic). */
     FILE *logfp = log_failures ? stderr : NULL;
@@ -487,7 +487,7 @@ char* install_tirith(bool log_failures) {
     if (!src) return NULL;
 
     char bindir[MAX_PATH], dest[MAX_PATH];
-    hermes_bin_dir(bindir, sizeof(bindir));
+    slermes_bin_dir(bindir, sizeof(bindir));
     snprintf(dest, sizeof(dest), "%s/tirith", bindir);
     mkdir(bindir, 0755);
     if (util_rename_replace(src, dest) != 0) {
@@ -541,7 +541,7 @@ static char *_which(const char *prog) {
 char* resolve_tirith_path(const char *configured_path) {
     /* Resolve the tirith binary path. Explicit user paths are authoritative
      * and never fall through to auto-download; the default "tirith" resolves
-     * via PATH → $HERMES_HOME/bin → auto-install. Failed installs are cached
+     * via PATH → $SLERMES_HOME/bin → auto-install. Failed installs are cached
      * for the process lifetime. */
     pthread_mutex_lock(&g_install_lock);
     if (g_resolved_path[0] && !g_resolved_failed) {
@@ -602,18 +602,18 @@ char* resolve_tirith_path(const char *configured_path) {
         clear_install_failed();
         return found;
     }
-    char bindir[MAX_PATH], hermes_bin[MAX_PATH];
-    hermes_bin_dir(bindir, sizeof(bindir));
-    snprintf(hermes_bin, sizeof(hermes_bin), "%s/tirith", bindir);
-    if (stat(hermes_bin, &st) == 0 && S_ISREG(st.st_mode)
-            && access(hermes_bin, X_OK) == 0) {
+    char bindir[MAX_PATH], slermes_bin[MAX_PATH];
+    slermes_bin_dir(bindir, sizeof(bindir));
+    snprintf(slermes_bin, sizeof(slermes_bin), "%s/tirith", bindir);
+    if (stat(slermes_bin, &st) == 0 && S_ISREG(st.st_mode)
+            && access(slermes_bin, X_OK) == 0) {
         pthread_mutex_lock(&g_install_lock);
-        snprintf(g_resolved_path, sizeof(g_resolved_path), "%s", hermes_bin);
+        snprintf(g_resolved_path, sizeof(g_resolved_path), "%s", slermes_bin);
         g_resolved_failed = false;
         g_failure_reason[0] = '\0';
         pthread_mutex_unlock(&g_install_lock);
         clear_install_failed();
-        return strdup(hermes_bin);
+        return strdup(slermes_bin);
     }
 
     /* Local checks failed — attempt the network install synchronously here
@@ -646,12 +646,12 @@ static void *background_install_thread(void *arg) {
     /* Double-check local paths (may have been installed by another process). */
     char *found = _which("tirith");
     if (!found) {
-        char bindir[MAX_PATH], hermes_bin[MAX_PATH];
-        hermes_bin_dir(bindir, sizeof(bindir));
-        snprintf(hermes_bin, sizeof(hermes_bin), "%s/tirith", bindir);
+        char bindir[MAX_PATH], slermes_bin[MAX_PATH];
+        slermes_bin_dir(bindir, sizeof(bindir));
+        snprintf(slermes_bin, sizeof(slermes_bin), "%s/tirith", bindir);
         struct stat st;
-        if (stat(hermes_bin, &st) == 0 && access(hermes_bin, X_OK) == 0)
-            found = strdup(hermes_bin);
+        if (stat(slermes_bin, &st) == 0 && access(slermes_bin, X_OK) == 0)
+            found = strdup(slermes_bin);
     }
     if (found) {
         pthread_mutex_lock(&g_install_lock);
@@ -737,13 +737,13 @@ bool ensure_installed(bool log_failures) {
         clear_install_failed();
         return true;
     }
-    char bindir[MAX_PATH], hermes_bin[MAX_PATH];
-    hermes_bin_dir(bindir, sizeof(bindir));
-    snprintf(hermes_bin, sizeof(hermes_bin), "%s/tirith", bindir);
+    char bindir[MAX_PATH], slermes_bin[MAX_PATH];
+    slermes_bin_dir(bindir, sizeof(bindir));
+    snprintf(slermes_bin, sizeof(slermes_bin), "%s/tirith", bindir);
     struct stat st;
-    if (stat(hermes_bin, &st) == 0 && access(hermes_bin, X_OK) == 0) {
+    if (stat(slermes_bin, &st) == 0 && access(slermes_bin, X_OK) == 0) {
         pthread_mutex_lock(&g_install_lock);
-        snprintf(g_resolved_path, sizeof(g_resolved_path), "%s", hermes_bin);
+        snprintf(g_resolved_path, sizeof(g_resolved_path), "%s", slermes_bin);
         g_resolved_failed = false;
         pthread_mutex_unlock(&g_install_lock);
         clear_install_failed();

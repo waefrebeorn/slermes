@@ -2,19 +2,19 @@
  * port_cron_health.c — Faithful C11 port of agent/monitoring/cron_health.py.
  *
  * Pure content-free cron telemetry projection: job-key derivation, error
- * classification (POSIX regex via hermes_regex), timestamp/duration parsing,
+ * classification (POSIX regex via slermes_regex), timestamp/duration parsing,
  * and CronExecutionEvent projection.
  *
- * Reuses: libcrypto (crypto_sha256, crypto_hex_encode), hermes_regex,
+ * Reuses: libcrypto (crypto_sha256, crypto_hex_encode), slermes_regex,
  *         libdatetime (datetime_parse_iso8601 for the integer-second path),
- *         hermes_json (record dict navigation), hermes_time (now_ns).
+ *         slermes_json (record dict navigation), slermes_time (now_ns).
  */
 
 #include "cron_health.h"
-#include "hermes_crypto.h"
-#include "hermes_regex.h"
+#include "slermes_crypto.h"
+#include "slermes_regex.h"
 #include "datetime.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "cron_jobs.h"
 #include "cron_scheduler_runtime.h"
 #include "port_monitoring_emitter.h"
@@ -35,7 +35,7 @@
 
 /* ── _now ────────────────────────────────────────────────────────── */
 /* PoP: cron_now @ agent/monitoring/cron_health.py:_now */
-/* Faithful port of `_hermes_now()`: wall-clock epoch seconds as double. */
+/* Faithful port of `_slermes_now()`: wall-clock epoch seconds as double. */
 double cron_now(void) {
     struct timespec ts;
     clock_gettime(CLOCK_REALTIME, &ts);
@@ -335,7 +335,7 @@ json_t *cron_build_health_snapshot(void) {
     json_t *metrics = json_array();
     if (!metrics) return NULL;
 
-    /* hermes.cron.scheduler.heartbeat_age_seconds / last_success_age_seconds */
+    /* slermes.cron.scheduler.heartbeat_age_seconds / last_success_age_seconds */
     double hb_age = 0.0;
     double succ_age = 0.0;
     {
@@ -346,31 +346,31 @@ json_t *cron_build_health_snapshot(void) {
         if (v >= 0.0) { have_succ = true; succ_age = v; }
         if (have_hb) {
             json_t *m = json_object();
-            json_set(m, "name", json_string("hermes.cron.scheduler.heartbeat_age_seconds"));
+            json_set(m, "name", json_string("slermes.cron.scheduler.heartbeat_age_seconds"));
             json_set(m, "value", json_number(hb_age >= 0.0 ? hb_age : 0.0));
             json_set(m, "attributes", json_object());
             json_array_append(metrics, m);
         }
         if (have_succ) {
             json_t *m = json_object();
-            json_set(m, "name", json_string("hermes.cron.scheduler.last_success_age_seconds"));
+            json_set(m, "name", json_string("slermes.cron.scheduler.last_success_age_seconds"));
             json_set(m, "value", json_number(succ_age >= 0.0 ? succ_age : 0.0));
             json_set(m, "attributes", json_object());
             json_array_append(metrics, m);
         }
     }
 
-    /* hermes.cron.scheduler.catch_up_occurrences */
+    /* slermes.cron.scheduler.catch_up_occurrences */
     {
         double cu = 0.0; /* would call get_catch_up_occurrence_count() if ported */
         json_t *m = json_object();
-        json_set(m, "name", json_string("hermes.cron.scheduler.catch_up_occurrences"));
+        json_set(m, "name", json_string("slermes.cron.scheduler.catch_up_occurrences"));
         json_set(m, "value", json_number(cu));
         json_set(m, "attributes", json_object());
         json_array_append(metrics, m);
     }
 
-    /* hermes.cron.jobs.enabled / .overdue */
+    /* slermes.cron.jobs.enabled / .overdue */
     {
         char *err = NULL;
         json_t *jobs = cronjobs_load_jobs(&err);
@@ -389,12 +389,12 @@ json_t *cron_build_health_snapshot(void) {
                 if (jen) enabled_count++;
             }
             json_t *m1 = json_object();
-            json_set(m1, "name", json_string("hermes.cron.jobs.enabled"));
+            json_set(m1, "name", json_string("slermes.cron.jobs.enabled"));
             json_set(m1, "value", json_number((double)enabled_count));
             json_set(m1, "attributes", json_object());
             json_array_append(metrics, m1);
             json_t *m2 = json_object();
-            json_set(m2, "name", json_string("hermes.cron.jobs.overdue"));
+            json_set(m2, "name", json_string("slermes.cron.jobs.overdue"));
             json_set(m2, "value", json_number((double)overdue_count));
             json_set(m2, "attributes", json_object());
             json_array_append(metrics, m2);
@@ -402,12 +402,12 @@ json_t *cron_build_health_snapshot(void) {
         }
     }
 
-    /* hermes.cron.jobs.running */
+    /* slermes.cron.jobs.running */
     {
         size_t nrun = 0;
         char **ids = scheduler_get_running_job_ids(&nrun);
         json_t *m = json_object();
-        json_set(m, "name", json_string("hermes.cron.jobs.running"));
+        json_set(m, "name", json_string("slermes.cron.jobs.running"));
         json_set(m, "value", json_number((double)nrun));
         json_set(m, "attributes", json_object());
         json_array_append(metrics, m);
@@ -418,7 +418,7 @@ json_t *cron_build_health_snapshot(void) {
         }
     }
 
-    /* hermes.cron.store.writable / hermes.cron.store.skipped_runs
+    /* slermes.cron.store.writable / slermes.cron.store.skipped_runs
      *
      * The last two the reference emits. Nothing in the C tree produced them, which is why the health
      * export was missing them entirely. The source is store_health.degraded_records(), fed by a
@@ -436,13 +436,13 @@ json_t *cron_build_health_snapshot(void) {
         char *dir = cronjobs_cron_dir();
         if (dir) cron_store_probe(dir);
         json_t *mw = json_object();
-        json_set(mw, "name", json_string("hermes.cron.store.writable"));
+        json_set(mw, "name", json_string("slermes.cron.store.writable"));
         json_set(mw, "value", json_number(cron_store_degraded_count() == 0 ? 1.0 : 0.0));
         json_set(mw, "attributes", json_object());
         json_array_append(metrics, mw);
 
         json_t *ms = json_object();
-        json_set(ms, "name", json_string("hermes.cron.store.skipped_runs"));
+        json_set(ms, "name", json_string("slermes.cron.store.skipped_runs"));
         json_set(ms, "value", json_number((double)cron_store_skipped_runs()));
         json_set(ms, "attributes", json_object());
         json_array_append(metrics, ms);

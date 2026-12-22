@@ -1,4 +1,4 @@
-/* port_runtime_provider_flow.c — FLOW-core port of hermes_cli/runtime_provider.py.
+/* port_runtime_provider_flow.c — FLOW-core port of slermes_cli/runtime_provider.py.
  * See include/port_runtime_provider_flow.h for the seam table and the
  * representation contract. libjson-only; no real I/O inside the decision core.
  *
@@ -214,9 +214,9 @@ static json_t *env_int_call(rpf_io_t *io, const char *name, double def) {
     return r;
 }
 
-/* _nous_min_key_ttl: max(60, env_int("HERMES_NOUS_MIN_KEY_TTL_SECONDS", 1800)) */
+/* _nous_min_key_ttl: max(60, env_int("SLERMES_NOUS_MIN_KEY_TTL_SECONDS", 1800)) */
 static json_t *nous_min_key_ttl_of(rpf_io_t *io) {
-    json_t *v = env_int_call(io, "HERMES_NOUS_MIN_KEY_TTL_SECONDS", 1800);
+    json_t *v = env_int_call(io, "SLERMES_NOUS_MIN_KEY_TTL_SECONDS", 1800);
     if (rpf_raised(v)) return v;
     double x = j_is_num(v) ? v->num_val : 0.0;
     json_free(v);
@@ -413,7 +413,7 @@ static json_t *runtime_build(rpf_io_t *io, const char *provider, const char *api
 
 /* ── PoP ports ─────────────────────────────────────────────────────────── */
 
-/* PoP: rpf_resolves_to_custom @ hermes_cli/runtime_provider.py:_resolves_to_custom */
+/* PoP: rpf_resolves_to_custom @ slermes_cli/runtime_provider.py:_resolves_to_custom */
 json_t *rpf_resolves_to_custom(rpf_io_t *io, json_t *in) {
     const char *name = json_get_str(in, "name", "");
     json_t *args = json_object();
@@ -430,20 +430,20 @@ json_t *rpf_resolves_to_custom(rpf_io_t *io, json_t *in) {
     return json_bool(custom);
 }
 
-/* PoP: rpf_cfg_provider @ hermes_cli/runtime_provider.py:_cfg_provider */
+/* PoP: rpf_cfg_provider @ slermes_cli/runtime_provider.py:_cfg_provider */
 json_t *rpf_cfg_provider(rpf_io_t *io, json_t *in) {
     (void)io;
     return cfg_provider_of(json_obj_get(in, "model_cfg"));
 }
 
-/* PoP: rpf_same_registered_provider @ hermes_cli/runtime_provider.py:_same_registered_provider */
+/* PoP: rpf_same_registered_provider @ slermes_cli/runtime_provider.py:_same_registered_provider */
 json_t *rpf_same_registered_provider(rpf_io_t *io, json_t *in) {
     const char *provider = json_get_str(in, "provider", "");
     const char *configured = json_get_str(in, "configured_provider", "");
     return same_registered_provider_of(io, provider, configured);
 }
 
-/* PoP: rpf_config_base_url_for_provider @ hermes_cli/runtime_provider.py:_config_base_url_for_provider */
+/* PoP: rpf_config_base_url_for_provider @ slermes_cli/runtime_provider.py:_config_base_url_for_provider */
 json_t *rpf_config_base_url_for_provider(rpf_io_t *io, json_t *in) {
     json_t *model_cfg = json_obj_get(in, "model_cfg");
     const char *provider = json_get_str(in, "provider", "");
@@ -475,7 +475,7 @@ json_t *rpf_config_base_url_for_provider(rpf_io_t *io, json_t *in) {
     return r;
 }
 
-/* PoP: rpf_on_declared_anthropic_endpoint @ hermes_cli/runtime_provider.py:_on_declared_anthropic_endpoint */
+/* PoP: rpf_on_declared_anthropic_endpoint @ slermes_cli/runtime_provider.py:_on_declared_anthropic_endpoint */
 json_t *rpf_on_declared_anthropic_endpoint(rpf_io_t *io, json_t *in) {
     const char *provider = json_get_str(in, "provider", "");
     json_t *base_url = json_obj_get(in, "base_url");
@@ -539,7 +539,7 @@ json_t *rpf_on_declared_anthropic_endpoint(rpf_io_t *io, json_t *in) {
     return json_bool(ok);
 }
 
-/* PoP: rpf_azure_inferred_api_mode @ hermes_cli/runtime_provider.py:_azure_inferred_api_mode */
+/* PoP: rpf_azure_inferred_api_mode @ slermes_cli/runtime_provider.py:_azure_inferred_api_mode */
 json_t *rpf_azure_inferred_api_mode(rpf_io_t *io, json_t *in) {
     const char *effective_model = json_get_str(in, "effective_model", "");
     const char *api_mode = json_get_str(in, "api_mode", "");
@@ -560,7 +560,7 @@ json_t *rpf_azure_inferred_api_mode(rpf_io_t *io, json_t *in) {
     return json_string(api_mode);
 }
 
-/* PoP: rpf_runtime @ hermes_cli/runtime_provider.py:_runtime */
+/* PoP: rpf_runtime @ slermes_cli/runtime_provider.py:_runtime */
 json_t *rpf_runtime(rpf_io_t *io, json_t *in) {
     const char *provider = json_get_str(in, "provider", "");
     const char *api_mode = json_get_str(in, "api_mode", "");
@@ -570,7 +570,7 @@ json_t *rpf_runtime(rpf_io_t *io, json_t *in) {
     return runtime_build(io, provider, api_mode, base_url, api_key, extra);
 }
 
-/* PoP: rpf_creds_fallback @ hermes_cli/runtime_provider.py:_creds_fallback */
+/* PoP: rpf_creds_fallback @ slermes_cli/runtime_provider.py:_creds_fallback */
 json_t *rpf_creds_fallback(rpf_io_t *io, json_t *in) {
     json_t *api_key = json_obj_get(in, "api_key");
     json_t *explicit_base_url = json_obj_get(in, "explicit_base_url");
@@ -614,17 +614,17 @@ json_t *rpf_creds_fallback(rpf_io_t *io, json_t *in) {
     return out;
 }
 
-/* PoP: rpf_azure_anthropic_env_key @ hermes_cli/runtime_provider.py:_azure_anthropic_env_key */
+/* PoP: rpf_azure_anthropic_env_key @ slermes_cli/runtime_provider.py:_azure_anthropic_env_key */
 json_t *rpf_azure_anthropic_env_key(rpf_io_t *io, json_t *in) {
     return azure_anthropic_env_key_of(io, json_obj_get(in, "model_cfg"));
 }
 
-/* PoP: rpf_openai_env_key_authoritative_for @ hermes_cli/runtime_provider.py:openai_env_key_authoritative_for */
+/* PoP: rpf_openai_env_key_authoritative_for @ slermes_cli/runtime_provider.py:openai_env_key_authoritative_for */
 json_t *rpf_openai_env_key_authoritative_for(rpf_io_t *io, json_t *in) {
     return openai_env_key_authoritative_of(io, json_obj_get(in, "base_url"), json_obj_get(in, "env_openai_base"));
 }
 
-/* PoP: rpf_host_gated_env_key_candidates @ hermes_cli/runtime_provider.py:_host_gated_env_key_candidates */
+/* PoP: rpf_host_gated_env_key_candidates @ slermes_cli/runtime_provider.py:_host_gated_env_key_candidates */
 json_t *rpf_host_gated_env_key_candidates(rpf_io_t *io, json_t *in) {
     json_t *base_url = json_obj_get(in, "base_url");
     bool ollama = json_get_bool(in, "ollama", false);
@@ -693,7 +693,7 @@ json_t *rpf_host_gated_env_key_candidates(rpf_io_t *io, json_t *in) {
     return out;
 }
 
-/* PoP: rpf_openrouter_should_use_pool @ hermes_cli/runtime_provider.py:_openrouter_should_use_pool */
+/* PoP: rpf_openrouter_should_use_pool @ slermes_cli/runtime_provider.py:_openrouter_should_use_pool */
 json_t *rpf_openrouter_should_use_pool(rpf_io_t *io, json_t *in) {
     const char *requested_provider = json_get_str(in, "requested_provider", "");
     json_t *model_cfg = json_obj_get(in, "model_cfg");
@@ -745,7 +745,7 @@ json_t *rpf_openrouter_should_use_pool(rpf_io_t *io, json_t *in) {
     return json_bool(result);
 }
 
-/* PoP: rpf_raise_if_provider_disabled @ hermes_cli/runtime_provider.py:_raise_if_provider_disabled */
+/* PoP: rpf_raise_if_provider_disabled @ slermes_cli/runtime_provider.py:_raise_if_provider_disabled */
 json_t *rpf_raise_if_provider_disabled(rpf_io_t *io, json_t *in) {
     const char *requested_provider = json_get_str(in, "requested_provider", "");
     json_t *full_cfg = rpf_call(io, "load_config", NULL);
@@ -778,7 +778,7 @@ json_t *rpf_raise_if_provider_disabled(rpf_io_t *io, json_t *in) {
     return json_null();
 }
 
-/* PoP: rpf_raise_for_credentialless_bare_custom @ hermes_cli/runtime_provider.py:_raise_for_credentialless_bare_custom */
+/* PoP: rpf_raise_for_credentialless_bare_custom @ slermes_cli/runtime_provider.py:_raise_for_credentialless_bare_custom */
 json_t *rpf_raise_for_credentialless_bare_custom(rpf_io_t *io, json_t *in) {
     (void)io;
     const char *requested_provider = json_get_str(in, "requested_provider", "");
@@ -798,7 +798,7 @@ json_t *rpf_raise_for_credentialless_bare_custom(rpf_io_t *io, json_t *in) {
     return err;
 }
 
-/* PoP: rpf_tag @ hermes_cli/runtime_provider.py:_tag */
+/* PoP: rpf_tag @ slermes_cli/runtime_provider.py:_tag */
 json_t *rpf_tag(rpf_io_t *io, json_t *in) {
     (void)io;
     json_t *runtime = json_obj_get(in, "runtime");
@@ -807,7 +807,7 @@ json_t *rpf_tag(rpf_io_t *io, json_t *in) {
     return runtime ? json_copy(runtime) : json_null();
 }
 
-/* PoP: rpf_local_endpoint_bypass @ hermes_cli/runtime_provider.py:_local_endpoint_bypass */
+/* PoP: rpf_local_endpoint_bypass @ slermes_cli/runtime_provider.py:_local_endpoint_bypass */
 json_t *rpf_local_endpoint_bypass(rpf_io_t *io, json_t *in) {
     const char *requested_provider = json_get_str(in, "requested_provider", "");
     json_t *explicit_api_key = json_obj_get(in, "explicit_api_key");
@@ -838,7 +838,7 @@ json_t *rpf_local_endpoint_bypass(rpf_io_t *io, json_t *in) {
     return openrouter_fallback_of(io, requested_provider, explicit_api_key, explicit_base_url);
 }
 
-/* PoP: rpf_resolve_requested_shortcuts @ hermes_cli/runtime_provider.py:_resolve_requested_shortcuts */
+/* PoP: rpf_resolve_requested_shortcuts @ slermes_cli/runtime_provider.py:_resolve_requested_shortcuts */
 json_t *rpf_resolve_requested_shortcuts(rpf_io_t *io, json_t *in) {
     const char *rq = json_get_str(in, "requested_provider", "");
     json_t *explicit_api_key = json_obj_get(in, "explicit_api_key");
@@ -923,7 +923,7 @@ json_t *rpf_resolve_requested_shortcuts(rpf_io_t *io, json_t *in) {
     return json_null();
 }
 
-/* PoP: rpf_refresh_nous_pool_entry @ hermes_cli/runtime_provider.py:_refresh_nous_pool_entry */
+/* PoP: rpf_refresh_nous_pool_entry @ slermes_cli/runtime_provider.py:_refresh_nous_pool_entry */
 json_t *rpf_refresh_nous_pool_entry(rpf_io_t *io, json_t *in) {
     json_t *entry_in = json_obj_get(in, "entry");
     json_t *entry = entry_in ? json_copy(entry_in) : json_null();

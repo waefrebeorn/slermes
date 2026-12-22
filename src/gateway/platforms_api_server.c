@@ -2,24 +2,24 @@
  * port_gateway_platforms_api_server.c — Port of Python gateway/platforms/api_server.py
  */
 #include <stdio.h>
-#include "hermes_gateway_webhook.h"
+#include "slermes_gateway_webhook.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 #include <stdbool.h>
 #include <time.h>
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 
 /* Home fallback when no home env is configured: <user home>/<dotdir>,
  * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -58,7 +58,7 @@ api_server_session_t api_server_bind_session(const char *session_json) {
 bool api_server_concurrency_limited(int current_runs, int max_runs) {
     if (max_runs <= 0) return false; /* No limit */
     bool limited = (current_runs >= max_runs);
-    hermes_log(LOG_DEBUG, "port", "api_server_concurrency_limited: %d/%d -> %d",
+    slermes_log(LOG_DEBUG, "port", "api_server_concurrency_limited: %d/%d -> %d",
                current_runs, max_runs, limited);
     return limited;
 }
@@ -67,10 +67,10 @@ bool api_server_concurrency_limited(int current_runs, int max_runs) {
 /* Port of Python: _notify_cron_provider_jobs_changed */
 void api_server_notify_cron_provider_jobs_changed(const char *change_type) {
     if (!change_type) return;
-    hermes_log(LOG_INFO, "port", "api_server_notify_cron_provider_jobs_changed: type=%s", change_type);
+    slermes_log(LOG_INFO, "port", "api_server_notify_cron_provider_jobs_changed: type=%s", change_type);
     /* Notify cron provider that jobs have changed */
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
     char path[4096];
     snprintf(path, sizeof(path), "%s/cron/jobs_changed.notify", home);
     FILE *f = fopen(path, "w");

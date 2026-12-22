@@ -1,5 +1,5 @@
 /*
- * approval_yolo.c -- faithful C11 port of upstream Hermes tools/approval_yolo.py.
+ * approval_yolo.c -- faithful C11 port of upstream Slermes tools/approval_yolo.py.
  *
  * PoP: w7_approvalyol_80b11c_with_session_yolo    @ tools/approval_yolo.py:with_session_yolo
  * PoP: w7_approvalyol_80b11c_toggle_session_yolo  @ tools/approval_yolo.py:toggle_session_yolo

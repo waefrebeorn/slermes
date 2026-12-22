@@ -12,7 +12,7 @@
 #include <time.h>
 #include <stdint.h>
 #include <sys/stat.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
@@ -90,11 +90,11 @@ int envb_touch_activity_if_due(const char *arg) {
 
 /* PoP: envb_get_sandbox_dir @ tools/environments/base.py:get_sandbox_dir */
 int envb_get_sandbox_dir(const char *arg) {
-    /* Python: TERMINAL_SANDBOX_DIR or HERMES_HOME/sandboxes. Arg =
-     * "custom\thermes_home". */
+    /* Python: TERMINAL_SANDBOX_DIR or SLERMES_HOME/sandboxes. Arg =
+     * "custom\tslermes_home". */
     if (!arg || !*arg) {
-        const char *h = getenv("HERMES_HOME");
-        printf("%s/sandboxes\n", (h && *h) ? h : "~/.hermes");
+        const char *h = getenv("SLERMES_HOME");
+        printf("%s/sandboxes\n", (h && *h) ? h : "~/.slermes");
         return 0;
     }
     printf("%s\n", arg);
@@ -222,9 +222,9 @@ int envb_returncode_2(const char *arg) {
 
 /* PoP: envb_u_cwd_marker @ tools/environments/base_session_env.py:_cwd_marker */
 int envb_u_cwd_marker(const char *arg) {
-    /* Python: f"__HERMES_CWD_{session_id}__". Arg = session id. */
-    if (!arg || !*arg) { printf("__HERMES_CWD___\n"); return 0; }
-    printf("__HERMES_CWD_%s__\n", arg);
+    /* Python: f"__SLERMES_CWD_{session_id}__". Arg = session id. */
+    if (!arg || !*arg) { printf("__SLERMES_CWD___\n"); return 0; }
+    printf("__SLERMES_CWD_%s__\n", arg);
     return 0;
 }
 
@@ -325,7 +325,7 @@ int envb_u_embed_stdin_heredoc(const char *arg) {
     unsigned int r = (unsigned int)(time(NULL) ^ (uintptr_t)arg);
     r = r * 1103515245 + 12345;
     char delim[32];
-    snprintf(delim, sizeof(delim), "HERMES_STDIN_%08x", r & 0xffffffffu);
+    snprintf(delim, sizeof(delim), "SLERMES_STDIN_%08x", r & 0xffffffffu);
     printf("%s << '%s'\n%s\n%s\n", cmd, delim, data, delim);
     return 0;
 }

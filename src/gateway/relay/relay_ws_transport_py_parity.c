@@ -10,7 +10,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Constants mirrored from gateway/relay/ws_transport.py. */
 #define RL_DISCONNECT_DRAIN_GRACE_S      5.0
@@ -23,7 +23,7 @@
 static double rl_env_disconnect_budget_s(void)
 {
     double budget = RL_ADAPTER_DISCONNECT_TIMEOUT_DEF;
-    const char *raw = getenv("HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT");
+    const char *raw = getenv("SLERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT");
     if (raw && *raw) {
         char *end = NULL;
         double v = strtod(raw, &end);

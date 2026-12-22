@@ -1,9 +1,9 @@
 /*
- * maintenance.c — real C port of upstream Hermes persistence/housekeeping/maintenance.py constant tables.
+ * maintenance.c — real C port of upstream Slermes persistence/housekeeping/maintenance.py constant tables.
  * PoP: cn_a9758b01cb_constants @ persistence/housekeeping/maintenance.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_a9758b01cb.h"
 
 json_t *cn_a9758b01cb_constants(void) {

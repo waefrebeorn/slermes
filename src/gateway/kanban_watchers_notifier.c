@@ -86,7 +86,7 @@ static const kw_cat_entry KW_CATALOG[] = {
     { "gateway.kanban.ping.failed_n_times",
       "it failed {count} times in a row" },
     { "gateway.kanban.ping.gave_up",
-      "\342\233\224 {head} is now blocked: {count}{last}. Fix the cause, then `hermes kanban unblock {task_id}` (or `hermes kanban reassign {task_id}`). Logs: `hermes kanban log {task_id}`." },
+      "\342\233\224 {head} is now blocked: {count}{last}. Fix the cause, then `slermes kanban unblock {task_id}` (or `slermes kanban reassign {task_id}`). Logs: `slermes kanban log {task_id}`." },
     { "gateway.kanban.ping.head",
       "{board_tag}{assignee_tag}Kanban {task_id}" },
     { "gateway.kanban.ping.implementer_suffix",

@@ -1,6 +1,6 @@
 /*
  * gateway/hosted_rooms_legacy_import.c -- real C11 port of the pure decisions of
- * upstream Hermes gateway/hosted_rooms_legacy_import.py.
+ * upstream Slermes gateway/hosted_rooms_legacy_import.py.
  *
  * PoP: w20_hostedroom_b5adc0_source_path @ gateway/hosted_rooms_legacy_import.py:source_path
  * PoP: w20_hostedroom_b5adc0_settled @ gateway/hosted_rooms_legacy_import.py:settled
@@ -11,7 +11,7 @@
  * The connections, the savepoint and the marker write stay upstream; every
  * value here is a pure function of the schema and row metadata.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_hostedroom_b5adc0.h"
 
 #include <stdio.h>

@@ -1,5 +1,5 @@
 /*
- * session_config.c — C port of upstream Hermes gateway/session_config.py
+ * session_config.c — C port of upstream Slermes gateway/session_config.py
  * (gate w8_sessionconf_6d4604).
  *
  * PoP: sessionconf_mcp_revision @ gateway/session_config.py:mcp_revision
@@ -8,7 +8,7 @@
  * PoP: sessionconf_fast_value @ gateway/session_config.py:_fast
  */
 #include "noc_w8_sessionconf_6d4604.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

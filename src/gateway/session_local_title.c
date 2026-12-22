@@ -1,11 +1,11 @@
 /*
- * session_local_title.c — real C11 port of upstream Hermes gateway/session_local_title.py.
+ * session_local_title.c — real C11 port of upstream Slermes gateway/session_local_title.py.
  * PoP: w14_sessionloc_0c70e8_validate_title @ gateway/session_local_title.py:validate_title
  * Ported: validate_title + the sanitize_title core it delegates to (title
  * sanitization regexes, whitespace collapse, MAX_TITLE_LENGTH=100). The store
  * and authority-resolution paths are seam-scoped out.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w14_sessionloc_0c70e8.h"
 #include <stdint.h>
 #include <stdlib.h>

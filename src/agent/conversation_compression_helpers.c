@@ -2,7 +2,7 @@
  * helpers of agent/conversation_compression.py (commit fence, lock-skip
  * signal, rotation recovery, compaction message shaping, notification
  * staging, telemetry). Reuses context.c's summary classifiers and
- * hermes_state_locks.c's lock surface — no duplication.
+ * slermes_state_locks.c's lock surface — no duplication.
  *
  * NOTE: this file replaces the former name-parity stub of the same name;
  * the LLM summary-call surface itself remains in src/agent/llm_client.c
@@ -10,7 +10,7 @@
  */
 #define _GNU_SOURCE
 #include "conversation_compression.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -299,10 +299,10 @@ bool cc_compression_skipped_due_to_lock(const cc_lock_skip_signal_t *sig) {
 /* ── Rotation recovery ───────────────────────────────────────────────── */
 
 /* PoP: cc_session_was_rotated_by_compression @ agent/conversation_compression.py:_session_was_rotated_by_compression */
-bool cc_session_was_rotated_by_compression(hermes_state_db_t *db,
+bool cc_session_was_rotated_by_compression(slermes_state_db_t *db,
                                            const char *session_id) {
     if (!db || !session_id || !session_id[0]) return false;
-    char *sess = hermes_state_get_session(db, session_id);
+    char *sess = slermes_state_get_session(db, session_id);
     if (!sess) return false;
     json_t *s = json_parse(sess, NULL);
     free(sess);
@@ -316,17 +316,17 @@ bool cc_session_was_rotated_by_compression(hermes_state_db_t *db,
 }
 
 /* PoP: cc_adopt_live_compression_child @ agent/conversation_compression.py:_adopt_live_compression_child */
-json_t *cc_adopt_live_compression_child(hermes_state_db_t *db,
+json_t *cc_adopt_live_compression_child(slermes_state_db_t *db,
                                         const char *parent_session_id,
                                         char **out_child_id) {
     if (out_child_id) *out_child_id = NULL;
     if (!db || !parent_session_id || !parent_session_id[0]) return NULL;
 
     /* Resolve and load first, then revalidate — the fail-closed ordering. */
-    char *child_id = hermes_state_find_live_compression_child(db, parent_session_id);
+    char *child_id = slermes_state_find_live_compression_child(db, parent_session_id);
     if (!child_id) return NULL;
 
-    char *conv = hermes_state_get_messages_as_conversation(db, child_id, false);
+    char *conv = slermes_state_get_messages_as_conversation(db, child_id, false);
     json_t *recovered = conv ? json_parse(conv, NULL) : NULL;
     free(conv);
     if (!recovered || recovered->type != JSON_ARRAY || json_len(recovered) == 0) {
@@ -337,7 +337,7 @@ json_t *cc_adopt_live_compression_child(hermes_state_db_t *db,
 
     /* Revalidate after loading: the child may have rotated or a competing
      * continuation may have appeared between the two DB reads. */
-    char *confirmed = hermes_state_find_live_compression_child(db, parent_session_id);
+    char *confirmed = slermes_state_find_live_compression_child(db, parent_session_id);
     bool same = confirmed && strcmp(confirmed, child_id) == 0;
     free(confirmed);
     if (!same) {
@@ -352,7 +352,7 @@ json_t *cc_adopt_live_compression_child(hermes_state_db_t *db,
 }
 
 /* PoP: cc_recover_rotated_compression_session @ agent/conversation_compression.py:recover_rotated_compression_session */
-json_t *cc_recover_rotated_compression_session(hermes_state_db_t *db,
+json_t *cc_recover_rotated_compression_session(slermes_state_db_t *db,
                                                const char *session_id,
                                                char **out_child_id) {
     if (out_child_id) *out_child_id = NULL;
@@ -365,7 +365,7 @@ json_t *cc_recover_rotated_compression_session(hermes_state_db_t *db,
         json_t *recovered =
             cc_adopt_live_compression_child(db, session_id, out_child_id);
         if (recovered) return recovered;
-        char *holder = hermes_state_get_compression_lock_holder(db, session_id);
+        char *holder = slermes_state_get_compression_lock_holder(db, session_id);
         bool held = holder != NULL;
         free(holder);
         if (!held || attempt == 20) return NULL;
@@ -797,11 +797,11 @@ bool cc_cached_prompt_reflects_builtin_memory(const char *memory_block,
 /* ── Skew / guard helpers + codex-app-server route ───────────────────── */
 
 /* PoP: SessionDB @ agent/conversation_compression.py:_lock_api_is_absent_on_session_db */
-/* The C SessionDB (hermes_state_db_t) always carries the lock API, so the
+/* The C SessionDB (slermes_state_db_t) always carries the lock API, so the
  * hot-reload skew (old class missing try_acquire_compression_lock) cannot
- * occur. Mirrors the fail-closed return for any non-hermes_state_db handle. */
+ * occur. Mirrors the fail-closed return for any non-slermes_state_db handle. */
 bool cc_lock_api_is_absent_on_session_db(const void *lock_db) {
-    /* In our build the only lock-bearing handle is hermes_state_db_t (opaque
+    /* In our build the only lock-bearing handle is slermes_state_db_t (opaque
      * pointer); any other pointer is a proxy/nominal lookalike → fail closed
      * (the Python path returns False for everything except the exact class
      * identity missing the attribute). With our single concrete type the
@@ -917,7 +917,7 @@ void cc_activity_heartbeat_touch(void (*touch_activity)(const char *desc),
  * retire-on-should_retire, record hooks, status edges). The actual
  * codex_session.compact_thread() call dispatches through the registered
  * transport vtable — when no transport is registered the function falls back
- * to the Hermes-native path exactly as `auto_mode != "hermes"` does. */
+ * to the Slermes-native path exactly as `auto_mode != "slermes"` does. */
 
 /* cc_codex_compact_result_t and cc_codex_session_vtable_t are defined in
  * conversation_compression.h (so the codex transport can bind the vtable).
@@ -943,9 +943,9 @@ static json_t *cc_codex_result(json_t *messages, char *prompt);
 
 /* PoP: unchanged @ agent/conversation_compression_codex.py:_compress_context_via_codex_app_server */
 /* Returns a malloc'd JSON tuple [unchanged_messages, built_prompt]. On the
- * Hermes-native fallback path (auto_mode != "hermes" or no session) messages
+ * Slermes-native fallback path (auto_mode != "slermes" or no session) messages
  * are returned unchanged with the built system prompt; on the codex path the
- * session transcript is compacted server-side and Hermes' transcript is
+ * session transcript is compacted server-side and Slermes' transcript is
  * likewise returned unchanged (the Python contract for this runtime). */
 json_t *cc_compress_context_via_codex_app_server(
     json_t *messages, const char *system_message,
@@ -957,7 +957,7 @@ json_t *cc_compress_context_via_codex_app_server(
     char *prompt = NULL;
 
     const char *auto_mode = codex ? codex->auto_mode : "native";
-    bool skip = (!force && strcmp(auto_mode, "hermes") != 0) ||
+    bool skip = (!force && strcmp(auto_mode, "slermes") != 0) ||
                 (codex == NULL || codex->session == NULL || codex->vtab == NULL ||
                  codex->vtab->compact_thread == NULL);
 
@@ -1158,7 +1158,7 @@ void cc_restore_compressor_attempt_state(json_t *state,
                                          const json_t *snapshot,
                                          bool durable_cooldown_authoritative,
                                          const json_t *durable_cooldown_state,
-                                         hermes_state_db_t *db,
+                                         slermes_state_db_t *db,
                                          const char *session_id) {
     /* Restore the safe per-attempt snapshot after a pre-commit hard cancel.
      * On the cooling path: a successful summary clears the durable cooldown
@@ -1190,7 +1190,7 @@ void cc_restore_compressor_attempt_state(json_t *state,
                         char *snap_str = json_dumps(dc_copy, 0);
                         json_free(dc_copy);
                         if (snap_str) {
-                            hermes_state_restore_compression_failure_cooldown_row(
+                            slermes_state_restore_compression_failure_cooldown_row(
                                 db, session_id, snap_str);
                             free(snap_str);
                         }
@@ -1215,10 +1215,10 @@ void cc_restore_compressor_attempt_state(json_t *state,
                     if (err && err->type == JSON_STRING)
                         durable_error = err->str_val;
                     if (remaining > 0) {
-                        hermes_state_record_compression_failure_cooldown(
+                        slermes_state_record_compression_failure_cooldown(
                             db, session_id, durable_deadline, durable_error);
                     } else {
-                        hermes_state_clear_compression_failure_cooldown(
+                        slermes_state_clear_compression_failure_cooldown(
                             db, session_id);
                     }
                 }
@@ -1242,7 +1242,7 @@ void cc_restore_compressor_attempt_state(json_t *state,
 /* PoP: cc_capture_authoritative_cooldown_under_lease @ agent/conversation_compression.py:_capture_authoritative_cooldown_under_lease */
 void cc_capture_authoritative_cooldown_under_lease(json_t *state,
                                                    json_t *attempt_snapshot,
-                                                   hermes_state_db_t *db,
+                                                   slermes_state_db_t *db,
                                                    const char *session_id,
                                                    bool *out_authoritative,
                                                    json_t **out_durable_state) {
@@ -1264,7 +1264,7 @@ void cc_capture_authoritative_cooldown_under_lease(json_t *state,
 
     /* Read the exact persisted representation (raw, unfiltered by expiry
      * — cannot serve as a lossless rollback snapshot). */
-    char *row_json = hermes_state_get_compression_failure_cooldown_row(db, session_id);
+    char *row_json = slermes_state_get_compression_failure_cooldown_row(db, session_id);
     json_t *durable_state = row_json ? json_parse(row_json, NULL) : NULL;
     free(row_json);
     if (!durable_state || durable_state->type != JSON_OBJECT) {

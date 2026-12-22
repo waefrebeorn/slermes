@@ -12,8 +12,8 @@
  */
 
 #include "port_cronjob_tools.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -105,19 +105,19 @@ json_t *scan_cron_skill_assembled(const char *assembled)
  * ================================================================ */
 /* PoP: origin_from_env @ cron/job_args.py:_origin_from_env */
 /* Port of Python tools/cronjob_tools.py:_origin_from_env().
- * Reads HERMES_SESSION_PLATFORM, HERMES_SESSION_CHAT_ID, HERMES_SESSION_THREAD_ID,
- * HERMES_SESSION_CHAT_NAME, HERMES_SESSION_USER_ID from environment.
+ * Reads SLERMES_SESSION_PLATFORM, SLERMES_SESSION_CHAT_ID, SLERMES_SESSION_THREAD_ID,
+ * SLERMES_SESSION_CHAT_NAME, SLERMES_SESSION_USER_ID from environment.
  * Returns json_t* object with platform, chat_id, thread_id, chat_name, user_id,
  * or NULL if platform/chat_id are not both set. */
 json_t *origin_from_env(void)
 {
-    const char *platform = getenv("HERMES_SESSION_PLATFORM");
-    const char *chat_id = getenv("HERMES_SESSION_CHAT_ID");
+    const char *platform = getenv("SLERMES_SESSION_PLATFORM");
+    const char *chat_id = getenv("SLERMES_SESSION_CHAT_ID");
     if (!platform || !chat_id || !*platform || !*chat_id) return NULL;
 
-    const char *thread_id = getenv("HERMES_SESSION_THREAD_ID");
-    const char *chat_name = getenv("HERMES_SESSION_CHAT_NAME");
-    const char *user_id = getenv("HERMES_SESSION_USER_ID");
+    const char *thread_id = getenv("SLERMES_SESSION_THREAD_ID");
+    const char *chat_name = getenv("SLERMES_SESSION_CHAT_NAME");
+    const char *user_id = getenv("SLERMES_SESSION_USER_ID");
 
     json_t *obj = json_object();
     json_set(obj, "platform", json_string(platform));
@@ -206,7 +206,7 @@ char *repeat_display(const json_t *job)
 /* Port of Python tools/cronjob_tools.py:_resolve_model_override().
  * Resolves a model override object into (provider, model) for job storage.
  * If provider is omitted, pins the current main provider from config so the
- * job doesn't drift when the user later changes their default via hermes model.
+ * job doesn't drift when the user later changes their default via slermes model.
  * Returns json_t* object with "provider" (string or null) and "model" (string or null). */
 json_t *resolve_model_override(const json_t *model_obj)
 {
@@ -316,7 +316,7 @@ static char *normalize_deliver_param(const json_t *value)
 bool cronjob_check_cronjob_requirements(void)
 {
     static const char *flags[] = {
-        "HERMES_INTERACTIVE", "HERMES_GATEWAY_SESSION", "HERMES_EXEC_ASK", NULL
+        "SLERMES_INTERACTIVE", "SLERMES_GATEWAY_SESSION", "SLERMES_EXEC_ASK", NULL
     };
     for (int i = 0; flags[i]; i++) {
         const char *v = getenv(flags[i]);
@@ -332,7 +332,7 @@ bool cronjob_check_cronjob_requirements(void)
 }
 
 /* PoP: cronjob_validate_cron_script_path @ cron/job_args.py:_validate_cron_script_path */
-/* API-boundary guard: scripts must be relative paths within HERMES_HOME/scripts/.
+/* API-boundary guard: scripts must be relative paths within SLERMES_HOME/scripts/.
  * Rejects absolute / ~ / Windows-drive prefixes and `..` traversal. */
 char *cronjob_validate_cron_script_path(const char *script)
 {
@@ -341,17 +341,17 @@ char *cronjob_validate_cron_script_path(const char *script)
     while (*raw == ' ' || *raw == '\t') raw++;
     if (*raw == '\0') return NULL;
 
-    /* get_hermes_home(): HERMES_HOME env, else the platform default. Python
+    /* get_slermes_home(): SLERMES_HOME env, else the platform default. Python
      * embeds the RESOLVED scripts dir in its message (str(Path)), so a literal
-     * "~/.hermes/scripts/" can never match on Windows. */
-    const char *home = getenv("HERMES_HOME");
+     * "~/.slermes/scripts/" can never match on Windows. */
+    const char *home = getenv("SLERMES_HOME");
     static char _home_buf[1024];
     if (!home || !*home) {
         const char *lad = getenv("LOCALAPPDATA");
         if (lad && *lad)
-            snprintf(_home_buf, sizeof(_home_buf), "%s/hermes", lad);
+            snprintf(_home_buf, sizeof(_home_buf), "%s/slermes", lad);
         else
-            snprintf(_home_buf, sizeof(_home_buf), "%s/.hermes",
+            snprintf(_home_buf, sizeof(_home_buf), "%s/.slermes",
                      getenv("USERPROFILE") ? getenv("USERPROFILE") : ".");
         home = _home_buf;
     }

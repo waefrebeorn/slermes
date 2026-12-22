@@ -1,5 +1,5 @@
 /*
- * port_lsp_cli_remaining.c — Port of agent/lsp/cli.py `hermes lsp`
+ * port_lsp_cli_remaining.c — Port of agent/lsp/cli.py `slermes lsp`
  * command surface. Subcommand tree wiring, status/list/install/
  * install-all/restart/which dispatchers, recipe mapping, warnings.
  */
@@ -21,9 +21,9 @@ static char *lowerdup(const char *s) {
 
 /* PoP: lspc2_register_subparser @ agent/lsp/cli.py:register_subparser */
 int lspc2_register_subparser(const char *subparser_desc) {
-    /* Python: wire `hermes lsp` tree into argparse. */
+    /* Python: wire `slermes lsp` tree into argparse. */
     if (!subparser_desc) return -1;
-    printf("hermes lsp subcommand tree wired\n");
+    printf("slermes lsp subcommand tree wired\n");
     return 0;
 }
 
@@ -31,7 +31,7 @@ int lspc2_register_subparser(const char *subparser_desc) {
 int lspc2_run_lsp_command(const char *sub, const char *args_json) {
     /* Python: top-level dispatcher. */
     if (!sub) return -1;
-    printf("hermes lsp dispatcher: %s\n", sub);
+    printf("slermes lsp dispatcher: %s\n", sub);
     return 0;
 }
 

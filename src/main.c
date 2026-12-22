@@ -1,26 +1,26 @@
 /*
  * main.c — WuBu Slermes C entry point.
  *
- * Phase 5 target: full hermes binary equivalent.
+ * Phase 5 target: full slermes binary equivalent.
  * Current: dispatches to CLI or gateway based on argv.
  */
 
 
 /* PoP: C entry point (port of cli.py) */
 
-#include "hermes_core_types.h"
-#include "hermes_cli.h"
-#include "hermes_gateway.h"
-#include "hermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_cli.h"
+#include "slermes_gateway.h"
+#include "slermes_agent.h"
 #include "registry.h"
 #include "app_state.h"
 #include "cli.h"
-#include "hermes_onboarding.h"
+#include "slermes_onboarding.h"
 #include "plugin.h"
 #include "acp/server.h"
-#include "hermes_mcp_serve.h"
-#include "hermes_secrets.h"
-#include "hermes_api_server.h"
+#include "slermes_mcp_serve.h"
+#include "slermes_secrets.h"
+#include "slermes_api_server.h"
 #include "dotenv.h"
 #include <stdio.h>
 #include <string.h>
@@ -61,31 +61,31 @@ static void install_safe_stdio(void) {
 /* Credential env var suffixes that need ASCII sanitization */
 static const char *CRED_SUFFIXES[] = {"_API_KEY", "_TOKEN", "_SECRET", "_KEY", NULL};
 
-/* Port of Python hermes_cli/env_loader.py: load ~/.slermes/.env via libdotenv
+/* Port of Python slermes_cli/env_loader.py: load ~/.slermes/.env via libdotenv
  * and sanitize credential values. Must be called before any config/API init. */
 /* PoP: load_env @ tools/skills_tool.py:load_env */
 static bool load_env(void) {
-    /* Determine HERMES_HOME */
+    /* Determine SLERMES_HOME */
     const char *home_env = getenv("SLERMES_HOME");
-        if (!home_env || !home_env[0]) home_env = getenv("HERMES_HOME");
-        char hermes_home[512];
+        if (!home_env || !home_env[0]) home_env = getenv("SLERMES_HOME");
+        char slermes_home[512];
         if (home_env && home_env[0]) {
-            snprintf(hermes_home, sizeof(hermes_home), "%s", home_env);
+            snprintf(slermes_home, sizeof(slermes_home), "%s", home_env);
         } else {
                 const char *user_home = getenv("HOME");
                 if (!user_home) return false;
-                /* Try ~/.slermes first, then ~/.hermes */
-                snprintf(hermes_home, sizeof(hermes_home), "%s/.slermes", user_home);
-                if (access(hermes_home, F_OK) != 0) {
-                    snprintf(hermes_home, sizeof(hermes_home), "%s/.hermes", user_home);
-                    if (access(hermes_home, F_OK) != 0)
-                        return false; /* No Hermes home found */
+                /* Try ~/.slermes first, then ~/.slermes */
+                snprintf(slermes_home, sizeof(slermes_home), "%s/.slermes", user_home);
+                if (access(slermes_home, F_OK) != 0) {
+                    snprintf(slermes_home, sizeof(slermes_home), "%s/.slermes", user_home);
+                    if (access(slermes_home, F_OK) != 0)
+                        return false; /* No Slermes home found */
                 }
             }
 
     /* Build .env path */
     char env_path[1024];
-    snprintf(env_path, sizeof(env_path), "%s/.env", hermes_home);
+    snprintf(env_path, sizeof(env_path), "%s/.env", slermes_home);
 
     if (access(env_path, F_OK) != 0)
         return false; /* No .env file */
@@ -165,8 +165,8 @@ int main(int argc, char **argv) {
 
     /* Every ported tool module registers itself through one of the 90
      * registry_init_<module>() entry points; nothing ran them, so the registry was nearly empty. */
-    extern void hermes_tools_register_all(void);
-    hermes_tools_register_all();
+    extern void slermes_tools_register_all(void);
+    slermes_tools_register_all();
 
     if (argc > 1 && (strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-v") == 0)) {
         print_banner();
@@ -208,11 +208,11 @@ int main(int argc, char **argv) {
     }
 
     if (argc > 1 && strcmp(argv[1], "gateway") == 0) {
-        return hermes_gateway_main(argc - 1, argv + 1);
+        return slermes_gateway_main(argc - 1, argv + 1);
     }
 
     if (argc > 1 && strcmp(argv[1], "logs") == 0) {
-        /* Port of hermes_cli/main.py:2506 cmd_logs: `logs list` lists the files, anything else
+        /* Port of slermes_cli/main.py:2506 cmd_logs: `logs list` lists the files, anything else
          * tails one of them with the same filters the Python CLI accepts. */
         extern void cli_logs_list(void);
         extern void cli_logs_tail(const char *log_name, int num_lines, int follow,
@@ -243,13 +243,13 @@ int main(int argc, char **argv) {
 
     if (argc > 1 && strcmp(argv[1], "cron") == 0) {
         /* Forward declare — defined in scheduler.c */
-        extern int hermes_cron_main(int, char**);
-        return hermes_cron_main(argc - 1, argv + 1);
+        extern int slermes_cron_main(int, char**);
+        return slermes_cron_main(argc - 1, argv + 1);
     }
 
     if (argc > 1 && strcmp(argv[1], "init") == 0) {
-        extern bool hermes_config_init(const char *);
-        hermes_config_init(NULL);
+        extern bool slermes_config_init(const char *);
+        slermes_config_init(NULL);
         return 0;
     }
 
@@ -281,13 +281,13 @@ int main(int argc, char **argv) {
                         printf("Run 'slermes setup' to choose a provider or a custom endpoint.\n");
                         return 2;
                     }
-                    extern bool hermes_config_setup_noninteractive(const char *);
-                    extern bool hermes_config_setup_quick(const char *);
-                    extern bool hermes_config_setup_portal(void);
-                    if (quick) { hermes_config_setup_quick(NULL); return 0; }
-                    if (portal) { hermes_config_setup_portal(); return 0; }
-                    if (non_interactive) { hermes_config_setup_noninteractive(NULL); return 0; }
-                    hermes_config_setup_interactive(NULL);
+                    extern bool slermes_config_setup_noninteractive(const char *);
+                    extern bool slermes_config_setup_quick(const char *);
+                    extern bool slermes_config_setup_portal(void);
+                    if (quick) { slermes_config_setup_quick(NULL); return 0; }
+                    if (portal) { slermes_config_setup_portal(); return 0; }
+                    if (non_interactive) { slermes_config_setup_noninteractive(NULL); return 0; }
+                    slermes_config_setup_interactive(NULL);
                     return 0;
         }
 
@@ -295,8 +295,8 @@ int main(int argc, char **argv) {
                 printf("=== Slermes Doctor ===\n\n");
         printf("-- Binary --\n  Version: %s\n\n", SLERMES_VERSION);
         printf("-- Config --\n");
-        hermes_config_t cfg;
-        if (hermes_config_load(&cfg, NULL)) {
+        slermes_config_t cfg;
+        if (slermes_config_load(&cfg, NULL)) {
             printf("  Config OK\n  Model: %s\n  Provider: %s\n",
                    cfg.model[0] ? cfg.model : "(not set)",
                    cfg.provider[0] ? cfg.provider : "(not set)");
@@ -314,7 +314,7 @@ int main(int argc, char **argv) {
     }
 
     if (argc > 1 && strcmp(argv[1], "update") == 0) {
-        /* Top-level updater (mirrors `hermes update`). The dashboard's
+        /* Top-level updater (mirrors `slermes update`). The dashboard's
          * update button spawns `slermes update --yes` detached; --check is
          * the dry-run "any new commits?" path. cmd_update lives in
          * cli_cmd_system.c and is also registered as the /update slash
@@ -329,7 +329,7 @@ int main(int argc, char **argv) {
         /* Print shell completion script */
         if (argc > 2) {
             if (strcmp(argv[2], "bash") == 0) {
-                printf("# hermes bash completion — source: . <(hermes completions bash)\n");
+                printf("# slermes bash completion — source: . <(slermes completions bash)\n");
                 printf("_slermes_completions() {\n");
                 printf("    local cur=\"${COMP_WORDS[COMP_CWORD]}\"\n");
                 printf("    local opts=\"--help -h --version -v --session gateway cron api-server api_server --tui completions status dump logs tools plugins secrets skills model config history sessions usage insights copy\"\n");
@@ -342,7 +342,7 @@ int main(int argc, char **argv) {
             }
             if (strcmp(argv[2], "zsh") == 0) {
                 printf("#compdef slermes\n");
-                printf("_hermes() {\n");
+                printf("_slermes() {\n");
                 printf("    local -a opts\n");
                 printf("    opts=(\n");
                 printf("        '--help[Show help]' '-h[Show help]'\n");
@@ -394,7 +394,7 @@ int main(int argc, char **argv) {
     }
 
     if (argc > 1 && (strcmp(argv[1], "mcp-serve") == 0 || strcmp(argv[1], "mcp_serve") == 0)) {
-        /* MCP serve mode — expose Hermes tools as MCP HTTP server */
+        /* MCP serve mode — expose Slermes tools as MCP HTTP server */
         int port = 9100;
         if (argc > 2) {
             char *end = NULL;
@@ -403,11 +403,11 @@ int main(int argc, char **argv) {
                 port = (int)p;
         }
 
-        hermes_config_t cfg;
+        slermes_config_t cfg;
         memset(&cfg, 0, sizeof(cfg));
-        hermes_config_load(&cfg, NULL);
-        hermes_config_load_env(&cfg);
-        hermes_secrets_init(&cfg);
+        slermes_config_load(&cfg, NULL);
+        slermes_config_load_env(&cfg);
+        slermes_secrets_init(&cfg);
 
         tools_init_all();
         mcp_init_all();
@@ -442,11 +442,11 @@ int main(int argc, char **argv) {
                 port = (int)p;
         }
 
-        hermes_config_t cfg;
+        slermes_config_t cfg;
         memset(&cfg, 0, sizeof(cfg));
-        hermes_config_load(&cfg, NULL);
-        hermes_config_load_env(&cfg);
-        hermes_secrets_init(&cfg);
+        slermes_config_load(&cfg, NULL);
+        slermes_config_load_env(&cfg);
+        slermes_secrets_init(&cfg);
 
         agent_state_t agent_state;
         init_agent(&agent_state);
@@ -491,13 +491,13 @@ int main(int argc, char **argv) {
 
 #ifdef HAS_NCURSES_TUI
     if (argc > 1 && (strcmp(argv[1], "--tui") == 0 || strcmp(argv[1], "tui") == 0)) {
-        hermes_config_t cfg;
+        slermes_config_t cfg;
         memset(&cfg, 0, sizeof(cfg));
-        hermes_config_load(&cfg, NULL);
-        hermes_config_load_env(&cfg);
+        slermes_config_load(&cfg, NULL);
+        slermes_config_load_env(&cfg);
 
         /* L01: Initialize Bitwarden Secrets Manager */
-        hermes_secrets_init(&cfg);
+        slermes_secrets_init(&cfg);
 
         agent_state_t agent_state;
         init_agent(&agent_state);
@@ -505,17 +505,17 @@ int main(int argc, char **argv) {
         agent_state.tools = *get_registry();
 
         /* Discover and load plugins */
-        const char *hermes_home = getenv("SLERMES_HOME");
-        if (!hermes_home) hermes_home = getenv("HOME");
-        if (hermes_home) {
+        const char *slermes_home = getenv("SLERMES_HOME");
+        if (!slermes_home) slermes_home = getenv("HOME");
+        if (slermes_home) {
             char pdir[4096];
-            snprintf(pdir, sizeof(pdir), "%s/.slermes/plugins", hermes_home);
+            snprintf(pdir, sizeof(pdir), "%s/.slermes/plugins", slermes_home);
             plugin_registry_t *plugs = plugin_registry_new();
             if (plugs) {
                 int n = plugin_registry_discover(plugs, pdir);
                 /* Also scan source tree plugins directory for dev */
                 char dev_pdir[4096];
-                snprintf(dev_pdir, sizeof(dev_pdir), "%s/slermes-dev/C/src/plugins", hermes_home);
+                snprintf(dev_pdir, sizeof(dev_pdir), "%s/slermes-dev/C/src/plugins", slermes_home);
                 n += plugin_registry_discover(plugs, dev_pdir);
 
                 if (n > 0) {
@@ -571,7 +571,7 @@ int main(int argc, char **argv) {
                sizeof(agent_state.llm.extra_body));
         agent_state.max_iterations = cfg.max_turns;
         if (cfg.config_path[0])
-            snprintf(agent_state.hermes_home, sizeof(agent_state.hermes_home), "%s", cfg.config_path);
+            snprintf(agent_state.slermes_home, sizeof(agent_state.slermes_home), "%s", cfg.config_path);
 
         extern int tui_fullscreen_run(agent_state_t *);
         int ret = tui_fullscreen_run(&agent_state);

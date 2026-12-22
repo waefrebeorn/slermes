@@ -1,11 +1,11 @@
 /*
  * noc_w17_sessionbus_30eb49.h — public C API for the faithful C11 port of
- * upstream Hermes gateway/session_busy_controls.py (gate w17_sessionbus_30eb49).
+ * upstream Slermes gateway/session_busy_controls.py (gate w17_sessionbus_30eb49).
  */
 #ifndef NOC_W17_SESSIONBUS_30EB49_H
 #define NOC_W17_SESSIONBUS_30EB49_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

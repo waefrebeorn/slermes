@@ -8,7 +8,7 @@
  *   - goals:    goal_manager_new/is_active/free + goal state persistence
  *               (port_goals_manager.c, port_goals_data.c)
  *   - status:   gwstatus_write_runtime_status()  (gateway/status.c)
- *   - session:  state.db state_meta KV store (sqlite3, mirrors hermes_state)
+ *   - session:  state.db state_meta KV store (sqlite3, mirrors slermes_state)
  */
 
 #include "port_gateway_run_deps.h"
@@ -22,11 +22,11 @@
 #include "slermes_home.h"
 #include "goal_contract.h"
 #include "gateway_status.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "yaml.h"
-#include "hermes_gateway_config.h"
+#include "slermes_gateway_config.h"
 #include "fallback_config_helpers.h"
-#include "port_hermes_constants_reasoning.h"
+#include "port_slermes_constants_reasoning.h"
 
 /* Forward decls from already-ported subsystems (opaque API). */
 extern char *profile_get_active_name(void);   /* port_cli_profiles.c */
@@ -44,7 +44,7 @@ char *gw_active_profile_name(void) {
     return name;
 }
 
-/* ─── session-db state_meta reader (mirrors hermes_state.SessionDB.get_meta) ───
+/* ─── session-db state_meta reader (mirrors slermes_state.SessionDB.get_meta) ───
  * SELECT value FROM state_meta WHERE key = ?  over slermes_home()/state.db.
  * Returns malloc'd value string or NULL. This is the goals-vtab load seam. */
 static char *state_meta_get(const char *key) {
@@ -73,7 +73,7 @@ static char *state_meta_get(const char *key) {
 }
 
 /* goals-manager vtab load callback: read "goal:<session_id>" from state.db.
- * Mirrors hermes_cli/goals.load_goal()'s db.get_meta(_meta_key(session_id)). */
+ * Mirrors slermes_cli/goals.load_goal()'s db.get_meta(_meta_key(session_id)). */
 static char *goal_vtab_load(const char *session_id) {
     char *key = goal_meta_key(session_id);
     if (!key) return NULL;
@@ -309,7 +309,7 @@ char *gw_own_policy_open_startup_violation(const gateway_config_t *cfg) {
 
 /* ─────────────── _credential_pool_for_provider ───────────────
  * Resolve the live credential pool id for a provider (e.g. "custom:hyper").
- * Python delegates to hermes_cli.runtime_provider.resolve_runtime_provider()
+ * Python delegates to slermes_cli.runtime_provider.resolve_runtime_provider()
  * and returns runtime["credential_pool"], swallowing any resolution error as
  * None. The full 2231-line provider catalog resolution chain (credential
  * files / OAuth / env fallback) is not yet ported to C; until it is, an

@@ -9,7 +9,7 @@
  * in place, so the differential harness can observe the result directly.
  * ISO-8601 instants are parsed to UTC seconds for the future-slot predicate.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of queued(job). Returns json bool (caller frees). */
 json_t *extrafire_queued(const json_t *job);

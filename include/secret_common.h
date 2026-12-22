@@ -2,7 +2,7 @@
  * secret_common.h — public API for agent/secret_sources/{base,registry}.py.
  *
  * Port of the secret-source contract: a SecretSource resolves external
- * credentials into env-var-shaped values at startup, AFTER ~/.hermes/.env
+ * credentials into env-var-shaped values at startup, AFTER ~/.slermes/.env
  * loads and BEFORE the rest of the agent reads os.environ. Read-only,
  * startup-time, synchronous, never raises/prompts.
  *

@@ -7,7 +7,7 @@
  * Supports: // and slash-star-star-slash comments, trailing commas,
  *           single-quoted strings, unquoted keys, hex/octal/bin numbers.
  *
- * MIT License - WuBu Hermes Project
+ * MIT License - WuBu Slermes Project
  *
  * Usage:
  *   json_t *doc = json5_parse("{ key: 'value', }", NULL);

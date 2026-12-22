@@ -7,7 +7,7 @@
  * PoP: w10_agentinit_2749c4_stand_in_interface @ agent/agent_init_session.py:stand_in_interface
  * PoP: w10_agentinit_2749c4_publish_session_id @ agent/agent_init_session.py:_publish_session_id
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w10_agentinit_2749c4.h"
 #include <string.h>

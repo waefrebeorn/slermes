@@ -1,9 +1,9 @@
 #ifndef NOC_W15_SSHWORKSPA_85E9CC_H
 #define NOC_W15_SSHWORKSPA_85E9CC_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* PoP port of hermes_cli/ssh_workspace_fs.py (gate w15_sshworkspa_85e9cc). */
+/* PoP port of slermes_cli/ssh_workspace_fs.py (gate w15_sshworkspa_85e9cc). */
 
 /* SshWorkspaceFs._error_code(output, fallback) -> string. */
 json_t *w15_sshworkspa_85e9cc_error_code(const char *output, const char *fallback);

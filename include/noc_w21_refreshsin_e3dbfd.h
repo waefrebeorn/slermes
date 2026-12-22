@@ -1,6 +1,6 @@
 /*
- * noc_w21_refreshsin_e3dbfd.h -- public C API for the C11 port of upstream Hermes
- *   hermes_cli/dashboard_auth/refresh_singleflight.py
+ * noc_w21_refreshsin_e3dbfd.h -- public C API for the C11 port of upstream Slermes
+ *   slermes_cli/dashboard_auth/refresh_singleflight.py
  *
  * Single-flight + short replay cache for rotating refresh tokens. Every
  * exported symbol carries the w21_refreshsin_e3dbfd_ prefix so it can share a
@@ -15,7 +15,7 @@
 #ifndef NOC_W21_REFRESHSIN_E3DBFD_H
 #define NOC_W21_REFRESHSIN_E3DBFD_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

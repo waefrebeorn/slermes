@@ -132,9 +132,9 @@
  *                           args{lang}
  *   os.getenv               os.getenv(key, default)  args{key, default}
  *   path.is_dir             Path.is_dir()  args{path}
- *   project_root_str        hermes_cli._startup_fast.project_root_str()
+ *   project_root_str        slermes_cli._startup_fast.project_root_str()
  *                           args{}
- *   load_config_readonly    hermes_cli.config.load_config_readonly()  args{}
+ *   load_config_readonly    slermes_cli.config.load_config_readonly()  args{}
  *   scan_locale_dir         agent.i18n_layers.scan_locale_dir(dir)
  *                           args{directory}
  *   flatten                 agent.i18n_layers.flatten(node, prefix, out)
@@ -154,7 +154,7 @@
 #include <stdarg.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── universal seam plumbing ── */
 
@@ -674,7 +674,7 @@ static json_t *i18n2_format(const char *tpl, const json_t *kwargs) {
 /* PoP: i18n2_locales_dir @ agent/i18n.py:_locales_dir */
 static json_t *i18n2_locales_dir(i18n2_io_t *io) {
     json_t *a = json_object();
-    json_set(a, "key", json_string("HERMES_BUNDLED_LOCALES"));
+    json_set(a, "key", json_string("SLERMES_BUNDLED_LOCALES"));
     json_set(a, "default", json_string(""));
     json_t *ov = i18n2_call(io, "os.getenv", a);
     if (i18n2_is_raise(ov)) return ov;
@@ -701,7 +701,7 @@ static json_t *i18n2_locales_dir(i18n2_io_t *io) {
         /* logger.warning: silent on both sides */
     }
     free(s);
-    /* lazy import hermes_cli._startup_fast.project_root_str: no seam event */
+    /* lazy import slermes_cli._startup_fast.project_root_str: no seam event */
     json_t *r = i18n2_call(io, "project_root_str", json_object());
     if (i18n2_is_raise(r)) return r;
     if (!r || r->type != JSON_STRING) {
@@ -894,13 +894,13 @@ static json_t *i18n2_load_catalog(i18n2_io_t *io, const char *lang, const json_t
 }
 
 /* PoP: i18n2_config_language_cached @ agent/i18n.py:_config_language_cached */
-/* lru_cache(maxsize=8) keyed by hermes_home; a None result IS cached (key
+/* lru_cache(maxsize=8) keyed by slermes_home; a None result IS cached (key
  * presence hits). The whole body sits inside `except Exception`. */
-static json_t *i18n2_config_language_cached(i18n2_io_t *io, const char *hermes_home,
+static json_t *i18n2_config_language_cached(i18n2_io_t *io, const char *slermes_home,
                                             json_t *state) {
     i18n2_ensure_obj(state, "config_lang_cache");
     json_t *cache = json_obj_get(state, "config_lang_cache");
-    json_t *cached = json_obj_get(cache, hermes_home ? hermes_home : "");
+    json_t *cached = json_obj_get(cache, slermes_home ? slermes_home : "");
     if (cached) return json_copy(cached);   /* lru hit on presence, incl. cached None */
     json_t *result = NULL;
     json_t *r = i18n2_call(io, "load_config_readonly", json_object());
@@ -926,7 +926,7 @@ static json_t *i18n2_config_language_cached(i18n2_io_t *io, const char *hermes_h
         }
         json_free(r);
         if (i18n2_truthy(owned_lang)) {
-            json_t *hj = json_string(hermes_home ? hermes_home : "");
+            json_t *hj = json_string(slermes_home ? slermes_home : "");
             result = i18n2_normalize_lang(io, owned_lang, hj);   /* REAL compose */
             json_free(hj);
             if (i18n2_is_raise(result)) {
@@ -942,7 +942,7 @@ static json_t *i18n2_config_language_cached(i18n2_io_t *io, const char *hermes_h
         json_free(owned_lang);
     }
 store:
-    json_set(cache, hermes_home ? hermes_home : "", result ? json_copy(result) : json_null());
+    json_set(cache, slermes_home ? slermes_home : "", result ? json_copy(result) : json_null());
     return result;
 }
 

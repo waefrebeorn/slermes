@@ -1,5 +1,5 @@
 /*
- * range_shift.c — C home for upstream Hermes agent/lsp/range_shift.py.
+ * range_shift.c — C home for upstream Slermes agent/lsp/range_shift.py.
  * C11 behavior port of the diff-aware line-shift map (gate w25_rangeshift_920f52).
  *
  * PoP: w25_rangeshift_920f52_shift_line @ agent/lsp/range_shift.py:build_line_shift

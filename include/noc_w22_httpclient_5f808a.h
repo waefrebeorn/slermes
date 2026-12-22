@@ -1,7 +1,7 @@
 #ifndef NOC_W22_HTTPCLIENT_5F808A_H
 #define NOC_W22_HTTPCLIENT_5F808A_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -32,7 +32,7 @@ double w22_httpclient_5f808a_positive_env_float(const char *raw, double def);
 /* PoP: w22_httpclient_5f808a_limits @ gateway/platforms/_http_client_limits.py:platform_httpx_limits
  * `{"max_keepalive_connections": int, "keepalive_expiry": float}`, or null when
  * httpx is not importable. Defaults: 10 keepalive connections, 2.0s expiry;
- * `HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE=0` disables keepalive. */
+ * `SLERMES_GATEWAY_HTTPX_MAX_KEEPALIVE=0` disables keepalive. */
 json_t *w22_httpclient_5f808a_limits(const char *raw_max_keepalive, const char *raw_expiry,
                                      int have_httpx);
 

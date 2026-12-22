@@ -1,5 +1,5 @@
 /*
- * video_gen_registry.h — Video Generation Provider Registry for Hermes C.
+ * video_gen_registry.h — Video Generation Provider Registry for Slermes C.
  * Port of Python agent/video_gen_registry.py (117 lines).
  *
  * Central map of registered providers. Populated at init-time via
@@ -62,13 +62,13 @@ void video_gen_reset_registry(void);
  *  Provider response helpers (port of Python video_gen_provider.py)
  * ================================================================ */
 
-/* Save a base64-encoded video to ~/.hermes/cache/videos/<prefix>_<timestamp>_<rand>.<ext>.
+/* Save a base64-encoded video to ~/.slermes/cache/videos/<prefix>_<timestamp>_<rand>.<ext>.
  * Returns malloc'd absolute path string, or NULL on failure.
  * Port of Python video_gen_provider.py:save_b64_video(). */
 char *video_gen_save_b64_video(const char *b64_data, const char *prefix,
                                 const char *extension);
 
-/* Save raw video bytes to ~/.hermes/cache/videos/<prefix>_<timestamp>_<rand>.<ext>.
+/* Save raw video bytes to ~/.slermes/cache/videos/<prefix>_<timestamp>_<rand>.<ext>.
  * Returns malloc'd absolute path string, or NULL on failure.
  * Port of Python video_gen_provider.py:save_bytes_video(). */
 char *video_gen_save_bytes_video(const unsigned char *data, size_t data_len,

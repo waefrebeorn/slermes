@@ -16,8 +16,8 @@
 #include "cron_notepad.h"
 #include "slermes_py_helpers.h"
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include "slermes_home.h"
 #include "cron_jobs.h"   /* now_iso() */
 
@@ -33,9 +33,9 @@
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -101,7 +101,7 @@ static int notepad_init_schema(sqlite3 *db) {
         ");",
         NULL, NULL, &err);
     if (rc != SQLITE_OK) {
-        hermes_log(LOG_WARNING, "cron/notepad", "schema init failed: %s", err ? err : "sqlite error");
+        slermes_log(LOG_WARNING, "cron/notepad", "schema init failed: %s", err ? err : "sqlite error");
         sqlite3_free(err);
         return rc;
     }
@@ -379,8 +379,8 @@ char *cron_notepad_render_notepad_section(const char *job_id) {
         "This durable scratchpad survives between scheduled runs of this "
         "job. Update it via the CLI, e.g.:\n";
     const char *usage =
-        "`hermes cron notepad %s set <key> <value>` (also: get/delete/list; "
-        "`hermes cron notepad %s delete <key>` removes an entry).\n\n";
+        "`slermes cron notepad %s set <key> <value>` (also: get/delete/list; "
+        "`slermes cron notepad %s delete <key>` removes an entry).\n\n";
     size_t ulen = snprintf(NULL, 0, usage, jid, jid);
 
     size_t cap = strlen(prefix) + ulen + total + n /* newlines */ + 3;

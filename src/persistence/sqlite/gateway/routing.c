@@ -35,7 +35,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w32_routing_fa91a2_p1.h"
 #include "noc_w32_routing_fa91a2_p2.h"
 

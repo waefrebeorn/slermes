@@ -1,5 +1,5 @@
 /*
- * session_dm_threads.c — C port of upstream Hermes gateway/session_dm_threads.py.
+ * session_dm_threads.c — C port of upstream Slermes gateway/session_dm_threads.py.
  *
  * PoP: w13_sessiondm_83038a_declared_topic @ gateway/session_dm_threads.py:_declared_topic_thread
  * PoP: w13_sessiondm_83038a_key_source @ gateway/session_dm_threads.py:dm_thread_key_source
@@ -9,7 +9,7 @@
  * scripted by the fixture. No session store or adapter is touched.
  */
 #include "noc_w13_sessiondm_83038a.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

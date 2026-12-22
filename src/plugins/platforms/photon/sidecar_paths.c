@@ -171,14 +171,14 @@ static json_t *sp_resolve(const json_t *world, int from_world) {
         goto finish;
     }
 
-    /* (4) mirror to $HERMES_HOME/photon/sidecar, or fall back on OSError. */
+    /* (4) mirror to $SLERMES_HOME/photon/sidecar, or fall back on OSError. */
     mirror_fail = json_get_bool(world, "mirror_fail", 0) ? 1 : 0;
     if (mirror_fail) {
         dir = sp_dup(source);
         goto finish;
     }
     {
-        const json_t *h = world ? json_obj_get(world, "hermes_home") : NULL;
+        const json_t *h = world ? json_obj_get(world, "slermes_home") : NULL;
         char *home = w23_sidecarpat_472c0c_path_norm(
             (h && h->type == JSON_STRING) ? h->str_val : "");
         char *photon = home ? sp_join(home, "photon") : NULL;

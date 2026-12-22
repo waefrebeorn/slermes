@@ -5,7 +5,7 @@
  *
  * Ported targets (static md2_*): _profile_models_dev_ids,
  * models_dev_provider_map, models_dev_id_for, _dict_or_empty,
- * _configured_catalog_provider, _models_dev_id, _cfg_get, _hermes_path,
+ * _configured_catalog_provider, _models_dev_id, _cfg_get, _slermes_path,
  * _quietly, _serve_stale, _refresh_locked, _registry_provider,
  * _registry_models, _openrouter_catalog_lookup_base, _iter_model_entries,
  * _extract_limit, _builtin_model_metadata, _relay_vision_marker_metadata,
@@ -42,7 +42,7 @@
  * The md2_ prefix is taken by cli/models_flow2.c, so this port uses md2_* in its
  * own translation unit (the harness never links both).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -398,7 +398,7 @@ static json_t *md2_profile_models_dev_ids(md2_ctx *ctx, json_t *in);
 static json_t *md2_models_dev_provider_map(md2_ctx *ctx, json_t *in);
 static json_t *md2_configured_catalog_provider(md2_ctx *ctx, json_t *in);
 static json_t *md2_models_dev_id(md2_ctx *ctx, json_t *in);
-static json_t *md2_hermes_path(md2_ctx *ctx, json_t *in);
+static json_t *md2_slermes_path(md2_ctx *ctx, json_t *in);
 static json_t *md2_quietly(md2_ctx *ctx, json_t *in);
 static json_t *md2_openrouter_catalog_lookup_base(md2_ctx *ctx, json_t *in);
 static json_t *md2_registry_provider(md2_ctx *ctx, json_t *in);
@@ -640,7 +640,7 @@ static json_t *md2_models_dev_id(md2_ctx *ctx, json_t *in) {
             json_append(args, json_string(key));
             json_append(args, json_string(alias));
             md2_log(ctx, "warning",
-                    "providers.%s: catalog_provider %r is neither a Hermes provider id nor a models.dev id; ignoring",
+                    "providers.%s: catalog_provider %r is neither a Slermes provider id nor a models.dev id; ignoring",
                     args);
             if (md2_exc_pending(ctx)) { free(key); free(alias); json_free(mdev2); json_free(pmap); json_free(reg); return NULL; }
         }
@@ -652,10 +652,10 @@ static json_t *md2_models_dev_id(md2_ctx *ctx, json_t *in) {
     return mdev2;
 }
 
-/* PoP: md2_hermes_path @ agent/models_dev.py:_hermes_path */
-static json_t *md2_hermes_path(md2_ctx *ctx, json_t *in) {
+/* PoP: md2_slermes_path @ agent/models_dev.py:_slermes_path */
+static json_t *md2_slermes_path(md2_ctx *ctx, json_t *in) {
     const char *name = json_get_str(in, "name", "");
-    json_t *home = md2_call(ctx, "get_hermes_home", json_object());
+    json_t *home = md2_call(ctx, "get_slermes_home", json_object());
     if (md2_exc_pending(ctx)) { json_free(home); return NULL; }
     char *joined = (!name[0]) ? strdup(md2_jstr(home))
                               : md2_path_join(md2_jstr(home), name);

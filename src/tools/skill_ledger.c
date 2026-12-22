@@ -22,8 +22,8 @@
 #include <errno.h>
 
 #include "hash.h"            /* hash_sha256_hex */
-#include "hermes_json.h"     /* libjson shim */
-#include "port_web_server_paths.h" /* get_hermes_home */
+#include "slermes_json.h"     /* libjson shim */
+#include "port_web_server_paths.h" /* get_slermes_home */
 #include "port_utils_ports.h"
 
 /* ── Actor override (mirrors Python contextvars) ─────────────────────────── */
@@ -70,21 +70,21 @@ const char *derive_actor(void) {
 const char *ledger_path(void) {
     static char buf[4096];
     if (buf[0]) return buf;
-    snprintf(buf, sizeof(buf), "%s/skills/.curator_ledger.jsonl", get_hermes_home());
+    snprintf(buf, sizeof(buf), "%s/skills/.curator_ledger.jsonl", get_slermes_home());
     return buf;
 }
 
 const char *blobs_dir(void) {
     static char buf[4096];
     if (buf[0]) return buf;
-    snprintf(buf, sizeof(buf), "%s/.curator_backups/blobs", get_hermes_home());
+    snprintf(buf, sizeof(buf), "%s/.curator_backups/blobs", get_slermes_home());
     return buf;
 }
 
 bool ledger_enabled(void) {
     /* Config gate skills.ledger (default True). Lazy: we attempt to read the
-     * config YAML at HERMES_HOME/config.yaml; on any failure default ON. */
-    const char *home = get_hermes_home();
+     * config YAML at SLERMES_HOME/config.yaml; on any failure default ON. */
+    const char *home = get_slermes_home();
     char cfg[4096];
     snprintf(cfg, sizeof(cfg), "%s/config.yaml", home);
     FILE *f = fopen(cfg, "r");
@@ -130,7 +130,7 @@ char *store_blob(const unsigned char *data, size_t len) {
     /* ensure parent (.curator_backups) exists too */
     {
         char parent[4608];
-        snprintf(parent, sizeof(parent), "%s/.curator_backups", get_hermes_home());
+        snprintf(parent, sizeof(parent), "%s/.curator_backups", get_slermes_home());
         mkdir(parent, 0700);
     }
     /* atomic temp + rename */
@@ -547,10 +547,10 @@ skill_ledger_entry_t *get_entry(const char *entry_id) {
     return strncmp(pn, rn, rl) == 0 && pn[rl] == '/';
 }
 
-/* Fail-closed validation: all paths must live under HERMES_HOME. */
+/* Fail-closed validation: all paths must live under SLERMES_HOME. */
 /* PoP: validate_entry_paths @ tools/skill_ledger.py:_validate_entry_paths */
 static char *validate_entry_paths(const skill_ledger_entry_t *entry) {
-    const char *home = get_hermes_home();
+    const char *home = get_slermes_home();
     const skill_ledger_manifest_t *secs[2] = { &entry->before, &entry->after };
     for (int s = 0; s < 2; s++) {
         for (size_t i = 0; i < secs[s]->count; i++) {

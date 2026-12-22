@@ -33,10 +33,10 @@ char *kbt_handle_list(const char *args_json) {
 bool kbt_maybe_auto_subscribe(const char *session_id) {
     /* Python: write subscription row — REAL fs marker. */
     if (!session_id || !*session_id) return false;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char dir[1200];
     if (home) snprintf(dir, sizeof(dir), "%s/state/kanban_subs", home);
-    else snprintf(dir, sizeof(dir), "%s/.hermes/state/kanban_subs", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(dir, sizeof(dir), "%s/.slermes/state/kanban_subs", getenv("HOME") ? getenv("HOME") : ".");
     if (mkdir(dir, 0755) != 0 && errno != EEXIST) return false;
     char path[1400];
     snprintf(path, sizeof(path), "%s/%s", dir, session_id);

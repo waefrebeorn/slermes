@@ -27,7 +27,7 @@
 #include <string.h>
 #include <stdbool.h>
 
-#include "libregex/hermes_regex.h"
+#include "libregex/slermes_regex.h"
 
 /* Bounded scan window: error headers appear early; deep output is noise. */
 #define _SCAN_CHARS 4000
@@ -259,7 +259,7 @@ static char *thint_wrapper_cd_hint(const char *output)
         if (m && m->matched && m->start[0] == 0 && m->end[0] == (int)llen
             && m->groups[3] && m->groups[4]) {
             asprintf(&hint,
-                "The command never ran: Hermes could not enter its working directory %s "
+                "The command never ran: Slermes could not enter its working directory %s "
                 "(%s) before running it, so a `cd` inside the command cannot help. Pass "
                 "`workdir` set to an accessible directory (on each call while this one stays unusable).",
                 m->groups[3], m->groups[4]);

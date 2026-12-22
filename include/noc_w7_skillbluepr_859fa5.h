@@ -1,9 +1,9 @@
 #ifndef NOC_W7_SKILLBLUEPR_859FA5_H
 #define NOC_W7_SKILLBLUEPR_859FA5_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
-/* C home for upstream Hermes cron/skill_blueprints.py (gate w7_skillbluepr_859fa5). */
+/* C home for upstream Slermes cron/skill_blueprints.py (gate w7_skillbluepr_859fa5). */
 
 /* PoP: w7_skillbluepr_blueprint_to_job_spec @ cron/skill_blueprints.py:blueprint_to_job_spec
  * Emits the exact cron.jobs.create_job kwargs dict for a BlueprintSpec:

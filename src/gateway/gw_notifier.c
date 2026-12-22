@@ -15,15 +15,15 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include <time.h>
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* GW13: Kanban notifier thread function
  * Polls kanban board JSON files for pending notification events and
  * delivers them to subscribed platform/chat/thread targets via the
  * gateway's platform send function. Mirrors Python's _kanban_notifier_watcher.
  *
- * For each board on disk (~/.hermes/kanban/boards/<slug>.json):
+ * For each board on disk (~/.slermes/kanban/boards/<slug>.json):
  *   1. Read notify_subs and find active subscriptions owned by this profile
  *   2. For each sub, find terminal events (completed/blocked/gave_up/crashed/timed_out)
  *      with id > last_event_id for the subscribed task
@@ -47,7 +47,7 @@ void *thread_kanban_notifier(void *arg) {
 
         /* Scan board files on disk */
         char boards_dir[4096];
-        snprintf(boards_dir, sizeof(boards_dir), "%s/.hermes/kanban/boards",
+        snprintf(boards_dir, sizeof(boards_dir), "%s/.slermes/kanban/boards",
                  getenv("HOME") ? getenv("HOME") : slermes_home_fallback());
 
         DIR *dir = opendir(boards_dir);

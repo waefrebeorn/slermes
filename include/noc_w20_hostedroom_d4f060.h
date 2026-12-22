@@ -5,7 +5,7 @@
 #ifndef NOC_W20_HOSTEDROOM_D4F060_H
 #define NOC_W20_HOSTEDROOM_D4F060_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* source_path(db_path): "<dir>/state.db" for a shared-state.db, else NULL. Caller frees. */
 char *w20_hostedroom_d4f060_source_path(const char *db_path);

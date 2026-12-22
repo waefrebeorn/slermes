@@ -79,7 +79,7 @@ char *acu_build_nous_credits_snapshot(const char *account_json) {
     if (!topup_url_node) {
         const char *home = getenv("HOME");
         char *pb = NULL;
-        if (home) asprintf(&pb, "%s/.hermes/portal/topup", home);
+        if (home) asprintf(&pb, "%s/.slermes/portal/topup", home);
         json_set(snap, "topup_url", pb ? json_string(pb) : json_string(""));
         free(pb);
     } else {
@@ -99,7 +99,7 @@ char *acu_nous_credits_lines(void) {
     const char *home = getenv("HOME");
     if (!home) return strdup("[]");
     char *state_path = NULL;
-    asprintf(&state_path, "%s/.hermes/state/nous_credits.json", home);
+    asprintf(&state_path, "%s/.slermes/state/nous_credits.json", home);
     if (!state_path) return strdup("[]");
 
     char *lines = strdup("[]");

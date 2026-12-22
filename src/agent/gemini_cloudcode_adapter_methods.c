@@ -6,7 +6,7 @@
  * Google Generative Language API (generateContent / streamGenerateContent).
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libhttp/http.h"
 #include "libjson/json.h"
 #include <stdio.h>
@@ -78,19 +78,19 @@ char *gemini_cloudcode_adapter__create_chat_completion(void *adapter, const char
 {
     (void)tools;
     if (!adapter || !model || !messages) {
-        hermes_log(LOG_ERROR, "gemini_adapter", "_create_chat_completion: invalid args");
+        slermes_log(LOG_ERROR, "gemini_adapter", "_create_chat_completion: invalid args");
         return NULL;
     }
 
     const char *api_key = getenv("GEMINI_API_KEY");
     if (!api_key || !api_key[0]) {
-        hermes_log(LOG_ERROR, "gemini_adapter", "GEMINI_API_KEY not set");
+        slermes_log(LOG_ERROR, "gemini_adapter", "GEMINI_API_KEY not set");
         return NULL;
     }
 
     char *contents = gemini_build_contents(messages);
     if (!contents) {
-        hermes_log(LOG_ERROR, "gemini_adapter", "failed to build Gemini contents");
+        slermes_log(LOG_ERROR, "gemini_adapter", "failed to build Gemini contents");
         return NULL;
     }
 
@@ -132,7 +132,7 @@ char *gemini_cloudcode_adapter__create_chat_completion(void *adapter, const char
             }
             if (doc) json_free(doc);
         } else {
-            hermes_log(LOG_ERROR, "gemini_adapter", "generateContent HTTP %d", res ? res->status : -1);
+            slermes_log(LOG_ERROR, "gemini_adapter", "generateContent HTTP %d", res ? res->status : -1);
         }
         if (res) http_resp_free(res);
         http_free(http);
@@ -149,13 +149,13 @@ char *gemini_cloudcode_adapter__stream_completion(void *adapter, const char *mod
                                                     const char *messages, int stream)
 {
     if (!adapter || !model || !messages) {
-        hermes_log(LOG_ERROR, "gemini_adapter", "_stream_completion: invalid args");
+        slermes_log(LOG_ERROR, "gemini_adapter", "_stream_completion: invalid args");
         return NULL;
     }
 
     const char *api_key = getenv("GEMINI_API_KEY");
     if (!api_key || !api_key[0]) {
-        hermes_log(LOG_ERROR, "gemini_adapter", "GEMINI_API_KEY not set");
+        slermes_log(LOG_ERROR, "gemini_adapter", "GEMINI_API_KEY not set");
         return NULL;
     }
 
@@ -179,7 +179,7 @@ char *gemini_cloudcode_adapter__stream_completion(void *adapter, const char *mod
         if (res && res->body) {
             result = strdup(res->body);
         } else {
-            hermes_log(LOG_ERROR, "gemini_adapter", "streamGenerateContent HTTP %d", res ? res->status : -1);
+            slermes_log(LOG_ERROR, "gemini_adapter", "streamGenerateContent HTTP %d", res ? res->status : -1);
         }
         if (res) http_resp_free(res);
         http_free(http);

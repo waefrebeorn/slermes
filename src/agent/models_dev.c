@@ -5,9 +5,9 @@
  *
  * Extracted from provider_metadata.c (vXXX: monolith split).
  */
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -55,7 +55,7 @@ static char *get_models_dev_cache_path(void) {
     size_t len = strlen(home) + 64;
     char *path = (char *)malloc(len);
     if (!path) return NULL;
-    snprintf(path, len, "%s/.hermes/%s", home, MODELS_DEV_CACHE_FILE);
+    snprintf(path, len, "%s/.slermes/%s", home, MODELS_DEV_CACHE_FILE);
     return path;
 }
 
@@ -263,8 +263,8 @@ char *models_dev_list_json(void) {
 
 const char *models_dev_lookup_provider(const char *provider) {
     if (!provider || !*provider) return NULL;
-    /* Maps Hermes provider names to models.dev IDs */
-    static const struct { const char *hermes; const char *mdev; } map[] = {
+    /* Maps Slermes provider names to models.dev IDs */
+    static const struct { const char *slermes; const char *mdev; } map[] = {
         {"openrouter",     "openrouter"},
         {"novita",         "novita-ai"},
         {"anthropic",      "anthropic"},
@@ -303,7 +303,7 @@ const char *models_dev_lookup_provider(const char *provider) {
     };
     size_t n = sizeof(map) / sizeof(map[0]);
     for (size_t i = 0; i < n; i++) {
-        if (strcmp(provider, map[i].hermes) == 0)
+        if (strcmp(provider, map[i].slermes) == 0)
             return map[i].mdev;
     }
     return provider; /* fallback: use provider name as-is */
@@ -780,7 +780,7 @@ static bool supports_audio_input(json_t *entry) {
  * port_agent_models_dev_gaps.c — C11 port of agent/models_dev.py gaps.
  */
 
-#include "hermes.h"
+#include "slermes.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -3,7 +3,7 @@
  */
 
 #include "port_outbound_webhooks.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "../lib/libcrypto/crypto.h"
 
 #include <ctype.h>
@@ -79,9 +79,9 @@ char *owp_build_delivery_json(const char *event, const char *url,
 
     json_set(headers, "Content-Type", json_string("application/json"));
     json_set(headers, "User-Agent",
-             json_string("Hermes-Agent-Outbound-Webhook"));
-    json_set(headers, "X-Hermes-Event", json_string(e));
-    json_set(headers, "X-Hermes-Delivery",
+             json_string("Slermes-Agent-Outbound-Webhook"));
+    json_set(headers, "X-Slermes-Event", json_string(e));
+    json_set(headers, "X-Slermes-Delivery",
              json_string(delivery_id ? delivery_id : ""));
 
     if (secret && secret[0]) {
@@ -91,7 +91,7 @@ char *owp_build_delivery_json(const char *event, const char *url,
         crypto_hmac_sha256((const unsigned char *)secret, strlen(secret),
                            (const unsigned char *)b, strlen(b), digest);
         snprintf(sig, sizeof(sig), "sha256=%s", ow_hex(digest));
-        json_set(headers, "X-Hermes-Signature-256", json_string(sig));
+        json_set(headers, "X-Slermes-Signature-256", json_string(sig));
     }
 
     json_set(d, "url", json_string(url ? url : ""));

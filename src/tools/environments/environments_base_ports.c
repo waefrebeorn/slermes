@@ -15,8 +15,8 @@
 #include <errno.h>
 #include <sys/wait.h>
 
-#include "hermes_json.h"
-#include "hermes_i18n.h"
+#include "slermes_json.h"
+#include "slermes_i18n.h"
 #include "hash.h"
 
 static char *lowerdup(const char *s) {
@@ -237,7 +237,7 @@ void envb_set_activity_callback(void (*cb)(const char *)) {
 
 /* ---- _export_dump_excluding_session_vars (module-level) ---- */
 /*
- * Python: build a shell snippet that unsets HERMES_SESSION_* / CRON_* / UI_SESSION_ID vars
+ * Python: build a shell snippet that unsets SLERMES_SESSION_* / CRON_* / UI_SESSION_ID vars
  * C: generate the same brace-group shell string. tmp_path is a shell variable
  *    expansion (the caller expands it in the current shell).
  */
@@ -296,8 +296,8 @@ char *envb_export_dump_excluding_session_vars(const char *tmp_path,
     if (!result) { free(extra); return NULL; }
     snprintf(result, need,
         "{ ( "
-        "unset ${!HERMES_SESSION_*} ${!HERMES_CRON_AUTO_DELIVER_*} "
-        "HERMES_UI_SESSION_ID%s 2>/dev/null; "
+        "unset ${!SLERMES_SESSION_*} ${!SLERMES_CRON_AUTO_DELIVER_*} "
+        "SLERMES_UI_SESSION_ID%s 2>/dev/null; "
         "export -p; "
         ") || true; } "
         "> %s",

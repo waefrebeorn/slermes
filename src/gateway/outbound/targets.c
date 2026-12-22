@@ -1,5 +1,5 @@
 /*
- * targets.c -- real C11 port of upstream Hermes gateway/outbound/targets.py.
+ * targets.c -- real C11 port of upstream Slermes gateway/outbound/targets.py.
  *
  * PoP: w21_targets_e73d84_parse_ref @ gateway/outbound/targets.py:_parse_target_ref
  * PoP: w21_targets_e73d84_resolve @ gateway/outbound/targets.py:resolve_send_target
@@ -14,7 +14,7 @@
  * pass_unresolved_references, and the error text names exactly which of the
  * three hints applies.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_targets_e73d84.h"
 
 #include <stdio.h>
@@ -297,7 +297,7 @@ json_t *w21_targets_e73d84_resolve(const char *platform_name, const char *target
                      ref, platform);
         } else {
             snprintf(msg, sizeof(msg),
-                     "Could not resolve '%s' on %s. Run `hermes send --list` to see available "
+                     "Could not resolve '%s' on %s. Run `slermes send --list` to see available "
                      "targets.", ref, platform);
         }
         return tg_triple(NULL, NULL, json_string(msg));

@@ -9,7 +9,7 @@
  * No global registry is kept: the per-home applied values are an explicit seam.
  */
 #include "noc_w14_redactsecr_02f95a.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

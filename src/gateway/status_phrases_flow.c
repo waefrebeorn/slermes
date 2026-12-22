@@ -1,7 +1,7 @@
 /* status_phrases_flow.c — FLOW-core port of gateway/status_phrases.py.
  *
  * Self-contained, libjson-only. Every live external call (YAML load, the
- * filesystem-touching pathlib.Path methods, hermes_constants.get_hermes_home,
+ * filesystem-touching pathlib.Path methods, slermes_constants.get_slermes_home,
  * random.choice) enters through ONE universal seam; the pure decision core
  * (phrase cleaning, catalog merge order, surface classification, recent-repeat
  * avoidance, posix path algebra) is transcribed inline. No real I/O happens
@@ -31,14 +31,14 @@
  * objects are mutated in place; the harness owns them.
  *
  * Live counterpart of each seam name:
- *   get_hermes_home     hermes_constants.get_hermes_home() -> Path
+ *   get_slermes_home     slermes_constants.get_slermes_home() -> Path
  *   Path.expanduser     pathlib.Path.expanduser()
  *   Path.resolve        pathlib.Path.resolve()
  *   Path.is_file        pathlib.Path.is_file()
  *   Path.is_dir         pathlib.Path.is_dir()
  *   Path.iterdir        pathlib.Path.iterdir() -> [Path]
  *   Path.read_text      pathlib.Path.read_text(encoding="utf-8-sig")
- *   yaml.safe_load      hermes_yaml.safe_load(text)
+ *   yaml.safe_load      slermes_yaml.safe_load(text)
  *   random.choice       (rng or _random).choice(candidates)
  *
  * Representation contract (shared with the oracle)
@@ -62,7 +62,7 @@
  *   the bundled assets YAML) is injected per case as in.default_phrases; the
  *   module-level construction itself is ported as sph_load_default_phrases.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -723,8 +723,8 @@ static json_t *sph_resolve_catalog(sph_io_t *io, json_t *in) {
         json_set(catalog, key, val ? json_copy(val) : json_null());
     }
     json_free(def);
-    /* hermes_home = get_hermes_home() */
-    json_t *home_r = sph_call(io, "get_hermes_home", NULL);
+    /* slermes_home = get_slermes_home() */
+    json_t *home_r = sph_call(io, "get_slermes_home", NULL);
     if (sph_raised(home_r)) { json_free(catalog); return home_r; }
     char *home = j_is_str(home_r) ? strdup(home_r->str_val) : strdup("");
     json_free(home_r);

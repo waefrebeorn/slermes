@@ -55,7 +55,7 @@
  *    doubles, so no real raster decoding happens on either side.
  *
  * Seam name table (name -> live call):
- *   load_config                    hermes_cli.config.load_config()
+ *   load_config                    slermes_cli.config.load_config()
  *   logger.debug / .warning / .info  logger.<level>(fmt, *args) -> {"msg": fmt%args}
  *   read_configured_image_provider _read_configured_image_provider()  (CLAIMED)
  *   read_configured_image_model    _read_configured_image_model()  (CLAIMED)
@@ -67,7 +67,7 @@
  *                                  upscale=, fal_model=)  (CLAIMED)
  *   resolve_local_source_to_data_url  tools.image_source.resolve_local_source_to_data_url(s, None)
  *   run_async                      tools.context.run_async(coro)   (from tools.context import run_async)
- *   ensure_plugins_discovered      hermes_cli.plugins._ensure_plugins_discovered(force=)
+ *   ensure_plugins_discovered      slermes_cli.plugins._ensure_plugins_discovered(force=)
  *   get_provider                   agent.image_gen_registry.get_provider(name)
  *   normalize_reference_images     agent.image_gen_provider.normalize_reference_images(refs)
  *   managed_route                  tools.image_generation_managed.managed_route(provider, model_id)
@@ -91,7 +91,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct it_io_t {
     json_t *(*call)(struct it_io_t *io, const char *name, json_t *args);
@@ -1507,7 +1507,7 @@ static json_t *img_prepare_fal_request(it_io_t *io, json_t *in) {
         const char *tail =
             ") is not capable of image-to-image / editing. "
             "Provide a text-only prompt (omit image_url), or switch to an edit-capable model "
-            "via `hermes tools` \xe2\x86\x92 Image Generation.";
+            "via `slermes tools` \xe2\x86\x92 Image Generation.";
         size_t n = strlen(display_str) + strlen(model_id) + strlen(tail) + 16;
         char *m = (char *)malloc(n);
         if (m) snprintf(m, n, "Model '%s' (%s%s", display_str, model_id, tail);
@@ -1760,7 +1760,7 @@ static json_t *img_maybe_route_managed_model(it_io_t *io, json_t *in) {
         char *mid = it_pystr(model_id);
         const char *tail =
             "' is a Nous Portal model but the Portal image backend is not "
-            "available. Pick another model via `hermes tools` \xe2\x86\x92 Image Generation.";
+            "available. Pick another model via `slermes tools` \xe2\x86\x92 Image Generation.";
         size_t n = strlen(mid) + strlen(tail) + 24;
         char *m = (char *)malloc(n);
         if (m) snprintf(m, n, "image_gen.model='%s%s", mid, tail);

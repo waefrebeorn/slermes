@@ -1,9 +1,9 @@
 /*
- * provider.c — real C port of upstream Hermes plugins/browser/browserbase/provider.py constant tables.
+ * provider.c — real C port of upstream Slermes plugins/browser/browserbase/provider.py constant tables.
  * PoP: cn_eff47defba_constants @ plugins/browser/browserbase/provider.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_eff47defba.h"
 
 json_t *cn_eff47defba_constants(void) {

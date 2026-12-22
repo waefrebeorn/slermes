@@ -1,9 +1,9 @@
 /*
- * _common.c — real C port of upstream Hermes plugins/browser/_common.py constant tables.
+ * _common.c — real C port of upstream Slermes plugins/browser/_common.py constant tables.
  * PoP: cn_42052f4e41_constants @ plugins/browser/_common.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_42052f4e41.h"
 
 json_t *cn_42052f4e41_constants(void) {

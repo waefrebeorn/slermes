@@ -10,11 +10,11 @@
 #include <string.h>
 
 void get_slermes_home(char *buf, size_t sz) {
-    hermes_get_home(buf, sz);
+    slermes_get_home(buf, sz);
 }
 
 
-void parse_env_file(const char *path, hermes_config_t *cfg) {
+void parse_env_file(const char *path, slermes_config_t *cfg) {
     FILE *f = fopen(path, "r");
     if (!f) return;
 
@@ -40,7 +40,7 @@ void parse_env_file(const char *path, hermes_config_t *cfg) {
         const char *val = eq + 1;
 
         /* Match known keys and update config */
-        if (strncmp(p, "HERMES_API_KEY", key_len) == 0 && key_len == 14) {
+        if (strncmp(p, "SLERMES_API_KEY", key_len) == 0 && key_len == 14) {
             snprintf(cfg->api_key, sizeof(cfg->api_key), "%s", val);
             snprintf(cfg->provider_cfg.api_key, sizeof(cfg->provider_cfg.api_key), "%s", val);
         }
@@ -94,15 +94,15 @@ void parse_env_file(const char *path, hermes_config_t *cfg) {
                 snprintf(cfg->provider_cfg.api_key, sizeof(cfg->provider_cfg.api_key), "%s", val);
             }
         }
-        else if (strncmp(p, "HERMES_MODEL", key_len) == 0 && key_len == 12) {
+        else if (strncmp(p, "SLERMES_MODEL", key_len) == 0 && key_len == 12) {
             snprintf(cfg->model, sizeof(cfg->model), "%s", val);
             snprintf(cfg->provider_cfg.model, sizeof(cfg->provider_cfg.model), "%s", val);
         }
-        else if (strncmp(p, "HERMES_PROVIDER", key_len) == 0 && key_len == 15) {
+        else if (strncmp(p, "SLERMES_PROVIDER", key_len) == 0 && key_len == 15) {
             snprintf(cfg->provider, sizeof(cfg->provider), "%s", val);
             snprintf(cfg->provider_cfg.provider, sizeof(cfg->provider_cfg.provider), "%s", val);
         }
-        else if (strncmp(p, "HERMES_BASE_URL", key_len) == 0 && key_len == 15) {
+        else if (strncmp(p, "SLERMES_BASE_URL", key_len) == 0 && key_len == 15) {
             snprintf(cfg->base_url, sizeof(cfg->base_url), "%s", val);
             snprintf(cfg->provider_cfg.base_url, sizeof(cfg->provider_cfg.base_url), "%s", val);
         }

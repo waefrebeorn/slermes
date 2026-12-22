@@ -1,5 +1,5 @@
-#ifndef HERMES_AZURE_DETECT_H
-#define HERMES_AZURE_DETECT_H
+#ifndef SLERMES_AZURE_DETECT_H
+#define SLERMES_AZURE_DETECT_H
 
 #include "json.h"
 
@@ -15,4 +15,4 @@ json_t *azure_extract_model_ids(const json_t *payload);
 }
 #endif
 
-#endif /* HERMES_AZURE_DETECT_H */
+#endif /* SLERMES_AZURE_DETECT_H */

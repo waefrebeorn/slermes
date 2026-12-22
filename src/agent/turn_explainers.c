@@ -1,5 +1,5 @@
 /*
- * turn_explainers.c — C port of upstream Hermes agent/turn_explainers.py.
+ * turn_explainers.c — C port of upstream Slermes agent/turn_explainers.py.
  *
  * PoP: turnexplain_persistence_explanation_key @ agent/turn_explainers.py:_persistence_explanation_key
  * PoP: turnexplain_format_turn_completion_explanation @ agent/turn_explainers.py:TurnExplainersMixin._format_turn_completion_explanation
@@ -10,7 +10,7 @@
  * path backticking regex (which is the real, non-seamed logic).
  */
 #include "noc_w7_turnexplain_e66934.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>

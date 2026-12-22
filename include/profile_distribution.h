@@ -1,12 +1,12 @@
 /*
  * profile_distribution.h — install/update/describe surface of
- * hermes_cli/profile_distribution.py (plan_install / install_distribution /
+ * slermes_cli/profile_distribution.py (plan_install / install_distribution /
  * update_distribution / describe_distribution).
  */
 #ifndef SLERMES_PROFILE_DISTRIBUTION_H
 #define SLERMES_PROFILE_DISTRIBUTION_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stddef.h>
 
 #ifdef __cplusplus
@@ -24,12 +24,12 @@ typedef struct {
     char *name;
     char *version;
     char *source;
-    char *hermes_requires;
+    char *slermes_requires;
     char *description;
     json_t *raw;
 } pd_manifest_t;
 
-/* InstallPlan @ hermes_cli/profile_distribution.py:InstallPlan */
+/* InstallPlan @ slermes_cli/profile_distribution.py:InstallPlan */
 typedef struct {
     pd_manifest_t manifest;
     char *staged_dir;
@@ -44,7 +44,7 @@ typedef struct {
 void pd_manifest_free(pd_manifest_t *m);
 void pd_install_plan_free(pd_install_plan_t *plan);
 
-/* plan_install @ hermes_cli/profile_distribution.py:plan_install — stage
+/* plan_install @ slermes_cli/profile_distribution.py:plan_install — stage
  * *source* under *workdir* and produce the plan describing what install would
  * do. Returns 0 on success; on failure returns nonzero with *err set to a
  * malloc'd DistributionError message. */

@@ -7,7 +7,7 @@
  * (llama.cpp, xAI Responses, OpenAI Codex) reject.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "schema_sanitizer.h"
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,10 +1,10 @@
 /*
- * run_common.c — C port of upstream Hermes gateway/run_common.py.
+ * run_common.c — C port of upstream Slermes gateway/run_common.py.
  * PoP: runcsv_csv_or_list_to_set @ gateway/run_common.py:_csv_or_list_to_set
  * Set members are emitted in sorted order for a deterministic differential gate.
  */
 #include "noc_runcsv.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

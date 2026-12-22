@@ -2,15 +2,15 @@
  * title_generator.c — Port of Python agent/title_generator.py
  *
  * Python API → C implementation mapping:
- *   generate_title()              → agent_generate_title() in title.c (hermes_agent.h:214)
- *   auto_title_session()          → auto_title_session() in title.c (hermes_agent.h:216)
- *   maybe_auto_title()            → maybe_auto_title() in title.c (hermes_agent.h:219)
+ *   generate_title()              → agent_generate_title() in title.c (slermes_agent.h:214)
+ *   auto_title_session()          → auto_title_session() in title.c (slermes_agent.h:216)
+ *   maybe_auto_title()            → maybe_auto_title() in title.c (slermes_agent.h:219)
  *
  * Title generation uses call_llm() async in Python; C uses sync generation
  * via title.c. All 3 functions have C equivalents.
  */
 
-#include "hermes_agent.h"   /* agent_generate_title(), auto_title_session(), maybe_auto_title() */
+#include "slermes_agent.h"   /* agent_generate_title(), auto_title_session(), maybe_auto_title() */
 
 /* === merged from port_agent_title_generator.c === */
 /*
@@ -18,10 +18,10 @@
  * surface of agent/title_generator.py.
  *
  * Stacked on real plumbing (no façades):
- *   - config:   config_py_load_config_impl (hermes_cli/config.py port)
+ *   - config:   config_py_load_config_impl (slermes_cli/config.py port)
  *   - truthy:   is_truthy_value (utils.py port, lib-wide)
  *   - skills:   describe_skill_invocation (agent/skill_commands.py port)
- *   - store:    session_title_* (hermes_state.py title surface over libdb)
+ *   - store:    session_title_* (slermes_state.py title surface over libdb)
  *
  * generate_title / auto_title_session / maybe_auto_title drive the live LLM
  * + thread runtime and remain in the runtime TUs.
@@ -31,7 +31,7 @@
 #include "truthy.h"
 #include "skill_scaffolding.h"
 #include "session_title.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

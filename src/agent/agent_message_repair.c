@@ -14,8 +14,8 @@
  * struct array), matching agent_state_t.messages layout.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -314,8 +314,8 @@ int repair_message_sequence(message_t **messages, int *count) {
 
         if (stubs_needed > 0) {
             int new_count = merged_count + stubs_needed;
-            if (new_count > HERMES_MAX_MESSAGES)
-                new_count = HERMES_MAX_MESSAGES;
+            if (new_count > SLERMES_MAX_MESSAGES)
+                new_count = SLERMES_MAX_MESSAGES;
             stubs_needed = new_count - merged_count;
 
             for (int j = 0, stub_idx = 0; j < num_call_ids && stub_idx < stubs_needed; j++) {
@@ -479,8 +479,8 @@ int sanitize_api_messages(message_t **messages, int *count) {
 
         if (stubs_needed > 0) {
             int new_count = filtered_count + stubs_needed;
-            if (new_count > HERMES_MAX_MESSAGES)
-                new_count = HERMES_MAX_MESSAGES;
+            if (new_count > SLERMES_MAX_MESSAGES)
+                new_count = SLERMES_MAX_MESSAGES;
             stubs_needed = new_count - filtered_count;
 
             for (int j = 0, stub_idx = 0; j < num_call_ids && stub_idx < stubs_needed; j++) {
@@ -604,7 +604,7 @@ int sanitize_tool_call_arguments(message_t *messages, int *count) {
 
     int repairs = 0;
     int n = *count;
-    int max_msgs = HERMES_MAX_MESSAGES;
+    int max_msgs = SLERMES_MAX_MESSAGES;
     if (max_msgs > 8192) max_msgs = 8192;
 
     /* Track tool_call_ids that need corruption markers (up to 64) */

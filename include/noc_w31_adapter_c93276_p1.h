@@ -12,7 +12,7 @@
 #define NOC_W31_ADAPTER_C93276_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

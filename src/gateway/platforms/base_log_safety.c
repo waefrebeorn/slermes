@@ -1,5 +1,5 @@
 /*
- * base_log_safety.c — C home for upstream Hermes gateway/platforms/base_log_safety.py.
+ * base_log_safety.c — C home for upstream Slermes gateway/platforms/base_log_safety.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: gateway_platforms_base_log_safety_pending @ gateway/platforms/base_log_safety.py:<module>

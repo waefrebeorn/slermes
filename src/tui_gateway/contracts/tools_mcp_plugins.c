@@ -1,5 +1,5 @@
 /*
- * tools_mcp_plugins.c — C home for upstream Hermes tui_gateway/contracts/tools_mcp_plugins.py.
+ * tools_mcp_plugins.c — C home for upstream Slermes tui_gateway/contracts/tools_mcp_plugins.py.
  * Gate: w32_toolsmcppl_39bf88.  Verified parity over the gate fixture corpus
  * (tests/fixtures/w32_toolsmcppl_39bf88.jsonl) against live pydantic via
  * tests/oracle_w32_toolsmcppl_39bf88.py.
@@ -22,7 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w32_toolsmcppl_39bf88.h"
 
 /* ── field tables transcribed from tools_mcp_plugins.py ─────────────────── */
@@ -516,7 +516,7 @@ static const enum_t ENUMS[] = {
     {"McpServerSource", (const char *[]){"config", "plugin"}, 2},
     {"PluginCatalogLookupStatus", (const char *[]){"found", "invalid_name", "unknown", "unavailable"}, 4},
     {"PluginRestartTarget", (const char *[]){"gateway", "backend"}, 2},
-    {"PluginServerState", (const char *[]){"connected", "app_not_running", "hermes_not_connected", "endpoint_unavailable", "no_interactive_session", "version_too_old", "missing_app", "unsupported_gpu", "unknown"}, 9},
+    {"PluginServerState", (const char *[]){"connected", "app_not_running", "slermes_not_connected", "endpoint_unavailable", "no_interactive_session", "version_too_old", "missing_app", "unsupported_gpu", "unknown"}, 9},
     {"PluginSettingFieldType", (const char *[]){"string", "number", "boolean", "enum", "secret", "json"}, 6},
     {"PluginUpdateAllStatus", (const char *[]){"updated", "current", "failed", "needs_review"}, 4},
     {"PluginsAction", (const char *[]){"list", "toggle", "install", "inspect", "install_desktop", "remove_desktop", "update", "remove", "settings", "onboarding", "presence", "update_all", "auto_update"}, 13},

@@ -2,8 +2,8 @@
  * status_phrases.c — canonical C11 port of gateway/status_phrases.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -295,7 +295,7 @@ int gateway_status_phrases_u_merge_phrase_paths(const char *arg) {
                     char files[64][1024];
                     int nf = 0;
                     while ((de = readdir(dir)) != NULL && nf < 64) {
-                        if (hermes_dirent_is_file(resolved, de->d_name)) {
+                        if (slermes_dirent_is_file(resolved, de->d_name)) {
                             const char *dot = strrchr(de->d_name, '.');
                             if (dot && (strcasecmp(dot, ".yaml") == 0 || strcasecmp(dot, ".yml") == 0))
                                 snprintf(files[nf++], 1024, "%s/%s", resolved, de->d_name);

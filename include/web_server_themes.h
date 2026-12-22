@@ -1,14 +1,14 @@
 /*
  * web_server_themes.h — dashboard theme discovery + normalisation
- * (faithful C11 port of the theme cluster in hermes_cli/web_server.py).
+ * (faithful C11 port of the theme cluster in slermes_cli/web_server.py).
  */
 #ifndef WEB_SERVER_THEMES_H
 #define WEB_SERVER_THEMES_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* _THEME_DEFAULT_TYPOGRAPHY["fontSans"] (hermes_cli/web_server_dashboard.py:363). ONE definition: the port carried four
+/* _THEME_DEFAULT_TYPOGRAPHY["fontSans"] (slermes_cli/web_server_dashboard.py:363). ONE definition: the port carried four
    copies (three literals in web_server_dashboard.c, one macro here) and they drifted from the reference independently --
    the design system's "Mona Sans" display face was missing from all of them. */
 #define THEME_DEFAULT_FONT_SANS \

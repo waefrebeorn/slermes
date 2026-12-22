@@ -6,11 +6,11 @@
  * No file-scope state.
  */
 #include "discord_http.h"
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_tool_helpers.h"
-#include "hermes_tool_config.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_tool_helpers.h"
+#include "slermes_tool_config.h"
 #include "registry.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -59,7 +59,7 @@ static char *build_bot_header(void) {
     size_t len = strlen(token) + 32;
     char *hdr = (char *)malloc(len);
     if (!hdr) return NULL;
-    snprintf(hdr, len, "Authorization: Bot %s\nUser-Agent: Hermes-C (discord-tool)", token);
+    snprintf(hdr, len, "Authorization: Bot %s\nUser-Agent: Slermes-C (discord-tool)", token);
     return hdr;
 }
 

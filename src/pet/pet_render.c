@@ -15,7 +15,7 @@
 #include <time.h>
 #include <unistd.h>
 #include "pet.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "pngdec.h"
 
 /* ── Render mode names ──────────────────────────────────────────────── */

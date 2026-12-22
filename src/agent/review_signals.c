@@ -1,6 +1,6 @@
 /*
  * review_signals.c — C11 port of the pure cadence predicates in upstream
- * Hermes agent/review_signals.py.
+ * Slermes agent/review_signals.py.
  *
  * PoP: w7_reviewsigna_86e0a4_skill_review_due @ agent/review_signals.py:skill_review_due
  * PoP: w7_reviewsigna_86e0a4_background_review_enabled @ agent/review_signals.py:background_review_enabled

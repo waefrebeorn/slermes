@@ -3,7 +3,7 @@
  * port_gateway_response_filters.c — C port of gateway/response_filters.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

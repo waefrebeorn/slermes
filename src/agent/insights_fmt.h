@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_insights.h"   /* insights_report_t */
+#include "slermes_insights.h"   /* insights_report_t */
 
 void append_fmt(char **buf, size_t *cap, size_t *len, const char *fmt, ...);
 void append_line(char **buf, size_t *cap, size_t *len, const char *line);

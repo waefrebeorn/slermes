@@ -1,21 +1,21 @@
 /*
- * update_inventory.h — C11 port of hermes_cli/update_inventory.py
+ * update_inventory.h — C11 port of slermes_cli/update_inventory.py
  *
  * Runtime inventory + update plan (#91277 Phase 2): one read-only pass that
- * answers, BEFORE any mutation, what Hermes runtimes are running, how each
+ * answers, BEFORE any mutation, what Slermes runtimes are running, how each
  * is deployed, which the update will touch, and how each restarts.
  */
 #ifndef SLERMES_UPDATE_INVENTORY_H
 #define SLERMES_UPDATE_INVENTORY_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* RuntimeRecord @ hermes_cli/update_inventory.py:RuntimeRecord */
+/* RuntimeRecord @ slermes_cli/update_inventory.py:RuntimeRecord */
 typedef struct {
     char *kind;            /* gateway | dashboard | serve */
     char *profile;

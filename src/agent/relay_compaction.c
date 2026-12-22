@@ -1,5 +1,5 @@
 /*
- * relay_compaction.c — C port of upstream Hermes agent/relay_compaction.py.
+ * relay_compaction.c — C port of upstream Slermes agent/relay_compaction.py.
  *
  * PoP: w8_relaycompac_aac863_turn_target @ agent/relay_compaction.py:_turn_target
  * PoP: w8_relaycompac_aac863_session_target @ agent/relay_compaction.py:_session_target
@@ -11,7 +11,7 @@
  * flag, run_in_session outcome) are injected from fixtures.
  */
 #include "noc_w8_relaycompac_aac863.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

@@ -14,9 +14,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MEDIA_POLICY_STRICT_ENV        "HERMES_MEDIA_DELIVERY_STRICT"
-#define MEDIA_POLICY_ALLOW_DIRS_ENV    "HERMES_MEDIA_ALLOW_DIRS"
-#define MEDIA_POLICY_TRUST_RECENT_ENV  "HERMES_MEDIA_TRUST_RECENT_FILES"
+#define MEDIA_POLICY_STRICT_ENV        "SLERMES_MEDIA_DELIVERY_STRICT"
+#define MEDIA_POLICY_ALLOW_DIRS_ENV    "SLERMES_MEDIA_ALLOW_DIRS"
+#define MEDIA_POLICY_TRUST_RECENT_ENV  "SLERMES_MEDIA_TRUST_RECENT_FILES"
 
 /* Python truthiness over a JSON node (None excluded by caller):
  * False for JSON_FALSE, JSON_NULL, 0-number, "" string, [] / {}; True otherwise
@@ -62,13 +62,13 @@ void media_policy_apply_env(json_t *config) {
     if (gateway_cfg->c.count == 0)
         goto done;  /* empty dict is falsy in Python */
 
-    /* strict -> HERMES_MEDIA_DELIVERY_STRICT ("1"/"0") when env unset. */
+    /* strict -> SLERMES_MEDIA_DELIVERY_STRICT ("1"/"0") when env unset. */
     json_t *strict = json_object_get(gateway_cfg, "strict");
     if (strict && strict->type != JSON_NULL && !getenv(MEDIA_POLICY_STRICT_ENV)) {
         setenv(MEDIA_POLICY_STRICT_ENV, mp_truthy(strict) ? "1" : "0", 0);
     }
 
-    /* media_delivery_allow_dirs -> HERMES_MEDIA_ALLOW_DIRS when env unset. */
+    /* media_delivery_allow_dirs -> SLERMES_MEDIA_ALLOW_DIRS when env unset. */
     json_t *allow_dirs = json_object_get(gateway_cfg, "media_delivery_allow_dirs");
     if (allow_dirs && mp_truthy(allow_dirs) && !getenv(MEDIA_POLICY_ALLOW_DIRS_ENV)) {
         char *joined = NULL;
@@ -117,7 +117,7 @@ void media_policy_apply_env(json_t *config) {
         free(joined);
     }
 
-    /* trust_recent_files -> HERMES_MEDIA_TRUST_RECENT_FILES ("1"/"0"). */
+    /* trust_recent_files -> SLERMES_MEDIA_TRUST_RECENT_FILES ("1"/"0"). */
     json_t *trust = json_object_get(gateway_cfg, "trust_recent_files");
     if (trust && trust->type != JSON_NULL && !getenv(MEDIA_POLICY_TRUST_RECENT_ENV)) {
         setenv(MEDIA_POLICY_TRUST_RECENT_ENV, mp_truthy(trust) ? "1" : "0", 0);

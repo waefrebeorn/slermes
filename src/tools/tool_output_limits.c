@@ -13,7 +13,7 @@
  * Key functions ported:
  *   tool_output_limit_get, tool_output_truncate
  */
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* === merged from port_tools_tool_output_limits.c === */
 /*
@@ -38,7 +38,7 @@ void cli_tools_tool_output_limits_get_tool_output_limits(int *max_bytes_out, int
 {
     /* Delegate to lib/libtooloutput (the canonical port); Python reads the
      * tool_output config section with these defaults, the lib reads the
-     * HERMES_TOOL_OUTPUT_* env overrides with the same defaults. */
+     * SLERMES_TOOL_OUTPUT_* env overrides with the same defaults. */
     if (max_bytes_out) *max_bytes_out = tool_output_get_max_bytes();
     if (max_lines_out) *max_lines_out = tool_output_get_max_lines();
     if (max_line_length_out) *max_line_length_out = tool_output_get_max_line_length();

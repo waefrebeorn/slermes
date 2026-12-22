@@ -1,6 +1,6 @@
 /*
  * update_cmd_flow2.c — FLOW port of the REMAINING UNCLAIMED update-pipeline
- * surface of hermes_cli/update_cmd.py (LIVE authority). Self-contained: libjson
+ * surface of slermes_cli/update_cmd.py (LIVE authority). Self-contained: libjson
  * only. All functions static uc2_*; the harness (#include "cli/update_cmd_flow2.c")
  * wires the universal seam to scripted results and records the ordered trace.
  *
@@ -99,12 +99,12 @@
 
 /* _UPDATE_CRITICAL_FILES (update_cmd.py:209). */
 static const char *const UC2_CRITICAL_FILES[] = {
-    "hermes_bootstrap.py", "hermes_cli/_parser.py", "hermes_cli/_launchers.py",
-    "hermes_cli/_early_recovery.py", "hermes_cli/update_lock.py", "hermes_cli/update_custody.py",
-    "hermes_cli/update_handoff.py", "hermes_cli/venv_sync.py", "pm/__init__.py", "pm/environments.py",
-    "hermes_cli/main.py", "hermes_cli/config.py", "hermes_cli/__init__.py",
-    "hermes_cli/web_server.py", "cli.py", "run_agent.py", "model_tools.py", "toolsets.py",
-    "hermes_constants.py", NULL
+    "slermes_bootstrap.py", "slermes_cli/_parser.py", "slermes_cli/_launchers.py",
+    "slermes_cli/_early_recovery.py", "slermes_cli/update_lock.py", "slermes_cli/update_custody.py",
+    "slermes_cli/update_handoff.py", "slermes_cli/venv_sync.py", "pm/__init__.py", "pm/environments.py",
+    "slermes_cli/main.py", "slermes_cli/config.py", "slermes_cli/__init__.py",
+    "slermes_cli/web_server.py", "cli.py", "run_agent.py", "model_tools.py", "toolsets.py",
+    "slermes_constants.py", NULL
 };
 
 /* ── universal seam + trace ── */
@@ -1012,7 +1012,7 @@ static json_t *uc2_stash_preserved_notice(const uc2_seams_t *sp, const json_t *r
 /* ===================================================================
  * _source_completion_request  (update_cmd.py:691)
  * =================================================================== */
-/* PoP: uc2_source_completion_request @ hermes_cli/update_cmd.py:_source_completion_request */
+/* PoP: uc2_source_completion_request @ slermes_cli/update_cmd.py:_source_completion_request */
 static json_t *uc2_source_completion_request(const uc2_seams_t *sp, const json_t *opts, const json_t *plan,
                                              const json_t *snapshot_id, const json_t *windows_resume,
                                              bool desktop, bool gateway_mode) {
@@ -1040,8 +1040,8 @@ static json_t *uc2_source_completion_request(const uc2_seams_t *sp, const json_t
     json_free(pa);
     if (uc2_is_raise(resolved)) { ret = resolved; resolved = NULL; goto done; }
     uc2_aset_s(out, "source", uc2_jstr_def(resolved, ""));
-    /* home = str(get_hermes_home()) */
-    home = uc2_call0(sp, "get_hermes_home");
+    /* home = str(get_slermes_home()) */
+    home = uc2_call0(sp, "get_slermes_home");
     if (uc2_is_raise(home)) { ret = home; home = NULL; goto done; }
     char *hs = uc2_pystr(home);
     uc2_aset_s(out, "home", hs); free(hs);
@@ -1090,7 +1090,7 @@ done:
 /* ===================================================================
  * _complete_source_update  (update_cmd.py:743)  — mutates request
  * =================================================================== */
-/* PoP: uc2_complete_source_update @ hermes_cli/update_cmd.py:_complete_source_update */
+/* PoP: uc2_complete_source_update @ slermes_cli/update_cmd.py:_complete_source_update */
 static json_t *uc2_complete_source_update(const uc2_seams_t *sp, json_t *request) {
     json_t *ret = NULL, *unrestored = NULL, *current = NULL, *result = NULL, *tmp = NULL;
     json_t *uid = NULL, *token = NULL, *resumed = NULL;
@@ -1372,7 +1372,7 @@ static json_t *uc2_complete_source_update(const uc2_seams_t *sp, json_t *request
             char *es4 = uc2_exc_str(adopt_raise);
             const char *m = (es4 && es4[0]) ? es4 : uc2_raise_class(adopt_raise);
             json_t *or = uc2_owe_followup(sp, uid, "channel_adoption", m,
-                                          "the next `hermes update` adopts it again");
+                                          "the next `slermes update` adopts it again");
             free(es4); json_free(adopt_raise); adopt_raise = NULL;
             if (uc2_is_raise(or)) { ret = or; goto done; }
             json_free(or);
@@ -1422,7 +1422,7 @@ static json_t *uc2_completed(double rc, const char *out, const char *err) {
 /* ===================================================================
  * _reconcile_diverged_checkout  (update_cmd.py:819)
  * =================================================================== */
-/* PoP: uc2_reconcile_diverged_checkout @ hermes_cli/update_cmd.py:_reconcile_diverged_checkout */
+/* PoP: uc2_reconcile_diverged_checkout @ slermes_cli/update_cmd.py:_reconcile_diverged_checkout */
 static json_t *uc2_reconcile_diverged_checkout(const uc2_seams_t *sp, const json_t *git_cmd,
                                                const char *branch, const json_t *pre_pull_sha,
                                                const json_t *target_ref) {
@@ -1511,7 +1511,7 @@ static json_t *uc2_reconcile_diverged_checkout(const uc2_seams_t *sp, const json
         json_t *us = uc2_call(sp, "utc_now_strftime", ua); json_free(ua);
         if (uc2_is_raise(us)) { ret = us; goto done; }
         char *pre12 = uc2_slice(pre, 12);
-        char *rescue_ref = uc2_xsf("refs/hermes-update-backups/%s-%s-%s-%s", kind, br, uc2_jstr_def(us, ""), pre12);
+        char *rescue_ref = uc2_xsf("refs/slermes-update-backups/%s-%s-%s-%s", kind, br, uc2_jstr_def(us, ""), pre12);
         free(pre12); json_free(us);
         char *head = has_common
             ? uc2_xsf("  " UC2_WARN " Local history has diverged from origin/%s " UC2_EMDASH " ", br)
@@ -1616,7 +1616,7 @@ done:
 /* ===================================================================
  * _roll_back_broken_update  (update_cmd.py:898)  — NoReturn
  * =================================================================== */
-/* PoP: uc2_roll_back_broken_update @ hermes_cli/update_cmd.py:_roll_back_broken_update */
+/* PoP: uc2_roll_back_broken_update @ slermes_cli/update_cmd.py:_roll_back_broken_update */
 static json_t *uc2_roll_back_broken_update(const uc2_seams_t *sp, const json_t *git_cmd,
                                            const json_t *pre_pull_sha, const char *failing_path,
                                            const json_t *syntax_error, const json_t *rollback_branch,
@@ -1773,7 +1773,7 @@ cm_exit:
             tmp = uc2_print(sp, "  " UC2_CHECK " Rollback complete " UC2_EMDASH " your install is unchanged.");
             if (uc2_is_raise(tmp)) { ret = tmp; tmp = NULL; goto done; }
             json_free(tmp);
-            tmp = uc2_print(sp, "  Try ``hermes update`` again later once a fix lands.");
+            tmp = uc2_print(sp, "  Try ``slermes update`` again later once a fix lands.");
             if (uc2_is_raise(tmp)) { ret = tmp; tmp = NULL; goto done; }
             json_free(tmp); tmp = NULL;
         } else {
@@ -1805,7 +1805,7 @@ cm_exit:
                 if (uc2_is_raise(tmp)) { ret = tmp; tmp = NULL; goto done; }
                 json_free(tmp); tmp = NULL;
                 char *pre10 = uc2_slice(pre, 10);
-                m = uc2_xsf("  The next `hermes` launch also finishes the rollback to %s on its own.", pre10); free(pre10);
+                m = uc2_xsf("  The next `slermes` launch also finishes the rollback to %s on its own.", pre10); free(pre10);
                 tmp = uc2_print(sp, m); free(m);
                 if (uc2_is_raise(tmp)) { ret = tmp; tmp = NULL; goto done; }
                 json_free(tmp); tmp = NULL;
@@ -1845,7 +1845,7 @@ done:
 /* ===================================================================
  * _rollback_if_pulled_syntax_error  (update_cmd.py:888)
  * =================================================================== */
-/* PoP: uc2_rollback_if_pulled_syntax_error @ hermes_cli/update_cmd.py:_rollback_if_pulled_syntax_error */
+/* PoP: uc2_rollback_if_pulled_syntax_error @ slermes_cli/update_cmd.py:_rollback_if_pulled_syntax_error */
 static json_t *uc2_rollback_if_pulled_syntax_error(const uc2_seams_t *sp, const json_t *git_cmd,
                                                    const json_t *pre_pull_sha, const json_t *rollback_branch,
                                                    const json_t *token) {
@@ -1878,7 +1878,7 @@ static json_t *uc2_rollback_if_pulled_syntax_error(const uc2_seams_t *sp, const 
 /* ===================================================================
  * _move_checkout_to  (update_cmd.py:1017)
  * =================================================================== */
-/* PoP: uc2_move_checkout_to @ hermes_cli/update_cmd.py:_move_checkout_to */
+/* PoP: uc2_move_checkout_to @ slermes_cli/update_cmd.py:_move_checkout_to */
 static json_t *uc2_move_checkout_to(const uc2_seams_t *sp, const json_t *git_cmd, const char *branch,
                                     const char *merge_ref, const char *target_sha, const json_t *pre_pull_sha) {
     json_t *ret = NULL, *rec = NULL, *tmp = NULL, *root = NULL, *s = NULL, *anc = NULL;
@@ -1953,7 +1953,7 @@ static json_t *uc2_move_checkout_to(const uc2_seams_t *sp, const json_t *git_cmd
         }
         json_free(ad);
     }
-    tmp = uc2_print(sp, "  Resolve the Git error and re-run `hermes update`; no reset was attempted.");
+    tmp = uc2_print(sp, "  Resolve the Git error and re-run `slermes update`; no reset was attempted.");
     if (uc2_is_raise(tmp)) { ret = tmp; tmp = NULL; goto done; }
     json_free(tmp); tmp = NULL;
     json_t *cmds = json_array(); json_append(cmds, json_string("merge"));
@@ -1982,7 +1982,7 @@ done:
 /* ===================================================================
  * _pull_updates  (update_cmd.py:1054)  — try/finally, returns baseline
  * =================================================================== */
-/* PoP: uc2_pull_updates @ hermes_cli/update_cmd.py:_pull_updates */
+/* PoP: uc2_pull_updates @ slermes_cli/update_cmd.py:_pull_updates */
 static json_t *uc2_pull_updates(const uc2_seams_t *sp, const json_t *git_cmd, const char *branch,
                                 const json_t *auto_stash_ref, bool prompt_for_restore, const json_t *gw_input_fn,
                                 bool discard_local_changes, bool keep_stash, const json_t *target_ref,
@@ -2237,7 +2237,7 @@ done:
 /* ===================================================================
  * _switch_branch_at_commit_point  (update_cmd.py:1167)
  * =================================================================== */
-/* PoP: uc2_switch_branch_at_commit_point @ hermes_cli/update_cmd.py:_switch_branch_at_commit_point */
+/* PoP: uc2_switch_branch_at_commit_point @ slermes_cli/update_cmd.py:_switch_branch_at_commit_point */
 static json_t *uc2_switch_branch_at_commit_point(const uc2_seams_t *sp, const json_t *git_cmd,
                                                  const char *branch, const char *target_ref,
                                                  const json_t *pre, const json_t *stash) {
@@ -2342,7 +2342,7 @@ static json_t *uc2_switch_branch_at_commit_point(const uc2_seams_t *sp, const js
                 uc2_aset_j(ret, "args", aa);
                 uc2_aset_n(ret, "returncode", 1);
                 uc2_aset_j(ret, "stdout", json_obj_get(result, "stdout"));
-                char *em = uc2_xsf("'%s' moved to %s during the switch; re-run `hermes update`", br, l10);
+                char *em = uc2_xsf("'%s' moved to %s during the switch; re-run `slermes update`", br, l10);
                 uc2_aset_s(ret, "stderr", em); free(em);
                 free(l10); free(t10); json_free(landed); landed = NULL; json_free(result); result = NULL;
                 free(lref); free(rref); goto done;
@@ -2388,7 +2388,7 @@ done:
 /* ===================================================================
  * _refuse_before_commit_point  (update_cmd.py:1225)
  * =================================================================== */
-/* PoP: uc2_refuse_before_commit_point @ hermes_cli/update_cmd.py:_refuse_before_commit_point */
+/* PoP: uc2_refuse_before_commit_point @ slermes_cli/update_cmd.py:_refuse_before_commit_point */
 static json_t *uc2_refuse_before_commit_point(const uc2_seams_t *sp, const json_t *git_cmd,
                                               const char *target_ref, const json_t *token) {
     json_t *ret = NULL, *root = NULL, *reason = NULL, *tmp = NULL, *cf = NULL;
@@ -2443,7 +2443,7 @@ done:
 /* ===================================================================
  * _exit_after_failed_branch_switch  (update_cmd.py:1241)  — NoReturn
  * =================================================================== */
-/* PoP: uc2_exit_after_failed_branch_switch @ hermes_cli/update_cmd.py:_exit_after_failed_branch_switch */
+/* PoP: uc2_exit_after_failed_branch_switch @ slermes_cli/update_cmd.py:_exit_after_failed_branch_switch */
 static json_t *uc2_exit_after_failed_branch_switch(const uc2_seams_t *sp, const json_t *git_cmd,
                                                    const char *branch, const json_t *track_result,
                                                    const json_t *auto_stash_ref, const json_t *gw_input_fn,
@@ -2463,7 +2463,7 @@ static json_t *uc2_exit_after_failed_branch_switch(const uc2_seams_t *sp, const 
     if (uc2_is_raise(isf)) { ret = isf; isf = NULL; goto done; }
     bool torn = uc2_jtruth(isf); json_free(isf); isf = NULL;
     if (torn) {
-        char *m = uc2_xsf(UC2_CROSS " Switching to '%s' stopped part-way; the next `hermes` launch puts the checkout back.", br);
+        char *m = uc2_xsf(UC2_CROSS " Switching to '%s' stopped part-way; the next `slermes` launch puts the checkout back.", br);
         tmp = uc2_print(sp, m); free(m);
         if (uc2_is_raise(tmp)) { ret = tmp; tmp = NULL; goto done; }
         json_free(tmp); tmp = NULL;
@@ -2579,7 +2579,7 @@ static bool uc2_config_eq(const uc2_seams_t *sp, const char *key, const char *de
 /* ===================================================================
  * _apply_parked_branch_guard  (update_cmd.py:1301)
  * =================================================================== */
-/* PoP: uc2_apply_parked_branch_guard @ hermes_cli/update_cmd.py:_apply_parked_branch_guard */
+/* PoP: uc2_apply_parked_branch_guard @ slermes_cli/update_cmd.py:_apply_parked_branch_guard */
 static json_t *uc2_apply_parked_branch_guard(const uc2_seams_t *sp, const json_t *git_cmd,
                                              const char *branch, const char *current_branch,
                                              bool switch_branch, const json_t *token) {
@@ -2705,7 +2705,7 @@ done:
 /* ===================================================================
  * _prepare_checkout_for_update  (update_cmd.py:1347)  — returns plan dict
  * =================================================================== */
-/* PoP: uc2_prepare_checkout_for_update @ hermes_cli/update_cmd.py:_prepare_checkout_for_update */
+/* PoP: uc2_prepare_checkout_for_update @ slermes_cli/update_cmd.py:_prepare_checkout_for_update */
 static json_t *uc2_prepare_checkout_for_update(const uc2_seams_t *sp, const json_t *git_cmd,
                                                const char *branch, const char *current_branch,
                                                bool is_fork, bool assume_yes, bool gateway_mode,
@@ -3007,7 +3007,7 @@ done:
 /* ===================================================================
  * _resolve_update_options  (update_cmd.py:1485)  — returns options dict
  * =================================================================== */
-/* PoP: uc2_resolve_update_options @ hermes_cli/update_cmd.py:_resolve_update_options */
+/* PoP: uc2_resolve_update_options @ slermes_cli/update_cmd.py:_resolve_update_options */
 static json_t *uc2_resolve_update_options(const uc2_seams_t *sp, const json_t *args, bool gateway_mode) {
     json_t *ret = NULL, *ver = NULL, *err = NULL, *si = NULL, *so = NULL;
     ver = uc2_call0(sp, "checkout_version");
@@ -3062,7 +3062,7 @@ done:
 /* ===================================================================
  * _record_update_initiator  (update_cmd.py:1549)
  * =================================================================== */
-/* PoP: uc2_record_update_initiator @ hermes_cli/update_cmd.py:_record_update_initiator */
+/* PoP: uc2_record_update_initiator @ slermes_cli/update_cmd.py:_record_update_initiator */
 static json_t *uc2_record_update_initiator(const uc2_seams_t *sp) {
     json_t *ret = NULL, *path = NULL, *text = NULL, *tmp = NULL, *pid = NULL;
     path = uc2_call0(sp, "update_marker_path");
@@ -3113,7 +3113,7 @@ static json_t *uc2_record_update_initiator(const uc2_seams_t *sp) {
 /* ===================================================================
  * _begin_update_receipt_and_plan  (update_cmd.py:1520)
  * =================================================================== */
-/* PoP: uc2_begin_update_receipt_and_plan @ hermes_cli/update_cmd.py:_begin_update_receipt_and_plan */
+/* PoP: uc2_begin_update_receipt_and_plan @ slermes_cli/update_cmd.py:_begin_update_receipt_and_plan */
 static json_t *uc2_begin_update_receipt_and_plan(const uc2_seams_t *sp) {
     json_t *ret = NULL, *tmp = NULL, *plan = NULL, *runtimes = NULL, *err = NULL;
     /* with _best_effort('Update receipt unavailable'): begin_update_receipt(); _record_update_initiator() */
@@ -3209,7 +3209,7 @@ done:
 /* ===================================================================
  * _prepare_git_command  (update_cmd.py:1560)  — returns [use_zip, git_cmd, is_fork]
  * =================================================================== */
-/* PoP: uc2_prepare_git_command @ hermes_cli/update_cmd.py:_prepare_git_command */
+/* PoP: uc2_prepare_git_command @ slermes_cli/update_cmd.py:_prepare_git_command */
 static json_t *uc2_prepare_git_command(const uc2_seams_t *sp, const json_t *checkout_move, const char *platform) {
     json_t *ret = NULL, *root = NULL, *tmp = NULL, *git_cmd = NULL, *ex = NULL, *enc = NULL, *origin = NULL;
     char *root_s = NULL, *git_dir = NULL;
@@ -3227,7 +3227,7 @@ static json_t *uc2_prepare_git_command(const uc2_seams_t *sp, const json_t *chec
         tmp = uc2_print(sp, UC2_CROSS " Not a git repository. Please reinstall:");
         if (uc2_is_raise(tmp)) { ret = tmp; tmp = NULL; goto done; }
         json_free(tmp);
-        tmp = uc2_print(sp, "  curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash");
+        tmp = uc2_print(sp, "  curl -fsSL https://slermes-agent.nousresearch.com/install.sh | bash");
         if (uc2_is_raise(tmp)) { ret = tmp; tmp = NULL; goto done; }
         json_free(tmp);
         tmp = uc2_record_stop(sp, "not_git_checkout", NULL);
@@ -3369,7 +3369,7 @@ done:
 /* ===================================================================
  * _handle_update_called_process_error  (update_cmd.py:1658)
  * =================================================================== */
-/* PoP: uc2_handle_update_called_process_error @ hermes_cli/update_cmd.py:_handle_update_called_process_error */
+/* PoP: uc2_handle_update_called_process_error @ slermes_cli/update_cmd.py:_handle_update_called_process_error */
 static json_t *uc2_handle_update_called_process_error(const uc2_seams_t *sp, const json_t *e,
                                                       const json_t *args, bool gateway_mode,
                                                       bool had_desktop, const json_t *target_sha,
@@ -3430,20 +3430,20 @@ static json_t *uc2_handle_update_called_process_error(const uc2_seams_t *sp, con
         tmp = uc2_print(sp, "");
         if (uc2_is_raise(tmp)) { ret = tmp; tmp = NULL; goto done; }
         json_free(tmp);
-        tmp = uc2_print(sp, "  Hermes may not start until the dependencies are installed. Fix the error above");
+        tmp = uc2_print(sp, "  Slermes may not start until the dependencies are installed. Fix the error above");
         if (uc2_is_raise(tmp)) { ret = tmp; tmp = NULL; goto done; }
         json_free(tmp);
-        tmp = uc2_print(sp, "  (usually network or disk space), then run `hermes update` again.");
+        tmp = uc2_print(sp, "  (usually network or disk space), then run `slermes update` again.");
         if (uc2_is_raise(tmp)) { ret = tmp; tmp = NULL; goto done; }
         json_free(tmp); tmp = NULL;
         json_t *iw = uc2_call0(sp, "is_windows");
         if (uc2_is_raise(iw)) { ret = iw; goto done; }
         bool win = uc2_jtruth(iw); json_free(iw);
         if (win) {
-            tmp = uc2_print(sp, "  If `hermes update` itself will not start, retry through the venv interpreter:");
+            tmp = uc2_print(sp, "  If `slermes update` itself will not start, retry through the venv interpreter:");
             if (uc2_is_raise(tmp)) { ret = tmp; tmp = NULL; goto done; }
             json_free(tmp);
-            tmp = uc2_print(sp, "    venv\\Scripts\\python.exe -c \"from hermes_cli.main import main; main()\" update --yes");
+            tmp = uc2_print(sp, "    venv\\Scripts\\python.exe -c \"from slermes_cli.main import main; main()\" update --yes");
             if (uc2_is_raise(tmp)) { ret = tmp; tmp = NULL; goto done; }
             json_free(tmp); tmp = NULL;
         }
@@ -3486,7 +3486,7 @@ done:
 /* ===================================================================
  * _finish_already_up_to_date  (update_cmd.py:1703)  — mutates request
  * =================================================================== */
-/* PoP: uc2_finish_already_up_to_date @ hermes_cli/update_cmd.py:_finish_already_up_to_date */
+/* PoP: uc2_finish_already_up_to_date @ slermes_cli/update_cmd.py:_finish_already_up_to_date */
 static json_t *uc2_finish_already_up_to_date(const uc2_seams_t *sp, const json_t *git_cmd,
                                              const char *branch, const char *current_branch,
                                              const json_t *plan, const json_t *gw_input_fn,
@@ -3566,7 +3566,7 @@ done:
 /* ===================================================================
  * _apply_pulled_update  (update_cmd.py:1735)  — mutates request
  * =================================================================== */
-/* PoP: uc2_apply_pulled_update @ hermes_cli/update_cmd.py:_apply_pulled_update */
+/* PoP: uc2_apply_pulled_update @ slermes_cli/update_cmd.py:_apply_pulled_update */
 static json_t *uc2_apply_pulled_update(const uc2_seams_t *sp, const json_t *git_cmd, const char *branch,
                                        const json_t *movement_baseline, const json_t *plan,
                                        const json_t *token, json_t *completion_request) {

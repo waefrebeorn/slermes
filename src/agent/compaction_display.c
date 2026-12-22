@@ -11,7 +11,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "context_compressor_pure.h"
 #include "compaction_display.h"
 

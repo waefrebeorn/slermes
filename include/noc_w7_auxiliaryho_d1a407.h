@@ -1,7 +1,7 @@
 /* Public C API for the agent/auxiliary_hooks.py parity port. */
 #ifndef NOC_W7_AUXILIARYHO_D1A407_H
 #define NOC_W7_AUXILIARYHO_D1A407_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 json_t *w7_auxiliaryho_d1a407_constants(void);
 /* turn: null or {"lease":{session_id,platform},"task_id":...,"turn_id":...} */

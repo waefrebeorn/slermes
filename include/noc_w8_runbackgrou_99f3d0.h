@@ -5,7 +5,7 @@
  * Public C API for the port of gateway/run_background.py (gate w8_runbackgrou_99f3d0).
  * All exported symbols are runbackgrou_-prefixed to avoid collisions.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: runbackgrou_bg_prompt_preview @ gateway/run_background.py:_bg_prompt_preview
  * Collapses whitespace, then truncates with a single U+2026 ellipsis. */

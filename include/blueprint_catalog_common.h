@@ -1,8 +1,8 @@
 /* blueprint_catalog_common.h — shared accessor to the single baked blueprint
  * catalog source-of-truth (defined in port_blueprint_catalog_helpers.c).
  * Minimal include. */
-#ifndef HERMES_BLUEPRINT_CATALOG_COMMON_H
-#define HERMES_BLUEPRINT_CATALOG_COMMON_H
+#ifndef SLERMES_BLUEPRINT_CATALOG_COMMON_H
+#define SLERMES_BLUEPRINT_CATALOG_COMMON_H
 
 #include <json.h>
 
@@ -25,4 +25,4 @@ char *blueprint_catalog_fill(json_t *bp, const char *values_json,
 #ifdef __cplusplus
 }
 #endif
-#endif /* HERMES_BLUEPRINT_CATALOG_COMMON_H */
+#endif /* SLERMES_BLUEPRINT_CATALOG_COMMON_H */

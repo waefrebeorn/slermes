@@ -6,7 +6,7 @@
  * The upstream module is a single compiled regex; we port its exact match
  * semantics. All exported symbols are redactzhipu_-prefixed.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of agent.redact_zhipu._ZHIPU_API_KEY_RE.finditer(text): returns a JSON
  * array of group(1) strings for every non-overlapping match, in order.

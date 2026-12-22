@@ -1,5 +1,5 @@
 /*
- * session_terminal_cwd.c — C port of upstream Hermes gateway/session_terminal_cwd.py.
+ * session_terminal_cwd.c — C port of upstream Slermes gateway/session_terminal_cwd.py.
  *
  * PoP: w16_sessionter_e62531_local_backend_ex @ gateway/session_terminal_cwd.py:_local_backend
  * PoP: w16_sessionter_e62531_should_persist @ gateway/session_terminal_cwd.py:persist_turn_cwd
@@ -11,7 +11,7 @@
  */
 #include "noc_w16_sessionter_e62531.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -18,7 +18,7 @@
 #include "port_prompt_caching_plan.h"
 #include "port_prompt_caching_strip.h"
 #include "agent_runtime_pure.h"   /* direct_native_anthropic_tool_cache_capability */
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 #include <sys/types.h>
 #include <stdio.h>      /* snprintf */

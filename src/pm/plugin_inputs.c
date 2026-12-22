@@ -1,5 +1,5 @@
 /*
- * plugin_inputs.c — faithful C11 port of upstream Hermes pm/plugin_inputs.py
+ * plugin_inputs.c — faithful C11 port of upstream Slermes pm/plugin_inputs.py
  * (gate w6_plugininput_ee7719).
  *
  * PoP: w6_plugininput_decode    @ pm/plugin_inputs.py:decode
@@ -10,7 +10,7 @@
  * deterministic and does not mutate the process environment.
  */
 #include "noc_w6_plugininput_ee7719.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

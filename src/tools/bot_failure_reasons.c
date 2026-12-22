@@ -1,5 +1,5 @@
 /*
- * bot_failure_reasons.c — C home for upstream Hermes tools/bot_failure_reasons.py.
+ * bot_failure_reasons.c — C home for upstream Slermes tools/bot_failure_reasons.py.
  * PoP: w12_botfailure_9eb29a_retry_action @ tools/bot_failure_reasons.py:retry_action
  * PoP: w12_botfailure_9eb29a_turn_failure_text @ tools/bot_failure_reasons.py:turn_failure_text
  * PoP: w12_botfailure_9eb29a_classify_agent_error @ tools/bot_failure_reasons.py:classify_agent_error
@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w12_botfailure_9eb29a.h"
 
 /* --- growable string buffer --- */

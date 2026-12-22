@@ -1,5 +1,5 @@
 /*
- * noc_w20_webhookcoa_e2fcee.h -- public C API for the port of upstream Hermes
+ * noc_w20_webhookcoa_e2fcee.h -- public C API for the port of upstream Slermes
  *   gateway/platforms/webhook_coalesce.py (gate w20_webhookcoa_e2fcee).
  *
  * Ported: validate_coalesce_config with its three ValueError texts,
@@ -12,7 +12,7 @@
 #ifndef NOC_W20_WEBHOOKCOA_E2FCEE_H
 #define NOC_W20_WEBHOOKCOA_E2FCEE_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,5 +1,5 @@
 /*
- * registry.c — C home for upstream Hermes pm/registry.py (gate w5_registry_8fd451).
+ * registry.c — C home for upstream Slermes pm/registry.py (gate w5_registry_8fd451).
  *
  * PoP: w5_registry_8fd451_walk @ pm/registry.py:walk
  *

@@ -1,14 +1,14 @@
 /*
- * vision.c — Vision/image analysis tool for Hermes C.
+ * vision.c — Vision/image analysis tool for Slermes C.
  * Reads image metadata (native magic-byte + header parsing) and
  * optionally sends image data to LLM for description via the native
  * LLM client (no Python delegation).
  */
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_http.h"
-#include "hermes_json.h"
-#include "hermes_url_safety.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_http.h"
+#include "slermes_json.h"
+#include "slermes_url_safety.h"
 #include "base64.h"
 #include "vision_analysis_native.h"
 #include <stdio.h>

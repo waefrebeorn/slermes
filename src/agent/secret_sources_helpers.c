@@ -11,21 +11,21 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <openssl/sha.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #define BWS_VERSION "2.0.0"
 
-static void ssh_get_hermes_home(char *out, size_t outsz) {
-    const char *hh = getenv("HERMES_HOME");
+static void ssh_get_slermes_home(char *out, size_t outsz) {
+    const char *hh = getenv("SLERMES_HOME");
     if (hh && *hh) snprintf(out, outsz, "%s", hh);
-    else snprintf(out, outsz, "%s/.hermes", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(out, outsz, "%s/.slermes", getenv("HOME") ? getenv("HOME") : ".");
 }
 
-/* resolve_cache_home: home_path -> HERMES_HOME -> ~/.hermes */
+/* resolve_cache_home: home_path -> SLERMES_HOME -> ~/.slermes */
 static char *ssh_resolve_cache_home(const char *home_path) {
     char home[1024];
     if (home_path && *home_path) snprintf(home, sizeof(home), "%s", home_path);
-    else ssh_get_hermes_home(home, sizeof(home));
+    else ssh_get_slermes_home(home, sizeof(home));
     return strdup(home);
 }
 
@@ -81,8 +81,8 @@ static char *bw_join_win(const char *home, const char *name) {
 }
 
 char *bw_encrypted_disk_cache_path(const char *home_path) {
-    /* NULL (None) -> the resolved hermes home; a non-NULL EMPTY string is Path("") == Path(".") and joins
-     * to the bare basename -- the reference never falls back to HERMES_HOME for an explicit empty path. */
+    /* NULL (None) -> the resolved slermes home; a non-NULL EMPTY string is Path("") == Path(".") and joins
+     * to the bare basename -- the reference never falls back to SLERMES_HOME for an explicit empty path. */
     if (home_path && !*home_path) return bw_join_win("", "bws_cache.enc.json");
     char *home = ssh_resolve_cache_home(home_path);
     char *out = bw_join_win(home, "bws_cache.enc.json");
@@ -126,7 +126,7 @@ char *bw_platform_asset_name(void) {
 #endif
 }
 
-/* PoP: bw_token_fingerprint @ hermes_cli/auth_nous.py:_token_fingerprint */
+/* PoP: bw_token_fingerprint @ slermes_cli/auth_nous.py:_token_fingerprint */
 char *bw_token_fingerprint(const char *token) {
     /* SHA-256 hex prefix, 16 chars — cache key, never logged/displayed. */
     if (!token) return strdup("");

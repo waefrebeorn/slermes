@@ -1,12 +1,12 @@
 /*
- * turn_response_intake.c — C home for upstream Hermes agent/turn_response_intake.py.
+ * turn_response_intake.c — C home for upstream Slermes agent/turn_response_intake.py.
  * PoP: w13_turnrespon_533ef3_coerce @ agent/turn_response_intake.py:_coerce_content_text
  *
  * The response-normalization helper that turns a non-str content payload into a
  * plain string (or the first truthy dict field verbatim).  Hook/verdict side
  * effects of normalize_model_response stay in Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

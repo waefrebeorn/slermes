@@ -1,5 +1,5 @@
 /*
- * delegate_tool_results.c - C home for upstream Hermes tools/delegate_tool_results.py.
+ * delegate_tool_results.c - C home for upstream Slermes tools/delegate_tool_results.py.
  * PoP: w15_delegateto_c3b7d4_stringify @ tools/delegate_tool_results.py:_stringify_tool_content
  * PoP: w15_delegateto_c3b7d4_looks_error @ tools/delegate_tool_results.py:_looks_like_error_output
  *
@@ -7,7 +7,7 @@
  * JSON content; only deterministic stringification and the conservative error
  * detector live here. Redaction, budgets and hooks stay in Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

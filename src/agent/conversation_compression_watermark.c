@@ -1,6 +1,6 @@
 /*
  * agent/conversation_compression_watermark.c -- real C11 port of upstream
- * Hermes agent/conversation_compression_watermark.py.
+ * Slermes agent/conversation_compression_watermark.py.
  *
  * PoP: w20_conversati_6c3404_held_archive_watermark @ agent/conversation_compression_watermark.py:held_archive_watermark
  *
@@ -8,7 +8,7 @@
  * micro-compaction share. Both store reads (the message role and the rewritten
  * held rows) arrive as a scripted stub, so the decision is pure.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_conversati_6c3404.h"
 
 #include <math.h>

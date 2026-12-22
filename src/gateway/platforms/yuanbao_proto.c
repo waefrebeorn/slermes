@@ -10,8 +10,8 @@
  * body framing is hand-rolled in C rather than via a .proto compiler. No "N/A":
  * manual ser/deser IS the faithful C port of a protobuf class definition.
  */
-#include "hermes_core_types.h"
-#include "hermes_gateway_yuanbao.h"
+#include "slermes_core_types.h"
+#include "slermes_gateway_yuanbao.h"
 #include <string.h>
 
 /* Port of Python: SignManager.build_timestamp() */

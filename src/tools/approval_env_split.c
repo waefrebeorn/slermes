@@ -1,5 +1,5 @@
 /*
- * approval_env_split.c — C port of upstream Hermes tools/approval_env_split.py.
+ * approval_env_split.c — C port of upstream Slermes tools/approval_env_split.py.
  *
  * PoP: w11_approvalen_62f1c4_split_env_string @ tools/approval_env_split.py:_split_env_string
  * PoP: w11_approvalen_62f1c4_env_split_payload @ tools/approval_env_split.py:_env_split_payload
@@ -7,7 +7,7 @@
  * Dynamic ${NAME} expansion is deliberately not evaluated, matching Python.
  */
 #include "noc_w11_approvalen_62f1c4.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

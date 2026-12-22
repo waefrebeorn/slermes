@@ -5,8 +5,8 @@
  * Supports: key-value pairs, tables, arrays, strings, numbers, booleans.
  */
 
-#ifndef HERMES_TOML_H
-#define HERMES_TOML_H
+#ifndef SLERMES_TOML_H
+#define SLERMES_TOML_H
 
 #include <stddef.h>
 #include <stdbool.h>
@@ -99,4 +99,4 @@ void toml_free(toml_doc_t *doc);
 }
 #endif
 
-#endif /* HERMES_TOML_H */
+#endif /* SLERMES_TOML_H */

@@ -7,9 +7,9 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w16_modelsetup_5e0304_nous_login_args @ hermes_cli/model_setup_flows.py:_nous_login_args */
+/* PoP: w16_modelsetup_5e0304_nous_login_args @ slermes_cli/model_setup_flows.py:_nous_login_args */
 struct json_t *w16_modelsetup_5e0304_nous_login_args(const struct json_t *args);
-/* PoP: w16_modelsetup_5e0304_select_zai_endpoint @ hermes_cli/model_setup_flows.py:_select_zai_endpoint */
+/* PoP: w16_modelsetup_5e0304_select_zai_endpoint @ slermes_cli/model_setup_flows.py:_select_zai_endpoint */
 struct json_t *w16_modelsetup_5e0304_select_zai_endpoint(const char *current_base,
                                                          const struct json_t *selected,
                                                          const char *override);

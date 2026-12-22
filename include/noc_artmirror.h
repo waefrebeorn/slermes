@@ -4,8 +4,8 @@
 
 /* Constants from pm/artifact-mirror.json (KEY_PREFIX / origin). */
 #define NOC_ARTMIRROR_KEY_PREFIX    "upstream/sha256/"
-#define NOC_ARTMIRROR_ORIGIN        "https://hermes-assets.nousresearch.com"
-#define NOC_ARTMIRROR_PUBLIC_PREFIX "https://hermes-assets.nousresearch.com/upstream/sha256/"
+#define NOC_ARTMIRROR_ORIGIN        "https://slermes-assets.nousresearch.com"
+#define NOC_ARTMIRROR_PUBLIC_PREFIX "https://slermes-assets.nousresearch.com/upstream/sha256/"
 
 /* PoP: artmirror_object_key @ pm/artifact_mirror.py:object_key
  * Returns 1 and a malloc'd key for a full lowercase 64-hex SHA256, else 0. */

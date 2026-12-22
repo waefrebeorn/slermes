@@ -1,4 +1,4 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 /* ================================================================
  * tool_guardrails.c — Per-turn tool call loop detection.
  * Port of Python agent/tool_guardrails.py (475 lines).
@@ -9,12 +9,12 @@
 /* strcasestr and friends are GNU extensions — musl (alpine) needs
  * _GNU_SOURCE to declare them; glibc exposes them by default. */
 #define _GNU_SOURCE
-#include "hermes_tool_guardrails.h"
+#include "slermes_tool_guardrails.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "hermes_crypto.h"
+#include "slermes_crypto.h"
 
 /* ================================================================
  *  Default config
@@ -763,7 +763,7 @@ char *tool_guardrail_to_metadata(const tool_guardrail_decision_t *decision)
  * port_agent_tool_guardrails.c — C port of agent/tool_guardrails.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

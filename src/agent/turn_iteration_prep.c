@@ -6,7 +6,7 @@
  * PoP: w11_turniterat_f63754_previous_tool_round @ agent/turn_iteration_prep.py:_previous_tool_round
  * PoP: w11_turniterat_f63754_neutralise_replay_echo_ghosts @ agent/turn_iteration_prep.py:_neutralise_replay_echo_ghosts
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w11_turniterat_f63754.h"
 #include <stdlib.h>
 #include <string.h>

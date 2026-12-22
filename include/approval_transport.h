@@ -1,5 +1,5 @@
 /*
- * approval_transport.h — Port of hermes_cli/approval_transport.py.
+ * approval_transport.h — Port of slermes_cli/approval_transport.py.
  *
  * Host-owned contract for plugin-provided human approval transports.
  * Transports only present an immutable, redacted request and return a
@@ -24,7 +24,7 @@ extern "C" {
 
 #define APPROVAL_MAX_ACTIVE_TRANSPORT_WORKERS 8
 
-/* PoP: ApprovalRequest @ hermes_cli/approval_transport.py (frozen dataclass) */
+/* PoP: ApprovalRequest @ slermes_cli/approval_transport.py (frozen dataclass) */
 typedef struct {
     int schema_version;             /* always 1 */
     char *request_id;               /* uuid4().hex (owned) */
@@ -41,14 +41,14 @@ typedef struct {
     size_t n_allowed_choices;
 } approval_request_t;
 
-/* PoP: ApprovalDecision @ hermes_cli/approval_transport.py */
+/* PoP: ApprovalDecision @ slermes_cli/approval_transport.py */
 typedef struct {
     char *request_id;       /* owned */
     char *request_digest;   /* owned */
     char *choice;           /* owned */
 } approval_decision_t;
 
-/* PoP: ApprovalTransportResult @ hermes_cli/approval_transport.py.
+/* PoP: ApprovalTransportResult @ slermes_cli/approval_transport.py.
  * Any failure is represented as choice="deny" + failure set; success leaves
  * failure NULL. Buffers are fixed — failure codes are short literals. */
 typedef struct {
@@ -60,7 +60,7 @@ typedef struct {
  * malloc'd, caller frees. */
 char *approval_uuid4_hex(void);
 
-/* PoP: ApprovalRequest.create @ hermes_cli/approval_transport.py
+/* PoP: ApprovalRequest.create @ slermes_cli/approval_transport.py
  * Builds the immutable display-only request: allowed choices are
  * ["once"(,"session"(,"always")),"deny"]; digest is sha256 over the
  * sort-keys compact JSON of the canonical dict. Returns NULL on allocation
@@ -72,14 +72,14 @@ approval_request_t *approval_request_create(
     int allow_session, int allow_permanent, double timeout_seconds);
 void approval_request_free(approval_request_t *req);
 
-/* PoP: ApprovalRequest.respond @ hermes_cli/approval_transport.py
+/* PoP: ApprovalRequest.respond @ slermes_cli/approval_transport.py
  * Build the correlated response a transport should return.
  * malloc'd, caller frees with approval_decision_free. */
 approval_decision_t *approval_request_respond(const approval_request_t *req,
                                               const char *choice);
 void approval_decision_free(approval_decision_t *d);
 
-/* PoP: invoke_approval_transport @ hermes_cli/approval_transport.py
+/* PoP: invoke_approval_transport @ slermes_cli/approval_transport.py
  * Run a transport present-function on a bounded worker thread. Contract for
  * `present` (models the plugin callback's possible exits):
  *   return 0 and set *out  -> a decision value came back (validated below)
@@ -100,7 +100,7 @@ approval_transport_result_t invoke_approval_transport(
     approval_on_poll_fn on_poll, void *on_poll_ctx,
     approval_is_interrupted_fn is_interrupted, void *interrupted_ctx);
 
-/* PoP: _validate_decision @ hermes_cli/approval_transport.py:_validate_decision
+/* PoP: _validate_decision @ slermes_cli/approval_transport.py:_validate_decision
  * Return the failure code for a worker result, or NULL when the decision is
  * valid. kind is "decision" | "error" | "nondecision" (the three exits of the
  * present callback); value may be NULL for anything but "decision".

@@ -1,9 +1,9 @@
 /* config_flow2.c — FLOW-core port of the UNCLAIMED remainder of
- * hermes_cli/config.py (the config command surface, the .env write-lock
+ * slermes_cli/config.py (the config command surface, the .env write-lock
  * refusal guards, the platform-manifest secret declaration logic and the
  * interactive offer/prompt helpers).
  *
- * Sibling of config_load_save_flow.c (src/hermes_cli/): same universal seam
+ * Sibling of config_load_save_flow.c (src/slermes_cli/): same universal seam
  * dispatcher model. Every collaborator / I/O call goes through
  * cfg2_seam(io, name, args); the dispatcher appends `name` to io->trace,
  * returns the scripted result, applies "state" effects, and models a raised
@@ -54,7 +54,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── message-constant glyphs (byte-pinned UTF-8) ───────────────────────── */
 #define CFG2_CROSS "\xe2\x9c\x97"   /* ✗ */
@@ -63,7 +63,7 @@
 #define CFG2_BULLET "\xe2\x80\xa2"  /* • */
 #define CFG2_EMDASH "\xe2\x80\x94"  /* — */
 
-/* Colors (hermes_cli/colors.py) — ANSI codes passed to the color seam. */
+/* Colors (slermes_cli/colors.py) — ANSI codes passed to the color seam. */
 #define CFG2_RESET  "\x1b[0m"
 #define CFG2_BOLD   "\x1b[1m"
 #define CFG2_DIM    "\x1b[2m"
@@ -74,27 +74,27 @@
 
 /* _USAGE_GET / _USAGE_SET / _USAGE_UNSET (config.py:3405) — byte-pinned. */
 static const char *CFG2_USAGE_GET =
-    "Usage: hermes config get <key> [--json] [--raw]";
+    "Usage: slermes config get <key> [--json] [--raw]";
 static const char *CFG2_USAGE_GET_EX[] = {
-    "hermes config get model", "hermes config get terminal.backend",
-    "hermes config get skills.config --json", NULL,
+    "slermes config get model", "slermes config get terminal.backend",
+    "slermes config get skills.config --json", NULL,
 };
 static const char *CFG2_USAGE_SET =
-    "Usage: hermes config set [--force] <key> <value>";
+    "Usage: slermes config set [--force] <key> <value>";
 static const char *CFG2_USAGE_SET_EX[] = {
-    "hermes config set model anthropic/claude-sonnet-4",
-    "hermes config set terminal.backend docker",
-    "hermes config set OPENROUTER_API_KEY sk-or-...", NULL,
+    "slermes config set model anthropic/claude-sonnet-4",
+    "slermes config set terminal.backend docker",
+    "slermes config set OPENROUTER_API_KEY sk-or-...", NULL,
 };
 static const char *CFG2_USAGE_SET_EXTRA[] = {
     "", "  --force: skip the unknown-key notice for unrecognized keys,",
     "           and allow a scalar to replace a whole mapping section", NULL,
 };
 static const char *CFG2_USAGE_UNSET =
-    "Usage: hermes config unset <key>";
+    "Usage: slermes config unset <key>";
 static const char *CFG2_USAGE_UNSET_EX[] = {
-    "hermes config unset model", "hermes config unset terminal.backend",
-    "hermes config unset OPENROUTER_API_KEY", NULL,
+    "slermes config unset model", "slermes config unset terminal.backend",
+    "slermes config unset OPENROUTER_API_KEY", NULL,
 };
 
 /* PLATFORM_SECRET_ENV_SUFFIXES (config.py:3682). */
@@ -526,7 +526,7 @@ json_t *cfg2_manifest_secret_envs(cfg2_flow_io_t *io, const json_t *manifests, c
 /* ===================================================================
  * format_docker_update_message  (config.py:384)
  * =================================================================== */
-/* PoP: cfg2_format_docker_update_message @ hermes_cli/config.py:format_docker_update_message */
+/* PoP: cfg2_format_docker_update_message @ slermes_cli/config.py:format_docker_update_message */
 json_t *cfg2_format_docker_update_message(cfg2_flow_io_t *io) {
     json_t *m = cfg2_state_get(io, "_DOCKER_UPDATE_MESSAGE");
     return m ? json_copy(m) : json_null();
@@ -535,7 +535,7 @@ json_t *cfg2_format_docker_update_message(cfg2_flow_io_t *io) {
 /* ===================================================================
  * __getattr__  (config.py:3770)  — module-level attribute hook
  * =================================================================== */
-/* PoP: cfg2_module_getattr @ hermes_cli/config.py:__getattr__ */
+/* PoP: cfg2_module_getattr @ slermes_cli/config.py:__getattr__ */
 json_t *cfg2_module_getattr(cfg2_flow_io_t *io, const char *name) {
     if (name && strcmp(name, "CORE_DECLARED_ENV_NAMES") == 0) {
         json_t *r = cfg2_seam(io, "core_declared_env_names", NULL);
@@ -546,8 +546,8 @@ json_t *cfg2_module_getattr(cfg2_flow_io_t *io, const char *name) {
         return sorted;
     }
     /* f"module {__name__!r} has no attribute {name!r}" — __name__ is
-     * 'hermes_cli.config'; name is an ASCII identifier (fixture domain). */
-    char *m1 = cfg2_join("module 'hermes_cli.config' has no attribute '", name ? name : "");
+     * 'slermes_cli.config'; name is an ASCII identifier (fixture domain). */
+    char *m1 = cfg2_join("module 'slermes_cli.config' has no attribute '", name ? name : "");
     char *msg = cfg2_join(m1, "'");
     free(m1);
     json_t *r = cfg2_make_raise("AttributeError", msg);
@@ -558,7 +558,7 @@ json_t *cfg2_module_getattr(cfg2_flow_io_t *io, const char *name) {
 /* ===================================================================
  * _managed_source  (config.py:2557)
  * =================================================================== */
-/* PoP: cfg2_managed_source @ hermes_cli/config.py:_managed_source */
+/* PoP: cfg2_managed_source @ slermes_cli/config.py:_managed_source */
 json_t *cfg2_managed_source(cfg2_flow_io_t *io, const char *filename) {
     json_t *md = cfg2_seam(io, "get_managed_dir", NULL);
     if (cfg2_raised(md)) return md;
@@ -577,7 +577,7 @@ json_t *cfg2_managed_source(cfg2_flow_io_t *io, const char *filename) {
 /* ===================================================================
  * env_write_refusal  (config.py:2527)
  * =================================================================== */
-/* PoP: cfg2_env_write_refusal @ hermes_cli/config.py:env_write_refusal */
+/* PoP: cfg2_env_write_refusal @ slermes_cli/config.py:env_write_refusal */
 json_t *cfg2_env_write_refusal(cfg2_flow_io_t *io, const char *key, const char *action) {
     json_t *im = cfg2_seam(io, "is_managed", NULL);
     if (cfg2_raised(im)) return im;
@@ -618,7 +618,7 @@ json_t *cfg2_env_write_refusal(cfg2_flow_io_t *io, const char *key, const char *
 /* ===================================================================
  * _env_write_blocked  (config.py:2540)
  * =================================================================== */
-/* PoP: cfg2_env_write_blocked @ hermes_cli/config.py:_env_write_blocked */
+/* PoP: cfg2_env_write_blocked @ slermes_cli/config.py:_env_write_blocked */
 json_t *cfg2_env_write_blocked(cfg2_flow_io_t *io, const char *key, const char *action) {
     json_t *refusal = cfg2_env_write_refusal(io, key, action);
     if (cfg2_raised(refusal)) return refusal;
@@ -634,7 +634,7 @@ json_t *cfg2_env_write_blocked(cfg2_flow_io_t *io, const char *key, const char *
 /* ===================================================================
  * require_env_writable  (config.py:2548)
  * =================================================================== */
-/* PoP: cfg2_require_env_writable @ hermes_cli/config.py:require_env_writable */
+/* PoP: cfg2_require_env_writable @ slermes_cli/config.py:require_env_writable */
 json_t *cfg2_require_env_writable(cfg2_flow_io_t *io, const char *key, const char *action) {
     json_t *refusal = cfg2_env_write_refusal(io, key, action);
     if (cfg2_raised(refusal)) return refusal;
@@ -650,7 +650,7 @@ json_t *cfg2_require_env_writable(cfg2_flow_io_t *io, const char *key, const cha
 /* ===================================================================
  * _write_anthropic_slots  (config.py:2623)
  * =================================================================== */
-/* PoP: cfg2_write_anthropic_slots @ hermes_cli/config.py:_write_anthropic_slots */
+/* PoP: cfg2_write_anthropic_slots @ slermes_cli/config.py:_write_anthropic_slots */
 json_t *cfg2_write_anthropic_slots(cfg2_flow_io_t *io, const char *token, const char *api_key,
                                    const json_t *save_fn, bool token_first) {
     /* writer = save_fn or save_env_value (truthiness on the marker) */
@@ -674,7 +674,7 @@ json_t *cfg2_write_anthropic_slots(cfg2_flow_io_t *io, const char *token, const 
 /* ===================================================================
  * _scoped_environ_get  (config.py:2675)
  * =================================================================== */
-/* PoP: cfg2_scoped_environ_get @ hermes_cli/config.py:_scoped_environ_get */
+/* PoP: cfg2_scoped_environ_get @ slermes_cli/config.py:_scoped_environ_get */
 json_t *cfg2_scoped_environ_get(cfg2_flow_io_t *io, const char *key) {
     json_t *args = json_object();
     json_set(args, "name", json_string(key ? key : ""));
@@ -700,7 +700,7 @@ json_t *cfg2_scoped_environ_get(cfg2_flow_io_t *io, const char *key) {
 /* ===================================================================
  * _legacy_gateway_platforms_key  (config.py:3074)
  * =================================================================== */
-/* PoP: cfg2_legacy_gateway_platforms_key @ hermes_cli/config.py:_legacy_gateway_platforms_key */
+/* PoP: cfg2_legacy_gateway_platforms_key @ slermes_cli/config.py:_legacy_gateway_platforms_key */
 json_t *cfg2_legacy_gateway_platforms_key(cfg2_flow_io_t *io, const char *requested_key) {
     (void)io;
     json_t *segs = cfg2_split_key_path(requested_key);
@@ -719,7 +719,7 @@ json_t *cfg2_legacy_gateway_platforms_key(cfg2_flow_io_t *io, const char *reques
 /* ===================================================================
  * _exit_if_key_managed  (config.py:3085)
  * =================================================================== */
-/* PoP: cfg2_exit_if_key_managed @ hermes_cli/config.py:_exit_if_key_managed */
+/* PoP: cfg2_exit_if_key_managed @ slermes_cli/config.py:_exit_if_key_managed */
 json_t *cfg2_exit_if_key_managed(cfg2_flow_io_t *io, const char *key, const char *action) {
     json_t *ikm = cfg2_seam(io, "is_key_managed", NULL);
     if (cfg2_raised(ikm)) return ikm;
@@ -788,19 +788,19 @@ json_t *cfg2_exit_if_key_managed(cfg2_flow_io_t *io, const char *key, const char
 /* ===================================================================
  * _touch_skin_file  (config.py:3101)
  * =================================================================== */
-/* PoP: cfg2_touch_skin_file @ hermes_cli/config.py:_touch_skin_file */
+/* PoP: cfg2_touch_skin_file @ slermes_cli/config.py:_touch_skin_file */
 json_t *cfg2_touch_skin_file(cfg2_flow_io_t *io, const char *key, const json_t *value) {
     if (!(key && strcmp(key, "display.skin") == 0 && cfg2_is_str(value) && cfg2_truthy(value)))
         return json_null();
     /* try: ... except Exception: pass */
-    json_t *gh = cfg2_seam(io, "get_hermes_home", NULL);
+    json_t *gh = cfg2_seam(io, "get_slermes_home", NULL);
     if (cfg2_raised(gh)) {
         if (cfg2_exc_is_exception(json_get_str(cfg2_raise_spec(gh), "type", ""))) {
             json_free(gh); return json_null();
         }
         return gh;
     }
-    /* get_hermes_home() yields a Path; a non-Path result (None/bool/...) makes
+    /* get_slermes_home() yields a Path; a non-Path result (None/bool/...) makes
      * `home / "skins"` raise TypeError, swallowed by the except Exception. */
     if (!cfg2_is_str(gh)) { json_free(gh); return json_null(); }
     char *skins = cfg2_path_join(cfg2_sval(gh), "skins");
@@ -839,7 +839,7 @@ json_t *cfg2_touch_skin_file(cfg2_flow_io_t *io, const char *key, const json_t *
 /* ===================================================================
  * _exit_invalid  (config.py:3113)
  * =================================================================== */
-/* PoP: cfg2_exit_invalid @ hermes_cli/config.py:_exit_invalid */
+/* PoP: cfg2_exit_invalid @ slermes_cli/config.py:_exit_invalid */
 json_t *cfg2_exit_invalid(cfg2_flow_io_t *io, const char *msg) {
     json_t *pr = cfg2_print(io, msg, true);
     json_free(pr);
@@ -849,9 +849,9 @@ json_t *cfg2_exit_invalid(cfg2_flow_io_t *io, const char *msg) {
 /* ===================================================================
  * _write_user_config  (config.py:3118)
  * =================================================================== */
-/* PoP: cfg2_write_user_config @ hermes_cli/config.py:_write_user_config */
+/* PoP: cfg2_write_user_config @ slermes_cli/config.py:_write_user_config */
 json_t *cfg2_write_user_config(cfg2_flow_io_t *io, const char *config_path, const json_t *user_config) {
-    json_t *eh = cfg2_seam(io, "ensure_hermes_home", NULL);
+    json_t *eh = cfg2_seam(io, "ensure_slermes_home", NULL);
     if (cfg2_raised(eh)) return eh;
     json_free(eh);
     json_t *args = json_object();
@@ -866,14 +866,14 @@ json_t *cfg2_write_user_config(cfg2_flow_io_t *io, const char *config_path, cons
 /* ===================================================================
  * _print_unknown_key_notice  (config.py:3125)
  * =================================================================== */
-/* PoP: cfg2_print_unknown_key_notice @ hermes_cli/config.py:_print_unknown_key_notice */
+/* PoP: cfg2_print_unknown_key_notice @ slermes_cli/config.py:_print_unknown_key_notice */
 json_t *cfg2_print_unknown_key_notice(cfg2_flow_io_t *io, const char *key, const char *suggestion) {
     const char *yellow[] = {CFG2_YELLOW, NULL};
     const char *dim[] = {CFG2_DIM, NULL};
     /* f"⚠ '{key}' is not a recognized config key — it was saved anyway, "
-     * "but Hermes may not read it." */
+     * "but Slermes may not read it." */
     char *m1 = cfg2_join(CFG2_WARN " '", key ? key : "");
-    char *m2 = cfg2_join(m1, "' is not a recognized config key " CFG2_EMDASH " it was saved anyway, but Hermes may not read it.");
+    char *m2 = cfg2_join(m1, "' is not a recognized config key " CFG2_EMDASH " it was saved anyway, but Slermes may not read it.");
     free(m1);
     json_t *c1 = cfg2_color(io, m2, yellow);
     free(m2);
@@ -905,7 +905,7 @@ json_t *cfg2_print_unknown_key_notice(cfg2_flow_io_t *io, const char *key, const
 /* ===================================================================
  * _dropped_shadow_notes  (config.py:3142)
  * =================================================================== */
-/* PoP: cfg2_dropped_shadow_notes @ hermes_cli/config.py:_dropped_shadow_notes */
+/* PoP: cfg2_dropped_shadow_notes @ slermes_cli/config.py:_dropped_shadow_notes */
 json_t *cfg2_dropped_shadow_notes(cfg2_flow_io_t *io, const json_t *user_config, const char *key,
                                   const char *legacy_key) {
     json_t *notes = json_array();
@@ -948,7 +948,7 @@ json_t *cfg2_dropped_shadow_notes(cfg2_flow_io_t *io, const json_t *user_config,
 /* ===================================================================
  * _usage_exit  (config.py:3385)
  * =================================================================== */
-/* PoP: cfg2_usage_exit @ hermes_cli/config.py:_usage_exit */
+/* PoP: cfg2_usage_exit @ slermes_cli/config.py:_usage_exit */
 json_t *cfg2_usage_exit(cfg2_flow_io_t *io, const char *usage, const char **examples, const char **extra) {
     json_t *p;
     p = cfg2_print(io, usage, false); json_free(p);
@@ -968,7 +968,7 @@ json_t *cfg2_usage_exit(cfg2_flow_io_t *io, const char *usage, const char **exam
 /* ===================================================================
  * _run_write_command  (config.py:3396)
  * =================================================================== */
-/* PoP: cfg2_run_write_command @ hermes_cli/config.py:_run_write_command */
+/* PoP: cfg2_run_write_command @ slermes_cli/config.py:_run_write_command */
 json_t *cfg2_run_write_command(cfg2_flow_io_t *io, const char *fn_name, json_t *args) {
     json_t *wargs = json_object();
     json_set(wargs, "args", args ? args : json_array());
@@ -991,7 +991,7 @@ json_t *cfg2_run_write_command(cfg2_flow_io_t *io, const char *fn_name, json_t *
 /* ===================================================================
  * _cmd_config_get  (config.py:3418)
  * =================================================================== */
-/* PoP: cfg2_cmd_config_get @ hermes_cli/config.py:_cmd_config_get */
+/* PoP: cfg2_cmd_config_get @ slermes_cli/config.py:_cmd_config_get */
 json_t *cfg2_cmd_config_get(cfg2_flow_io_t *io, const json_t *args) {
     json_t *key = args ? json_obj_get(args, "key") : NULL;
     if (!cfg2_truthy(key)) {
@@ -1013,7 +1013,7 @@ json_t *cfg2_cmd_config_get(cfg2_flow_io_t *io, const json_t *args) {
 /* ===================================================================
  * _cmd_config_set  (config.py:3425)
  * =================================================================== */
-/* PoP: cfg2_cmd_config_set @ hermes_cli/config.py:_cmd_config_set */
+/* PoP: cfg2_cmd_config_set @ slermes_cli/config.py:_cmd_config_set */
 json_t *cfg2_cmd_config_set(cfg2_flow_io_t *io, const json_t *args) {
     json_t *key = args ? json_obj_get(args, "key") : NULL;
     json_t *value = args ? json_obj_get(args, "value") : NULL;
@@ -1031,7 +1031,7 @@ json_t *cfg2_cmd_config_set(cfg2_flow_io_t *io, const json_t *args) {
 /* ===================================================================
  * _cmd_config_unset  (config.py:3433)
  * =================================================================== */
-/* PoP: cfg2_cmd_config_unset @ hermes_cli/config.py:_cmd_config_unset */
+/* PoP: cfg2_cmd_config_unset @ slermes_cli/config.py:_cmd_config_unset */
 json_t *cfg2_cmd_config_unset(cfg2_flow_io_t *io, const json_t *args) {
     json_t *key = args ? json_obj_get(args, "key") : NULL;
     if (!cfg2_truthy(key)) {
@@ -1045,7 +1045,7 @@ json_t *cfg2_cmd_config_unset(cfg2_flow_io_t *io, const json_t *args) {
 /* ===================================================================
  * _tools_suffix  (config.py:3440)
  * =================================================================== */
-/* PoP: cfg2_tools_suffix @ hermes_cli/config.py:_tools_suffix */
+/* PoP: cfg2_tools_suffix @ slermes_cli/config.py:_tools_suffix */
 json_t *cfg2_tools_suffix(cfg2_flow_io_t *io, const json_t *info, const char *fmt) {
     (void)io;
     json_t *tools = info ? json_obj_get(info, "tools") : NULL;
@@ -1087,7 +1087,7 @@ json_t *cfg2_tools_suffix(cfg2_flow_io_t *io, const json_t *info, const char *fm
 /* ===================================================================
  * _print_banner  (config.py:3445)
  * =================================================================== */
-/* PoP: cfg2_print_banner @ hermes_cli/config.py:_print_banner */
+/* PoP: cfg2_print_banner @ slermes_cli/config.py:_print_banner */
 json_t *cfg2_print_banner(cfg2_flow_io_t *io, const char *text) {
     const char *codes[] = {CFG2_CYAN, CFG2_BOLD, NULL};
     json_t *p;
@@ -1103,7 +1103,7 @@ json_t *cfg2_print_banner(cfg2_flow_io_t *io, const char *text) {
 /* ===================================================================
  * _cmd_config_show  (config.py:3532)
  * =================================================================== */
-/* PoP: cfg2_cmd_config_show @ hermes_cli/config.py:_cmd_config_show */
+/* PoP: cfg2_cmd_config_show @ slermes_cli/config.py:_cmd_config_show */
 json_t *cfg2_cmd_config_show(cfg2_flow_io_t *io) {
     json_t *r = cfg2_seam(io, "show_config", NULL);
     if (cfg2_raised(r)) return r;
@@ -1114,7 +1114,7 @@ json_t *cfg2_cmd_config_show(cfg2_flow_io_t *io) {
 /* ===================================================================
  * _is_plugin_dir_name  (config.py:3583)  — pure
  * =================================================================== */
-/* PoP: cfg2_is_plugin_dir_name @ hermes_cli/config.py:_is_plugin_dir_name */
+/* PoP: cfg2_is_plugin_dir_name @ slermes_cli/config.py:_is_plugin_dir_name */
 json_t *cfg2_is_plugin_dir_name(cfg2_flow_io_t *io, const char *name) {
     (void)io;
     const char *s = name ? name : "";
@@ -1126,7 +1126,7 @@ json_t *cfg2_is_plugin_dir_name(cfg2_flow_io_t *io, const char *name) {
  * _platform_manifest_env_entries  (config.py:3685)  — pure generator
  * =================================================================== */
 /* Returns a NEW array of [name, is_secret, meta] triples. */
-/* PoP: cfg2_platform_manifest_env_entries @ hermes_cli/config.py:_platform_manifest_env_entries */
+/* PoP: cfg2_platform_manifest_env_entries @ slermes_cli/config.py:_platform_manifest_env_entries */
 json_t *cfg2_platform_manifest_env_entries(cfg2_flow_io_t *io, const json_t *manifest, bool optional) {
     (void)io;
     json_t *out = json_array();
@@ -1177,7 +1177,7 @@ json_t *cfg2_platform_manifest_env_entries(cfg2_flow_io_t *io, const json_t *man
  * _manifest_secret_envs  (config.py:3701)
  * =================================================================== */
 /* manifests: array of [dir_name, manifest] pairs. core: array or null. */
-/* PoP: cfg2_manifest_secret_envs @ hermes_cli/config.py:_manifest_secret_envs */
+/* PoP: cfg2_manifest_secret_envs @ slermes_cli/config.py:_manifest_secret_envs */
 json_t *cfg2_manifest_secret_envs(cfg2_flow_io_t *io, const json_t *manifests, const json_t *core) {
     /* names = {name.upper() for ... if is_secret and (category or "messaging")=="messaging"} */
     json_t *names = json_array();   /* used as an ordered set (dedup) */
@@ -1259,7 +1259,7 @@ json_t *cfg2_manifest_secret_envs(cfg2_flow_io_t *io, const json_t *manifests, c
 /* ===================================================================
  * platform_manifest_secret_envs  (config.py:3710)
  * =================================================================== */
-/* PoP: cfg2_platform_manifest_secret_envs @ hermes_cli/config.py:platform_manifest_secret_envs */
+/* PoP: cfg2_platform_manifest_secret_envs @ slermes_cli/config.py:platform_manifest_secret_envs */
 json_t *cfg2_platform_manifest_secret_envs(cfg2_flow_io_t *io, const char *home, const char *source, bool strict) {
     const char *src = source ? source : "user";
     json_t *bundled = cfg2_state_get(io, "BUNDLED_PLATFORM_SECRET_ENVS");
@@ -1319,7 +1319,7 @@ json_t *cfg2_platform_manifest_secret_envs(cfg2_flow_io_t *io, const char *home,
 /* ===================================================================
  * platform_manifest_secret_scan  (config.py:3720)
  * =================================================================== */
-/* PoP: cfg2_platform_manifest_secret_scan @ hermes_cli/config.py:platform_manifest_secret_scan */
+/* PoP: cfg2_platform_manifest_secret_scan @ slermes_cli/config.py:platform_manifest_secret_scan */
 json_t *cfg2_platform_manifest_secret_scan(cfg2_flow_io_t *io, const char *home) {
     /* skipped: list = [] — seeded into state so the seam mutation echoes */
     json_t *st = io->state;
@@ -1347,7 +1347,7 @@ json_t *cfg2_platform_manifest_secret_scan(cfg2_flow_io_t *io, const char *home)
 /* ===================================================================
  * _ask_yes_no  (config.py:1170)
  * =================================================================== */
-/* PoP: cfg2_ask_yes_no @ hermes_cli/config.py:_ask_yes_no */
+/* PoP: cfg2_ask_yes_no @ slermes_cli/config.py:_ask_yes_no */
 json_t *cfg2_ask_yes_no(cfg2_flow_io_t *io, const char *prompt) {
     json_t *iargs = json_object();
     json_set(iargs, "prompt", json_string(prompt ? prompt : ""));
@@ -1375,7 +1375,7 @@ json_t *cfg2_ask_yes_no(cfg2_flow_io_t *io, const char *prompt) {
 /* ===================================================================
  * _offer_list  (config.py:1277)
  * =================================================================== */
-/* PoP: cfg2_offer_list @ hermes_cli/config.py:_offer_list */
+/* PoP: cfg2_offer_list @ slermes_cli/config.py:_offer_list */
 json_t *cfg2_offer_list(cfg2_flow_io_t *io, const char *heading, const json_t *items, const char *question) {
     json_t *p;
     p = cfg2_print(io, heading, false); json_free(p);
@@ -1392,7 +1392,7 @@ json_t *cfg2_offer_list(cfg2_flow_io_t *io, const char *heading, const json_t *i
     bool yes = yn && yn->type == JSON_BOOL && yn->bool_val;
     json_free(yn);
     if (!yes) {
-        p = cfg2_print(io, "  Set later with: hermes config set <key> <value>", false);
+        p = cfg2_print(io, "  Set later with: slermes config set <key> <value>", false);
         json_free(p);
         return json_bool(false);
     }
@@ -1403,7 +1403,7 @@ json_t *cfg2_offer_list(cfg2_flow_io_t *io, const char *heading, const json_t *i
 /* ===================================================================
  * _prompt_and_save_env  (config.py:1159)
  * =================================================================== */
-/* PoP: cfg2_prompt_and_save_env @ hermes_cli/config.py:_prompt_and_save_env */
+/* PoP: cfg2_prompt_and_save_env @ slermes_cli/config.py:_prompt_and_save_env */
 json_t *cfg2_prompt_and_save_env(cfg2_flow_io_t *io, const char *name, const json_t *info,
                                  const char *prompt, json_t *results) {
     json_t *pw = info ? json_obj_get(info, "password") : NULL;

@@ -1,6 +1,6 @@
 /*
  * noc_w28_hostedroom_3fa737_p1.h - C surface for the value-shaping layer of
- * upstream Hermes tui_gateway/hosted_room_driver.py (gate
+ * upstream Slermes tui_gateway/hosted_room_driver.py (gate
  * w28_hostedroom_3fa737_p1).
  *
  * What a hosted room turn is called, which session it resumes, how much text a
@@ -12,7 +12,7 @@
 #define NOC_W28_HOSTEDROOM_3FA737_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

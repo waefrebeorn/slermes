@@ -1,5 +1,5 @@
 /*
- * run_turn_setup_guard.c - C home for upstream Hermes gateway/run_turn_setup_guard.py.
+ * run_turn_setup_guard.c - C home for upstream Slermes gateway/run_turn_setup_guard.py.
  * PoP: w16_runturnse_a91896_pending_setup_busy_notice @ gateway/run_turn_setup_guard.py:pending_setup_busy_notice
  *
  * Faithful port of the synchronous busy-ack decision. Environment values, the
@@ -7,7 +7,7 @@
  * seams from the fixture (the live oracle supplies the matching values), so no
  * process-global state is touched here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <math.h>
 #include <stdio.h>
 #include "noc_w16_runturnse_a91896.h"
@@ -18,7 +18,7 @@ struct json_t *w16_runturnse_a91896_pending_setup_busy_notice(int enabled, int a
     char buf[64];
     long long minutes;
 
-    /* env gate (HERMES_GATEWAY_BUSY_ACK_ENABLED) + bot-peer gate. */
+    /* env gate (SLERMES_GATEWAY_BUSY_ACK_ENABLED) + bot-peer gate. */
     if (!enabled || !allowed) return json_null();
     /* timeout <= 0 disables; no state / no start / agent not pending -> silent. */
     if (timeout <= 0.0 || state_is_none || started == 0.0 || !agent_is_pending)

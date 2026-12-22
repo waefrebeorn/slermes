@@ -11,7 +11,7 @@
 #define W24_PATHS_616C0C_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

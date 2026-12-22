@@ -4,8 +4,8 @@
  */
 
 #include "api_server_adapter.h"
-#include "hermes_gateway_webhook.h"
-#include "hermes_json.h"
+#include "slermes_gateway_webhook.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -232,7 +232,7 @@ void api_server_handle_get_run(api_server_adapter_t *adapter, int client_fd, con
     if (!rs) { send_error_response(client_fd, 404, "Run not found", "run_not_found"); return; }
 
     json_t *resp = json_object();
-    json_set(resp, "object", json_string("hermes.run"));
+    json_set(resp, "object", json_string("slermes.run"));
     json_set(resp, "run_id", json_string(rs->run_id));
     json_set(resp, "status", json_string(rs->status));
     json_set(resp, "created_at", json_number(rs->created_at));
@@ -332,7 +332,7 @@ void api_server_handle_run_approval(api_server_adapter_t *adapter, int client_fd
     run_status_update(rs, "running", NULL);
 
     json_t *resp = json_object();
-    json_set(resp, "object", json_string("hermes.run.approval_response"));
+    json_set(resp, "object", json_string("slermes.run.approval_response"));
     json_set(resp, "run_id", json_string(run_id));
     json_set(resp, "choice", json_string(choice));
     json_set(resp, "resolved", json_number(resolved));

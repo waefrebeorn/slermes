@@ -9,8 +9,8 @@
 
 #include "port_error_surface.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json_strutil.h"
-#include "hermes_strutil.h"
+#include "slermes_json_strutil.h"
+#include "slermes_strutil.h"
 
 #include <ctype.h>
 #include <stdio.h>

@@ -1,5 +1,5 @@
-#ifndef HERMES_FUZZY_MATCH_H
-#define HERMES_FUZZY_MATCH_H
+#ifndef SLERMES_FUZZY_MATCH_H
+#define SLERMES_FUZZY_MATCH_H
 
 /*
  * fuzzy_match.h — Multi-strategy fuzzy matching for find-and-replace.
@@ -76,4 +76,4 @@ char *trim_right(const char *s);
 }
 #endif
 
-#endif /* HERMES_FUZZY_MATCH_H */
+#endif /* SLERMES_FUZZY_MATCH_H */

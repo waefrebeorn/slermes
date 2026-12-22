@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* C home for upstream Hermes tools/transcription_common.py (gate w14_transcripti_1ec31e).
+/* C home for upstream Slermes tools/transcription_common.py (gate w14_transcripti_1ec31e).
  * All results are freshly allocated json_t values freed by the caller. */
 
 /* PoP: w14_transcripti_1ec31e_error_result @ tools/transcription_common.py:_error_result

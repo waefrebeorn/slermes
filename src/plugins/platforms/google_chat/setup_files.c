@@ -10,7 +10,7 @@
  * what each answers, and the port reproduces the reply sequence, the credential
  * slot and the one exception the command can leak (start with empty output).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_setupfiles_7eb3bd.h"
 

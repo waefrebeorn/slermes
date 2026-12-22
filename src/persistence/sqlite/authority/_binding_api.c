@@ -1,6 +1,6 @@
 /*
  * _binding_api.c -- real C11 port of the API binding write ladder in upstream
- * Hermes persistence/sqlite/authority/_binding_api.py.
+ * Slermes persistence/sqlite/authority/_binding_api.py.
  *
  * PoP: w20_bindingapi_eaedd9_bind @ persistence/sqlite/authority/_binding_api.py:bind_api
  * PoP: w20_bindingapi_eaedd9_receipt @ persistence/sqlite/authority/_binding_api.py:api_binding_receipt
@@ -12,7 +12,7 @@
  * and are only published when the whole transaction commits -- the Python
  * holder rolls the transaction back on a refusal, and so does this port.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_bindingapi_eaedd9.h"
 

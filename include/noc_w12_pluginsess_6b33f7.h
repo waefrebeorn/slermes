@@ -1,15 +1,15 @@
-/* noc_w12_pluginsess_6b33f7.h — public C API port of hermes_cli/plugin_session.py */
+/* noc_w12_pluginsess_6b33f7.h — public C API port of slermes_cli/plugin_session.py */
 #ifndef NOC_W12_PLUGINSESS_6B33F7_H
 #define NOC_W12_PLUGINSESS_6B33F7_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /* session_surface: if a policy exists (has_policy), return its platform even
- * when empty; otherwise the injected HERMES_SESSION_PLATFORM env value. */
+ * when empty; otherwise the injected SLERMES_SESSION_PLATFORM env value. */
 void w12_pluginsess_6b33f7_session_surface(bool has_policy, const char *platform,
                           const char *env_platform, char *out, size_t cap);
 

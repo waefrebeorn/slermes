@@ -5,10 +5,10 @@
  * Public C API for the port of gateway/restart_notice.py (gate w8_restartnoti_29f67a).
  * All exported symbols are restartnoti_-prefixed to avoid collisions.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: restartnoti_planned_restart_marker_path @ gateway/restart_notice.py:planned_restart_marker_path
- * NULL `home` means get_process_hermes_home(), injected as `default_home`.
+ * NULL `home` means get_process_slermes_home(), injected as `default_home`.
  * Path joining follows WindowsPath semantics ('/' normalised to '\'). */
 json_t *restartnoti_planned_restart_marker_path(const char *home, const char *default_home);
 

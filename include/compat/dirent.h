@@ -2,7 +2,7 @@
  * MinGW provides opendir/readdir but its struct dirent has no d_type. This
  * header forwards to the real one and supplies only the DT_* constants, so a
  * stray DT_DIR still compiles; membership tests must use
- * hermes_dirent_is_dir() (hermes_win32.h) because the type is not knowable
+ * slermes_dirent_is_dir() (slermes_win32.h) because the type is not knowable
  * without a stat(). */
 #ifndef SLERMES_COMPAT_DIRENT_H
 #define SLERMES_COMPAT_DIRENT_H

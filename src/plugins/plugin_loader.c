@@ -1,5 +1,5 @@
 /*
- * plugin_loader.c — C home for upstream Hermes plugins/plugin_loader.py.
+ * plugin_loader.c — C home for upstream Slermes plugins/plugin_loader.py.
  *
  * PoP: w8_pluginloade_73daa6_plugin_child_dir @ plugins/plugin_loader.py:plugin_child_dir
  * PoP: w8_pluginloade_73daa6_load_would_deadlock @ plugins/plugin_loader.py:_load_would_deadlock
@@ -9,7 +9,7 @@
  * All exports are w8_pluginloade_73daa6_ prefixed.
  */
 #include "noc_w8_pluginloade_73daa6.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

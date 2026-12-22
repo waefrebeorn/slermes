@@ -1,6 +1,6 @@
 /*
  * noc_w28_hostedroom_3fa737_p3.h - C surface for the arithmetic/scheduling layer
- * of upstream Hermes tui_gateway/hosted_room_driver.py (gate
+ * of upstream Slermes tui_gateway/hosted_room_driver.py (gate
  * w28_hostedroom_3fa737_p3).
  *
  * The numbers the supervisor and the worker are tuned by: the unavailable-route
@@ -12,7 +12,7 @@
 #define NOC_W28_HOSTEDROOM_3FA737_P3_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

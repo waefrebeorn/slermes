@@ -1,6 +1,6 @@
 /*
  * noc_w28_hostedroom_3fa737_p2.h - C surface for the decision layer of
- * upstream Hermes tui_gateway/hosted_room_driver.py (gate
+ * upstream Slermes tui_gateway/hosted_room_driver.py (gate
  * w28_hostedroom_3fa737_p2).
  *
  * Whether a session turn is active, whether it is this exact attempt's, when a
@@ -12,7 +12,7 @@
 #define NOC_W28_HOSTEDROOM_3FA737_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,5 +1,5 @@
 /*
- * interrupt_control.c — C home for upstream Hermes agent/interrupt_control.py.
+ * interrupt_control.c — C home for upstream Slermes agent/interrupt_control.py.
  *
  * Faithful C11 ports of the interrupt attribution reason helpers and the
  * steer() admission/cleaning logic. The lock/state side effects are modelled

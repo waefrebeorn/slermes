@@ -1,5 +1,5 @@
 /*
- * session_cron_commands.c — C home for upstream Hermes gateway/session_cron_commands.py.
+ * session_cron_commands.c — C home for upstream Slermes gateway/session_cron_commands.py.
  *
  * PoP: sesscron_cron_read @ gateway/session_cron_commands.py:cron_read
  *

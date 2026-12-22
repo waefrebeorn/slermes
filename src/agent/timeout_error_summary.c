@@ -1,5 +1,5 @@
 /*
- * timeout_error_summary.c — C port of upstream Hermes agent/timeout_error_summary.py.
+ * timeout_error_summary.c — C port of upstream Slermes agent/timeout_error_summary.py.
  *
  * PoP: w14_timeouterr_c3731b_timeout_phase @ agent/timeout_error_summary.py:_timeout_phase
  * PoP: w14_timeouterr_c3731b_summarize @ agent/timeout_error_summary.py:summarize_timeout_error
@@ -10,7 +10,7 @@
  * exception objects in C.
  */
 #include "noc_w14_timeouterr_c3731b.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

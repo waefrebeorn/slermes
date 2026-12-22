@@ -1,5 +1,5 @@
 /*
- * pet_sheet.c -- C home for upstream Hermes tui_gateway/pet_sheet.py
+ * pet_sheet.c -- C home for upstream Slermes tui_gateway/pet_sheet.py
  * (wave8 gate w8_petsheet_21b5c1).
  *
  * PoP: w8_petsheet_21b5c1_sheet_revision @ tui_gateway/pet_sheet.py:_pet_sheet_revision
@@ -9,7 +9,7 @@
  * as 64-bit decimal strings plus an explicit failure flag, so no filesystem or
  * image decode is performed here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

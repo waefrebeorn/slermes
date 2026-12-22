@@ -1,12 +1,12 @@
 /*
  * noc_w17_pluginscmd_488ba1.h -- public C API for the pure re-install message
- * of hermes_cli/plugins_cmd_update.py (wave17 gate w17_pluginscmd_488ba1).
+ * of slermes_cli/plugins_cmd_update.py (wave17 gate w17_pluginscmd_488ba1).
  */
 #ifndef NOC_W17_PLUGINSCMD_488BA1_H
 #define NOC_W17_PLUGINSCMD_488BA1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

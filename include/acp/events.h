@@ -1,8 +1,8 @@
-#ifndef HERMES_ACP_EVENTS_H
-#define HERMES_ACP_EVENTS_H
+#ifndef SLERMES_ACP_EVENTS_H
+#define SLERMES_ACP_EVENTS_H
 
 /*
- * acp/events.h — ACP event notification bridge for Hermes C.
+ * acp/events.h — ACP event notification bridge for Slermes C.
  *
  * Mirrors Python's acp_adapter/events.py — creates callback factories
  * that bridge agent events (tool start/complete, thinking, streaming)
@@ -13,7 +13,7 @@
  * (VS Code, Zed, Copilot) render in their tool call UI.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
 #ifdef __cplusplus
@@ -84,4 +84,4 @@ json_node_t *acp_build_plan_update_notification(
 }
 #endif
 
-#endif /* HERMES_ACP_EVENTS_H */
+#endif /* SLERMES_ACP_EVENTS_H */

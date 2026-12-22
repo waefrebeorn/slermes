@@ -1,5 +1,5 @@
 /*
- * health.c — C port of upstream Hermes persistence/core/health.py.
+ * health.c — C port of upstream Slermes persistence/core/health.py.
  * StorageState(Enum) + StorageProbe(frozen dataclass) executable surface.
  * PoP: corehealth_state_value @ persistence/core/health.py:StorageState
  * PoP: corehealth_state_from_value @ persistence/core/health.py:StorageState

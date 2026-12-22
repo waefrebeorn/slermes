@@ -40,11 +40,11 @@
  *   BasePlatformAdapter._thread_metadata_for_source -> gw_thread_metadata_for_source
  */
 
-#include "hermes_gateway_core.h"
+#include "slermes_gateway_core.h"
 #include "base.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_logger.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -415,7 +415,7 @@ bool gw_base_platform_adapter_acquire_lock(gw_base_platform_adapter_t *adapter,
     bool acquired = gwstatus_acquire_scoped_lock(scope, identity, NULL, &existing);
     free(existing);
     if (!acquired && resource_desc)
-        hermes_log(LOG_ERROR, "platform_adapter",
+        slermes_log(LOG_ERROR, "platform_adapter",
                    "%s already in use — stop the other gateway first",
                    resource_desc);
     return acquired;
@@ -548,7 +548,7 @@ void gw_message_event_free(gw_message_event_t *event) {
 
 /* Port of Python: _get_human_delay */
 double gw_get_human_delay(void) {
-    char *mode = getenv("HERMES_HUMAN_DELAY_MODE");
+    char *mode = getenv("SLERMES_HUMAN_DELAY_MODE");
     if (!mode || strcmp(mode, "off") == 0) return 0.0;
     
     if (strcmp(mode, "natural") == 0) {
@@ -556,9 +556,9 @@ double gw_get_human_delay(void) {
     }
     
     int min_ms = 800, max_ms = 2500;
-    char *min_env = getenv("HERMES_HUMAN_DELAY_MIN_MS");
+    char *min_env = getenv("SLERMES_HUMAN_DELAY_MIN_MS");
     if (min_env) min_ms = atoi(min_env);
-    char *max_env = getenv("HERMES_HUMAN_DELAY_MAX_MS");
+    char *max_env = getenv("SLERMES_HUMAN_DELAY_MAX_MS");
     if (max_env) max_ms = atoi(max_env);
     
     return (min_ms + (rand() % (max_ms - min_ms + 1))) / 1000.0;
@@ -676,7 +676,7 @@ static int gw70_match_restart(const char *lower_stripped) {
     if (strncmp(p, "gateway", 7) == 0) {
         p += 7;
         ok = 1;
-    } else if (strncmp(p, "hermes", 6) == 0) {
+    } else if (strncmp(p, "slermes", 6) == 0) {
         p += 6;
         ok = 1;
         if (gw70_is_ws((unsigned char)*p)) {

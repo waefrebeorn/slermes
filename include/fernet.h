@@ -11,8 +11,8 @@
  * This exists because the vault file is Fernet-encrypted: without it the C port can only read a vault
  * it wrote itself, which is not parity, it is a second format.
  */
-#ifndef HERMES_FERNET_H
-#define HERMES_FERNET_H
+#ifndef SLERMES_FERNET_H
+#define SLERMES_FERNET_H
 
 #include <stddef.h>
 
@@ -42,4 +42,4 @@ unsigned char *fernet_decrypt(const char *secret, const char *token,
 /* A fresh 32-byte key as a base64url secret, for vault creation. */
 char *fernet_generate_key(void);
 
-#endif /* HERMES_FERNET_H */
+#endif /* SLERMES_FERNET_H */

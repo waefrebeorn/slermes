@@ -1,5 +1,5 @@
 /*
- * systemd_stop_mark.c — C port of upstream Hermes gateway/systemd_stop_mark.py.
+ * systemd_stop_mark.c — C port of upstream Slermes gateway/systemd_stop_mark.py.
  *
  * PoP: w12_systemdsto_89d0b9_resolve_pid @ gateway/systemd_stop_mark.py:_resolve_target_pid
  * PoP: w12_systemdsto_89d0b9_main @ gateway/systemd_stop_mark.py:main
@@ -9,7 +9,7 @@
  * os.environ[""] keeps), so the fixture injects the resolved env value.
  */
 #include "noc_w12_systemdsto_89d0b9.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <errno.h>
 #include <stdio.h>

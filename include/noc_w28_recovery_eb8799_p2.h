@@ -12,7 +12,7 @@
 #define NOC_W28_RECOVERY_EB8799_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -5,8 +5,8 @@
  */
 
 #include "browser_tool_env.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -32,9 +32,9 @@ void browser_tool_env_cleanup(browser_tool_env_t *s) { free(s); }
 /* PoP: browser_build_browser_env @ tools/browser_tool.py:_build_browser_env */
 char *browser_build_browser_env(void)
 {
-    hermes_log(LOG_DEBUG, "port", "browser_build_browser_env called");
+    slermes_log(LOG_DEBUG, "port", "browser_build_browser_env called");
     /* Build credential-scrubbed environment for agent-browser subprocess.
-     * Strips Hermes-managed secrets, re-adds only browser-backend keys. */
+     * Strips Slermes-managed secrets, re-adds only browser-backend keys. */
     const char *passthrough_keys[] = {
         "BROWSERBASE_API_KEY",
         "BROWSERBASE_PROJECT_ID",
@@ -126,9 +126,9 @@ int browser_get_command_timeout(void)
 
     int result = 30; /* DEFAULT_COMMAND_TIMEOUT */
 
-    /* Read from config.yaml - in C we use hermes_config_get_int equivalent */
+    /* Read from config.yaml - in C we use slermes_config_get_int equivalent */
     /* For now, check environment variable as fallback */
-    const char *env_timeout = getenv("HERMES_BROWSER_COMMAND_TIMEOUT");
+    const char *env_timeout = getenv("SLERMES_BROWSER_COMMAND_TIMEOUT");
     if (env_timeout) {
         int val = atoi(env_timeout);
         if (val >= 5) {

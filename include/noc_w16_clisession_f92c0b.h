@@ -1,13 +1,13 @@
 #ifndef NOC_W16_CLISESSION_F92C0B_H
 #define NOC_W16_CLISESSION_F92C0B_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* PoP port of hermes_cli/cli_session_mixin.py (gate w16_clisession_f92c0b).
+/* PoP port of slermes_cli/cli_session_mixin.py (gate w16_clisession_f92c0b).
  * Prefix every exported symbol with the gate name. */
 
 /* _squash(text, limit=120): collapse whitespace, cap with an ellipsis. */

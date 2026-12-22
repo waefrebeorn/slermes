@@ -6,7 +6,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* DEFAULT_CONTEXT_MESSAGES — recent chat messages the reviewer receives. */
 #define REVIEW_ENGINE_DEFAULT_CONTEXT_MESSAGES 10

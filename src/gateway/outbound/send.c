@@ -5,8 +5,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── tools/send_message_tool.py: 4 missing functions ── */
 
@@ -115,7 +115,7 @@ static char *sm_utf8_prefix(const char *s, size_t n) {
 /* PoP: prepare_send_message_platforms @ gateway/outbound/send.py:prepare_send_message_platforms */
 json_t *prepare_send_message_platforms(sm_io_t *io, json_t *in) {
     (void)in;
-    /* from hermes_cli.plugins import discover_plugins */
+    /* from slermes_cli.plugins import discover_plugins */
     json_t *imp = sm_seam(io, "import_discover_plugins", NULL);
     if (sm_is_raise(imp)) return imp;
     json_free(imp);

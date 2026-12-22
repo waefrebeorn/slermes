@@ -30,8 +30,8 @@
  * Pure C11. Opaque struct. No dependencies beyond the C library.
  */
 
-#ifndef HERMES_OMAP_H
-#define HERMES_OMAP_H
+#ifndef SLERMES_OMAP_H
+#define SLERMES_OMAP_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -120,4 +120,4 @@ const char **omap_keys(const omap_t *m, size_t *out_count);
 }
 #endif
 
-#endif /* HERMES_OMAP_H */
+#endif /* SLERMES_OMAP_H */

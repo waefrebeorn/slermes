@@ -1,6 +1,6 @@
 /*
  * _local_migration.c -- real C11 port of the legacy arm of a local reservation:
- * upstream Hermes persistence/sqlite/authority/_local_migration.py.
+ * upstream Slermes persistence/sqlite/authority/_local_migration.py.
  *
  * PoP: w20_localmigra_5dcdb5_binding_prefix @ persistence/sqlite/authority/_binding_history.py:BINDING_PREFIX
  * PoP: w20_localmigra_5dcdb5_legacy_prefix @ persistence/sqlite/conversation/_store/local_migration.py:LEGACY_PREFIX
@@ -12,7 +12,7 @@
  * upstream: every collaborator's answer arrives in the scene object, and the
  * port runs the real guard ladder and shapes the two statements verbatim.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_localmigra_5dcdb5.h"
 

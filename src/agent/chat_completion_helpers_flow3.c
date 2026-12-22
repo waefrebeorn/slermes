@@ -22,7 +22,7 @@
  *    seams; no wall-clock or real I/O is performed.
  * =========================================================================== */
 
-#include "hermes_cch_flow.h"  /* pulls in lib/libjson/json.h (json_t + API) */
+#include "slermes_cch_flow.h"  /* pulls in lib/libjson/json.h (json_t + API) */
 #include "slermes_py_helpers.h"
 
 #include <string.h>

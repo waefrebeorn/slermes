@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w15_backupinte_5de948_verify_sqlite_integrity @ hermes_cli/backup_integrity.py:verify_sqlite_integrity
+/* PoP: w15_backupinte_5de948_verify_sqlite_integrity @ slermes_cli/backup_integrity.py:verify_sqlite_integrity
  * Returns {"valid":bool,"message":str,"size":null|int}. The PRAGMA / schema
  * probe branches are represented for header-valid files; live SQLite walks stay
  * in the Python owner. */

@@ -1,7 +1,7 @@
 /*
  * http.c — Standalone HTTP/HTTPS client with retry support.
  * OpenSSL + POSIX sockets. Dynamic response buffers.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #define _GNU_SOURCE
@@ -1184,7 +1184,7 @@ http_resp_t *http_get(http_t *h, const char *url, const char *headers) {
 }
 
 /* Port of Python tools/microsoft_graph_client.py:post_json(). */
-/* Port of Python hermes_cli/security_audit.py:_http_post_json(). */
+/* Port of Python slermes_cli/security_audit.py:_http_post_json(). */
 /* Port of Python agent/google_code_assist.py:_post_json(). */
 http_resp_t *http_post_json(http_t *h, const char *url,
                              const char *json_body)
@@ -1856,7 +1856,7 @@ struct http_multipart_form_t {
 static void multipart_generate_boundary(char *buf, size_t cap) {
     unsigned int seed = (unsigned int)(time(NULL) ^ (uintptr_t)buf);
     const char *chars = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    snprintf(buf, cap, "----HermesFormBoundary");
+    snprintf(buf, cap, "----SlermesFormBoundary");
     size_t prefix_len = strlen(buf);
     for (size_t i = prefix_len; i < cap - 1 && i < 60; i++) {
         seed = seed * 1103515245U + 12345U;

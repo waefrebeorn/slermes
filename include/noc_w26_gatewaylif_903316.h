@@ -1,8 +1,8 @@
 /*
  * noc_w26_gatewaylif_903316.h - C surface for upstream
- * hermes_cli/gateway_lifecycle_guards.py (gate w26_gatewaylif_903316).
+ * slermes_cli/gateway_lifecycle_guards.py (gate w26_gatewaylif_903316).
  *
- * The refusal core of ``hermes gateway stop|restart``: how a live-work answer is
+ * The refusal core of ``slermes gateway stop|restart``: how a live-work answer is
  * rendered into the lines that name every session about to be interrupted, which
  * of several candidate homes answers first, and the short formatters those lines
  * are built from.  Every I/O seam (the control socket, the state file, the cron
@@ -13,7 +13,7 @@
 #define NOC_W26_GATEWAYLIF_903316_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

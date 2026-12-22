@@ -1,7 +1,7 @@
 /*
  * tour_tool.c — Faithful C11 port of tools/tour_tool.py.
  *
- * Run a guided tour (highlight + narrate UI elements) in the Hermes desktop
+ * Run a guided tour (highlight + narrate UI elements) in the Slermes desktop
  * GUI. Schema + a thin dispatcher over the platform-injected blocking-prompt
  * bridge callback. Also owns the shared bridge seam storage used by
  * annotate_preview_tool / drive_preview_tool / close_preview_tool.
@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "preview_desktop_ui_tools.h"
 
 const char *const TOUR_ACTIONS[] = { "targets", "show", "start", "next", "prev", "stop" };
@@ -85,7 +85,7 @@ char *tour_tool(const json_t *args)
 {
     preview_bridge_cb cb = preview_bridge_get(NULL);
     if (!cb)
-        return tt_tool_error("tour is only available in the Hermes desktop app.");
+        return tt_tool_error("tour is only available in the Slermes desktop app.");
 
     char *verb = strip_lower_dup(json_get_str(args, "action", ""));
     if (!verb || !str_in_set(verb, TOUR_ACTIONS, TOUR_ACTIONS_N)) {

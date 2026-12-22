@@ -26,8 +26,8 @@
  * executions ledger, croniter, the fallback-chain helpers, the secret-scope
  * and contextvar collaborators, the delivery-target resolver, logging, and
  * EVERY claimed sibling — _job_route_pinned / _inflight_key /
- * _inflight_min_allowance_minutes / _job_interval_minutes / _get_hermes_home /
- * _hermes_now / _cron_preflight_enabled / _preflight_job_config /
+ * _inflight_min_allowance_minutes / _job_interval_minutes / _get_slermes_home /
+ * _slermes_now / _cron_preflight_enabled / _preflight_job_config /
  * _resolve_delivery_target — plus the unclaimed siblings composed for real:
  * _wedged_inflight_keys / _blocked_config_result) enters through ONE universal
  * seam:
@@ -63,7 +63,7 @@
  *   _last_worktree_maintenance_at) -> JSON objects.
  * - Paths are POSIX strings (PurePosixPath model; clean-path fixture domain).
  * - Datetimes travel as ISO-8601 strings; aware timestamps compare by epoch.
- *   _hermes_now().strftime("%Y-%m-%d %H:%M:%S") is the only strftime rendered.
+ *   _slermes_now().strftime("%Y-%m-%d %H:%M:%S") is the only strftime rendered.
  * - future spec: null (None), {"__pending__":true} (_FUTURE_PENDING), or
  *   {"id":str} (a real future whose .done() is the "future.done" seam).
  * - pool spec: {"has_credentials":bool,"entries":[...]} (methods are pure reads).
@@ -89,9 +89,9 @@
  *   _job_route_pinned             _job_route_pinned(job)            [claimed]
  *   scoped_fallback_chain         scoped_fallback_chain(inherited,declared,pinned=,owner=)
  *   current_code_sha              gateway.code_skew.current_code_sha()
- *   hermes_home_key               hermes_constants.hermes_home_key(home)
- *   _get_hermes_home              _get_hermes_home() -> Path        [claimed]
- *   get_hermes_home               hermes_constants.get_hermes_home() -> Path
+ *   slermes_home_key               slermes_constants.slermes_home_key(home)
+ *   _get_slermes_home              _get_slermes_home() -> Path        [claimed]
+ *   get_slermes_home               slermes_constants.get_slermes_home() -> Path
  *   time.time / time.monotonic    clock reads
  *   _inflight_min_allowance_minutes  floor allowance (min)          [claimed]
  *   _job_interval_minutes         _job_interval_minutes(job)        [claimed]
@@ -114,13 +114,13 @@
  *   _preflight_job_config         _preflight_job_config(job,cfg)    [claimed]
  *   clear_preflight_alerted       cron.jobs.clear_preflight_alerted(job_id)
  *   mark_preflight_alerted        cron.jobs.mark_preflight_alerted(job_id)
- *   _hermes_now                   hermes_time.now() -> aware ISO    [claimed]
+ *   _slermes_now                   slermes_time.now() -> aware ISO    [claimed]
  *   load_route_pool               agent.custom_entry_pool.load_route_pool(...)
  *   discover_mcp_tools            tools.mcp_tool_discovery.discover_mcp_tools()
  *   agent.get_activity_summary    agent.get_activity_summary() -> dict
  *   request_hard_interrupt        request_hard_interrupt(agent,reason,tool_reason=)
  *   reset_secret_source_cache     env_loader.reset_secret_source_cache(home)
- *   load_hermes_dotenv            env_loader.load_hermes_dotenv(hermes_home=)
+ *   load_slermes_dotenv            env_loader.load_slermes_dotenv(slermes_home=)
  *   _resolve_delivery_target      _resolve_delivery_target(job)     [claimed]
  *   var_map.set                   _VAR_MAP[name].set(value)
  *   hydrate_profile_secret_sources env_loader.hydrate_profile_secret_sources(home)
@@ -148,7 +148,7 @@
 #include <stdbool.h>
 #include <math.h>
 #include <inttypes.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── live module constants (byte-pinned to cron/scheduler.py + split mods) ── */
 #define SC2_SILENT_MARKER "[SILENT]"
@@ -727,11 +727,11 @@ static json_t *sc2_current_gateway_code_sha(sc2_io_t *io, json_t *in) {
 
 /* PoP: sc2_remember_inflight_home @ cron/scheduler.py:_remember_inflight_home */
 static json_t *sc2_remember_inflight_home(sc2_io_t *io, json_t *in) {
-    /* _inflight_home_paths[hermes_home_key(home)] = home; return home */
+    /* _inflight_home_paths[slermes_home_key(home)] = home; return home */
     const char *home = json_get_str(in, "home", "");
     json_t *a = json_object();
     json_set_hdr(a, "home", home);
-    json_t *key = sc2_seam(io, "hermes_home_key", a);
+    json_t *key = sc2_seam(io, "slermes_home_key", a);
     if (sc2_raised(key)) return key;
     json_t *paths = sc2_st_ensure_obj(io, "_inflight_home_paths");
     json_set(paths, jstr(key), json_string(home));
@@ -855,12 +855,12 @@ static json_t *sc2_wedged_inflight_keys(sc2_io_t *io, json_t *in) {
             else json_free(tmp);
         } while (0);
         if (prop) { json_free(by_id); json_free(ages); json_free(allows); json_free(unresolved); return prop; }
-        /* local_home = hermes_home_key(_get_hermes_home())  (raise propagates) */
-        json_t *hh = sc2_seam(io, "_get_hermes_home", json_object());
+        /* local_home = slermes_home_key(_get_slermes_home())  (raise propagates) */
+        json_t *hh = sc2_seam(io, "_get_slermes_home", json_object());
         if (sc2_raised(hh)) { json_free(by_id); json_free(ages); json_free(allows); json_free(unresolved); return hh; }
         json_t *a = json_object();
         json_set(a, "home", hh);  /* ownership transferred */
-        json_t *lh = sc2_seam(io, "hermes_home_key", a);
+        json_t *lh = sc2_seam(io, "slermes_home_key", a);
         if (sc2_raised(lh)) { json_free(by_id); json_free(ages); json_free(allows); json_free(unresolved); return lh; }
         const char *local_home = jstr(lh);
         /* for key in unresolved: resolve allowance, write state if still running */
@@ -1030,12 +1030,12 @@ static json_t *sc2_cron_interval_minutes(sc2_io_t *io, json_t *in) {
 
 /* PoP: sc2_latest_executions_for_releasable_claims @ cron/scheduler.py:_latest_executions_for_releasable_claims */
 static json_t *sc2_latest_executions_for_releasable_claims(sc2_io_t *io, json_t *in) {
-    /* local_home = hermes_home_key(_get_hermes_home()) */
-    json_t *hh = sc2_seam(io, "_get_hermes_home", json_object());
+    /* local_home = slermes_home_key(_get_slermes_home()) */
+    json_t *hh = sc2_seam(io, "_get_slermes_home", json_object());
     if (sc2_raised(hh)) return hh;
     json_t *a = json_object();
     json_set(a, "home", hh);
-    json_t *lh = sc2_seam(io, "hermes_home_key", a);
+    json_t *lh = sc2_seam(io, "slermes_home_key", a);
     if (sc2_raised(lh)) return lh;
     const char *local_home = jstr(lh);
     json_t *ids = sc2_st(io, "_running_job_ids");
@@ -1171,7 +1171,7 @@ static json_t *sc2_reclaim_fds_best_effort(sc2_io_t *io, json_t *in) {
     }
     /* with suppress(Exception): from resource_limits import apply_nofile_soft_limit;
      * apply_nofile_soft_limit(None) */
-    if (!sc2_import_fail(in, "hermes_cli.resource_limits")) {
+    if (!sc2_import_fail(in, "slermes_cli.resource_limits")) {
         json_t *a = json_object();
         json_set(a, "limit", json_null());
         json_t *r = sc2_seam(io, "apply_nofile_soft_limit", a);
@@ -1190,7 +1190,7 @@ static json_t *sc2_load_prefill_messages(sc2_io_t *io, json_t *in) {
     json_t *agent_cfg = j_is_obj(agent_raw) ? agent_raw : NULL;
     /* prefill_file = cron_env_setting(...) or cfg.get(...) or agent_cfg.get(...) */
     json_t *ea = json_object();
-    json_set_hdr(ea, "name", "HERMES_PREFILL_MESSAGES_FILE");
+    json_set_hdr(ea, "name", "SLERMES_PREFILL_MESSAGES_FILE");
     json_t *env = sc2_seam(io, "cron_env_setting", ea);
     if (sc2_raised(env)) return env;
     const char *prefill_file = jstr(env);   /* borrowed: keep env alive */
@@ -1211,9 +1211,9 @@ static json_t *sc2_load_prefill_messages(sc2_io_t *io, json_t *in) {
     if (sc2_raised(xp)) return xp;
     char *pfpath = strdup(jstr(xp));
     json_free(xp);
-    /* if not pfpath.is_absolute(): pfpath = _get_hermes_home() / pfpath */
+    /* if not pfpath.is_absolute(): pfpath = _get_slermes_home() / pfpath */
     if (pfpath[0] != '/') {
-        json_t *hh = sc2_seam(io, "_get_hermes_home", json_object());
+        json_t *hh = sc2_seam(io, "_get_slermes_home", json_object());
         if (sc2_raised(hh)) { free(pfpath); return hh; }
         char *joined = sc2_posix_join(jstr(hh), pfpath);
         json_free(hh);
@@ -1292,8 +1292,8 @@ static json_t *sc2_blocked_config_result(sc2_io_t *io, json_t *in) {
         }
     }
     const char *marker = already_alerted ? SC2_BLOCKED_CONFIG_SILENT_MARKER : SC2_BLOCKED_CONFIG_MARKER;
-    /* _hermes_now().strftime('%Y-%m-%d %H:%M:%S')  (raise propagates) */
-    json_t *nw = sc2_seam(io, "_hermes_now", json_object());
+    /* _slermes_now().strftime('%Y-%m-%d %H:%M:%S')  (raise propagates) */
+    json_t *nw = sc2_seam(io, "_slermes_now", json_object());
     if (sc2_raised(nw)) return nw;
     char *stamp = sc2_iso_strftime(jstr(nw));
     json_free(nw);
@@ -1305,8 +1305,8 @@ static json_t *sc2_blocked_config_result(sc2_io_t *io, json_t *in) {
     sb_add(&b, "The pre-run configuration check found a problem, so the agent did not run "
                "(nothing was charged).\n\n");
     sb_add(&b, "**Reason:** "); sb_add(&b, reason); sb_add(&b, "\n\n");
-    sb_add(&b, "Hermes tries again at the next scheduled time and clears this state on the first healthy "
-               "run; this alert is not repeated. Check with `hermes cron doctor`. Set `cron.preflight: "
+    sb_add(&b, "Slermes tries again at the next scheduled time and clears this state on the first healthy "
+               "run; this alert is not repeated. Check with `slermes cron doctor`. Set `cron.preflight: "
                "false` in config.yaml to disable this check.");
     free(stamp);
     char *doc = sb_take(&b);
@@ -1578,7 +1578,7 @@ static json_t *sc2_run_doc_header(sc2_io_t *io, json_t *in) {
     const char *job_id = json_get_str(in, "job_id", "");
     const char *prompt = json_get_str(in, "prompt", "");
     const char *prompt_stamp = json_get_str(in, "prompt_stamp", "");
-    json_t *nw = sc2_seam(io, "_hermes_now", json_object());
+    json_t *nw = sc2_seam(io, "_slermes_now", json_object());
     if (sc2_raised(nw)) return nw;
     char *stamp = sc2_iso_strftime(jstr(nw));
     json_free(nw);
@@ -1602,25 +1602,25 @@ static json_t *sc2_run_doc_header(sc2_io_t *io, json_t *in) {
 /* PoP: sc2_reload_dotenv_and_publish_delivery_target @ cron/scheduler.py:_reload_dotenv_and_publish_delivery_target */
 static json_t *sc2_reload_dotenv_and_publish_delivery_target(sc2_io_t *io, json_t *in) {
     /* top-of-function imports (raise propagates; no try) */
-    if (sc2_import_fail(in, "hermes_cli.env_loader"))
-        return sc2_raise("ModuleNotFoundError", "import of hermes_cli.env_loader halted; None in sys.modules");
+    if (sc2_import_fail(in, "slermes_cli.env_loader"))
+        return sc2_raise("ModuleNotFoundError", "import of slermes_cli.env_loader halted; None in sys.modules");
     if (sc2_import_fail(in, "gateway.session_context"))
         return sc2_raise("ModuleNotFoundError", "import of gateway.session_context halted; None in sys.modules");
     json_t *job = json_obj_get(in, "job");
-    /* reset_secret_source_cache(_get_hermes_home()) */
-    json_t *h1 = sc2_seam(io, "_get_hermes_home", json_object());
+    /* reset_secret_source_cache(_get_slermes_home()) */
+    json_t *h1 = sc2_seam(io, "_get_slermes_home", json_object());
     if (sc2_raised(h1)) return h1;
     json_t *a1 = json_object();
-    json_set(a1, "hermes_home", h1);
+    json_set(a1, "slermes_home", h1);
     json_t *r1 = sc2_seam(io, "reset_secret_source_cache", a1);
     if (sc2_raised(r1)) return r1;
     json_free(r1);
-    /* load_hermes_dotenv(hermes_home=_get_hermes_home()) */
-    json_t *h2 = sc2_seam(io, "_get_hermes_home", json_object());
+    /* load_slermes_dotenv(slermes_home=_get_slermes_home()) */
+    json_t *h2 = sc2_seam(io, "_get_slermes_home", json_object());
     if (sc2_raised(h2)) return h2;
     json_t *a2 = json_object();
-    json_set(a2, "hermes_home", h2);
-    json_t *r2 = sc2_seam(io, "load_hermes_dotenv", a2);
+    json_set(a2, "slermes_home", h2);
+    json_t *r2 = sc2_seam(io, "load_slermes_dotenv", a2);
     if (sc2_raised(r2)) return r2;
     json_free(r2);
     /* delivery_target = _resolve_delivery_target(job) */
@@ -1633,7 +1633,7 @@ static json_t *sc2_reload_dotenv_and_publish_delivery_target(sc2_io_t *io, json_
         if (!json_has(target, "platform")) { json_free(target); return sc2_raise("KeyError", "'platform'"); }
         json_t *platform = json_obj_get(target, "platform");
         json_t *v1 = json_object();
-        json_set_hdr(v1, "name", "HERMES_CRON_AUTO_DELIVER_PLATFORM");
+        json_set_hdr(v1, "name", "SLERMES_CRON_AUTO_DELIVER_PLATFORM");
         json_set(v1, "value", json_copy(platform));
         json_t *s1 = sc2_seam(io, "var_map.set", v1);
         if (sc2_raised(s1)) { json_free(target); return s1; }
@@ -1642,7 +1642,7 @@ static json_t *sc2_reload_dotenv_and_publish_delivery_target(sc2_io_t *io, json_
         if (!json_has(target, "chat_id")) { json_free(target); return sc2_raise("KeyError", "'chat_id'"); }
         char *chat = py_str(json_obj_get(target, "chat_id"));
         json_t *v2 = json_object();
-        json_set_hdr(v2, "name", "HERMES_CRON_AUTO_DELIVER_CHAT_ID");
+        json_set_hdr(v2, "name", "SLERMES_CRON_AUTO_DELIVER_CHAT_ID");
         json_set_hdr(v2, "value", chat);
         free(chat);
         json_t *s2 = sc2_seam(io, "var_map.set", v2);
@@ -1652,7 +1652,7 @@ static json_t *sc2_reload_dotenv_and_publish_delivery_target(sc2_io_t *io, json_
         json_t *tv = json_obj_get(target, "thread_id");
         char *thread = j_is_null(tv) ? strdup("") : py_str(tv);
         json_t *v3 = json_object();
-        json_set_hdr(v3, "name", "HERMES_CRON_AUTO_DELIVER_THREAD_ID");
+        json_set_hdr(v3, "name", "SLERMES_CRON_AUTO_DELIVER_THREAD_ID");
         json_set_hdr(v3, "value", thread);
         free(thread);
         json_t *s3 = sc2_seam(io, "var_map.set", v3);
@@ -1667,7 +1667,7 @@ static json_t *sc2_reload_dotenv_and_publish_delivery_target(sc2_io_t *io, json_
 static json_t *sc2_install_fire_secret_scope(sc2_io_t *io, json_t *in) {
     /* top imports in live order */
     static const char *mods[] = {"agent.secret_scope", "cron.scheduler_provider",
-                                 "hermes_cli.env_loader", "tui_gateway.launch_profile_policy"};
+                                 "slermes_cli.env_loader", "tui_gateway.launch_profile_policy"};
     for (size_t i = 0; i < 4; i++) {
         if (sc2_import_fail(in, mods[i])) {
             char msg[128];
@@ -1675,8 +1675,8 @@ static json_t *sc2_install_fire_secret_scope(sc2_io_t *io, json_t *in) {
             return sc2_raise("ModuleNotFoundError", msg);
         }
     }
-    /* home = Path(_get_hermes_home()) */
-    json_t *hh = sc2_seam(io, "_get_hermes_home", json_object());
+    /* home = Path(_get_slermes_home()) */
+    json_t *hh = sc2_seam(io, "_get_slermes_home", json_object());
     if (sc2_raised(hh)) return hh;
     const char *home = jstr(hh);
     /* hydrate_profile_secret_sources(home) */
@@ -1762,9 +1762,9 @@ static json_t *sc2_reset_fire_secret_scope(sc2_io_t *io, json_t *in) {
 static json_t *sc2_start_owned_run(sc2_io_t *io, json_t *in) {
     json_t *job = json_obj_get(in, "job");
     const char *execution_id = json_get_str(in, "execution_id", "");
-    /* if os.environ.get("_HERMES_CRON_EXTERNAL_WORKER") == execution_id: */
+    /* if os.environ.get("_SLERMES_CRON_EXTERNAL_WORKER") == execution_id: */
     json_t *ea = json_object();
-    json_set_hdr(ea, "key", "_HERMES_CRON_EXTERNAL_WORKER");
+    json_set_hdr(ea, "key", "_SLERMES_CRON_EXTERNAL_WORKER");
     json_t *env = sc2_seam(io, "os.environ.get", ea);
     if (sc2_raised(env)) return env;
     bool external = j_is_str(env) && strcmp(env->str_val, execution_id) == 0;
@@ -1794,10 +1794,10 @@ static json_t *sc2_start_owned_run(sc2_io_t *io, json_t *in) {
 
 /* PoP: sc2_maybe_run_worktree_maintenance @ cron/scheduler.py:_maybe_run_worktree_maintenance */
 static json_t *sc2_maybe_run_worktree_maintenance(sc2_io_t *io, json_t *in) {
-    /* from hermes_constants import get_hermes_home  (raise propagates) */
-    if (sc2_import_fail(in, "hermes_constants"))
-        return sc2_raise("ModuleNotFoundError", "import of hermes_constants halted; None in sys.modules");
-    json_t *hh = sc2_seam(io, "get_hermes_home", json_object());
+    /* from slermes_constants import get_slermes_home  (raise propagates) */
+    if (sc2_import_fail(in, "slermes_constants"))
+        return sc2_raise("ModuleNotFoundError", "import of slermes_constants halted; None in sys.modules");
+    json_t *hh = sc2_seam(io, "get_slermes_home", json_object());
     if (sc2_raised(hh)) return hh;
     const char *home = jstr(hh);   /* borrowed: keep hh alive until last use */
     /* now = time.monotonic() */

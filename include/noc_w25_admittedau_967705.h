@@ -6,14 +6,14 @@
  * Discord senders this gateway admitted by delivering one of their messages,
  * and therefore which of their interactions may reach the runner.  The seams --
  * the process-level OrderedDict, gateway.config.Platform, the event object's
- * accessors and hermes_cli.commands.resolve_command -- stay in the caller; this
+ * accessors and slermes_cli.commands.resolve_command -- stay in the caller; this
  * file owns only what the values decide.
  */
 #ifndef NOC_W25_ADMITTEDAU_967705_H
 #define NOC_W25_ADMITTEDAU_967705_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

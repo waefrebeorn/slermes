@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include <time.h>
-#include "hermes_gateway_webhook.h"   /* webhook_subscription_t */
+#include "slermes_gateway_webhook.h"   /* webhook_subscription_t */
 
 #define WH_SHA256_LEN 32
 

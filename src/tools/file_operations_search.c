@@ -1,4 +1,4 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 /* Slermes C port — tools/file_operations_search.py (search-diagnostics helpers)
  *

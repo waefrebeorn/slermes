@@ -1,5 +1,5 @@
 /*
- * job_definition.c — C home for upstream Hermes cron/job_definition.py.
+ * job_definition.c — C home for upstream Slermes cron/job_definition.py.
  * Ported behavior: the authored-merge policy. Import-time dependencies
  * (normalize_timezone, parse_schedule, is_job_runnable, _apply_schedule_update,
  * _clear_quota_hold, prune_inherited_knobs) are injected as deterministic seams

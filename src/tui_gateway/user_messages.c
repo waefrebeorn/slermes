@@ -1,5 +1,5 @@
 /*
- * user_messages.c — real C11 port of upstream Hermes tui_gateway/user_messages.py
+ * user_messages.c — real C11 port of upstream Slermes tui_gateway/user_messages.py
  * (gate w13_usermessag_547811). Pure user-facing copy; no gateway state or I/O.
  * Every returned string is heap allocated and owned by the caller.
  *
@@ -182,13 +182,13 @@ static const um_copy_t UM_LAYER_COPY[] = {
     {"billing", "The model provider reports no credit left", "Top up the account or switch with /model."},
     {"endpoint", "Your custom model endpoint did not answer", "Check the endpoint is running, then /retry."},
     {"streaming", "The connection to the model provider dropped mid-reply", "Send /retry."},
-    {"disk", "The disk is full, so Hermes could not save the turn", "Free some space, then /retry."},
-    {"gateway", "Hermes hit an internal error while running this turn", "Send /retry; type /logs for the trace."},
+    {"disk", "The disk is full, so Slermes could not save the turn", "Free some space, then /retry."},
+    {"gateway", "Slermes hit an internal error while running this turn", "Send /retry; type /logs for the trace."},
     {"provider", "The model provider returned an error", "Send /retry, or switch with /model."},
 };
 #define UM_DEFAULT_TITLE "The request failed"
 #define UM_DEFAULT_HINT  "Send /retry, or switch with /model."
-#define UM_NO_RETRY_HINT ("Start the local model server (Hermes desktop app, or `hermes model` \xE2\x86\x92 " \
+#define UM_NO_RETRY_HINT ("Start the local model server (Slermes desktop app, or `slermes model` \xE2\x86\x92 " \
                           "Local models), or switch with /model.")
 
 static void um_lookup(const char *code, const char *layer, const char **title, const char **hint) {
@@ -281,7 +281,7 @@ char *w13_usermessag_547811_busy_message(const char *command, int compressing) {
     if (compressing) {
         um_addf(&b, "session busy \xE2\x80\x94 a /compress is running; run /%s when it finishes.", c);
     } else {
-        um_addf(&b, "session busy \xE2\x80\x94 Hermes is still replying. Stop the current reply first "
+        um_addf(&b, "session busy \xE2\x80\x94 Slermes is still replying. Stop the current reply first "
                     "(Stop button, or Ctrl+C in a terminal), then run /%s.", c);
     }
     return um_done(&b);
@@ -293,12 +293,12 @@ char *w13_usermessag_547811_agent_init_failed_message(const char *exc) {
     int is_lock = strstr(detail, "Timed out waiting for auth store lock") != NULL ||
                   strstr(detail, "Timed out waiting for shared Nous auth lock") != NULL;
     um_sb_t b; um_init(&b);
-    um_addf(&b, "Hermes could not start the assistant for this session. Details: %s. ", detail);
+    um_addf(&b, "Slermes could not start the assistant for this session. Details: %s. ", detail);
     if (is_lock)
         um_adds(&b, "Wait for the other process to release the lock (or exit it \xE2\x80\x94 check for "
-                    "a running dashboard or background hermes process), then retry.");
+                    "a running dashboard or background slermes process), then retry.");
     else
-        um_adds(&b, "Check the model and provider with /model, or run `hermes setup` in a terminal to reconfigure.");
+        um_adds(&b, "Check the model and provider with /model, or run `slermes setup` in a terminal to reconfigure.");
     free(detail);
     return um_done(&b);
 }
@@ -312,13 +312,13 @@ char *w13_usermessag_547811_resume_failed_message(const char *exc) {
 }
 
 char *w13_usermessag_547811_agent_still_starting(void) {
-    return um_dup("Hermes is still starting this session (loading tools), so this command could not run yet. "
+    return um_dup("Slermes is still starting this session (loading tools), so this command could not run yet. "
                   "Wait for the status bar to show ready and try again.");
 }
 char *w13_usermessag_547811_agent_build_abandoned(void) {
     return um_dup("agent build aborted: the session was closed or replaced before the build finished");
 }
 char *w13_usermessag_547811_agent_missing_for_turn(void) {
-    return um_dup("Hermes could not start the assistant for this session, so your message was not run. "
+    return um_dup("Slermes could not start the assistant for this session, so your message was not run. "
                   "Reopen the session (or start a new one with /new) and send it again.");
 }

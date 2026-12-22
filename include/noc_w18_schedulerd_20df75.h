@@ -1,7 +1,7 @@
 /* noc_w18_schedulerd_20df75.h — public C API for cron/scheduler_detached_worker.py port. */
 #ifndef NOC_W18_SCHEDULERD_20DF75_H
 #define NOC_W18_SCHEDULERD_20DF75_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

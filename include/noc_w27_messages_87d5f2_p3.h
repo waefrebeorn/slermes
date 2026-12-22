@@ -12,7 +12,7 @@
 #define NOC_W27_MESSAGES_87D5F2_P3_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

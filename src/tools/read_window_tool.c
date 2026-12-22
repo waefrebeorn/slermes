@@ -1,7 +1,7 @@
 /*
  * read_window_tool.c — C11 port of tools/read_window_tool.py
  *
- * Read which OS window sits directly underneath the Hermes desktop window.
+ * Read which OS window sits directly underneath the Slermes desktop window.
  * The window list lives with the OS, so this tool round-trips through the
  * gateway's blocking-prompt bridge via a platform-injected callback — this
  * module is just schema + a thin dispatcher over that callback.
@@ -30,7 +30,7 @@ char *read_window_tool_error(const char *message) {
 char *read_window_below_tool(read_window_below_cb callback, void *ctx) {
     if (!callback) {
         return read_window_tool_error(
-            "read_window_below is only available in the Hermes desktop app.");
+            "read_window_below is only available in the Slermes desktop app.");
     }
 
     char *raw = NULL;
@@ -85,12 +85,12 @@ char *read_window_below_schema(void) {
         "\"name\": \"read_window_below\", "
         "\"description\": "
         "\"Identify the application window directly underneath (behind) the "
-        "Hermes desktop window — what the user is working in behind this app. "
+        "Slermes desktop window — what the user is working in behind this app. "
         "Returns JSON: {window: {app, title, bounds{x,y,width,height}, id}, "
         "frontmost: {app, title}, platform}. `title` may be empty when the OS "
         "withholds window titles (e.g. macOS without the Screen Recording "
-        "permission — never prompted for, noted in `note`). Other Hermes "
-        "windows are skipped: the nearest non-Hermes window is reported. "
+        "permission — never prompted for, noted in `note`). Other Slermes "
+        "windows are skipped: the nearest non-Slermes window is reported. "
         "Returns {error, platform} instead where the OS cannot enumerate "
         "windows at all (e.g. a Wayland session); `error` says what would fix "
         "it, so relay it rather than retrying. "

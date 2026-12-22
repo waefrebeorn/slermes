@@ -1,5 +1,5 @@
 /*
- * credential_pool_model_cooldowns.c -- real C11 port of upstream Hermes
+ * credential_pool_model_cooldowns.c -- real C11 port of upstream Slermes
  * agent/credential_pool_model_cooldowns.py: the model-scoped rate-limit
  * cooldown policy of a pooled credential.
  *
@@ -27,8 +27,8 @@
  * _idle_sibling calls w20_credential_86c0f9_model_cooldown_until: the module's
  * own model_cooldown_until, ported once and reused, never restated.
  */
-#include "hermes_json.h"
-#include "hermes_credential_pool_model_cooldowns.h"
+#include "slermes_json.h"
+#include "slermes_credential_pool_model_cooldowns.h"
 #include "noc_credtstamp.h"
 #include "noc_w20_credential_86c0f9.h"
 

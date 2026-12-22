@@ -1,5 +1,5 @@
 /*
- * web_search_registry.h — Web Search Provider Registry for Hermes C.
+ * web_search_registry.h — Web Search Provider Registry for Slermes C.
  * Port of Python agent/web_search_registry.py (262 lines).
  *
  * Central map of registered web providers. Populated at init-time via

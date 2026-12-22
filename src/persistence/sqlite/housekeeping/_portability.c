@@ -1,6 +1,6 @@
 /*
  * _portability.c -- C11 port of the logical session export/import contract of
- * upstream Hermes persistence/sqlite/housekeeping/_portability.py
+ * upstream Slermes persistence/sqlite/housekeeping/_portability.py
  * (gate w33_portabilit_b54bb9).
  *
  * PoP: w33_portabilit_b54bb9_constants @ persistence/sqlite/housekeeping/_portability.py:_IMPORT_SESSION_INSERT_SQL + _IMPORT_*_COLS + _EXPORT_COLUMNS + persistence/housekeeping/maintenance.py:IMPORT_MAX_*
@@ -37,7 +37,7 @@
  * int() saturation at the 64-bit edge is invisible because the SQLite range
  * check in front of every write rejects anything wider.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w33_portabilit_b54bb9.h"
 

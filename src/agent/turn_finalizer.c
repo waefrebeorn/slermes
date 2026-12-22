@@ -10,10 +10,10 @@
  * Split from agent_loop.c: post-loop finalization (original lines 2263-2399).
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_logger.h"
-#include "hermes_trajectory.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_logger.h"
+#include "slermes_trajectory.h"
 #include "budget_tracker.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -100,7 +100,7 @@ char *finalize_turn(agent_state_t *state) {
             budget_max  = state->budget->max_iterations;
         }
 
-        hermes_log(LOG_INFO, "turn_finalizer",
+        slermes_log(LOG_INFO, "turn_finalizer",
             "Turn ended: reason=%s model=%s api_calls=%d/%d budget=%d/%d "
             "tool_turns=%d last_msg_role=%s response_len=%d session=%s",
             exit_reason,
@@ -120,7 +120,7 @@ char *finalize_turn(agent_state_t *state) {
             state->partial_results_saved = true;
             if (state->message_count > 0 &&
                 state->messages[state->message_count - 1]->role == MSG_TOOL) {
-                hermes_log(LOG_WARNING, "turn_finalizer",
+                slermes_log(LOG_WARNING, "turn_finalizer",
                     "Turn ended with pending tool result (agent may appear stuck)");
             }
         }
@@ -134,7 +134,7 @@ char *finalize_turn(agent_state_t *state) {
 
     /* ── Hard budget limit ───────────────────────────────────────────── */
     if (state->budget && budget_tracker_is_hard_exceeded(state->budget)) {
-        hermes_log(LOG_WARNING, "turn_finalizer", "Hard budget limit exceeded");
+        slermes_log(LOG_WARNING, "turn_finalizer", "Hard budget limit exceeded");
         char explainer[512];
         snprintf(explainer, sizeof(explainer),
             "\xE2\x9B\x94 Turn ended: hard budget limit exceeded (reason: %s). "
@@ -145,7 +145,7 @@ char *finalize_turn(agent_state_t *state) {
 
     /* ── Soft budget exceeded ────────────────────────────────────────── */
     if (state->budget && budget_tracker_is_exceeded(state->budget)) {
-        hermes_log(LOG_WARNING, "turn_finalizer", "Budget exceeded (token/cost/turn limit)");
+        slermes_log(LOG_WARNING, "turn_finalizer", "Budget exceeded (token/cost/turn limit)");
         char explainer[512];
         snprintf(explainer, sizeof(explainer),
             "\xE2\x9B\x94 Turn ended: budget exceeded (reason: %s). "
@@ -155,7 +155,7 @@ char *finalize_turn(agent_state_t *state) {
     }
 
     /* ── Max iterations ──────────────────────────────────────────────── */
-    hermes_log(LOG_INFO, "turn_finalizer", "Max iterations reached (%d)", state->max_iterations);
+    slermes_log(LOG_INFO, "turn_finalizer", "Max iterations reached (%d)", state->max_iterations);
 
     /* Save failed trajectory */
     {

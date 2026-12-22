@@ -42,7 +42,7 @@
 #include <stdarg.h>
 #include <ctype.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w28_manager_87eef2_p1.h"
 #include "noc_w28_manager_87eef2_p2.h"
 #include "noc_w28_manager_87eef2_p3.h"
@@ -393,7 +393,7 @@ json_t *w28_manager_87eef2_p1_validate_commit_hash(const char *h) {
 
 json_t *w28_manager_87eef2_p1_ref_name(const char *dir_hash) {
     char buf[4200];
-    snprintf(buf, sizeof(buf), "refs/hermes/%s", dir_hash ? dir_hash : "");
+    snprintf(buf, sizeof(buf), "refs/slermes/%s", dir_hash ? dir_hash : "");
     return json_string(buf);
 }
 
@@ -1056,12 +1056,12 @@ json_t *w28_manager_87eef2_p3_exceeds_size_cap(const json_t *req) {
 }
 
 /* PoP: agent_checkpoints_manager_u_ref_name @ agent/checkpoints/manager.py:_ref_name */
-/* f"{_REFS_PREFIX}/{dir_hash}" with _REFS_PREFIX == "refs/hermes". */
+/* f"{_REFS_PREFIX}/{dir_hash}" with _REFS_PREFIX == "refs/slermes". */
 char *agent_checkpoints_manager_u_ref_name(const char *arg) {
     const char *h = arg ? arg : "";
-    size_t need = strlen("refs/hermes/") + strlen(h) + 1;
+    size_t need = strlen("refs/slermes/") + strlen(h) + 1;
     char *r = malloc(need);
     if(!r) return NULL;
-    snprintf(r, need, "refs/hermes/%s", h);
+    snprintf(r, need, "refs/slermes/%s", h);
     return r;
 }

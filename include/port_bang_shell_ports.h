@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 
-/* Port of hermes_cli/bang_shell.py — !<command> shell mode for the CLI */
+/* Port of slermes_cli/bang_shell.py — !<command> shell mode for the CLI */
 
 /* is_bang_command: return True when text starts with '!' */
 bool bang_shell_is_bang_command(const char *text);

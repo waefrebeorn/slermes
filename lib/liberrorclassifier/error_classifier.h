@@ -1,5 +1,5 @@
-#ifndef HERMES_ERROR_CLASSIFIER_H
-#define HERMES_ERROR_CLASSIFIER_H
+#ifndef SLERMES_ERROR_CLASSIFIER_H
+#define SLERMES_ERROR_CLASSIFIER_H
 
 /*
  * error_classifier.h — API error classification for smart failover/recovery.
@@ -18,7 +18,7 @@
  *    Addressed by extending json_extract_nested_msg() with a single-pass
  *    JSON string scan for the inner message if needed.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #ifdef __cplusplus
@@ -132,4 +132,4 @@ static inline bool error_is_auth(const classified_error_t *err) {
 }
 #endif
 
-#endif /* HERMES_ERROR_CLASSIFIER_H */
+#endif /* SLERMES_ERROR_CLASSIFIER_H */

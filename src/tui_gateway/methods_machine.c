@@ -1,5 +1,5 @@
 /*
- * methods_machine.c - C home for upstream Hermes tui_gateway/methods_machine.py.
+ * methods_machine.c - C home for upstream Slermes tui_gateway/methods_machine.py.
  * PoP: w15_methodsmac_3a4c7c_machine_facts @ tui_gateway/methods_machine.py:_
  *
  * The live handler is unscoped on purpose (hardware / OS account belong to the host,
@@ -7,7 +7,7 @@
  * `full_name` from `summary()` before the payload goes back through `_ok`. The host
  * probe itself stays in the live Python owner; the fixture supplies the summary.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 #include "noc_w15_methodsmac_3a4c7c.h"
 

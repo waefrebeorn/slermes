@@ -1,5 +1,5 @@
 /*
- * methods_subagents.c — C home for upstream Hermes tui_gateway/methods_subagents.py.
+ * methods_subagents.c — C home for upstream Slermes tui_gateway/methods_subagents.py.
  *
  * PoP: w18_methodssub_378aa1_child_session_id @ tui_gateway/methods_subagents.py:_child_session_id
  * PoP: w18_methodssub_378aa1_stored_owner @ tui_gateway/methods_subagents.py:_stored_owner

@@ -1,5 +1,5 @@
 /*
- * store_handles.c — C home for upstream Hermes tui_gateway/store_handles.py.
+ * store_handles.c — C home for upstream Slermes tui_gateway/store_handles.py.
  *
  * PoP: storehandl_is_handle @ tui_gateway/store_handles.py:_is_handle
  * PoP: storehandl_launch_persistence @ tui_gateway/store_handles.py:_launch_persistence
@@ -8,7 +8,7 @@
  * Handle identity / isinstance and open_persistence are explicit fixture seams.
  */
 #include "noc_w13_storehandl_0c06da.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <string.h>
 

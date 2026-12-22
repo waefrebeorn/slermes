@@ -2,9 +2,9 @@
  * webhook_filters.c — canonical C11 port of gateway/platforms/webhook_filters.py.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,7 +23,7 @@ int gateway_platforms_webhook_filt_u_stringify_filter_value(const char *arg) {
 
 /* PoP: gateway_platforms_webhook_filt_u_resolve_profile_path @ gateway/platforms/webhook_filters.py:_resolve_profile_path */
 int gateway_platforms_webhook_filt_u_resolve_profile_path(const char *arg) {
-    /* Python: ~/.hermes -> profile home; absolute as-is; else home/raw. Arg =
+    /* Python: ~/.slermes -> profile home; absolute as-is; else home/raw. Arg =
      * "raw\thome\tresolved". */
     if (!arg || !*arg) { printf("\n"); return 0; }
     const char *t1 = strchr(arg, '\t');

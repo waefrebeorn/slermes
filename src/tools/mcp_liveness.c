@@ -1,5 +1,5 @@
 /*
- * mcp_liveness.c — real C11 port of upstream Hermes tools/mcp_liveness.py.
+ * mcp_liveness.c — real C11 port of upstream Slermes tools/mcp_liveness.py.
  *
  * PoP: mcpliveness_action @ tools/mcp_liveness.py:_action
  * PoP: mcpliveness_availability_problem @ tools/mcp_liveness.py:availability_problem
@@ -7,7 +7,7 @@
  * PoP: mcpliveness_describe @ tools/mcp_liveness.py:describe
  *
  * location_is_rooted / KEY_NAME_RE / gpu_label are ported verbatim from
- * hermes_platform.declaration; the OS family is injected so the gate is
+ * slermes_platform.declaration; the OS family is injected so the gate is
  * deterministic. Runtime status()/AppResolver probing is out of scope.
  */
 #include "noc_w6_mcpliveness_08bec8.h"
@@ -46,8 +46,8 @@ json_t *mcpliveness_action(const char *state, const char *app_name, const char *
         snprintf(buf, sizeof(buf), "Start %s, then try again.", a);
         return action_pair(buf, "after_user_action");
     }
-    if (!strcmp(s, "hermes_not_connected")) {
-        snprintf(buf, sizeof(buf), "Reconnect %s in Hermes, then try again.", a);
+    if (!strcmp(s, "slermes_not_connected")) {
+        snprintf(buf, sizeof(buf), "Reconnect %s in Slermes, then try again.", a);
         return action_pair(buf, "after_user_action");
     }
     if (!strcmp(s, "endpoint_unavailable")) {
@@ -81,7 +81,7 @@ json_t *mcpliveness_availability_problem(const char *state) {
     return json_null();
 }
 
-/* hermes_platform.declaration.location_is_rooted, ported verbatim. */
+/* slermes_platform.declaration.location_is_rooted, ported verbatim. */
 static int location_rooted(const char *loc, const char *osf) {
     size_t n, i;
     char *slash_copy;
@@ -275,7 +275,7 @@ json_t *mcpliveness_describe(const json_t *facts) {
         snprintf(reason, sizeof(reason), "%s needs an interactive desktop session.", app);
     } else if (!strcmp(state, "endpoint_unavailable")) {
         snprintf(reason, sizeof(reason), "%s's local endpoint is unavailable.", app);
-    } else if (!strcmp(state, "hermes_not_connected")) {
+    } else if (!strcmp(state, "slermes_not_connected")) {
         snprintf(reason, sizeof(reason), "%s's MCP connection is missing.", app);
     } else {
         snprintf(reason, sizeof(reason), "%s is not running.", app);

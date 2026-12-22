@@ -20,15 +20,15 @@
  *  - interrupt_all() runs every live record's interrupt_fn then marks them
  *    cancelled.
  *
- * Minimal includes, no hermes.h. Opaque record type; callers only see json.
+ * Minimal includes, no slermes.h. Opaque record type; callers only see json.
  */
 
-#ifndef HERMES_ASYNC_DELEGATION_H
-#define HERMES_ASYNC_DELEGATION_H
+#ifndef SLERMES_ASYNC_DELEGATION_H
+#define SLERMES_ASYNC_DELEGATION_H
 
 #include <stddef.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -148,4 +148,4 @@ int async_delegation_children_activity_from_token(const char *token_json,
 }
 #endif
 
-#endif /* HERMES_ASYNC_DELEGATION_H */
+#endif /* SLERMES_ASYNC_DELEGATION_H */

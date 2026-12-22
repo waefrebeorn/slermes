@@ -1,7 +1,7 @@
 #ifndef NOC_W12_APPROVALPR_BFD8EF_H
 #define NOC_W12_APPROVALPR_BFD8EF_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

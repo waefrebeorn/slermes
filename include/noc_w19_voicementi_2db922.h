@@ -1,7 +1,7 @@
 /* noc_w19_voicementi_2db922.h - public C API for plugins/platforms/matrix/voice_mention.py port. */
 #ifndef NOC_W19_VOICEMENTI_2DB922_H
 #define NOC_W19_VOICEMENTI_2DB922_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

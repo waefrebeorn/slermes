@@ -1,7 +1,7 @@
 /* Minimal POSIX ERE: regcomp/regexec/regfree (backtracking matcher).
  * Supports literals, . [] classes, ^ $ anchors, * + ? and groups/alternation.
  * Adequate for the C-side pattern use; parity is against the C API in
- * hermes_regex.c/posix_regex.c which wrap these. */
+ * slermes_regex.c/posix_regex.c which wrap these. */
 #include "regex.h"
 #include <stdlib.h>
 #include <string.h>

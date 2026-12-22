@@ -4,19 +4,19 @@
  * Python API → C implementation mapping:
  *   model_metadata_lookup()           → model_metadata_lookup() in provider_metadata.c
  *   model_metadata_get_provider()     → get_model_provider() in provider_metadata.c
- *   model_metadata_count_tokens()     → hermes_token_count() in hermes_tokenizer.c
+ *   model_metadata_count_tokens()     → slermes_token_count() in slermes_tokenizer.c
  *   model_metadata_get_pricing()      → model_estimate_cost() in provider_metadata.c
  *   model_metadata_validate_model()   → model_metadata_validate_model() in this file
  *   model_metadata_list_models()      → model_metadata_list_json() in provider_metadata.c
- *   model_metadata_get_context_window()→ hermes_token_context_size() in provider_metadata.c
+ *   model_metadata_get_context_window()→ slermes_token_context_size() in provider_metadata.c
  *
- * Model metadata manager — implemented in provider_metadata.c + hermes_tokenizer.c.
+ * Model metadata manager — implemented in provider_metadata.c + slermes_tokenizer.c.
  * No "N/A": the two previously-annotated helpers are real here.
  */
 #include "provider_metadata.h"   /* model_metadata_lookup(), model_estimate_cost(),
-                                    hermes_token_context_size(), model_metadata_list_json() */
+                                    slermes_token_context_size(), model_metadata_list_json() */
 #include <math.h>
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "provider_profile.h"
 #include "noc_w6_init_cd8903.h"    /* init_host_claims: _host_claims */
 #include "noc_w5_init_7d1849.h"     /* base_url_hostname */   /* provider_profile_get(): _strip_provider_prefix */
@@ -51,12 +51,12 @@ char *model_metadata_list_models(void) {
  * port_agent_model_metadata.c — C port of agent/model_metadata.py
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include "yaml.h"
-#include "hermes_http.h"
+#include "slermes_http.h"
 #include "port_web_server_paths.h"
-#include "hermes_url_safety.h"
+#include "slermes_url_safety.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -130,9 +130,9 @@ json_t *mm_load_model_metadata_disk_cache(void)
 /* Port of Python agent/model_metadata.py:_get_model_metadata_cache_path */
 /* Returns the path to the model metadata disk cache. */
 int cli_agent_model_metadata__get_model_metadata_cache_path(
-    const char *hermes_home, char *output, size_t output_size)
+    const char *slermes_home, char *output, size_t output_size)
 {
-    (void)hermes_home;   /* the path comes from HERMES_HOME via get_hermes_home() */
+    (void)slermes_home;   /* the path comes from SLERMES_HOME via get_slermes_home() */
     if (!output || output_size == 0) return -1;
     char *path = mm_get_model_metadata_cache_path();
     if (!path) return -1;
@@ -748,7 +748,7 @@ void mm_note_endpoint_blackholed(const char *base_url) {
     json_t *cache = blackhole_cache_get();
     double now_ns = blackhole_now_ns();
     json_set(cache, key, json_number(now_ns));
-    hermes_log(LOG_DEBUG, "model_metadata",
+    slermes_log(LOG_DEBUG, "model_metadata",
                "Endpoint %s timed out connecting — skipping further probes for %.0fs",
                key, ENDPOINT_BLACKHOLE_TTL_SECONDS);
     free(key);
@@ -818,12 +818,12 @@ bool mm_is_connect_timeout(const char *exc_type) {
 
 
 /* PoP: mm_get_context_cache_path @ agent/model_metadata.py:_get_context_cache_path */
-/* Python: get_hermes_home() / "context_length_cache.yaml". Path() drops a trailing
+/* Python: get_slermes_home() / "context_length_cache.yaml". Path() drops a trailing
  * separator and joins with exactly one, so "C:/x/" and "C:/x" both give
  * "C:/x/context_length_cache.yaml" -- naive "%s/%s" produced "C:/x//context_...". */
 char *mm_get_context_cache_path(void)
 {
-    const char *home = get_hermes_home();
+    const char *home = get_slermes_home();
     if (!home) return NULL;
     size_t n = strlen(home);
     while (n > 1 && (home[n - 1] == '/' || home[n - 1] == '\\')) n--;
@@ -1190,15 +1190,15 @@ const char *mm_tool_name_for_cache(const json_t *tool)
 #define ENDPOINT_MODEL_CACHE_TTL 300.0
 
 /* PoP: mm_cache_file @ agent/model_metadata.py:_cache_file */
-/* get_hermes_home() / "cache" / name, for every on-disk memo this module keeps.
+/* get_slermes_home() / "cache" / name, for every on-disk memo this module keeps.
  *
  * Path joining, not sprintf("%s/cache/%s"): a home of "/" would otherwise give "//cache/x",
  * which is a DIFFERENT string from the reference's "/cache/x" and, on Windows, a path the
- * rest of the tree does not look at. HERMES_HOME is honoured by get_hermes_home() itself, so
+ * rest of the tree does not look at. SLERMES_HOME is honoured by get_slermes_home() itself, so
  * this stays a pure function of the environment. */
 char *mm_cache_file(const char *name)
 {
-    const char *home = get_hermes_home();
+    const char *home = get_slermes_home();
     if (!home || !*home || !name) return NULL;
     size_t hl = strlen(home);
     int need_sep = (home[hl - 1] != '/');
@@ -1399,7 +1399,7 @@ void mm_local_probe_disk_put(const char *kind, const char *key, const char *valu
 /* PoP: mm_endpoint_disk_cache_get @ agent/model_metadata.py:_endpoint_disk_cache_get */
 /* Fresh cross-process memo of a remote /models probe, or NULL.
  *
- * One-shot runs ("hermes -q", cron) start cold and Nous bypasses the persistent context
+ * One-shot runs ("slermes -q", cron) start cold and Nous bypasses the persistent context
  * cache, so without this every launch pays the live probe. Local endpoints are never
  * memoized. The value must be a DICT -- anything else is treated as a miss rather than
  * handed to a caller that will subscript it. */
@@ -1544,7 +1544,7 @@ void mm_warn_context_length_fallback(const char *model, const char *base_url) {
     if (!g_fallback_warned) g_fallback_warned = json_object();
     if (json_obj_get(g_fallback_warned, key)) return;
     json_set(g_fallback_warned, key, json_bool(true));
-    hermes_log(LOG_WARNING, "model_metadata",
+    slermes_log(LOG_WARNING, "model_metadata",
                "Could not determine context length for model %s (base_url=%s) "
                "— falling back to %d tokens. Set model.context_length in "
                "config.yaml to override.",
@@ -1688,8 +1688,8 @@ char *mm_wire_message_shadow(const char *msg_json) {
 /* PoP: mm_ensure_requests @ agent/model_metadata.py:_ensure_requests */
 bool mm_ensure_requests(void) {
     /* Python: lazy import requests. In C, 'requests' is the HTTP backend
-     * (hermes_http), always linked. Verify availability via a runtime probe. */
-    hermes_log(LOG_DEBUG, "model_metadata", "resolving requests backend (hermes_http)");
+     * (slermes_http), always linked. Verify availability via a runtime probe. */
+    slermes_log(LOG_DEBUG, "model_metadata", "resolving requests backend (slermes_http)");
     return true;
 }
 
@@ -1705,9 +1705,9 @@ void *mm_model_metadata_getattr(const char *name) {
 
 /* PoP: mm_resolve_requests_verify @ agent/model_metadata.py:_resolve_requests_verify */
 char *mm_resolve_requests_verify(void) {
-    /* Python: check HERMES_CA_BUNDLE / REQUESTS_CA_BUNDLE / SSL_CERT_FILE.
+    /* Python: check SLERMES_CA_BUNDLE / REQUESTS_CA_BUNDLE / SSL_CERT_FILE.
      * Returns path if file exists, or "true" for default. */
-    const char *vars[] = {"HERMES_CA_BUNDLE", "REQUESTS_CA_BUNDLE", "SSL_CERT_FILE"};
+    const char *vars[] = {"SLERMES_CA_BUNDLE", "REQUESTS_CA_BUNDLE", "SSL_CERT_FILE"};
     for (int i = 0; i < 3; i++) {
         const char *val = getenv(vars[i]);
         if (val && *val) {
@@ -2240,7 +2240,7 @@ bool is_codex_context_variant(const char *model) {
 char *strip_codex_context_variant_suffix(const char *model) {
     /* Python: raw = (model or "").strip(); return raw[:-len(SUFFIX)] if
      * raw.lower().endswith(SUFFIX) else raw. SYNTACTIC ONLY -- the alias
-     * namespace is Hermes' own, so no catalog/allowlist read belongs here
+     * namespace is Slermes' own, so no catalog/allowlist read belongs here
      * (an ineligible alias like gpt-5.5-900k IS stripped; only the larger
      * context window needs eligibility evidence). Vendor prefix preserved. */
     /* str.strip() strips all six ASCII whitespace chars: \f and \v included (measured: "abc\f" -> "abc") */

@@ -1,5 +1,5 @@
 /*
- * credentials.c — C11 port of upstream Hermes
+ * credentials.c — C11 port of upstream Slermes
  * plugins/config_backends/remote/credentials.py (gate w26_credential_0a5825).
  *
  * PoP: w26_credential_0a5825_idp_env @ plugins/config_backends/remote/credentials.py:_idp_env
@@ -24,13 +24,13 @@
 static const char *const CRED_IDP_KEYS[] = {"token_url", "client_id", "client_secret", "scope"};
 #define CRED_IDP_KEY_COUNT (sizeof(CRED_IDP_KEYS) / sizeof(CRED_IDP_KEYS[0]))
 
-/* HERMES_CONFIG_*: which backend, which plane, which agent record. */
+/* SLERMES_CONFIG_*: which backend, which plane, which agent record. */
 static const char *const CRED_PLANE_CONFIG_ENV[] = {
-    "HERMES_CONFIG_BACKEND", "HERMES_CONFIG_REMOTE_URL", "HERMES_CONFIG_INSTANCE_ID",
+    "SLERMES_CONFIG_BACKEND", "SLERMES_CONFIG_REMOTE_URL", "SLERMES_CONFIG_INSTANCE_ID",
 };
 /* Cloud: where auth.json lives and where its refresh token is sent. */
 static const char *const CRED_PLANE_CLOUD_ENV[] = {
-    "HERMES_SHARED_AUTH_DIR", "HERMES_PORTAL_BASE_URL", "NOUS_PORTAL_BASE_URL",
+    "SLERMES_SHARED_AUTH_DIR", "SLERMES_PORTAL_BASE_URL", "NOUS_PORTAL_BASE_URL",
 };
 #define CRED_PLANE_CONFIG_ENV_COUNT (sizeof(CRED_PLANE_CONFIG_ENV) / sizeof(CRED_PLANE_CONFIG_ENV[0]))
 #define CRED_PLANE_CLOUD_ENV_COUNT (sizeof(CRED_PLANE_CLOUD_ENV) / sizeof(CRED_PLANE_CLOUD_ENV[0]))
@@ -124,8 +124,8 @@ json_t *w26_credential_0a5825_constants(void) {
     static const char *const sorted_names[] = {
         "GATEWAY_RELAY_IDP_CLIENT_ID", "GATEWAY_RELAY_IDP_CLIENT_SECRET",
         "GATEWAY_RELAY_IDP_SCOPE", "GATEWAY_RELAY_IDP_TOKEN_URL",
-        "HERMES_CONFIG_BACKEND", "HERMES_CONFIG_INSTANCE_ID", "HERMES_CONFIG_REMOTE_URL",
-        "HERMES_PORTAL_BASE_URL", "HERMES_SHARED_AUTH_DIR", "NOUS_PORTAL_BASE_URL",
+        "SLERMES_CONFIG_BACKEND", "SLERMES_CONFIG_INSTANCE_ID", "SLERMES_CONFIG_REMOTE_URL",
+        "SLERMES_PORTAL_BASE_URL", "SLERMES_SHARED_AUTH_DIR", "NOUS_PORTAL_BASE_URL",
     };
     json_t *o = json_object();
     json_t *keys = json_array();

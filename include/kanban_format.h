@@ -1,6 +1,6 @@
 /*
  * kanban_format.h — Pure kanban CLI formatting/parsing helpers
- * (faithful C11 port of hermes_cli/kanban.py helpers + kanban_db.Task shape).
+ * (faithful C11 port of slermes_cli/kanban.py helpers + kanban_db.Task shape).
  *
  * Self-contained, no network, no DB: the string/parse logic that turns a
  * task into a display line / dict, and parses the --workspace/--branch/
@@ -81,12 +81,12 @@ long kanban_parse_duration(const char *value);
    which are typically borrowed; frees the malloc'd string fields). */
 void kanban_task_free(kanban_task_t *t);
 
-/* _profile_author: best-effort author name (HERMES_PROFILE_NAME, then
-   HERMES_PROFILE, then "user"). Returns a malloc'd string (caller frees). */
+/* _profile_author: best-effort author name (SLERMES_PROFILE_NAME, then
+   SLERMES_PROFILE, then "user"). Returns a malloc'd string (caller frees). */
 char *kanban_profile_author(void);
 
-/* _worker_run_id_for: if HERMES_KANBAN_TASK == task_id, parse
-   HERMES_KANBAN_RUN_ID as int and return it; else -1. Malformed -> -1. */
+/* _worker_run_id_for: if SLERMES_KANBAN_TASK == task_id, parse
+   SLERMES_KANBAN_RUN_ID as int and return it; else -1. Malformed -> -1. */
 long kanban_worker_run_id_for(const char *task_id);
 
 #ifdef __cplusplus

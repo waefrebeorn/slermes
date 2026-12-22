@@ -1,7 +1,7 @@
 /* noc_w19_tool_6f4666.h - public C API for tools/connectors/tool.py. */
 #ifndef NOC_W19_TOOL_6F4666_H
 #define NOC_W19_TOOL_6F4666_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

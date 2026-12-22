@@ -1,5 +1,5 @@
 /*
- * plugin_api.c — C11 home for upstream Hermes
+ * plugin_api.c — C11 home for upstream Slermes
  *   plugins/kanban/dashboard/plugin_api.py  (1845 lines, 113 defs, 20 classes)
  *
  * STATUS: behaviour port of the module's PURE half. Every symbol below is a
@@ -121,7 +121,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w27_pluginapi_1215d9_p1.h"
 #include "noc_w27_pluginapi_1215d9_p2.h"
 #include "noc_w27_pluginapi_1215d9_p3.h"

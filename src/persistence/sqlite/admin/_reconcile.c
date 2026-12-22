@@ -3,7 +3,7 @@
  * (gates w34_reconcile_7686f7_p1 and w34_reconcile_7686f7_p2).
  *
  * PoP: w34_reconcile_7686f7_p1_json_file @ persistence/sqlite/admin/_reconcile.py:_read_json_file
- * PoP: w34_reconcile_7686f7_p1_same_home @ persistence/sqlite/admin/_reconcile.py:_same_hermes_home
+ * PoP: w34_reconcile_7686f7_p1_same_home @ persistence/sqlite/admin/_reconcile.py:_same_slermes_home
  * PoP: w34_reconcile_7686f7_p1_profile_label @ persistence/sqlite/admin/_reconcile.py:_profile_label_for_home
  * PoP: w34_reconcile_7686f7_p1_repair_command @ persistence/sqlite/admin/_reconcile.py:_repair_command
  * PoP: w34_reconcile_7686f7_p1_owner_remedy @ persistence/sqlite/admin/_reconcile.py:_owner_remedy
@@ -283,9 +283,9 @@ static int w34_profile_label(const char *home, char *out, size_t cap) {
 /* The command that restarts the gateway holding a labelled home. */
 static void w34_gateway_restart(const char *label, char *out, size_t cap) {
     if (label && label[0] && strcmp(label, "default") != 0)
-        snprintf(out, cap, "hermes -p %s gateway restart", label);
+        snprintf(out, cap, "slermes -p %s gateway restart", label);
     else
-        snprintf(out, cap, "hermes gateway restart");
+        snprintf(out, cap, "slermes gateway restart");
 }
 
 /* _owner_remedy -> [label-or-home, restart command] */
@@ -320,13 +320,13 @@ json_t *w34_reconcile_7686f7_p1_repair_command(const char *home) {
     char label[W34_PATH_MAX], cmd[W34_PATH_MAX + 64], path[W34_PATH_MAX];
     if (w34_profile_label(home, label, sizeof(label))) {
         if (strcmp(label, "default") == 0)
-            snprintf(cmd, sizeof(cmd), "hermes sessions repair");
+            snprintf(cmd, sizeof(cmd), "slermes sessions repair");
         else
-            snprintf(cmd, sizeof(cmd), "hermes -p %s sessions repair", label);
+            snprintf(cmd, sizeof(cmd), "slermes -p %s sessions repair", label);
         return json_string(cmd);
     }
     w34_path_str(home, path, sizeof(path));
-    snprintf(cmd, sizeof(cmd), "HERMES_HOME=%s hermes sessions repair", path);
+    snprintf(cmd, sizeof(cmd), "SLERMES_HOME=%s slermes sessions repair", path);
     return json_string(cmd);
 }
 
@@ -344,7 +344,7 @@ json_t *w34_reconcile_7686f7_p1_owning_gateway_restart(const char *home,
     char first[W34_PATH_MAX], command[W34_PATH_MAX + 64];
     char owner_home[W34_PATH_MAX];
     json_t *record = w34_read_json_text(lock_text, 1);
-    const json_t *owner = record ? json_obj_get(record, "hermes_home") : NULL;
+    const json_t *owner = record ? json_obj_get(record, "slermes_home") : NULL;
     json_t *out;
 
     if (owner && owner->type == JSON_STRING && owner->str_val && owner->str_val[0]) {

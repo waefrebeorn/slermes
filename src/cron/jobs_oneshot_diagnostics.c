@@ -1,11 +1,11 @@
 /*
- * jobs_oneshot_diagnostics.c — real C11 port of upstream Hermes
+ * jobs_oneshot_diagnostics.c — real C11 port of upstream Slermes
  * cron/jobs_oneshot_diagnostics.py (gate w17_jobsonesho_343221).
  *
  * PoP: w17_jobsonesho_343221_write_wedged @ cron/jobs_oneshot_diagnostics.py:write_wedged
  * PoP: w17_jobsonesho_343221_write_missed @ cron/jobs_oneshot_diagnostics.py:write_missed
  *
- * The file write (cron.jobs.save_job_output), the clock (cron.jobs._hermes_now)
+ * The file write (cron.jobs.save_job_output), the clock (cron.jobs._slermes_now)
  * and ONESHOT_GRACE_SECONDS are injected collaborators: their observable values
  * are passed in as now_iso / grace, and the returned string is exactly the text
  * the live function would write. str() coercion of job fields matches Python.

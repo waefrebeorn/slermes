@@ -1,5 +1,5 @@
 /*
- * port_gateway_migrate_flow.c — hermes_cli/gateway_migrate.py migration FLOW
+ * port_gateway_migrate_flow.c — slermes_cli/gateway_migrate.py migration FLOW
  * cores and leaves. Decision sequences, step ordering, version/resume gates,
  * profile/service migration decision chains, backup/rollback branches and
  * error paths; all file/service/clock I/O via the universal seam
@@ -19,7 +19,7 @@
 #include <math.h>
 
 #define GMF_MANIFEST_NAME "gateway_migration.json"
-#define GMF_MIGRATE_COMMAND "hermes gateway migrate --multiplex"
+#define GMF_MIGRATE_COMMAND "slermes gateway migrate --multiplex"
 #define GMF_NOTHING_RECORDED "no gateway was recorded; nothing to restore"
 #define GMF_COMPENSATOR_WAIT 30.0
 
@@ -140,7 +140,7 @@ static char *path_join(const char *base, const char *name) {
     free(b);
     return out;
 }
-/* PoP: gmf_manifest_path @ hermes_cli/gateway_migrate.py:_manifest_path */
+/* PoP: gmf_manifest_path @ slermes_cli/gateway_migrate.py:_manifest_path */
 static char *gmf_manifest_path(const char *home) {
     return path_join(home, GMF_MANIFEST_NAME);
 }
@@ -288,7 +288,7 @@ static json_t *sorted_diff(const json_t *expected, const json_t *served) {
 
 /* ── service leaves ── */
 
-/* PoP: gmf_service_dict @ hermes_cli/gateway_migrate.py:_service_dict */
+/* PoP: gmf_service_dict @ slermes_cli/gateway_migrate.py:_service_dict */
 static json_t *gmf_service_dict(const json_t *svc) {
     json_t *o = json_object();
     json_set(o, "kind", json_copy(svc->c.items[0]));
@@ -368,7 +368,7 @@ json_t *gmf_flow_recorded_services(const json_t *rec) {
     return out;
 }
 
-/* PoP: gmf_recorded_run_as_user @ hermes_cli/gateway_migrate.py:_recorded_run_as_user */
+/* PoP: gmf_recorded_run_as_user @ slermes_cli/gateway_migrate.py:_recorded_run_as_user */
 static json_t *gmf_recorded_run_as_user(const json_t *rec) {
     const json_t *u = json_obj_get(rec, "run_as_user");
     if (is_str(u) && u->str_val && u->str_val[0]) return json_copy(u);
@@ -428,13 +428,13 @@ static bool pg_is_default(const json_t *p) {
     const char *n = jstr(json_obj_get(p, "name"));
     return n && !strcmp(n, "default");
 }
-/* PoP: pg_service @ hermes_cli/gateway_migrate.py:service */
+/* PoP: pg_service @ slermes_cli/gateway_migrate.py:service */
 static json_t *pg_service(const json_t *p) {
     const json_t *svcs = json_obj_get(p, "services");
     if (is_arr(svcs) && svcs->c.count > 0) return json_copy(svcs->c.items[0]);
     return NULL;
 }
-/* PoP: pg_has_gateway @ hermes_cli/gateway_migrate.py:has_gateway */
+/* PoP: pg_has_gateway @ slermes_cli/gateway_migrate.py:has_gateway */
 static bool pg_has_gateway(const json_t *p) {
     const json_t *svcs = json_obj_get(p, "services");
     return jpresent(json_obj_get(p, "pid")) || (is_arr(svcs) && svcs->c.count > 0);
@@ -442,7 +442,7 @@ static bool pg_has_gateway(const json_t *p) {
 static bool system_true(const json_t *v) {
     return (is_bool(v) && v->bool_val) || (is_num(v) && v->num_val == 1.0);
 }
-/* PoP: pg_has_system_unit @ hermes_cli/gateway_migrate.py:has_system_unit */
+/* PoP: pg_has_system_unit @ slermes_cli/gateway_migrate.py:has_system_unit */
 static bool pg_has_system_unit(const json_t *p) {
     const json_t *svcs = json_obj_get(p, "services");
     if (!is_arr(svcs)) return false;
@@ -454,7 +454,7 @@ static bool pg_has_system_unit(const json_t *p) {
     }
     return false;
 }
-/* PoP: pg_service_label @ hermes_cli/gateway_migrate.py:service_label */
+/* PoP: pg_service_label @ slermes_cli/gateway_migrate.py:service_label */
 static char *pg_service_label(const json_t *p) {
     const json_t *svcs = json_obj_get(p, "services");
     if (!is_arr(svcs) || svcs->c.count == 0) return strdup("none");
@@ -468,7 +468,7 @@ static char *pg_service_label(const json_t *p) {
     }
     return out;
 }
-/* PoP: pg_to_dict @ hermes_cli/gateway_migrate.py:to_dict */
+/* PoP: pg_to_dict @ slermes_cli/gateway_migrate.py:to_dict */
 static json_t *pg_to_dict(const json_t *p) {
     json_t *o = json_object();
     json_set(o, "profile", json_copy(json_obj_get(p, "name")));
@@ -508,7 +508,7 @@ static const json_t *plan_default(const json_t *plan) {
             if (pg_is_default(ps->c.items[i])) return ps->c.items[i];
     return NULL;
 }
-/* PoP: plan_secondaries @ hermes_cli/gateway_migrate.py:secondaries */
+/* PoP: plan_secondaries @ slermes_cli/gateway_migrate.py:secondaries */
 static json_t *plan_secondaries(const json_t *plan) {
     json_t *out = json_array();
     const json_t *ps = json_obj_get(plan, "profiles");
@@ -517,7 +517,7 @@ static json_t *plan_secondaries(const json_t *plan) {
             if (!pg_is_default(ps->c.items[i])) json_append(out, json_copy(ps->c.items[i]));
     return out;
 }
-/* PoP: plan_standalone_secondaries @ hermes_cli/gateway_migrate.py:standalone_secondaries */
+/* PoP: plan_standalone_secondaries @ slermes_cli/gateway_migrate.py:standalone_secondaries */
 static json_t *plan_standalone_secondaries(const json_t *plan) {
     json_t *sec = plan_secondaries(plan);
     json_t *out = json_array();
@@ -526,12 +526,12 @@ static json_t *plan_standalone_secondaries(const json_t *plan) {
     json_free(sec);
     return out;
 }
-/* PoP: plan_blocked @ hermes_cli/gateway_migrate.py:blocked */
+/* PoP: plan_blocked @ slermes_cli/gateway_migrate.py:blocked */
 static bool plan_blocked(const json_t *plan) {
     const json_t *b = json_obj_get(plan, "blockers");
     return is_arr(b) && b->c.count > 0;
 }
-/* PoP: plan_already_multiplexed @ hermes_cli/gateway_migrate.py:already_multiplexed */
+/* PoP: plan_already_multiplexed @ slermes_cli/gateway_migrate.py:already_multiplexed */
 static bool plan_already_multiplexed(const json_t *plan) {
     if (jtruth(json_obj_get(plan, "interrupted"))) return false;
     json_t *ss = plan_standalone_secondaries(plan);
@@ -542,7 +542,7 @@ static bool plan_already_multiplexed(const json_t *plan) {
     bool multi = is_arr(ls) && ls->c.count > 1;
     return jtruth(json_obj_get(plan, "multiplex_flag_on")) || multi;
 }
-/* PoP: plan_target_service_kind @ hermes_cli/gateway_migrate.py:target_service_kind */
+/* PoP: plan_target_service_kind @ slermes_cli/gateway_migrate.py:target_service_kind */
 static json_t *plan_target_service_kind(const json_t *plan) {
     const json_t *d = plan_default(plan);
     if (!d) return raise_stopiteration();
@@ -556,7 +556,7 @@ static json_t *plan_target_service_kind(const json_t *plan) {
     json_free(sec);
     return NULL;
 }
-/* PoP: plan_target_run_as_user @ hermes_cli/gateway_migrate.py:target_run_as_user */
+/* PoP: plan_target_run_as_user @ slermes_cli/gateway_migrate.py:target_run_as_user */
 static json_t *plan_target_run_as_user(const json_t *plan) {
     const json_t *d = plan_default(plan);
     if (!d) return raise_stopiteration();
@@ -570,7 +570,7 @@ static json_t *plan_target_run_as_user(const json_t *plan) {
     json_free(sec);
     return NULL;
 }
-/* PoP: plan_expected_served @ hermes_cli/gateway_migrate.py:expected_served_names */
+/* PoP: plan_expected_served @ slermes_cli/gateway_migrate.py:expected_served_names */
 static json_t *plan_expected_served(const json_t *plan, const gmf_seams_t *s) {
     json_t *out = json_array();
     const json_t *ps = json_obj_get(plan, "profiles");
@@ -591,21 +591,21 @@ static json_t *plan_expected_served(const json_t *plan, const gmf_seams_t *s) {
 
 /* ── internal I/O wrappers (real on both sides) ── */
 
-/* PoP: gmf_live_gateway_pid @ hermes_cli/gateway_migrate.py:_live_gateway_pid */
+/* PoP: gmf_live_gateway_pid @ slermes_cli/gateway_migrate.py:_live_gateway_pid */
 static json_t *gmf_live_gateway_pid(const char *home, const gmf_seams_t *s) {
     char *h = path_norm(home);
     json_t *a = args0(); aset_s(a, "home", h); free(h);
     return suppress_exception(scall(s, "live_gateway_pid_for_home", a));
 }
-/* PoP: gmf_host_gateway_owner @ hermes_cli/gateway_migrate.py:_host_gateway_owner */
+/* PoP: gmf_host_gateway_owner @ slermes_cli/gateway_migrate.py:_host_gateway_owner */
 static json_t *gmf_host_gateway_owner(const gmf_seams_t *s) {
     return suppress_exception(scall(s, "host_gateway", args0()));
 }
-/* PoP: gmf_default_home @ hermes_cli/gateway_migrate.py:_default_home */
+/* PoP: gmf_default_home @ slermes_cli/gateway_migrate.py:_default_home */
 static json_t *gmf_default_home(const gmf_seams_t *s) {
-    return scall(s, "get_default_hermes_root", args0());
+    return scall(s, "get_default_slermes_root", args0());
 }
-/* PoP: gmf_print_line @ hermes_cli/gateway_migrate.py:_print */
+/* PoP: gmf_print_line @ slermes_cli/gateway_migrate.py:_print */
 static json_t *gmf_print_line(const gmf_seams_t *s, const char *line) {
     json_t *a = args0();
     aset_s(a, "line", line);
@@ -621,7 +621,7 @@ static json_t *gmf_print_lines(const gmf_seams_t *s, const json_t *lines) {
     }
     return NULL;
 }
-/* PoP: gmf_write_manifest @ hermes_cli/gateway_migrate.py:_write_manifest */
+/* PoP: gmf_write_manifest @ slermes_cli/gateway_migrate.py:_write_manifest */
 static json_t *gmf_write_manifest(const char *home, const json_t *data, const gmf_seams_t *s) {
     char *p = gmf_manifest_path(home);
     json_t *a = args0();
@@ -644,7 +644,7 @@ json_t *gmf_flow_own_gateway_pid(const char *home, const json_t *owner, const gm
     char *r = path_norm(home);
     json_t *a = args0(); aset_s(a, "left", l); aset_s(a, "right", r);
     free(l); free(r);
-    json_t *res = scall(s, "same_hermes_home", a);
+    json_t *res = scall(s, "same_slermes_home", a);
     if (gmf_is_raise(res)) {
         if (kind_base_only(gmf_raise_class(res))) { json_free(pid); return res; }
         json_free(res); json_free(pid); return NULL;
@@ -1043,7 +1043,7 @@ json_t *gmf_flow_signalled_gateways(const json_t *plan) {
 
 /* ── waits / reconcile ── */
 
-/* PoP: gmf_wait_for_served @ hermes_cli/gateway_migrate.py:_wait_for_served */
+/* PoP: gmf_wait_for_served @ slermes_cli/gateway_migrate.py:_wait_for_served */
 static json_t *gmf_wait_for_served(const char *home, const json_t *expected,
                                    double timeout, const gmf_seams_t *s) {
     json_t *r = scall(s, "monotonic", args0());
@@ -1087,7 +1087,7 @@ static json_t *gmf_wait_for_served(const char *home, const json_t *expected,
     return served;
 }
 
-/* PoP: gmf_wait_for_live_gateway @ hermes_cli/gateway_migrate.py:_wait_for_live_gateway */
+/* PoP: gmf_wait_for_live_gateway @ slermes_cli/gateway_migrate.py:_wait_for_live_gateway */
 /* loop body models agent/deadline.py:poll_until (no separate def; stacked PoP claim removed) */
 static json_t *gmf_wait_for_live_gateway(const char *home, double timeout, const gmf_seams_t *s) {
     json_t *r = scall(s, "monotonic", args0());
@@ -1112,7 +1112,7 @@ static json_t *gmf_wait_for_live_gateway(const char *home, double timeout, const
     }
 }
 
-/* PoP: gmf_reconcile_standalone_runtime @ hermes_cli/gateway_migrate.py:_reconcile_standalone_runtime */
+/* PoP: gmf_reconcile_standalone_runtime @ slermes_cli/gateway_migrate.py:_reconcile_standalone_runtime */
 static json_t *gmf_reconcile_standalone_runtime(const char *home, const json_t *names,
                                                 const gmf_seams_t *s) {
     char *path = path_join(home, "gateway_state.json");
@@ -1365,7 +1365,7 @@ json_t *gmf_flow_apply_migration(const json_t *plan, double served_wait, const g
     free(mj);
     json_append(lines, json_string(l));
     free(l);
-    json_append(lines, json_string("  Check `hermes gateway status` and the gateway log; the flag and manifest are in place."));
+    json_append(lines, json_string("  Check `slermes gateway status` and the gateway log; the flag and manifest are in place."));
     l = xsf("  Re-run %s once it is healthy — it resumes from the manifest.", GMF_MIGRATE_COMMAND);
     json_append(lines, json_string(l));
     free(l);
@@ -1579,7 +1579,7 @@ json_t *gmf_flow_rollback_migration(const char *default_home, const gmf_seams_t 
         json_t *live = gmf_wait_for_live_gateway(home, GMF_COMPENSATOR_WAIT, s);
         GMF_PROP(live);
         if (!jpresent(live)) {
-            char *line = xsf("  ✗ default: no gateway confirmed serving this host within %.0fs (check `hermes gateway status` and the gateway log)",
+            char *line = xsf("  ✗ default: no gateway confirmed serving this host within %.0fs (check `slermes gateway status` and the gateway log)",
                              GMF_COMPENSATOR_WAIT);
             json_t *pr = gmf_print_line(s, line);
             free(line);

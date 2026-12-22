@@ -1,7 +1,7 @@
 #ifndef NOC_W12_BROWSERDIA_3B0B37_H
 #define NOC_W12_BROWSERDIA_3B0B37_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

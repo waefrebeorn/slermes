@@ -1,6 +1,6 @@
 /*
  * graph_auth.c - real C11 port of the Microsoft Graph app-only credential/token helpers in
- * upstream Hermes plugins/teams_pipeline/graph_auth.py. The httpx token POST stays Python-side;
+ * upstream Slermes plugins/teams_pipeline/graph_auth.py. The httpx token POST stays Python-side;
  * every decision around it (env normalization, expiry arithmetic, health, error rendering) is here.
  * PoP: w19_graphauth_31d6da_format_graph_error @ plugins/teams_pipeline/graph_auth.py:format_graph_error
  * PoP: w19_graphauth_31d6da_credentials_from_env @ plugins/teams_pipeline/graph_auth.py:GraphCredentials.from_env

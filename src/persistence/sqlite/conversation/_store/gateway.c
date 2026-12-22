@@ -1,5 +1,5 @@
 /*
- * gateway.c -- real C11 port of upstream Hermes
+ * gateway.c -- real C11 port of upstream Slermes
  *   persistence/sqlite/conversation/_store/gateway.py.
  *
  * PoP: w22_gateway_61b987_sessions_query @ persistence/sqlite/conversation/_store/gateway.py:list_gateway_sessions
@@ -17,7 +17,7 @@
  * seam: the port answers the composed query and the parameter list, plus the
  * fact that the flush happens before the read (the source's ordering).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_gateway_61b987.h"
 
 #include <stdlib.h>

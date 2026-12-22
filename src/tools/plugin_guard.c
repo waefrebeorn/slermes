@@ -36,8 +36,8 @@
 #include <libgen.h>
 #include <stdint.h>
 
-#include "hermes_json.h"
-#include "libregex/hermes_regex.h"
+#include "slermes_json.h"
+#include "libregex/slermes_regex.h"
 #include "plugin_guard_patterns.h"
 
 const char *PLUGIN_GUARD_SCANNER_VERSION = "plugin-guard-v1";
@@ -66,7 +66,7 @@ static const char *const PG_CODE_EXEMPT_PATTERN_IDS[] = {
 /* pattern_id -> remapped severity for plugins (NULL-terminated pairs) */
 static const char *const PG_SEVERITY_REMAP[][2] = {
     { "binary_file", "high" },
-    { "hermes_env_access", "medium" },
+    { "slermes_env_access", "medium" },
     { "curl_pipe_shell", "high" },
     { NULL, NULL }
 };
@@ -783,7 +783,7 @@ int plugin_guard__pattern_exempt_on_code(const char *pattern_id)
 
 /* ── Python source structure: docstrings and the __main__ self-test guard ─
  *
- * Faithful reduction of hermes_cli/plugins_install_scan.py:
+ * Faithful reduction of slermes_cli/plugins_install_scan.py:
  *   _docstring_lines            -> pg_py_mark_docstrings
  *   _main_guard_body_lines      -> pg_py_mark_main_guard
  *   _declares_non_utf8_source   -> pg_py_declares_non_utf8
@@ -1262,8 +1262,8 @@ static const char *const PG_AGENT_FACING_IDS[] = {
     "context_exfil", "send_to_url", "md_image_exfil", "md_link_exfil",
     "ssh_backdoor", "curl_pipe_shell", "wget_pipe_shell", "curl_pipe_python",
     "agent_config_mod", "agent_config_mod_shell", "agent_config_contract",
-    "agent_config_ref", "hermes_config_mod", "hermes_config_mod_shell",
-    "hermes_config_ref", "other_agent_config_mod",
+    "agent_config_ref", "slermes_config_mod", "slermes_config_mod_shell",
+    "slermes_config_ref", "other_agent_config_mod",
     "other_agent_config_mod_shell", "other_agent_config_ref", NULL
 };
 
@@ -1368,7 +1368,7 @@ static const char *pg_main_guard_demotion(const char *pattern_id)
     return NULL;
 }
 
-/* PoP: _filter_findings @ hermes_cli/plugins_install_scan.py:_filter_findings */
+/* PoP: _filter_findings @ slermes_cli/plugins_install_scan.py:_filter_findings */
 void plugin_guard__filter_findings(const pg_finding_list_t *in,
                                    const char *rel_path,
                                    const char *file_path,
@@ -1505,7 +1505,7 @@ static void walk(const char *root, const char *prefix, pg_file_t **arr,
  * reviewable-but-unscannable tier as a bundled binary. Two sources count:
  * bytecode outside __pycache__ (CPython 3 never writes it there, so it was
  * shipped even when the tree is not a checkout) and bytecode the checkout
- * tracks -- `hermes plugins validate` imports before it scans, so an untracked
+ * tracks -- `slermes plugins validate` imports before it scans, so an untracked
  * __pycache__ that run wrote is not shipped content; only the git index says
  * what the pinned commit carries. */
 

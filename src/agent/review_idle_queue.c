@@ -6,8 +6,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <math.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── agent/review_idle_queue.py: 10 missing functions ── */
 

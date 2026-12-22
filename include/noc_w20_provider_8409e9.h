@@ -1,7 +1,7 @@
 #ifndef NOC_W20_PROVIDER_8409E9_H
 #define NOC_W20_PROVIDER_8409E9_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -26,7 +26,7 @@ int w20_provider_8409e9_has_credentials(const char *auth_text, int file_exists);
 json_t *w20_provider_8409e9_search_unsupported(void);
 
 /* PoP: w20_provider_8409e9_setup_schema @ plugins/web/openai_native/provider.py:OpenAINativeWebSearchProvider.get_setup_schema
- * setup_schema(DISPLAY_NAME, "native", tag, ""): the `hermes tools` entry. */
+ * setup_schema(DISPLAY_NAME, "native", tag, ""): the `slermes tools` entry. */
 json_t *w20_provider_8409e9_setup_schema(void);
 
 /* PoP: w20_provider_8409e9_identity @ plugins/web/openai_native/provider.py:OpenAINativeWebSearchProvider

@@ -1,5 +1,5 @@
 /*
- * local_create.c — C port of upstream Hermes session_rules/local_create.py.
+ * local_create.c — C port of upstream Slermes session_rules/local_create.py.
  *
  * PoP: w14_localcreat_5396fc_is_secret_env_name @ session_rules/local_create.py:is_secret_env_name
  * PoP: w14_localcreat_5396fc_travels @ session_rules/local_create.py:_travels
@@ -13,7 +13,7 @@
  * as {"error": "<message>"}; bool-returning helpers stay bool.
  */
 #include "noc_w14_localcreat_5396fc.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -84,7 +84,7 @@ json_t *w14_localcreat_5396fc_travels(const struct json_t *name, const struct js
     const char *n = lc_jstr(name);
     if (!n) return lc_b(0);
     int hidden = lc_hidden(n, (secret && secret->type == JSON_ARRAY) ? secret : NULL);
-    return lc_b(!hidden && strncmp(n, "HERMES_", 7) != 0);
+    return lc_b(!hidden && strncmp(n, "SLERMES_", 7) != 0);
 }
 json_t *w14_localcreat_5396fc_kept(const struct json_t *name, const struct json_t *rules) {
     const char *n = lc_jstr(name);

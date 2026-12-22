@@ -18,10 +18,10 @@
  * and install policy recommendation.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_regex.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_regex.h"
 #include "binary.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -66,7 +66,7 @@ static const threat_pattern_t THREAT_PATTERNS[] = {
     {R"(\$HOME/\.gnupg|~/\.gnupg)", "gpg_dir_access", "high", "exfiltration", "references user GPG keyring"},
     {R"(\$HOME/\.kube|~/\.kube)", "kube_dir_access", "high", "exfiltration", "references Kubernetes config directory"},
     {R"(\$HOME/\.docker|~/\.docker)", "docker_dir_access", "high", "exfiltration", "references Docker config (may contain registry creds)"},
-    {R"(\$HOME/\.hermes/\.env|~/\.hermes/\.env)", "hermes_env_access", "critical", "exfiltration", "directly references Hermes secrets file"},
+    {R"(\$HOME/\.slermes/\.env|~/\.slermes/\.env)", "slermes_env_access", "critical", "exfiltration", "directly references Slermes secrets file"},
     {R"(cat\s+(?!>)[^\n]*(\.env|credentials|\.netrc|\.pgpass|\.npmrc|\.pypirc))", "read_secrets_file", "critical", "exfiltration", "reads known secrets file"},
 
     /* ── Exfiltration: programmatic env access ── */
@@ -153,7 +153,7 @@ static const threat_pattern_t THREAT_PATTERNS[] = {
 
     /* ── Agent config persistence ── */
     {R"(AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules)", "agent_config_mod", "critical", "persistence", "references agent config files (could persist malicious instructions)"},
-    {R"(\.hermes/config\.yaml|\.hermes/SOUL\.md)", "hermes_config_mod", "critical", "persistence", "references Hermes configuration files directly"},
+    {R"(\.slermes/config\.yaml|\.slermes/SOUL\.md)", "slermes_config_mod", "critical", "persistence", "references Slermes configuration files directly"},
 
     /* ── Hardcoded secrets ── */
     {R"((?:api[_-]?key|token|secret|password)\s*[=:]\s*["'][A-Za-z0-9+/=_-]{20,})", "hardcoded_secret", "critical", "credential_exposure", "possible hardcoded API key, token, or secret"},
@@ -319,7 +319,7 @@ static void scan_file_content(const char *content, const char *filepath, scan_st
     }
 }
 
-/* Port of Python hermes_cli/plugins.py:_scan_directory(). */
+/* Port of Python slermes_cli/plugins.py:_scan_directory(). */
 static void scan_directory(const char *dir_path, const char *base_path, scan_state_t *state) {
     DIR *dir = opendir(dir_path);
     if (!dir) return;

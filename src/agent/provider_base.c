@@ -1,5 +1,5 @@
 /*
- * provider_base.c — C port of upstream Hermes agent/provider_base.py.
+ * provider_base.c — C port of upstream Slermes agent/provider_base.py.
  *
  * PoP: w6_providerbas_bb26d7_display_name @ agent/provider_base.py:ProviderBase.display_name
  * PoP: w6_providerbas_bb26d7_setup_schema @ agent/provider_base.py:ProviderBase.get_setup_schema
@@ -9,7 +9,7 @@
  * PoP: w6_providerbas_bb26d7_catalog_default_model @ agent/provider_base.py:CatalogProviderBase.default_model
  */
 #include "noc_w6_providerbas_bb26d7.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

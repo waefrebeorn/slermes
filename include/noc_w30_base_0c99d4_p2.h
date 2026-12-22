@@ -14,7 +14,7 @@
 #define NOC_W30_BASE_0C99D4_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -32,7 +32,7 @@ json_t *w30_base_0c99d4_stdin_redirect(const json_t *in);
 /* in: {command, stdin_data, token} -> the heredoc-wrapped command. */
 json_t *w30_base_0c99d4_stdin_heredoc(const json_t *in);
 
-/* in: {temp_dir, token} -> "<root>/.hermes-stdin-<token>". */
+/* in: {temp_dir, token} -> "<root>/.slermes-stdin-<token>". */
 json_t *w30_base_0c99d4_staged_stdin_path(const json_t *in);
 
 /* in: {output, marker} -> {path|null, cleaned} or null when no pair exists. */

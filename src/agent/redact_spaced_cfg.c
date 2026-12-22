@@ -1,5 +1,5 @@
 /*
- * redact_spaced_cfg.c - real C11 port of upstream Hermes agent/redact_spaced_cfg.py.
+ * redact_spaced_cfg.c - real C11 port of upstream Slermes agent/redact_spaced_cfg.py.
  *
  * PoP: w9_redactspace_453fc1_key_names_secret  @ agent/redact_spaced_cfg.py:_key_names_secret
  * PoP: w9_redactspace_453fc1_is_code_expression @ agent/redact_spaced_cfg.py:_is_code_expression
@@ -10,7 +10,7 @@
  * identifier-path full match.  The full regex substitution pass is out of
  * scope for this gate (see notes).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w9_redactspace_453fc1.h"
 #include <ctype.h>
 #include <stdbool.h>

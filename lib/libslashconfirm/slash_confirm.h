@@ -1,5 +1,5 @@
-#ifndef HERMES_SLASH_CONFIRM_H
-#define HERMES_SLASH_CONFIRM_H
+#ifndef SLERMES_SLASH_CONFIRM_H
+#define SLERMES_SLASH_CONFIRM_H
 
 /*
  * slash_confirm.h — Generic slash-command confirmation primitive (gateway-side).
@@ -92,4 +92,4 @@ void slashconfirm_clear_all(void);
 }
 #endif
 
-#endif /* HERMES_SLASH_CONFIRM_H */
+#endif /* SLERMES_SLASH_CONFIRM_H */

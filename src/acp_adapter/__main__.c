@@ -1,5 +1,5 @@
 /*
- * __main__.c -- faithful C11 port of upstream Hermes acp_adapter/__main__.py.
+ * __main__.c -- faithful C11 port of upstream Slermes acp_adapter/__main__.py.
  *
  * PoP: w7_main_d117b1_doc          @ acp_adapter/__main__.py:__doc__
  * PoP: w7_main_d117b1_public_names @ acp_adapter/__main__.py:<module>

@@ -1,7 +1,7 @@
 /* noc_w19_subagents_8f6344.h - public C API for persistence/authority/subagents.py port. */
 #ifndef NOC_W19_SUBAGENTS_8F6344_H
 #define NOC_W19_SUBAGENTS_8F6344_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

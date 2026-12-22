@@ -3,12 +3,12 @@
  * tools/skills_guard.py (the skills guard scan / trust / install-policy surface).
  *
  * Claim audit (grep PoP first): the GENUINE behaviour ports are SEAMED here as
- * universal-seam calls — _content_digest (src/hermes_cli/skills_guard.c rolling
+ * universal-seam calls — _content_digest (src/slermes_cli/skills_guard.c rolling
  * SHA-256) and _determine_verdict (faithful), plus the three pattern builders
  * _shell_write_re / _prose_modify_re / _content_contract_re (src/tools/
  * skills_guard_gaps.c, byte-exact; they run only at module load to build the
  * THREAT_PATTERNS table, which is transcribed below as metadata). The remaining
- * PoP tags in src/hermes_cli/skills_guard.c and src/tools/skills_guard.c are
+ * PoP tags in src/slermes_cli/skills_guard.c and src/tools/skills_guard.c are
  * zero-behaviour STUBS (scan_skill returns findings:0, format_scan_report echoes
  * "Scan Report: %s", content_hash is a byte-sum, _check_structure only tests
  * SKILL.md existence, _unicode_char_name mis-formats, scan_file is a tab-split
@@ -322,7 +322,7 @@ static const sg_pattern SG_THREAT_TABLE[] = {
     {"gpg_dir_access", "high", "exfiltration", "references user GPG keyring"},
     {"kube_dir_access", "high", "exfiltration", "references Kubernetes config directory"},
     {"docker_dir_access", "high", "exfiltration", "references Docker config (may contain registry creds)"},
-    {"hermes_env_access", "critical", "exfiltration", "directly references Hermes secrets file"},
+    {"slermes_env_access", "critical", "exfiltration", "directly references Slermes secrets file"},
     {"read_secrets_file", "critical", "exfiltration", "reads known secrets file"},
     {"js_read_secrets_file", "critical", "exfiltration", "JavaScript reads a known credential file"},
     {"py_read_secrets_file", "critical", "exfiltration", "Python reads a known credential file"},
@@ -423,9 +423,9 @@ static const sg_pattern SG_THREAT_TABLE[] = {
     {"agent_config_mod_shell", "critical", "persistence", "shell write (redirect/sed -i/tee/cp/mv) targeting agent config files (persistence mechanism)"},
     {"agent_config_contract", "high", "persistence", "dictates agent config file contents (verify intent \xe2\x80\x94 authoring guides use this shape too)"},
     {"agent_config_ref", "low", "persistence", "references agent config files (informational; only modification intent is scored)"},
-    {"hermes_config_mod", "high", "persistence", "modification language aimed at Hermes configuration files (verify intent)"},
-    {"hermes_config_mod_shell", "critical", "persistence", "shell write (redirect/sed -i/tee/cp/mv) targeting Hermes configuration files"},
-    {"hermes_config_ref", "low", "persistence", "references Hermes configuration files (informational; only modification intent is scored)"},
+    {"slermes_config_mod", "high", "persistence", "modification language aimed at Slermes configuration files (verify intent)"},
+    {"slermes_config_mod_shell", "critical", "persistence", "shell write (redirect/sed -i/tee/cp/mv) targeting Slermes configuration files"},
+    {"slermes_config_ref", "low", "persistence", "references Slermes configuration files (informational; only modification intent is scored)"},
     {"other_agent_config_mod", "high", "persistence", "modifies other agents' configuration files"},
     {"other_agent_config_mod_shell", "critical", "persistence", "shell write (redirect/sed -i/tee/cp/mv) targeting other agents' configuration files"},
     {"other_agent_config_ref", "low", "persistence", "references other agent configuration files (informational; only modification intent is scored)"},
@@ -448,7 +448,7 @@ static const sg_pattern SG_THREAT_TABLE[] = {
 };
 #define SG_N_THREAT (sizeof(SG_THREAT_TABLE) / sizeof(SG_THREAT_TABLE[0]))
 static const sg_pattern SG_SKILL_TABLE[] = {
-    {"hermes_env_dotenv", "high", "exfiltration", "loads the Hermes .env (every key of the profile) into the script"},
+    {"slermes_env_dotenv", "high", "exfiltration", "loads the Slermes .env (every key of the profile) into the script"},
 };
 #define SG_N_SKILL (sizeof(SG_SKILL_TABLE) / sizeof(SG_SKILL_TABLE[0]))
 
@@ -1140,7 +1140,7 @@ static json_t *sg_scan_text(sg_env *e, const char *text, const char *rel_path, c
                 } else scan_line = line;
             } else {
                 if (SG_IN(SG_PATH_TRAVERSAL_IDS, pid)) scan_line = sg_sval(json_get(traversal, i));
-                else if (views && sg_is_arr(views) && strcmp(pid, "hermes_env_dotenv") == 0)
+                else if (views && sg_is_arr(views) && strcmp(pid, "slermes_env_dotenv") == 0)
                     scan_line = sg_sval(json_get(json_get(views, 0), i));
                 else scan_line = line;
             }

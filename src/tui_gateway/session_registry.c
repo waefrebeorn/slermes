@@ -1,5 +1,5 @@
 /*
- * session_registry.c - C home for upstream Hermes tui_gateway/session_registry.py.
+ * session_registry.c - C home for upstream Slermes tui_gateway/session_registry.py.
  * PoP: w16_sessionreg_47e774_minted_key @ tui_gateway/session_registry.py:_is_server_minted_key
  * PoP: w16_sessionreg_47e774_lookup_key @ tui_gateway/session_registry.py:_session_lookup_key
  * PoP: w16_sessionreg_47e774_build_constants @ tui_gateway/session_registry.py:_AGENT_BUILD_WAIT_SLICE/_AGENT_BUILD_SLOW_NOTICE_AFTER/_AGENT_BUILD_SLOW_NOTICE_KEY
@@ -10,7 +10,7 @@
  * None/absent (as in every fixture), so getattr(agent, 'session_id', None) is None
  * and resolution falls through to session_key / fallback / "".
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>

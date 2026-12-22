@@ -1,5 +1,5 @@
 /*
- * feishu_lark.c — C home for upstream Hermes tools/feishu_lark.py.
+ * feishu_lark.c — C home for upstream Slermes tools/feishu_lark.py.
  *
  * PoP: w6_feishulark_1501ff_raw_body @ tools/feishu_lark.py:raw_body
  * PoP: w6_feishulark_1501ff_response_data @ tools/feishu_lark.py:response_data
@@ -11,7 +11,7 @@
  * fixture injects the response shape explicitly so the gate is deterministic.
  */
 #include "noc_w6_feishulark_1501ff.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <string.h>
 

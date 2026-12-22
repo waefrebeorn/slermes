@@ -1,8 +1,8 @@
-#ifndef HERMES_MOA_CONFIG_H
-#define HERMES_MOA_CONFIG_H
+#ifndef SLERMES_MOA_CONFIG_H
+#define SLERMES_MOA_CONFIG_H
 
 /*
- * moa_config.h — C11 port of hermes_cli/moa_config.py.
+ * moa_config.h — C11 port of slermes_cli/moa_config.py.
  */
 
 #include "json.h"
@@ -32,4 +32,4 @@ char *moa_build_turn_prompt(const char *user_prompt, const json_t *config, const
 }
 #endif
 
-#endif /* HERMES_MOA_CONFIG_H */
+#endif /* SLERMES_MOA_CONFIG_H */

@@ -1,5 +1,5 @@
 /*
- * messages.c — C11 home for upstream Hermes
+ * messages.c — C11 home for upstream Slermes
  * persistence/sqlite/conversation/_store/messages.py (1980 lines, 89 defs).
  *
  * GATES: w27_messages_87d5f2_p1 .. _p4 (this one file is linked by all four
@@ -89,7 +89,7 @@
  * PoP: msg_find_duplicate_replayed_user_message @ persistence/sqlite/conversation/_store/messages.py:_find_duplicate_replayed_user_message
  * PoP: msg_is_explicit_fork_child_row @ persistence/sqlite/conversation/_store/messages.py:_is_explicit_fork_child_row
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <math.h>

@@ -1,5 +1,5 @@
 /*
- * turn_recovery.c — C home for upstream Hermes agent/turn_recovery.py.
+ * turn_recovery.c — C home for upstream Slermes agent/turn_recovery.py.
  * Ported behavior: the pure provider image-dimension parser. All recovery
  * handlers mutate agent state / messages and stay in Python.
  * PoP: w6_turnrecover_image_error_max_dimension @ agent/turn_recovery.py:_image_error_max_dimension

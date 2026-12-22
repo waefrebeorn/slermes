@@ -1,13 +1,13 @@
 /* kanban_adapter_flow.c — FLOW + leaf port of the kanban adapter's UNCLAIMED
  * remainder.
  *
- * MODULE RESOLUTION: the task names "hermes_cli/kanban_adapter.py", which does
+ * MODULE RESOLUTION: the task names "slermes_cli/kanban_adapter.py", which does
  * not exist in the quarry. The legacy adapter object (src/tools/kanban_adapter.c)
- * declares its semantic source of truth as hermes_cli/kanban_db.py ("PoP:
- * faithful port. Semantic source of truth = hermes_cli/kanban_db.py"), and
+ * declares its semantic source of truth as slermes_cli/kanban_db.py ("PoP:
+ * faithful port. Semantic source of truth = slermes_cli/kanban_db.py"), and
  * scripts/pyport_map.json maps that object to kanban_db.py. The UNCLAIMED
  * remainder (PoP grep over src/include/tests) is therefore the 39 unclaimed
- * top-level defs of hermes_cli/kanban_db.py; this file ports 33 of them and
+ * top-level defs of slermes_cli/kanban_db.py; this file ports 33 of them and
  * PoP-credits the REAL defining module (the scanner only credits the defining
  * module; a phantom path would credit nothing).
  *
@@ -78,7 +78,7 @@
 #include <ctype.h>
 #include <math.h>
 #include <inttypes.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── live module constants (byte-pinned to kanban_db.py) ──────────────────── */
 #define KA_DEFAULT_BOARD "default"
@@ -1102,12 +1102,12 @@ static json_t *ka_explicit_board_slug(ka_io_t *io, const json_t *board);
 static json_t *ka_explicit_board_intent_pinned(ka_io_t *io);
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * PoP-ported functions (all UNCLAIMED hermes_cli/kanban_db.py defs)
+ * PoP-ported functions (all UNCLAIMED slermes_cli/kanban_db.py defs)
  * ═══════════════════════════════════════════════════════════════════════════ */
 
 extern bool explicit_board_intent_is_pinned(void);
 
-/* PoP: ka_lossy_text @ hermes_cli/kanban_db.py:_lossy_text */
+/* PoP: ka_lossy_text @ slermes_cli/kanban_db.py:_lossy_text */
 json_t *ka_lossy_text(ka_io_t *io, const json_t *value) {
     (void)io;
     /* bytes double: {"__bytes__": "<base64>"} -> utf-8 decode(errors=replace) */
@@ -1127,7 +1127,7 @@ json_t *ka_lossy_text(ka_io_t *io, const json_t *value) {
     return value ? json_copy(value) : json_null();
 }
 
-/* PoP: ka_row_get @ hermes_cli/kanban_db.py:_row_get */
+/* PoP: ka_row_get @ slermes_cli/kanban_db.py:_row_get */
 json_t *ka_row_get(ka_io_t *io, const json_t *row, const char *col, const json_t *deflt) {
     (void)io;
     if (ka_is_none(row)) return deflt ? json_copy(deflt) : json_null();
@@ -1136,7 +1136,7 @@ json_t *ka_row_get(ka_io_t *io, const json_t *row, const char *col, const json_t
     return json_copy(json_obj_get(row, col));
 }
 
-/* PoP: ka_json_or @ hermes_cli/kanban_db.py:_json_or */
+/* PoP: ka_json_or @ slermes_cli/kanban_db.py:_json_or */
 json_t *ka_json_or(ka_io_t *io, const json_t *value, const json_t *deflt) {
     (void)io;
     json_t *d = deflt ? json_copy(deflt) : json_null();
@@ -1155,7 +1155,7 @@ json_t *ka_json_or(ka_io_t *io, const json_t *value, const json_t *deflt) {
     return parsed;
 }
 
-/* PoP: ka_json_dict @ hermes_cli/kanban_db.py:_json_dict */
+/* PoP: ka_json_dict @ slermes_cli/kanban_db.py:_json_dict */
 json_t *ka_json_dict(ka_io_t *io, const json_t *value) {
     json_t *empty = json_object();
     json_t *parsed = ka_json_or(io, value, empty);
@@ -1166,7 +1166,7 @@ json_t *ka_json_dict(ka_io_t *io, const json_t *value) {
     return json_object();
 }
 
-/* PoP: ka_env_int @ hermes_cli/kanban_db.py:_env_int */
+/* PoP: ka_env_int @ slermes_cli/kanban_db.py:_env_int */
 json_t *ka_env_int(ka_io_t *io, const char *name, const json_t *deflt, long long minimum) {
     json_t *args = json_object();
     json_set(args, "name", json_string(name ? name : ""));
@@ -1207,7 +1207,7 @@ json_t *ka_env_int(ka_io_t *io, const char *name, const json_t *deflt, long long
     return out;
 }
 
-/* PoP: ka_first_line @ hermes_cli/kanban_db.py:_first_line */
+/* PoP: ka_first_line @ slermes_cli/kanban_db.py:_first_line */
 json_t *ka_first_line(ka_io_t *io, const json_t *text, long long limit) {
     (void)io;
     return ka_first_line_node(text, limit);
@@ -1253,14 +1253,14 @@ static json_t *ka_first_line_node(const json_t *text, long long limit) {
     return r;
 }
 
-/* PoP: ka_opt_int @ hermes_cli/kanban_db.py:_opt_int */
+/* PoP: ka_opt_int @ slermes_cli/kanban_db.py:_opt_int */
 json_t *ka_opt_int(ka_io_t *io, const json_t *value) {
     (void)io;
     if (ka_is_none(value)) return json_null();
     return ka_py_int_node(value);
 }
 
-/* PoP: ka_json_or_null @ hermes_cli/kanban_db.py:_json_or_null */
+/* PoP: ka_json_or_null @ slermes_cli/kanban_db.py:_json_or_null */
 json_t *ka_json_or_null(ka_io_t *io, const json_t *obj) {
     (void)io;
     if (!ka_truthy(obj)) return json_null();
@@ -1270,7 +1270,7 @@ json_t *ka_json_or_null(ka_io_t *io, const json_t *obj) {
     return r;
 }
 
-/* PoP: ka_substantive_text @ hermes_cli/kanban_db.py:_substantive_text */
+/* PoP: ka_substantive_text @ slermes_cli/kanban_db.py:_substantive_text */
 json_t *ka_substantive_text(ka_io_t *io, const json_t *value) {
     (void)io;
     bool r = false;
@@ -1288,7 +1288,7 @@ json_t *ka_substantive_text(ka_io_t *io, const json_t *value) {
     return json_bool(r);
 }
 
-/* PoP: ka_nonblank_str @ hermes_cli/kanban_db.py:_nonblank_str */
+/* PoP: ka_nonblank_str @ slermes_cli/kanban_db.py:_nonblank_str */
 json_t *ka_nonblank_str(ka_io_t *io, const json_t *value) {
     (void)io;
     if (value && value->type == JSON_STRING) {
@@ -1300,7 +1300,7 @@ json_t *ka_nonblank_str(ka_io_t *io, const json_t *value) {
     return json_null();
 }
 
-/* PoP: ka_cleaned_artifact_paths @ hermes_cli/kanban_db.py:_cleaned_artifact_paths */
+/* PoP: ka_cleaned_artifact_paths @ slermes_cli/kanban_db.py:_cleaned_artifact_paths */
 json_t *ka_cleaned_artifact_paths(ka_io_t *io, const json_t *metadata) {
     (void)io;
     json_t *out = json_array();
@@ -1317,7 +1317,7 @@ json_t *ka_cleaned_artifact_paths(ka_io_t *io, const json_t *metadata) {
     return out;
 }
 
-/* PoP: ka_retention_seconds @ hermes_cli/kanban_db.py:_retention_seconds */
+/* PoP: ka_retention_seconds @ slermes_cli/kanban_db.py:_retention_seconds */
 json_t *ka_retention_seconds(ka_io_t *io, const json_t *older_than_seconds) {
     (void)io;
     json_t *v = ka_py_int_node(older_than_seconds);
@@ -1334,7 +1334,7 @@ json_t *ka_retention_seconds(ka_io_t *io, const json_t *older_than_seconds) {
     return v;
 }
 
-/* PoP: ka_slug_or_default @ hermes_cli/kanban_db.py:_slug_or_default */
+/* PoP: ka_slug_or_default @ slermes_cli/kanban_db.py:_slug_or_default */
 json_t *ka_slug_or_default(ka_io_t *io, const json_t *board) {
     json_t *args = json_object();
     json_set(args, "slug", board ? json_copy(board) : json_null());
@@ -1345,7 +1345,7 @@ json_t *ka_slug_or_default(ka_io_t *io, const json_t *board) {
     return json_string(KA_DEFAULT_BOARD);
 }
 
-/* PoP: ka_require_slug @ hermes_cli/kanban_db.py:_require_slug */
+/* PoP: ka_require_slug @ slermes_cli/kanban_db.py:_require_slug */
 json_t *ka_require_slug(ka_io_t *io, const json_t *slug) {
     json_t *args = json_object();
     json_set(args, "slug", slug ? json_copy(slug) : json_null());
@@ -1358,7 +1358,7 @@ json_t *ka_require_slug(ka_io_t *io, const json_t *slug) {
     return r;
 }
 
-/* PoP: ka_host_prefix @ hermes_cli/kanban_db.py:_host_prefix */
+/* PoP: ka_host_prefix @ slermes_cli/kanban_db.py:_host_prefix */
 json_t *ka_host_prefix(ka_io_t *io) {
     json_t *r = ka_seam(io, "_claimer_id", json_object());
     if (ka_raised(r)) return r;
@@ -1381,7 +1381,7 @@ json_t *ka_host_prefix(ka_io_t *io) {
     return res;
 }
 
-/* PoP: ka_board_meta_for @ hermes_cli/kanban_db.py:_board_meta_for */
+/* PoP: ka_board_meta_for @ slermes_cli/kanban_db.py:_board_meta_for */
 json_t *ka_board_meta_for(ka_io_t *io, const json_t *board) {
     json_t *resolved;
     if (ka_truthy(board)) {
@@ -1395,11 +1395,11 @@ json_t *ka_board_meta_for(ka_io_t *io, const json_t *board) {
     return ka_seam(io, "read_board_metadata", args);
 }
 
-/* PoP: ka_hook_profile_name @ hermes_cli/kanban_db.py:_hook_profile_name */
+/* PoP: ka_hook_profile_name @ slermes_cli/kanban_db.py:_hook_profile_name */
 json_t *ka_hook_profile_name(ka_io_t *io) {
     /* the live import sits OUTSIDE the try: an import failure propagates
      * untouched (only the CALL is guarded by except Exception). */
-    json_t *imp = ka_seam(io, "import:hermes_cli.profiles", json_object());
+    json_t *imp = ka_seam(io, "import:slermes_cli.profiles", json_object());
     if (ka_raised(imp)) return imp;
     json_free(imp);
     json_t *r = ka_seam(io, "get_active_profile_name", json_object());
@@ -1413,7 +1413,7 @@ json_t *ka_hook_profile_name(ka_io_t *io) {
     return r;
 }
 
-/* PoP: ka_fire_task_hook @ hermes_cli/kanban_db.py:_fire_task_hook */
+/* PoP: ka_fire_task_hook @ slermes_cli/kanban_db.py:_fire_task_hook */
 json_t *ka_fire_task_hook(ka_io_t *io, const char *event, const json_t *task,
                           const char *task_id, const json_t *run_id, const json_t *fields) {
     /* kwarg evaluation order: board=get_current_board(), then
@@ -1462,7 +1462,7 @@ json_t *ka_fire_task_hook(ka_io_t *io, const char *event, const json_t *task,
     return json_null();
 }
 
-/* PoP: ka_explicit_board_slug @ hermes_cli/kanban_db.py:_explicit_board_slug */
+/* PoP: ka_explicit_board_slug @ slermes_cli/kanban_db.py:_explicit_board_slug */
 json_t *ka_explicit_board_slug(ka_io_t *io, const json_t *board) {
     if (!ka_is_none(board)) {
         json_t *args = json_object();
@@ -1501,7 +1501,7 @@ json_t *ka_explicit_board_slug(ka_io_t *io, const json_t *board) {
     return r;
 }
 
-/* PoP: ka_explicit_board_intent_pinned @ hermes_cli/kanban_db.py:_explicit_board_intent_pinned */
+/* PoP: ka_explicit_board_intent_pinned @ slermes_cli/kanban_db.py:_explicit_board_intent_pinned */
 json_t *ka_explicit_board_intent_pinned(ka_io_t *io) {
     json_t *pin = ka_seam(io, "pin_first.get", json_object());
     if (ka_raised(pin)) return pin;
@@ -1520,7 +1520,7 @@ json_t *ka_explicit_board_intent_pinned(ka_io_t *io) {
     return pinned;
 }
 
-/* PoP: ka_board_path @ hermes_cli/kanban_db.py:_board_path */
+/* PoP: ka_board_path @ slermes_cli/kanban_db.py:_board_path */
 json_t *ka_board_path(ka_io_t *io, const json_t *env_var, const json_t *board,
                       json_t *default_parts, const char *leaf) {
     /* pin = os.environ.get(env_var, "").strip() if env_var else "" */
@@ -1615,7 +1615,7 @@ json_t *ka_board_path(ka_io_t *io, const json_t *env_var, const json_t *board,
     return r;
 }
 
-/* PoP: ka_link @ hermes_cli/kanban_db.py:_link */
+/* PoP: ka_link @ slermes_cli/kanban_db.py:_link */
 json_t *ka_link(ka_io_t *io, const char *parent_id, const char *child_id) {
     json_t *params = json_array();
     json_append(params, json_string(parent_id ? parent_id : ""));
@@ -1627,7 +1627,7 @@ json_t *ka_link(ka_io_t *io, const char *parent_id, const char *child_id) {
     return json_null();
 }
 
-/* PoP: ka_linked_ids @ hermes_cli/kanban_db.py:_linked_ids */
+/* PoP: ka_linked_ids @ slermes_cli/kanban_db.py:_linked_ids */
 json_t *ka_linked_ids(ka_io_t *io, const char *want, const char *where, const char *task_id) {
     ka_sb_t sql;
     ka_sb_init(&sql);
@@ -1657,7 +1657,7 @@ json_t *ka_linked_ids(ka_io_t *io, const char *want, const char *where, const ch
     return out;
 }
 
-/* PoP: ka_require_task @ hermes_cli/kanban_db.py:_require_task */
+/* PoP: ka_require_task @ slermes_cli/kanban_db.py:_require_task */
 json_t *ka_require_task(ka_io_t *io, const char *task_id) {
     json_t *params = json_array();
     json_append(params, json_string(task_id ? task_id : ""));
@@ -1678,7 +1678,7 @@ json_t *ka_require_task(ka_io_t *io, const char *task_id) {
     return json_null();
 }
 
-/* PoP: ka_task_rows @ hermes_cli/kanban_db.py:_task_rows */
+/* PoP: ka_task_rows @ slermes_cli/kanban_db.py:_task_rows */
 json_t *ka_task_rows(ka_io_t *io, const char *table, const char *task_id, const char *order) {
     ka_sb_t sql;
     ka_sb_init(&sql);
@@ -1697,7 +1697,7 @@ json_t *ka_task_rows(ka_io_t *io, const char *table, const char *task_id, const 
     return rows;
 }
 
-/* PoP: ka_latest_event @ hermes_cli/kanban_db.py:_latest_event */
+/* PoP: ka_latest_event @ slermes_cli/kanban_db.py:_latest_event */
 json_t *ka_latest_event(ka_io_t *io, const char *task_id, const char *kind, const json_t *run_id) {
     ka_sb_t sql;
     ka_sb_init(&sql);
@@ -1725,7 +1725,7 @@ json_t *ka_latest_event(ka_io_t *io, const char *task_id, const char *kind, cons
     return row;
 }
 
-/* PoP: ka_counts_by_assignee @ hermes_cli/kanban_db.py:_counts_by_assignee */
+/* PoP: ka_counts_by_assignee @ slermes_cli/kanban_db.py:_counts_by_assignee */
 json_t *ka_counts_by_assignee(ka_io_t *io) {
     ka_cursor_t cur;
     json_t *err = ka_execute(io, KA_SQL_COUNTS, NULL, &cur);
@@ -1766,7 +1766,7 @@ json_t *ka_counts_by_assignee(ka_io_t *io) {
     return counts;
 }
 
-/* PoP: ka_current_run_started_ats @ hermes_cli/kanban_db.py:current_run_started_ats */
+/* PoP: ka_current_run_started_ats @ slermes_cli/kanban_db.py:current_run_started_ats */
 json_t *ka_current_run_started_ats(ka_io_t *io, json_t *task_ids) {
     json_t *ids = json_array();
     if (task_ids && task_ids->type == JSON_ARRAY) {
@@ -1808,7 +1808,7 @@ json_t *ka_current_run_started_ats(ka_io_t *io, json_t *task_ids) {
     return out;
 }
 
-/* PoP: ka_end_or_synthesize_run @ hermes_cli/kanban_db.py:_end_or_synthesize_run */
+/* PoP: ka_end_or_synthesize_run @ slermes_cli/kanban_db.py:_end_or_synthesize_run */
 json_t *ka_end_or_synthesize_run(ka_io_t *io, const char *task_id, const char *outcome,
                                  const char *status, const json_t *summary,
                                  const json_t *metadata, bool synthesize,
@@ -1839,7 +1839,7 @@ json_t *ka_end_or_synthesize_run(ka_io_t *io, const char *task_id, const char *o
     return run_id;
 }
 
-/* PoP: ka_gate_created_cards @ hermes_cli/kanban_db.py:_gate_created_cards */
+/* PoP: ka_gate_created_cards @ slermes_cli/kanban_db.py:_gate_created_cards */
 json_t *ka_gate_created_cards(ka_io_t *io, const char *task_id, const json_t *created_cards,
                               const json_t *preview_text) {
     if (!ka_truthy(created_cards)) return json_array();
@@ -1929,7 +1929,7 @@ json_t *ka_gate_created_cards(ka_io_t *io, const char *task_id, const json_t *cr
     return verified;
 }
 
-/* PoP: ka_flag_phantom_prose_refs @ hermes_cli/kanban_db.py:_flag_phantom_prose_refs */
+/* PoP: ka_flag_phantom_prose_refs @ slermes_cli/kanban_db.py:_flag_phantom_prose_refs */
 json_t *ka_flag_phantom_prose_refs(ka_io_t *io, const char *task_id, const json_t *run_id,
                                    const json_t *summary, const json_t *result,
                                    const json_t *verified_cards) {
@@ -1997,7 +1997,7 @@ json_t *ka_flag_phantom_prose_refs(ka_io_t *io, const char *task_id, const json_
     return json_null();
 }
 
-/* PoP: ka_git_out @ hermes_cli/kanban_db.py:_git_out */
+/* PoP: ka_git_out @ slermes_cli/kanban_db.py:_git_out */
 json_t *ka_git_out(ka_io_t *io, const char *cwd, json_t *args_list, long long timeout) {
     /* subprocess.run(["git", "-C", str(cwd), *args], capture_output=True,
      *                text=True, encoding="utf-8", errors="replace",
@@ -2061,11 +2061,11 @@ json_t *ka_git_out(ka_io_t *io, const char *cwd, json_t *args_list, long long ti
     return out;
 }
 
-/* PoP: ka_project_branch_name @ hermes_cli/kanban_db.py:_project_branch_name */
+/* PoP: ka_project_branch_name @ slermes_cli/kanban_db.py:_project_branch_name */
 json_t *ka_project_branch_name(ka_io_t *io, const json_t *project_obj, const char *task_id,
                                const json_t *title) {
     /* the live import sits OUTSIDE the try: an import failure propagates. */
-    json_t *imp = ka_seam(io, "import:hermes_cli.projects_db", json_object());
+    json_t *imp = ka_seam(io, "import:slermes_cli.projects_db", json_object());
     if (ka_raised(imp)) return imp;
     json_free(imp);
     /* title or "" */

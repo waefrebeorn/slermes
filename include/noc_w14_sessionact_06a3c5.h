@@ -1,7 +1,7 @@
 #ifndef NOC_W14_SESSIONACT_06A3C5_H
 #define NOC_W14_SESSIONACT_06A3C5_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of gateway/session_active_list.py (gate w14_sessionact_06a3c5).
  *

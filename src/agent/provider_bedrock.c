@@ -12,10 +12,10 @@
  *   - model: Bedrock model ID e.g. "anthropic.claude-3-sonnet-20240229-v1:0"
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include "provider.h"
 #include "provider_profile.h"
 
@@ -412,7 +412,7 @@ static char *bedrock_build_request_body(const provider_t *p,
         json_object_set(inf_config, "topP", json_new_number(p->config.top_p));
     if (p->config.stop_count > 0) {
         json_t *stop_arr = json_new_array();
-        for (int i = 0; i < p->config.stop_count && i < HERMES_STOP_SEQUENCES_MAX; i++)
+        for (int i = 0; i < p->config.stop_count && i < SLERMES_STOP_SEQUENCES_MAX; i++)
             if (p->config.stop_sequences[i][0])
                 json_array_append(stop_arr, json_new_string(p->config.stop_sequences[i]));
         if (json_array_count(stop_arr) > 0) json_object_set(inf_config, "stopSequences", stop_arr);
@@ -1528,7 +1528,7 @@ json_t *bedrock_normalize_converse_response(const json_t *response) {
  * C uses libhttp/SigV4 directly — no boto3 dependency.
  * Returns NULL to indicate Python SDK not available in C. */
 const void *bedrock_require_boto3(void) {
-    hermes_log(LOG_DEBUG, "bedrock", "require_boto3: C uses libhttp/SigV4 directly, no boto3 dependency");
+    slermes_log(LOG_DEBUG, "bedrock", "require_boto3: C uses libhttp/SigV4 directly, no boto3 dependency");
     static const void *null_client = NULL;
     return null_client;
 }
@@ -1538,7 +1538,7 @@ const void *bedrock_require_boto3(void) {
  * C creates fresh HTTP client per call via libhttp — no client cache.
  * Returns NULL. */
 const void *bedrock_get_runtime_client(const char *region) {
-    hermes_log(LOG_DEBUG, "bedrock", "get_runtime_client: region=%s (no-op in C)", region);
+    slermes_log(LOG_DEBUG, "bedrock", "get_runtime_client: region=%s (no-op in C)", region);
     static const void *null_client = NULL;
     (void)region;
     return null_client;
@@ -1549,7 +1549,7 @@ const void *bedrock_get_runtime_client(const char *region) {
  * C creates fresh HTTP client per call — no control-plane client cache.
  * Returns NULL. */
 const void *bedrock_get_control_client(const char *region) {
-    hermes_log(LOG_DEBUG, "bedrock", "get_control_client: region=%s (no-op in C)", region);
+    slermes_log(LOG_DEBUG, "bedrock", "get_control_client: region=%s (no-op in C)", region);
     static const void *null_client = NULL;
     (void)region;
     return null_client;
@@ -1558,14 +1558,14 @@ const void *bedrock_get_control_client(const char *region) {
 /* Port of Python bedrock_adapter.reset_client_cache().
  * C has no client cache — no-op. */
 void reset_client_cache(void) {
-    hermes_log(LOG_DEBUG, "bedrock", "reset_client_cache: no-op in C");
+    slermes_log(LOG_DEBUG, "bedrock", "reset_client_cache: no-op in C");
 }
 
 /* PoP: invalidate_runtime_client @ agent/bedrock_adapter.py:invalidate_runtime_client */
 /* Port of Python bedrock_adapter.invalidate_runtime_client().
  * C has no client cache — always returns false. */
 bool invalidate_runtime_client(const char *region) {
-    hermes_log(LOG_DEBUG, "bedrock", "invalidate_runtime_client: region=%s (no-op in C)", region);
+    slermes_log(LOG_DEBUG, "bedrock", "invalidate_runtime_client: region=%s (no-op in C)", region);
     static bool no_cache = false;
     (void)region;
     return no_cache;
@@ -1578,7 +1578,7 @@ void bedrock_traceback_frames(void) {
      * (traceback.walk_stack). C stores the failing provider + HTTP status in
      * stream_diag_t instead, so this surface records that no Python frames
      * exist rather than silently pretending. */
-    hermes_log(LOG_DEBUG, "bedrock",
+    slermes_log(LOG_DEBUG, "bedrock",
                "traceback_frames: no Python frames (C diagnostics via stream_diag)");
 }
 
@@ -1587,7 +1587,7 @@ void bedrock_traceback_frames(void) {
  * Python-specific isinstance checks with boto3/urllib3 exception types.
  * C uses libhttp which handles connection errors internally. */
 bool is_stale_connection_error(void) {
-    hermes_log(LOG_DEBUG, "bedrock", "is_stale_connection_error: C handles connection errors internally");
+    slermes_log(LOG_DEBUG, "bedrock", "is_stale_connection_error: C handles connection errors internally");
     static bool handled_internally = false;
     return handled_internally;
 }
@@ -1629,7 +1629,7 @@ bool bedrock_is_stale_connection_error(const json_t *exc) {
  * Returns NULL — model discovery requires boto3/botocore.
  * C uses the static BEDROCK_CONTEXT_TABLE for known models. */
 char *bedrock_model_ids_or_none(void) {
-    hermes_log(LOG_DEBUG, "bedrock", "model_ids_or_none: live discovery not available in C");
+    slermes_log(LOG_DEBUG, "bedrock", "model_ids_or_none: live discovery not available in C");
     static char *no_models = NULL;
     return no_models;
 }
@@ -1640,7 +1640,7 @@ char *bedrock_model_ids_or_none(void) {
  * dynamic _discovery_cache has no entries to clear — reset is a logged no-op,
  * faithful to Python's test-hook contract (clear() on an empty map). */
 void reset_discovery_cache(void) {
-    hermes_log(LOG_DEBUG, "bedrock", "discovery cache reset (static table in C)");
+    slermes_log(LOG_DEBUG, "bedrock", "discovery cache reset (static table in C)");
 }
 
 /* Port of Python bedrock_adapter.discover_bedrock_models().
@@ -1648,7 +1648,7 @@ void reset_discovery_cache(void) {
  * C uses the static BEDROCK_CONTEXT_TABLE for known models. */
 /* PoP: bedrock_discover_models @ agent/bedrock_adapter.py:discover_bedrock_models */
 void *bedrock_discover_models(void) {
-    hermes_log(LOG_DEBUG, "bedrock", "discover_models: live discovery not available in C");
+    slermes_log(LOG_DEBUG, "bedrock", "discover_models: live discovery not available in C");
     static void *no_models = NULL;
     return no_models;
 }
@@ -1702,7 +1702,7 @@ json_t *bedrock_build_converse_kwargs(const char *model,
                 /* Sending toolConfig to non-tool-calling models (DeepSeek R1,
                  * reasoning-only) causes ValidationException retry loops —
                  * strip and warn (PR #7920 / #4346). */
-                hermes_log(LOG_WARNING, "bedrock",
+                slermes_log(LOG_WARNING, "bedrock",
                            "Model %s does not support tool calling - tools stripped",
                            model ? model : "");
                 json_free(converse_tools);
@@ -1724,7 +1724,7 @@ json_t *bedrock_build_converse_kwargs(const char *model,
 }
 
 void build_converse_kwargs(void) {
-    hermes_log(LOG_DEBUG, "bedrock",
+    slermes_log(LOG_DEBUG, "bedrock",
                "build_converse_kwargs superseded by "
                "bedrock_build_converse_kwargs() in this TU");
 }
@@ -1756,7 +1756,7 @@ json_t *call_converse(const char *model, const json_t *messages,
 }
 
 void call_converse_stream(void) {
-    hermes_log(LOG_DEBUG, "bedrock",
+    slermes_log(LOG_DEBUG, "bedrock",
                "streaming converse is driven by "
                "llm_chat_completion_stream with PROVIDER_OPS_BEDROCK");
 }

@@ -48,7 +48,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w31_adapter_c93276_p1.h"
 #include "noc_w31_adapter_c93276_p2.h"
 
@@ -781,10 +781,10 @@ json_t *w31_adapter_c93276_p2_corr_id(const json_t *counter, const json_t *now_m
     char *ms = ax_value_str(now_ms);
     if (counter && counter->type != JSON_NULL) {
         char *c = ax_value_str(counter);
-        snprintf(buf, sizeof buf, "hermes-%s-%s", c ? c : "0", ms ? ms : "0");
+        snprintf(buf, sizeof buf, "slermes-%s-%s", c ? c : "0", ms ? ms : "0");
         free(c);
     } else {
-        snprintf(buf, sizeof buf, "hermes-snd-%s", ms ? ms : "0");
+        snprintf(buf, sizeof buf, "slermes-snd-%s", ms ? ms : "0");
     }
     free(ms);
     return json_string(buf);
@@ -818,7 +818,7 @@ json_t *w31_adapter_c93276_p2_init_config(const json_t *env, const json_t *extra
     const char *env_auto = ax_env_str(env, "SIMPLEX_AUTO_ACCEPT");
     const char *group_env = ax_env_str(env, "SIMPLEX_GROUP_ALLOWED");
     const char *group_extra = ax_obj(extra) ? ax_str(json_obj_get(extra, "group_allowed")) : NULL;
-    const char *delay_env = ax_env_str(env, "HERMES_SIMPLEX_TEXT_BATCH_DELAY");
+    const char *delay_env = ax_env_str(env, "SLERMES_SIMPLEX_TEXT_BATCH_DELAY");
     char *ws_url;
     int auto_accept;
     double delay;

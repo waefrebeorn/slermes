@@ -18,7 +18,7 @@ struct json_t *w14_redactsecr_02f95a_multiline_fragments(const char *value);
 
 /* PoP: w14_redactsecr_02f95a_redact_exact @ agent/redact_secret_sources.py:redact_secret_source_values
  * Exact-substring scrub. `values` is the already-classified registered-value tuple
- * (longest first); the per-home registry and hermes_home_key() are injected seams. */
+ * (longest first); the per-home registry and slermes_home_key() are injected seams. */
 const char *w14_redactsecr_02f95a_redact_exact(const char *text, const struct json_t *values);
 
 #ifdef __cplusplus

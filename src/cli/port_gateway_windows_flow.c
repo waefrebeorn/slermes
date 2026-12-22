@@ -1,6 +1,6 @@
 /*
  * port_gateway_windows_flow.c — Windows gateway service FLOW cores of
- * hermes_cli/gateway_windows.py. Decision sequences, call order, branch
+ * slermes_cli/gateway_windows.py. Decision sequences, call order, branch
  * conditions and error/exit paths; all OS/process/registry I/O via the
  * universal seam (gww_seams_t.call). See include/port_gateway_windows_flow.h
  * for the seam name table. No I/O is performed here.
@@ -171,10 +171,10 @@ double gww_attested_create_time(const json_t *data, int pid, bool *present) {
 }
 
 /* ── _attested_pid_exited_cleanly ── */
-/* PoP: gww_attested_pid_exited_cleanly @ hermes_cli/gateway_windows.py:_attested_pid_exited_cleanly */
+/* PoP: gww_attested_pid_exited_cleanly @ slermes_cli/gateway_windows.py:_attested_pid_exited_cleanly */
 bool gww_attested_pid_exited_cleanly(int pid, bool create_time_present, double create_time,
                                      const char *home, const gww_seams_t *s) {
-    /* sentinel = get_lifecycle_sentinel_path(home or _hermes_home()) */
+    /* sentinel = get_lifecycle_sentinel_path(home or _slermes_home()) */
     const char *h = home;
     char *home_free = NULL;
     if (h) {
@@ -198,7 +198,7 @@ bool gww_attested_pid_exited_cleanly(int pid, bool create_time_present, double c
         h = home_free;
     } else {
         json_t *a = args0();
-        json_t *r = gww_call(s, "hermes_home", a);
+        json_t *r = gww_call(s, "slermes_home", a);
         json_free(a);
         if (gww_caught(r, "OSError")) { json_free(r); return false; }
         if (gww_raise_class(r)) { json_free(r); return create_time_present; }
@@ -267,7 +267,7 @@ bool gww_attested_pid_exited_cleanly(int pid, bool create_time_present, double c
 }
 
 /* ── _attested_dead ── */
-/* PoP: gww_attested_dead @ hermes_cli/gateway_windows.py:_attested_dead */
+/* PoP: gww_attested_dead @ slermes_cli/gateway_windows.py:_attested_dead */
 bool gww_attested_dead(const json_t *attested, const json_t *current_pids,
                        const json_t *data, const char *home, const gww_seams_t *s) {
     if (jtruth(current_pids)) return false;
@@ -284,7 +284,7 @@ bool gww_attested_dead(const json_t *attested, const json_t *current_pids,
 }
 
 /* ── attested_death_generation ── */
-/* PoP: gww_attested_death_generation @ hermes_cli/gateway_windows.py:attested_death_generation */
+/* PoP: gww_attested_death_generation @ slermes_cli/gateway_windows.py:attested_death_generation */
 char *gww_attested_death_generation(const json_t *current_pids, const char *home,
                                     const gww_seams_t *s) {
     json_t *a = args0();
@@ -309,7 +309,7 @@ char *gww_attested_death_generation(const json_t *current_pids, const char *home
 }
 
 /* ── _consume_start_attestation ── */
-/* PoP: gww_consume_start_attestation @ hermes_cli/gateway_windows.py:_consume_start_attestation */
+/* PoP: gww_consume_start_attestation @ slermes_cli/gateway_windows.py:_consume_start_attestation */
 void gww_consume_start_attestation(const char *generation, const char *home,
                                    const gww_seams_t *s) {
     json_t *a = args0();
@@ -330,7 +330,7 @@ void gww_consume_start_attestation(const char *generation, const char *home,
 }
 
 /* ── _remove_startup_entries ── */
-/* PoP: gww_remove_startup_entries @ hermes_cli/gateway_windows.py:_remove_startup_entries */
+/* PoP: gww_remove_startup_entries @ slermes_cli/gateway_windows.py:_remove_startup_entries */
 json_t *gww_remove_startup_entries(const gww_seams_t *s) {
     json_t *done = json_array();
     json_t *warnings = json_array();
@@ -375,7 +375,7 @@ json_t *gww_remove_startup_entries(const gww_seams_t *s) {
 }
 
 /* ── redundant_autostart_entries ── */
-/* PoP: gww_redundant_autostart_entries @ hermes_cli/gateway_windows.py:redundant_autostart_entries */
+/* PoP: gww_redundant_autostart_entries @ slermes_cli/gateway_windows.py:redundant_autostart_entries */
 json_t *gww_redundant_autostart_entries(const gww_seams_t *s) {
     /* live builds the (entry, legacy) tuple first, then filters by exists(). */
     const char *names[2] = {"get_startup_entry_path", "legacy_startup_entry_path"};
@@ -414,7 +414,7 @@ json_t *gww_redundant_autostart_entries(const gww_seams_t *s) {
 }
 
 /* ── reconcile_autostart_launchers ── */
-/* PoP: gww_reconcile_autostart_launchers @ hermes_cli/gateway_windows.py:reconcile_autostart_launchers */
+/* PoP: gww_reconcile_autostart_launchers @ slermes_cli/gateway_windows.py:reconcile_autostart_launchers */
 json_t *gww_reconcile_autostart_launchers(const gww_seams_t *s) {
     json_t *ta = args0();
     json_t *tr = gww_call(s, "is_task_registered", ta);
@@ -515,7 +515,7 @@ json_t *gww_reconcile_autostart_launchers(const gww_seams_t *s) {
 }
 
 /* ── _start_or_report_running ── */
-/* PoP: gww_start_or_report_running @ hermes_cli/gateway_windows.py:_start_or_report_running */
+/* PoP: gww_start_or_report_running @ slermes_cli/gateway_windows.py:_start_or_report_running */
 void gww_start_or_report_running(const json_t *running_pids, const gww_seams_t *s) {
     json_t *pids = NULL;
     bool owned = false;
@@ -550,7 +550,7 @@ void gww_start_or_report_running(const json_t *running_pids, const gww_seams_t *
 }
 
 /* ── _offer_elevated_install ── */
-/* PoP: gww_offer_elevated_install @ hermes_cli/gateway_windows.py:_offer_elevated_install */
+/* PoP: gww_offer_elevated_install @ slermes_cli/gateway_windows.py:_offer_elevated_install */
 bool gww_offer_elevated_install(const char *headline, bool force, bool start_now,
                                 bool start_on_login, const gww_seams_t *s) {
     se_print(s, headline);
@@ -572,11 +572,11 @@ bool gww_offer_elevated_install(const char *headline, bool force, bool start_now
         bool ok = jtruth(lr);
         json_free(lr);
         if (ok) {
-            se_print(s, "✓ Launched elevated Hermes gateway install prompt.");
+            se_print(s, "✓ Launched elevated Slermes gateway install prompt.");
             if (start_now)
                 se_print(s, "  Approve the Windows UAC prompt; the elevated install will start the gateway afterwards.");
             else
-                se_print(s, "  Approve the Windows UAC prompt, then run: hermes gateway status");
+                se_print(s, "  Approve the Windows UAC prompt, then run: slermes gateway status");
             return true;
         }
         se_print(s, "⚠ Falling back to Startup folder because elevation was unavailable or cancelled.");
@@ -587,7 +587,7 @@ bool gww_offer_elevated_install(const char *headline, bool force, bool start_now
 }
 
 /* ── reconcile_scheduled_task ── */
-/* PoP: gww_reconcile_scheduled_task @ hermes_cli/gateway_windows.py:reconcile_scheduled_task */
+/* PoP: gww_reconcile_scheduled_task @ slermes_cli/gateway_windows.py:reconcile_scheduled_task */
 bool gww_reconcile_scheduled_task(const char *task_name, const gww_seams_t *s) {
     json_t *da = args0();
     aset_s(da, "task_name", task_name);
@@ -632,12 +632,12 @@ bool gww_reconcile_scheduled_task(const char *task_name, const gww_seams_t *s) {
     se_print(s, line);
     free(line);
     json_free(ir);
-    if (!ok) se_print(s, "  Repair manually: hermes gateway install");
+    if (!ok) se_print(s, "  Repair manually: slermes gateway install");
     return ok;
 }
 
 /* ── _live_gateway_pids ── */
-/* PoP: gww_live_gateway_pids @ hermes_cli/gateway_windows.py:_live_gateway_pids */
+/* PoP: gww_live_gateway_pids @ slermes_cli/gateway_windows.py:_live_gateway_pids */
 json_t *gww_live_gateway_pids(bool all_profiles, const char *home,
                               bool pid_filter_present, const gww_seams_t *s) {
     json_t *pids = json_array();
@@ -675,7 +675,7 @@ json_t *gww_live_gateway_pids(bool all_profiles, const char *home,
 }
 
 /* ── _gateway_pid_identities ── */
-/* PoP: gww_gateway_pid_identities @ hermes_cli/gateway_windows.py:_gateway_pid_identities */
+/* PoP: gww_gateway_pid_identities @ slermes_cli/gateway_windows.py:_gateway_pid_identities */
 json_t *gww_gateway_pid_identities(const json_t *pids, const gww_seams_t *s) {
     json_t *out = json_object();
     json_t *ia = args0();

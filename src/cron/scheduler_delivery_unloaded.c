@@ -4,7 +4,7 @@
  *   moved_platform_hint, _primary_registration, _moved_platform_ref
  *
  * Seam model: every lazy import of the reference is one sdu_seam(io, name, args) call, traced by NAME on
- * io->trace (see include/hermes_scheduler_delivery_unloaded.h for the name -> import table). Results are
+ * io->trace (see include/slermes_scheduler_delivery_unloaded.h for the name -> import table). Results are
  * caller-owned; args are freed by the seam. A raise arrives as {"__raise__","message"}; these defs have no
  * exception channel in C, so a raise reads as the seam's absent value (documented per function).
  *
@@ -20,8 +20,8 @@
 #include <stdarg.h>
 #include <ctype.h>
 
-#include "hermes_json.h"
-#include "hermes_scheduler_delivery_unloaded.h"
+#include "slermes_json.h"
+#include "slermes_scheduler_delivery_unloaded.h"
 
 /* ── reference constants (cron/scheduler_delivery.py:33,38 and scheduler_delivery_unloaded.py:19) ──── */
 static const char *const SDU_KNOWN_DEFAULT[]    = {"webhook"};
@@ -124,10 +124,10 @@ static int sdu_cmp_str(const void *a, const void *b) {
 }
 
 /* 1. _saved_home_channel(platform_name) -> dict
- *    block = _merged_platform_block(get_hermes_home(), platform_name)
+ *    block = _merged_platform_block(get_slermes_home(), platform_name)
  *    return home if isinstance(home, dict) and home.get("chat_id") else {}      */
 json_t *sdu_saved_home_channel(sdu_io_t *io, const char *platform_name) {
-    json_t *home = sdu_seam(io, "get_hermes_home", sdu_obj());
+    json_t *home = sdu_seam(io, "get_slermes_home", sdu_obj());
     json_t *a = sdu_obj();
     json_set(a, "home", json_copy(home));
     json_set(a, "platform", json_string(platform_name ? platform_name : ""));
@@ -159,9 +159,9 @@ json_t *sdu_unloaded_home_platforms(sdu_io_t *io) {
     }
     json_free(lc);
 
-    /* saved = sorted(n for n, block in platform_blocks(get_hermes_home(), also=moved).items()
+    /* saved = sorted(n for n, block in platform_blocks(get_slermes_home(), also=moved).items()
      *                if isinstance(block.get("home_channel"), dict) and block["home_channel"].get("chat_id")) */
-    json_t *home = sdu_seam(io, "get_hermes_home", sdu_obj());
+    json_t *home = sdu_seam(io, "get_slermes_home", sdu_obj());
     json_t *a = sdu_obj();
     json_set(a, "home", json_copy(home));
     json_set(a, "also", json_copy(moved));
@@ -223,7 +223,7 @@ char *sdu_unloaded_home_error(sdu_io_t *io, const char *platform_name) {
     sdu_buf_t b = {0};
     sdu_buf_addf(&b, "%s home channel skipped: no loaded plugin provides the platform", name);
     if (remedy) sdu_buf_add(&b, remedy);
-    else sdu_buf_addf(&b, ". Install or enable the plugin that provides '%s' (`hermes plugins list`)", name);
+    else sdu_buf_addf(&b, ". Install or enable the plugin that provides '%s' (`slermes plugins list`)", name);
     sdu_buf_addf(&b, ", or remove platforms.%s.home_channel from config.yaml", name);
     json_free(hint);
     return sdu_buf_take(&b);
@@ -265,11 +265,11 @@ json_t *sdu_moved_platform_hint(sdu_io_t *io, const char *platform_name) {
 
 /* 6. _primary_registration(platform_key) -> PlatformEntry | None */
 json_t *sdu_primary_registration(sdu_io_t *io, const char *platform_key) {
-    json_t *root = sdu_seam(io, "get_default_hermes_root", sdu_obj());
+    json_t *root = sdu_seam(io, "get_default_slermes_root", sdu_obj());
     json_t *a = sdu_obj();
     json_set(a, "root", json_copy(root));
     json_free(root);
-    json_t *scope = sdu_seam(io, "hermes_home_key", a);
+    json_t *scope = sdu_seam(io, "slermes_home_key", a);
     json_t *a2 = sdu_obj();
     json_set(a2, "platform", json_string(platform_key ? platform_key : ""));
     json_set(a2, "scope", json_copy(scope));

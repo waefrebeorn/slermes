@@ -1,5 +1,5 @@
 /*
- * relay_cwd.c — real C11 port of upstream Hermes agent/relay_cwd.py.
+ * relay_cwd.c — real C11 port of upstream Slermes agent/relay_cwd.py.
  *
  * PoP: relaycwd_clean @ agent/relay_cwd.py:_clean_cwd
  * PoP: relaycwd_resolve @ agent/relay_cwd.py:resolve_relay_scope_cwds

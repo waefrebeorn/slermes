@@ -1,6 +1,6 @@
 /*
  * noc_w25_gatewaycon_1c907d.h - C surface for upstream
- * hermes_cli/gateway_connections_probe.py (gate w25_gatewaycon_1c907d).
+ * slermes_cli/gateway_connections_probe.py (gate w25_gatewaycon_1c907d).
  *
  * The pure decision core of the Webapp's Test button: which credential headers
  * a saved gateway entry yields (token mode, oauth mode), and what one
@@ -12,7 +12,7 @@
 #define NOC_W25_GATEWAYCON_1C907D_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

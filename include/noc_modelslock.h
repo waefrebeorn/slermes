@@ -7,12 +7,12 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: modelslock_provider_models_cache_lock @ hermes_cli/models_cache_lock.py:provider_models_cache_lock
+/* PoP: modelslock_provider_models_cache_lock @ slermes_cli/models_cache_lock.py:provider_models_cache_lock
  * The lock spec derived from `path`: the sibling .lock path, the 10s timeout
  * and the exact timeout message. Paths are normalized to Windows separators. */
 struct json_t *modelslock_lock_spec(const char *path);
 
-/* PoP: modelslock_write_under_cache_lock @ hermes_cli/models_cache_lock.py:write_under_cache_lock
+/* PoP: modelslock_write_under_cache_lock @ slermes_cli/models_cache_lock.py:write_under_cache_lock
  * `raise_kind` selects what the injected write()/lock does:
  *   none | write_oserror | write_timeouterror | write_valueerror
  *   lock_oserror | lock_timeouterror | lock_valueerror

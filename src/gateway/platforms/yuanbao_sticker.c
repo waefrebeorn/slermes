@@ -9,8 +9,8 @@
  * provides the Python-named entry points that delegate to it. No "N/A":
  * sticker send is real (the protocol transport), not a missing feature.
  */
-#include "hermes_core_types.h"
-#include "hermes_gateway_yuanbao.h"
+#include "slermes_core_types.h"
+#include "slermes_gateway_yuanbao.h"
 
 /* Port of Python: YuanbaoSticker.send_sticker(to_uid, sticker_id, conv_id).
  * The C transport adds sticker_name/package_id/width/height; conv_id is

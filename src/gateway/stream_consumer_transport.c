@@ -1,5 +1,5 @@
 /*
- * stream_consumer_transport.c - C11 port of upstream Hermes
+ * stream_consumer_transport.c - C11 port of upstream Slermes
  * gateway/stream_consumer_transport.py (gates w31_streamcons_1c03c4_p1 / _p2).
  *
  * PoP: cn_1c03c4c0d9_constants @ gateway/stream_consumer_transport.py:<module-constants>
@@ -36,7 +36,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_1c03c4c0d9.h"
 #include "noc_w31_streamcons_1c03c4_p1.h"
 #include "noc_w31_streamcons_1c03c4_p2.h"

@@ -4,7 +4,7 @@
  * ActionResult verdict as JSON. */
 #ifndef NOC_W19_CUABACKEND_3D8B54_H
 #define NOC_W19_CUABACKEND_3D8B54_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -1,5 +1,5 @@
-#ifndef HERMES_TERMINAL_BREADCRUMBS_PURE_H
-#define HERMES_TERMINAL_BREADCRUMBS_PURE_H
+#ifndef SLERMES_TERMINAL_BREADCRUMBS_PURE_H
+#define SLERMES_TERMINAL_BREADCRUMBS_PURE_H
 
 #include <stddef.h>
 
@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* Pure helpers ported from hermes_cli/terminal_breadcrumbs.py.
+/* Pure helpers ported from slermes_cli/terminal_breadcrumbs.py.
  * tbr_sanitize returns a malloc'd string (free()). */
 
 char *tbr_sanitize(const char *raw);
@@ -31,4 +31,4 @@ void tbr_prune_stale(const char *dir, double now);
 }
 #endif
 
-#endif /* HERMES_TERMINAL_BREADCRUMBS_PURE_H */
+#endif /* SLERMES_TERMINAL_BREADCRUMBS_PURE_H */

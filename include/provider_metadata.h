@@ -1,5 +1,5 @@
 /*
- * provider_metadata.h — Provider/model metadata for Hermes C (P85).
+ * provider_metadata.h — Provider/model metadata for Slermes C (P85).
  *
  * Defines model capabilities, context windows, and pricing.
  * Used by budget tracking, model selection, and agent loop.
@@ -8,7 +8,7 @@
 #ifndef PROVIDER_METADATA_H
 #define PROVIDER_METADATA_H
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -128,7 +128,7 @@ char *provider_derive_api_key_name(const char *provider_name, const char *base_u
 /* Check if a model supports vision, respecting the config override.
  * If supports_vision override is set (true), returns true regardless of metadata.
  * If supports_vision override is unset (false), delegates to model_metadata.
- * The override comes from model.supports_vision YAML key or HERMES_SUPPORTS_VISION env var.
+ * The override comes from model.supports_vision YAML key or SLERMES_SUPPORTS_VISION env var.
  * provider_cfg can be NULL (no override). */
 bool model_supports_vision(const char *model_name, const provider_config_t *provider_cfg);
 
@@ -149,10 +149,10 @@ int lookup_models_dev_context(const char *provider, const char *model);
  * model_metadata_list_json). Returns malloc'd string, caller must free(). */
 char *models_dev_list_json(void);
 
-/* Resolve a Hermes provider name to a models.dev provider ID.
+/* Resolve a Slermes provider name to a models.dev provider ID.
  * Maps e.g. "openai-codex" → "openai", "copilot" → "github-copilot".
  * If no mapping found, returns the input provider name (same string pointer). */
-const char *models_dev_resolve_hermes_provider(const char *provider);
+const char *models_dev_resolve_slermes_provider(const char *provider);
 
 /* Get model capabilities from models.dev data as JSON string.
  * Returns malloc'd JSON with: supports_tools, supports_vision, supports_reasoning,
@@ -277,12 +277,12 @@ int extract_first_int(const json_t *payload, const char **keys);
  * Port of Python model_metadata.estimate_tokens_rough(). */
 int estimate_tokens_rough(const char *text);
 
-/* Resolve HERMES_VERIFY_SSL env var for HTTP client verification.
+/* Resolve SLERMES_VERIFY_SSL env var for HTTP client verification.
  * Port of Python model_metadata._resolve_requests_verify().
  * Returns 1 (verify), 0 (skip verify), or -1 (custom CA bundle path). */
 int resolve_requests_verify(void);
 
-/* Return custom CA bundle path from HERMES_VERIFY_SSL env var, or NULL. */
+/* Return custom CA bundle path from SLERMES_VERIFY_SSL env var, or NULL. */
 const char *provider_requests_verify_path(void);
 
 /* Extract context length from a model metadata payload JSON object.
@@ -341,7 +341,7 @@ extern const int CONTEXT_PROBE_TIERS[CONTEXT_PROBE_TIER_COUNT];
 /* Default context length when no detection method succeeds (256K). */
 #define DEFAULT_FALLBACK_CONTEXT CONTEXT_PROBE_TIERS[0]
 
-/* Minimum context length required to run Hermes Agent (64K). */
+/* Minimum context length required to run Slermes Agent (64K). */
 #define MINIMUM_CONTEXT_LENGTH 64000
 
 /* Return the next lower probe tier, or -1 if already at minimum.
@@ -350,7 +350,7 @@ int get_next_probe_tier(int current_length);
 
 /* ---- Context length cache ---- */
 
-/* Get path to context length cache file ({hermes_home}/context_length_cache.yaml). */
+/* Get path to context length cache file ({slermes_home}/context_length_cache.yaml). */
 void provider_context_cache_path(char *buf, size_t sz);
 
 /* Load context length cache from disk.

@@ -1,5 +1,5 @@
 /*
- * unreachable_retry.c — C port of upstream Hermes cron/unreachable_retry.py.
+ * unreachable_retry.c — C port of upstream Slermes cron/unreachable_retry.py.
  *
  * PoP: unreachable_retry_enabled @ cron/unreachable_retry.py:retry_enabled
  * PoP: unreachable_is_retry_fire @ cron/unreachable_retry.py:is_retry_fire
@@ -11,7 +11,7 @@
  * imports are explicit fixture seams (see the matching oracle).
  */
 #include "noc_w8_unreachable_01eb9c.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

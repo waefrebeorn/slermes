@@ -10,7 +10,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_gateway_weixin.h"
+#include "slermes_gateway_weixin.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -21,10 +21,10 @@ static char *lowerdup(const char *s) {
 }
 
 /* PoP: wx2_init @ plugins/platforms/weixin/adapter.py:__init__ */
-char *wx2_init(const char *hermes_home) {
+char *wx2_init(const char *slermes_home) {
     /* Python: account-dir cache store. */
-    if (!hermes_home) return NULL;
-    printf("weixin cache store initialized (%s)\n", hermes_home);
+    if (!slermes_home) return NULL;
+    printf("weixin cache store initialized (%s)\n", slermes_home);
     return strdup("{}");
 }
 
@@ -33,7 +33,7 @@ int wx2_restore(const char *account_id) {
     /* Python: restore cache from disk. */
     if (!account_id) return -1;
     char *path = NULL;
-    asprintf(&path, "%s/weixin_cache_%s.json", getenv("HERMES_HOME") ? getenv("HERMES_HOME") : ".",
+    asprintf(&path, "%s/weixin_cache_%s.json", getenv("SLERMES_HOME") ? getenv("SLERMES_HOME") : ".",
              account_id);
     FILE *f = fopen(path, "r");
     int rc = f ? 0 : -1;
@@ -46,7 +46,7 @@ int wx2_restore(const char *account_id) {
 int wx2_persist(const char *account_id, const char *payload_json) {
     /* Python: prefix-stripped payload write. */
     if (!account_id || !payload_json) return -1;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char *path = NULL;
     asprintf(&path, "%s/weixin_cache_%s.json", home ? home : ".", account_id);
     FILE *w = fopen(path, "w");

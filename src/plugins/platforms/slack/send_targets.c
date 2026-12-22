@@ -1,5 +1,5 @@
 /*
- * send_targets.c — faithful C11 port of upstream Hermes
+ * send_targets.c — faithful C11 port of upstream Slermes
  * plugins/platforms/slack/send_targets.py (gate sltarget).
  * PoP: sltarget_parse_send_target @ plugins/platforms/slack/send_targets.py:_parse_send_target
  */

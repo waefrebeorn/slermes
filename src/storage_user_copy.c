@@ -16,8 +16,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define SU_DOCTOR "Run `hermes {profile_arg}doctor --fix` to diagnose and repair."
-#define SU_DOCS_URL "https://hermes-agent.nousresearch.com/docs/user-guide/session-storage-recovery"
+#define SU_DOCTOR "Run `slermes {profile_arg}doctor --fix` to diagnose and repair."
+#define SU_DOCS_URL "https://slermes-agent.nousresearch.com/docs/user-guide/session-storage-recovery"
 
 typedef struct {
     const char *cause;
@@ -28,9 +28,9 @@ typedef struct {
 
 static const SuFailure SU_FAILURES[] = {
     {"locked", "storage_locked",
-     "the session database is locked by another Hermes process",
-     "Wait a moment and try again; if it persists, stop the other Hermes process "
-     "(`hermes {profile_arg}gateway stop`)."},
+     "the session database is locked by another Slermes process",
+     "Wait a moment and try again; if it persists, stop the other Slermes process "
+     "(`slermes {profile_arg}gateway stop`)."},
     {"disk_full", "disk_full",
      "the disk is full",
      "Free some disk space, then try again."},
@@ -39,25 +39,25 @@ static const SuFailure SU_FAILURES[] = {
      SU_DOCTOR},
     {"corrupt", "storage_corrupt",
      "the session database file is damaged",
-     SU_DOCTOR " Recovery: `hermes {profile_arg}sessions recover --source <state.db> --inspect-only`."},
+     SU_DOCTOR " Recovery: `slermes {profile_arg}sessions recover --source <state.db> --inspect-only`."},
     {"session_row_missing", "storage_session_missing",
      "this session's database row was deleted while the chat was still open "
      "and could not be recreated",
-     "Try again; if it persists, run `hermes {profile_arg}doctor`."},
+     "Try again; if it persists, run `slermes {profile_arg}doctor`."},
     {"fts_index", "storage_index_corrupt",
      "the session search index is damaged (the messages themselves are intact)",
-     "Run `hermes {profile_arg}doctor --fix` (or `hermes {profile_arg}sessions repair`) "
+     "Run `slermes {profile_arg}doctor --fix` (or `slermes {profile_arg}sessions repair`) "
      "to rebuild it."},
     {"replaced", "storage_replaced",
-     "the session database file was replaced while Hermes was running",
-     "Stop Hermes (`hermes {profile_arg}gateway stop`), run `hermes {profile_arg}doctor`, "
+     "the session database file was replaced while Slermes was running",
+     "Stop Slermes (`slermes {profile_arg}gateway stop`), run `slermes {profile_arg}doctor`, "
      "then start it again."},
     {"deleted_wal", "storage_replaced",
-     "another Hermes process still holds an old copy of the session database's "
-     "write-ahead log, so Hermes stopped writing to keep the file safe",
-     "Nothing is lost. Quit every Hermes process on this profile (Desktop app, "
-     "`hermes {profile_arg}gateway stop`, dashboard, cron), run `hermes {profile_arg}doctor` "
-     "\xe2\x80\x94 it names any process still holding the log \xe2\x80\x94 then start Hermes again. "
+     "another Slermes process still holds an old copy of the session database's "
+     "write-ahead log, so Slermes stopped writing to keep the file safe",
+     "Nothing is lost. Quit every Slermes process on this profile (Desktop app, "
+     "`slermes {profile_arg}gateway stop`, dashboard, cron), run `slermes {profile_arg}doctor` "
+     "\xe2\x80\x94 it names any process still holding the log \xe2\x80\x94 then start Slermes again. "
      "Do not run `doctor --fix` or delete any state.db files while they run. Guide: " SU_DOCS_URL},
     {"compression", "storage_busy",
      "another process is compressing this session",
@@ -66,7 +66,7 @@ static const SuFailure SU_FAILURES[] = {
      "this session was rotated by context compression",
      "Refresh the client (or start a new turn) and send your message again."},
     {"turn_lease", "storage_busy",
-     "another Hermes process took over this session",
+     "another Slermes process took over this session",
      "Wait for it to finish, then send your message again."},
     {"unknown", "storage_unavailable",
      "the session database could not be opened",

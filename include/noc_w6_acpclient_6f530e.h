@@ -1,12 +1,12 @@
 #ifndef NOC_W6_ACPCLIENT_6F530E_H
 #define NOC_W6_ACPCLIENT_6F530E_H
 
-/* Port of upstream Hermes agent/acp_client.py -- the pure JSON-RPC / session
+/* Port of upstream Slermes agent/acp_client.py -- the pure JSON-RPC / session
  * model shaping helpers. The subprocess/session machinery is not ported; the
  * `disabled` callable parameter is implemented as its default (_never_disabled).
  * Every exported symbol is prefixed with the gate id to avoid collisions.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #define W6_ACPCLIENT_6F530E_DEFAULT_TIMEOUT_SECONDS 900.0
 

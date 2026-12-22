@@ -1,5 +1,5 @@
 /*
- * browser_harness_dirs.c - C home for upstream Hermes tools/browser_harness_dirs.py.
+ * browser_harness_dirs.c - C home for upstream Slermes tools/browser_harness_dirs.py.
  * PoP: w14_browserhar_09a2c6_daemon_identity @ tools/browser_harness_dirs.py:daemon_identity
  * PoP: w14_browserhar_09a2c6_daemon_env @ tools/browser_harness_dirs.py:daemon_env
  * PoP: w14_browserhar_09a2c6_socket_dir_budget @ tools/browser_harness_dirs.py:socket_dir_budget
@@ -11,7 +11,7 @@
  * environment values arrive as JSON (no process env is read): the harness
  * resolves dirs against the child env, so fixtures carry HOME etc. explicitly.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

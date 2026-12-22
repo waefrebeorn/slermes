@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include <sys/stat.h>
-#include "hermes_json.h"   /* json_t */
+#include "slermes_json.h"   /* json_t */
 
 #define COPY_BUF_SIZE 65536
 

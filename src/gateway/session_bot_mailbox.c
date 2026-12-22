@@ -1,5 +1,5 @@
 /*
- * session_bot_mailbox.c - C port of upstream Hermes gateway/session_bot_mailbox.py
+ * session_bot_mailbox.c - C port of upstream Slermes gateway/session_bot_mailbox.py
  *
  * PoP: w14_sessionbot_ecd66b_write_receipt @ gateway/session_bot_mailbox.py:_write_receipt
  * PoP: w14_sessionbot_ecd66b_withdraw_pin @ gateway/session_bot_mailbox.py:_withdraw_pin
@@ -11,7 +11,7 @@
  * as `current` and the decisions (conflict / merge / pin transitions) are pure.
  */
 #include "noc_w14_sessionbot_ecd66b.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -93,7 +93,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -591,8 +591,8 @@ static json_t *fa2__handle_approval_card_action(fa2_ctx_t *ctx, const json_t *ar
         json_t *ra = fa2_args(); fa2_set_null(ra, "card_data");
         return fa2_call(ctx, "_card_response", ra);
     }
-    /* choice = _APPROVAL_CHOICE_MAP.get(action_value.get("hermes_action"), "deny") */
-    const char *ha = fa2_str(action_value ? json_obj_get(action_value, "hermes_action") : NULL);
+    /* choice = _APPROVAL_CHOICE_MAP.get(action_value.get("slermes_action"), "deny") */
+    const char *ha = fa2_str(action_value ? json_obj_get(action_value, "slermes_action") : NULL);
     const char *choice = "deny";
     if (ha) {
         if (strcmp(ha, "approve_once") == 0) choice = "once";
@@ -705,8 +705,8 @@ static json_t *fa2__handle_update_prompt_card_action(fa2_ctx_t *ctx, const json_
         json_t *ra = fa2_args(); fa2_set_null(ra, "card_data");
         return fa2_call(ctx, "_card_response", ra);
     }
-    /* answer = str(action_value.get("hermes_update_prompt_action", "") or "").strip().lower() */
-    char *raw = fa2_str_or_empty(action_value ? json_obj_get(action_value, "hermes_update_prompt_action") : NULL);
+    /* answer = str(action_value.get("slermes_update_prompt_action", "") or "").strip().lower() */
+    char *raw = fa2_str_or_empty(action_value ? json_obj_get(action_value, "slermes_update_prompt_action") : NULL);
     char *stripped = fa2_strip(raw);
     char *answer = fa2_lower_ascii(stripped);
     free(raw); free(stripped);
@@ -974,7 +974,7 @@ static json_t *fa2__on_card_action_trigger(fa2_ctx_t *ctx, const json_t *args) {
          * Each handler is a LITERAL fa2_call site so the oracle's seam-name
          * regex captures it. args = {event, action_value, loop}. */
         json_t *hav = av ? json_copy(av) : json_object();   /* live {} when falsy */
-        if (fa2_truthy(av ? json_obj_get(av, "hermes_action") : NULL)) {
+        if (fa2_truthy(av ? json_obj_get(av, "slermes_action") : NULL)) {
             json_t *ha = fa2_args();
             fa2_set_copy(ha, "event", event);
             json_set(ha, "action_value", json_copy(hav));
@@ -982,7 +982,7 @@ static json_t *fa2__on_card_action_trigger(fa2_ctx_t *ctx, const json_t *args) {
             json_free(hav);
             return fa2_call(ctx, "_handle_approval_card_action", ha);
         }
-        if (fa2_truthy(av ? json_obj_get(av, "hermes_update_prompt_action") : NULL)) {
+        if (fa2_truthy(av ? json_obj_get(av, "slermes_update_prompt_action") : NULL)) {
             json_t *ha = fa2_args();
             fa2_set_copy(ha, "event", event);
             json_set(ha, "action_value", json_copy(hav));
@@ -990,7 +990,7 @@ static json_t *fa2__on_card_action_trigger(fa2_ctx_t *ctx, const json_t *args) {
             json_free(hav);
             return fa2_call(ctx, "_handle_update_prompt_card_action", ha);
         }
-        if (fa2_truthy(av ? json_obj_get(av, "hermes_clarify_action") : NULL)) {
+        if (fa2_truthy(av ? json_obj_get(av, "slermes_clarify_action") : NULL)) {
             json_t *ha = fa2_args();
             fa2_set_copy(ha, "event", event);
             json_set(ha, "action_value", json_copy(hav));
@@ -998,7 +998,7 @@ static json_t *fa2__on_card_action_trigger(fa2_ctx_t *ctx, const json_t *args) {
             json_free(hav);
             return fa2_call(ctx, "_handle_clarify_card_action", ha);
         }
-        if (fa2_truthy(av ? json_obj_get(av, "hermes_choice_picker_action") : NULL)) {
+        if (fa2_truthy(av ? json_obj_get(av, "slermes_choice_picker_action") : NULL)) {
             json_t *ha = fa2_args();
             fa2_set_copy(ha, "event", event);
             json_set(ha, "action_value", json_copy(hav));

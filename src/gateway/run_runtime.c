@@ -13,7 +13,7 @@
  * publishing side effect is irrelevant to the JSON differential harness.
  */
 #include "noc_w7_runruntime_baa593.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

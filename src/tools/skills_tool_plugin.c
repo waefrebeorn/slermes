@@ -1,5 +1,5 @@
 /*
- * skills_tool_plugin.c — C home for upstream Hermes tools/skills_tool_plugin.py.
+ * skills_tool_plugin.c — C home for upstream Slermes tools/skills_tool_plugin.py.
  * PoP: w11_skillstool_c957bf_json @ tools/skills_tool_plugin.py:_json
  * PoP: w11_skillstool_c957bf_fail @ tools/skills_tool_plugin.py:_fail
  * PoP: w11_skillstool_c957bf_truncate_description @ tools/skills_tool_plugin.py:_truncate_description
@@ -7,7 +7,7 @@
  * The filesystem-serving half stays in Python. These three are the pure
  * response-serialization and description-limiting helpers.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

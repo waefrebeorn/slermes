@@ -142,7 +142,7 @@ char *codex_rename_client_web_search_for_xai(const char *response_tools_json) {
         if (name && name->type == JSON_STRING && strcmp(name->str_val, "web_search") == 0) {
             /* Rename to alias */
             json_t *aliased = json_copy(tool);
-            json_set(aliased, "name", json_string("hermes_web_search"));
+            json_set(aliased, "name", json_string("slermes_web_search"));
             json_append(result, aliased);
         } else {
             json_append(result, json_copy(tool));

@@ -15,7 +15,7 @@
 #include <netinet/in.h>
 #include <sys/stat.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "truthy.h"
 
 /* Python module-level trim constants (tools/transcription_tools.py). */

@@ -1,5 +1,5 @@
 /*
- * clarify.c — Clarify tool for Hermes C.
+ * clarify.c — Clarify tool for Slermes C.
  * Asks user a question with optional multiple-choice options.
  * Returns user's response.
  *
@@ -20,9 +20,9 @@
  *                  blocks on pthread condvar until user responds or timeout.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

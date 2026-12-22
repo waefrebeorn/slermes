@@ -1,5 +1,5 @@
 /*
- * session_mutation_policy.c — C11 port of upstream Hermes
+ * session_mutation_policy.c — C11 port of upstream Slermes
  * gateway/session_mutation_policy.py (gate w25_sessionmut_836d46).
  *
  * PoP: w25_sessionmut_836d46_edit_policy @ gateway/session_mutation_policy.py:prepare_edit_policy

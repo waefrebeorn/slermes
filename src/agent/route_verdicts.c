@@ -1,6 +1,6 @@
 /*
  * route_verdicts.c — C11 port of the pure per-route verdict core of upstream
- * Hermes agent/route_verdicts.py.
+ * Slermes agent/route_verdicts.py.
  *
  * PoP: w7_routeverdic_40e4a2_route_visit @ agent/route_verdicts.py:route_visit
  * PoP: w7_routeverdic_40e4a2_snapshot @ agent/route_verdicts.py:snapshot_route_verdicts

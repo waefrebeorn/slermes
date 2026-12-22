@@ -4,7 +4,7 @@ struct json_t;
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* PoP: w11_statusrepo_0555a2_status_lines @ hermes_cli/status_report.py:status_lines
+/* PoP: w11_statusrepo_0555a2_status_lines @ slermes_cli/status_report.py:status_lines
  * fields: JSON object of pre-formatted status values; keys: JSON array of field
  * names in the order to render. Returns a JSON array of "Label: value" strings.
  * Empty title is skipped; model renders "model (provider)" with the module's

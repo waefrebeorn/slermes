@@ -1,6 +1,6 @@
 /*
  * noc_w25_gatewayrun_b1c386.h - C surface for upstream
- * hermes_cli/gateway_runtime_multiplex.py (gate w25_gatewayrun_b1c386).
+ * slermes_cli/gateway_runtime_multiplex.py (gate w25_gatewayrun_b1c386).
  *
  * Which daemon a named-profile client must start when nothing serves its home.
  * The profile layout on disk, ``config.yaml`` (``gateway.standalone`` /
@@ -13,13 +13,13 @@
 #define NOC_W25_GATEWAYRUN_B1C386_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* hermes_cli.profiles.normalize_profile_name: strip, the ``default`` alias
+/* slermes_cli.profiles.normalize_profile_name: strip, the ``default`` alias
  * matched case-insensitively, every other id lowercased.  A non-string name, or
  * one that strips to nothing, raises ValueError (reported as {"__error__":...}). */
 json_t *w25_gatewayrun_b1c386_normalize_name(const json_t *name);

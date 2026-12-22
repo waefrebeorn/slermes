@@ -1,5 +1,5 @@
 /*
- * rpc_dispatch.c — C home for upstream Hermes tui_gateway/rpc_dispatch.py.
+ * rpc_dispatch.c — C home for upstream Slermes tui_gateway/rpc_dispatch.py.
  *
  * PoP: w11_rpcdispatc_c1798d_admit @ tui_gateway/rpc_dispatch.py:_handle_admitted_request
  *

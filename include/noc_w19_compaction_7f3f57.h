@@ -1,7 +1,7 @@
 /* noc_w19_compaction_7f3f57.h - public C API for persistence/workers/compaction.py port. */
 #ifndef NOC_W19_COMPACTION_7F3F57_H
 #define NOC_W19_COMPACTION_7F3F57_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

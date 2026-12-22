@@ -30,7 +30,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -62,7 +62,7 @@ void apisf_trace_free(apisf_trace_t *t);
  *   request_profile        -> _api_request_profile ContextVar .get() (borrowed)
  *   get_secret             -> agent.secret_scope.get_secret (malloc'd; *raised +
  *                             *exc_type = type(exc).__name__ on exception)
- *   has_usable_secret      -> hermes_cli.auth.has_usable_secret (*raised/*exc_type)
+ *   has_usable_secret      -> slermes_cli.auth.has_usable_secret (*raised/*exc_type)
  *   check_auth             -> APIServerAdapter._check_auth (descriptor or NULL)
  *   draining_response      -> APIServerAdapter._draining_response (desc or NULL)
  *   handler                -> the awaited route handler (descriptor)
@@ -71,8 +71,8 @@ void apisf_trace_free(apisf_trace_t *t);
  *   redact_approval_command-> gateway/run.py:_redact_approval_command (malloc'd)
  *   run_event              -> api_server_runs._run_event (new envelope object)
  *   approval_choices       -> api_server.py:_approval_event_choices (new array)
- *   routing_process_home   -> hermes_constants.get_routing_process_hermes_home
- *   profile_matches_home   -> hermes_cli.profiles.profile_matches_home(profile, home=)
+ *   routing_process_home   -> slermes_constants.get_routing_process_slermes_home
+ *   profile_matches_home   -> slermes_cli.profiles.profile_matches_home(profile, home=)
  *   parse_turn_author      -> agent.turn_author.parse_turn_author (new obj;
  *                             *raised + *exc_msg = str(ValueError) on failure)
  *   clean_runtime_id       -> APIServerAdapter._clean_runtime_id (malloc'd)
@@ -228,7 +228,7 @@ json_t *apisf_cron_request_guard(const json_t *request, bool need_job_id, bool c
 /* PoP: apisf_validate_cron_prompt @ gateway/platforms/api_server.py:_validate_cron_prompt */
 json_t *apisf_validate_cron_prompt(const char *prompt, bool scan_available, const apisf_seams_t *s);
 
-/* X-Hermes-Session-Key validation: *key_out = malloc'd key or NULL; returns
+/* X-Slermes-Session-Key validation: *key_out = malloc'd key or NULL; returns
  * NEW error descriptor or NULL. */
 /* PoP: apisf_parse_session_key_header @ gateway/platforms/api_server.py:_parse_session_key_header */
 json_t *apisf_parse_session_key_header(const json_t *request, const char *api_key,

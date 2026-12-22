@@ -1,7 +1,7 @@
 #ifndef NOC_W9_METHODCTX_14D3E0_H
 #define NOC_W9_METHODCTX_14D3E0_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

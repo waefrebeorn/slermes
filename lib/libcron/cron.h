@@ -5,7 +5,7 @@
  * libcron.h — Standalone cron expression parser for C.
  * Zero external deps. Replaces Python's croniter.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  *
  * Format: 'min hour dom month dow'
  *   min:   0-59, * (wildcard), /2 (step every 2)

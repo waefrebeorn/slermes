@@ -1,5 +1,5 @@
 /*
- * publication.c — faithful C11 port of upstream Hermes pm/publication.py.
+ * publication.c — faithful C11 port of upstream Slermes pm/publication.py.
  *
  * PoP: w5_publication_1af7eb_metadata_records @ pm/publication.py:_metadata_records
  *

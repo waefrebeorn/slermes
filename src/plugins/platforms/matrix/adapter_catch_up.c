@@ -1,5 +1,5 @@
 /*
- * adapter_catch_up.c -- real C11 port of upstream Hermes
+ * adapter_catch_up.c -- real C11 port of upstream Slermes
  *   plugins/platforms/matrix/adapter_catch_up.py (238 lines): the opt-in Matrix
  *   startup-replay surface that is pure and synchronously testable.
  *
@@ -63,7 +63,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_matrix_catch_up.h"
+#include "slermes_matrix_catch_up.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>

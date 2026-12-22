@@ -3,7 +3,7 @@
  * tools/environments/local_env_policy.py (gate w31_localenvpo_3ff534).
  *
  * The pure value->value core of the child-process secret-scrub policy: name
- * classification (which env names are Hermes credentials, dynamic internal
+ * classification (which env names are Slermes credentials, dynamic internal
  * secrets or platform authorization gates), the two raw-config walks that
  * derive credential names from config shapes, camelCase field folding, and the
  * two dict rewrites (supervisor-identity strip, profile-gate strip).
@@ -18,7 +18,7 @@
 #define NOC_W31_LOCALENVPO_3FF534_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -30,11 +30,11 @@ json_t *w31_localenvpo_3ff534_snake_field(const json_t *key);
 /* _matches_terminal_first_party_prefix: name.upper() starts with "BUZZ_". */
 json_t *w31_localenvpo_3ff534_matches_terminal_first_party_prefix(const json_t *name);
 
-/* _is_hermes_internal_secret: dynamic-name Hermes credential. */
-json_t *w31_localenvpo_3ff534_is_hermes_internal_secret(const json_t *key);
+/* _is_slermes_internal_secret: dynamic-name Slermes credential. */
+json_t *w31_localenvpo_3ff534_is_slermes_internal_secret(const json_t *key);
 
 /* _is_provider_env_blocklisted(name, _registered): `extra` carries the
- * import-derived members of _HERMES_PROVIDER_ENV_BLOCKLIST (provider registry,
+ * import-derived members of _SLERMES_PROVIDER_ENV_BLOCKLIST (provider registry,
  * OPTIONAL_ENV_VARS, left-core, secret-source bootstrap, adapter secrets);
  * `registered` is the per-profile set the caller passes as `_registered`.
  * Both may be null (treated as empty). */
@@ -48,7 +48,7 @@ json_t *w31_localenvpo_3ff534_is_profile_gate_env(const json_t *name,
                                                   const json_t *prefixes);
 
 /* carry_gateway_profile_pin(env): a copy of `env`, stamped with
- * HERMES_GATEWAY_PROFILE_PIN=1 when it still holds a pinning supervisor marker. */
+ * SLERMES_GATEWAY_PROFILE_PIN=1 when it still holds a pinning supervisor marker. */
 json_t *w31_localenvpo_3ff534_carry_gateway_profile_pin(const json_t *env);
 
 /* strip_supervised_process_identity(env): the pin survives, the supervisor

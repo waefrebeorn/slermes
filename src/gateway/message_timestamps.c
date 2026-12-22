@@ -2,13 +2,13 @@
  * port_gateway_message_timestamps.c — Port of Python gateway/message_timestamps.py
  */
 #include <stdio.h>
-#include "hermes_gateway_core.h"
+#include "slermes_gateway_core.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 #include <stdbool.h>
 #include <time.h>
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 
 /* Port of Python: _parse_timestamp_match */
@@ -103,7 +103,7 @@ void render_user_content_with_timestamp(const char *content, const char *timesta
     
     char ts[64];
     if (timestamp) {
-        hermes_strlcpy(ts, timestamp, 63);
+        slermes_strlcpy(ts, timestamp, 63);
         ts[63] = '\0';
     } else {
         coerce_message_timestamp(content, ts, sizeof(ts));

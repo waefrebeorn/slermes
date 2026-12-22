@@ -1,5 +1,5 @@
 /*
- * session_stored_reads.c - C home for upstream Hermes gateway/session_stored_reads.py.
+ * session_stored_reads.c - C home for upstream Slermes gateway/session_stored_reads.py.
  * PoP: w16_sessionsto_8c91af_take @ gateway/session_stored_reads.py:_take
  * PoP: w16_sessionsto_8c91af_cut @ gateway/session_stored_reads.py:_cut
  * PoP: w16_sessionsto_8c91af_sent @ gateway/session_stored_reads.py:_sent
@@ -7,7 +7,7 @@
  * Faithful ports of the pure page-boundary helpers. MAX_PAGE_ROWS in the live
  * module is 500; store/IO paging (read_page, _window, ...) stays in Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w16_sessionsto_8c91af.h"
 
 static const char *role_at(const json_t *roles, long long i) {

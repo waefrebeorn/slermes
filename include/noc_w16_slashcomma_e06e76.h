@@ -1,7 +1,7 @@
 #ifndef NOC_W16_SLASHCOMMA_E06E76_H
 #define NOC_W16_SLASHCOMMA_E06E76_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C home for upstream gateway/slash_commands_model.py.
  * Pure data-table logic for /fast and /reasoning argument resolution. */

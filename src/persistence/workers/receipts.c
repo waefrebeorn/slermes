@@ -1,5 +1,5 @@
 /*
- * receipts.c — C port of upstream Hermes persistence/workers/receipts.py.
+ * receipts.c — C port of upstream Slermes persistence/workers/receipts.py.
  * The module is the WorkerReceiptReads Protocol: its whole executable surface
  * is the structural contract (class name, method names, presence, protocol
  * flag) and the None-returning ``...`` method bodies.

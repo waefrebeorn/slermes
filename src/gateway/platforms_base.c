@@ -5,15 +5,15 @@
  */
 
 #include <stdio.h>
-#include "hermes_gateway_core.h"
+#include "slermes_gateway_core.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 #include <stdbool.h>
 #include <time.h>
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 
 /* Port of Python: _mark_notify_metadata
  * Clones metadata and adds "notify": true marker.

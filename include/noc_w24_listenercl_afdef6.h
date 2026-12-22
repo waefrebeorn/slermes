@@ -1,6 +1,6 @@
 /*
  * noc_w24_listenercl_afdef6.h - C surface for upstream
- * hermes_cli/dashboard_auth/listener_client.py (gate w24_listenercl_afdef6).
+ * slermes_cli/dashboard_auth/listener_client.py (gate w24_listenercl_afdef6).
  *
  * The two module globals the listener/sign-in plugin handshake is made of
  * (_current and _swap) as an explicit context, so the whole decision surface is
@@ -13,7 +13,7 @@
 #define NOC_W24_LISTENERCL_AFDEF6_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

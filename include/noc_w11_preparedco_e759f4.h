@@ -1,7 +1,7 @@
 #ifndef NOC_W11_PREPAREDCO_E759F4_H
 #define NOC_W11_PREPAREDCO_E759F4_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of the pure decision helpers in agent/prepared_compaction.py.
  * Agent/compressor state, the oneshot probe result and monotonic "now" are

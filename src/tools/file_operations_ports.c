@@ -13,7 +13,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <errno.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <dirent.h>
 #include "port_utils_ports.h"
 

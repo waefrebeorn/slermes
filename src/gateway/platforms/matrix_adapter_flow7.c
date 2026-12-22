@@ -30,7 +30,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -229,7 +229,7 @@ static json_t *ma7_resolve_store_dir(ma7_ctx_t *ctx, const json_t *args) {
     json_t *a = json_object();
     json_set_hdr(a, "legacy_path", "platforms/matrix/store");
     json_set_hdr(a, "new_path", "matrix/store");
-    json_t *r = ma7_call(ctx, "_get_hermes_dir", a);
+    json_t *r = ma7_call(ctx, "_get_slermes_dir", a);
     if (ma7_is_raise(r)) return r;
     json_set(ctx->state, "_store_dir", json_copy(r));
     return r;
@@ -275,8 +275,8 @@ static json_t *ma7_get_recovery_key_output_target(ma7_ctx_t *ctx, const json_t *
         json_free(r);
         return out;
     }
-    /* `mkdir_under_hermes_home(path.parent) if named_profile_home(path.parent) else path.parent.mkdir(...)`
-       (adapter.py:530): a path under the hermes home is created through the OWNED mkdir helper, which keeps the file
+    /* `mkdir_under_slermes_home(path.parent) if named_profile_home(path.parent) else path.parent.mkdir(...)`
+       (adapter.py:530): a path under the slermes home is created through the OWNED mkdir helper, which keeps the file
        inside the container's user and never widens a parent it does not own. The port always did a plain mkdir, so a
        recovery-key file could land in a directory the runtime cannot later protect. */
     char *parent = ma7_path_parent(r);
@@ -293,7 +293,7 @@ static json_t *ma7_get_recovery_key_output_target(ma7_ctx_t *ctx, const json_t *
         json_set(ma, "parents", json_bool(true));
         json_set(ma, "exist_ok", json_bool(true));
     }
-    json_t *mr = owned_home ? ma7_call(ctx, "mkdir_under_hermes_home", ma)
+    json_t *mr = owned_home ? ma7_call(ctx, "mkdir_under_slermes_home", ma)
                             : ma7_call(ctx, "path.parent.mkdir", ma);
     free(parent);
     if (ma7_is_raise(mr)) {

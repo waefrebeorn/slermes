@@ -1,5 +1,5 @@
 /*
- * codex_service_tiers.c - C home for upstream Hermes agent/codex_service_tiers.py.
+ * codex_service_tiers.c - C home for upstream Slermes agent/codex_service_tiers.py.
  * PoP: w11_codexservi_5c6a93_advertised_tiers @ agent/codex_service_tiers.py:_advertised_tiers
  * PoP: w11_codexservi_5c6a93_advertised_cyber_programs @ agent/codex_service_tiers.py:_advertised_cyber_programs
  * PoP: w11_codexservi_5c6a93_daybreak_program @ agent/codex_service_tiers.py:DAYBREAK_PROGRAM
@@ -9,7 +9,7 @@
  *   _TTL = 3600 ; _MAX_CATALOGS = 128
  *   {"fast": "priority"}  -- additional_speed_tiers alias map
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>

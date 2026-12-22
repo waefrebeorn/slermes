@@ -9,8 +9,8 @@
  *   update_prompt:<answer>             — answer = y|n
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -61,7 +61,7 @@ json_node_t* cli_gateway_platforms_qqbot_keyboards_parse_approval_button_data(co
         json_object_set(result, "session_key", json_new_string(session_key));
         json_object_set(result, "decision", json_new_string(decision));
     }
-    hermes_log(LOG_DEBUG, "qqbot_keyboards",
+    slermes_log(LOG_DEBUG, "qqbot_keyboards",
                "parse_approval_button_data: session=%.30s decision=%s", session_key, decision);
     free(session_key);
     return result;
@@ -79,7 +79,7 @@ const char* cli_gateway_platforms_qqbot_keyboards_parse_update_prompt_button_dat
     }
     const char *answer = button_data + strlen(UPDATE_PROMPT_PREFIX);
     if (strcmp(answer, "y") == 0 || strcmp(answer, "n") == 0) {
-        hermes_log(LOG_DEBUG, "qqbot_keyboards", "parse_update_prompt_button_data: %s", answer);
+        slermes_log(LOG_DEBUG, "qqbot_keyboards", "parse_update_prompt_button_data: %s", answer);
         return answer;
     }
     return NULL;
@@ -183,7 +183,7 @@ json_node_t* cli_gateway_platforms_qqbot_keyboards_build_approval_keyboard(const
     json_array_append(rows, row1);
     json_object_set(content, "rows", rows);
     json_object_set(keyboard, "content", content);
-    hermes_log(LOG_INFO, "qqbot_keyboards",
+    slermes_log(LOG_INFO, "qqbot_keyboards",
                "build_approval_keyboard: session=%.20s...", session_key ? session_key : "");
     return keyboard;
 }
@@ -421,7 +421,7 @@ json_node_t* cli_gateway_platforms_qqbot_keyboards_parse_interaction_event(json_
     json_object_set(event, "group_member_openid", gmid && json_node_is_string(gmid) ? gmid : json_new_string(""));
     json_node_t *uid = json_object_get(raw, "user_openid");
     json_object_set(event, "user_openid", uid && json_node_is_string(uid) ? uid : json_new_string(""));
-    hermes_log(LOG_INFO, "qqbot_keyboards",
+    slermes_log(LOG_INFO, "qqbot_keyboards",
                "parse_interaction_event: scene=%s button=%s",
                scene, button_data && json_node_is_string(button_data) ? json_node_get_string(button_data) : "");
     return event;

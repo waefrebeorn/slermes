@@ -15,7 +15,7 @@
  * Seam name -> live call:
  *   get_scoped_secret        -> gateway.platforms._shared.get_scoped_secret(name, default)
  *   extra_or_secret          -> gateway.platforms._shared.extra_or_secret(extra,key,env,default,blank_is_unset=)
- *   is_gateway_known_command -> hermes_cli.commands.is_gateway_known_command(candidate)
+ *   is_gateway_known_command -> slermes_cli.commands.is_gateway_known_command(candidate)
  *   get_skill_commands       -> agent.skill_commands.get_skill_commands()
  *   platform_registry.get    -> gateway.platform_registry.platform_registry.get("matrix")
  *   mimetypes.guess_type     -> mimetypes.guess_type(filename)  (ret [type, encoding])
@@ -54,7 +54,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>

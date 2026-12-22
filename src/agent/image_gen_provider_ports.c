@@ -13,7 +13,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include "hermes_http.h"
+#include "slermes_http.h"
 #include "json.h"
 
 /* Defined in src/tools/image_generation_tool.c; composes the requirements
@@ -186,11 +186,11 @@ char *igp_normalize_reference_images(const char *refs_json) {
 
 /* PoP: igp_images_cache_dir @ agent/image_gen_provider.py:_images_cache_dir */
 char *igp_images_cache_dir(void) {
-    /* Python: $HERMES_HOME/cache/images with parents. */
-    const char *h = getenv("HERMES_HOME");
+    /* Python: $SLERMES_HOME/cache/images with parents. */
+    const char *h = getenv("SLERMES_HOME");
     char *out = NULL;
     if (h && *h) asprintf(&out, "%s/cache/images", h);
-    else asprintf(&out, "%s/.hermes/cache/images", getenv("HOME") ? getenv("HOME") : ".");
+    else asprintf(&out, "%s/.slermes/cache/images", getenv("HOME") ? getenv("HOME") : ".");
     if (out) mkdir(out, 0755);
     return out;
 }

@@ -1,7 +1,7 @@
 /*
  * cron.c — Standalone cron expression parser for C.
  * Parses standard 5-field cron expressions. No external deps.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "cron.h"

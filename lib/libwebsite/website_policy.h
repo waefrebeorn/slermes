@@ -1,8 +1,8 @@
-#ifndef HERMES_WEBSITE_POLICY_H
-#define HERMES_WEBSITE_POLICY_H
+#ifndef SLERMES_WEBSITE_POLICY_H
+#define SLERMES_WEBSITE_POLICY_H
 
 /*
- * website_policy.h — Website access policy checking for Hermes C.
+ * website_policy.h — Website access policy checking for Slermes C.
  * Port of Python tools/website_policy.py.
  *
  * Checks URLs against a user-managed website blocklist with
@@ -114,4 +114,4 @@ void website_block_free(website_block_t *block);
 }
 #endif
 
-#endif /* HERMES_WEBSITE_POLICY_H */
+#endif /* SLERMES_WEBSITE_POLICY_H */

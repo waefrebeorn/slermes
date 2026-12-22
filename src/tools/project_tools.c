@@ -2,9 +2,9 @@
  * project_tools.c — canonical C11 port of tools/project_tools.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
-#include "hermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_core_types.h"
 #include "registry.h"
 #include "projects_db.h"
 
@@ -104,7 +104,7 @@ int tools_project_tools_project_switch(const char *arg) {
  *  desktop_project — create / switch / list over projects.db
  *
  *  tools/project_tools.py drives the desktop Projects store. The store
- *  (src/hermes_cli/projects_db.c) is already ported and complete: create,
+ *  (src/slermes_cli/projects_db.c) is already ported and complete: create,
  *  get, list, the active pointer. The shims above only format pre-computed
  *  answers, so the tool itself is written here against the real store.
  * ================================================================== */
@@ -120,7 +120,7 @@ static char *proj_err(const char *msg) {
 
 static projects_db_t *proj_open(void) {
     char home[PATH_MAX];
-    hermes_get_home(home, sizeof home);
+    slermes_get_home(home, sizeof home);
     if (!home[0]) return NULL;
     return projects_db_connect(home);
 }

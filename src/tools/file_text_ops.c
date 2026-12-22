@@ -9,7 +9,7 @@
  */
 
 #include "file_text_ops.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -25,7 +25,7 @@ static char *dup_str(const char *s)
 /* ---- strip_terminal_fence_leaks ----------------------------------------- */
 
 /* PoP: line @ tools/file_operations_common.py:_strip_terminal_fence_leaks */
-/* Per line: if the line contains an OSC (\x1b]) or a __HERMES_FENCE_ marker
+/* Per line: if the line contains an OSC (\x1b]) or a __SLERMES_FENCE_ marker
  * (a "terminal wrapper"), strip OSC sequences, fence markers, and bell chars;
  * if the cleaned line is then empty, drop the whole line (incl. its \n).
  * CSI (\x1b[) is deliberately left intact (Python only strips OSC/fence/bell). */
@@ -43,7 +43,7 @@ char *file_text_ops_strip_terminal_fence_leaks(const char *text)
         const char *line_start = p;
         const char *nl = strchr(p, '\n');
         size_t line_len = nl ? (size_t)(nl - p) : strlen(p);
-        int had_wrapper = (strncmp(line_start, "__HERMES_FENCE_", 15) == 0) ||
+        int had_wrapper = (strncmp(line_start, "__SLERMES_FENCE_", 15) == 0) ||
                           (line_len >= 2 && line_start[0] == '\033' && line_start[1] == ']');
 
         /* clean the line into a temp buffer */
@@ -67,7 +67,7 @@ char *file_text_ops_strip_terminal_fence_leaks(const char *text)
                 continue;
             }
             if (c == '\007') continue;  /* bell */
-            if (strncmp(line_start + i, "__HERMES_FENCE_", 15) == 0) {
+            if (strncmp(line_start + i, "__SLERMES_FENCE_", 15) == 0) {
                 i += 15;
                 size_t j = i;
                 while (i < line_len && ((line_start[i] >= 'A' && line_start[i] <= 'Z') ||
@@ -79,7 +79,7 @@ char *file_text_ops_strip_terminal_fence_leaks(const char *text)
                 if (i > j && i + 1 < line_len && line_start[i] == '_' && line_start[i + 1] == '_') {
                     i += 1;  /* past first '_'; loop's i++ lands after '__' */
                 } else {
-                    memcpy(clean + ci, "__HERMES_FENCE_", 15);
+                    memcpy(clean + ci, "__SLERMES_FENCE_", 15);
                     ci += 15;
                     i = j - 1;  /* loop re-processes the alnum tail, no rewind */
                 }

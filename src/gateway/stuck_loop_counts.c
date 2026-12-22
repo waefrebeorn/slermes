@@ -1,5 +1,5 @@
 /*
- * stuck_loop_counts.c — C port of upstream Hermes gateway/stuck_loop_counts.py.
+ * stuck_loop_counts.c — C port of upstream Slermes gateway/stuck_loop_counts.py.
  *
  * PoP: w12_stuckloop_9d2c5d_increment @ gateway/stuck_loop_counts.py:increment_restart_failure_counts
  * PoP: w12_stuckloop_9d2c5d_clear @ gateway/stuck_loop_counts.py:clear_restart_failure_count
@@ -10,7 +10,7 @@
  * as the ORACLE injects an in-memory `utils` for them.
  */
 #include "noc_w12_stuckloop_9d2c5d.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 json_t *w12_stuckloop_9d2c5d_increment(const json_t *counts, const json_t *keys) {
     json_t *out = json_object();

@@ -1,5 +1,5 @@
 /* input_sanitize.h — opaque-free interface for the faithful C11 port of
- * hermes_cli/input_sanitize.py
+ * slermes_cli/input_sanitize.py
  *
  * Sanitize user prompt text leaked from terminal / paste control sequences.
  * Pure string logic (no IO). Exposes sanitize_user_prompt_text() and its two

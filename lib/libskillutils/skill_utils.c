@@ -1,10 +1,10 @@
 /*
- * skill_utils.c — Lightweight skill metadata utilities for C Hermes.
+ * skill_utils.c — Lightweight skill metadata utilities for C Slermes.
  *
  * Port of Python agent/skill_utils.py (566 lines).
  * Zero external dependencies beyond libyaml and stdlib.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "skill_utils.h"
@@ -111,29 +111,29 @@ int parse_frontmatter(const char *content, skill_frontmatter_t *fm) {
             idx++;
         }
 
-        /* Handle nested metadata.hermes config fields via yaml_get_string */
-        const char *hermes_paths[][2] = {
+        /* Handle nested metadata.slermes config fields via yaml_get_string */
+        const char *slermes_paths[][2] = {
             {"metadata", "metadata"},
-            {"metadata.hermes", "metadata.hermes"},
-            {"metadata.hermes.fallback_for_toolsets", "metadata.hermes.fallback_for_toolsets"},
-            {"metadata.hermes.requires_toolsets", "metadata.hermes.requires_toolsets"},
-            {"metadata.hermes.fallback_for_tools", "metadata.hermes.fallback_for_tools"},
-            {"metadata.hermes.requires_tools", "metadata.hermes.requires_tools"},
+            {"metadata.slermes", "metadata.slermes"},
+            {"metadata.slermes.fallback_for_toolsets", "metadata.slermes.fallback_for_toolsets"},
+            {"metadata.slermes.requires_toolsets", "metadata.slermes.requires_toolsets"},
+            {"metadata.slermes.fallback_for_tools", "metadata.slermes.fallback_for_tools"},
+            {"metadata.slermes.requires_tools", "metadata.slermes.requires_tools"},
             {"", ""}
         };
-        for (int p = 0; hermes_paths[p][0][0] && idx < 64; p++) {
-            const char *v = yaml_get_string(doc, hermes_paths[p][0]);
+        for (int p = 0; slermes_paths[p][0][0] && idx < 64; p++) {
+            const char *v = yaml_get_string(doc, slermes_paths[p][0]);
             if (v && v[0]) {
-                snprintf(fm->entries[idx].key, sizeof(fm->entries[idx].key), "%s", hermes_paths[p][1]);
+                snprintf(fm->entries[idx].key, sizeof(fm->entries[idx].key), "%s", slermes_paths[p][1]);
                 snprintf(fm->entries[idx].value, sizeof(fm->entries[idx].value), "%s", v);
                 idx++;
             }
         }
 
-        /* Try to get config vars from metadata.hermes.config */
-        size_t cfg_count = yaml_list_count(doc, "metadata.hermes.config");
+        /* Try to get config vars from metadata.slermes.config */
+        size_t cfg_count = yaml_list_count(doc, "metadata.slermes.config");
         if (cfg_count > 0 && idx < 64) {
-            snprintf(fm->entries[idx].key, sizeof(fm->entries[idx].key), "metadata.hermes.config._count");
+            snprintf(fm->entries[idx].key, sizeof(fm->entries[idx].key), "metadata.slermes.config._count");
             char cnt[32];
             snprintf(cnt, sizeof(cnt), "%zu", cfg_count);
             snprintf(fm->entries[idx].value, sizeof(fm->entries[idx].value), "%s", cnt);
@@ -327,7 +327,7 @@ char *skill_get_disabled_names(const char *config_path, const char *platform) {
 
 /* Port of Python agent/skill_utils.py:get_external_skills_dirs */
 char **skill_get_external_dirs(const char *config_path,
-                               const char *hermes_home,
+                               const char *slermes_home,
                                const char *local_skills_dir,
                                size_t *count) {
     *count = 0;
@@ -398,10 +398,10 @@ char **skill_get_external_dirs(const char *config_path,
         }
         expanded[epos] = '\0';
 
-        /* Resolve relative paths against hermes_home */
+        /* Resolve relative paths against slermes_home */
         char resolved[8192];
-        if (expanded[0] != '/' && hermes_home) {
-            int n = snprintf(resolved, sizeof(resolved), "%s/%s", hermes_home, expanded);
+        if (expanded[0] != '/' && slermes_home) {
+            int n = snprintf(resolved, sizeof(resolved), "%s/%s", slermes_home, expanded);
             if (n < 0 || (size_t)n >= sizeof(resolved)) continue;
         } else {
             snprintf(resolved, sizeof(resolved), "%s", expanded);
@@ -435,14 +435,14 @@ char **skill_get_external_dirs(const char *config_path,
 
 /* Port of Python agent/skill_utils.py:get_all_skills_dirs */
 char **skill_get_all_dirs(const char *config_path,
-                          const char *hermes_home,
+                          const char *slermes_home,
                           const char *local_skills_dir,
                           size_t *count) {
     /* Count: local + external */
     size_t ext_count = 0;
     char **ext = NULL;
     if (config_path && config_path[0]) {
-        ext = skill_get_external_dirs(config_path, hermes_home, local_skills_dir, &ext_count);
+        ext = skill_get_external_dirs(config_path, slermes_home, local_skills_dir, &ext_count);
     }
 
     size_t total = 1 + ext_count;
@@ -474,16 +474,16 @@ void extract_skill_conditions(const skill_frontmatter_t *fm,
 
     const char *v;
 
-    v = skill_fm_get(fm, "metadata.hermes.fallback_for_toolsets");
+    v = skill_fm_get(fm, "metadata.slermes.fallback_for_toolsets");
     if (v) snprintf(conds->fallback_for_toolsets, sizeof(conds->fallback_for_toolsets), "%s", v);
 
-    v = skill_fm_get(fm, "metadata.hermes.requires_toolsets");
+    v = skill_fm_get(fm, "metadata.slermes.requires_toolsets");
     if (v) snprintf(conds->requires_toolsets, sizeof(conds->requires_toolsets), "%s", v);
 
-    v = skill_fm_get(fm, "metadata.hermes.fallback_for_tools");
+    v = skill_fm_get(fm, "metadata.slermes.fallback_for_tools");
     if (v) snprintf(conds->fallback_for_tools, sizeof(conds->fallback_for_tools), "%s", v);
 
-    v = skill_fm_get(fm, "metadata.hermes.requires_tools");
+    v = skill_fm_get(fm, "metadata.slermes.requires_tools");
     if (v) snprintf(conds->requires_tools, sizeof(conds->requires_tools), "%s", v);
 }
 
@@ -496,11 +496,11 @@ int extract_skill_config_vars(const skill_frontmatter_t *fm,
 
     int idx = 0;
 
-    /* Read config entries from frontmatter's metadata.hermes.config.
+    /* Read config entries from frontmatter's metadata.slermes.config.
      * Since our simple frontmatter parser doesn't handle nested YAML lists
      * of objects, we check the config._count marker and try yaml_get_string
      * paths for indexed access. For simplicity, try common patterns. */
-    const char *cfg_count_str = skill_fm_get(fm, "metadata.hermes.config._count");
+    const char *cfg_count_str = skill_fm_get(fm, "metadata.slermes.config._count");
     (void)cfg_count_str; /* we know config entries exist */
 
     /* Simple approach: check for known config patterns in the raw content.
@@ -805,13 +805,13 @@ bool skill_detect_environment(const char *env_name)
     if (!env_name || !env_name[0]) return true;
 
     if (strcmp(env_name, "kanban") == 0) {
-        /* Kanban is active when HERMES_KANBAN_TASK or HERMES_KANBAN_BOARD is set */
-        const char *task = getenv("HERMES_KANBAN_TASK");
-        const char *board = getenv("HERMES_KANBAN_BOARD");
+        /* Kanban is active when SLERMES_KANBAN_TASK or SLERMES_KANBAN_BOARD is set */
+        const char *task = getenv("SLERMES_KANBAN_TASK");
+        const char *board = getenv("SLERMES_KANBAN_BOARD");
         if (task || board) return true;
         /* Check if current profile has kanban toolset (simplified: check
          * enabled_toolsets environment var or config) */
-        const char *toolsets = getenv("HERMES_ENABLED_TOOLSETS");
+        const char *toolsets = getenv("SLERMES_ENABLED_TOOLSETS");
         if (toolsets && strstr(toolsets, "kanban")) return true;
         return false;
     }

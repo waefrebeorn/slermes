@@ -13,7 +13,7 @@
  */
 
 #include "terminal.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -37,7 +37,7 @@ static void term_clear_line(terminal_t *term, int row) {
     }
 }
 
-/* PoP: term_erase_in_display @ hermes_cli/journey.py:_play */
+/* PoP: term_erase_in_display @ slermes_cli/journey.py:_play */
 static void term_erase_in_display(terminal_t *term, int mode, int row, int col) {
     switch (mode) {
         case 0: /* erase below */

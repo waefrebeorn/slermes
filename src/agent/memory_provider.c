@@ -29,7 +29,7 @@
 /* PoP: memory provider (port of agent/memory_manager) */
 
 #include "memory_provider.h"
-#include "hermes_memory.h"
+#include "slermes_memory.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -44,7 +44,7 @@ static bool builtin_is_available(memory_provider_t *self) {
 }
 
 static void builtin_initialize(memory_provider_t *self, const char *session_id,
-                                const char *hermes_home, const char *platform,
+                                const char *slermes_home, const char *platform,
                                 const char *agent_context,
                                 const char *agent_identity,
                                 const char *agent_workspace,
@@ -57,8 +57,8 @@ static void builtin_initialize(memory_provider_t *self, const char *session_id,
     if (self->session_id) free(self->session_id);
     self->session_id = session_id ? strdup(session_id) : NULL;
 
-    if (self->hermes_home) free(self->hermes_home);
-    self->hermes_home = hermes_home ? strdup(hermes_home) : NULL;
+    if (self->slermes_home) free(self->slermes_home);
+    self->slermes_home = slermes_home ? strdup(slermes_home) : NULL;
 
     self->initialized = true;
 }
@@ -146,7 +146,7 @@ memory_provider_t *memory_provider_builtin_create(void) {
 void memory_provider_builtin_destroy(memory_provider_t *p) {
     if (!p) return;
     free(p->session_id);
-    free(p->hermes_home);
+    free(p->slermes_home);
     free(p->platform);
     free(p);
 }
@@ -171,7 +171,7 @@ typedef struct {
 
 backup_path_list_t memory_provider_backup_paths(void) {
     backup_path_list_t result = {0};
-    /* Return external paths that store provider state outside HERMES_HOME */
+    /* Return external paths that store provider state outside SLERMES_HOME */
     const char *home = getenv("HOME");
     if (!home) return result;
     

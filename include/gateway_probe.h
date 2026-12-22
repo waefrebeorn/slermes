@@ -1,7 +1,7 @@
 /*
  * gateway_probe.h — Gateway reachability check
  *
- * Probes the Hermes gateway to check if it's reachable and responding.
+ * Probes the Slermes gateway to check if it's reachable and responding.
  * Used by the desktop app to show connection status.
  *
  * PoP: gateway_probe @ electron/gateway-ws-probe.cjs

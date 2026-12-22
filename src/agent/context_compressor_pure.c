@@ -21,9 +21,9 @@
 #include <time.h>
 
 #include "slermes_redact.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w8_imagetoken_c457d3.h"
-#include "libregex/hermes_regex.h"
+#include "libregex/slermes_regex.h"
 #include "provider_metadata.h"  /* get_model_context_length() */
 
 /* ── Shared constants (mirror the Python module-level literals) ─────────── */
@@ -652,7 +652,7 @@ int cc_extract_pruned_skill_names(const char *text, char **out_names, int *out_c
     const char *p = text;
     regex_match_t *m;
     while (count < limit && (m = regex_search(re, p)) != NULL && m->matched) {
-        /* group_count is never set by hermes_regex; check groups[1] directly */
+        /* group_count is never set by slermes_regex; check groups[1] directly */
         const char *name = (m->groups[1] != NULL) ? m->groups[1] : NULL;
         size_t match_len = m->groups[0] ? strlen(m->groups[0]) : 1;
         if (name) {
@@ -3918,9 +3918,9 @@ static void cc__thousands(long long v, char *out) {
 /* U+27EA / U+27EB brackets; template copied from live Python at edit time. */
 static char *cc__elision_marker(long long omitted, long long total) {
     char o[40], t[40]; cc__thousands(omitted, o); cc__thousands(total, t);
-    const char *pre = "\xE2\x9F\xAA" "HERMES-CONTEXT-COMPRESSION: ";
+    const char *pre = "\xE2\x9F\xAA" "SLERMES-CONTEXT-COMPRESSION: ";
     const char *mid = " of ";
-    const char *suf = " chars omitted here by Hermes's context compressor." "\xE2\x9F\xAB";
+    const char *suf = " chars omitted here by Slermes's context compressor." "\xE2\x9F\xAB";
     size_t need = strlen(pre) + strlen(o) + strlen(mid) + strlen(t) + strlen(suf) + 1;
     char *m = malloc(need);
     if (!m) return NULL;

@@ -5,8 +5,8 @@
  * Thread-safe — no global state.
  */
 
-#ifndef HERMES_HTML_H
-#define HERMES_HTML_H
+#ifndef SLERMES_HTML_H
+#define SLERMES_HTML_H
 
 #include <stddef.h>
 
@@ -35,4 +35,4 @@ char *strip_yaml_frontmatter(const char *content);
 }
 #endif
 
-#endif /* HERMES_HTML_H */
+#endif /* SLERMES_HTML_H */

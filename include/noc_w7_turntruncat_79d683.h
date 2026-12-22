@@ -1,9 +1,9 @@
 #ifndef NOC_W7_TURNTRUNCAT_79D683_H
 #define NOC_W7_TURNTRUNCAT_79D683_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
-/* C home for upstream Hermes agent/turn_truncation.py (gate w7_turntruncat_79d683). */
+/* C home for upstream Slermes agent/turn_truncation.py (gate w7_turntruncat_79d683). */
 
 /* PoP: w7_turntruncat_repetition_copy @ agent/turn_truncation.py:repetition_copy
  * Returns the 3-tuple (log line, user copy, error) as a JSON array of strings. */

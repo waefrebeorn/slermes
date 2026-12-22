@@ -2,7 +2,7 @@
 #define SLERMES_FILE_PAGINATION_OPS_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /*
  * file_pagination_ops — read/search pagination clamping + newline-regex

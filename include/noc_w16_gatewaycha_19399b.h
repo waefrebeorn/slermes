@@ -1,13 +1,13 @@
 #ifndef NOC_W16_GATEWAYCHA_19399B_H
 #define NOC_W16_GATEWAYCHA_19399B_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* PoP port of hermes_cli/gateway_chat_view.py (gate w16_gatewaycha_19399b). */
+/* PoP port of slermes_cli/gateway_chat_view.py (gate w16_gatewaycha_19399b). */
 
 /* _pending_preview(text): one terminal-safe, printable, capped line. */
 json_t *w16_gatewaycha_19399b_pending_preview(const json_t *text);

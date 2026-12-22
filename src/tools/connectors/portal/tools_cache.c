@@ -11,7 +11,7 @@
  * the slug grammar, the cache layout and the TTL/not-modified/stale lattice
  * are pure. SHA-256 is implemented here so the port stays dependency-free.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w22_toolscache_8cdd07.h"
 
@@ -260,7 +260,7 @@ char *w22_toolscache_8cdd07_cache_rel(const char *origin, const char *member_key
 char *w22_toolscache_8cdd07_home_env(void) {
     const char *v = getenv("SLERMES_HOME");
     if (v && *v) return tc08013_dup(v);
-    v = getenv("HERMES_HOME");
+    v = getenv("SLERMES_HOME");
     if (v && *v) return tc08013_dup(v);
     v = getenv("HOME");
     if (v && *v) return tc08013_dup(v);

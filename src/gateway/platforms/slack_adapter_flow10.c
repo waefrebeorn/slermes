@@ -8,7 +8,7 @@
  *
  * Ported (16 functions):
  *   _handle_approval_action, _handle_assistant_thread_lifecycle_event,
- *   _handle_clarify_action, _handle_feedback_action, _handle_hermes_command,
+ *   _handle_clarify_action, _handle_feedback_action, _handle_slermes_command,
  *   _handle_model_picker_action, _handle_slack_file_shared, _handle_slack_message,
  *   _handle_slack_message_impl, _handle_slack_reaction, _handle_slash_command,
  *   _handle_slash_confirm_action, _has_active_session_for_thread,
@@ -38,7 +38,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -596,8 +596,8 @@ static json_t *sa10_handle_feedback_action(sa10_ctx_t *ctx, const json_t *args) 
     return json_null();
 }
 
-/* PoP: sa10_handle_hermes_command @ plugins/platforms/slack/adapter.py:_handle_hermes_command */
-static json_t *sa10_handle_hermes_command(sa10_ctx_t *ctx, const json_t *args) {
+/* PoP: sa10_handle_slermes_command @ plugins/platforms/slack/adapter.py:_handle_slermes_command */
+static json_t *sa10_handle_slermes_command(sa10_ctx_t *ctx, const json_t *args) {
     const json_t *command = json_obj_get(args, "command");
     json_t *a = sa10_o(); sa10_sc(a, "channel_id", json_obj_get(command, "channel_id"));
     json_t *g = sa10_call(ctx, "slash_channel_gated", a);
@@ -858,7 +858,7 @@ static json_t *sa10_handle_clarify_action(sa10_ctx_t *ctx, const json_t *args) {
     if(sa10_is_raise(st)){json_free(st);goto done_clar;}
     const char *orig=sa10_s(st,"");
     json_t *exp=sa10_t(ctx,"platform.slack.clarify.expired",NULL);
-    bool is_other=(strcmp(action_id,"hermes_clarify_other")==0||strcmp(token,"other")==0);
+    bool is_other=(strcmp(action_id,"slermes_clarify_other")==0||strcmp(token,"other")==0);
     if(is_other){
         /* re-split clarify id */
         const char *b2=strchr(value,'|'); size_t l2=(size_t)(b2-value); char *id2=(char*)malloc(l2+1); if(id2){memcpy(id2,value,l2);id2[l2]='\0';}
@@ -1451,7 +1451,7 @@ static json_t *sa10_handle_slack_message_impl(sa10_ctx_t *ctx, const json_t *arg
     bool is_mentioned=sa10_truthy(ment);json_free(ment);
     const json_t *etts=json_obj_get(event,"thread_ts");
     bool is_thread_reply=(sa10_truthy(etts)&&strcmp(sa10_s(etts,""),ts)!=0);
-    bool force=sa10_truthy(json_obj_get(event,"_hermes_force_process"));
+    bool force=sa10_truthy(json_obj_get(event,"_slermes_force_process"));
     json_t *pda=sa10_o();sa10_sc(pda,"event",event);sa10_ss(pda,"user_id",user_id);sa10_ss(pda,"bot_uid",bot_uid);
     sa10_ss(pda,"channel_id",channel_id);sa10_sc(pda,"team_id",team_final);sa10_sb(pda,"is_mentioned",is_mentioned);
     json_t *drop=sa10_call(ctx,"peer_bot_drop",pda);

@@ -7,8 +7,8 @@
  * vocabulary, then clamps against the model's allowed_options.
  */
 
-#ifndef HERMES_LMSTUDIO_REASONING_H
-#define HERMES_LMSTUDIO_REASONING_H
+#ifndef SLERMES_LMSTUDIO_REASONING_H
+#define SLERMES_LMSTUDIO_REASONING_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -56,4 +56,4 @@ const char *resolve_lmstudio_effort(const lmstudio_reasoning_config_t *reasoning
 }
 #endif
 
-#endif /* HERMES_LMSTUDIO_REASONING_H */
+#endif /* SLERMES_LMSTUDIO_REASONING_H */

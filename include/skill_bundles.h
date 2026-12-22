@@ -2,7 +2,7 @@
 #define SKILL_BUNDLES_H
 
 /*
- * skill_bundles.h -- Skill bundle loader for C Hermes.
+ * skill_bundles.h -- Skill bundle loader for C Slermes.
 
  * Scans ~/.slermes/skill-bundles/YAML files for skill bundles -- named groups
  * of skills that load together under a single slash command.
@@ -47,7 +47,7 @@ typedef struct {
     int            count;
 } skill_bundle_registry_t;
 
-/* Scan ~/.slermes/skill-bundles/ (or HERMES_BUNDLES_DIR) and populate registry.
+/* Scan ~/.slermes/skill-bundles/ (or SLERMES_BUNDLES_DIR) and populate registry.
  * Returns number of bundles loaded, or -1 on error. */
 int skill_bundles_scan(skill_bundle_registry_t *reg);
 

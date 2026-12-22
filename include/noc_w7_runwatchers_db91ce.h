@@ -17,7 +17,7 @@ int w7_runwatchers_db91ce_interruptible_sleep_ticks(int seconds, int running_tic
 int w7_runwatchers_db91ce_prune_due(double now, double last_ts);
 
 /* PoP: w7_runwatchers_db91ce_stall_timeout @ gateway/run_watchers.py:GatewaySessionWatchersMixin._session_stall_timeout_seconds
- * _float_env("HERMES_SESSION_STALL_TIMEOUT", 300): unset/empty/malformed -> 300.
+ * _float_env("SLERMES_SESSION_STALL_TIMEOUT", 300): unset/empty/malformed -> 300.
  * env_value is an explicit seam for the environment value (or NULL when unset). */
 double w7_runwatchers_db91ce_stall_timeout(const char *env_value);
 

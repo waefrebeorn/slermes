@@ -1,6 +1,6 @@
 /*
  * auth_flow.c — FLOW port of the UNCLAIMED auth surface of
- * hermes_cli/auth.py (LIVE authority). Self-contained: libjson only. All
+ * slermes_cli/auth.py (LIVE authority). Self-contained: libjson only. All
  * functions static au_*; the harness (#include "cli/auth_flow.c") wires the
  * universal seam to scripted results and records the ordered trace.
  *
@@ -94,7 +94,7 @@
  *   import_external_process_command / external_process_command {profile}
  *   import_resolve_external_process_command /
  *     resolve_external_process_command {command}
- *   import_mkdir_under_hermes_home / mkdir_under_hermes_home {path}
+ *   import_mkdir_under_slermes_home / mkdir_under_slermes_home {path}
  *
  * Callable markers: _scoped_key_env_reader returns a function; it projects to
  * {"__callable__":"scoped_key_env"} (the imported reader) or
@@ -609,7 +609,7 @@ static const char *const AU_FLAT_OAUTH_TOKEN_KEYS[] = {
     "access_token", "refresh_token", "expires_at", "expires_in", "obtained_at", NULL
 };
 static const char *const AU_EXPLICIT_POOL_SOURCES[] = {
-    "device_code", "loopback_pkce", "hermes_pkce", "manual", NULL
+    "device_code", "loopback_pkce", "slermes_pkce", "manual", NULL
 };
 static const char *const AU_IMPLICIT_ENV_VARS[] = { "CLAUDE_CODE_OAUTH_TOKEN", NULL };
 static const char *const AU_VERTEX_PROVIDER_IDS[] = {
@@ -619,7 +619,7 @@ static const char *const AU_NO_AUTO_DETECT_PROVIDERS[] = { "lmstudio", NULL };
 /* errno.EACCES=13, errno.EAGAIN=11, errno.EDEADLK=36 (probe-verified, py3.14 win) */
 static const double AU_LOCK_CONTENTION_ERRNOS[] = { 13.0, 11.0, 36.0 };
 
-/* _PROVIDER_ALIASES (hermes_cli/auth.py) */
+/* _PROVIDER_ALIASES (slermes_cli/auth.py) */
 static const char *const AU_PROVIDER_ALIASES[][2] = {
     {"glm", "zai"}, {"z-ai", "zai"}, {"z.ai", "zai"}, {"zhipu", "zai"},
     {"google", "gemini"}, {"google-gemini", "gemini"}, {"google-ai-studio", "gemini"},
@@ -718,7 +718,7 @@ static json_t *au_callable_marker(const char *kind) {
 
 /* ══ registry / config leaves ══ */
 
-/* PoP: au_api_key_provider @ hermes_cli/auth.py:_api_key_provider */
+/* PoP: au_api_key_provider @ slermes_cli/auth.py:_api_key_provider */
 static json_t *au_api_key_provider(const char *id, const char *name,
                                    const char *inference_base_url,
                                    const json_t *api_key_env_vars,
@@ -740,7 +740,7 @@ static json_t *au_api_key_provider(const char *id, const char *name,
     return out;
 }
 
-/* PoP: au_empty_auth_store @ hermes_cli/auth.py:_empty_auth_store */
+/* PoP: au_empty_auth_store @ slermes_cli/auth.py:_empty_auth_store */
 static json_t *au_empty_auth_store(void) {
     json_t *out = json_object();
     json_set(out, "version", json_number(AU_AUTH_STORE_VERSION));
@@ -748,7 +748,7 @@ static json_t *au_empty_auth_store(void) {
     return out;
 }
 
-/* PoP: au_store_section @ hermes_cli/auth.py:_store_section */
+/* PoP: au_store_section @ slermes_cli/auth.py:_store_section */
 static json_t *au_store_section(json_t *auth_store, const char *key) {
     const json_t *section = json_obj_get(auth_store, key);
     if (section && section->type == JSON_OBJECT) return json_copy(section);
@@ -757,7 +757,7 @@ static json_t *au_store_section(json_t *auth_store, const char *key) {
     return fresh;
 }
 
-/* PoP: au_provider_state_in @ hermes_cli/auth.py:_provider_state_in */
+/* PoP: au_provider_state_in @ slermes_cli/auth.py:_provider_state_in */
 static json_t *au_provider_state_in(const json_t *store, const char *provider_id) {
     const json_t *providers = au_jtruth(store) ? json_obj_get(store, "providers") : NULL;
     const json_t *state = (providers && providers->type == JSON_OBJECT)
@@ -766,7 +766,7 @@ static json_t *au_provider_state_in(const json_t *store, const char *provider_id
     return json_null();
 }
 
-/* PoP: au_slot_selects @ hermes_cli/auth.py:_slot_selects */
+/* PoP: au_slot_selects @ slermes_cli/auth.py:_slot_selects */
 static json_t *au_slot_selects(const json_t *slot, const char *normalized) {
     if (!slot || slot->type != JSON_OBJECT) return json_bool(false);
     const json_t *p = json_obj_get(slot, "provider");
@@ -780,7 +780,7 @@ static json_t *au_slot_selects(const json_t *slot, const char *normalized) {
     return json_bool(eq);
 }
 
-/* PoP: au_model_level_key_env @ hermes_cli/auth.py:_model_level_key_env */
+/* PoP: au_model_level_key_env @ slermes_cli/auth.py:_model_level_key_env */
 static json_t *au_model_level_key_env(const au_seams_t *s, const char *provider_id) {
     json_t *ir = au_import(s, "load_config");
     if (au_is_raise(ir)) {
@@ -825,7 +825,7 @@ static json_t *au_model_level_key_env(const au_seams_t *s, const char *provider_
     return res;
 }
 
-/* PoP: au_active_provider_is @ hermes_cli/auth.py:_active_provider_is */
+/* PoP: au_active_provider_is @ slermes_cli/auth.py:_active_provider_is */
 static json_t *au_active_provider_is(const au_seams_t *s, const char *normalized) {
     json_t *st = au_call0(s, "load_auth_store");
     if (au_is_raise(st)) return st;
@@ -868,7 +868,7 @@ static json_t *au_moa_block_matches(const json_t *block, const char *normalized)
     return au_slot_selects(json_obj_get(block, "aggregator"), normalized);
 }
 
-/* PoP: au_config_selects_provider @ hermes_cli/auth.py:_config_selects_provider */
+/* PoP: au_config_selects_provider @ slermes_cli/auth.py:_config_selects_provider */
 static json_t *au_config_selects_provider(const au_seams_t *s, const char *normalized) {
     json_t *ir = au_import(s, "load_config");
     if (au_is_raise(ir)) return ir;
@@ -914,7 +914,7 @@ static json_t *au_config_selects_provider(const au_seams_t *s, const char *norma
     return json_bool(false);
 }
 
-/* PoP: au_env_secret @ hermes_cli/auth.py:_env_secret */
+/* PoP: au_env_secret @ slermes_cli/auth.py:_env_secret */
 static json_t *au_env_secret(const au_seams_t *s, const char *name) {
     json_t *ir = au_import(s, "get_env_value_prefer_dotenv");
     if (au_is_raise(ir)) return ir;
@@ -933,7 +933,7 @@ static json_t *au_env_secret(const au_seams_t *s, const char *name) {
     return hs;
 }
 
-/* PoP: au_explicit_env_credentials_present @ hermes_cli/auth.py:_explicit_env_credentials_present */
+/* PoP: au_explicit_env_credentials_present @ slermes_cli/auth.py:_explicit_env_credentials_present */
 static json_t *au_explicit_env_credentials_present(const au_seams_t *s,
                                                    const json_t *registry,
                                                    const char *normalized) {
@@ -991,7 +991,7 @@ static json_t *au_explicit_env_credentials_present(const au_seams_t *s,
     return res;
 }
 
-/* PoP: au_keyless_provider_has_explicit_config @ hermes_cli/auth.py:_keyless_provider_has_explicit_config */
+/* PoP: au_keyless_provider_has_explicit_config @ slermes_cli/auth.py:_keyless_provider_has_explicit_config */
 static json_t *au_keyless_provider_has_explicit_config(const au_seams_t *s,
                                                        const char *normalized) {
     if (au_in_names(normalized, AU_VERTEX_PROVIDER_IDS)) {
@@ -1029,7 +1029,7 @@ static json_t *au_keyless_provider_has_explicit_config(const au_seams_t *s,
     return json_bool(false);
 }
 
-/* PoP: au_refuse_env_adoption_if_config_corrupt @ hermes_cli/auth.py:_refuse_env_adoption_if_config_corrupt */
+/* PoP: au_refuse_env_adoption_if_config_corrupt @ slermes_cli/auth.py:_refuse_env_adoption_if_config_corrupt */
 static json_t *au_refuse_env_adoption_if_config_corrupt(const au_seams_t *s) {
     json_t *ir = au_import(s, "get_active_config_parse_failure");
     if (au_is_raise(ir)) {
@@ -1056,7 +1056,7 @@ static json_t *au_refuse_env_adoption_if_config_corrupt(const au_seams_t *s) {
     char *msg = au_xsf(
         "config.yaml at %s is corrupt (%s) \xe2\x80\x94 refusing to auto-select "
         "an inference provider from environment keys. Fix the YAML (a backup "
-        "was saved next to it) or run hermes setup.",
+        "was saved next to it) or run slermes setup.",
         ps, es);
     free(es); free(ps);
     json_t *e = au_raise_spec("AuthError", msg);
@@ -1064,7 +1064,7 @@ static json_t *au_refuse_env_adoption_if_config_corrupt(const au_seams_t *s) {
     return e;
 }
 
-/* PoP: au_plugin_aliases @ hermes_cli/auth.py:_plugin_aliases */
+/* PoP: au_plugin_aliases @ slermes_cli/auth.py:_plugin_aliases */
 static json_t *au_plugin_aliases(const au_seams_t *s) {
     json_t *out = json_object();
     for (size_t i = 0; AU_PROVIDER_ALIASES[i][0]; i++)
@@ -1103,7 +1103,7 @@ static json_t *au_plugin_aliases(const au_seams_t *s) {
     return out;
 }
 
-/* PoP: au_scoped_key_env_reader @ hermes_cli/auth.py:_scoped_key_env_reader */
+/* PoP: au_scoped_key_env_reader @ slermes_cli/auth.py:_scoped_key_env_reader */
 static json_t *au_scoped_key_env_reader(const au_seams_t *s) {
     json_t *ir = au_import(s, "scoped_key_env");
     if (au_is_raise(ir)) {
@@ -1117,7 +1117,7 @@ static json_t *au_scoped_key_env_reader(const au_seams_t *s) {
     return au_callable_marker("scoped_key_env");
 }
 
-/* PoP: au_openrouter_auto_detected @ hermes_cli/auth.py:_openrouter_auto_detected */
+/* PoP: au_openrouter_auto_detected @ slermes_cli/auth.py:_openrouter_auto_detected */
 static json_t *au_openrouter_auto_detected(const au_seams_t *s, const json_t *keyenv) {
     json_t *k1 = au_keyenv_call(s, keyenv, "OPENROUTER_API_KEY");
     if (au_is_raise(k1)) return k1;
@@ -1179,7 +1179,7 @@ static json_t *au_openrouter_auto_detected(const au_seams_t *s, const json_t *ke
     return json_bool(t);
 }
 
-/* PoP: au_logged_in_oauth_active_provider @ hermes_cli/auth.py:_logged_in_oauth_active_provider */
+/* PoP: au_logged_in_oauth_active_provider @ slermes_cli/auth.py:_logged_in_oauth_active_provider */
 static json_t *au_logged_in_oauth_active_provider(const au_seams_t *s,
                                                   const json_t *registry,
                                                   bool skip_free_tier) {
@@ -1253,7 +1253,7 @@ static json_t *au_logged_in_oauth_active_provider(const au_seams_t *s,
     return res;
 }
 
-/* PoP: au_config_model_provider @ hermes_cli/auth.py:_config_model_provider */
+/* PoP: au_config_model_provider @ slermes_cli/auth.py:_config_model_provider */
 static json_t *au_config_model_provider(const au_seams_t *s, const json_t *registry) {
     json_t *fail = json_array();
     json_append(fail, json_null());
@@ -1401,7 +1401,7 @@ swallow:
     return fail;
 }
 
-/* PoP: au_credential_profile @ hermes_cli/auth.py:_credential_profile */
+/* PoP: au_credential_profile @ slermes_cli/auth.py:_credential_profile */
 static json_t *au_credential_profile(const au_seams_t *s, const char *provider_id) {
     json_t *ir = au_import(s, "get_provider_profile");
     if (au_is_raise(ir)) return ir;
@@ -1413,7 +1413,7 @@ static json_t *au_credential_profile(const au_seams_t *s, const char *provider_i
     return r;
 }
 
-/* PoP: au_env_key_auto_detected @ hermes_cli/auth.py:_env_key_auto_detected */
+/* PoP: au_env_key_auto_detected @ slermes_cli/auth.py:_env_key_auto_detected */
 static json_t *au_env_key_auto_detected(const au_seams_t *s, const json_t *keyenv,
                                         const char *oauth_active) {
     json_t *ir = au_import(s, "list_providers");
@@ -1488,7 +1488,7 @@ static json_t *au_env_key_auto_detected(const au_seams_t *s, const json_t *keyen
 
 /* ══ secret / env gates ══ */
 
-/* PoP: au_pool_entry_is_explicit @ hermes_cli/auth.py:_pool_entry_is_explicit */
+/* PoP: au_pool_entry_is_explicit @ slermes_cli/auth.py:_pool_entry_is_explicit */
 static json_t *au_pool_entry_is_explicit(const au_seams_t *s, const json_t *entry) {
     if (!entry || entry->type != JSON_OBJECT) return json_bool(false);
     const json_t *src = json_obj_get(entry, "source");
@@ -1515,7 +1515,7 @@ static json_t *au_pool_entry_is_explicit(const au_seams_t *s, const json_t *entr
     return json_bool(ok);
 }
 
-/* PoP: au_explicit_pool_entry_present @ hermes_cli/auth.py:_explicit_pool_entry_present */
+/* PoP: au_explicit_pool_entry_present @ slermes_cli/auth.py:_explicit_pool_entry_present */
 static json_t *au_explicit_pool_entry_present(const au_seams_t *s, const char *normalized) {
     json_t *a = json_object();
     au_aset_s(a, "provider_id", normalized);
@@ -1540,7 +1540,7 @@ static json_t *au_explicit_pool_entry_present(const au_seams_t *s, const char *n
 
 /* ══ lock cluster ══ */
 
-/* PoP: au_is_lock_contention @ hermes_cli/auth.py:_is_lock_contention */
+/* PoP: au_is_lock_contention @ slermes_cli/auth.py:_is_lock_contention */
 static json_t *au_is_lock_contention(const json_t *exc) {
     const char *kind = json_get_str(exc, "kind", "");
     if (!strcmp(kind, "BlockingIOError")) return json_bool(true);
@@ -1552,7 +1552,7 @@ static json_t *au_is_lock_contention(const json_t *exc) {
     return json_bool(false);
 }
 
-/* PoP: au_lock_holder_hint @ hermes_cli/auth.py:_lock_holder_hint */
+/* PoP: au_lock_holder_hint @ slermes_cli/auth.py:_lock_holder_hint */
 static json_t *au_lock_holder_hint(const au_seams_t *s, const char *path,
                                    const char *os_name) {
     /* live materializes Path(lock_path) — normalize at the call boundary */
@@ -1610,13 +1610,13 @@ static json_t *au_lock_holder_hint_n(const au_seams_t *s, const char *path,
             json_free(k);
         }
     }
-    char *msg = au_xsf("another hermes process (pid %.0f) probably still holds it", pid);
+    char *msg = au_xsf("another slermes process (pid %.0f) probably still holds it", pid);
     json_t *res = json_string(msg);
     free(msg);
     return res;
 }
 
-/* PoP: au_kernel_lock @ hermes_cli/auth.py:_kernel_lock */
+/* PoP: au_kernel_lock @ slermes_cli/auth.py:_kernel_lock */
 static json_t *au_kernel_lock(const au_seams_t *s, const char *backend, bool acquire) {
     if (!strcmp(backend, "fcntl")) {
         json_t *fd = au_call0(s, "file_fileno");
@@ -1657,7 +1657,7 @@ static json_t *au_kernel_lock(const au_seams_t *s, const char *backend, bool acq
     return NULL;
 }
 
-/* PoP: au_stamp_lock_holder_pid @ hermes_cli/auth.py:_stamp_lock_holder_pid */
+/* PoP: au_stamp_lock_holder_pid @ slermes_cli/auth.py:_stamp_lock_holder_pid */
 static json_t *au_stamp_lock_holder_pid(const au_seams_t *s) {
     json_t *a = json_object();
     au_aset_n(a, "size", 0);
@@ -1695,7 +1695,7 @@ static json_t *au_stamp_lock_holder_pid(const au_seams_t *s) {
     return NULL;
 }
 
-/* PoP: au_clear_stamped_lock_holder_pid @ hermes_cli/auth.py:_clear_stamped_lock_holder_pid */
+/* PoP: au_clear_stamped_lock_holder_pid @ slermes_cli/auth.py:_clear_stamped_lock_holder_pid */
 static json_t *au_clear_stamped_lock_holder_pid(const au_seams_t *s, const char *backend) {
     json_t *a = json_object();
     au_aset_n(a, "size", 0);
@@ -1728,7 +1728,7 @@ static json_t *au_clear_stamped_lock_holder_pid(const au_seams_t *s, const char 
 
 /* ══ token / TTL markers ══ */
 
-/* PoP: au_tls_state_from_verify @ hermes_cli/auth.py:_tls_state_from_verify */
+/* PoP: au_tls_state_from_verify @ slermes_cli/auth.py:_tls_state_from_verify */
 static json_t *au_tls_state_from_verify(const json_t *verify) {
     json_t *out = json_object();
     /* `verify is False` — identity: JSON_BOOL false only (0/1/null excluded) */
@@ -1739,7 +1739,7 @@ static json_t *au_tls_state_from_verify(const json_t *verify) {
     return out;
 }
 
-/* PoP: au_utc_now_z @ hermes_cli/auth.py:_utc_now_z */
+/* PoP: au_utc_now_z @ slermes_cli/auth.py:_utc_now_z */
 static json_t *au_utc_now_z(const au_seams_t *s) {
     json_t *r = au_call0(s, "datetime_now");
     if (au_is_raise(r)) return r;
@@ -1755,7 +1755,7 @@ static json_t *au_utc_now_z(const au_seams_t *s) {
     return res;
 }
 
-/* PoP: au_last_auth_error_marker @ hermes_cli/auth.py:_last_auth_error_marker */
+/* PoP: au_last_auth_error_marker @ slermes_cli/auth.py:_last_auth_error_marker */
 static json_t *au_last_auth_error_marker(const au_seams_t *s, const char *provider,
                                          const json_t *error, const char *reason,
                                          const json_t *default_code) {
@@ -1778,7 +1778,7 @@ static json_t *au_last_auth_error_marker(const au_seams_t *s, const char *provid
     return out;
 }
 
-/* PoP: au_quarantine_flat_oauth_state @ hermes_cli/auth.py:_quarantine_flat_oauth_state */
+/* PoP: au_quarantine_flat_oauth_state @ slermes_cli/auth.py:_quarantine_flat_oauth_state */
 static json_t *au_quarantine_flat_oauth_state(const au_seams_t *s, json_t *state,
                                               const char *provider, const json_t *error) {
     for (size_t i = 0; AU_FLAT_OAUTH_TOKEN_KEYS[i]; i++)
@@ -1792,7 +1792,7 @@ static json_t *au_quarantine_flat_oauth_state(const au_seams_t *s, json_t *state
     return NULL;
 }
 
-/* PoP: au_is_terminal_refresh_error @ hermes_cli/auth.py:_is_terminal_refresh_error */
+/* PoP: au_is_terminal_refresh_error @ slermes_cli/auth.py:_is_terminal_refresh_error */
 static json_t *au_is_terminal_refresh_error(const json_t *exc, const char *provider) {
     const au_oauth_flow_t *flow = NULL;
     for (size_t i = 0; AU_OAUTH_FLOWS[i].pid; i++)
@@ -1813,7 +1813,7 @@ static json_t *au_is_terminal_refresh_error(const json_t *exc, const char *provi
     return json_bool(au_jtruth(json_obj_get(exc, "relogin_required")));
 }
 
-/* PoP: au_codex_pool_rate_limited_status @ hermes_cli/auth.py:_codex_pool_rate_limited_status */
+/* PoP: au_codex_pool_rate_limited_status @ slermes_cli/auth.py:_codex_pool_rate_limited_status */
 static json_t *au_codex_pool_rate_limited_status(const au_seams_t *s) {
     json_t *rl = au_call0(s, "codex_pool_rate_limit_status");
     if (au_is_raise(rl)) return rl;
@@ -1847,7 +1847,7 @@ static json_t *au_codex_pool_rate_limited_status(const au_seams_t *s) {
 
 /* ══ persistence / status ══ */
 
-/* PoP: au_resolved_key @ hermes_cli/auth.py:_resolved_key */
+/* PoP: au_resolved_key @ slermes_cli/auth.py:_resolved_key */
 static json_t *au_resolved_key(const au_seams_t *s, const char *path) {
     char *np = au_path_norm(path);
     json_t *r = au_resolved_key_n(s, np);
@@ -1871,7 +1871,7 @@ static json_t *au_resolved_key_n(const au_seams_t *s, const char *path) {
     return res;
 }
 
-/* PoP: au_save_private_json @ hermes_cli/auth.py:_save_private_json */
+/* PoP: au_save_private_json @ slermes_cli/auth.py:_save_private_json */
 static json_t *au_save_private_json(const au_seams_t *s, const char *target,
                                     const json_t *data, bool fsync_dir,
                                     const json_t *dump_kwargs) {
@@ -1883,14 +1883,14 @@ static json_t *au_save_private_json(const au_seams_t *s, const char *target,
 static json_t *au_save_private_json_n(const au_seams_t *s, const char *target,
                                       const json_t *data, bool fsync_dir,
                                       const json_t *dump_kwargs) {
-    json_t *ir = au_import(s, "mkdir_under_hermes_home");
+    json_t *ir = au_import(s, "mkdir_under_slermes_home");
     if (au_is_raise(ir)) return ir;
     json_free(ir);
     char *parent = au_path_parent(target);
     json_t *a = json_object();
     au_aset_s(a, "path", parent);
     free(parent);
-    json_t *r = au_call(s, "mkdir_under_hermes_home", a);
+    json_t *r = au_call(s, "mkdir_under_slermes_home", a);
     json_free(a);
     if (au_is_raise(r)) return r;
     json_free(r);
@@ -1916,7 +1916,7 @@ static json_t *au_save_private_json_n(const au_seams_t *s, const char *target,
     return NULL;
 }
 
-/* PoP: au_save_active_provider_state @ hermes_cli/auth.py:_save_active_provider_state */
+/* PoP: au_save_active_provider_state @ slermes_cli/auth.py:_save_active_provider_state */
 static json_t *au_save_active_provider_state(const au_seams_t *s, const char *provider_id,
                                              const json_t *state) {
     /* CM factory: _auth_store_lock() (default timeout AUTH_LOCK_TIMEOUT_SECONDS) */
@@ -1969,7 +1969,7 @@ static json_t *au_save_active_provider_state(const au_seams_t *s, const char *pr
     return body_ret ? body_ret : json_null();
 }
 
-/* PoP: au_suppressed_credential_sources @ hermes_cli/auth.py:suppressed_credential_sources */
+/* PoP: au_suppressed_credential_sources @ slermes_cli/auth.py:suppressed_credential_sources */
 static json_t *au_suppressed_credential_sources(const au_seams_t *s, const char *provider_id) {
     json_t *st = au_call0(s, "load_auth_store");
     if (au_is_raise(st)) {
@@ -2022,7 +2022,7 @@ static json_t *au_suppressed_credential_sources(const au_seams_t *s, const char 
     return out;
 }
 
-/* PoP: au_get_aws_sdk_auth_status @ hermes_cli/auth.py:_get_aws_sdk_auth_status */
+/* PoP: au_get_aws_sdk_auth_status @ slermes_cli/auth.py:_get_aws_sdk_auth_status */
 static json_t *au_get_aws_sdk_auth_status(const au_seams_t *s, const char *target) {
     json_t *ir = au_import(s, "has_aws_credentials");
     if (au_is_raise(ir)) {
@@ -2045,7 +2045,7 @@ static json_t *au_get_aws_sdk_auth_status(const au_seams_t *s, const char *targe
     return out;
 }
 
-/* PoP: au_external_process_spec @ hermes_cli/auth.py:_external_process_spec */
+/* PoP: au_external_process_spec @ slermes_cli/auth.py:_external_process_spec */
 static json_t *au_external_process_spec(const au_seams_t *s, const json_t *pconfig) {
     json_t *a = json_object();
     au_aset_j(a, "pconfig", pconfig);

@@ -1,10 +1,10 @@
 /*
  * kanban_db_dispatch_flow2.c — FLOW port of the REMAINDER of the dead-worker
- * classification / crash-accounting cluster of hermes_cli/kanban_db_dispatch.py
+ * classification / crash-accounting cluster of slermes_cli/kanban_db_dispatch.py
  * (the upstream).
  *
- * MODULE RESOLUTION: hermes_cli/kanban_db_dispatch.py is partly claimed by
- * src/hermes_cli/port_kanban_db_dispatch.c, kanban_workers.c, kanban_db*.c and
+ * MODULE RESOLUTION: slermes_cli/kanban_db_dispatch.py is partly claimed by
+ * src/slermes_cli/port_kanban_db_dispatch.c, kanban_workers.c, kanban_db*.c and
  * src/gateway/session_kanban_flow3.c (which ported _worker_terminal_timeout_env,
  * _process_fingerprint, _pid_recycled, _worker_alive). This port covers the
  * NEXT unclaimed cluster — the dead-worker booking + crash breaker flow:
@@ -12,7 +12,7 @@
  *   _log_noise_prefixes, _worker_final_output, _DeadWorker.run_outcome,
  *   _classify_dead_worker, _classify_dead_worker_exit, _reclaim_dead_workers,
  *   _account_crashes, _is_handoff_event, adopt_worker_pid.
- * Every PoP below credits the defining module hermes_cli/kanban_db_dispatch.py.
+ * Every PoP below credits the defining module slermes_cli/kanban_db_dispatch.py.
  *
  * Ports the DECISION SEQUENCES — branch order, seam call order, exception
  * paths and fail-closed returns. Every live external call enters through ONE
@@ -120,7 +120,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -683,7 +683,7 @@ static char *kdd2_trailer_sub(const char *s) {
     return o;
 }
 
-/* ── _LOG_CHROME: [box-drawing]+|☤\s*Hermes ──
+/* ── _LOG_CHROME: [box-drawing]+|☤\s*Slermes ──
  * The 13 box-drawing code points and the caduceus, as exact UTF-8 bytes.
  * Fixture DATA is ASCII so these never fire on it; the matcher still
  * recognises them. \s* uses the ASCII White_Space set. */
@@ -718,8 +718,8 @@ static char *kdd2_log_chrome_sub(const char *s) {
         if (n - i >= 3 && !memcmp(s + i, KDD2_CADUCEUS, 3)) {
             size_t j = i + 3;
             while (j < n && kdd2_is_ws((unsigned char)s[j])) j++;
-            if (n - j >= 6 && !memcmp(s + j, "Hermes", 6)) {
-                i = j + 6;                  /* drop ☤\s*Hermes */
+            if (n - j >= 6 && !memcmp(s + j, "Slermes", 6)) {
+                i = j + 6;                  /* drop ☤\s*Slermes */
                 continue;
             }
         }
@@ -866,7 +866,7 @@ static json_t *kdd2_unpack4(const json_t *v, const json_t **a, const json_t **b,
 
 /* ════════════════ describe_suppression ════════════════ */
 
-/* PoP: kdd2_describe_suppression @ hermes_cli/kanban_db_dispatch.py:describe_suppression */
+/* PoP: kdd2_describe_suppression @ slermes_cli/kanban_db_dispatch.py:describe_suppression */
 static json_t *kdd2_describe_suppression(kdd2_ctx_t *ctx, const json_t *args) {
     (void)ctx;
     static const char *req[] = { "results" };
@@ -983,7 +983,7 @@ static json_t *kdd2_describe_suppression(kdd2_ctx_t *ctx, const json_t *args) {
 
 /* ════════════════ exit-summary / log-noise / final-output ════════════════ */
 
-/* PoP: kdd2_exit_summary_marker @ hermes_cli/kanban_db_dispatch.py:_exit_summary_marker */
+/* PoP: kdd2_exit_summary_marker @ slermes_cli/kanban_db_dispatch.py:_exit_summary_marker */
 static json_t *kdd2_exit_summary_marker(kdd2_ctx_t *ctx, const json_t *args) {
     (void)args;
     /* from agent.i18n import t; return t("cli.session.exit_resume_hint") */
@@ -991,7 +991,7 @@ static json_t *kdd2_exit_summary_marker(kdd2_ctx_t *ctx, const json_t *args) {
     return kdd2_call(ctx, "i18n.t", a);
 }
 
-/* PoP: kdd2_log_noise_prefixes @ hermes_cli/kanban_db_dispatch.py:_log_noise_prefixes */
+/* PoP: kdd2_log_noise_prefixes @ slermes_cli/kanban_db_dispatch.py:_log_noise_prefixes */
 static json_t *kdd2_log_noise_prefixes(kdd2_ctx_t *ctx, const json_t *args) {
     (void)args;
     /* from agent.i18n import t
@@ -1006,7 +1006,7 @@ static json_t *kdd2_log_noise_prefixes(kdd2_ctx_t *ctx, const json_t *args) {
     return arr;
 }
 
-/* PoP: kdd2_worker_log_exit_code @ hermes_cli/kanban_db_dispatch.py:_worker_log_exit_code */
+/* PoP: kdd2_worker_log_exit_code @ slermes_cli/kanban_db_dispatch.py:_worker_log_exit_code */
 static json_t *kdd2_worker_log_exit_code(kdd2_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "task_id" };
     json_t *miss = kdd2_missing_args(args, "_worker_log_exit_code", req, 1);
@@ -1049,7 +1049,7 @@ static json_t *kdd2_worker_log_exit_code(kdd2_ctx_t *ctx, const json_t *args) {
     return json_number(code);
 }
 
-/* PoP: kdd2_worker_final_output @ hermes_cli/kanban_db_dispatch.py:_worker_final_output */
+/* PoP: kdd2_worker_final_output @ slermes_cli/kanban_db_dispatch.py:_worker_final_output */
 static json_t *kdd2_worker_final_output(kdd2_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "task_id" };
     json_t *miss = kdd2_missing_args(args, "_worker_final_output", req, 1);
@@ -1157,7 +1157,7 @@ static json_t *kdd2_worker_final_output(kdd2_ctx_t *ctx, const json_t *args) {
 
 /* ════════════════ _DeadWorker.run_outcome ════════════════ */
 
-/* PoP: kdd2_run_outcome @ hermes_cli/kanban_db_dispatch.py:run_outcome */
+/* PoP: kdd2_run_outcome @ slermes_cli/kanban_db_dispatch.py:run_outcome */
 static json_t *kdd2_run_outcome(kdd2_ctx_t *ctx, const json_t *args) {
     (void)ctx;
     static const char *req[] = { "dead" };
@@ -1172,7 +1172,7 @@ static json_t *kdd2_run_outcome(kdd2_ctx_t *ctx, const json_t *args) {
 
 /* ════════════════ _classify_dead_worker_exit ════════════════ */
 
-/* PoP: kdd2_classify_dead_worker_exit @ hermes_cli/kanban_db_dispatch.py:_classify_dead_worker_exit */
+/* PoP: kdd2_classify_dead_worker_exit @ slermes_cli/kanban_db_dispatch.py:_classify_dead_worker_exit */
 static json_t *kdd2_classify_dead_worker_exit(kdd2_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "pid", "claimer" };
     json_t *miss = kdd2_missing_args(args, "_classify_dead_worker_exit", req, 2);
@@ -1287,7 +1287,7 @@ static json_t *kdd2_classify_dead_worker_exit(kdd2_ctx_t *ctx, const json_t *arg
 
 /* ════════════════ _classify_dead_worker ════════════════ */
 
-/* PoP: kdd2_classify_dead_worker @ hermes_cli/kanban_db_dispatch.py:_classify_dead_worker */
+/* PoP: kdd2_classify_dead_worker @ slermes_cli/kanban_db_dispatch.py:_classify_dead_worker */
 static json_t *kdd2_classify_dead_worker(kdd2_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "pid", "claimer" };
     json_t *miss = kdd2_missing_args(args, "_classify_dead_worker", req, 2);
@@ -1586,7 +1586,7 @@ static json_t *kdd2_reclaim_body(kdd2_ctx_t *ctx, const json_t *args, json_t **s
     return NULL;
 }
 
-/* PoP: kdd2_reclaim_dead_workers @ hermes_cli/kanban_db_dispatch.py:_reclaim_dead_workers */
+/* PoP: kdd2_reclaim_dead_workers @ slermes_cli/kanban_db_dispatch.py:_reclaim_dead_workers */
 static json_t *kdd2_reclaim_dead_workers(kdd2_ctx_t *ctx, const json_t *args) {
     /* with _kb.write_txn(conn): body; return sweep */
     json_t *enter = kdd2_call(ctx, "kb.write_txn.__enter__", kdd2_args0());
@@ -1608,7 +1608,7 @@ static json_t *kdd2_reclaim_dead_workers(kdd2_ctx_t *ctx, const json_t *args) {
 
 /* ════════════════ _account_crashes ════════════════ */
 
-/* PoP: kdd2_account_crashes @ hermes_cli/kanban_db_dispatch.py:_account_crashes */
+/* PoP: kdd2_account_crashes @ slermes_cli/kanban_db_dispatch.py:_account_crashes */
 static json_t *kdd2_account_crashes(kdd2_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "crash_details" };
     json_t *miss = kdd2_missing_args(args, "_account_crashes", req, 1);
@@ -1753,7 +1753,7 @@ static json_t *kdd2_account_crashes(kdd2_ctx_t *ctx, const json_t *args) {
 
 /* ════════════════ _is_handoff_event ════════════════ */
 
-/* PoP: kdd2_is_handoff_event @ hermes_cli/kanban_db_respawn_guard.py:_is_handoff_event */
+/* PoP: kdd2_is_handoff_event @ slermes_cli/kanban_db_respawn_guard.py:_is_handoff_event */
 static json_t *kdd2_is_handoff_event(kdd2_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "kind", "payload" };
     json_t *miss = kdd2_missing_args(args, "_is_handoff_event", req, 2);
@@ -1884,7 +1884,7 @@ static json_t *kdd2_adopt_body(kdd2_ctx_t *ctx, const json_t *args,
     return NULL;
 }
 
-/* PoP: kdd2_adopt_worker_pid @ hermes_cli/kanban_db_dispatch.py:adopt_worker_pid */
+/* PoP: kdd2_adopt_worker_pid @ slermes_cli/kanban_db_dispatch.py:adopt_worker_pid */
 static json_t *kdd2_adopt_worker_pid(kdd2_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "task_id", "run_id", "pid" };
     json_t *miss = kdd2_missing_args(args, "adopt_worker_pid", req, 3);

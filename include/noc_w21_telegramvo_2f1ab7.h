@@ -1,5 +1,5 @@
 /*
- * noc_w21_telegramvo_2f1ab7.h -- public C API for the port of upstream Hermes
+ * noc_w21_telegramvo_2f1ab7.h -- public C API for the port of upstream Slermes
  *   plugins/platforms/telegram/telegram_voice_mention.py (gate w21_telegramvo_2f1ab7).
  *
  * Ported: the whole spoken-wake-word admission ladder of admit_media (message
@@ -11,7 +11,7 @@
 #ifndef NOC_W21_TELEGRAMVO_2F1AB7_H
 #define NOC_W21_TELEGRAMVO_2F1AB7_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

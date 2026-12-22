@@ -41,7 +41,7 @@ char *bsr_get_provider(const char *name) {
 /* PoP: bsr_resolve @ agent/browser_registry.py:_resolve */
 char *bsr_resolve(const char *config_yaml) {
     /* Python: env > config > default rules. */
-    const char *env = getenv("HERMES_BROWSER_PROVIDER");
+    const char *env = getenv("SLERMES_BROWSER_PROVIDER");
     if (env && *env) return strdup(env);
     if (config_yaml) {
         const char *p = strstr(config_yaml, "browser");
@@ -67,10 +67,10 @@ int bsr_reset_for_tests(void) {
     return 0;
 }
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 /* ── Fixture-shaped register decision port ─────────────────────────── */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 static bool bsr_in_list(const json_t *arr, const char *val) {
     if (!arr || arr->type != JSON_ARRAY) return false;

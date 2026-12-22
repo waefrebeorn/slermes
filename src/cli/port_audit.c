@@ -1,5 +1,5 @@
 /*
- * port_audit.c — Port of hermes_cli/dashboard_auth/audit.py::_bounded_value:
+ * port_audit.c — Port of slermes_cli/dashboard_auth/audit.py::_bounded_value:
  * recursively bound audit field values. The live Python keeps str/int/float/bool/
  * None as-is (recursing into dict/list), repr()s anything else (irrelevant here:
  * JSON only carries str/number/bool/null), and truncates strings longer than
@@ -66,7 +66,7 @@ static char *bounded_str(const char *s)
     return out;
 }
 
-/* PoP: port_audit_bounded_value @ hermes_cli/dashboard_auth/audit.py:_bounded_value */
+/* PoP: port_audit_bounded_value @ slermes_cli/dashboard_auth/audit.py:_bounded_value */
 json_t *port_audit_bounded_value(const json_t *value)
 {
     if (!value)

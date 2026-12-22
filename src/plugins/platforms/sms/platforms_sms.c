@@ -5,7 +5,7 @@
  * Connects to Twilio REST API for outbound SMS and webhook server for inbound.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libbase64/base64.h"
 #include "libcrypto/crypto.h"
 #include <stdio.h>
@@ -14,7 +14,7 @@
 #include <time.h>
 #include <ctype.h>
 
-#include "hermes_cli/platforms_sms.h"
+#include "slermes_cli/platforms_sms.h"
 
 #define TWILIO_API_BASE "https://api.twilio.com/2010-04-01/Accounts"
 #define MAX_SMS_LENGTH 1600
@@ -30,15 +30,15 @@ int cli_gateway_platforms_sms_check_sms_requirements(void)
     const char *auth_token = getenv("TWILIO_AUTH_TOKEN");
 
     if (!account_sid || !*account_sid) {
-        hermes_log(LOG_DEBUG, "sms", "TWILIO_ACCOUNT_SID not set");
+        slermes_log(LOG_DEBUG, "sms", "TWILIO_ACCOUNT_SID not set");
         return 0;
     }
     if (!auth_token || !*auth_token) {
-        hermes_log(LOG_DEBUG, "sms", "TWILIO_AUTH_TOKEN not set");
+        slermes_log(LOG_DEBUG, "sms", "TWILIO_AUTH_TOKEN not set");
         return 0;
     }
 
-    hermes_log(LOG_DEBUG, "sms", "SMS requirements met (SID=%.*s...)",
+    slermes_log(LOG_DEBUG, "sms", "SMS requirements met (SID=%.*s...)",
                account_sid ? 8 : 0, account_sid ? account_sid : "");
     return 1;
 }
@@ -61,7 +61,7 @@ int cli_gateway_platforms_sms__basic_auth_header(
     if (!b64) return -1;
     snprintf(header_out, header_size, "Basic %s", b64);
     free(b64);
-    hermes_log(LOG_DEBUG, "sms", "Built auth header for SID=%.*s",
+    slermes_log(LOG_DEBUG, "sms", "Built auth header for SID=%.*s",
                account_sid ? 8 : 0, account_sid ? account_sid : "");
     return 0;
 }
@@ -128,7 +128,7 @@ int cli_gateway_platforms_sms__validate_twilio_signature(
         if (result) return 1;
     }
 
-    hermes_log(LOG_WARNING, "sms", "Twilio signature validation failed");
+    slermes_log(LOG_WARNING, "sms", "Twilio signature validation failed");
     return 0;
 }
 
@@ -185,7 +185,7 @@ int cli_gateway_platforms_sms__check_signature(
     int match = (strcmp(computed, signature) == 0);
     free(computed);
 
-    hermes_log(LOG_DEBUG, "sms", "Checking signature for URL (len=%zu) match=%d",
+    slermes_log(LOG_DEBUG, "sms", "Checking signature for URL (len=%zu) match=%d",
                strlen(data), match);
     return match;
 }

@@ -1,6 +1,6 @@
 /*
  * noc_w28_messaging_ede80b_p3.h — C surface for upstream
- * hermes_cli/web_routers/messaging.py (gate w28_messaging_ede80b_p3).
+ * slermes_cli/web_routers/messaging.py (gate w28_messaging_ede80b_p3).
  *
  * The Channels page: env-var metadata derivation, CSV allowlist counting, the
  * per-platform payload/state ladder, the auth-posture verdict, the multiplex
@@ -19,7 +19,7 @@
 #define NOC_W28_MESSAGING_EDE80B_P3_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

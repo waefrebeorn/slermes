@@ -27,7 +27,7 @@
  *
  * Live-adapter branch: when a gateway runtime is live (cron fired from inside
  * the running gateway), delivery routes through the running adapter exactly
- * like Python's `adapters`/`loop` path. Standalone (scheduler tick / `hermes
+ * like Python's `adapters`/`loop` path. Standalone (scheduler tick / `slermes
  * cron run`) falls through to send_message_send_to_platform, the C equivalent
  * of Python's _send_to_platform fallback.
  *
@@ -43,16 +43,16 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "cron_jobs.h"                 /* now_iso, SCHEDULER_SILENT_MARKER */
 #include "cron_scheduler_delivery.h"  /* routing/target/resolve helpers */
 #include "cron_scheduler_helpers.h"   /* scheduler_normalize_deliver_value */
 #include "gateway/platforms/base.h"  /* gw_extract_media / validate_media_delivery_path */
-#include "hermes_gateway_mirror.h"    /* mirror_to_session */
+#include "slermes_gateway_mirror.h"    /* mirror_to_session */
 #include "gw_server_internals.h"      /* session_get_or_create */
 #include "slermes_redact.h"             /* slermes_redact */
-#include "hermes_logger.h"             /* hermes_log */
-#include "hermes_tool_config.h"        /* tool_config_get_bool */
+#include "slermes_logger.h"             /* slermes_log */
+#include "slermes_tool_config.h"        /* tool_config_get_bool */
 #include "port_config_py_helpers.h"    /* config_py_load_config_impl */
 #include "port_send_message_tool.h"      /* send_message_send_to_platform */
 #include <stdbool.h>
@@ -174,7 +174,7 @@ scheduler_media_kind_t scheduler_route_media(const char *platform,
 
     static const char *video_exts[] = {".mp4",".mov",".avi",".mkv",".webm",".3gp", NULL};
     static const char *image_exts[] = {".jpg",".jpeg",".png",".webp",".gif", NULL};
-    /* _AUDIO_MIME_TYPES in gateway/platforms/base.py:41-50 -- .m2a is audio to Hermes even though
+    /* _AUDIO_MIME_TYPES in gateway/platforms/base.py:41-50 -- .m2a is audio to Slermes even though
      * sendAudio does not take it, and leaving it out made every .m2a a document. */
     static const char *audio_exts[] = {".ogg",".opus",".mp3",".m2a",".wav",".m4a",".flac", NULL};
     static const char *telegram_audio_exts[] = {".mp3",".m4a", NULL};
@@ -539,7 +539,7 @@ char *scheduler_deliver_result(const json_t *job, const char *content,
                 json_free(res);
             }
             if (ok) {
-                hermes_log(LOG_INFO, "cron", "delivered to %s:%s",
+                slermes_log(LOG_INFO, "cron", "delivered to %s:%s",
                            platform_name, chat_id);
                 delivered = 1;
                 if (in_channel && mirror_this) {
@@ -607,7 +607,7 @@ bool scheduler_run_job_no_agent(const json_t *job, char **doc_out,
         if (stat(wd, &st) == 0 && S_ISDIR(st.st_mode)) {
             _job_workdir = strdup(wd);
         } else {
-            hermes_log(LOG_WARNING, "cron",
+            slermes_log(LOG_WARNING, "cron",
                 "Job '%s': configured workdir '%s' no longer exists",
                 job_id, wd);
         }
@@ -638,7 +638,7 @@ bool scheduler_run_job_no_agent(const json_t *job, char **doc_out,
 
     /* wakeAgent=false gate -> silent */
     if (!scheduler_parse_wake_gate(output)) {
-        hermes_log(LOG_INFO, "cron",
+        slermes_log(LOG_INFO, "cron",
             "Job '%s' (no_agent): wakeAgent=false gate — silent run", job_id);
         char *doc = xstrdupf(
             "# Cron Job: %s\n\n**Job ID:** %s\n**Run Time:** %s\n"
@@ -652,7 +652,7 @@ bool scheduler_run_job_no_agent(const json_t *job, char **doc_out,
     }
 
     if (!output || !output[0] || !output[strspn(output, " \t\r\n")]) {
-        hermes_log(LOG_INFO, "cron",
+        slermes_log(LOG_INFO, "cron",
             "Job '%s' (no_agent): empty stdout — silent run", job_id);
         char *doc = xstrdupf(
             "# Cron Job: %s\n\n**Job ID:** %s\n**Run Time:** %s\n"
@@ -729,7 +729,7 @@ bool scheduler_run_job(const json_t *job,
         prerun_ok = scheduler_run_job_script_with_claim_heartbeat(
             job, script_path, NULL, &prerun_output);
         if (prerun_ok && !scheduler_parse_wake_gate(prerun_output)) {
-            hermes_log(LOG_INFO, "cron",
+            slermes_log(LOG_INFO, "cron",
                 "Job '%s': wakeAgent=false, skipping agent run", job_id);
             char *now = now_iso();
             char *silent_doc = xstrdupf(

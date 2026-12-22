@@ -1,5 +1,5 @@
 /*
- * session_crud.c — Session CRUD operations tool for Hermes C.
+ * session_crud.c — Session CRUD operations tool for Slermes C.
  * P143: Create, read, update, delete, list sessions with metadata filtering.
  * P146: Tag operations (add/remove).
  * P148: Export sessions (JSON/Markdown).
@@ -10,18 +10,18 @@
 
 /* PoP: session CRUD (C SQLite implementation) */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_db.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_db.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 static const char *SCHEMA = "{"
     "\"type\":\"object\","
@@ -47,11 +47,11 @@ static const char *SCHEMA = "{"
 
 /* Get session db directory from state */
 static db_t *open_session_db(void) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
     char db_dir[4096];
-    snprintf(db_dir, sizeof(db_dir), "%s/.hermes/sessions", home);
+    snprintf(db_dir, sizeof(db_dir), "%s/.slermes/sessions", home);
     return db_open(db_dir, NULL);
 }
 
@@ -601,8 +601,8 @@ char *session_crud_handler(const char *args_json, const char *task_id) {
                 /* Store lock in a sidecar file */
                 char lock_path[8192];
                 snprintf(lock_path, sizeof(lock_path),
-                         "%s/.hermes/sessions/.compression_%s.json",
-                         getenv("HERMES_HOME") ? getenv("HERMES_HOME") : getenv("HOME") ? getenv("HOME") : slermes_home_fallback(),
+                         "%s/.slermes/sessions/.compression_%s.json",
+                         getenv("SLERMES_HOME") ? getenv("SLERMES_HOME") : getenv("HOME") ? getenv("HOME") : slermes_home_fallback(),
                          session_id);
                 FILE *f = fopen(lock_path, "w");
                 if (f) {
@@ -629,8 +629,8 @@ char *session_crud_handler(const char *args_json, const char *task_id) {
         } else {
             char lock_path[8192];
             snprintf(lock_path, sizeof(lock_path),
-                     "%s/.hermes/sessions/.compression_%s.json",
-                     getenv("HERMES_HOME") ? getenv("HERMES_HOME") : getenv("HOME") ? getenv("HOME") : slermes_home_fallback(),
+                     "%s/.slermes/sessions/.compression_%s.json",
+                     getenv("SLERMES_HOME") ? getenv("SLERMES_HOME") : getenv("HOME") ? getenv("HOME") : slermes_home_fallback(),
                      session_id);
             /* Read lock file, verify holder matches */
             FILE *f = fopen(lock_path, "r");
@@ -670,8 +670,8 @@ char *session_crud_handler(const char *args_json, const char *task_id) {
         } else {
             char lock_path[8192];
             snprintf(lock_path, sizeof(lock_path),
-                     "%s/.hermes/sessions/.compression_%s.json",
-                     getenv("HERMES_HOME") ? getenv("HERMES_HOME") : getenv("HOME") ? getenv("HOME") : slermes_home_fallback(),
+                     "%s/.slermes/sessions/.compression_%s.json",
+                     getenv("SLERMES_HOME") ? getenv("SLERMES_HOME") : getenv("HOME") ? getenv("HOME") : slermes_home_fallback(),
                      session_id);
             FILE *f = fopen(lock_path, "r");
             if (!f) {

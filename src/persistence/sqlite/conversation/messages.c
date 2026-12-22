@@ -1,5 +1,5 @@
 /*
- * messages.c — C home for upstream Hermes persistence/sqlite/conversation/messages.py.
+ * messages.c — C home for upstream Slermes persistence/sqlite/conversation/messages.py.
  *
  * Upstream file: persistence/sqlite/conversation/messages.py (the SQLite message
  * repository: the transcript verbs over the conversation store functions).
@@ -38,7 +38,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w30_messages_29cf8f_p1.h"
 #include "noc_w30_messages_29cf8f_p2.h"
 #include "noc_w30_messages_29cf8f_p3.h"

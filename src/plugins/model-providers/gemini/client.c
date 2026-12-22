@@ -1,5 +1,5 @@
 /*
- * client.c - real C11 port of upstream Hermes plugins/model-providers/gemini/client.py
+ * client.c - real C11 port of upstream Slermes plugins/model-providers/gemini/client.py
  *   pure routing helpers, plus the two adapter predicates this module routes on
  *   (agent/gemini_native_adapter.py: bare_gemini_model_id / gemini_uses_thinking_level).
  * PoP: w19_client_ead47a_bare_model_id @ agent/gemini_native_adapter.py:bare_gemini_model_id
@@ -8,7 +8,7 @@
  * PoP: w19_client_ead47a_uses_interactions @ plugins/model-providers/gemini/client.py:uses_interactions
  * PoP: w19_client_ead47a_continues @ plugins/model-providers/gemini/client.py:GeminiClient._continues
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w19_client_ead47a.h"
 

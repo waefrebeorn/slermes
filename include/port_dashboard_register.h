@@ -1,6 +1,6 @@
 /*
  * port_dashboard_register.h -- pure URL helpers ported from
- * hermes_cli/dashboard_register.py.
+ * slermes_cli/dashboard_register.py.
  *
  * The urllib calls, .env persistence and random name generation stay in Python.
  */

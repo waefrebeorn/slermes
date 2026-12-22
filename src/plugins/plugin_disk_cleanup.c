@@ -147,7 +147,7 @@ static char *tool_disk_clean_temp(const char *args_json) {
     char *home = getenv("HOME");
     char home_tmp[4096];
     if (home) {
-        snprintf(home_tmp, sizeof(home_tmp), "%s/.cache/hermes/tmp", home);
+        snprintf(home_tmp, sizeof(home_tmp), "%s/.cache/slermes/tmp", home);
         temp_dirs[1] = home_tmp;
     }
 
@@ -189,7 +189,7 @@ static char *tool_disk_status(const char *args_json) {
     char *home = getenv("HOME");
     char cache_path[4096];
     if (home) {
-        snprintf(cache_path, sizeof(cache_path), "%s/.cache/hermes/tmp", home);
+        snprintf(cache_path, sizeof(cache_path), "%s/.cache/slermes/tmp", home);
         if (access(cache_path, F_OK) == 0) {
             unsigned long long cache_total = dir_size(cache_path);
             format_size(cache_total, cache_size, sizeof(cache_size));

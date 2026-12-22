@@ -1,11 +1,11 @@
 /*
  * noc_w24_gatewaysta_605a76.h - C surface for upstream
- * hermes_cli/gateway_status_notes.py (gate w24_gatewaysta_605a76).
+ * slermes_cli/gateway_status_notes.py (gate w24_gatewaysta_605a76).
  *
- * The notes ``hermes gateway status`` prints beside its verdict, decided from
+ * The notes ``slermes gateway status`` prints beside its verdict, decided from
  * values instead of from the machine: the incompatible-owner advisory, the four
  * lines that accompany it, and the "standalone by config" line.  Discovery (the
- * endpoint probe and its timeout), the Hermes home, the profile roster and the
+ * endpoint probe and its timeout), the Slermes home, the profile roster and the
  * process scan are seams -- each arrives here as a value, so nothing is dialled,
  * read or scanned.
  */
@@ -13,7 +13,7 @@
 #define NOC_W24_GATEWAYSTA_605A76_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -26,7 +26,7 @@ extern "C" {
 json_t *w24_gatewaysta_605a76_verdict(const json_t *observed, int raises);
 
 /* report_incompatible_owner(pids) as text: the lines it would print, or null
- * when the gateway can serve this Hermes (nothing is printed).  Empty or null
+ * when the gateway can serve this Slermes (nothing is printed).  Empty or null
  * *pids* names a service-managed gateway. */
 json_t *w24_gatewaysta_605a76_report_lines(const json_t *observed, int raises,
                                            const json_t *pids);

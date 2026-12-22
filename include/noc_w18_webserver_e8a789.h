@@ -1,20 +1,20 @@
 #ifndef NOC_W18_WEBSERVER_E8A789_H
 #define NOC_W18_WEBSERVER_E8A789_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* C port of hermes_cli/web_server_boundary.py host/auth boundary primitives.
- * PoP: w18_webserver_e8a789_public_url_hosts @ hermes_cli/web_server_boundary.py:public_url_hosts
- * PoP: w18_webserver_e8a789_host_header_hostname @ hermes_cli/web_server_boundary.py:_host_header_hostname
- * PoP: w18_webserver_e8a789_is_accepted_host @ hermes_cli/web_server_boundary.py:_is_accepted_host
- * PoP: w18_webserver_e8a789_should_require_auth @ hermes_cli/web_server_boundary.py:should_require_auth
- * PoP: w18_webserver_e8a789_public_hosts_engage_gate @ hermes_cli/web_server_boundary.py:public_hosts_engage_gate
- * PoP: w18_webserver_e8a789_loopback_origin @ hermes_cli/web_server_boundary.py:_loopback_origin
- * PoP: w18_webserver_e8a789_public_url_origins @ hermes_cli/web_server_boundary.py:public_url_origins
+/* C port of slermes_cli/web_server_boundary.py host/auth boundary primitives.
+ * PoP: w18_webserver_e8a789_public_url_hosts @ slermes_cli/web_server_boundary.py:public_url_hosts
+ * PoP: w18_webserver_e8a789_host_header_hostname @ slermes_cli/web_server_boundary.py:_host_header_hostname
+ * PoP: w18_webserver_e8a789_is_accepted_host @ slermes_cli/web_server_boundary.py:_is_accepted_host
+ * PoP: w18_webserver_e8a789_should_require_auth @ slermes_cli/web_server_boundary.py:should_require_auth
+ * PoP: w18_webserver_e8a789_public_hosts_engage_gate @ slermes_cli/web_server_boundary.py:public_hosts_engage_gate
+ * PoP: w18_webserver_e8a789_loopback_origin @ slermes_cli/web_server_boundary.py:_loopback_origin
+ * PoP: w18_webserver_e8a789_public_url_origins @ slermes_cli/web_server_boundary.py:public_url_origins
  */
 
 /* -> sorted JSON array of lowercase hostname strings (empty when unset/malformed). */

@@ -1,6 +1,6 @@
 /*
- * plugin_dev.h — faithful C11 port of hermes_cli/plugin_dev.py
- * ("hermes plugins doctor" validation logic).
+ * plugin_dev.h — faithful C11 port of slermes_cli/plugin_dev.py
+ * ("slermes plugins doctor" validation logic).
  *
  * The full doctor loads plugins through the live Python runtime (imports,
  * registry mutation, socket denial). Those side effects are not portable;
@@ -16,12 +16,12 @@
  *   registration diff ladder -> plugin_dev_check_registrations
  *   VALID_HOOKS              -> plugin_dev_is_valid_hook
  */
-#ifndef HERMES_PLUGIN_DEV_H
-#define HERMES_PLUGIN_DEV_H
+#ifndef SLERMES_PLUGIN_DEV_H
+#define SLERMES_PLUGIN_DEV_H
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -64,7 +64,7 @@ char *plugin_dev_format_text(const pd_report_t *r);
 /* resolve_plugin_path(): returns malloc'd resolved directory or NULL, with
  * *out_error set to the FileNotFoundError message when not found. */
 char *plugin_dev_resolve_plugin_path(const char *target,
-                                     const char *hermes_home,
+                                     const char *slermes_home,
                                      const char *bundled_dir,
                                      const char *cwd,
                                      char **out_error);
@@ -86,4 +86,4 @@ bool plugin_dev_is_valid_hook(const char *name);
 #ifdef __cplusplus
 }
 #endif
-#endif /* HERMES_PLUGIN_DEV_H */
+#endif /* SLERMES_PLUGIN_DEV_H */

@@ -1,8 +1,8 @@
 /*
  * noc_w26_webserveri_efe232.h - C surface for upstream
- * hermes_cli/web_server_idle_exit.py (gate w26_webserveri_efe232).
+ * slermes_cli/web_server_idle_exit.py (gate w26_webserveri_efe232).
  *
- * The liveness half of an SSH-isolated ``hermes serve`` backend (#101626): the
+ * The liveness half of an SSH-isolated ``slermes serve`` backend (#101626): the
  * accepted-WebSocket counter, the "is a turn provably running" probe's bool
  * view, the exit predicate (nil clients for the grace window AND no turn), and
  * the tunnel ping budgets.  The clock, the session table and the ledgers are
@@ -12,7 +12,7 @@
 #define NOC_W26_WEBSERVERI_EFE232_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

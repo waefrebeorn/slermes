@@ -39,13 +39,13 @@ bool ssb_override_existing(void) {
 /* PoP: ssb_protected_env_vars @ agent/secret_sources/base.py:protected_env_vars */
 char *ssb_protected_env_vars(void) {
     /* Python: never-overwrite list. */
-    return strdup("[\"HERMES_HOME\", \"HOME\", \"PATH\"]");
+    return strdup("[\"SLERMES_HOME\", \"HOME\", \"PATH\"]");
 }
 
 /* PoP: ssb_fetch_timeout_seconds @ agent/secret_sources/base.py:fetch_timeout_seconds */
 long ssb_fetch_timeout_seconds(void) {
     /* Python: wall-clock budget; config read. */
-    const char *v = getenv("HERMES_SECRET_FETCH_TIMEOUT");
+    const char *v = getenv("SLERMES_SECRET_FETCH_TIMEOUT");
     if (v && *v) {
         char *end = NULL;
         long t = strtol(v, &end, 10);

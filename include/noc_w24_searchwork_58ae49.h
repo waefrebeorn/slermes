@@ -13,14 +13,14 @@
 #define W24_SEARCHWORK_58AE49_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /* The env var that arms the test hooks, and the hook names. */
-#define W24_SEARCHWORK_58AE49_HOOKS_ENV "HERMES_DDGS_ALLOW_TEST_HOOKS"
+#define W24_SEARCHWORK_58AE49_HOOKS_ENV "SLERMES_DDGS_ALLOW_TEST_HOOKS"
 
 /* {"query": <any>, "safe_limit": <any>} -> {"query": str, "safe_limit": int}
  * as main() computes them: str(query or ""), max(1, int(safe_limit or 1)).

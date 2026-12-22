@@ -4,7 +4,7 @@
 #include <stddef.h>
 
 /* No forward declaration of the agent state: agent_state_t is an anonymous-struct typedef in
- * hermes_core_types.h, so "struct agent_state_t" is a different, incomplete type and the two
+ * slermes_core_types.h, so "struct agent_state_t" is a different, incomplete type and the two
  * declarations conflict. Every function here already takes void *state. */
 
 /*

@@ -22,7 +22,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* --- UNICODE_MAP: smart punctuation -> ASCII (mirrors Python dict) ------- */
 typedef struct { const char *u; const char *a; } uni_map_t;

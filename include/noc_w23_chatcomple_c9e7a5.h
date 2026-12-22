@@ -14,7 +14,7 @@
 #define NOC_W23_CHATCOMPLE_C9E7A5_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

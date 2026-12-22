@@ -1,8 +1,8 @@
-#include "hermes_logger.h"
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
-#include "hermes_gateway_core.h"
-#include "hermes_core_types.h"
+#include "slermes_logger.h"
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
+#include "slermes_gateway_core.h"
+#include "slermes_core_types.h"
 #include <ctype.h>
 #include <string.h>
 
@@ -152,8 +152,8 @@ void* cli_gateway_session__resolve_profile_for_key(void* p1, void* p2, void* p3,
  */
 
 #include "gw_server_internals.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "db.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -349,7 +349,7 @@ int session_discard_active_turn_markers(void) {
 #define SPOOL_DROP_REASON "transcript_cap_drop"
 
 static void spool_dir(char *out, size_t sz) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !home[0]) home = getenv("HOME");
     if (!home || !home[0]) home = slermes_home_fallback();
     snprintf(out, sz, "%s/pending_messages", home);
@@ -424,7 +424,7 @@ int session_drain_spooled_drops(const char *session_id) {
         json_t *msg = data ? json_obj_get(data, "message") : NULL;
         if (!msg || msg->type != JSON_OBJECT) {
             /* Structurally invalid — remove it (Python unlinks with warning). */
-            hermes_log(LOG_WARNING, "session",
+            slermes_log(LOG_WARNING, "session",
                        "Removing structurally invalid transcript spool file %s", path);
             remove(path);
             json_free(payload);
@@ -485,7 +485,7 @@ int session_drain_spooled_drops(const char *session_id) {
     free(ents);
 
     if (replayed > 0)
-        hermes_log(LOG_INFO, "session",
+        slermes_log(LOG_INFO, "session",
                    "Replayed %d spooled transcript message(s) for %s after DB recovery",
                    replayed, session_id);
     return replayed;

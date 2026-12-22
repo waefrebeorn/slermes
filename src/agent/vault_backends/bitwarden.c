@@ -1,9 +1,9 @@
 /*
- * bitwarden.c — real C port of upstream Hermes agent/vault_backends/bitwarden.py constant tables.
+ * bitwarden.c — real C port of upstream Slermes agent/vault_backends/bitwarden.py constant tables.
  * PoP: cn_ead89e817f_constants @ agent/vault_backends/bitwarden.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_ead89e817f.h"
 
 json_t *cn_ead89e817f_constants(void) {

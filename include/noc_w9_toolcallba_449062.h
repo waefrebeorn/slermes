@@ -1,7 +1,7 @@
 #ifndef NOC_W9_TOOLCALLBA_449062_H
 #define NOC_W9_TOOLCALLBA_449062_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* agent/tool_call_batches.py — native provider block splitting. */
 /* Mutates a copy of provider_data and returns it; replacements maps tool id ->

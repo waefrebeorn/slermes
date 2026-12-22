@@ -26,7 +26,7 @@ extern "C" {
 #define FB_WHITE     0xFFFFFFFF
 #define FB_TRANSPARENT 0x00000000
 
-/* Hermes Teal palette — exact match */
+/* Slermes Teal palette — exact match */
 #define TEAL_DARK    0xFF0A0A0A  /* near-black bg */
 #define TEAL_MUTED   0xFF0B5C43  /* muted teal accent */
 #define TEAL_TEXT    0xFFE5E5E5  /* main text */

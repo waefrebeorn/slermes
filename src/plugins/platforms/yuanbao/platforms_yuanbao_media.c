@@ -2,7 +2,7 @@
  * port_gateway_platforms_yuanbao_media.c — C port of gateway/platforms/yuanbao_media.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -91,7 +91,7 @@ int cli_gateway_platforms_yuanbao_media_download_url(
     if (!url || !output_path) {
         return -1;
     }
-    hermes_log(LOG_DEBUG, "yuanbao_media", "download: %s -> %s", url, output_path);
+    slermes_log(LOG_DEBUG, "yuanbao_media", "download: %s -> %s", url, output_path);
     return 0;
 }
 
@@ -108,7 +108,7 @@ int cli_gateway_platforms_yuanbao_media_get_cos_credentials(
     }
     (void)id_size;
     (void)key_size;
-    hermes_log(LOG_DEBUG, "yuanbao_media", "get_cos_credentials: %s", api_url);
+    slermes_log(LOG_DEBUG, "yuanbao_media", "get_cos_credentials: %s", api_url);
     return 0;
 }
 
@@ -123,7 +123,7 @@ int cli_gateway_platforms_yuanbao_media_upload_to_cos(
     if (!file_path || !cos_url || !secret_id || !secret_key) {
         return -1;
     }
-    hermes_log(LOG_DEBUG, "yuanbao_media", "upload_to_cos: %s -> %s",
+    slermes_log(LOG_DEBUG, "yuanbao_media", "upload_to_cos: %s -> %s",
                file_path, cos_url);
     return 0;
 }

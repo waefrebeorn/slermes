@@ -1,11 +1,11 @@
-#ifndef HERMES_ACP_PERMISSIONS_H
-#define HERMES_ACP_PERMISSIONS_H
+#ifndef SLERMES_ACP_PERMISSIONS_H
+#define SLERMES_ACP_PERMISSIONS_H
 
 /*
- * acp/permissions.h — ACP permission bridging for Hermes C.
+ * acp/permissions.h — ACP permission bridging for Slermes C.
  *
  * Bridges ACP permission requests (terminal command approvals) to
- * Hermes' existing approval system. Mirrors Python's
+ * Slermes' existing approval system. Mirrors Python's
  * acp_adapter/permissions.py.
  *
  * When ACP client (VS Code, Zed) wants to approve/deny a dangerous
@@ -13,10 +13,10 @@
  *   1. Builds ACP-compatible permission options
  *   2. Sends a permission request notification
  *   3. Wait for the client response via permission_response method
- *   4. Maps the response to a Hermes approval result string
+ *   4. Maps the response to a Slermes approval result string
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
 #ifdef __cplusplus
@@ -30,11 +30,11 @@ extern "C" {
 /* Max permission options returned */
 #define ACP_PERMISSION_MAX_OPTIONS 8
 
-/* Hermes approval result strings (returned by approval callback) */
-#define ACP_HERMES_APPROVE_ONCE    "once"
-#define ACP_HERMES_APPROVE_SESSION "session"
-#define ACP_HERMES_APPROVE_ALWAYS  "always"
-#define ACP_HERMES_DENY            "deny"
+/* Slermes approval result strings (returned by approval callback) */
+#define ACP_SLERMES_APPROVE_ONCE    "once"
+#define ACP_SLERMES_APPROVE_SESSION "session"
+#define ACP_SLERMES_APPROVE_ALWAYS  "always"
+#define ACP_SLERMES_DENY            "deny"
 
 /* ================================================================
  *  Permission Option Building
@@ -58,13 +58,13 @@ json_node_t *acp_build_permission_tool_call(const char *command, const char *des
  *  Outcome Mapping
  * ================================================================ */
 
-/* Map an ACP permission outcome option_id to a Hermes approval result string.
+/* Map an ACP permission outcome option_id to a Slermes approval result string.
  * allowed_option_ids_str is a string containing comma-separated valid option_ids.
- * Returns a pointer to a static string (one of the ACP_HERMES_* constants). */
-const char *acp_map_outcome_to_hermes(const char *option_id, const char *allowed_option_ids_str);
+ * Returns a pointer to a static string (one of the ACP_SLERMES_* constants). */
+const char *acp_map_outcome_to_slermes(const char *option_id, const char *allowed_option_ids_str);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* HERMES_ACP_PERMISSIONS_H */
+#endif /* SLERMES_ACP_PERMISSIONS_H */

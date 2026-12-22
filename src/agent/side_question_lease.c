@@ -1,5 +1,5 @@
 /*
- * side_question_lease.c — C home for upstream Hermes agent/side_question_lease.py.
+ * side_question_lease.c — C home for upstream Slermes agent/side_question_lease.py.
  *
  * Faithful C11 ports of the pure lease-eligibility helpers: the unattended
  * turn test and the refusal-reason classifier used before a lease is spent.

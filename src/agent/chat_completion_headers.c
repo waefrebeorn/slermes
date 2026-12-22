@@ -1,6 +1,6 @@
 /*
  * chat_completion_headers.c — real C11 port of selected behavior of upstream
- * Hermes agent/chat_completion_headers.py.
+ * Slermes agent/chat_completion_headers.py.
  *
  * PoP: w17_chatcomple_3345ab_capture_headers @ agent/chat_completion_headers.py:_chat_completion_capturing_headers
  */

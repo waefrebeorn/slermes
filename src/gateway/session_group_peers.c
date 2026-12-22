@@ -1,5 +1,5 @@
 /*
- * session_group_peers.c - C port of upstream Hermes gateway/session_group_peers.py
+ * session_group_peers.c - C port of upstream Slermes gateway/session_group_peers.py
  *
  * PoP: w14_sessiongro_4089ba_target_methods @ gateway/session_group_peers.py:TARGET_METHODS
  * PoP: w14_sessiongro_4089ba_room_link @ gateway/session_group_peers.py:room_link
@@ -10,7 +10,7 @@
  * JSON seams; the validation and decision logic is ported exactly.
  */
 #include "noc_w14_sessiongro_4089ba.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <errno.h>
 #include <limits.h>
 #include <stdint.h>

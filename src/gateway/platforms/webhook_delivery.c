@@ -1,6 +1,6 @@
 /*
  * webhook_delivery.c -- real C11 port of the destination rules of upstream
- * Hermes gateway/platforms/webhook_delivery.py.
+ * Slermes gateway/platforms/webhook_delivery.py.
  *
  * PoP: w22_webhookdel_ead437_validate_destination @ gateway/platforms/webhook_delivery.py:validate_destination
  * PoP: w22_webhookdel_ead437_snapshot_destination @ gateway/platforms/webhook_delivery.py:snapshot_destination
@@ -16,7 +16,7 @@
  * The digest is self-contained SHA-256 so the gate does not depend on a
  * particular crypto object being linked.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_webhookdel_ead437.h"
 
 #include <stdint.h>

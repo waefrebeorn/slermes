@@ -59,7 +59,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -434,7 +434,7 @@ static json_t *tmv_resume_voice_wake(tmv_ctx_t *ctx, const json_t *args) {
 /* PoP: _voice_mode_enabled @ tui_gateway/methods_voice.py:_voice_mode_enabled */
 static json_t *tmv_voice_mode_enabled(tmv_ctx_t *ctx, const json_t *args) {
     (void)args;
-    json_t *v = tmv_env_get(ctx, "HERMES_VOICE", "");
+    json_t *v = tmv_env_get(ctx, "SLERMES_VOICE", "");
     if (tmv_is_raise(v)) return v;
     char *s = tmv_strip(tmv_str(v) ? tmv_str(v) : "");
     bool hit = s && !strcmp(s, "1");
@@ -446,7 +446,7 @@ static json_t *tmv_voice_mode_enabled(tmv_ctx_t *ctx, const json_t *args) {
 /* PoP: _voice_tts_enabled @ tui_gateway/methods_voice.py:_voice_tts_enabled */
 static json_t *tmv_voice_tts_enabled(tmv_ctx_t *ctx, const json_t *args) {
     (void)args;
-    json_t *v = tmv_env_get(ctx, "HERMES_VOICE_TTS", "");
+    json_t *v = tmv_env_get(ctx, "SLERMES_VOICE_TTS", "");
     if (tmv_is_raise(v)) return v;
     char *s = tmv_strip(tmv_str(v) ? tmv_str(v) : "");
     bool hit = s && !strcmp(s, "1");
@@ -509,7 +509,7 @@ static json_t *tmv_set_session_voice_off(tmv_ctx_t *ctx, const json_t *args) {
 static json_t *tmv_capture_live(tmv_ctx_t *ctx, const json_t *args) {
     (void)args;
     const char *const NAMES[] = {"is_continuous_active"};
-    json_t *imp = tmv_import(ctx, "hermes_cli.voice", NAMES, 1);
+    json_t *imp = tmv_import(ctx, "slermes_cli.voice", NAMES, 1);
     if (tmv_is_raise(imp)) {
         if (tmv_exc_is_a(tmv_raise_kind(imp), "ImportError")) {
             json_free(imp);
@@ -529,15 +529,15 @@ static json_t *tmv_capture_live(tmv_ctx_t *ctx, const json_t *args) {
 static json_t *tmv_end_voice_chat(tmv_ctx_t *ctx, const json_t *args) {
     bool stop_loop = json_get_bool(args, "stop_loop", false);
     bool stop_tts = json_get_bool(args, "stop_tts", false);
-    json_t *r = tmv_env_set(ctx, "HERMES_VOICE", "0");
+    json_t *r = tmv_env_set(ctx, "SLERMES_VOICE", "0");
     if (tmv_is_raise(r)) return r;
     json_free(r);
-    r = tmv_env_set(ctx, "HERMES_VOICE_TTS", "0");
+    r = tmv_env_set(ctx, "SLERMES_VOICE_TTS", "0");
     if (tmv_is_raise(r)) return r;
     json_free(r);
     if (stop_loop) {
         const char *const NAMES[] = {"stop_continuous"};
-        json_t *imp = tmv_import(ctx, "hermes_cli.voice", NAMES, 1);
+        json_t *imp = tmv_import(ctx, "slermes_cli.voice", NAMES, 1);
         if (tmv_is_raise(imp)) {
             if (tmv_caught_by_exception(imp)) json_free(imp);
             else return imp;
@@ -916,7 +916,7 @@ static json_t *tmv_voice_toggle_status(tmv_ctx_t *ctx, const json_t *args) {
 /* PoP: _set_voice_tts @ tui_gateway/methods_voice.py:_set_voice_tts */
 static json_t *tmv_set_voice_tts(tmv_ctx_t *ctx, const json_t *args) {
     bool on = json_get_bool(args, "on", false);
-    json_t *r = tmv_env_set(ctx, "HERMES_VOICE_TTS", on ? "1" : "0");
+    json_t *r = tmv_env_set(ctx, "SLERMES_VOICE_TTS", on ? "1" : "0");
     if (tmv_is_raise(r)) return r;
     json_free(r);
     if (!on) {

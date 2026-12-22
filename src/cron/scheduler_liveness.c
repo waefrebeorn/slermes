@@ -1,10 +1,10 @@
 /*
- * scheduler_liveness.c — C home for upstream Hermes cron/scheduler_liveness.py.
+ * scheduler_liveness.c — C home for upstream Slermes cron/scheduler_liveness.py.
  *
  * PoP: w9_schedulerli_102fcc_watchdog @ cron/scheduler_liveness.py:_inactivity_watchdog_loop
  * PoP: w9_schedulerli_102fcc_stamper @ cron/scheduler_liveness.py:ExecutionProgressStamper.tick
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w9_schedulerli_102fcc.h"

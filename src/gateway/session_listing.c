@@ -9,7 +9,7 @@
  * Python json.dumps defaults (ensure_ascii=True, ", " separators), SHA-256 and
  * urlsafe-base64 are reproduced locally so the module is self-contained.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w9_sessionlist_96be7b.h"
 #include <ctype.h>
 #include <limits.h>

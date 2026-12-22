@@ -1,5 +1,5 @@
 /*
- * keyless_mcp.c — C home for upstream Hermes plugins/web/keyless_mcp.py.
+ * keyless_mcp.c — C home for upstream Slermes plugins/web/keyless_mcp.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: plugins_web_keyless_mcp_pending @ plugins/web/keyless_mcp.py:<module>

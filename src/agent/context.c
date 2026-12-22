@@ -1,11 +1,11 @@
 /*
- * context.c — Message context management for Hermes C.
+ * context.c — Message context management for Slermes C.
  * Manages the array of messages in agent_state_t.
  * Provides: push, pop, get, truncate, eviction strategies, system prompt injection.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,7 +14,7 @@
  *  Token estimation (rough: ~4 chars per token)
  * ================================================================ */
 
-/* PoP: estimate_tokens @ hermes_cli/context_switch_guard.py:_estimate_tokens */
+/* PoP: estimate_tokens @ slermes_cli/context_switch_guard.py:_estimate_tokens */
  int estimate_tokens(const char *text) {
     if (!text) return 0;
     size_t len = strlen(text);
@@ -119,7 +119,7 @@ bool context_push(agent_state_t *state, message_t *msg) {
 
     if (state->message_count >= state->message_capacity) {
         size_t new_cap = state->message_capacity == 0 ? 64 : state->message_capacity * 2;
-        if (new_cap > HERMES_MAX_MESSAGES) new_cap = HERMES_MAX_MESSAGES;
+        if (new_cap > SLERMES_MAX_MESSAGES) new_cap = SLERMES_MAX_MESSAGES;
         message_t **new_msgs = (message_t **)realloc(
             state->messages, new_cap * sizeof(message_t *));
         if (!new_msgs) return false;

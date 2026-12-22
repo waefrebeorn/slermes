@@ -1,5 +1,5 @@
 /*
- * occurrences.c -- faithful C11 port of upstream Hermes cron/occurrences.py.
+ * occurrences.c -- faithful C11 port of upstream Slermes cron/occurrences.py.
  *
  * PoP: w6_occurrences_d831fa_scheduled_instant @ cron/occurrences.py:scheduled_instant
  */

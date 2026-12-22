@@ -1,5 +1,5 @@
 /* tools_config_providers.h — faithful C11 port of the provider-aware
- * configuration surface of hermes_cli/tools_config.py:
+ * configuration surface of slermes_cli/tools_config.py:
  * plugin provider catalogs, _visible_providers, installed-state probes,
  * needs-configuration gate, provider-activity checks, model pickers
  * (imagegen / videogen / STT), xAI storage prompts, _write_provider_config,
@@ -15,7 +15,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── module-level data registries ──────────────────────────────────────── */
 

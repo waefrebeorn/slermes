@@ -1,5 +1,5 @@
 /* relay_metrics_flow2.c — FLOW port of the UNCLAIMED fourth-wave remainder of
- * hermes_cli/observability/relay_shared_metrics.py (the relay-metrics module;
+ * slermes_cli/observability/relay_shared_metrics.py (the relay-metrics module;
  * the task brief named "relay_metrics.py", which does not exist in the quarry —
  * per the skill's defining-module rule every PoP below names the REAL defining
  * module). The claimed siblings live in relay_shared_metrics.c / _flow.c /
@@ -71,7 +71,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -411,7 +411,7 @@ static json_t *rm2_callable(const char *name)
  * 1. _settle_connector_batch — a connector batch wrapper's post settles its
  * still-open entries with the wrapper's outcome; True when settled this way.
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm2_settle_connector_batch @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._settle_connector_batch */
+/* PoP: rm2_settle_connector_batch @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._settle_connector_batch */
 static json_t *rm2_settle_connector_batch(rm2_io_t *io, const json_t *in, json_t *st)
 {
     const json_t *session = rm2_get(st, "session");
@@ -526,7 +526,7 @@ static json_t *rm2_settle_connector_batch(rm2_io_t *io, const json_t *in, json_t
  * 2. _observe_model_turn — trailing-failure state, engagement / friction marks
  * and the efficiency turn rows for a turn the user saw end.
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm2_observe_model_turn @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._observe_model_turn */
+/* PoP: rm2_observe_model_turn @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._observe_model_turn */
 static json_t *rm2_observe_model_turn(rm2_io_t *io, const json_t *in, json_t *st)
 {
     const json_t *session = rm2_get(st, "session");
@@ -621,12 +621,12 @@ static json_t *rm2_observe_model_turn(rm2_io_t *io, const json_t *in, json_t *st
         if (eng) {
             json_t *cb = rm2_callable("rt._mark");
             json_t *ga = json_object();
-            rm2_arg_s(ga, "message", "Hermes shared-metrics engagement mark failed");
+            rm2_arg_s(ga, "message", "Slermes shared-metrics engagement mark failed");
             json_set(ga, "callback", cb);
             json_t *gargs = json_array();
             json_append(gargs, session ? json_copy(session) : json_null());   /* array element: null kept */
             json_append(gargs, json_null());
-            json_append(gargs, json_string("hermes.engagement.turn"));
+            json_append(gargs, json_string("slermes.engagement.turn"));
             json_append(gargs, json_copy(mr));      /* dict(task.model_route) */
             json_set(ga, "args", gargs);
             json_set(ga, "kwargs", json_object());
@@ -658,12 +658,12 @@ static json_t *rm2_observe_model_turn(rm2_io_t *io, const json_t *in, json_t *st
             if (rm2_is_raise(friction)) { json_free(route); return friction; }
             json_t *cb = rm2_callable("rt._mark");
             json_t *ga = json_object();
-            rm2_arg_s(ga, "message", "Hermes shared-metrics friction mark failed");
+            rm2_arg_s(ga, "message", "Slermes shared-metrics friction mark failed");
             json_set(ga, "callback", cb);
             json_t *gargs = json_array();
             json_append(gargs, session ? json_copy(session) : json_null());
             json_append(gargs, json_null());
-            json_append(gargs, json_string("hermes.model_friction"));
+            json_append(gargs, json_string("slermes.model_friction"));
             json_append(gargs, friction ? friction : json_null());   /* ownership transfer */
             json_set(ga, "args", gargs);
             json_set(ga, "kwargs", json_object());
@@ -734,7 +734,7 @@ static json_t *rm2_observe_model_turn(rm2_io_t *io, const json_t *in, json_t *st
  * 3. _observe_turn_call — one finished primary call of a user turn: its tokens
  * and a cold cache read nobody announced.
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm2_observe_turn_call @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._observe_turn_call */
+/* PoP: rm2_observe_turn_call @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._observe_turn_call */
 static json_t *rm2_observe_turn_call(rm2_io_t *io, const json_t *in, json_t *st)
 {
     const json_t *session = rm2_get(st, "session");
@@ -823,7 +823,7 @@ static json_t *rm2_observe_turn_call(rm2_io_t *io, const json_t *in, json_t *st)
  * 4. record_known_cache_break (method) — announce a cold read; emit one break
  * row only when the announcement was fresh.
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm2_record_known_cache_break @ hermes_cli/observability/relay_shared_metrics.py:_Runtime.record_known_cache_break */
+/* PoP: rm2_record_known_cache_break @ slermes_cli/observability/relay_shared_metrics.py:_Runtime.record_known_cache_break */
 static json_t *rm2_record_known_cache_break(rm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -863,7 +863,7 @@ static json_t *rm2_record_known_cache_break(rm2_io_t *io, const json_t *in, json
  * 5. record_session_tools (method) — the tools one primary request sent; a
  * changed toolset announces a cold cache read.
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm2_record_session_tools @ hermes_cli/observability/relay_shared_metrics.py:_Runtime.record_session_tools */
+/* PoP: rm2_record_session_tools @ slermes_cli/observability/relay_shared_metrics.py:_Runtime.record_session_tools */
 static json_t *rm2_record_session_tools(rm2_io_t *io, const json_t *in, json_t *st)
 {
     const char *session_id = json_get_str(in, "session_id", "");
@@ -984,7 +984,7 @@ static json_t *rm2_record_session_tools(rm2_io_t *io, const json_t *in, json_t *
  * 6. rotate_segment (method) — compression hand-off: link the new segment into
  * the conversation's lineage, share spent turns, retire the idle old segment.
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm2_rotate_segment @ hermes_cli/observability/relay_shared_metrics.py:_Runtime.rotate_segment */
+/* PoP: rm2_rotate_segment @ slermes_cli/observability/relay_shared_metrics.py:_Runtime.rotate_segment */
 static json_t *rm2_rotate_segment(rm2_io_t *io, const json_t *in, json_t *st)
 {
     const char *old_id = json_get_str(in, "old_id", "");
@@ -1136,7 +1136,7 @@ static json_t *rm2_rotate_segment(rm2_io_t *io, const json_t *in, json_t *st)
  * 7. _emit_session_summary — one session.count + context-peak row per closed
  * top-level conversation, its tool usage, plus a quick-abandon friction.
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm2_emit_session_summary @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._emit_session_summary */
+/* PoP: rm2_emit_session_summary @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._emit_session_summary */
 static json_t *rm2_emit_session_summary(rm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)in;
@@ -1282,7 +1282,7 @@ static json_t *rm2_emit_session_summary(rm2_io_t *io, const json_t *in, json_t *
             json_t *fields = rm2_call(io, "model.friction_fields", fa);
             if (rm2_is_raise(fields)) { json_free(abandoned); json_free(friction); json_free(merged); if (!tools_borrowed) json_free(tools); json_free(tally); json_free(start); return fields; }
             json_t *row = json_array();
-            json_append(row, json_string("hermes.model_friction"));
+            json_append(row, json_string("slermes.model_friction"));
             json_append(row, fields ? fields : json_null());   /* ownership transfer */
             json_append(friction, row);
         }
@@ -1308,7 +1308,7 @@ static json_t *rm2_emit_session_summary(rm2_io_t *io, const json_t *in, json_t *
 /* ══════════════════════════════════════════════════════════════════════════
  * 8. record_process_mark (method) — a process-level fact under the scope stack.
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm2_record_process_mark @ hermes_cli/observability/relay_shared_metrics.py:_Runtime.record_process_mark */
+/* PoP: rm2_record_process_mark @ slermes_cli/observability/relay_shared_metrics.py:_Runtime.record_process_mark */
 static json_t *rm2_record_process_mark(rm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -1338,7 +1338,7 @@ static json_t *rm2_record_process_mark(rm2_io_t *io, const json_t *in, json_t *s
  * 9. record_process_marks_saved (method) — emit marks with a commit ticket,
  * flush, and return how many settled without a store error.
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm2_record_process_marks_saved @ hermes_cli/observability/relay_shared_metrics.py:_Runtime.record_process_marks_saved */
+/* PoP: rm2_record_process_marks_saved @ slermes_cli/observability/relay_shared_metrics.py:_Runtime.record_process_marks_saved */
 static json_t *rm2_record_process_marks_saved(rm2_io_t *io, const json_t *in, json_t *st)
 {
     const json_t *marks = rm2_get(in, "marks");
@@ -1355,7 +1355,7 @@ static json_t *rm2_record_process_marks_saved(rm2_io_t *io, const json_t *in, js
         json_free(meta); json_free(ticket);
         return rm2_mkraise("TypeError", "'NoneType' object is not a mapping");
     }
-    json_set(meta, "hermes.shared_metrics.commit_ticket", json_copy(ticket));
+    json_set(meta, "slermes.shared_metrics.commit_ticket", json_copy(ticket));
     /* for mark, data in marks: self._with_scope_stack(self.relay.scope.event, mark, data=data, metadata=metadata) */
     if (rm2_is_null(marks)) {
         json_free(meta); json_free(ticket);
@@ -1412,7 +1412,7 @@ static json_t *rm2_record_process_marks_saved(rm2_io_t *io, const json_t *in, js
  * `send` stops an in-flight pass. Returns send itself when falsy (live `and`),
  * else the endpoint-equality bool.
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rm2_still_consented @ hermes_cli/observability/relay_shared_metrics.py:still_consented */
+/* PoP: rm2_still_consented @ slermes_cli/observability/relay_shared_metrics.py:still_consented */
 static json_t *rm2_still_consented(rm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;

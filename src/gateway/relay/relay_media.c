@@ -18,8 +18,8 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include <time.h>
-#include "hermes_http.h"
-#include "hermes_json.h"
+#include "slermes_http.h"
+#include "slermes_json.h"
 #include "port_utils_ports.h"
 
 /* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in

@@ -1,6 +1,6 @@
 /*
  * noc_w25_chatworksp_6d19f3.h - C surface for upstream
- * hermes_cli/web_routers/chat_workspaces.py (gate w25_chatworksp_6d19f3).
+ * slermes_cli/web_routers/chat_workspaces.py (gate w25_chatworksp_6d19f3).
  *
  * The pure decision core of the dashboard's workspace picker: how a ``?cwd=``
  * turns into an absolute host directory (or a 400), and the exact payload the
@@ -12,7 +12,7 @@
 #define NOC_W25_CHATWORKSP_6D19F3_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

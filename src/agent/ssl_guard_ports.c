@@ -22,8 +22,8 @@ static char *lowerdup(const char *s) {
 
 /* PoP: sslg_skip_ssl_guard_enabled @ agent/ssl_guard.py:_skip_ssl_guard_enabled */
 bool sslg_skip_ssl_guard_enabled(void) {
-    /* Python: HERMES_SKIP_SSL_GUARD in skip values. */
-    const char *v = getenv("HERMES_SKIP_SSL_GUARD");
+    /* Python: SLERMES_SKIP_SSL_GUARD in skip values. */
+    const char *v = getenv("SLERMES_SKIP_SSL_GUARD");
     if (!v) return false;
     char *l = lowerdup(v);
     if (!l) return false;
@@ -35,7 +35,7 @@ bool sslg_skip_ssl_guard_enabled(void) {
 
 /* PoP: sslg_repair_hint @ agent/ssl_guard.py:_repair_hint */
 char *sslg_repair_hint(void) {
-    return strdup("Repair: run `hermes doctor --fix` (auto-reinstalls certifi), or set SSL_CERT_FILE to a valid bundle");
+    return strdup("Repair: run `slermes doctor --fix` (auto-reinstalls certifi), or set SSL_CERT_FILE to a valid bundle");
 }
 
 /* PoP: sslg_ssl_err @ agent/ssl_guard.py:_ssl_err */
@@ -84,7 +84,7 @@ int sslg_verify_ca_bundle_with_fallback(const char *bundle_path) {
     int rc = sslg_verify_ca_bundle(bundle_path);
     if (rc == 0) return 0;
     /* fallback: default certifi path */
-    const char *h = getenv("HERMES_HOME");
+    const char *h = getenv("SLERMES_HOME");
     char *fb = NULL;
     if (h && *h) asprintf(&fb, "%s/certifi/cacert.pem", h);
     if (fb) {

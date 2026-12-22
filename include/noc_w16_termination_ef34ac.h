@@ -1,9 +1,9 @@
 #ifndef NOC_W16_TERMINATION_EF34AC_H
 #define NOC_W16_TERMINATION_EF34AC_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of selected pieces of hermes_cli/termination_guard.py.
+/* C port of selected pieces of slermes_cli/termination_guard.py.
  * Returned json_t* values are caller-owned (json_free). */
 
 /* _exit_on_signal(signum, frame) raises SystemExit(128 + signum). */

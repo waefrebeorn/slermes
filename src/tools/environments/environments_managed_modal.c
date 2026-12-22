@@ -2,18 +2,18 @@
  * port_tools_environments_managed_modal.c — C port of tools/environments/managed_modal.py
  *
  * Managed Modal environment backed by tool-gateway.
- * Gateway-owned Modal sandbox with Hermes-compatible execute/cleanup.
+ * Gateway-owned Modal sandbox with Slermes-compatible execute/cleanup.
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_cli/environments_modal_utils.h"
-#include "hermes_cli/environments_managed_modal.h"
+#include "slermes_cli/environments_modal_utils.h"
+#include "slermes_cli/environments_managed_modal.h"
 
 /* Declared in port_tools_credential_files.c (no dedicated header). Returns a
  * JSON array of registered host credential-file mounts (empty when none). */
@@ -36,18 +36,18 @@ double cli_tools_environments_managed_modal__request_timeout_env(const char *nam
     char *endptr = NULL;
     double result = strtod(val, &endptr);
     if (endptr == val || *endptr != '\0') {
-        hermes_log(LOG_WARNING, "managed_modal",
+        slermes_log(LOG_WARNING, "managed_modal",
                    "_request_timeout_env: invalid value for %s=%s, using default %.1f",
                    name, val, default_val);
         return default_val;
     }
     if (result <= 0.0) {
-        hermes_log(LOG_WARNING, "managed_modal",
+        slermes_log(LOG_WARNING, "managed_modal",
                    "_request_timeout_env: non-positive value for %s=%.1f, using default %.1f",
                    name, result, default_val);
         return default_val;
     }
-    hermes_log(LOG_DEBUG, "managed_modal",
+    slermes_log(LOG_DEBUG, "managed_modal",
                "_request_timeout_env: %s=%.1f", name, result);
     return result;
 }
@@ -65,10 +65,10 @@ json_node_t* cli_tools_environments_managed_modal__start_modal_exec(const char *
             "Managed Modal exec failed: NULL sandbox_id or prepared");
     }
 
-    const char *origin = getenv("HERMES_MANAGED_FAL_GATEWAY_ORIGIN");
-    const char *token = getenv("HERMES_NOUX_USER_TOKEN");
+    const char *origin = getenv("SLERMES_MANAGED_FAL_GATEWAY_ORIGIN");
+    const char *token = getenv("SLERMES_NOUX_USER_TOKEN");
     if (!origin || !*origin || !token || !*token) {
-        hermes_log(LOG_WARNING, "managed_modal",
+        slermes_log(LOG_WARNING, "managed_modal",
             "_start_modal_exec: no managed gateway configured");
         return cli_tools_environments_modal_utils__error_result(
             "Managed Modal exec failed: managed gateway not configured");
@@ -109,7 +109,7 @@ json_node_t* cli_tools_environments_managed_modal__start_modal_exec(const char *
     char auth_hdr[1024];
     snprintf(auth_hdr, sizeof(auth_hdr), "Authorization: Bearer %s", token);
 
-    hermes_log(LOG_DEBUG, "managed_modal", "POST %s", url);
+    slermes_log(LOG_DEBUG, "managed_modal", "POST %s", url);
     http_resp_t *resp = http_post_json_auth(h, url, body, auth_hdr);
     free(body);
     if (!resp) {
@@ -168,8 +168,8 @@ json_node_t* cli_tools_environments_managed_modal__poll_modal_exec(const char *s
         return cli_tools_environments_modal_utils__error_result("Managed Modal exec poll failed: NULL handle");
     }
 
-    const char *origin = getenv("HERMES_MANAGED_FAL_GATEWAY_ORIGIN");
-    const char *token = getenv("HERMES_NOUX_USER_TOKEN");
+    const char *origin = getenv("SLERMES_MANAGED_FAL_GATEWAY_ORIGIN");
+    const char *token = getenv("SLERMES_NOUX_USER_TOKEN");
     if (!origin || !*origin || !token || !*token) {
         return cli_tools_environments_modal_utils__error_result(
             "Managed Modal exec poll failed: managed gateway not configured");
@@ -184,7 +184,7 @@ json_node_t* cli_tools_environments_managed_modal__poll_modal_exec(const char *s
     char auth_hdr[1024];
     snprintf(auth_hdr, sizeof(auth_hdr), "Authorization: Bearer %s", token);
 
-    hermes_log(LOG_DEBUG, "managed_modal", "GET %s", url);
+    slermes_log(LOG_DEBUG, "managed_modal", "GET %s", url);
     http_resp_t *resp = http_get_with_headers(h, url, auth_hdr);
     if (!resp) {
         http_free(h);
@@ -228,7 +228,7 @@ void cli_tools_environments_managed_modal__cancel_modal_exec(const char *sandbox
      *   POST /v1/sandboxes/{sandbox_id}/execs/{exec_id}/cancel
      */
     if (!sandbox_id || !exec_id) {
-        hermes_log(LOG_WARNING, "managed_modal",
+        slermes_log(LOG_WARNING, "managed_modal",
                    "_cancel_modal_exec: NULL sandbox_id or exec_id");
         return;
     }
@@ -241,12 +241,12 @@ void cli_tools_environments_managed_modal__cancel_exec(const char *exec_id) {
      * Cancel an exec by sending a cancel request to the gateway.
      */
     if (!exec_id) return;
-    hermes_log(LOG_INFO, "managed_modal", "_cancel_exec: exec=%s", exec_id);
+    slermes_log(LOG_INFO, "managed_modal", "_cancel_exec: exec=%s", exec_id);
 
-    const char *origin = getenv("HERMES_MANAGED_FAL_GATEWAY_ORIGIN");
-    const char *token = getenv("HERMES_NOUX_USER_TOKEN");
+    const char *origin = getenv("SLERMES_MANAGED_FAL_GATEWAY_ORIGIN");
+    const char *token = getenv("SLERMES_NOUX_USER_TOKEN");
     if (!origin || !*origin || !token || !*token) {
-        hermes_log(LOG_WARNING, "managed_modal",
+        slermes_log(LOG_WARNING, "managed_modal",
                    "_cancel_exec: managed gateway not configured; skipping");
         return;
     }
@@ -264,7 +264,7 @@ void cli_tools_environments_managed_modal__cancel_exec(const char *exec_id) {
     if (!h) return;
     char auth_hdr[1024];
     snprintf(auth_hdr, sizeof(auth_hdr), "Authorization: Bearer %s", token);
-    hermes_log(LOG_DEBUG, "managed_modal", "POST %s", url);
+    slermes_log(LOG_DEBUG, "managed_modal", "POST %s", url);
     http_resp_t *resp = http_post_json_auth(h, url, "{}", auth_hdr);
     if (resp) http_resp_free(resp);
     http_free(h);
@@ -282,7 +282,7 @@ json_node_t* cli_tools_environments_managed_modal__timeout_result_for_modal(int 
     json_object_set(result, "output", json_new_string(msg));
     json_object_set(result, "returncode", json_new_number(124));
     json_object_set(result, "timed_out", json_new_bool(1));
-    hermes_log(LOG_WARNING, "managed_modal",
+    slermes_log(LOG_WARNING, "managed_modal",
                "_timeout_result_for_modal: timeout=%d", timeout);
     return result;
 }
@@ -298,10 +298,10 @@ json_node_t* cli_tools_environments_managed_modal__create_sandbox(const char *im
         return cli_tools_environments_modal_utils__error_result("Managed Modal create failed: no image specified");
     }
 
-    const char *origin = getenv("HERMES_MANAGED_FAL_GATEWAY_ORIGIN");
-    const char *token = getenv("HERMES_NOUX_USER_TOKEN");
+    const char *origin = getenv("SLERMES_MANAGED_FAL_GATEWAY_ORIGIN");
+    const char *token = getenv("SLERMES_NOUX_USER_TOKEN");
     if (!origin || !*origin || !token || !*token) {
-        hermes_log(LOG_WARNING, "managed_modal",
+        slermes_log(LOG_WARNING, "managed_modal",
             "_create_sandbox: no managed gateway configured");
         return cli_tools_environments_modal_utils__error_result(
             "Managed Modal sandbox creation failed: managed gateway not configured");
@@ -330,7 +330,7 @@ json_node_t* cli_tools_environments_managed_modal__create_sandbox(const char *im
     char auth_hdr[1024];
     snprintf(auth_hdr, sizeof(auth_hdr), "Authorization: Bearer %s", token);
 
-    hermes_log(LOG_DEBUG, "managed_modal", "POST %s", url);
+    slermes_log(LOG_DEBUG, "managed_modal", "POST %s", url);
     http_resp_t *resp = http_post_json_auth(h, url, body, auth_hdr);
     free(body);
     if (!resp) {
@@ -381,7 +381,7 @@ json_node_t* cli_tools_environments_managed_modal__format_error(const char *pref
     }
     json_object_set(err, "error", json_new_string(msg));
     json_object_set(err, "status_code", json_new_number(status_code));
-    hermes_log(LOG_WARNING, "managed_modal",
+    slermes_log(LOG_WARNING, "managed_modal",
                "_format_error: %s (HTTP %d)", prefix ? prefix : "Error", status_code);
     return err;
 }
@@ -398,7 +398,7 @@ int cli_tools_environments_managed_modal__guard_unsupported_credential_passthrou
     int count = json_array_count(mounts);
     json_free(mounts);
     if (count > 0) {
-        hermes_log(LOG_ERROR, "managed_modal",
+        slermes_log(LOG_ERROR, "managed_modal",
             "Managed Modal does not support host credential-file passthrough. "
             "Use TERMINAL_MODAL_MODE=direct when skills or config require "
             "credential files inside the sandbox.");

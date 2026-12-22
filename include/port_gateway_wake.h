@@ -1,7 +1,7 @@
 #ifndef PORT_GATEWAY_WAKE_H
 #define PORT_GATEWAY_WAKE_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of Python: gateway/wake.py — the adapter-shape predicates and the
  * delegation display metadata.

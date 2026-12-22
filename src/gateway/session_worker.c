@@ -1,5 +1,5 @@
 /*
- * session_worker.c — C port of upstream Hermes gateway/session_worker.py.
+ * session_worker.c — C port of upstream Slermes gateway/session_worker.py.
  *
  * PoP: w8_sessionwork_e89180_scope_ok @ gateway/session_worker.py:worker_request
  * PoP: w8_sessionwork_e89180_claim_check @ gateway/session_worker.py:_claim
@@ -11,7 +11,7 @@
  * to the psutil/persistence/fingerprint machinery, which the oracle stubs.
  */
 #include "noc_w8_sessionwork_e89180.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <string.h>
 

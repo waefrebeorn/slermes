@@ -1,5 +1,5 @@
 /*
- * run_inbound_consumer.c — C port of upstream Hermes gateway/run_inbound_consumer.py.
+ * run_inbound_consumer.c — C port of upstream Slermes gateway/run_inbound_consumer.py.
  *
  * PoP: w16_runinbound_e075b2_hook_choice @ gateway/run_inbound_consumer.py:run_post_admission_hook
  *
@@ -7,7 +7,7 @@
  * fail-open decision over the plugin results, with those results injected as a seam.
  */
 #include "noc_w16_runinbound_e075b2.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

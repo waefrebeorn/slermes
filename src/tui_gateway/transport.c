@@ -1,5 +1,5 @@
 /*
- * transport.c -- C home for upstream Hermes tui_gateway/transport.py
+ * transport.c -- C home for upstream Slermes tui_gateway/transport.py
  * (wave8 gate w8_transport_607bb2).
  *
  * PoP: w8_transport_607bb2_serialize_frame @ tui_gateway/transport.py:serialize_frame
@@ -9,7 +9,7 @@
  * default separators using a small string builder; the injected secondary
  * seams let the TeeTransport.write decision be replayed without real streams.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

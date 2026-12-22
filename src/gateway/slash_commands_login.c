@@ -1,5 +1,5 @@
 /*
- * slash_commands_login.c — C port of upstream Hermes gateway/slash_commands_login.py.
+ * slash_commands_login.c — C port of upstream Slermes gateway/slash_commands_login.py.
  *
  * PoP: w16_slashcomma_6b9c63_paired_dm @ gateway/slash_commands_login.py:_handle_login_command
  * PoP: w16_slashcomma_6b9c63_attempt_key @ gateway/slash_commands_login.py:_handle_login_command
@@ -12,7 +12,7 @@
  */
 #include "noc_w16_slashcomma_6b9c63.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

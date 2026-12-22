@@ -10,9 +10,9 @@
 
 /* PoP: OpenRouter provider adapter */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include "provider.h"
 #include "provider_profile.h"
 #include <stdio.h>
@@ -58,14 +58,14 @@ static char *openrouter_build_headers(const provider_t *p, const char *api_key) 
             "Content-Type: application/json\r\n"
             "Accept: application/json\r\n"
             "HTTP-Referer: https://github.com/waefrebeorn/slermes\r\n"
-            "X-Title: Hermes-C",
+            "X-Title: Slermes-C",
             api_key);
     } else {
         snprintf(headers, 1024,
             "Content-Type: application/json\r\n"
             "Accept: application/json\r\n"
             "HTTP-Referer: https://github.com/waefrebeorn/slermes\r\n"
-            "X-Title: Hermes-C");
+            "X-Title: Slermes-C");
     }
     return headers;
 }
@@ -95,7 +95,7 @@ static char *openrouter_build_request_body(const provider_t *p,
         json_object_set(root, "top_p", json_new_number(p->config.top_p));
     if (p->config.stop_count > 0) {
         json_t *stop_arr = json_new_array();
-        for (int i = 0; i < p->config.stop_count && i < HERMES_STOP_SEQUENCES_MAX; i++)
+        for (int i = 0; i < p->config.stop_count && i < SLERMES_STOP_SEQUENCES_MAX; i++)
             if (p->config.stop_sequences[i][0])
                 json_array_append(stop_arr, json_new_string(p->config.stop_sequences[i]));
         if (json_array_count(stop_arr) > 0) json_object_set(root, "stop", stop_arr);

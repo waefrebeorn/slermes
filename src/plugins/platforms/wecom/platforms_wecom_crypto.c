@@ -2,7 +2,7 @@
  * port_gateway_platforms_wecom_crypto.c — C port of gateway/platforms/wecom_crypto.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libcrypto/crypto.h"
 #include "libbase64/base64.h"
 #include <openssl/evp.h>
@@ -35,12 +35,12 @@ char *cli_gateway_platforms_wecom_crypto_encode(const char *corp_id, const char 
         return strdup("");
     }
     if (!corp_id || !corp_id[0]) {
-        hermes_log(LOG_ERROR, "port",
+        slermes_log(LOG_ERROR, "port",
                    "wecom_crypto: corp_id required for encode");
         return strdup("");
     }
     if (!secret || !secret[0]) {
-        hermes_log(LOG_ERROR, "port",
+        slermes_log(LOG_ERROR, "port",
                    "wecom_crypto: secret required for encode");
         return strdup("");
     }
@@ -52,14 +52,14 @@ char *cli_gateway_platforms_wecom_crypto_encode(const char *corp_id, const char 
     unsigned char *ct = crypto_aes_encrypt((const unsigned char *)plaintext,
                                            (size_t)plaintext_len, key, 32, &ct_len);
     if (!ct) {
-        hermes_log(LOG_ERROR, "port", "wecom_crypto: AES encrypt failed");
+        slermes_log(LOG_ERROR, "port", "wecom_crypto: AES encrypt failed");
         return strdup("");
     }
     /* ct_len is IV(12)+ciphertext+tag(16); base64url-encode it. */
     char *result = crypto_base64url_encode(ct, ct_len);
     free(ct);
 
-    hermes_log(LOG_DEBUG, "port",
+    slermes_log(LOG_DEBUG, "port",
                "wecom_crypto: encoded %d bytes for corp '%s'", plaintext_len, corp_id);
     return result ? result : strdup("");
 }
@@ -76,12 +76,12 @@ char *cli_gateway_platforms_wecom_crypto_decode(const char *corp_id, const char 
         return strdup("");
     }
     if (!corp_id || !corp_id[0]) {
-        hermes_log(LOG_ERROR, "port",
+        slermes_log(LOG_ERROR, "port",
                    "wecom_crypto: corp_id required for decode");
         return strdup("");
     }
     if (!secret || !secret[0]) {
-        hermes_log(LOG_ERROR, "port",
+        slermes_log(LOG_ERROR, "port",
                    "wecom_crypto: secret required for decode");
         return strdup("");
     }
@@ -89,7 +89,7 @@ char *cli_gateway_platforms_wecom_crypto_decode(const char *corp_id, const char 
     size_t raw_len = 0;
     unsigned char *raw = crypto_base64url_decode(ciphertext, &raw_len);
     if (!raw || raw_len < 12 + 16 + 1) {
-        hermes_log(LOG_ERROR, "port", "wecom_crypto: decode: blob too short");
+        slermes_log(LOG_ERROR, "port", "wecom_crypto: decode: blob too short");
         free(raw);
         return strdup("");
     }
@@ -101,7 +101,7 @@ char *cli_gateway_platforms_wecom_crypto_decode(const char *corp_id, const char 
     unsigned char *pt = crypto_aes_decrypt(raw, raw_len, key, 32, &pt_len);
     free(raw);
     if (!pt || pt_len == 0) {
-        hermes_log(LOG_ERROR, "port", "wecom_crypto: decode: AES auth failed");
+        slermes_log(LOG_ERROR, "port", "wecom_crypto: decode: AES auth failed");
         free(pt);
         return strdup("");
     }
@@ -113,7 +113,7 @@ char *cli_gateway_platforms_wecom_crypto_decode(const char *corp_id, const char 
     }
     free(pt);
 
-    hermes_log(LOG_DEBUG, "port",
+    slermes_log(LOG_DEBUG, "port",
                "wecom_crypto: decoded %zu bytes for corp '%s'", pt_len, corp_id);
     return result ? result : strdup("");
 }
@@ -130,11 +130,11 @@ char *cli_gateway_platforms_wecom_crypto__encrypt_bytes(const char *key, int key
 {
     if (!data || data_len <= 0) return strdup("");
     if (!key || key_len <= 0) {
-        hermes_log(LOG_ERROR, "port", "wecom_crypto: key required for encrypt_bytes");
+        slermes_log(LOG_ERROR, "port", "wecom_crypto: key required for encrypt_bytes");
         return strdup("");
     }
     if (!iv || iv_len <= 0) {
-        hermes_log(LOG_ERROR, "port", "wecom_crypto: iv required for encrypt_bytes");
+        slermes_log(LOG_ERROR, "port", "wecom_crypto: iv required for encrypt_bytes");
         return strdup("");
     }
 
@@ -172,7 +172,7 @@ char *cli_gateway_platforms_wecom_crypto__encrypt_bytes(const char *key, int key
                 snprintf(hex + i * 2, 3, "%02x", out[i]);
             EVP_CIPHER_CTX_free(ctx);
             free(out);
-            hermes_log(LOG_DEBUG, "port",
+            slermes_log(LOG_DEBUG, "port",
                        "wecom_crypto: encrypted %d bytes (key_len=%d, iv_len=%d)",
                        data_len, key_len, iv_len);
             return hex;
@@ -196,7 +196,7 @@ char *cli_gateway_platforms_wecom_crypto__random_nonce(int length)
 
     unsigned char buf[256];
     if (!crypto_random_bytes(buf, (size_t)length)) {
-        hermes_log(LOG_ERROR, "port", "wecom_crypto: random nonce generation failed");
+        slermes_log(LOG_ERROR, "port", "wecom_crypto: random nonce generation failed");
         return strdup("");
     }
 
@@ -210,7 +210,7 @@ char *cli_gateway_platforms_wecom_crypto__random_nonce(int length)
         result[pos] = '\0';
     }
 
-    hermes_log(LOG_DEBUG, "port",
+    slermes_log(LOG_DEBUG, "port",
                "wecom_crypto: generated %d-byte random nonce", length);
     return result ? result : strdup("");
 }

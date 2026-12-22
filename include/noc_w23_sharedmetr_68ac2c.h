@@ -1,6 +1,6 @@
 /*
  * noc_w23_sharedmetr_68ac2c.h - C surface for upstream
- * hermes_cli/observability/shared_metrics_prepared_compaction.py
+ * slermes_cli/observability/shared_metrics_prepared_compaction.py
  * (gate w23_sharedmetr_68ac2c).
  *
  * Prepared compaction (``compression.prepare_ahead``): the snapshot state
@@ -14,7 +14,7 @@
 #define NOC_W23_SHAREDMETR_68AC2C_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

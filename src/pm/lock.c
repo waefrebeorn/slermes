@@ -10,7 +10,7 @@
  * the malformed-pin validation are ported exactly.
  */
 #include "noc_w5_lock_32c99e.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <math.h>
 #include <stdio.h>

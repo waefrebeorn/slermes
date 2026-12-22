@@ -1,5 +1,5 @@
 /*
- * noc_w20_processreg_37cba9.h -- public C API for the port of upstream Hermes
+ * noc_w20_processreg_37cba9.h -- public C API for the port of upstream Slermes
  *   tools/process_registry_handoff.py (gate w20_processreg_37cba9).
  *
  * Ported: the whole decision ladder of handoff_process -- parent liveness, the
@@ -12,7 +12,7 @@
 #ifndef NOC_W20_PROCESSREG_37CBA9_H
 #define NOC_W20_PROCESSREG_37CBA9_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

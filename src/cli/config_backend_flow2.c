@@ -1,6 +1,6 @@
 /*
- * config_backend_flow2.c — hermes_cli/config_backend.py UNCLAIMED remainder (C11 port).
- * LIVE authority: the upstream/hermes_cli/config_backend.py
+ * config_backend_flow2.c — slermes_cli/config_backend.py UNCLAIMED remainder (C11 port).
+ * LIVE authority: the upstream/slermes_cli/config_backend.py
  *
  * Sibling of config_backend_flow.c (42 funcs) and config_migration_flow.c (10 funcs).
  * Every function claimed by those two PoP sets is SEAMED here, never re-ported.
@@ -8,7 +8,7 @@
  *
  *   FLOW cores
  *     _refuse_redacted_sets            the keyed-write redaction guard: resolves the
- *                                      hermes_cli.config_credential_values import,
+ *                                      slermes_cli.config_credential_values import,
  *                                      defines the read_old closure, calls the imported
  *                                      refuse_redacted_config_sets(sets, read_old).
  *     _refuse_redacted_sets.read_old   the nested guard-read closure:
@@ -71,7 +71,7 @@
  * Representation contract (fixture domain, identical on both sides):
  *  - ASCII text; POSIX lexical paths (backslash->slash, trailing slashes stripped).
  *  - integral JSON numbers read as int (libjson has no int/float identity).
- *  - the in-function `from hermes_cli.config_credential_values import
+ *  - the in-function `from slermes_cli.config_credential_values import
  *    refuse_redacted_config_sets` resolves silently (sys.modules stub on the live
  *    side); import FAILURE is outside the fixture domain.
  *  - ctor fixture kwargs are restricted to the declared fields (no binding-error
@@ -253,10 +253,10 @@ static char *cb2_path_posix(const char *p) {
 
 /* ═══════════════════════ FLOW cores ═══════════════════════ */
 
-/* PoP: cb2_refuse_redacted_sets @ hermes_cli/config_backend.py:_refuse_redacted_sets */
+/* PoP: cb2_refuse_redacted_sets @ slermes_cli/config_backend.py:_refuse_redacted_sets */
 json_t *cb2_refuse_redacted_sets(const cb2_seams_t *s, const char *config_path,
                                  const json_t *sets) {
-    /* from hermes_cli.config_credential_values import refuse_redacted_config_sets
+    /* from slermes_cli.config_credential_values import refuse_redacted_config_sets
      * — resolves silently (sys.modules stub); import failure is outside the domain.
      * config_path is captured by the read_old closure only; the seamed collaborator
      * receives (sets, read_old) and never invokes the callback in this domain. */
@@ -270,7 +270,7 @@ json_t *cb2_refuse_redacted_sets(const cb2_seams_t *s, const char *config_path,
     return NULL;  /* _refuse_redacted_sets returns None */
 }
 
-/* PoP: cb2_read_old @ hermes_cli/config_backend.py:_refuse_redacted_sets.read_old */
+/* PoP: cb2_read_old @ slermes_cli/config_backend.py:_refuse_redacted_sets.read_old */
 json_t *cb2_read_old(const cb2_seams_t *s, const char *config_path) {
     /* try: return keeping_read_base(lambda: read_config_doc(config_path)) or {}
      * except FileNotFoundError: return {}
@@ -293,7 +293,7 @@ json_t *cb2_read_old(const cb2_seams_t *s, const char *config_path) {
 
 /* ═══════════════════════ exception constructors ═══════════════════════ */
 
-/* PoP: cb2_config_write_error_init @ hermes_cli/config_backend.py:ConfigWriteError.__init__ */
+/* PoP: cb2_config_write_error_init @ slermes_cli/config_backend.py:ConfigWriteError.__init__ */
 json_t *cb2_config_write_error_init(const char *message, const json_t *code) {
     /* super().__init__(message); self.code = code  (default "config_write_failed").
      * Projection {message, code, args}; args == (message,). A PRESENT-null code
@@ -308,7 +308,7 @@ json_t *cb2_config_write_error_init(const char *message, const json_t *code) {
     return o;
 }
 
-/* PoP: cb2_config_locked_error_init @ hermes_cli/config_backend.py:ConfigLockedError.__init__ */
+/* PoP: cb2_config_locked_error_init @ slermes_cli/config_backend.py:ConfigLockedError.__init__ */
 json_t *cb2_config_locked_error_init(const char *path, const char *locked_by,
                                      const json_t *message) {
     /* super().__init__(message or f"{path} is locked by the {locked_by} level",
@@ -335,7 +335,7 @@ json_t *cb2_config_locked_error_init(const char *path, const char *locked_by,
     return o;  /* {message, code, args, path, locked_by} */
 }
 
-/* PoP: cb2_config_value_error_init @ hermes_cli/config_backend.py:ConfigValueError.__init__ */
+/* PoP: cb2_config_value_error_init @ slermes_cli/config_backend.py:ConfigValueError.__init__ */
 json_t *cb2_config_value_error_init(const char *message, const json_t *code) {
     /* super().__init__(message, code=code)  (default "config_value_invalid") —
      * delegates REAL to ConfigWriteError.__init__ with the defaulted code. */
@@ -347,7 +347,7 @@ json_t *cb2_config_value_error_init(const char *message, const json_t *code) {
 
 /* ═══════════════════════ dataclass / instance constructors ═══════════════════════ */
 
-/* PoP: cb2_explicit_file_init @ hermes_cli/config_backend.py:_ExplicitFile.__init__ */
+/* PoP: cb2_explicit_file_init @ slermes_cli/config_backend.py:_ExplicitFile.__init__ */
 json_t *cb2_explicit_file_init(const char *path) {
     /* self._path = path (a Path). Projection = backend-desc shape (name inherited
      * from FileBackend). PathDouble / cb2_path_posix normalize identically. */
@@ -359,7 +359,7 @@ json_t *cb2_explicit_file_init(const char *path) {
     return o;
 }
 
-/* PoP: cb2_user_layer_init @ hermes_cli/config_backend.py:UserLayer.__init__ */
+/* PoP: cb2_user_layer_init @ slermes_cli/config_backend.py:UserLayer.__init__ */
 json_t *cb2_user_layer_init(const json_t *fields) {
     /* frozen dataclass ctor: doc, version required (domain always supplies them);
      * locks default_factory=dict, provenance default "". PRESENT values pass through
@@ -374,7 +374,7 @@ json_t *cb2_user_layer_init(const json_t *fields) {
     return o;
 }
 
-/* PoP: cb2_changes_init @ hermes_cli/config_backend.py:Changes.__init__ */
+/* PoP: cb2_changes_init @ slermes_cli/config_backend.py:Changes.__init__ */
 json_t *cb2_changes_init(const json_t *fields) {
     /* frozen dataclass ctor: document=None, set=default_factory dict, unset=(),
      * extra_content_on_create=None. PRESENT values verbatim; ABSENT -> default. */
@@ -394,59 +394,59 @@ json_t *cb2_changes_init(const json_t *fields) {
  * FileBackend implementations and the module-level delegators are CLAIMED by
  * config_backend_flow.c / config_migration_flow.c; these abstract defs are not. */
 
-/* PoP: cb2_proto_read_user_doc @ hermes_cli/config_backend.py:ConfigBackend.read_user_doc */
+/* PoP: cb2_proto_read_user_doc @ slermes_cli/config_backend.py:ConfigBackend.read_user_doc */
 json_t *cb2_proto_read_user_doc(void) { return NULL; }
 
-/* PoP: cb2_proto_read_user_doc_readonly @ hermes_cli/config_backend.py:ConfigBackend.read_user_doc_readonly */
+/* PoP: cb2_proto_read_user_doc_readonly @ slermes_cli/config_backend.py:ConfigBackend.read_user_doc_readonly */
 json_t *cb2_proto_read_user_doc_readonly(void) { return NULL; }
 
-/* PoP: cb2_proto_version @ hermes_cli/config_backend.py:ConfigBackend.version */
+/* PoP: cb2_proto_version @ slermes_cli/config_backend.py:ConfigBackend.version */
 json_t *cb2_proto_version(void) { return NULL; }
 
-/* PoP: cb2_proto_cache_version @ hermes_cli/config_backend.py:ConfigBackend.cache_version */
+/* PoP: cb2_proto_cache_version @ slermes_cli/config_backend.py:ConfigBackend.cache_version */
 json_t *cb2_proto_cache_version(void) { return NULL; }
 
-/* PoP: cb2_proto_exists @ hermes_cli/config_backend.py:ConfigBackend.exists */
+/* PoP: cb2_proto_exists @ slermes_cli/config_backend.py:ConfigBackend.exists */
 json_t *cb2_proto_exists(void) { return NULL; }
 
-/* PoP: cb2_proto_probe_readable @ hermes_cli/config_backend.py:ConfigBackend.probe_readable */
+/* PoP: cb2_proto_probe_readable @ slermes_cli/config_backend.py:ConfigBackend.probe_readable */
 json_t *cb2_proto_probe_readable(void) { return NULL; }
 
-/* PoP: cb2_proto_write_changes @ hermes_cli/config_backend.py:ConfigBackend.write_changes */
+/* PoP: cb2_proto_write_changes @ slermes_cli/config_backend.py:ConfigBackend.write_changes */
 json_t *cb2_proto_write_changes(void) { return NULL; }
 
-/* PoP: cb2_proto_locked @ hermes_cli/config_backend.py:ConfigBackend.locked */
+/* PoP: cb2_proto_locked @ slermes_cli/config_backend.py:ConfigBackend.locked */
 json_t *cb2_proto_locked(void) { return NULL; }
 
-/* PoP: cb2_proto_supports_file_tooling @ hermes_cli/config_backend.py:ConfigBackend.supports_file_tooling */
+/* PoP: cb2_proto_supports_file_tooling @ slermes_cli/config_backend.py:ConfigBackend.supports_file_tooling */
 json_t *cb2_proto_supports_file_tooling(void) { return NULL; }
 
-/* PoP: cb2_proto_honors_managed_config @ hermes_cli/config_backend.py:ConfigBackend.honors_managed_config */
+/* PoP: cb2_proto_honors_managed_config @ slermes_cli/config_backend.py:ConfigBackend.honors_managed_config */
 json_t *cb2_proto_honors_managed_config(void) { return NULL; }
 
-/* PoP: cb2_proto_boot @ hermes_cli/config_backend.py:ConfigBackend.boot */
+/* PoP: cb2_proto_boot @ slermes_cli/config_backend.py:ConfigBackend.boot */
 json_t *cb2_proto_boot(void) { return NULL; }
 
-/* PoP: cb2_proto_protected_env_names @ hermes_cli/config_backend.py:ConfigBackend.protected_env_names */
+/* PoP: cb2_proto_protected_env_names @ slermes_cli/config_backend.py:ConfigBackend.protected_env_names */
 json_t *cb2_proto_protected_env_names(void) { return NULL; }
 
-/* PoP: cb2_proto_deployment_env_names @ hermes_cli/config_backend.py:ConfigBackend.deployment_env_names */
+/* PoP: cb2_proto_deployment_env_names @ slermes_cli/config_backend.py:ConfigBackend.deployment_env_names */
 json_t *cb2_proto_deployment_env_names(void) { return NULL; }
 
-/* PoP: cb2_proto_bootstrap_env_names @ hermes_cli/config_backend.py:ConfigBackend.bootstrap_env_names */
+/* PoP: cb2_proto_bootstrap_env_names @ slermes_cli/config_backend.py:ConfigBackend.bootstrap_env_names */
 json_t *cb2_proto_bootstrap_env_names(void) { return NULL; }
 
-/* PoP: cb2_proto_preserve_read_base @ hermes_cli/config_backend.py:ConfigBackend.preserve_read_base */
+/* PoP: cb2_proto_preserve_read_base @ slermes_cli/config_backend.py:ConfigBackend.preserve_read_base */
 json_t *cb2_proto_preserve_read_base(void) { return NULL; }
 
-/* PoP: cb2_proto_doctor_warnings @ hermes_cli/config_backend.py:ConfigBackend.doctor_warnings */
+/* PoP: cb2_proto_doctor_warnings @ slermes_cli/config_backend.py:ConfigBackend.doctor_warnings */
 json_t *cb2_proto_doctor_warnings(void) { return NULL; }
 
-/* PoP: cb2_proto_apply_in_memory @ hermes_cli/config_backend.py:ConfigBackend.apply_in_memory */
+/* PoP: cb2_proto_apply_in_memory @ slermes_cli/config_backend.py:ConfigBackend.apply_in_memory */
 json_t *cb2_proto_apply_in_memory(void) { return NULL; }
 
-/* PoP: cb2_proto_describe @ hermes_cli/config_backend.py:ConfigBackend.describe */
+/* PoP: cb2_proto_describe @ slermes_cli/config_backend.py:ConfigBackend.describe */
 json_t *cb2_proto_describe(void) { return NULL; }
 
-/* PoP: cb2_proto_destination @ hermes_cli/config_backend.py:ConfigBackend.destination */
+/* PoP: cb2_proto_destination @ slermes_cli/config_backend.py:ConfigBackend.destination */
 json_t *cb2_proto_destination(void) { return NULL; }

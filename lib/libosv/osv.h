@@ -1,5 +1,5 @@
-#ifndef HERMES_OSV_H
-#define HERMES_OSV_H
+#ifndef SLERMES_OSV_H
+#define SLERMES_OSV_H
 
 /*
  * osv.h — OSV malware check for MCP extension packages.
@@ -54,4 +54,4 @@ int osv_parse_package(const char **args, int arg_count,
 }
 #endif
 
-#endif /* HERMES_OSV_H */
+#endif /* SLERMES_OSV_H */

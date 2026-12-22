@@ -1,11 +1,11 @@
 /*
- * jobs_invariants.c — real C11 port of upstream Hermes cron/jobs_invariants.py.
+ * jobs_invariants.c — real C11 port of upstream Slermes cron/jobs_invariants.py.
  *
  * PoP: jobsinvariants_script_is_command_line @ cron/jobs_invariants.py:_script_is_command_line
  * PoP: jobsinvariants_mode_error @ cron/jobs_invariants.py:_validate_job_mode_invariants
  * PoP: jobsinvariants_schedule_error @ cron/jobs_invariants.py:validate_schedule_knobs
  *
- * display_hermes_home, _resolve_script_path and the two jobs_time normalizers
+ * display_slermes_home, _resolve_script_path and the two jobs_time normalizers
  * are injected collaborators; the three functions above run the live module's
  * actual branch order and message construction in C.
  */
@@ -91,7 +91,7 @@ json_t *jobsinvariants_mode_error(const json_t *in) {
                  "script must name a file under %s/scripts/ (e.g. 'watchdog.sh'), not a shell "
                  "command line: %s has no such file. Write the command into a script there and "
                  "pass its filename.",
-                 home ? home : "/home/test/.hermes", repr ? repr : "''");
+                 home ? home : "/home/test/.slermes", repr ? repr : "''");
         free(repr);
         return json_string(msg);
     }

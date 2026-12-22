@@ -1,6 +1,6 @@
 /*
  * methods_session_seed.c -- real C11 port of the seeded-branch write of upstream
- * Hermes tui_gateway/methods_session_seed.py.
+ * Slermes tui_gateway/methods_session_seed.py.
  *
  * _persist_branch does three things in order and compensates when the third
  * fails: it creates the child row (inheriting the parent's system prompt when
@@ -19,7 +19,7 @@
  * PoP: w20_methodsses_a61454_branch_persist @ tui_gateway/methods_session_seed.py:_persist_branch
  * PoP: w20_methodsses_a61454_seed_title_source @ tui_gateway/methods_session_seed.py:_persist_branch
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_methodsses_a61454.h"
 
 #include <stdlib.h>

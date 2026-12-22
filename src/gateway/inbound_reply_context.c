@@ -1,5 +1,5 @@
 /*
- * inbound_reply_context.c — real C11 port of upstream Hermes
+ * inbound_reply_context.c — real C11 port of upstream Slermes
  * gateway/inbound_reply_context.py (gate w17_inboundrep_dae3a2).
  *
  * PoP: w17_inboundrep_dae3a2_chat_key @ gateway/inbound_reply_context.py:_chat_key

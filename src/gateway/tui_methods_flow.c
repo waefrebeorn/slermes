@@ -30,7 +30,7 @@
  * (tm_is_truthy_value), run real in the oracle.
  *
  * Ported siblings compose LIVE where they are leaf-flows (_try, _best_effort,
- * _lazy, _pin_profile_model, _hermes_home_scope, _read_profile_yaml,
+ * _lazy, _pin_profile_model, _slermes_home_scope, _read_profile_yaml,
  * _clean_revisions, _bots_title, _clean_names, _model_provider_params,
  * _latest_message_preview, _display_count_field, _mcp_toggle_state) — their
  * seams fire from inside the composer. _resurrect_recoverable_canonical is a
@@ -43,29 +43,29 @@
  *   err                         _err(rid, code, msg)  [server global; no data]
  *   import_attr                 _lazy(module, name) -> getattr(__import__(
  *                               module, fromlist=[name]), name)
- *   write_profile_model         hermes_cli.profile_provision.write_profile_model(
+ *   write_profile_model         slermes_cli.profile_provision.write_profile_model(
  *                               profile_dir, provider, model, base_url=...)
  *   launch_home                 _launch_home()  [server global; Path -> posix]
  *   profile_config_scope        tui_gateway.launch_profile_policy.
  *                               profile_config_scope(path, launch_home=...)
  *                               -> context-manager marker (dict); null raises
  *                               TypeError at the live `with` site
- *   get_profile_dir             hermes_cli.profiles.get_profile_dir(name)
+ *   get_profile_dir             slermes_cli.profiles.get_profile_dir(name)
  *   is_dir                      Path(path).is_dir()
  *   is_file                     Path(path).is_file()
  *   read_text                   Path(path).read_text(encoding="utf-8")
- *   yaml_safe_load              hermes_yaml.safe_load(text)
+ *   yaml_safe_load              slermes_yaml.safe_load(text)
  *   latest_dialogue_message     persistence.messages.latest_dialogue_message(sid)
  *   display_count               persistence.messages.display_count(str(sid))
  *   persistence_for             _persistence_for(db)  [server global; CM handle]
  *   mcp_server_enabled          tools.mcp_tool_common.mcp_server_enabled(entry)
- *   save_platform_tools         hermes_cli.tools_config._save_platform_tools(
+ *   save_platform_tools         slermes_cli.tools_config._save_platform_tools(
  *                               cfg, "cli", wanted)  [wanted SET -> sorted list]
  *   save_config                 save_config(cfg)  [callback arg]
  *   write_mcp_server_enabled    tools.mcp_tool_common.write_mcp_server_enabled(
  *                               entry, enabled)
  *   unlink                      Path(path).unlink()
- *   read_user_config_raw        hermes_cli.config.read_user_config_raw()
+ *   read_user_config_raw        slermes_cli.config.read_user_config_raw()
  *   denied_source               _denied_source({"source": ...})  [claimed sibling]
  *   resurrect_recoverable_canonical  _resurrect_recoverable_canonical(
  *                               persistence, profile_path, session_id)
@@ -81,7 +81,7 @@
  *   profile_group_selection_context  _profile_group_selection_context(
  *                               profile_dir, target_model)  [unported sibling]
  *   combined_selection_warning  warn(model, provider=..., selection_context=...)
- *                               [warn = _lazy("hermes_cli.model_selection_guards",
+ *                               [warn = _lazy("slermes_cli.model_selection_guards",
  *                               "combined_selection_warning")]
  *   atomic_yaml_write           utils.atomic_yaml_write(path, doc, sort_keys=False)
  *   logger_info                 logging.getLogger(__name__).info(fmt, *args)
@@ -134,7 +134,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -646,7 +646,7 @@ static const json_t *tm_bots_title_v(const json_t *ui_meta, json_t **raise) {
         *raise = tm_err_spec("AttributeError", msg);
         return NULL;
     }
-    const json_t *bots = json_obj_get(ui_meta, "hermes-bots");
+    const json_t *bots = json_obj_get(ui_meta, "slermes-bots");
     if (bots && bots->type == JSON_OBJECT) return json_obj_get(bots, "title");
     return NULL;
 }
@@ -733,7 +733,7 @@ static json_t *tm_lazy(tm_ctx_t *ctx, const json_t *args) {
 static json_t *tm_pin_profile_model_call(tm_ctx_t *ctx, const char *profile_dir,
                                          const char *provider, const char *model,
                                          const char *base_url) {
-    json_t *w = tm_lazy_call(ctx, "hermes_cli.profile_provision", "write_profile_model");
+    json_t *w = tm_lazy_call(ctx, "slermes_cli.profile_provision", "write_profile_model");
     if (tm_is_raise(w)) return w;
     json_free(w);
     json_t *a = tm_args0();
@@ -757,11 +757,11 @@ static json_t *tm_pin_profile_model(tm_ctx_t *ctx, const json_t *args) {
 
 /* ── home scope + profile resolution ── */
 
-/* _hermes_home_scope(path): profile_config_scope(path, launch_home=_launch_home()).
+/* _slermes_home_scope(path): profile_config_scope(path, launch_home=_launch_home()).
  * Evaluation order: the _launch_home() kwarg seam fires BEFORE the
  * profile_config_scope call seam. The returned CM marker's enter/exit are
  * silent; a null marker raises TypeError at the live `with` site. */
-static json_t *tm_hermes_home_scope_call(tm_ctx_t *ctx, const char *path) {
+static json_t *tm_slermes_home_scope_call(tm_ctx_t *ctx, const char *path) {
     json_t *h = tm_call(ctx, "launch_home", tm_args0());
     if (tm_is_raise(h)) return h;
     json_t *a = tm_args0();
@@ -770,9 +770,9 @@ static json_t *tm_hermes_home_scope_call(tm_ctx_t *ctx, const char *path) {
     return tm_call(ctx, "profile_config_scope", a);
 }
 
-/* PoP: tm_hermes_home_scope @ tui_gateway/methods_profiles.py:_hermes_home_scope */
-static json_t *tm_hermes_home_scope(tm_ctx_t *ctx, const json_t *args) {
-    return tm_hermes_home_scope_call(ctx, json_get_str(args, "path", ""));
+/* PoP: tm_slermes_home_scope @ tui_gateway/methods_profiles.py:_slermes_home_scope */
+static json_t *tm_slermes_home_scope(tm_ctx_t *ctx, const json_t *args) {
+    return tm_slermes_home_scope_call(ctx, json_get_str(args, "path", ""));
 }
 
 /* PoP: tm_resolve_profile @ tui_gateway/methods_profiles.py:_resolve_profile */
@@ -1222,7 +1222,7 @@ static json_t *tm_configure_model_body(tm_ctx_t *ctx, const json_t *params,
     bool confirmed = tm_is_truthy_value(cev, false);
     json_free(cev_free);
     if (!confirmed) {
-        json_t *warn = tm_lazy_call(ctx, "hermes_cli.model_selection_guards",
+        json_t *warn = tm_lazy_call(ctx, "slermes_cli.model_selection_guards",
                                     "combined_selection_warning");
         if (tm_is_raise(warn)) { free(model); free(provider); free(pd_owned); return warn; }
         json_free(warn); /* the callable marker; the call is its own seam */
@@ -1237,7 +1237,7 @@ static json_t *tm_configure_model_body(tm_ctx_t *ctx, const json_t *params,
             json_free(context);
             context = NULL; /* _try(..., None) */
         }
-        json_t *cm = tm_hermes_home_scope_call(ctx, pd);
+        json_t *cm = tm_slermes_home_scope_call(ctx, pd);
         if (tm_is_raise(cm)) {
             json_free(context); free(model); free(provider); free(pd_owned); return cm;
         }
@@ -1407,14 +1407,14 @@ static json_t *tm_configure_ui_meta_body(tm_ctx_t *ctx, const json_t *params,
         char *name_s = tm_truthy(nm) ? tm_pystr(nm) : tm_path_name(profile_dir);
         char *old_r = tm_repr(old_title);
         char *new_r = tm_repr(new_t);
-        const json_t *rv = json_obj_get(revisions, "hermes-bots");
+        const json_t *rv = json_obj_get(revisions, "slermes-bots");
         char *rev_s = tm_pystr(rv);
         size_t cap = strlen(name_s) + strlen(old_r) + strlen(new_r)
             + strlen(rev_s) + 96;
         char *msg = malloc(cap);
         if (msg) {
             snprintf(msg, cap,
-                     "ui_meta hermes-bots title for profile %s: %s -> %s (revision %s)",
+                     "ui_meta slermes-bots title for profile %s: %s -> %s (revision %s)",
                      name_s, old_r, new_r, rev_s);
             a = tm_args0();
             tm_asets(a, "msg", msg);

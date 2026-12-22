@@ -1,5 +1,5 @@
 /*
- * agent_init_ollama.c — C home for upstream Hermes agent/agent_init_ollama.py.
+ * agent_init_ollama.c — C home for upstream Slermes agent/agent_init_ollama.py.
  *
  * Faithful C11 ports of init-time local-server num_ctx detection and the
  * compressor clamp. Local-server / detection results are injected through the

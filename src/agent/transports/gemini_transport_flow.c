@@ -22,7 +22,7 @@
  * under the same scripts.
  *
  * Seam name table (name -> live call):
- *   hermes_user_agent                hermes_cli.version_info.hermes_user_agent
+ *   slermes_user_agent                slermes_cli.version_info.slermes_user_agent
  *                                    (module-top import; args {product})
  *   is_vertex_express_base_url       CLAIMED sibling (args {base_url})
  *   prepare_gemini_tool_parameters   agent.gemini_schema (module-top import;
@@ -94,7 +94,7 @@
  * libjson-only (default oracle deps suffice). Self-contained: the harness
  * #includes "agent/transports/gemini_transport_flow.c".
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -967,7 +967,7 @@ static json_t *gem_long_decode_cap(gem_ctx *ctx, const json_t *max_tokens, const
 static json_t *gem_api_client(gem_ctx *ctx) {
     json_t *a = json_object();
     json_set(a, "product", json_string("slermes-agent"));
-    json_t *r = gem_call(ctx, "hermes_user_agent", a);
+    json_t *r = gem_call(ctx, "slermes_user_agent", a);
     if (gem_exc_pending(ctx)) { if (r) json_free(r); return NULL; }
     return r ? r : json_null();
 }

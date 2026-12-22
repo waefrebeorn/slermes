@@ -1,5 +1,5 @@
 /*
- * noc_w20_sessionvau_bfb027.h -- public C API for the port of upstream Hermes
+ * noc_w20_sessionvau_bfb027.h -- public C API for the port of upstream Slermes
  *   gateway/session_vault_code_card.py (gate w20_sessionvau_bfb027).
  *
  * Ported: the _CodeRequest settle-once state machine (submit / close / cancel /
@@ -12,7 +12,7 @@
 #ifndef NOC_W20_SESSIONVAU_BFB027_H
 #define NOC_W20_SESSIONVAU_BFB027_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

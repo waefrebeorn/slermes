@@ -1,6 +1,6 @@
 #ifndef NOC_W5_PUBLICATION_1AF7EB_H
 #define NOC_W5_PUBLICATION_1AF7EB_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Pure metadata decoding from pm/publication.py.
  * The PluginSelection/StagedPlugin classes are all filesystem/IO/locking bound

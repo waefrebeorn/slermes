@@ -41,12 +41,12 @@
  *
  * ── Seam name table (name -> live call) ────────────────────────────────────
  *   redact_sensitive_text            agent.redact.redact_sensitive_text
- *   coerce_privacy_filter            hermes_cli.moa_config.coerce_privacy_filter
+ *   coerce_privacy_filter            slermes_cli.moa_config.coerce_privacy_filter
  *   worker_config_snapshot           agent.safe_worker_policy.worker_config_snapshot
- *   get_config_path                  hermes_cli.config.get_config_path
- *   config_cache_version_or_none     hermes_cli.config_backend.config_cache_version_or_none
- *   load_config                      hermes_cli.config.load_config
- *   resolve_moa_preset               hermes_cli.moa_config.resolve_moa_preset
+ *   get_config_path                  slermes_cli.config.get_config_path
+ *   config_cache_version_or_none     slermes_cli.config_backend.config_cache_version_or_none
+ *   load_config                      slermes_cli.config.load_config
+ *   resolve_moa_preset               slermes_cli.moa_config.resolve_moa_preset
  *   _normalize_aux_provider          agent.auxiliary_client._normalize_aux_provider
  *   get_provider_profile             providers.get_provider_profile
  *   route_answer                     agent.provider_route_hooks.route_answer
@@ -800,7 +800,7 @@ static json_t *moa2_redact_trace_accounting(const json_t *in, const moa2_io_t *i
 }
 
 /* ── 6. _moa_privacy_mode ───────────────────────────────────────────────────
- *   from hermes_cli.moa_config import coerce_privacy_filter
+ *   from slermes_cli.moa_config import coerce_privacy_filter
  *   raw = moa_raw if isinstance(moa_raw, dict) else {}
  *   return coerce_privacy_filter(raw.get("privacy_filter"))
  */

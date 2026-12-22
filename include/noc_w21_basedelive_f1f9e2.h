@@ -1,5 +1,5 @@
 /*
- * noc_w21_basedelive_f1f9e2.h -- public C API for the port of upstream Hermes
+ * noc_w21_basedelive_f1f9e2.h -- public C API for the port of upstream Slermes
  *   gateway/platforms/base_delivery_ledger.py (gate w21_basedelive_f1f9e2).
  *
  * Ported: the whole record-before-send gate of record_final_obligation
@@ -13,7 +13,7 @@
 #ifndef NOC_W21_BASEDELIVE_F1F9E2_H
 #define NOC_W21_BASEDELIVE_F1F9E2_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

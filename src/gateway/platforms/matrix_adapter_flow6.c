@@ -27,7 +27,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -225,7 +225,7 @@ static json_t *ma6_log(ma6_ctx_t *ctx, const char *name, const char *fmt, json_t
 /* ===================== ported helpers ===================== */
 
 /* PoP: ma6_crypto_db_path @ plugins/platforms/matrix/adapter.py:_crypto_db_path */
-/* _crypto_db_path(self) -> (self._store_dir or _get_hermes_dir(...)) / "crypto.db" */
+/* _crypto_db_path(self) -> (self._store_dir or _get_slermes_dir(...)) / "crypto.db" */
 static json_t *ma6_crypto_db_path(ma6_ctx_t *ctx, const json_t *args) {
     (void)args;
     json_t *self = ctx->state;
@@ -236,7 +236,7 @@ static json_t *ma6_crypto_db_path(ma6_ctx_t *ctx, const json_t *args) {
         json_t *a = json_object();
         json_set_hdr(a, "legacy_path", "platforms/matrix/store");
         json_set_hdr(a, "new_path", "matrix/store");
-        json_t *r = ma6_call(ctx, "_get_hermes_dir", a);
+        json_t *r = ma6_call(ctx, "_get_slermes_dir", a);
         if (ma6_is_raise(r)) return r;
         owned = ma6_strdup(ma6_str(r));
         json_free(r);

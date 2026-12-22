@@ -1,11 +1,11 @@
 /*
- * _dashboard_procs.c — faithful C11 port of upstream Hermes
+ * _dashboard_procs.c — faithful C11 port of upstream Slermes
  * persistence/sqlite/_dashboard_procs.py (gate dashproc).
  * PoP: dashproc_dashboard_subcommand_index @ persistence/sqlite/_dashboard_procs.py:_dashboard_subcommand_index
  * PoP: dashproc_is_ephemeral_port_zero_backend @ persistence/sqlite/_dashboard_procs.py:_is_ephemeral_port_zero_backend
  */
 #include "noc_dashproc.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <string.h>
 

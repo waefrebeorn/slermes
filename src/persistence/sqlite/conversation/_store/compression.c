@@ -1,5 +1,5 @@
 /*
- * compression.c - C11 port of upstream Hermes
+ * compression.c - C11 port of upstream Slermes
  * persistence/sqlite/conversation/_store/compression.py
  * (gates w31_compressio_220b6d_p1 / w31_compressio_220b6d_p2).
  *
@@ -41,7 +41,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w31_compressio_220b6d_p1.h"
 #include "noc_w31_compressio_220b6d_p2.h"
 

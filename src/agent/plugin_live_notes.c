@@ -1,5 +1,5 @@
 /*
- * plugin_live_notes.c - real C11 port of upstream Hermes agent/plugin_live_notes.py.
+ * plugin_live_notes.c - real C11 port of upstream Slermes agent/plugin_live_notes.py.
  *
  * PoP: w9_pluginlive_da5eef_append @ agent/plugin_live_notes.py:_append
  * PoP: w9_pluginlive_da5eef_queue  @ agent/plugin_live_notes.py:queue_plugin_notice
@@ -9,7 +9,7 @@
  * seeds the agent's queue and injects an identity redactor seam, so the ported
  * logic is the module's own ordering / replacement / join / append rules.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w9_pluginlive_da5eef.h"
 #include <stdio.h>
 #include <stdlib.h>

@@ -8,7 +8,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "disk_status.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <sys/statvfs.h>
 #include <math.h>
@@ -100,12 +100,12 @@ json_t *collect_disk_status(const char *home)
     const char *target = home;
     char fallback[4096];
     if (!target || !*target) {
-        const char *hh = getenv("HERMES_HOME");
+        const char *hh = getenv("SLERMES_HOME");
         if (hh && *hh) {
             target = hh;
         } else {
             const char *h = getenv("HOME");
-            snprintf(fallback, sizeof(fallback), "%s/.hermes",
+            snprintf(fallback, sizeof(fallback), "%s/.slermes",
                      (h && *h) ? h : ".");
             target = fallback;
         }

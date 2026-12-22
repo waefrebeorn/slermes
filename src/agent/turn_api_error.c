@@ -1,5 +1,5 @@
 /*
- * turn_api_error.c — real C11 port of upstream Hermes agent/turn_api_error.py.
+ * turn_api_error.c — real C11 port of upstream Slermes agent/turn_api_error.py.
  *
  * PoP: turnapierr_is_local_validation_error @ agent/turn_api_error.py:_is_local_validation_error
  *

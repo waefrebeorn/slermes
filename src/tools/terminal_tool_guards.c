@@ -1,5 +1,5 @@
 /*
- * terminal_tool_guards.c — C port of upstream Hermes tools/terminal_tool_guards.py.
+ * terminal_tool_guards.c — C port of upstream Slermes tools/terminal_tool_guards.py.
  * Gate: w14_terminalto_c154c3
  *
  * PoP: w14_terminalto_c154c3_validate_workdir @ tools/terminal_tool_guards.py:_validate_workdir
@@ -20,7 +20,7 @@
  */
 #include "noc_w14_terminalto_c154c3.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

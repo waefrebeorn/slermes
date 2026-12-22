@@ -1,5 +1,5 @@
 /*
- * delegate_tool_continue.c - C home for upstream Hermes tools/delegate_tool_continue.py.
+ * delegate_tool_continue.c - C home for upstream Slermes tools/delegate_tool_continue.py.
  * PoP: w16_delegateto_f07f8d_refusal @ tools/delegate_tool_continue.py:_refusal
  * PoP: w16_delegateto_f07f8d_claim_resume @ tools/delegate_tool_continue.py:_claim_resume
  * PoP: w16_delegateto_f07f8d_validate @ tools/delegate_tool_continue.py:continue_subagent
@@ -10,7 +10,7 @@
  * JSON envelope belongs to tools/registry.py and is not duplicated here. The oracle supplies
  * a tool_error stub returning the message itself so these ports stay comparable.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>

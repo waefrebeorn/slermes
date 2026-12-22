@@ -4,15 +4,15 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── cli.py: 12 missing functions ── */
 
-/* PoP: fetch_remote_branch_heads @ hermes_cli/worktree_ops.py:_fetch_remote_branch_heads */
+/* PoP: fetch_remote_branch_heads @ slermes_cli/worktree_ops.py:_fetch_remote_branch_heads */
 char *fetch_remote_branch_heads(void) { return strdup("[]"); }
 
-/* PoP: worktree_branch_pushed_exact @ hermes_cli/worktree_ops.py:_worktree_branch_pushed_exact */
+/* PoP: worktree_branch_pushed_exact @ slermes_cli/worktree_ops.py:_worktree_branch_pushed_exact */
 /* Python: if not remote_heads: return False;
  * branch = _worktree_current_branch(path, timeout);
  * remote_sha = remote_heads.get(branch) if branch is not None else None;
@@ -31,19 +31,19 @@ int worktree_branch_pushed_exact(const char *branch, const char *local_head,
 
 int should_seed_interactive(void) { return 0; }
 
-/* PoP: cache_hit_rate @ hermes_cli/cli_status_bar_mixin.py:_cache_hit_rate */
+/* PoP: cache_hit_rate @ slermes_cli/cli_status_bar_mixin.py:_cache_hit_rate */
 char *cache_hit_rate(void) { return strdup("{\"hit\":0,\"miss\":0}"); }
 
-/* PoP: cache_hit_rate_style @ hermes_cli/cli_status_bar_mixin.py:_cache_hit_rate_style */
+/* PoP: cache_hit_rate_style @ slermes_cli/cli_status_bar_mixin.py:_cache_hit_rate_style */
 char *cache_hit_rate_style(void) { return strdup(""); }
 
 
-/* PoP: pet_kitty_payload_for @ hermes_cli/cli_status_bar_mixin.py:_pet_kitty_payload_for */
+/* PoP: pet_kitty_payload_for @ slermes_cli/cli_status_bar_mixin.py:_pet_kitty_payload_for */
 char *pet_kitty_payload_for(void) { return strdup("{}"); }
 
 
 
-/* PoP: get_status_bar_field_set @ hermes_cli/cli_status_bar_mixin.py:_get_status_bar_field_set */
+/* PoP: get_status_bar_field_set @ slermes_cli/cli_status_bar_mixin.py:_get_status_bar_field_set */
 char *get_status_bar_field_set(void) { return strdup("[]"); }
 
 /* PoP: tts_lease_async @ cli.py:tts_lease_async */

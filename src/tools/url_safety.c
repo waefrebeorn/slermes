@@ -8,8 +8,8 @@
 
 /* PoP: URL safety checking (port of tools/url_safety) */
 
-#include "hermes_core_types.h"
-#include "hermes_url_safety.h"
+#include "slermes_core_types.h"
+#include "slermes_url_safety.h"
 #include "libjson/json.h"
 #include <string.h>
 #include <stdlib.h>
@@ -51,7 +51,7 @@ bool url_allow_private_enabled(void) {
 bool url_resolve_allow_private_urls(const char *config_json)
 {
     /* 1. Env var override (highest priority) */
-    const char *env_val = getenv("HERMES_ALLOW_PRIVATE_URLS");
+    const char *env_val = getenv("SLERMES_ALLOW_PRIVATE_URLS");
     if (env_val && *env_val) {
         char buf[32];
         strncpy(buf, env_val, sizeof(buf) - 1);
@@ -1214,7 +1214,7 @@ char *url_safety_redirect_target_from_response(bool is_redirect,
  * Prevents SSRF (Server-Side Request Forgery).
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1396,7 +1396,7 @@ static void percent_encode(const char *in, char *out, size_t out_cap,
 /* PoP: cli_tools_url_safety_normalize_url_for_request @ tools/url_safety.py:normalize_url_for_request */
 
 /* Port of Python tools/url_safety.py:normalize_url_for_request */
-/* Return an ASCII-safe HTTP URL for Hermes-owned URL tools. */
+/* Return an ASCII-safe HTTP URL for Slermes-owned URL tools. */
 int cli_tools_url_safety_normalize_url_for_request(
     const char *url, char *normalized_out, size_t norm_size)
 {
@@ -1529,7 +1529,7 @@ int cli_tools_url_safety_normalize_url_for_request(
                      qpart ? "?" : "", qpart ? enc_query : "",
                      fpart ? "#" : "", fpart ? enc_frag : "");
     if (w < 0 || (size_t)w >= norm_size) { normalized_out[0] = '\0'; return -1; }
-    hermes_log(LOG_DEBUG, "url_safety", "normalize: %s", normalized_out);
+    slermes_log(LOG_DEBUG, "url_safety", "normalize: %s", normalized_out);
     return 0;
 }
 
@@ -1579,13 +1579,13 @@ static int yaml_config_allow_private(const char *config_path)
     return found;
 }
 
-/* Find the hermes config.yaml path (HERMES_HOME or ~/.hermes). */
-static const char *hermes_config_path(char *buf, size_t buflen)
+/* Find the slermes config.yaml path (SLERMES_HOME or ~/.slermes). */
+static const char *slermes_config_path(char *buf, size_t buflen)
 {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (home && home[0]) { snprintf(buf, buflen, "%s/config.yaml", home); return buf; }
     home = getenv("HOME");
-    if (home && home[0]) { snprintf(buf, buflen, "%s/.hermes/config.yaml", home); return buf; }
+    if (home && home[0]) { snprintf(buf, buflen, "%s/.slermes/config.yaml", home); return buf; }
     return NULL;
 }
 
@@ -1598,7 +1598,7 @@ int cli_tools_url_safety__global_allow_private_urls(void)
     g_cached_allow_private = 0;
 
     /* Check env var */
-    const char *env_val = getenv("HERMES_ALLOW_PRIVATE_URLS");
+    const char *env_val = getenv("SLERMES_ALLOW_PRIVATE_URLS");
     if (env_val) {
         if (strcmp(env_val, "true") == 0 || strcmp(env_val, "1") == 0 || strcmp(env_val, "yes") == 0) {
             g_cached_allow_private = 1;
@@ -1612,7 +1612,7 @@ int cli_tools_url_safety__global_allow_private_urls(void)
     /* Check config.yaml: security.allow_private_urls (preferred) and
      * browser.allow_private_urls (legacy fallback). */
     char cfgbuf[1024];
-    const char *cfg = hermes_config_path(cfgbuf, sizeof(cfgbuf));
+    const char *cfg = slermes_config_path(cfgbuf, sizeof(cfgbuf));
     if (cfg && yaml_config_allow_private(cfg)) {
         g_cached_allow_private = 1;
         return 1;
@@ -1730,7 +1730,7 @@ int cli_tools_url_safety_is_always_blocked_url(const char *url)
     /* Check blocked hostnames */
     for (int b = 0; BLOCKED_HOSTNAMES[b]; b++) {
         if (strcasecmp(hostname, BLOCKED_HOSTNAMES[b]) == 0) {
-            hermes_log(LOG_WARNING, "url_safety", "Blocked hostname: %s", hostname);
+            slermes_log(LOG_WARNING, "url_safety", "Blocked hostname: %s", hostname);
             return 1;
         }
     }
@@ -1796,7 +1796,7 @@ int cli_tools_url_safety_is_always_blocked_url(const char *url)
             if (ip == 0xA9FEA9FE || ip == 0xA9FEAA02 ||
                 ip == 0xA9FEA9FD || ip == 0x646464C8) {
                 freeaddrinfo(res);
-                hermes_log(LOG_WARNING, "url_safety", "Blocked metadata IP: %s -> %s",
+                slermes_log(LOG_WARNING, "url_safety", "Blocked metadata IP: %s -> %s",
                            hostname, ip_str);
                 return 1;
             }
@@ -1840,7 +1840,7 @@ int cli_tools_url_safety_is_safe_url(const char *url)
     snprintf(scheme_buf, sizeof(scheme_buf), "%.*s", (int)scheme_len, scheme);
 
     if (strcmp(scheme_buf, "http") != 0 && strcmp(scheme_buf, "https") != 0) {
-        hermes_log(LOG_WARNING, "url_safety", "Unsupported scheme: %s", scheme_buf);
+        slermes_log(LOG_WARNING, "url_safety", "Unsupported scheme: %s", scheme_buf);
         return 0;
     }
 
@@ -1859,7 +1859,7 @@ int cli_tools_url_safety_is_safe_url(const char *url)
     /* Block known internal hostnames */
     for (int b = 0; BLOCKED_HOSTNAMES[b]; b++) {
         if (strcasecmp(hostname, BLOCKED_HOSTNAMES[b]) == 0) {
-            hermes_log(LOG_WARNING, "url_safety", "Blocked hostname: %s", hostname);
+            slermes_log(LOG_WARNING, "url_safety", "Blocked hostname: %s", hostname);
             return 0;
         }
     }
@@ -1874,7 +1874,7 @@ int cli_tools_url_safety_is_safe_url(const char *url)
 
     int ret = getaddrinfo(hostname, NULL, &hints, &res);
     if (ret != 0) {
-        hermes_log(LOG_WARNING, "url_safety", "DNS failed for: %s", hostname);
+        slermes_log(LOG_WARNING, "url_safety", "DNS failed for: %s", hostname);
         return 0; /* Fail closed */
     }
 
@@ -1898,7 +1898,7 @@ int cli_tools_url_safety_is_safe_url(const char *url)
                 ip == 0xA9FEA9FD || ip == 0x646464C8 ||
                 (ip & 0xFFFF0000) == 0xA9FE0000) {
                 freeaddrinfo(res);
-                hermes_log(LOG_WARNING, "url_safety", "Blocked metadata: %s -> %s",
+                slermes_log(LOG_WARNING, "url_safety", "Blocked metadata: %s -> %s",
                            hostname, ip_str);
                 return 0;
             }
@@ -1906,7 +1906,7 @@ int cli_tools_url_safety_is_safe_url(const char *url)
 
         if (!allow_all_private && !allow_private_ip && cli_tools_url_safety__is_blocked_ip(ip_str)) {
             freeaddrinfo(res);
-            hermes_log(LOG_WARNING, "url_safety", "Blocked private: %s -> %s",
+            slermes_log(LOG_WARNING, "url_safety", "Blocked private: %s -> %s",
                        hostname, ip_str);
             return 0;
         }

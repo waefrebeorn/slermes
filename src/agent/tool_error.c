@@ -11,7 +11,7 @@
  * All operations are O(n) single-pass string processing.
  */
 
-#include "hermes_tool_error.h"
+#include "slermes_tool_error.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

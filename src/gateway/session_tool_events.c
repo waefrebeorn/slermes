@@ -1,5 +1,5 @@
 /*
- * session_tool_events.c — C port of upstream Hermes gateway/session_tool_events.py.
+ * session_tool_events.c — C port of upstream Slermes gateway/session_tool_events.py.
  * PoP: stool_bounded_args @ gateway/session_tool_events.py:bounded_args
  * PoP: stool_bounded_result @ gateway/session_tool_events.py:bounded_result
  *

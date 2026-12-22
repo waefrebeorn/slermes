@@ -1,20 +1,20 @@
 /*
- * config_defaults_flow.c — FLOW port of the hermes_cli config-defaults logic (C11).
+ * config_defaults_flow.c — FLOW port of the slermes_cli config-defaults logic (C11).
  *
  * MODULE RESOLUTION (the named target is a pure-data leaf):
- *   hermes_cli/config_defaults.py defines ZERO functions — it is the pure-data
+ *   slermes_cli/config_defaults.py defines ZERO functions — it is the pure-data
  *   DEFAULT_CONFIG / OPTIONAL_ENV_VARS table, already ported 1:1 as canonical JSON
- *   in src/hermes_cli/config_defaults.c. The config-defaults LOGIC lives in the two
+ *   in src/slermes_cli/config_defaults.c. The config-defaults LOGIC lives in the two
  *   sibling factory modules it imports, which are the real defining modules credited
  *   by every PoP below (grep PoP first, CRLF-aware):
- *     hermes_cli/config_defaults_auxiliary.py : _aux
- *     hermes_cli/config_defaults_env.py       : _env, _base_url, _category.make,
+ *     slermes_cli/config_defaults_auxiliary.py : _aux
+ *     slermes_cli/config_defaults_env.py       : _env, _base_url, _category.make,
  *                                               OptionalEnvVars.{arm,_ready,
  *                                               __getitem__,get,__contains__,
  *                                               __iter__,__len__,keys,items,
  *                                               values,copy}
- *   _category itself is CLAIMED (src/hermes_cli/learning_graph_helpers.c:
- *   learning_graph_category @ hermes_cli/config_defaults_env.py:_category) and is
+ *   _category itself is CLAIMED (src/slermes_cli/learning_graph_helpers.c:
+ *   learning_graph_category @ slermes_cli/config_defaults_env.py:_category) and is
  *   SEAMED here, never re-ported: _base_url calls the module constant _prov, which
  *   is the claimed _category("provider", password=True, advanced=True) closure.
  *   The nested closure body `make` is a distinct, UNCLAIMED def and is ported real
@@ -273,7 +273,7 @@ typedef struct cd2_env_state {
 
 /* ═══════════════════════ pure entry factories ═══════════════════════ */
 
-/* PoP: cd2_aux @ hermes_cli/config_defaults_auxiliary.py:_aux */
+/* PoP: cd2_aux @ slermes_cli/config_defaults_auxiliary.py:_aux */
 json_t *cd2_aux(const json_t *timeout, const json_t *reasoning_effort, const json_t *extra) {
     /* d = {"provider":"auto","model":"","base_url":"","api_key":"","timeout":timeout,
      *      "extra_body":{}}
@@ -294,7 +294,7 @@ json_t *cd2_aux(const json_t *timeout, const json_t *reasoning_effort, const jso
     return d;
 }
 
-/* PoP: cd2_env @ hermes_cli/config_defaults_env.py:_env */
+/* PoP: cd2_env @ slermes_cli/config_defaults_env.py:_env */
 json_t *cd2_env(const json_t *description, const json_t *prompt, const json_t *keys) {
     /* return {"description": description, "prompt": prompt, **keys} */
     json_t *d = json_object();
@@ -306,7 +306,7 @@ json_t *cd2_env(const json_t *description, const json_t *prompt, const json_t *k
     return d;
 }
 
-/* PoP: cd2_make @ hermes_cli/config_defaults_env.py:_category.make
+/* PoP: cd2_make @ slermes_cli/config_defaults_env.py:_category.make
  * The nested closure body; free variables category/password/advanced (the bound
  * defaults) arrive in `bound`, the call args in `call`. ABSENT url/help/tools ==
  * _OMIT (omitted); PRESENT (incl null) written verbatim. password/advanced ABSENT
@@ -335,7 +335,7 @@ json_t *cd2_make(const json_t *bound, const json_t *call) {
     return d;
 }
 
-/* PoP: cd2_base_url @ hermes_cli/config_defaults_env.py:_base_url */
+/* PoP: cd2_base_url @ slermes_cli/config_defaults_env.py:_base_url */
 json_t *cd2_base_url(const cd2_seams_t *s, const char *name, const char *prompt_name) {
     /* prompt = f"{prompt_name or name} base URL (leave empty for default)"
      * return _prov(f"{name} base URL override", prompt, None, password=False)
@@ -356,7 +356,7 @@ json_t *cd2_base_url(const cd2_seams_t *s, const char *name, const char *prompt_
 
 /* ═══════════════════════ OptionalEnvVars methods ═══════════════════════ */
 
-/* PoP: cd2_arm @ hermes_cli/config_defaults_env.py:OptionalEnvVars.arm */
+/* PoP: cd2_arm @ slermes_cli/config_defaults_env.py:OptionalEnvVars.arm */
 json_t *cd2_arm(cd2_env_state_t *st, const char *fill, const char *published) {
     /* self._fill, self._published = fill, published ; returns None. No seam. */
     st->fill = fill;
@@ -364,7 +364,7 @@ json_t *cd2_arm(cd2_env_state_t *st, const char *fill, const char *published) {
     return NULL;
 }
 
-/* PoP: cd2_ready @ hermes_cli/config_defaults_env.py:OptionalEnvVars._ready */
+/* PoP: cd2_ready @ slermes_cli/config_defaults_env.py:OptionalEnvVars._ready */
 json_t *cd2_ready(const cd2_seams_t *s, cd2_env_state_t *st) {
     /* fill = self._fill
      * if fill is None or getattr(_FILLING,"active",False): return
@@ -406,7 +406,7 @@ json_t *cd2_ready(const cd2_seams_t *s, cd2_env_state_t *st) {
     return NULL;
 }
 
-/* PoP: cd2_getitem @ hermes_cli/config_defaults_env.py:OptionalEnvVars.__getitem__ */
+/* PoP: cd2_getitem @ slermes_cli/config_defaults_env.py:OptionalEnvVars.__getitem__ */
 json_t *cd2_getitem(const cd2_seams_t *s, cd2_env_state_t *st, const char *key) {
     /* self._ready(); return dict.__getitem__(self, key)  (KeyError on missing) */
     json_t *r = cd2_ready(s, st);
@@ -421,7 +421,7 @@ json_t *cd2_getitem(const cd2_seams_t *s, cd2_env_state_t *st, const char *key) 
     return (v->type == JSON_NULL) ? NULL : json_copy(v);
 }
 
-/* PoP: cd2_get @ hermes_cli/config_defaults_env.py:OptionalEnvVars.get */
+/* PoP: cd2_get @ slermes_cli/config_defaults_env.py:OptionalEnvVars.get */
 json_t *cd2_get(const cd2_seams_t *s, cd2_env_state_t *st, const char *key,
                 const json_t *default_node) {
     /* self._ready(); return dict.get(self, key, default)  (default None) */
@@ -432,7 +432,7 @@ json_t *cd2_get(const cd2_seams_t *s, cd2_env_state_t *st, const char *key,
     return (default_node && default_node->type != JSON_NULL) ? json_copy(default_node) : NULL;
 }
 
-/* PoP: cd2_contains @ hermes_cli/config_defaults_env.py:OptionalEnvVars.__contains__ */
+/* PoP: cd2_contains @ slermes_cli/config_defaults_env.py:OptionalEnvVars.__contains__ */
 json_t *cd2_contains(const cd2_seams_t *s, cd2_env_state_t *st, const char *key) {
     /* self._ready(); return dict.__contains__(self, key) */
     json_t *r = cd2_ready(s, st);
@@ -440,7 +440,7 @@ json_t *cd2_contains(const cd2_seams_t *s, cd2_env_state_t *st, const char *key)
     return json_bool(json_obj_get(st->data, key) != NULL);
 }
 
-/* PoP: cd2_iter @ hermes_cli/config_defaults_env.py:OptionalEnvVars.__iter__ */
+/* PoP: cd2_iter @ slermes_cli/config_defaults_env.py:OptionalEnvVars.__iter__ */
 json_t *cd2_iter(const cd2_seams_t *s, cd2_env_state_t *st) {
     /* self._ready(); return dict.__iter__(self)  -> projected to ordered key list */
     json_t *r = cd2_ready(s, st);
@@ -452,7 +452,7 @@ json_t *cd2_iter(const cd2_seams_t *s, cd2_env_state_t *st) {
     return a;
 }
 
-/* PoP: cd2_len @ hermes_cli/config_defaults_env.py:OptionalEnvVars.__len__ */
+/* PoP: cd2_len @ slermes_cli/config_defaults_env.py:OptionalEnvVars.__len__ */
 json_t *cd2_len(const cd2_seams_t *s, cd2_env_state_t *st) {
     /* self._ready(); return dict.__len__(self) */
     json_t *r = cd2_ready(s, st);
@@ -461,7 +461,7 @@ json_t *cd2_len(const cd2_seams_t *s, cd2_env_state_t *st) {
     return json_number((double)n);
 }
 
-/* PoP: cd2_keys @ hermes_cli/config_defaults_env.py:OptionalEnvVars.keys */
+/* PoP: cd2_keys @ slermes_cli/config_defaults_env.py:OptionalEnvVars.keys */
 json_t *cd2_keys(const cd2_seams_t *s, cd2_env_state_t *st) {
     /* self._ready(); return dict.keys(self)  -> projected to ordered key list */
     json_t *r = cd2_ready(s, st);
@@ -473,7 +473,7 @@ json_t *cd2_keys(const cd2_seams_t *s, cd2_env_state_t *st) {
     return a;
 }
 
-/* PoP: cd2_items @ hermes_cli/config_defaults_env.py:OptionalEnvVars.items */
+/* PoP: cd2_items @ slermes_cli/config_defaults_env.py:OptionalEnvVars.items */
 json_t *cd2_items(const cd2_seams_t *s, cd2_env_state_t *st) {
     /* self._ready(); return dict.items(self)  -> projected to [key, value] pairs */
     json_t *r = cd2_ready(s, st);
@@ -489,7 +489,7 @@ json_t *cd2_items(const cd2_seams_t *s, cd2_env_state_t *st) {
     return a;
 }
 
-/* PoP: cd2_values @ hermes_cli/config_defaults_env.py:OptionalEnvVars.values */
+/* PoP: cd2_values @ slermes_cli/config_defaults_env.py:OptionalEnvVars.values */
 json_t *cd2_values(const cd2_seams_t *s, cd2_env_state_t *st) {
     /* self._ready(); return dict.values(self)  -> projected to ordered value list */
     json_t *r = cd2_ready(s, st);
@@ -501,7 +501,7 @@ json_t *cd2_values(const cd2_seams_t *s, cd2_env_state_t *st) {
     return a;
 }
 
-/* PoP: cd2_copy @ hermes_cli/config_defaults_env.py:OptionalEnvVars.copy */
+/* PoP: cd2_copy @ slermes_cli/config_defaults_env.py:OptionalEnvVars.copy */
 json_t *cd2_copy(const cd2_seams_t *s, cd2_env_state_t *st) {
     /* self._ready(); return dict(dict.items(self))  -> a plain dict copy */
     json_t *r = cd2_ready(s, st);

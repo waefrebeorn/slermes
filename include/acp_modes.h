@@ -1,7 +1,7 @@
 #ifndef ACP_MODES_H
 #define ACP_MODES_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 const char *acp_modes_default_mode(void);
 const char *acp_modes_default_edit_approval_policy(void);

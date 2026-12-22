@@ -2,7 +2,7 @@
 #define NOC_W11_TTSTOOLPR_0AD803_H
 
 /* C API for the tools/tts_tool_providers.py port (gate w11_ttstoolpr_0ad803). */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

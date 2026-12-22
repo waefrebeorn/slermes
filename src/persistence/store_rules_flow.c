@@ -21,7 +21,7 @@
  *   dt.replace / dt.astimezone / dt.timestamp / dt.timetuple
  *                               (datetime instance methods, _localize/coerce_epoch)
  *   time.mktime / time.localtime (_localize Windows fold recovery)
- *   logger.warning              (hermes_cli.timefmt logger, coerce_epoch)
+ *   logger.warning              (slermes_cli.timefmt logger, coerce_epoch)
  * Ported leaves call each other DIRECTLY (no seam): stamp_message_uid ->
  * message_uid_or_none + mint_uid; _newest_checkpoint_carrier ->
  * _is_checkpoint_item; _parse_iso/_parse_timestamp_match -> _localize;
@@ -65,7 +65,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <math.h>

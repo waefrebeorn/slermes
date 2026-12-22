@@ -1,5 +1,5 @@
 /*
- * transcription_local.c — C port of upstream Hermes tools/transcription_local.py.
+ * transcription_local.c — C port of upstream Slermes tools/transcription_local.py.
  *
  * PoP: w13_transcripti_f10ae7_normalize_local_stt_language @ tools/transcription_local.py:_normalize_local_stt_language
  * PoP: w13_transcripti_f10ae7_normalize_local_model @ tools/transcription_local.py:_normalize_local_model
@@ -11,7 +11,7 @@
  *   tools.transcription_common._config_number (mirrored by config_number below).
  */
 #include "noc_w13_transcripti_f10ae7.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

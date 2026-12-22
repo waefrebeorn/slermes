@@ -1,9 +1,9 @@
 #ifndef NOC_W18_SCHEDULERD_934AF8_H
 #define NOC_W18_SCHEDULERD_934AF8_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes cron/scheduler_delivery_origin.py. */
+/* C home for upstream Slermes cron/scheduler_delivery_origin.py. */
 
 /* -> {"route": <route_metadata>, "media": <media_metadata>} after stamping.
  * t = {"origin": obj|null, "origin_target": bool, "origin_user_id": value,

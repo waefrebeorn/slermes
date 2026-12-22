@@ -1,5 +1,5 @@
 /*
- * provider.c - real C11 port of upstream Hermes plugins/web/xai/provider.py.
+ * provider.c - real C11 port of upstream Slermes plugins/web/xai/provider.py.
  * Pure helpers only: config seam, domain-filter coercion, tool spec, prompt builder and the
  * three-stage result extraction (JSON block -> url_citation annotations -> citations).
  * The live HTTP/OAuth wrappers (search, _post_responses, is_available) stay in Python.
@@ -15,7 +15,7 @@
  * PoP: w19_provider_3254dd_web_config @ plugins/web/xai/provider.py:_load_xai_web_config
  * PoP: w19_provider_3254dd_limit_clamp @ plugins/web/xai/provider.py:search
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w19_provider_3254dd.h"
 #include <math.h>

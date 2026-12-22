@@ -4,12 +4,12 @@
  *
  * Produces human-readable one-liners from API error strings. Handles Cloudflare
  * HTML pages, JSON body errors, and malformed streaming responses. (GAP 3 from
- * the original hermes_gap_fixes.c monolith — split into a self-contained module.)
+ * the original slermes_gap_fixes.c monolith — split into a self-contained module.)
  */
 
 #include "api_error_summary.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -40,7 +40,7 @@ char *summarize_api_error(const char *raw_error) {
             low[i] = (char)tolower((unsigned char)raw_error[i]);
         for (int i = 0; markers[i]; i++) {
             if (strstr(low, markers[i]))
-                return strdup("Hermes can't reach the model provider. You may be offline. "
+                return strdup("Slermes can't reach the model provider. You may be offline. "
                               "Check your internet connection and try again.");
         }
     }

@@ -2,10 +2,10 @@
  * context_compressor.c — Port of Python agent/context_compressor.py
  *
  * Python API → C implementation mapping:
- *   compress_context()        → llm_compress_context() in llm_client.c (hermes_agent.h:155)
- *   truncate_context()        → llm_truncate_context() in context.c (hermes_agent.h:150)
- *   estimate_tokens()         → llm_estimate_tokens() inline in hermes_agent.h:141
- *   count_context_tokens()    → llm_count_context_tokens() in hermes_agent.h:147
+ *   compress_context()        → llm_compress_context() in llm_client.c (slermes_agent.h:155)
+ *   truncate_context()        → llm_truncate_context() in context.c (slermes_agent.h:150)
+ *   estimate_tokens()         → llm_estimate_tokens() inline in slermes_agent.h:141
+ *   count_context_tokens()    → llm_count_context_tokens() in slermes_agent.h:147
  *   should_compress()         → handled inline in run_conversation (compression_feedback + cooldown)
  * get_compression_ratio()   → get_compression_ratio() in this file (real entry point:
  *                              before_tokens / after_tokens)
@@ -15,7 +15,7 @@
  * llm_client.c (LLM-based summarization), context.c (truncation/eviction),
  * and conversation_loop.c (adaptive threshold, cooldown, locking).
  *
- * Key signatures in hermes_agent.h:
+ * Key signatures in slermes_agent.h:
  *   char *llm_compress_context(agent_state_t *state, size_t max_tokens, bool enabled);
  *   void  llm_truncate_context(agent_state_t *state, size_t max_tokens);
  *   size_t llm_count_context_tokens(const message_t **msgs, size_t count, size_t max_tokens);
@@ -23,7 +23,7 @@
  *                             eviction_strategy_t strategy);
  */
 
-#include "hermes_agent.h"   /* llm_compress_context(), llm_truncate_context(), llm_estimate_tokens() */
+#include "slermes_agent.h"   /* llm_compress_context(), llm_truncate_context(), llm_estimate_tokens() */
 
 /* Port of Python context_compressor.get_compression_ratio(before_tokens,
  * after_tokens): returns after/before as a ratio (0.0 if before is 0). */
@@ -46,15 +46,15 @@ double get_compression_ratio(size_t before_tokens, size_t after_tokens) {
 #include <stdbool.h>
 #include <time.h>
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include "context_compressor_pure.h"   /* budget + guard structs + helpers */
 #include "context_compressor.h"
-#include "hermes_state_db.h"   /* hermes_state get/patch model_config */
+#include "slermes_state_db.h"   /* slermes_state get/patch model_config */
 #include "context_compressor_constants.h"  /* CC_COMPRESSED_SUMMARY_METADATA_KEY */
 
 /* Port of Python: _compute_threshold_tokens */
-/* PoP: compute_threshold_tokens @ hermes_cli/context_switch_guard.py:_threshold_tokens */
+/* PoP: compute_threshold_tokens @ slermes_cli/context_switch_guard.py:_threshold_tokens */
 int compute_threshold_tokens(int context_length, float threshold_percent)
 {
     if (context_length <= 0) return 0;
@@ -67,7 +67,7 @@ int compute_threshold_tokens(int context_length, float threshold_percent)
     } else {
         result = (base > minimum_context) ? base : minimum_context;
     }
-    hermes_log(LOG_DEBUG, "port", "compute_threshold_tokens: len=%d pct=%.2f -> %d",
+    slermes_log(LOG_DEBUG, "port", "compute_threshold_tokens: len=%d pct=%.2f -> %d",
                context_length, threshold_percent, result);
     return result;
 }
@@ -81,7 +81,7 @@ int effective_protect_first_n(int compression_count, bool has_previous_summary)
     } else {
         result = -1; /* Use default protect_first_n */
     }
-    hermes_log(LOG_DEBUG, "port", "effective_protect_first_n: count=%d summary=%d -> %d",
+    slermes_log(LOG_DEBUG, "port", "effective_protect_first_n: count=%d summary=%d -> %d",
                compression_count, has_previous_summary, result);
     return result;
 }
@@ -208,8 +208,8 @@ void cc_compressor_set_session(context_compressor_t *cc,
 /* PoP: cc_load_proactive_prune_rearm_tokens @ agent/context_compressor.py:_load_proactive_prune_rearm_tokens */
 void cc_load_proactive_prune_rearm_tokens(context_compressor_t *cc) {
     if (!cc || !cc->session_id || !cc->session_db) return;
-    char *val = hermes_state_get_session_model_config_value(
-        (hermes_state_db_t *)cc->session_db, cc->session_id,
+    char *val = slermes_state_get_session_model_config_value(
+        (slermes_state_db_t *)cc->session_db, cc->session_id,
         CC_PROACTIVE_PRUNE_REARM_KEY, "0");
     if (val) {
         char *endp = NULL;
@@ -224,8 +224,8 @@ void cc_load_proactive_prune_rearm_tokens(context_compressor_t *cc) {
 /* PoP: cc_clear_durable_proactive_prune_rearm @ agent/context_compressor.py:_clear_durable_proactive_prune_rearm */
 void cc_clear_durable_proactive_prune_rearm(context_compressor_t *cc) {
     if (!cc || !cc->session_id || !cc->session_db) return;
-    hermes_state_patch_session_model_config(
-        (hermes_state_db_t *)cc->session_db, cc->session_id,
+    slermes_state_patch_session_model_config(
+        (slermes_state_db_t *)cc->session_db, cc->session_id,
         "{\"" CC_PROACTIVE_PRUNE_REARM_KEY "\":null}");
 }
 
@@ -243,7 +243,7 @@ void cc_emit_init_summary_once(context_compressor_t *cc) {
     long ctx = cc_budget_resolve_context_length(&cc->b);
     long thresh = cc_budget_threshold_tokens_get(&cc->b);
     long tail = cc_budget_tail_token_budget_get(&cc->b);
-    hermes_log(LOG_INFO, "context_compressor",
+    slermes_log(LOG_INFO, "context_compressor",
         "Context compressor initialized: model=%s context_length=%ld "
         "threshold=%ld (%.0f%%) target_ratio=20%% tail_budget=%ld "
         "provider=%s base_url=%s",
@@ -507,7 +507,7 @@ void cc_emit_micro_compaction_telemetry(context_compressor_t *cc,
         occupancy = (double)tokens_after / (double)threshold * 100.0;
         have_occ = 1;
     }
-    hermes_log(LOG_INFO, "micro_compaction",
+    slermes_log(LOG_INFO, "micro_compaction",
         "session=%s outcome=%s msgs=%d->%d save=%ld exch=%ld dur=%ld "
         "rolling_tok=%ld passes=%d saved_total=%ld threshold=%ld ctx=%ld "
         "occ_pct=%.1f model=%s aux=%s",

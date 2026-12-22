@@ -1,5 +1,5 @@
 /*
- * auxiliary_error_policy.c — C home for upstream Hermes agent/auxiliary_error_policy.py.
+ * auxiliary_error_policy.c — C home for upstream Slermes agent/auxiliary_error_policy.py.
  *
  * PoP: w15_auxiliarye_905344_same_provider_retry @ agent/auxiliary_error_policy.py:same_provider_retry
  * PoP: w15_auxiliarye_905344_auth_refresh @ agent/auxiliary_error_policy.py:auth_refresh
@@ -14,7 +14,7 @@
  * upstream, so the oracle supplies the verdict fields verbatim.
  */
 #include "noc_w15_auxiliarye_905344.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

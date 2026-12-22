@@ -1,9 +1,9 @@
 #ifndef NOC_W7_TURNTORO_99622F_H
 #define NOC_W7_TURNTORO_99622F_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
-/* C home for upstream Hermes agent/turn_tool_round.py (gate w7_turntoolro_99622f).
+/* C home for upstream Slermes agent/turn_tool_round.py (gate w7_turntoolro_99622f).
  * Faithful port of the pure classification decisions inside stage_tool_call_message. */
 
 /* PoP: w7_turntoolro_tool_round_facts @ agent/turn_tool_round.py:stage_tool_call_message

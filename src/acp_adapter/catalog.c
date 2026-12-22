@@ -1,5 +1,5 @@
 /*
- * catalog.c — real C11 port of the pure catalog projection of upstream Hermes
+ * catalog.c — real C11 port of the pure catalog projection of upstream Slermes
  * acp_adapter/catalog.py (gate w6_catalog_c1c3fb).
  *
  * PoP: acpcat_catalog_sessions @ acp_adapter/catalog.py:catalog_sessions

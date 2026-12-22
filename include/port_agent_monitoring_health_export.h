@@ -61,7 +61,7 @@ char *he_resolve_headers(const char *headers_env_json);
 int he_severity_number(const char *severity);
 
 /* PoP: _diagnostic_log_attributes @ agent/monitoring/gateway_health_export.py:_diagnostic_log_attributes */
-/* Shape an event dict into "hermes.<key>" attributes, allowlisted by
+/* Shape an event dict into "slermes.<key>" attributes, allowlisted by
  * _DIAGNOSTIC_ATTRIBUTE_KEYS, skipping None values. Non-string values
  * pass through (numbers/bools); string values are capped at 500 chars.
  * input: event JSON object; output: attrs JSON object string. malloc'd. */
@@ -138,7 +138,7 @@ void *he_start_snapshot_thread(const char *config_json, void *stop_event);
 void *he_attach_log_handler(const char *config_json);
 
 /* --- Constants shared with the Python original --- */
-#define HE_DEFAULT_DIAGNOSTIC_SCOPE "hermes.gateway.diagnostics"
+#define HE_DEFAULT_DIAGNOSTIC_SCOPE "slermes.gateway.diagnostics"
 #define HE_REDACTION_LIMIT 500
 
 #ifdef __cplusplus

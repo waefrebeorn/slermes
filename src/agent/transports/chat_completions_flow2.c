@@ -123,7 +123,7 @@
  * Self-contained: libjson only (gate links lib/libjson/json.o). The harness
  * #includes "agent/transports/chat_completions_flow2.c". All symbols static cc3_*.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

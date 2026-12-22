@@ -7,11 +7,11 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w18_configvalu_4986b6_validate_voice @ hermes_cli/config_value_checks.py:_validate_voice
+/* PoP: w18_configvalu_4986b6_validate_voice @ slermes_cli/config_value_checks.py:_validate_voice
  * Returns a JSON array of {"severity","message","hint"} issue objects. */
 struct json_t *w18_configvalu_4986b6_validate_voice(const struct json_t *config);
 
-/* PoP: w18_configvalu_4986b6_validate_timezone @ hermes_cli/config_value_checks.py:_validate_timezone
+/* PoP: w18_configvalu_4986b6_validate_timezone @ slermes_cli/config_value_checks.py:_validate_timezone
  * tz_available stands in for ZoneInfo("UTC") succeeding; valid_zones is the
  * injected set of names ZoneInfo() accepts. Same issue-object array result. */
 struct json_t *w18_configvalu_4986b6_validate_timezone(const struct json_t *config,

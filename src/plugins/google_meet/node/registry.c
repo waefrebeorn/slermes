@@ -323,17 +323,17 @@ json_t *w21_registry_5bbc35_resolve(const char *path, const json_t *chrome_node)
     }
 }
 
-json_t *w21_registry_5bbc35_default_path(const json_t *hermes_home_env) {
+json_t *w21_registry_5bbc35_default_path(const json_t *slermes_home_env) {
     const char *home = NULL;
     size_t len;
     char *out;
-    if (!hermes_home_env || hermes_home_env->type != JSON_STRING ||
-        !hermes_home_env->str_val || !hermes_home_env->str_val[0]) {
-        /* Hermes-home resolution itself is hermes_constants' job (the seam);
+    if (!slermes_home_env || slermes_home_env->type != JSON_STRING ||
+        !slermes_home_env->str_val || !slermes_home_env->str_val[0]) {
+        /* Slermes-home resolution itself is slermes_constants' job (the seam);
          * with no injected value there is no path to answer with. */
         return json_null();
     }
-    home = hermes_home_env->str_val;
+    home = slermes_home_env->str_val;
     len = strlen(home);
     while (len > 1 && (home[len - 1] == '/' || home[len - 1] == '\\')) len--;  /* Path() drops them */
     out = (char *)malloc(len + 40);

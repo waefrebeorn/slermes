@@ -1,5 +1,5 @@
 /*
- * redact_command_segments.c — real C11 port of upstream Hermes
+ * redact_command_segments.c — real C11 port of upstream Slermes
  * agent/redact_command_segments.py.
  *
  * PoP: w17_redactcomm_2044a9_command_segments @ agent/redact_command_segments.py:_command_segments

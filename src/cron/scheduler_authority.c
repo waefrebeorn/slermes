@@ -1,10 +1,10 @@
 /*
- * scheduler_authority.c — C home for upstream Hermes cron/scheduler_authority.py.
+ * scheduler_authority.c — C home for upstream Slermes cron/scheduler_authority.py.
  *
  * PoP: w10_schedulera_538417_pause_identity @ cron/scheduler_authority.py:_pause_identity
  * PoP: w10_schedulera_538417_replayable @ cron/scheduler_authority.py:replayable_completions
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w10_schedulera_538417.h"

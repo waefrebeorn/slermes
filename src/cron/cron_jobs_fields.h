@@ -8,7 +8,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
-#include "hermes_json.h"   /* json_t */
+#include "slermes_json.h"   /* json_t */
 
 json_t * cronjobs_apply_skill_fields(const json_t *job);
 char * cronjobs_coerce_job_text(const json_t *value, const char *fallback);

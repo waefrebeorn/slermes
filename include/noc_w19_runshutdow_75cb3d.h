@@ -1,7 +1,7 @@
 /* noc_w19_runshutdow_75cb3d.h - public C API for gateway/run_shutdown_home_notice.py port. */
 #ifndef NOC_W19_RUNSHUTDOW_75CB3D_H
 #define NOC_W19_RUNSHUTDOW_75CB3D_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

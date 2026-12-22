@@ -2,17 +2,17 @@
  * port_close_terminal_tool.c — Faithful C port of tools/close_terminal_tool.py.
  *
  * Closes the read-only terminal tab mirroring a background process in the
- * Hermes desktop GUI. Does NOT kill the process (use process(action='kill')).
+ * Slermes desktop GUI. Does NOT kill the process (use process(action='kill')).
  * Routes through the process registry's injected on_close sink (the desktop
- * gateway wires it to emit terminal.close). Gated on HERMES_DESKTOP so it
+ * gateway wires it to emit terminal.close). Gated on SLERMES_DESKTOP so it
  * never appears outside the GUI — matching Python's check_fn.
  *
  * Self-contained: depends only on process_registry (for request_close_terminal)
  * and the registry (for tool registration). No god headers.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "registry.h"
 #include "process_registry.h"
 #include "close_terminal_tool.h"
@@ -24,7 +24,7 @@
 
 /* PoP: check_close_terminal_requirements @ tools/close_terminal_tool.py:close_terminal_tool */
 bool check_close_terminal_requirements(void) {
-    const char *v = getenv("HERMES_DESKTOP");
+    const char *v = getenv("SLERMES_DESKTOP");
     if (!v || !*v) return false;
     char buf[8];
     snprintf(buf, sizeof(buf), "%s", v);
@@ -80,7 +80,7 @@ char *close_terminal_tool(const char *args_json, const char *task_id) {
 /* PoP: registry.register @ tools/close_terminal_tool.py:registry.register(name="close_terminal") */
 void registry_init_close_terminal(void) {
     bool ok = registry_register_ex("close_terminal",
-        "Close the read-only terminal tab for one of your background processes in the Hermes "
+        "Close the read-only terminal tab for one of your background processes in the Slermes "
         "desktop GUI (the tabs mirroring terminal(background=true) runs). This does NOT kill the "
         "process — it only drops the tab/view; the output keeps buffering and the user can reopen "
         "it from the status stack. Use it to tidy up when a background process's live terminal is "

@@ -1,11 +1,11 @@
 /*
- * hosted_room_lead.c — C home for upstream Hermes gateway/hosted_room_lead.py.
+ * hosted_room_lead.c — C home for upstream Slermes gateway/hosted_room_lead.py.
  *
  * PoP: w10_hostedroom_1cff4f_parse_assignment @ gateway/hosted_room_lead.py:parse_assignment
  * PoP: w10_hostedroom_1cff4f_assignment @ gateway/hosted_room_lead.py:assignment
  * PoP: w10_hostedroom_1cff4f_is_routing_task @ gateway/hosted_room_lead.py:is_routing_task
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

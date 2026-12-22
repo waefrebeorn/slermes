@@ -1,5 +1,5 @@
 /*
- * credential_auth_recovery.c — C port of upstream Hermes agent/credential_auth_recovery.py.
+ * credential_auth_recovery.c — C port of upstream Slermes agent/credential_auth_recovery.py.
  *
  * PoP: w18_credential_ed2097_nous_refreshed @ agent/credential_auth_recovery.py:nous_pool_refreshed_this_turn
  * PoP: w18_credential_ed2097_entry_for @ agent/credential_auth_recovery.py:_entry_for

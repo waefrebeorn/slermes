@@ -30,7 +30,7 @@ static const char INSPECTION_TEMPLATE[] =
     "      if (e.shadowRoot) walk(e.shadowRoot);\n"
     "    }\n"
     "  })(document);\n"
-    "  elements.forEach((element, index) => element.setAttribute(\"data-hermes-vault-slot\", nonce + \":\" + index));\n"
+    "  elements.forEach((element, index) => element.setAttribute(\"data-slermes-vault-slot\", nonce + \":\" + index));\n"
     "  const out = elements.flatMap((element, index) => {\n"
     "    if (element.disabled || element.readOnly) return [];\n"
     "    if ([\"hidden\", \"submit\", \"button\", \"reset\", \"file\", \"image\", \"checkbox\", \"radio\"].includes(element.type)) return [];\n"
@@ -80,7 +80,7 @@ static const char FILL_TEMPLATE[] =
     "  let filled = 0;\n"
     "  const norm = (t) => String(t || \"\").trim().toLowerCase();\n"
     "  for (const f of fills) {\n"
-    "    const el = find('[data-hermes-vault-slot=\"' + nonce + ':' + f.index + '\"]')[0];\n"
+    "    const el = find('[data-slermes-vault-slot=\"' + nonce + ':' + f.index + '\"]')[0];\n"
     "    if (!el || (f.token === \"current-password\" && el.type !== \"password\")) continue;\n"
     "    try {\n"
     "      if (el.tagName === \"SELECT\") {\n"
@@ -99,7 +99,7 @@ static const char FILL_TEMPLATE[] =
     "      if (el.value.length > 0) filled += 1;\n"
     "    } catch (e) { /* skip */ }\n"
     "  }\n"
-    "  find(\"[data-hermes-vault-slot]\").forEach((n) => n.removeAttribute(\"data-hermes-vault-slot\"));\n"
+    "  find(\"[data-slermes-vault-slot]\").forEach((n) => n.removeAttribute(\"data-slermes-vault-slot\"));\n"
     "  return JSON.stringify({ filled });\n"
     "})()";
 

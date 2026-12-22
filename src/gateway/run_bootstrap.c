@@ -1,10 +1,10 @@
 /*
- * run_bootstrap.c — C home for upstream Hermes gateway/run_bootstrap.py.
+ * run_bootstrap.c — C home for upstream Slermes gateway/run_bootstrap.py.
  *
  * PoP: w8_runbootstra_8ba685_identify_payload @ gateway/run_bootstrap.py:_identify_runtime
  * PoP: w8_runbootstra_8ba685_browse_reconcile_reserve_wait_s @ gateway/run_bootstrap.py:_browse_reconcile_reserve_wait_s
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>

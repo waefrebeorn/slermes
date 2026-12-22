@@ -6,7 +6,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 /* shlex.quote port (gated 20/20 against live python). */
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,7 +14,7 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: lsp_file_ext_or_basename @ agent/lsp/servers.py:_file_ext_or_basename */
 char *lsp_file_ext_or_basename(const char *path) {

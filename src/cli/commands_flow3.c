@@ -1,5 +1,5 @@
 /*
- * commands_flow3.c — the remainder of the hermes_cli/commands.py FLOW surface
+ * commands_flow3.c — the remainder of the slermes_cli/commands.py FLOW surface
  * beyond the registry cluster already ported in commands_flow.c (flow1).
  *
  * Ports the 10 live defs NOT carried by flow1's FLOW core:
@@ -35,10 +35,10 @@
  *   _resolve_config_gates     commands._resolve_config_gates() -> [name]
  *   _is_gateway_available     commands._is_gateway_available(cmd, overrides) -> bool
  *   _iter_plugin_command_entries  commands._iter_plugin_command_entries() -> [[name,desc,hint]]
- *   read_raw_config           hermes_cli.config.read_raw_config() -> cfg
- *   cfg_get                   hermes_cli.config.cfg_get(cfg, *parts) -> value
- *   is_truthy_value           hermes_cli.config.is_truthy_value(value, default=False) -> bool
- *   get_plugin_commands       hermes_cli.plugins.get_plugin_commands() -> {name: meta}
+ *   read_raw_config           slermes_cli.config.read_raw_config() -> cfg
+ *   cfg_get                   slermes_cli.config.cfg_get(cfg, *parts) -> value
+ *   is_truthy_value           slermes_cli.config.is_truthy_value(value, default=False) -> bool
+ *   get_plugin_commands       slermes_cli.plugins.get_plugin_commands() -> {name: meta}
  *
  * Import gates: fixture "import_gates" {module: true} models sys.modules[mod]=None
  *   -> ModuleNotFoundError "import of <mod> halted; None in sys.modules",
@@ -271,7 +271,7 @@ static void cm3_park_import_halt(const char *mod) {
     free(m);
 }
 
-/* ══ hermes_cli/commands.py (remainder) ══ */
+/* ══ slermes_cli/commands.py (remainder) ══ */
 static json_t *cm3_infer_argument_mode(const json_t *cmd) {
     const json_t *am = json_obj_get(cmd, "argument_mode");
     const char *a = jstr(am);
@@ -410,8 +410,8 @@ static json_t *cm3_resolve_config_gates(const json_t *registry, const json_t *in
         }
     }
     if (json_len(gated) == 0) { json_free(gated); return out; }
-    /* `from hermes_cli.config import ...` sits INSIDE the try: gated -> swallowed. */
-    if (cm3_import_gated(inp, "hermes_cli.config")) { json_free(gated); return out; }
+    /* `from slermes_cli.config import ...` sits INSIDE the try: gated -> swallowed. */
+    if (cm3_import_gated(inp, "slermes_cli.config")) { json_free(gated); return out; }
     json_t *cfg = cm3_call(s, "read_raw_config", a0());
     if (CM3_RAISED(cfg)) {
         if (cm3_exc_is_exception(cfg)) { json_free(cfg); json_free(gated); return out; }
@@ -493,7 +493,7 @@ static json_t *cm3_gateway_help_lines(const json_t *allowed, const json_t *regis
                 for (size_t j = 0; j < json_len(als); j++) {
                     const char *al = jstr(json_get(als, j));
                     if (!al) continue;
-                    /* hermes_cli/commands.py:632 -- `alias_parts = [f"`/{a}`" for a in cmd.aliases]`
+                    /* slermes_cli/commands.py:632 -- `alias_parts = [f"`/{a}`" for a in cmd.aliases]`
                      * with NO filtering. The port suppressed an alias that matched the command name
                      * after dash->underscore conversion, so `/reload_mcp` lost its `reload-mcp` note. */
                     {
@@ -532,8 +532,8 @@ static json_t *cm3_gateway_help_lines(const json_t *allowed, const json_t *regis
 }
 static json_t *cm3_iter_plugin_command_entries(const json_t *inp, const cm3_seams_t *s) {
     json_t *out = json_array();
-    /* `from hermes_cli.plugins import ...` sits INSIDE the try. */
-    if (cm3_import_gated(inp, "hermes_cli.plugins")) return out;
+    /* `from slermes_cli.plugins import ...` sits INSIDE the try. */
+    if (cm3_import_gated(inp, "slermes_cli.plugins")) return out;
     json_t *cmds = cm3_call(s, "get_plugin_commands", a0());
     if (CM3_RAISED(cmds)) {
         if (cm3_exc_is_exception(cmds)) { json_free(cmds); return out; }

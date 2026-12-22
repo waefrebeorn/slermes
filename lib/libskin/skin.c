@@ -1,6 +1,6 @@
 /*
  * skin.c — Skin engine for data-driven CLI theming.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  *
  * Supports:
  *   - Named ANSI colors: black, red, green, yellow, blue, magenta, cyan, white
@@ -40,11 +40,11 @@ const char *skin_error(void) {
  *  Built-in skin JSON definitions
  * ================================================================ */
 
-/* Default — Classic Hermes gold/kawaii (matches Python default) */
+/* Default — Classic Slermes gold/kawaii (matches Python default) */
 static const char *DEFAULT_SKIN_JSON =
     "{"
     "\"name\":\"default\","
-    "\"description\":\"Classic Hermes - gold and kawaii\","
+    "\"description\":\"Classic Slermes - gold and kawaii\","
     "\"colors\":{"
         "\"banner_border\":\"#CD7F32\","
         "\"banner_title\":\"#FFD700\","
@@ -296,7 +296,7 @@ skin_t *skin_default(void) {
     return skin_load_string(DEFAULT_SKIN_JSON);
 }
 
-/* Port of Python hermes_cli/skin_engine.py:load_skin(). */
+/* Port of Python slermes_cli/skin_engine.py:load_skin(). */
 skin_t *load_skin(const char *path) {
     if (!path || !*path) {
         snprintf(skin_err, sizeof(skin_err), "NULL path");
@@ -625,7 +625,7 @@ const char *skin_ansi_color(const char *name) {
     return result;
 }
 
-/* Port of Python hermes_cli/banner.py:_skin_color(). */
+/* Port of Python slermes_cli/banner.py:_skin_color(). */
 const char *skin_color(const skin_t *s, const char *key) {
     char color_key[128];
     snprintf(color_key, sizeof(color_key), "colors.%s", key);

@@ -1,8 +1,8 @@
 /*
  * noc_w26_pluginscmd_167cdc.h - C surface for upstream
- * hermes_cli/plugins_cmd_update_all.py (gate w26_pluginscmd_167cdc).
+ * slermes_cli/plugins_cmd_update_all.py (gate w26_pluginscmd_167cdc).
  *
- * ``hermes plugins update`` with no name: which checked rows ``update`` can
+ * ``slermes plugins update`` with no name: which checked rows ``update`` can
  * actually move (a catalog re-pin, a git pull), which it must skip and why, and
  * how many were already current.  The probe that produced the rows
  * (run_checks) and the update itself (update_one) are seams; the decision is
@@ -12,7 +12,7 @@
 #define NOC_W26_PLUGINSCMD_167CDC_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -11,7 +11,7 @@
 
 /* PoP: hook registry (C infrastructure) */
 
-#include "hermes_hooks.h"
+#include "slermes_hooks.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -112,7 +112,7 @@ bool hook_unregister(const char *event, hook_callback_t cb, void *userdata) {
     return false;
 }
 
-/* Port of Python hermes_cli/plugins.py:invoke_hook(). */
+/* Port of Python slermes_cli/plugins.py:invoke_hook(). */
 char *invoke_hook(const char *event, const char *payload_json) {
     if (!event) return NULL;
     if (!payload_json) payload_json = "{}";

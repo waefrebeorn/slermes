@@ -1,5 +1,5 @@
 /*
- * process_registry_env_scope.c -- real C11 port of upstream Hermes
+ * process_registry_env_scope.c -- real C11 port of upstream Slermes
  *   tools/process_registry_env_scope.py.
  *
  * PoP: w21_processreg_cf2ea3_in_env @ tools/process_registry_env_scope.py:_in_env
@@ -12,7 +12,7 @@
  * env_ref never falls back to task_id, a handoff's task_id does not move the
  * process, only not-exited sessions of THIS env are settled) are here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_processreg_cf2ea3.h"
 
 #include <stdio.h>

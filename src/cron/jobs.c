@@ -1,12 +1,12 @@
 /*
- * jobs.c — Cron job management for Hermes C.
+ * jobs.c — Cron job management for Slermes C.
  * Thin wrapper around scheduler.c for CLI integration.
  */
 
 
 /* PoP: cron jobs (port of cron/jobs) */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "slermes_py_helpers.h"
 
 /* defined near the bottom of this file; declared here because the first use is far above it */
@@ -17,7 +17,7 @@ static int jstr_eq(const json_t *node, const char *s);
 #include <signal.h>
 #include <errno.h>
 
-#include "hermes_cron.h"
+#include "slermes_cron.h"
 #include "scheduler.h"
 #include "port_utils_ports.h"
 
@@ -26,9 +26,9 @@ static int jstr_eq(const json_t *node, const char *s);
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -60,7 +60,7 @@ char *cron_list_jobs(void) {
 /*
  * cron_run_job — Execute a cron job command, capture output, chain context.
  * If the job has a chain_from entry, the source job's output is prepended
- * as context for the command via HERMES_CHAIN_CONTEXT env var.
+ * as context for the command via SLERMES_CHAIN_CONTEXT env var.
  * Output is stored in the chain state for downstream chained jobs.
  */
 void cron_run_job(const char *name, const char *command) {
@@ -73,7 +73,7 @@ void cron_run_job(const char *name, const char *command) {
         /* Fetch source job output for context injection */
         char *source_output = cron_chain_get_output(chain_from);
         if (source_output) {
-            /* Inject via env var — agent tools/C cli can read HERMES_CHAIN_CONTEXT */
+            /* Inject via env var — agent tools/C cli can read SLERMES_CHAIN_CONTEXT */
             char escaped[4096];
             /* Simple escape: replace " with \", then wrap in double-quotes */
             int ei = 0;
@@ -84,7 +84,7 @@ void cron_run_job(const char *name, const char *command) {
             }
             escaped[ei] = '\0';
             snprintf(full_cmd, sizeof(full_cmd),
-                     "HERMES_CHAIN_CONTEXT=\"%s\" %s", escaped, command);
+                     "SLERMES_CHAIN_CONTEXT=\"%s\" %s", escaped, command);
             free(source_output);
         } else {
             snprintf(full_cmd, sizeof(full_cmd), "%s", command);
@@ -132,7 +132,7 @@ void cron_run_job(const char *name, const char *command) {
  * job CRUD surface, run bookkeeping (mark/claim/advance), due-job computation,
  * per-run output with retention, and curator skill-ref rewriting.
  *
- * Upstream boundary: the Python module anchors on get_hermes_home() (the
+ * Upstream boundary: the Python module anchors on get_slermes_home() (the
  * active profile home). Slermes is single-home, so we anchor on slermes_home()
  * exactly as the sibling cron ports (port_lifecycle_guard.c) do. The
  * croniter-backed "cron" schedule kind is served by lib/libcron (a real C
@@ -148,7 +148,7 @@ void cron_run_job(const char *name, const char *command) {
 #include "cron.h"
 #include "libjson/json.h"
 #include "port_config_py_helpers.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -348,15 +348,15 @@ char *cronjobs_job_output_dir(const char *job_id, char **err) {
 /* PoP: cronjobs_secure_dir @ cron/jobs.py:_secure_dir */
 extern void config_py_secure_dir(const char *path);
  void cronjobs_secure_dir(const char *path) {
-    /* LIVE: delegates to hermes_cli.config._secure_dir (measured policy:
-     * managed/container/HERMES_HOME_MODE aware). */
+    /* LIVE: delegates to slermes_cli.config._secure_dir (measured policy:
+     * managed/container/SLERMES_HOME_MODE aware). */
     config_py_secure_dir(path);
 }
 
 /* PoP: cronjobs_secure_file @ cron/jobs.py:_secure_file */
 extern void config_py_secure_file(const char *path);
  void cronjobs_secure_file(const char *path) {
-    /* LIVE: delegates to hermes_cli.config._secure_file (managed/container
+    /* LIVE: delegates to slermes_cli.config._secure_file (managed/container
      * skip included). */
     config_py_secure_file(path);
 }
@@ -410,7 +410,7 @@ bool cronjobs_ensure_dirs(void) {
         clock_gettime(CLOCK_MONOTONIC, &dl);
         double now = (double)dl.tv_sec + (double)dl.tv_nsec / 1e9;
         if (now >= deadline) {
-            hermes_log(LOG_ERROR, "cron",
+            slermes_log(LOG_ERROR, "cron",
                 "Timed out after %.0fs waiting for the cron jobs lock — "
                 "another process is holding it. Proceeding with in-process "
                 "locking only so the scheduler stays alive (#60703).",
@@ -648,7 +648,7 @@ json_t *cronjobs_normalize_job_record(const json_t *job) {
         else label = "cron job";
         /* first 50 chars, then strip; empty → "cron job" */
         char buf[64];
-        hermes_strlcpy(buf, label ? label : "", 50);
+        slermes_strlcpy(buf, label ? label : "", 50);
         buf[50] = '\0';
         char *nm = str_strip_dup(buf);
         free(script);
@@ -773,7 +773,7 @@ static char *iso_local(time_t ts) {
 }
 
 /* PoP: ISO @ tools/skill_usage.py:_now_iso */
-/* Current time ISO (local, aware). Mirrors _hermes_now().isoformat(). */
+/* Current time ISO (local, aware). Mirrors _slermes_now().isoformat(). */
 char *now_iso(void) { return iso_local(time(NULL)); }
 
 /* Parse an ISO timestamp → time_t (UTC epoch). -1 on failure. */
@@ -839,12 +839,12 @@ static void cfg_iso_format_off(long long epoch, long long off, char *out, size_t
 char *cronjobs_pure_natural_every_to_cron(const char *rest);
 
 /* PoP: cronjobs_parse_schedule_core @ cron/jobs.py:parse_schedule
- * now_epoch/hermes_off model _hermes_now() (gate-directed seam; the
+ * now_epoch/slermes_off model _slermes_now() (gate-directed seam; the
  * wrapper passes the live clock + local offset). err_kind receives a
  * static token: "cron" | "timestamp" | "duration" | "in-duration" |
  * "invalid" (message text is not cupped; pack the kind). */
 json_t *cronjobs_parse_schedule_core(const char *schedule_in, long long now_epoch,
-                                     long long hermes_off, const char **err_kind) {
+                                     long long slermes_off, const char **err_kind) {
     if (err_kind) *err_kind = NULL;
     char *schedule = str_strip_dup(schedule_in ? schedule_in : "");
     if (!schedule) return NULL;
@@ -933,7 +933,7 @@ json_t *cronjobs_parse_schedule_core(const char *schedule_in, long long now_epoc
                           isdigit((unsigned char)schedule[8]) && isdigit((unsigned char)schedule[9]));
         if (has_t || date_like) {
             /* parse wall fields + optional offset ourselves for exactness */
-            long long epoch = 0, off = hermes_off;
+            long long epoch = 0, off = slermes_off;
             int aware = 0, ok = 1;
             {
                 const char *s = schedule;
@@ -1016,7 +1016,7 @@ json_t *cronjobs_parse_schedule_core(const char *schedule_in, long long now_epoc
         }
         long long run_epoch = now_epoch + (long long)minutes * 60;
         char run_at[64];
-        cfg_iso_format_off(run_epoch, hermes_off, run_at, sizeof(run_at));
+        cfg_iso_format_off(run_epoch, slermes_off, run_at, sizeof(run_at));
         out = json_object();
         json_set(out, "kind", json_string("once"));
         json_set(out, "run_at", json_string(run_at));
@@ -1765,7 +1765,7 @@ static char *resolve_default_model_snapshot(void) {
     json_free(cfg);
     /* Env expansion of ${VAR} references. */
     if (out && strchr(out, '$')) {
-        const char *env_model = getenv("HERMES_MODEL");
+        const char *env_model = getenv("SLERMES_MODEL");
         if (env_model && *env_model) {
             free(out);
             out = strdup(env_model);
@@ -1930,7 +1930,7 @@ static int cfg_lifecycle_blocked(const char *prompt, const char *script) {
             const char *path = script;
             struct stat st;
             if (stat(script, &st) != 0) {
-                const char *home = getenv("HERMES_HOME");
+                const char *home = getenv("SLERMES_HOME");
                 if (!home) home = getenv("SLERMES_HOME");
                 if (home) {
                     snprintf(cand, sizeof(cand), "%s/scripts/%s", home, script);
@@ -2014,7 +2014,7 @@ static int cfg_lifecycle_blocked(const char *prompt, const char *script) {
             if (cfg_lc_contains_ci(combined, pats[i])) {
                 const char *base = strrchr(pats[i], ' ');
                 if ((base && (strstr(base, "submit") || strstr(base, "bootstrap")))) blocked = 1;
-                else if (cfg_lc_contains_ci(combined, "hermes") && cfg_lc_contains_ci(combined, "gateway")) blocked = 1;
+                else if (cfg_lc_contains_ci(combined, "slermes") && cfg_lc_contains_ci(combined, "gateway")) blocked = 1;
             }
         }
     }
@@ -2031,7 +2031,7 @@ static int cfg_lifecycle_blocked(const char *prompt, const char *script) {
                 const char *nl = strchr(q, '\n');
                 size_t seglen = nl ? (size_t)(nl - q) : strlen(q);
                 char *seg = cfg_strndup(q, seglen);
-                if (seg && cfg_lc_contains_ci(seg, "hermes") && cfg_lc_contains_ci(seg, "gateway")) blocked = 1;
+                if (seg && cfg_lc_contains_ci(seg, "slermes") && cfg_lc_contains_ci(seg, "gateway")) blocked = 1;
                 free(seg);
             }
             p = q;
@@ -2050,7 +2050,7 @@ static int cfg_lifecycle_blocked(const char *prompt, const char *script) {
                     const char *nl = strchr(p, '\n');
                     size_t seglen = nl ? (size_t)(nl - p) : strlen(p);
                     char *seg = cfg_strndup(p, seglen);
-                    if (seg && cfg_lc_contains_ci(seg, "hermes") && cfg_lc_contains_ci(seg, "gateway")) blocked = 1;
+                    if (seg && cfg_lc_contains_ci(seg, "slermes") && cfg_lc_contains_ci(seg, "gateway")) blocked = 1;
                     free(seg);
                     if (blocked) break;
                 }
@@ -2064,7 +2064,7 @@ static int cfg_lifecycle_blocked(const char *prompt, const char *script) {
 
 /* PoP: cronjobs_create_job_core @ cron/jobs.py:create_job
  * Faithful flow over a params JSON object (create_job kwargs). Seams:
- * now_epoch/hermes_off model _hermes_now(); fixed_id replaces uuid4;
+ * now_epoch/slermes_off model _slermes_now(); fixed_id replaces uuid4;
  * main_provider/main_model model _main_model_pin(). jobs_path is the
  * store file appended to. Returns the job object or NULL with
  * *err_kind set (static token). */
@@ -2112,7 +2112,7 @@ static void cfg_create_free_strs(char *a, char *b, char *c, char *d, char *e, ch
 }
 
 json_t *cronjobs_create_job_core(const json_t *params, const char *jobs_path,
-                                 long long now_epoch, long long hermes_off,
+                                 long long now_epoch, long long slermes_off,
                                  const char *fixed_id,
                                  const char *main_provider, const char *main_model,
                                  const char **err_kind) {
@@ -2158,7 +2158,7 @@ json_t *cronjobs_create_job_core(const json_t *params, const char *jobs_path,
         schedule_s = sv->str_val ? sv->str_val : "";
     }
     const char *pkind = NULL;
-    parsed_j = cronjobs_parse_schedule_core(schedule_s, now_epoch, hermes_off, &pkind);
+    parsed_j = cronjobs_parse_schedule_core(schedule_s, now_epoch, slermes_off, &pkind);
     if (!parsed_j) CF_FAIL(pkind ? pkind : "cron");
     const char *kind = json_object_get_string(parsed_j, "kind", "");
 
@@ -2426,7 +2426,7 @@ json_t *cronjobs_create_job_core(const json_t *params, const char *jobs_path,
                        (((script[0] >= 'A' && script[0] <= 'Z') || (script[0] >= 'a' && script[0] <= 'z')) && script[1] == ':')) {
                 exists = stat(script, &cst) == 0;
             } else {
-                const char *home = getenv("HERMES_HOME");
+                const char *home = getenv("SLERMES_HOME");
                 if (!home) home = getenv("SLERMES_HOME");
                 if (home) { snprintf(cand, sizeof(cand), "%s/scripts/%s", home, script); exists = stat(cand, &cst) == 0; }
                 if (!exists) exists = stat(script, &cst) == 0;
@@ -2473,7 +2473,7 @@ json_t *cronjobs_create_job_core(const json_t *params, const char *jobs_path,
         }
     }
     char nowbuf[64];
-    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    cfg_iso_format2(now_epoch, slermes_off, nowbuf, sizeof(nowbuf));
     now_iso = xstrdup(nowbuf);
     char *next_run = NULL;
     if (strcmp(kind, "once") == 0) {
@@ -2489,19 +2489,19 @@ json_t *cronjobs_create_job_core(const json_t *params, const char *jobs_path,
         json_t *mv = json_object_get(parsed_j, "minutes");
         long long mins = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : 0;
         char nb[64];
-        cfg_iso_format2(now_epoch + mins * 60, hermes_off, nb, sizeof(nb));
+        cfg_iso_format2(now_epoch + mins * 60, slermes_off, nb, sizeof(nb));
         next_run = xstrdup(nb);
     } else if (strcmp(kind, "cron") == 0) {
         const char *expr = json_object_get_string(parsed_j, "expr", NULL);
         cron_expr_t *ce = expr ? cron_parse(expr, NULL) : NULL;
         if (ce) {
-            time_t wt = (time_t)(now_epoch + hermes_off);
+            time_t wt = (time_t)(now_epoch + slermes_off);
             struct tm from, nxt;
             gmtime_r(&wt, &from);
             if (cron_next(ce, &from, &nxt)) {
                 time_t nt = cfg_timegm2(&nxt);
                 char nb[64];
-                cfg_iso_format2((long long)nt - hermes_off, hermes_off, nb, sizeof(nb));
+                cfg_iso_format2((long long)nt - slermes_off, slermes_off, nb, sizeof(nb));
                 next_run = xstrdup(nb);
             }
             cron_free(ce);
@@ -2669,22 +2669,22 @@ static long find_job_index(const json_t *jobs, const char *id) {
 
 /* PoP: cronjobs_get_job @ cron/jobs.py:get_job */
 json_t *cronjobs_update_job_core(json_t *jobs, const char *job_id, const json_t *updates_in,
-                                 long long now_epoch, long long hermes_off,
+                                 long long now_epoch, long long slermes_off,
                                  const char *main_provider, const char *main_model,
                                  const char **err_kind, int *found);
-static char *cfg_next_run_core(const json_t *schedule, long long now_epoch, long long hermes_off, long long pin_off);
-static char *cfg_next_run_core_impl(const json_t *schedule, long long now_epoch, long long hermes_off, long long pin_off, const char *last_run_at);
-static char *cfg_next_run_core(const json_t *schedule, long long now_epoch, long long hermes_off, long long pin_off) {
-    return cfg_next_run_core_impl(schedule, now_epoch, hermes_off, pin_off, NULL);
+static char *cfg_next_run_core(const json_t *schedule, long long now_epoch, long long slermes_off, long long pin_off);
+static char *cfg_next_run_core_impl(const json_t *schedule, long long now_epoch, long long slermes_off, long long pin_off, const char *last_run_at);
+static char *cfg_next_run_core(const json_t *schedule, long long now_epoch, long long slermes_off, long long pin_off) {
+    return cfg_next_run_core_impl(schedule, now_epoch, slermes_off, pin_off, NULL);
 }
 
-static long long cfg_tzpin_off(const json_t *tzv, long long hermes_off);
+static long long cfg_tzpin_off(const json_t *tzv, long long slermes_off);
 
 /* PoPs: cronjobs_get_job_core/list/resolve/remove/pause/resume cores
  * @ cron/jobs.py:get_job/list_jobs/resolve_job_ref/remove_job/pause_job/resume_job
  * All operate on a loaded records array. Mutating cores replace elements
  * in place (caller persists). err_kind tokens: "ambiguous", plus any
- * update_job_core kind for pause/resume. Seams: now_epoch/hermes_off. */
+ * update_job_core kind for pause/resume. Seams: now_epoch/slermes_off. */
 static json_t *cfg_resolve_core(json_t *jobs, const char *ref, const char **err_kind) {
     if (err_kind) *err_kind = NULL;
     if (!ref || !*ref || !jobs || jobs->type != JSON_ARRAY) return NULL;
@@ -2790,7 +2790,7 @@ int cronjobs_remove_job_core(json_t *jobs, const char *ref, const char **err_kin
 static int cfg_is_recoverable_error_job(const json_t *job);
 
 json_t *cronjobs_pause_job_core(json_t *jobs, const char *ref, const json_t *reason_node,
-                                long long now_epoch, long long hermes_off,
+                                long long now_epoch, long long slermes_off,
                                 const char **err_kind) {
     if (err_kind) *err_kind = NULL;
     const char *kind = NULL;
@@ -2808,21 +2808,21 @@ json_t *cronjobs_pause_job_core(json_t *jobs, const char *ref, const json_t *rea
     char *cid = xstrdup(json_object_get_string(resolved, "id", ""));
     json_free(resolved);
     char nowbuf[64];
-    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    cfg_iso_format2(now_epoch, slermes_off, nowbuf, sizeof(nowbuf));
     json_t *upd = json_object();
     json_object_set(upd, "enabled", json_bool(0));
     json_object_set(upd, "state", json_string("paused"));
     json_object_set(upd, "paused_at", json_string(nowbuf));
     json_object_set(upd, "paused_reason", reason_node ? json_copy(reason_node) : json_null());
     int found = 0;
-    json_t *r = cronjobs_update_job_core(jobs, cid, upd, now_epoch, hermes_off, NULL, NULL, err_kind, &found);
+    json_t *r = cronjobs_update_job_core(jobs, cid, upd, now_epoch, slermes_off, NULL, NULL, err_kind, &found);
     free(cid);
     json_free(upd);
     return r;
 }
 
 json_t *cronjobs_resume_job_core(json_t *jobs, const char *ref,
-                                 long long now_epoch, long long hermes_off,
+                                 long long now_epoch, long long slermes_off,
                                  const char **err_kind) {
     if (err_kind) *err_kind = NULL;
     const char *kind = NULL;
@@ -2848,8 +2848,8 @@ json_t *cronjobs_resume_job_core(json_t *jobs, const char *ref,
     if (keep_stored) {
         next_run = xstrdup(stored_next);
     } else {
-        long long off2 = cfg_tzpin_off(json_object_get(resolved, "timezone"), hermes_off);
-        next_run = cfg_next_run_core(sched, now_epoch, hermes_off, off2);
+        long long off2 = cfg_tzpin_off(json_object_get(resolved, "timezone"), slermes_off);
+        next_run = cfg_next_run_core(sched, now_epoch, slermes_off, off2);
     }
     if (!next_run && strcmp(skind, "once") == 0) {
         free(cid);
@@ -2866,7 +2866,7 @@ json_t *cronjobs_resume_job_core(json_t *jobs, const char *ref,
     json_object_set(upd, "paused_reason", json_null());
     json_object_set(upd, "next_run_at", next_run ? json_string(next_run) : json_null());
     int found = 0;
-    json_t *r = cronjobs_update_job_core(jobs, cid, upd, now_epoch, hermes_off, NULL, NULL, err_kind, &found);
+    json_t *r = cronjobs_update_job_core(jobs, cid, upd, now_epoch, slermes_off, NULL, NULL, err_kind, &found);
     free(cid);
     free(next_run);
     json_free(upd);
@@ -2939,9 +2939,9 @@ json_t *cronjobs_list_jobs(bool include_disabled) {
  * jobs is the loaded records array (mutated in place on success: element
  * replaced with the raw updated record). Returns the normalized updated
  * record or NULL. *found=0 when no job matched (err_kind stays NULL).
- * Seams: now_epoch/hermes_off model _hermes_now(); main_* model the
+ * Seams: now_epoch/slermes_off model _slermes_now(); main_* model the
  * main-model pin. Named timezone pins resolve only "UTC" (off 0);
- * other names fall back to hermes_off (documented subset). */
+ * other names fall back to slermes_off (documented subset). */
 static int cfg_repeat_value(const json_t *v, long long *out_val, int *out_is_none) {
     /* normalize_repeat_value -> (times or None); returns 0 ok, -1 raise */
     *out_val = 0;
@@ -2994,7 +2994,7 @@ int cronjobs_normalize_repeat_value_core(const json_t *v, long long *out_val) {
     return 1;
 }
 
-static char *cfg_next_run_core_impl(const json_t *schedule, long long now_epoch, long long hermes_off, long long pin_off, const char *last_run_at) {
+static char *cfg_next_run_core_impl(const json_t *schedule, long long now_epoch, long long slermes_off, long long pin_off, const char *last_run_at) {
     if (!schedule || schedule->type != JSON_OBJECT) return NULL;
     const char *kind = json_object_get_string(schedule, "kind", "");
     if (strcmp(kind, "once") == 0) {
@@ -3008,7 +3008,7 @@ static char *cfg_next_run_core_impl(const json_t *schedule, long long now_epoch,
     }
     if (strcmp(kind, "interval") == 0) {
         /* LIVE interval branch ignores the job zone: elapsed+minutes rendered
-         * in the base (hermes) zone; base anchors on last_run_at when given. */
+         * in the base (slermes) zone; base anchors on last_run_at when given. */
         json_t *mv = json_object_get(schedule, "minutes");
         long long mins = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : 0;
         long long base = now_epoch;
@@ -3017,7 +3017,7 @@ static char *cfg_next_run_core_impl(const json_t *schedule, long long now_epoch,
             if (lt != (time_t)-1) base = (long long)lt;
         }
         char nb[64];
-        cfg_iso_format2(base + mins * 60, hermes_off, nb, sizeof(nb));
+        cfg_iso_format2(base + mins * 60, slermes_off, nb, sizeof(nb));
         return xstrdup(nb);
     }
     if (strcmp(kind, "cron") == 0) {
@@ -3045,10 +3045,10 @@ static char *cfg_next_run_core_impl(const json_t *schedule, long long now_epoch,
     return NULL;
 }
 
-static long long cfg_tzpin_off(const json_t *tzv, long long hermes_off) {
+static long long cfg_tzpin_off(const json_t *tzv, long long slermes_off) {
     if (tzv && tzv->type == JSON_STRING && tzv->str_val && strcmp(tzv->str_val, "UTC") == 0)
         return 0;
-    return hermes_off;
+    return slermes_off;
 }
 
 static int cfg_is_recoverable_error_job(const json_t *job) {
@@ -3062,7 +3062,7 @@ static int cfg_is_recoverable_error_job(const json_t *job) {
 }
 
 json_t *cronjobs_update_job_core(json_t *jobs, const char *job_id, const json_t *updates_in,
-                                 long long now_epoch, long long hermes_off,
+                                 long long now_epoch, long long slermes_off,
                                  const char *main_provider, const char *main_model,
                                  const char **err_kind, int *found) {
     if (err_kind) *err_kind = NULL;
@@ -3102,7 +3102,7 @@ json_t *cronjobs_update_job_core(json_t *jobs, const char *job_id, const json_t 
         json_t *parsed_ns = NULL;
         if (ns->type == JSON_STRING) {
             const char *pk2 = NULL;
-            parsed_ns = cronjobs_parse_schedule_core(ns->str_val ? ns->str_val : "", now_epoch, hermes_off, &pk2);
+            parsed_ns = cronjobs_parse_schedule_core(ns->str_val ? ns->str_val : "", now_epoch, slermes_off, &pk2);
             if (!parsed_ns) UF_FAIL(pk2 ? pk2 : "cron");
             json_object_set(upd, "schedule", parsed_ns);
             ns_obj = parsed_ns;
@@ -3401,7 +3401,7 @@ json_t *cronjobs_update_job_core(json_t *jobs, const char *job_id, const json_t 
         json_t *parsed_s = NULL;
         if (sched && sched->type == JSON_STRING) {
             const char *pk3 = NULL;
-            parsed_s = cronjobs_parse_schedule_core(sched->str_val ? sched->str_val : "", now_epoch, hermes_off, &pk3);
+            parsed_s = cronjobs_parse_schedule_core(sched->str_val ? sched->str_val : "", now_epoch, slermes_off, &pk3);
             if (!parsed_s) UF_FAIL(pk3 ? pk3 : "cron");
             json_object_set(updated, "schedule", parsed_s);
             sched_obj = parsed_s;
@@ -3417,8 +3417,8 @@ json_t *cronjobs_update_job_core(json_t *jobs, const char *job_id, const json_t 
         }
         const char *ustate = json_object_get_string(updated, "state", "");
         if (strcmp(ustate, "paused") != 0) {
-            long long off2 = cfg_tzpin_off(json_object_get(updated, "timezone"), hermes_off);
-            char *nr2 = cfg_next_run_core(sched_obj, now_epoch, hermes_off, off2);
+            long long off2 = cfg_tzpin_off(json_object_get(updated, "timezone"), slermes_off);
+            char *nr2 = cfg_next_run_core(sched_obj, now_epoch, slermes_off, off2);
             const char *nkind = (sched_obj && sched_obj->type == JSON_OBJECT)
                 ? json_object_get_string(sched_obj, "kind", "") : "";
             if (!nr2 && strcmp(nkind, "once") == 0) {
@@ -3433,8 +3433,8 @@ json_t *cronjobs_update_job_core(json_t *jobs, const char *job_id, const json_t 
     } else if (json_object_get(upd, "timezone")) {
         const char *ustate = json_object_get_string(updated, "state", "");
         if (strcmp(ustate, "paused") != 0) {
-            long long off2 = cfg_tzpin_off(json_object_get(updated, "timezone"), hermes_off);
-            char *nr2 = cfg_next_run_core(json_object_get(updated, "schedule"), now_epoch, hermes_off, off2);
+            long long off2 = cfg_tzpin_off(json_object_get(updated, "timezone"), slermes_off);
+            char *nr2 = cfg_next_run_core(json_object_get(updated, "schedule"), now_epoch, slermes_off, off2);
             if (nr2) {
                 json_object_set(updated, "next_run_at", json_string(nr2));
                 free(nr2);
@@ -3456,8 +3456,8 @@ json_t *cronjobs_update_job_core(json_t *jobs, const char *job_id, const json_t 
                            (nra->type == JSON_BOOL && !nra->bool_val) ||
                            (nra->type == JSON_NUMBER && nra->num_val == 0));
         if (enabled && strcmp(ustate, "paused") != 0 && nra_missing) {
-            long long off2 = cfg_tzpin_off(json_object_get(updated, "timezone"), hermes_off);
-            char *nr2 = cfg_next_run_core(json_object_get(updated, "schedule"), now_epoch, hermes_off, off2);
+            long long off2 = cfg_tzpin_off(json_object_get(updated, "timezone"), slermes_off);
+            char *nr2 = cfg_next_run_core(json_object_get(updated, "schedule"), now_epoch, slermes_off, off2);
             json_t *sched = json_object_get(updated, "schedule");
             const char *skind = (sched && sched->type == JSON_OBJECT)
                 ? json_object_get_string(sched, "kind", "") : "";
@@ -3785,7 +3785,7 @@ bool cronjobs_advance_next_run(const char *job_id) {
 
 /* PoP: machine_id @ cron/jobs.py:_machine_id */
  char *machine_id(void) {
-    const char *explicit = getenv("HERMES_MACHINE_ID");
+    const char *explicit = getenv("SLERMES_MACHINE_ID");
     if (explicit) {
         char *e = str_strip_dup(explicit);
         if (e && *e) return e;
@@ -4518,7 +4518,7 @@ char *cronjobs_validate_job_mode_invariants(const char *monitor_script,
             if (absolute) {
                 exists = stat(sp, &cst) == 0 && (cst.st_mode & S_IFMT) == S_IFREG;
             } else {
-                const char *home = getenv("HERMES_HOME");
+                const char *home = getenv("SLERMES_HOME");
                 if (!home || !*home) home = getenv("SLERMES_HOME");
                 if (!home || !*home) home = getenv("USERPROFILE");
                 if (!home || !*home) home = getenv("HOME");
@@ -4835,7 +4835,7 @@ json_t *cronjobs_parse_jobs_file(const char *path, bool *used_strict_fallback,
  * Real C implementations for cron job locking.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -4849,8 +4849,8 @@ json_t *cronjobs_parse_jobs_file(const char *path, bool *used_strict_fallback,
 /* Port of Python: _jobs_lock */
 char *jobs_lock(void)
 {
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
     char *lock_path = malloc(4096);
     if (!lock_path) return NULL;
     snprintf(lock_path, 4096, "%s/cron/jobs.lock", home);
@@ -4858,9 +4858,9 @@ char *jobs_lock(void)
     int fd = open(lock_path, O_CREAT | O_WRONLY | O_EXCL, 0644);
     if (fd < 0) {
         if (errno == EEXIST) {
-            hermes_log(LOG_WARNING, "port", "jobs_lock: lock already held");
+            slermes_log(LOG_WARNING, "port", "jobs_lock: lock already held");
         } else {
-            hermes_log(LOG_ERROR, "port", "jobs_lock: cannot create lock: %s", strerror(errno));
+            slermes_log(LOG_ERROR, "port", "jobs_lock: cannot create lock: %s", strerror(errno));
         }
         free(lock_path);
         return NULL;
@@ -4869,7 +4869,7 @@ char *jobs_lock(void)
     snprintf(pid_buf, sizeof(pid_buf), "%d\n", getpid());
     write(fd, pid_buf, strlen(pid_buf));
     close(fd);
-    hermes_log(LOG_DEBUG, "port", "jobs_lock: acquired %s", lock_path);
+    slermes_log(LOG_DEBUG, "port", "jobs_lock: acquired %s", lock_path);
     return lock_path;
 }
 
@@ -4998,14 +4998,14 @@ int cron_jobs_get_ticker_last_error(const char *arg) {
 
 /* PoP: cronjobs_oneshot_run_claim_ttl_seconds @ cron/jobs.py:_oneshot_run_claim_ttl_seconds */
 double cronjobs_oneshot_run_claim_ttl_seconds(void) {
-    /* Python: derived from HERMES_CRON_TIMEOUT (inactivity timeout) times a
+    /* Python: derived from SLERMES_CRON_TIMEOUT (inactivity timeout) times a
      * 3x headroom multiplier, floored at ONESHOT_RUN_CLAIM_TTL_SECONDS=1800.
      * unset/invalid -> default 600s -> TTL 1800s; 0 (unlimited) -> floor. */
     static const double DEFAULT_CRON_INACTIVITY_TIMEOUT = 600.0;
     static const double TTL_FLOOR = 1800.0;
     static const double HEADROOM = 3.0;
     double timeout = DEFAULT_CRON_INACTIVITY_TIMEOUT;
-    const char *raw = getenv("HERMES_CRON_TIMEOUT");
+    const char *raw = getenv("SLERMES_CRON_TIMEOUT");
     if (raw && *raw) {
         char *end = NULL;
         double v = strtod(raw, &end);
@@ -5384,7 +5384,7 @@ int cron_jobs_fire_fence_acquire(const char *job_id) {
         clock_gettime(CLOCK_MONOTONIC, &dl);
         double now = (double)dl.tv_sec + (double)dl.tv_nsec / 1e9;
         if (now >= deadline) {
-            hermes_log(LOG_ERROR, "cron",
+            slermes_log(LOG_ERROR, "cron",
                        "Timed out waiting for fire fence; failing closed");
             close(fd);
             return -1;
@@ -5883,7 +5883,7 @@ bool cronjobs_cron_next_run_matches_expr(const json_t *schedule,
 /* PoP: cronjobs_normalize_reasoning_effort @ cron/jobs.py:_normalize_reasoning_effort */
 /* Validate a per-job reasoning effort against the canonical grammar via the
  * SAME parser every other effort surface uses
- * (hermes_constants.parse_reasoning_effort). Returns a malloc'd normalized
+ * (slermes_constants.parse_reasoning_effort). Returns a malloc'd normalized
  * level, NULL for unset input, and sets *err on invalid input so nothing
  * invalid ever persists for a fire-and-forget job. Caller frees both. */
 char *cronjobs_normalize_reasoning_effort(const char *value, char **err)
@@ -6169,7 +6169,7 @@ static void cfg_telemetry_entry_id_name(const json_t *job, json_t *entry) {
 
 void cronjobs_record_persisted_error_recovery_core(json_t *state, const json_t *job,
                                                    const char *previous_next_run,
-                                                   long long now_epoch, long long hermes_off,
+                                                   long long now_epoch, long long slermes_off,
                                                    const char *cron_dir) {
     if (!state || state->type != JSON_OBJECT || !job) return;
     json_t *entry = json_object();
@@ -6177,7 +6177,7 @@ void cronjobs_record_persisted_error_recovery_core(json_t *state, const json_t *
     json_object_set(entry, "previous_next_run_at",
                     previous_next_run ? json_string(previous_next_run) : json_null());
     char nowbuf[64];
-    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    cfg_iso_format2(now_epoch, slermes_off, nowbuf, sizeof(nowbuf));
     json_object_set(entry, "rearmed_at", json_string(nowbuf));
     json_t *cnt = json_object_get(state, "count");
     long long c = (cnt && cnt->type == JSON_NUMBER) ? (long long)cnt->num_val : 0;
@@ -6203,7 +6203,7 @@ json_t *cronjobs_persisted_error_recovery_stats_core(const json_t *state) {
 
 void cronjobs_record_timezone_migration_catchup_core(json_t *state, const json_t *job,
                                                      const char *raw_iso, const char *norm_iso,
-                                                     long long now_epoch, long long hermes_off,
+                                                     long long now_epoch, long long slermes_off,
                                                      const char *cron_dir) {
     if (!state || state->type != JSON_OBJECT || !job) return;
     json_t *entry = json_object();
@@ -6214,7 +6214,7 @@ void cronjobs_record_timezone_migration_catchup_core(json_t *state, const json_t
     json_object_set(entry, "stored_next_run_at", raw_iso ? json_string(raw_iso) : json_null());
     json_object_set(entry, "normalized_next_run_at", norm_iso ? json_string(norm_iso) : json_null());
     char nowbuf[64];
-    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    cfg_iso_format2(now_epoch, slermes_off, nowbuf, sizeof(nowbuf));
     json_object_set(entry, "fired_at", json_string(nowbuf));
     json_t *cnt = json_object_get(state, "count");
     long long c = (cnt && cnt->type == JSON_NUMBER) ? (long long)cnt->num_val : 0;
@@ -6242,8 +6242,8 @@ json_t *cronjobs_timezone_migration_catchup_stats_core(const json_t *state) {
  * claim_job_for_fire/mark_job_run/trigger_job/rearm_oneshot/
  * _recoverable_oneshot_run_at/_machine_id/_job_running_in_this_process/
  * _save_job_output cores @ cron/jobs.py (+ cron/extra_fire.py).
- * Array-level cores over loaded records; seams: now_epoch/hermes_off
- * model _hermes_now(), machine/uuid strings, completed/redelivered
+ * Array-level cores over loaded records; seams: now_epoch/slermes_off
+ * model _slermes_now(), machine/uuid strings, completed/redelivered
  * occurrence flags (executions ledger), replayable completions list.
  * plan_retry/plan_hold side paths of mark_job_run are NOT reproduced
  * (fixtures keep them off; their clear-state pops ARE applied). */
@@ -6327,7 +6327,7 @@ static json_t *cfg_find_job(json_t *jobs, const char *job_id, long *idx_out) {
 }
 
 int cronjobs_advance_next_runs_core(json_t *jobs, const json_t *ids,
-                                    long long now_epoch, long long hermes_off) {
+                                    long long now_epoch, long long slermes_off) {
     if (!jobs || jobs->type != JSON_ARRAY || !ids || ids->type != JSON_ARRAY || ids->c.count == 0)
         return 0;
     int advanced = 0;
@@ -6349,8 +6349,8 @@ int cronjobs_advance_next_runs_core(json_t *jobs, const json_t *ids,
             ? json_object_get_string(sched, "kind", "") : "";
         if (strcmp(kind, "cron") != 0 && strcmp(kind, "interval") != 0) continue;
         if (cfg_extra_queued(job)) continue;
-        long long off2 = cfg_tzpin_off(json_object_get(job, "timezone"), hermes_off);
-        char *nxt = cfg_next_run_core(sched, now_epoch, hermes_off, off2);
+        long long off2 = cfg_tzpin_off(json_object_get(job, "timezone"), slermes_off);
+        char *nxt = cfg_next_run_core(sched, now_epoch, slermes_off, off2);
         if (nxt) {
             json_t *cur = json_object_get(job, "next_run_at");
             const char *cur_s = (cur && cur->type == JSON_STRING) ? cur->str_val : NULL;
@@ -6412,7 +6412,7 @@ int cronjobs_claim_dispatch_core(json_t *jobs, const char *job_id, int *action) 
 }
 
 static int cfg_refresh_claim(json_t *job, const char *key, const char *expected_owner,
-                             long long now_epoch, long long hermes_off) {
+                             long long now_epoch, long long slermes_off) {
     if (!job || !key || !expected_owner) return 0;
     json_t *claim = json_object_get(job, key);
     if (!claim || claim->type != JSON_OBJECT) return 0;
@@ -6420,27 +6420,27 @@ static int cfg_refresh_claim(json_t *job, const char *key, const char *expected_
     if (!by || by->type != JSON_STRING || !by->str_val ||
         strcmp(by->str_val, expected_owner) != 0) return 0;
     char nowbuf[64];
-    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    cfg_iso_format2(now_epoch, slermes_off, nowbuf, sizeof(nowbuf));
     json_object_set(claim, "at", json_string(nowbuf));
     return 1;
 }
 
 int cronjobs_heartbeat_run_claim_core(json_t *jobs, const char *job_id, const char *expected_owner,
-                                      long long now_epoch, long long hermes_off) {
+                                      long long now_epoch, long long slermes_off) {
     json_t *job = cfg_find_job(jobs, job_id, NULL);
     if (!job) return 0;
     json_t *sched = json_object_get(job, "schedule");
     const char *kind = (sched && sched->type == JSON_OBJECT)
         ? json_object_get_string(sched, "kind", "") : "";
     if (strcmp(kind, "once") != 0) return 0;
-    return cfg_refresh_claim(job, "run_claim", expected_owner, now_epoch, hermes_off);
+    return cfg_refresh_claim(job, "run_claim", expected_owner, now_epoch, slermes_off);
 }
 
 int cronjobs_heartbeat_fire_claim_core(json_t *jobs, const char *job_id, const char *expected_owner,
-                                       long long now_epoch, long long hermes_off) {
+                                       long long now_epoch, long long slermes_off) {
     json_t *job = cfg_find_job(jobs, job_id, NULL);
     if (!job) return 0;
-    return cfg_refresh_claim(job, "fire_claim", expected_owner, now_epoch, hermes_off);
+    return cfg_refresh_claim(job, "fire_claim", expected_owner, now_epoch, slermes_off);
 }
 
 int cronjobs_clear_run_claim_core(json_t *jobs, const char *job_id) {
@@ -6475,7 +6475,7 @@ int cronjobs_claim_job_for_fire_core(json_t *jobs, const char *job_id,
                                      long long claim_ttl_seconds,
                                      int force, int manual,
                                      const char *occurrence,
-                                     long long now_epoch, long long hermes_off,
+                                     long long now_epoch, long long slermes_off,
                                      const char *machine_id, const char *uuid_hex,
                                      int completed_flag, int redelivered_flag,
                                      int return_job, json_t **out_job) {
@@ -6511,8 +6511,8 @@ int cronjobs_claim_job_for_fire_core(json_t *jobs, const char *job_id,
         const char *kind = (sched && sched->type == JSON_OBJECT)
             ? json_object_get_string(sched, "kind", "") : "";
         if (strcmp(kind, "cron") == 0 || strcmp(kind, "interval") == 0) {
-            long long off2 = cfg_tzpin_off(json_object_get(job, "timezone"), hermes_off);
-            char *nxt = cfg_next_run_core(sched, now_epoch, hermes_off, off2);
+            long long off2 = cfg_tzpin_off(json_object_get(job, "timezone"), slermes_off);
+            char *nxt = cfg_next_run_core(sched, now_epoch, slermes_off, off2);
             if (nxt) {
                 json_object_set(job, "next_run_at", json_string(nxt));
                 free(nxt);
@@ -6528,7 +6528,7 @@ int cronjobs_claim_job_for_fire_core(json_t *jobs, const char *job_id,
         json_object_set(job, "paused_reason", json_null());
     }
     char nowbuf[64];
-    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    cfg_iso_format2(now_epoch, slermes_off, nowbuf, sizeof(nowbuf));
     char bybuf[1024];
     snprintf(bybuf, sizeof(bybuf), "%s:%s", machine_id ? machine_id : "", uuid_hex ? uuid_hex : "");
     json_t *claim = json_object();
@@ -6554,8 +6554,8 @@ int cronjobs_claim_job_for_fire_core(json_t *jobs, const char *job_id,
         const char *kind = (sched && sched->type == JSON_OBJECT)
             ? json_object_get_string(sched, "kind", "") : "";
         if (strcmp(kind, "cron") == 0 || strcmp(kind, "interval") == 0) {
-            long long off2 = cfg_tzpin_off(json_object_get(job, "timezone"), hermes_off);
-            char *nxt = cfg_next_run_core(sched, now_epoch, hermes_off, off2);
+            long long off2 = cfg_tzpin_off(json_object_get(job, "timezone"), slermes_off);
+            char *nxt = cfg_next_run_core(sched, now_epoch, slermes_off, off2);
             if (nxt) {
                 json_object_set(job, "next_run_at", json_string(nxt));
                 free(nxt);
@@ -6609,7 +6609,7 @@ int cronjobs_mark_job_run_core(json_t *jobs, const char *job_id,
                                const char *execution_id,
                                const json_t *replayable,
                                int ladder_rung,
-                               long long now_epoch, long long hermes_off,
+                               long long now_epoch, long long slermes_off,
                                int *found) {
     if (found) *found = 0;
     json_t *job = cfg_find_job(jobs, job_id, NULL);
@@ -6632,7 +6632,7 @@ int cronjobs_mark_job_run_core(json_t *jobs, const char *job_id,
             strcmp(by->str_val, expected_fire_owner) != 0) return 0;
     }
     char nowbuf[64];
-    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    cfg_iso_format2(now_epoch, slermes_off, nowbuf, sizeof(nowbuf));
     int extra = cfg_extra_is_extra(job);
     json_t *held = json_object();
     if (extra && cfg_extra_queued(job)) {
@@ -6721,8 +6721,8 @@ int cronjobs_mark_job_run_core(json_t *jobs, const char *job_id,
             if (strcmp(kind, "once") == 0) {
                 json_object_set(job, "next_run_at", json_string(nowbuf));
             } else {
-                long long off2 = cfg_tzpin_off(json_object_get(job, "timezone"), hermes_off);
-                char *nxt = cfg_next_run_core_impl(sched, now_epoch, hermes_off, off2, nowbuf);
+                long long off2 = cfg_tzpin_off(json_object_get(job, "timezone"), slermes_off);
+                char *nxt = cfg_next_run_core_impl(sched, now_epoch, slermes_off, off2, nowbuf);
                 if (nxt) {
                     json_object_set(job, "next_run_at", json_string(nxt));
                     free(nxt);
@@ -6752,8 +6752,8 @@ int cronjobs_mark_job_run_core(json_t *jobs, const char *job_id,
             }
         }
         if (!retired) {
-            long long off2 = cfg_tzpin_off(json_object_get(job, "timezone"), hermes_off);
-            char *nxt = cfg_next_run_core_impl(sched, now_epoch, hermes_off, off2, nowbuf);
+            long long off2 = cfg_tzpin_off(json_object_get(job, "timezone"), slermes_off);
+            char *nxt = cfg_next_run_core_impl(sched, now_epoch, slermes_off, off2, nowbuf);
             json_object_set(job, "next_run_at", nxt ? json_string(nxt) : json_null());
             if (nxt) {
                 const char *st = json_object_get_string(job, "state", "");
@@ -6788,7 +6788,7 @@ int cronjobs_mark_job_run_core(json_t *jobs, const char *job_id,
 
 json_t *cronjobs_trigger_job_core(json_t *jobs, const char *job_id,
                                   const json_t *extra_prompt_node,
-                                  long long now_epoch, long long hermes_off,
+                                  long long now_epoch, long long slermes_off,
                                   const char **err_kind) {
     if (err_kind) *err_kind = NULL;
     const char *kind = NULL;
@@ -6814,7 +6814,7 @@ json_t *cronjobs_trigger_job_core(json_t *jobs, const char *job_id,
     }
     json_free(resolved);
     char nowbuf[64];
-    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    cfg_iso_format2(now_epoch, slermes_off, nowbuf, sizeof(nowbuf));
     json_t *upd = json_object();
     json_object_set(upd, "enabled", json_bool(1));
     json_object_set(upd, "state", json_string("scheduled"));
@@ -6826,14 +6826,14 @@ json_t *cronjobs_trigger_job_core(json_t *jobs, const char *job_id,
     json_object_set(upd, "manual_run_prompt",
                     extra_prompt_node ? json_copy(extra_prompt_node) : json_null());
     int found = 0;
-    json_t *r = cronjobs_update_job_core(jobs, cid, upd, now_epoch, hermes_off, NULL, NULL, err_kind, &found);
+    json_t *r = cronjobs_update_job_core(jobs, cid, upd, now_epoch, slermes_off, NULL, NULL, err_kind, &found);
     free(cid);
     json_free(upd);
     return r;
 }
 
 json_t *cronjobs_rearm_oneshot_core(json_t *jobs, const char *job_id, const char *run_at,
-                                    long long now_epoch, long long hermes_off,
+                                    long long now_epoch, long long slermes_off,
                                     long long run_claim_ttl,
                                     const char **err_kind) {
     if (err_kind) *err_kind = NULL;
@@ -6846,7 +6846,7 @@ json_t *cronjobs_rearm_oneshot_core(json_t *jobs, const char *job_id, const char
     if (!resolved) return NULL;
     char *cid = xstrdup(json_object_get_string(resolved, "id", ""));
     const char *pk = NULL;
-    json_t *parsed = run_at ? cronjobs_parse_schedule_core(run_at, now_epoch, hermes_off, &pk) : NULL;
+    json_t *parsed = run_at ? cronjobs_parse_schedule_core(run_at, now_epoch, slermes_off, &pk) : NULL;
     if (!parsed) {
         free(cid);
         json_free(resolved);
@@ -6861,8 +6861,8 @@ json_t *cronjobs_rearm_oneshot_core(json_t *jobs, const char *job_id, const char
         if (err_kind) *err_kind = "rearm-recurring";
         return NULL;
     }
-    long long off2 = cfg_tzpin_off(json_object_get(resolved, "timezone"), hermes_off);
-    char *next_run = cfg_next_run_core(parsed, now_epoch, hermes_off, off2);
+    long long off2 = cfg_tzpin_off(json_object_get(resolved, "timezone"), slermes_off);
+    char *next_run = cfg_next_run_core(parsed, now_epoch, slermes_off, off2);
     if (!next_run) {
         free(cid);
         json_free(resolved);
@@ -6938,7 +6938,7 @@ json_t *cronjobs_rearm_oneshot_core(json_t *jobs, const char *job_id, const char
 }
 
 char *cronjobs_recoverable_oneshot_run_at_core(const json_t *schedule,
-                                               long long now_epoch, long long hermes_off,
+                                               long long now_epoch, long long slermes_off,
                                                long long pin_off,
                                                const char *last_run_at) {
     if (!schedule || schedule->type != JSON_OBJECT) return NULL;
@@ -6973,7 +6973,7 @@ char *cronjobs_recoverable_oneshot_run_at_core(const json_t *schedule,
         tmv.tm_sec = Se;
         epoch = (long long)cfg_timegm2(&tmv) - pin_off;
     }
-    (void)hermes_off;
+    (void)slermes_off;
     if ((double)(now_epoch - epoch) <= 120.0) return xstrdup(s);
     return NULL;
 }
@@ -7003,13 +7003,13 @@ int cronjobs_job_running_in_this_process_core(const char *job_id, const json_t *
  * beyond keep (newest-first lexical). Returns the relative path or NULL. */
 char *cronjobs_save_job_output_core(const char *cron_dir, const char *job_id,
                                     const char *output,
-                                    long long now_epoch, long long hermes_off,
+                                    long long now_epoch, long long slermes_off,
                                     int keep) {
     if (!cron_dir || !job_id || !output) return NULL;
     char dir[4096];
     snprintf(dir, sizeof(dir), "%s/output/%s", cron_dir, job_id);
     mkdir_p(dir, 0700);
-    time_t wt = (time_t)(now_epoch + hermes_off);
+    time_t wt = (time_t)(now_epoch + slermes_off);
     struct tm tmv;
     gmtime_r(&wt, &tmv);
     char tsbuf[32];
@@ -7067,18 +7067,18 @@ char *cronjobs_normalize_job_optional_text_core(const json_t *v, int strip_trail
 }
 
 char *cronjobs_compute_next_run_core(const json_t *schedule, const char *last_run_at,
-                                     long long now_epoch, long long hermes_off,
+                                     long long now_epoch, long long slermes_off,
                                      long long pin_off) {
-    return cfg_next_run_core_impl(schedule, now_epoch, hermes_off, pin_off, last_run_at);
+    return cfg_next_run_core_impl(schedule, now_epoch, slermes_off, pin_off, last_run_at);
 }
 
 int cronjobs_note_fire_forward_failure_core(json_t *jobs, const char *job_id,
                                             const json_t *detail_node,
-                                            long long now_epoch, long long hermes_off) {
+                                            long long now_epoch, long long slermes_off) {
     json_t *job = cfg_find_job(jobs, job_id, NULL);
     if (!job) return 0;
     char nowbuf[64];
-    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    cfg_iso_format2(now_epoch, slermes_off, nowbuf, sizeof(nowbuf));
     char *detail = NULL;
     {
         /* sanitize(str(detail or ""))[:500] -- str() coercion then truncate */
@@ -7125,13 +7125,13 @@ int cronjobs_preserve_file_ownership_core(const char *path, int has_before) {
  * _repair_timezone_shifted_cron/_rearm_stale_error_recurring/
  * _reanchor_stale_cron/_oneshot_dispatch_limit_reached/
  * _restore_unclaimed_slot + cron/missed_runs.py fast-forward/retire.
- * Seams: now_epoch/hermes_off model _hermes_now(); machine_id model
+ * Seams: now_epoch/slermes_off model _slermes_now(); machine_id model
  * _machine_id(); run_claim_ttl; retention_days; catch_up_config models
  * cron.catch_up_missed; running_ids models the in-process running set;
  * uuid_seed models uuid4 hex for id repair. Ledger bookings
  * (executions DB) and wedged/missed diagnostic files are NOT written
  * (documented; packs cover due list + stored records). Named-zone pins
- * beyond UTC fall back to hermes offset (documented subset). */
+ * beyond UTC fall back to slermes offset (documented subset). */
 static int cfg_iso_offset_of(const char *iso, long long *off_out) {
     if (!iso) return 0;
     const char *tp = strchr(iso, 'T');
@@ -7163,7 +7163,7 @@ static int cfg_has_pause_marker(const json_t *job) {
 }
 
 static long long cfg_count_missed_slots(const json_t *schedule, const char *first,
-                                        long long now_epoch, long long hermes_off,
+                                        long long now_epoch, long long slermes_off,
                                         long long pin_off) {
     long long count = 0;
     char *cursor = first ? xstrdup(first) : NULL;
@@ -7171,7 +7171,7 @@ static long long cfg_count_missed_slots(const json_t *schedule, const char *firs
         time_t at = iso_to_ts(cursor);
         if (at == (time_t)-1 || (long long)at > now_epoch) break;
         count++;
-        char *following = cfg_next_run_core_impl(schedule, now_epoch, hermes_off, pin_off, cursor);
+        char *following = cfg_next_run_core_impl(schedule, now_epoch, slermes_off, pin_off, cursor);
         if (!following || strcmp(following, cursor) == 0) {
             free(following);
             break;
@@ -7195,7 +7195,7 @@ static int cfg_job_catches_up(const json_t *job, int catch_up_config) {
     return catch_up_config ? 1 : 0;
 }
 
-json_t *cronjobs_get_due_jobs_core(json_t *raw_jobs, long long now_epoch, long long hermes_off,
+json_t *cronjobs_get_due_jobs_core(json_t *raw_jobs, long long now_epoch, long long slermes_off,
                                    const char *machine_id, double run_claim_ttl,
                                    double retention_days, int catch_up_config,
                                    const char *cron_dir, const json_t *running_ids,
@@ -7203,7 +7203,7 @@ json_t *cronjobs_get_due_jobs_core(json_t *raw_jobs, long long now_epoch, long l
     json_t *due = json_array();
     if (!raw_jobs || raw_jobs->type != JSON_ARRAY) return due;
     char nowbuf[64];
-    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    cfg_iso_format2(now_epoch, slermes_off, nowbuf, sizeof(nowbuf));
     /* _normalize_due_scan_records (in place on raw) */
     for (size_t i = 0; i < raw_jobs->c.count; i++) {
         json_t *rj = raw_jobs->c.items[i];
@@ -7332,10 +7332,10 @@ json_t *cronjobs_get_due_jobs_core(json_t *raw_jobs, long long now_epoch, long l
                 /* _recover_missing_next_run */
                 json_t *lv = json_object_get(job, "last_run_at");
                 const char *last_s = lv && lv->type == JSON_STRING ? lv->str_val : NULL;
-                long long poff = cfg_tzpin_off(json_object_get(job, "timezone"), hermes_off);
-                char *rec = cronjobs_recoverable_oneshot_run_at_core(sched, now_epoch, hermes_off, poff, last_s);
+                long long poff = cfg_tzpin_off(json_object_get(job, "timezone"), slermes_off);
+                char *rec = cronjobs_recoverable_oneshot_run_at_core(sched, now_epoch, slermes_off, poff, last_s);
                 if (!rec && recurring)
-                    rec = cfg_next_run_core_impl(sched, now_epoch, hermes_off, poff, nowbuf);
+                    rec = cfg_next_run_core_impl(sched, now_epoch, slermes_off, poff, nowbuf);
                 if (!rec) break;
                 json_object_set(job, "next_run_at", json_string(rec));
                 json_object_set(raw, "next_run_at", json_string(rec));
@@ -7351,9 +7351,9 @@ json_t *cronjobs_get_due_jobs_core(json_t *raw_jobs, long long now_epoch, long l
             long long next_epoch = (long long)next_ts;
             json_t *tzv = json_object_get(job, "timezone");
             int zone_none = !(tzv && tzv->type == JSON_STRING && tzv->str_val && *tzv->str_val);
-            long long pin_off = cfg_tzpin_off(tzv, hermes_off);
+            long long pin_off = cfg_tzpin_off(tzv, slermes_off);
             long long target_off = pin_off;
-            if (zone_none) target_off = hermes_off;
+            if (zone_none) target_off = slermes_off;
             int manual_run = 0;
             {
                 json_t *mv = json_object_get(job, "manual_run_at");
@@ -7365,10 +7365,10 @@ json_t *cronjobs_get_due_jobs_core(json_t *raw_jobs, long long now_epoch, long l
                 long long raw_off = 0;
                 int raw_aware = cfg_iso_offset_of(next_str, &raw_off);
                 long long raw_wall = next_epoch + (raw_aware ? raw_off : 0);
-                long long now_wall = now_epoch + hermes_off;
-                if (raw_aware && next_epoch <= now_epoch && raw_off != hermes_off &&
+                long long now_wall = now_epoch + slermes_off;
+                if (raw_aware && next_epoch <= now_epoch && raw_off != slermes_off &&
                     raw_wall > now_wall) {
-                    char *nn = cfg_next_run_core_impl(sched, now_epoch, hermes_off, pin_off, nowbuf);
+                    char *nn = cfg_next_run_core_impl(sched, now_epoch, slermes_off, pin_off, nowbuf);
                     if (nn) {
                         json_object_set(raw, "next_run_at", json_string(nn));
                         free(nn);
@@ -7387,7 +7387,7 @@ json_t *cronjobs_get_due_jobs_core(json_t *raw_jobs, long long now_epoch, long l
                     recovered = xstrdup(nowbuf);
                     recovered_epoch = now_epoch;
                 } else {
-                    recovered = cfg_next_run_core_impl(sched, now_epoch, hermes_off, pin_off, nowbuf);
+                    recovered = cfg_next_run_core_impl(sched, now_epoch, slermes_off, pin_off, nowbuf);
                     if (recovered) {
                         time_t rt = iso_to_ts(recovered);
                         recovered_epoch = rt == (time_t)-1 ? now_epoch + 1 : (long long)rt;
@@ -7401,7 +7401,7 @@ json_t *cronjobs_get_due_jobs_core(json_t *raw_jobs, long long now_epoch, long l
                         json_object_set(state, "recent", recent);
                         json_object_set(state, "count", json_number(0));
                         cronjobs_record_persisted_error_recovery_core(state, job, next_str,
-                                                                      now_epoch, hermes_off, cron_dir);
+                                                                      now_epoch, slermes_off, cron_dir);
                         json_free(state);
                     }
                     json_object_set(job, "next_run_at", json_string(recovered));
@@ -7445,7 +7445,7 @@ json_t *cronjobs_get_due_jobs_core(json_t *raw_jobs, long long now_epoch, long l
                             strcmp(uex->str_val, expr) == 0;
                     }
                     if (!is_rec && !is_retry) {
-                        char *nn = cfg_next_run_core_impl(sched, now_epoch, hermes_off, pin_off, nowbuf);
+                        char *nn = cfg_next_run_core_impl(sched, now_epoch, slermes_off, pin_off, nowbuf);
                         if (nn) {
                             json_object_set(raw, "next_run_at", json_string(nn));
                             free(nn);
@@ -7459,7 +7459,7 @@ json_t *cronjobs_get_due_jobs_core(json_t *raw_jobs, long long now_epoch, long l
                     json_object_set(state, "recent", recent);
                     json_object_set(state, "count", json_number(0));
                     cronjobs_record_timezone_migration_catchup_core(state, job, next_str, normbuf,
-                                                                    now_epoch, hermes_off, cron_dir);
+                                                                    now_epoch, slermes_off, cron_dir);
                     json_free(state);
                 }
             }
@@ -7468,10 +7468,10 @@ json_t *cronjobs_get_due_jobs_core(json_t *raw_jobs, long long now_epoch, long l
             if (!manual_run && recurring) {
                 long long elapsed = now_epoch - next_epoch;
                 if (elapsed > grace) {
-                    char *nn = cfg_next_run_core_impl(sched, now_epoch, hermes_off, pin_off, nowbuf);
+                    char *nn = cfg_next_run_core_impl(sched, now_epoch, slermes_off, pin_off, nowbuf);
                     if (nn) {
                         json_object_set(raw, "next_run_at", json_string(nn));
-                        long long missed = cfg_count_missed_slots(sched, next_str, now_epoch, hermes_off, pin_off);
+                        long long missed = cfg_count_missed_slots(sched, next_str, now_epoch, slermes_off, pin_off);
                         (void)missed;
                         time_t nt = iso_to_ts(nn);
                         int catches = cfg_job_catches_up(job, catch_up_config);
@@ -7594,12 +7594,12 @@ char *cronjobs_current_cron_store_core(const char *override_dir,
                                        const char *constants_dir,
                                        const char *snapshot_dir,
                                        const char *home_dir,
-                                       const char *hermes_dir) {
+                                       const char *slermes_dir) {
     if (override_dir && *override_dir) return xstrdup(override_dir);
     if (!constants_dir) constants_dir = "";
     if (!snapshot_dir) snapshot_dir = "";
     if (strcmp(constants_dir, snapshot_dir) != 0) return xstrdup(constants_dir);
-    if (home_dir && hermes_dir && strcmp(home_dir, hermes_dir) == 0)
+    if (home_dir && slermes_dir && strcmp(home_dir, slermes_dir) == 0)
         return xstrdup(constants_dir);
     if (!home_dir) return xstrdup(constants_dir);
     char buf[4096];
@@ -7680,7 +7680,7 @@ bool cronjobs_mark_job_run_locked(const char *job_id, bool success,
 
     long idx = find_job_index(jobs, job_id);
     if (idx < 0) {
-        hermes_log(LOG_WARNING, "cron",
+        slermes_log(LOG_WARNING, "cron",
                    "mark_job_run: job not found, skipping save");
         json_free(jobs);
         cronjobs_unlock(lk);
@@ -7693,7 +7693,7 @@ bool cronjobs_mark_job_run_locked(const char *job_id, bool success,
         const char *by = (claim && json_is_object(claim))
             ? json_object_get_string(claim, "by", NULL) : NULL;
         if (!by || strcmp(by, expected_fire_owner) != 0) {
-            hermes_log(LOG_WARNING, "cron",
+            slermes_log(LOG_WARNING, "cron",
                        "mark_job_run: fire claim owner changed; discarding stale completion");
             json_free(jobs);
             cronjobs_unlock(lk);
@@ -7781,7 +7781,7 @@ bool cronjobs_mark_job_run_locked(const char *job_id, bool success,
                 json_set(job, "last_error", json_string(
                     "Failed to compute next run for recurring schedule "
                     "(is the 'croniter' package installed?)"));
-            hermes_log(LOG_ERROR, "cron",
+            slermes_log(LOG_ERROR, "cron",
                        "Job could not compute next_run_at; leaving enabled and marking state=error");
         } else {
             json_set(job, "enabled", json_bool(false));

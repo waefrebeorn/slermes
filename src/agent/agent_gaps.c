@@ -68,8 +68,8 @@
  *   C has sync compression via context_compressor.c + conversation_compression.c
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 /* ═══════════════════════════════════════════════════════════════
  *  AGENT_LOOP_REVIVE — faithful C11 ports of the live Python defs.
  *

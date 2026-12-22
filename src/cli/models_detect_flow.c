@@ -1,4 +1,4 @@
-/* models_detect_flow.c — hermes_cli/models_detect.py FLOW + leaves (C11).
+/* models_detect_flow.c — slermes_cli/models_detect.py FLOW + leaves (C11).
  *
  * Decision-sequence port of the live-catalog / credential guards that
  * detect_provider_for_model consults:
@@ -44,7 +44,7 @@
  *   provider_models  _PROVIDER_MODELS dict provider -> [model ids]
  *   import_fail      list of module full names whose import raises
  *                    ModuleNotFoundError (sys.modules[full]=None gating).
- *                    Top-level imports of models_detect (hermes_cli.models /
+ *                    Top-level imports of models_detect (slermes_cli.models /
  *                    model_normalize / auth / config) are OUTSIDE any try ->
  *                    uncaught ModuleNotFoundError; the in-try
  *                    agent.credential_pool import -> caught -> False.
@@ -61,7 +61,7 @@
  * (-> AttributeError caught -> False) or an object (pool double); get_auth_status
  * script is an object or null (truthy non-object -> AttributeError caught).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -480,11 +480,11 @@ static bool mdet_has_usable_secret(const json_t *value) {
 
 /* ── ported flows ────────────────────────────────────────────────────────── */
 
-/* PoP: mdet_current_provider_catalog_match @ hermes_cli/models_detect.py:current_provider_catalog_match */
+/* PoP: mdet_current_provider_catalog_match @ slermes_cli/models_detect.py:current_provider_catalog_match */
 static json_t *mdet_current_provider_catalog_match(mdet_ctx *ctx, const char *model_name,
                                                    const char *current_provider) {
-    /* top-level in-function import (outside try): hermes_cli.models */
-    if (mdet_import_fails(ctx, "hermes_cli.models")) { mdet_raise(ctx, "ModuleNotFoundError"); return NULL; }
+    /* top-level in-function import (outside try): slermes_cli.models */
+    if (mdet_import_fails(ctx, "slermes_cli.models")) { mdet_raise(ctx, "ModuleNotFoundError"); return NULL; }
     char *provider = mdet_strip_lower(current_provider ? current_provider : "");
     json_t *result = NULL;
     if (mdet_in_skip(provider) || mdet_starts_with(provider, "custom:")) goto done;
@@ -539,12 +539,12 @@ done:
     return result;
 }
 
-/* PoP: mdet_current_provider_owns_vendor @ hermes_cli/models_detect.py:current_provider_owns_vendor */
+/* PoP: mdet_current_provider_owns_vendor @ slermes_cli/models_detect.py:current_provider_owns_vendor */
 static json_t *mdet_current_provider_owns_vendor(mdet_ctx *ctx, const char *model_name,
                                                  const char *current_provider) {
     /* top-level in-function imports (no try): model_normalize + models */
-    if (mdet_import_fails(ctx, "hermes_cli.model_normalize")) { mdet_raise(ctx, "ModuleNotFoundError"); return NULL; }
-    if (mdet_import_fails(ctx, "hermes_cli.models")) { mdet_raise(ctx, "ModuleNotFoundError"); return NULL; }
+    if (mdet_import_fails(ctx, "slermes_cli.model_normalize")) { mdet_raise(ctx, "ModuleNotFoundError"); return NULL; }
+    if (mdet_import_fails(ctx, "slermes_cli.models")) { mdet_raise(ctx, "ModuleNotFoundError"); return NULL; }
     char *provider = mdet_strip_lower(current_provider ? current_provider : "");
     json_t *result = json_bool(false);
     if (mdet_in_skip(provider) || mdet_starts_with(provider, "custom:")) goto done;
@@ -588,11 +588,11 @@ done:
     return result;
 }
 
-/* PoP: mdet_provider_has_credentials @ hermes_cli/models_detect.py:provider_has_credentials */
+/* PoP: mdet_provider_has_credentials @ slermes_cli/models_detect.py:provider_has_credentials */
 static json_t *mdet_provider_has_credentials(mdet_ctx *ctx, const char *provider) {
     /* top-level in-function imports (outside try): auth then config */
-    if (mdet_import_fails(ctx, "hermes_cli.auth")) { mdet_raise(ctx, "ModuleNotFoundError"); return NULL; }
-    if (mdet_import_fails(ctx, "hermes_cli.config")) { mdet_raise(ctx, "ModuleNotFoundError"); return NULL; }
+    if (mdet_import_fails(ctx, "slermes_cli.auth")) { mdet_raise(ctx, "ModuleNotFoundError"); return NULL; }
+    if (mdet_import_fails(ctx, "slermes_cli.config")) { mdet_raise(ctx, "ModuleNotFoundError"); return NULL; }
     char *pid = mdet_strip_lower(provider ? provider : "");
     json_t *result = json_bool(false);
     if (!pid[0]) goto done;

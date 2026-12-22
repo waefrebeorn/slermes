@@ -1,5 +1,5 @@
 /*
- * __init__.c — C port of upstream Hermes persistence/__init__.py.
+ * __init__.c — C port of upstream Slermes persistence/__init__.py.
  *
  * PoP: w7_init_681f06_all_names @ persistence/__init__.py:__all__
  * PoP: w7_init_681f06_all_count @ persistence/__init__.py:len(__all__)
@@ -9,7 +9,7 @@
  * its ordered __all__ list and membership/count queries over it.
  */
 #include "noc_w7_init_681f06.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 static const char *const ALL_NAMES[] = {

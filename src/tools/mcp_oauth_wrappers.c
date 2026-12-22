@@ -11,14 +11,14 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: mcpo_u_get_token_dir @ tools/mcp_oauth.py:_get_token_dir */
 int mcpo_u_get_token_dir(const char *arg) {
-    /* Python: HERMES_HOME/mcp-tokens. Arg = hermes_home. */
+    /* Python: SLERMES_HOME/mcp-tokens. Arg = slermes_home. */
     if (!arg || !*arg) {
-        const char *h = getenv("HERMES_HOME");
-        printf("%s/mcp-tokens\n", (h && *h) ? h : "~/.hermes");
+        const char *h = getenv("SLERMES_HOME");
+        printf("%s/mcp-tokens\n", (h && *h) ? h : "~/.slermes");
         return 0;
     }
     printf("%s/mcp-tokens\n", arg);
@@ -121,7 +121,7 @@ int mcpo_u_raise_if_non_interactive(const char *arg) {
     if (!arg || !*arg) { printf("0\n"); return 0; }
     const char *tab = strchr(arg, '\t');
     if (arg[0] == '1') { printf("interactive\n"); return 0; }
-    fprintf(stderr, "%s Run `hermes mcp login <server>` interactively to (re)authorize, then restart or reload the gateway.\n",
+    fprintf(stderr, "%s Run `slermes mcp login <server>` interactively to (re)authorize, then restart or reload the gateway.\n",
             tab ? tab + 1 : "");
     return 1;
 }
@@ -191,9 +191,9 @@ int mcpo_u_write_json(const char *arg) {
 
 /* PoP: mcpo_u_tokens_path @ tools/mcp_oauth.py:_tokens_path */
 int mcpo_u_tokens_path(const char *arg) {
-    /* Python: HERMES_HOME/mcp-tokens/<server>.json. */
+    /* Python: SLERMES_HOME/mcp-tokens/<server>.json. */
     if (!arg || !*arg) { printf("\n"); return 0; }
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     printf("%s/mcp-tokens/%s.json\n", home ? home : ".", arg);
     return 0;
@@ -201,9 +201,9 @@ int mcpo_u_tokens_path(const char *arg) {
 
 /* PoP: mcpo_u_client_info_path @ tools/mcp_oauth.py:_client_info_path */
 int mcpo_u_client_info_path(const char *arg) {
-    /* Python: HERMES_HOME/mcp-tokens/<server>.client.json. */
+    /* Python: SLERMES_HOME/mcp-tokens/<server>.client.json. */
     if (!arg || !*arg) { printf("\n"); return 0; }
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     printf("%s/mcp-tokens/%s.client.json\n", home ? home : ".", arg);
     return 0;
@@ -211,9 +211,9 @@ int mcpo_u_client_info_path(const char *arg) {
 
 /* PoP: mcpo_u_meta_path @ tools/mcp_oauth.py:_meta_path */
 int mcpo_u_meta_path(const char *arg) {
-    /* Python: HERMES_HOME/mcp-tokens/<server>.meta.json. */
+    /* Python: SLERMES_HOME/mcp-tokens/<server>.meta.json. */
     if (!arg || !*arg) { printf("\n"); return 0; }
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     printf("%s/mcp-tokens/%s.meta.json\n", home ? home : ".", arg);
     return 0;
@@ -469,7 +469,7 @@ int mcpo_u_build_client_metadata(const char *arg) {
         return 1;
     }
     printf("client metadata built: name=%s port=%s auth=%s\n",
-           t1 ? t1 + 1 : "Hermes Agent", arg,
+           t1 ? t1 + 1 : "Slermes Agent", arg,
            (t3 && t3[1] == '1') ? "client_secret_post" : "none");
     return 0;
 }
@@ -502,7 +502,7 @@ int mcpo_build_oauth_auth(const char *arg) {
         return 0;
     }
     if (strcmp(state, "non_interactive") == 0) {
-        fprintf(stderr, "MCP OAuth: non-interactive environment and no cached tokens. Run `hermes mcp login <name>` interactively first.\n");
+        fprintf(stderr, "MCP OAuth: non-interactive environment and no cached tokens. Run `slermes mcp login <name>` interactively first.\n");
         return 1;
     }
     printf("OAuthClientProvider built for %s\n", t3 ? t3 + 1 : "?");

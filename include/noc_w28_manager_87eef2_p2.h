@@ -10,7 +10,7 @@
 #define NOC_W28_MANAGER_87EEF2_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -5,7 +5,7 @@
  * Port of Python tools/skills_hub.py (4073 LOC). All functions are ported
  * to plain C11: path resolvers, GitHubAuth (PAT/gh-CLI/GitHub-App), every
  * SkillSource adapter (WellKnown, GitHub, Url, SkillsSh, Optional,
- * HermesIndex, Marketplace), HubLockFile management, path validation
+ * SlermesIndex, Marketplace), HubLockFile management, path validation
  * (SSRF + traversal guards), and bundle normalization.
  *
  * No N/A classifications — every Python function has a C11 port here.
@@ -16,9 +16,9 @@
  * declare it; glibc exposes it by default. Without this the Docker
  * (alpine) build fails with -Werror=implicit-function-declaration. */
 #define _GNU_SOURCE
-#include "hermes_skills_hub.h"
-#include "hermes_http.h"
-#include "hermes_json.h"
+#include "slermes_skills_hub.h"
+#include "slermes_http.h"
+#include "slermes_json.h"
 #include "hash.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,15 +30,15 @@
 #include <strings.h>
 #include <ctype.h>
 #include <stdbool.h>
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* Forward declaration: defined later in this TU (faithful port of
  * tools/skills_hub.py:_normalize_bundle_path). */
 bool hub_normalize_bundle_path(const char *path_value, const char *field_name,
                                bool allow_nested, char *out, size_t out_len);
 
-#ifndef HERMES_PATH_MAX
-#define HERMES_PATH_MAX 4096
+#ifndef SLERMES_PATH_MAX
+#define SLERMES_PATH_MAX 4096
 #endif
 
 /* ================================================================
@@ -490,18 +490,18 @@ const char *skills_hub_source_name(int index) {
 /* Get skills install base directory. Returns pointer to static buf. */
 /* PoP: skills_install_dir @ tools/skills_hub.py:_skills_dir */
 static const char *skills_install_dir(void) {
-    static char path[HERMES_PATH_MAX];
-    const char *home = getenv("HERMES_HOME");
+    static char path[SLERMES_PATH_MAX];
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return NULL;
-    snprintf(path, sizeof(path), "%s/.hermes/skills", home);
+    snprintf(path, sizeof(path), "%s/.slermes/skills", home);
     return path;
 }
 
 /* Get hub directory path (skills/.hub). Returns pointer to static buf. */
 /* PoP: hub_dir @ tools/skills_hub.py:_hub_dir */
 static const char *hub_dir(void) {
-    static char path[HERMES_PATH_MAX];
+    static char path[SLERMES_PATH_MAX];
     const char *base = skills_install_dir();
     if (!base) return NULL;
     snprintf(path, sizeof(path), "%s/.hub", base);
@@ -511,7 +511,7 @@ static const char *hub_dir(void) {
 /* Get lock file path. Returns pointer to static buf. */
 /* PoP: hub_lock_path @ tools/skills_hub.py:_lock_file */
 static const char *hub_lock_path(void) {
-    static char path[HERMES_PATH_MAX];
+    static char path[SLERMES_PATH_MAX];
     const char *hd = hub_dir();
     if (!hd) return NULL;
     snprintf(path, sizeof(path), "%s/%s", hd, HUB_LOCK_FILENAME);
@@ -521,7 +521,7 @@ static const char *hub_lock_path(void) {
 /* Get taps file path. Returns pointer to static buf. */
 /* PoP: hub_taps_path @ tools/skills_hub.py:_taps_file */
 static const char *hub_taps_path(void) {
-    static char path[HERMES_PATH_MAX];
+    static char path[SLERMES_PATH_MAX];
     const char *hd = hub_dir();
     if (!hd) return NULL;
     snprintf(path, sizeof(path), "%s/%s", hd, HUB_TAPS_FILENAME);
@@ -531,7 +531,7 @@ static const char *hub_taps_path(void) {
 /* Get audit log path. Returns pointer to static buf. */
 /* PoP: hub_audit_path @ tools/skills_hub.py:_audit_log */
 static const char *hub_audit_path(void) {
-    static char path[HERMES_PATH_MAX];
+    static char path[SLERMES_PATH_MAX];
     const char *hd = hub_dir();
     if (!hd) return NULL;
     snprintf(path, sizeof(path), "%s/%s", hd, HUB_AUDIT_FILENAME);
@@ -541,7 +541,7 @@ static const char *hub_audit_path(void) {
 /* Get quarantine directory path. Returns pointer to static buf. */
 /* PoP: hub_quarantine_dir @ tools/skills_hub.py:_quarantine_dir */
 static const char *hub_quarantine_dir(void) {
-    static char path[HERMES_PATH_MAX];
+    static char path[SLERMES_PATH_MAX];
     const char *hd = hub_dir();
     if (!hd) return NULL;
     snprintf(path, sizeof(path), "%s/%s", hd, HUB_QUARANTINE_DIRNAME);
@@ -551,7 +551,7 @@ static const char *hub_quarantine_dir(void) {
 /* Get index cache directory path. Returns pointer to static buf. */
 /* PoP: hub_index_cache_dir @ tools/skills_hub.py:_index_cache_dir */
 static const char *hub_index_cache_dir(void) {
-    static char path[HERMES_PATH_MAX];
+    static char path[SLERMES_PATH_MAX];
     const char *hd = hub_dir();
     if (!hd) return NULL;
     snprintf(path, sizeof(path), "%s/%s", hd, HUB_INDEX_CACHE_DIRNAME);
@@ -566,7 +566,7 @@ static bool ensure_dir(const char *dir) {
     if (stat(dir, &st) == 0) {
         return S_ISDIR(st.st_mode) ? true : false;
     }
-    char cmd[HERMES_PATH_MAX + 64];
+    char cmd[SLERMES_PATH_MAX + 64];
     { char *_q = hcsstuck_shlex_quote(dir); snprintf(cmd, sizeof(cmd), "mkdir -p %s 2>/dev/null", _q ? _q : ""); free(_q); }
     return system(cmd) == 0;
 }
@@ -607,7 +607,7 @@ bool skills_hub_install_from_url(const char *url) {
     const char *base = skills_install_dir();
     if (!base) { http_resp_free(resp); http_free(client); return false; }
 
-    char skill_dir[HERMES_PATH_MAX];
+    char skill_dir[SLERMES_PATH_MAX];
     snprintf(skill_dir, sizeof(skill_dir), "%s/%s", base, skill_name);
 
     if (!ensure_dir(skill_dir)) {
@@ -617,7 +617,7 @@ bool skills_hub_install_from_url(const char *url) {
     }
 
     /* Write SKILL.md */
-    char filepath[HERMES_PATH_MAX];
+    char filepath[SLERMES_PATH_MAX];
     snprintf(filepath, sizeof(filepath), "%s/SKILL.md", skill_dir);
 
     FILE *f = fopen(filepath, "w");
@@ -651,14 +651,14 @@ bool skills_hub_install_from_source(const char *source_id, const char *identifie
     const char *base = skills_install_dir();
     if (!base) return false;
 
-    char skill_dir[HERMES_PATH_MAX];
+    char skill_dir[SLERMES_PATH_MAX];
     snprintf(skill_dir, sizeof(skill_dir), "%s/%s", base,
              skill.slug[0] ? skill.slug : identifier);
 
     if (!ensure_dir(skill_dir)) return false;
 
     /* Write SKILL.md with metadata header */
-    char filepath[HERMES_PATH_MAX];
+    char filepath[SLERMES_PATH_MAX];
     snprintf(filepath, sizeof(filepath), "%s/SKILL.md", skill_dir);
 
     FILE *f = fopen(filepath, "w");
@@ -721,14 +721,14 @@ bool skills_hub_uninstall(const char *skill_name) {
     const char *base = skills_install_dir();
     if (!base) return false;
 
-    char skill_dir[HERMES_PATH_MAX];
+    char skill_dir[SLERMES_PATH_MAX];
     snprintf(skill_dir, sizeof(skill_dir), "%s/%s", base, skill_name);
 
     struct stat st;
     if (stat(skill_dir, &st) != 0 || !S_ISDIR(st.st_mode))
         return false;
 
-    char cmd[HERMES_PATH_MAX + 64];
+    char cmd[SLERMES_PATH_MAX + 64];
     { char *_q = hcsstuck_shlex_quote(skill_dir); snprintf(cmd, sizeof(cmd), "rm -rf %s 2>/dev/null", _q ? _q : ""); free(_q); }
     bool removed = (system(cmd) == 0);
 
@@ -756,14 +756,14 @@ int skills_hub_list_installed(char names[][128], int max_count) {
 /* PoP: skills_hub_is_installed @ tools/skills_hub.py:_ensure_dir */
     ensure_dir(base); /* ensure base dir exists */
 
-    char cmd[HERMES_PATH_MAX + 64];
+    char cmd[SLERMES_PATH_MAX + 64];
     { char *_q = hcsstuck_shlex_quote(base); snprintf(cmd, sizeof(cmd), "ls -1 %s 2>/dev/null | head -%d", _q ? _q : "", max_count); free(_q); }
 
     FILE *f = popen(cmd, "r");
     if (!f) return 0;
 
     int count = 0;
-    char line[HERMES_PATH_MAX];
+    char line[SLERMES_PATH_MAX];
     while (fgets(line, sizeof(line), f) && count < max_count) {
         size_t len = strlen(line);
         while (len > 0 && (line[len-1] == '\n' || line[len-1] == '\r'))
@@ -784,7 +784,7 @@ bool skills_hub_is_installed(const char *skill_name) {
     const char *base = skills_install_dir();
     if (!base) return false;
 
-    char skill_dir[HERMES_PATH_MAX];
+    char skill_dir[SLERMES_PATH_MAX];
     snprintf(skill_dir, sizeof(skill_dir), "%s/%s", base, skill_name);
 
     struct stat st;
@@ -804,7 +804,7 @@ bool skills_hub_is_installed(const char *skill_name) {
  * letters ("C:"), and empty/dot-only names — exactly like Python. */
 bool hub_validate_skill_name(const char *name) {
     if (!name) return false;
-    char out[HERMES_PATH_MAX];
+    char out[SLERMES_PATH_MAX];
     return hub_normalize_bundle_path(name, "skill name", false, out, sizeof(out));
 }
 
@@ -874,13 +874,13 @@ bool hub_ensure_dirs(void) {
     if (!ensure_dir(hd)) return false;
 
     /* Create quarantine subdirectory */
-    char qdir[HERMES_PATH_MAX];
+    char qdir[SLERMES_PATH_MAX];
     snprintf(qdir, sizeof(qdir), "%s/" HUB_QUARANTINE_DIRNAME, hd);
 /* PoP: lock_file_read @ tools/skills_hub.py:_ensure_dir */
     ensure_dir(qdir);
 
     /* Create index-cache subdirectory */
-    char icsdir[HERMES_PATH_MAX];
+    char icsdir[SLERMES_PATH_MAX];
     snprintf(icsdir, sizeof(icsdir), "%s/" HUB_INDEX_CACHE_DIRNAME, hd);
 /* PoP: lock_file_read @ tools/skills_hub.py:_ensure_dir */
     ensure_dir(icsdir);
@@ -1304,11 +1304,11 @@ bool hub_quarantine_write(const char *skill_name, const char *filename,
     const char *hd = hub_dir();
     if (!hd) return false;
 
-    char qdir[HERMES_PATH_MAX];
+    char qdir[SLERMES_PATH_MAX];
     snprintf(qdir, sizeof(qdir), "%s/" HUB_QUARANTINE_DIRNAME "/%s", hd, skill_name);
     if (!ensure_dir(qdir)) return false;
 
-    char filepath[HERMES_PATH_MAX];
+    char filepath[SLERMES_PATH_MAX];
     snprintf(filepath, sizeof(filepath), "%s/%s", qdir, filename);
 
     /* Reject path redirects */
@@ -1410,18 +1410,18 @@ bool skills_hub_check_updates(const char *skill_name) {
     return false; /* Placeholder - needs remote version check */
 }
 
-/* PoP: skills_hub_index_cache_file @ tools/skills_hub_search.py:_hermes_index_cache_file */
+/* PoP: skills_hub_index_cache_file @ tools/skills_hub_search.py:_slermes_index_cache_file */
 const char *skills_hub_index_cache_file(const char *key) {
-    static char path[HERMES_PATH_MAX];
+    static char path[SLERMES_PATH_MAX];
     const char *hd = hub_dir();
     if (!hd) return NULL;
     snprintf(path, sizeof(path), "%s/index-cache/%s.json", hd, key);
     return path;
 }
 
-/* PoP: skills_hub_load_hermes_index @ tools/skills_hub_search.py:_load_hermes_index */
-json_t *skills_hub_load_hermes_index(void) {
-    const char *path = skills_hub_index_cache_file("hermes_index");
+/* PoP: skills_hub_load_slermes_index @ tools/skills_hub_search.py:_load_slermes_index */
+json_t *skills_hub_load_slermes_index(void) {
+    const char *path = skills_hub_index_cache_file("slermes_index");
     if (!path) return NULL;
     char *err = NULL;
     json_t *root = json_parse_file(path, &err);
@@ -1486,17 +1486,17 @@ json_t *hub_skill_meta_to_json(const hub_skill_meta_t *meta) {
 
 /* ================================================================
  *  Path resolvers, overrides, and PEP-562 module __getattr__
- *  Port of Python _override, _hermes_home, __getattr__
+ *  Port of Python _override, _slermes_home, __getattr__
  * ================================================================ */
 
 /* Per-process registry of forced path overrides (test injection / profile). */
-static char g_override_skills_dir[HERMES_PATH_MAX];
-static char g_override_hub_dir[HERMES_PATH_MAX];
-static char g_override_lock_file[HERMES_PATH_MAX];
-static char g_override_quarantine_dir[HERMES_PATH_MAX];
-static char g_override_audit_log[HERMES_PATH_MAX];
-static char g_override_taps_file[HERMES_PATH_MAX];
-static char g_override_index_cache_dir[HERMES_PATH_MAX];
+static char g_override_skills_dir[SLERMES_PATH_MAX];
+static char g_override_hub_dir[SLERMES_PATH_MAX];
+static char g_override_lock_file[SLERMES_PATH_MAX];
+static char g_override_quarantine_dir[SLERMES_PATH_MAX];
+static char g_override_audit_log[SLERMES_PATH_MAX];
+static char g_override_taps_file[SLERMES_PATH_MAX];
+static char g_override_index_cache_dir[SLERMES_PATH_MAX];
 static bool g_override_skills_dir_set = false;
 static bool g_override_hub_dir_set = false;
 static bool g_override_lock_file_set = false;
@@ -1537,16 +1537,16 @@ void skills_hub_set_override(const char *name, const char *value) {
     else if (strcmp(name, "TAPS_FILE") == 0) { dst = g_override_taps_file; flag = &g_override_taps_file_set; }
     else if (strcmp(name, "INDEX_CACHE_DIR") == 0) { dst = g_override_index_cache_dir; flag = &g_override_index_cache_dir_set; }
     if (!dst || !flag) return;
-    if (value && value[0]) { snprintf(dst, HERMES_PATH_MAX, "%s", value); *flag = true; }
+    if (value && value[0]) { snprintf(dst, SLERMES_PATH_MAX, "%s", value); *flag = true; }
     else { dst[0] = '\0'; *flag = false; }
 }
 
-/* PoP: skills_hub_hermes_home @ tools/skills_hub.py:_hermes_home */
-const char *skills_hub_hermes_home(void) {
-    /* LIVE: get_hermes_home() -- the canonical resolver, not an env chain. */
+/* PoP: skills_hub_slermes_home @ tools/skills_hub.py:_slermes_home */
+const char *skills_hub_slermes_home(void) {
+    /* LIVE: get_slermes_home() -- the canonical resolver, not an env chain. */
     static char buf[1024];
-    extern void hermes_get_home(char *, size_t);
-    hermes_get_home(buf, sizeof(buf));
+    extern void slermes_get_home(char *, size_t);
+    slermes_get_home(buf, sizeof(buf));
     return buf;
 }
 
@@ -1555,7 +1555,7 @@ const char *skills_hub_getattr(const char *name) {
     if (!name) return NULL;
     /* Same dynamic resolver as Python PEP-562 __getattr__: parallel to the
        static resolvers above, returning the live-resolved path. */
-    if (strcmp(name, "HERMES_HOME") == 0) return skills_hub_hermes_home();
+    if (strcmp(name, "SLERMES_HOME") == 0) return skills_hub_slermes_home();
     if (strcmp(name, "SKILLS_DIR") == 0) return skills_install_dir();
     if (strcmp(name, "HUB_DIR") == 0) return hub_dir();
     if (strcmp(name, "LOCK_FILE") == 0) return hub_lock_path();
@@ -1598,7 +1598,7 @@ bool hub_normalize_bundle_path(const char *path_value, const char *field_name,
     if (raw_len >= 2 && isalpha((unsigned char)s[0]) && s[1] == ':') { free(tmp); return false; }
 
     /* split into parts, skipping empty / "." */
-    char parts_buf[HERMES_PATH_MAX];
+    char parts_buf[SLERMES_PATH_MAX];
     snprintf(parts_buf, sizeof(parts_buf), "%s", s);
     const char *parts[64]; int nparts = 0;
     char *tok = strtok(parts_buf, "/");
@@ -1616,7 +1616,7 @@ bool hub_normalize_bundle_path(const char *path_value, const char *field_name,
     if (!allow_nested && nparts != 1) { free(tmp); return false; }
 
     /* join parts with "/" */
-    char joined[HERMES_PATH_MAX] = "";
+    char joined[SLERMES_PATH_MAX] = "";
     for (int i = 0; i < nparts; i++) {
         if (i > 0) strncat(joined, "/", sizeof(joined) - strlen(joined) - 1);
         strncat(joined, parts[i], sizeof(joined) - strlen(joined) - 1);
@@ -1635,8 +1635,8 @@ bool hub_validate_install_parent_path(const char *category, char *out, size_t ou
 bool hub_resolve_lock_install_path(const char *install_path, const char *skill_name,
                                     char *out, size_t out_len) {
     if (!install_path || !skill_name) return false;
-    char normalized[HERMES_PATH_MAX];
-    char safe_skill[HERMES_PATH_MAX];
+    char normalized[SLERMES_PATH_MAX];
+    char safe_skill[SLERMES_PATH_MAX];
     if (!hub_normalize_bundle_path(install_path, "install path", true, normalized, sizeof(normalized)))
         return false;
     if (!hub_normalize_bundle_path(skill_name, "skill name", false, safe_skill, sizeof(safe_skill)))
@@ -1649,7 +1649,7 @@ bool hub_resolve_lock_install_path(const char *install_path, const char *skill_n
 
     /* Walk components, refuse symlink/junction intermediate */
     const char *skills_base = skills_install_dir();
-    char walk[HERMES_PATH_MAX];
+    char walk[SLERMES_PATH_MAX];
     snprintf(walk, sizeof(walk), "%s", skills_base);
     char *path_copy = strdup(normalized);
     if (!path_copy) return false;
@@ -1664,7 +1664,7 @@ bool hub_resolve_lock_install_path(const char *install_path, const char *skill_n
     free(path_copy);
 
     /* Final resolve + must be inside skills_dir */
-    char resolved[HERMES_PATH_MAX];
+    char resolved[SLERMES_PATH_MAX];
     if (!realpath(walk, resolved)) {
         /* realpath fails if path doesn't exist yet — that's fine for install */
         snprintf(resolved, sizeof(resolved), "%s", walk);
@@ -2103,9 +2103,9 @@ char *github_source_find_skill_in_repo_tree(github_source_t *src, const char *re
     if (!src || !repo || !skill_name) return NULL;
     json_node_t *tree = NULL;
     if (!github_source_get_repo_tree(src, repo, NULL, 0, &tree) || !tree) return NULL;
-    char skill_md_suffix[HERMES_PATH_MAX];
+    char skill_md_suffix[SLERMES_PATH_MAX];
     snprintf(skill_md_suffix, sizeof(skill_md_suffix), "/%s/SKILL.md", skill_name);
-    char skill_md_exact[HERMES_PATH_MAX];
+    char skill_md_exact[SLERMES_PATH_MAX];
     snprintf(skill_md_exact, sizeof(skill_md_exact), "%s/SKILL.md", skill_name);
     size_t suflen = strlen(skill_md_suffix);
 
@@ -2139,7 +2139,7 @@ char *github_source_find_skill_in_repo_tree(github_source_t *src, const char *re
 /* PoP: github_source_fetch_file_content @ tools/skills_hub_github.py:_fetch_file_content */
 char *github_source_fetch_file_content(github_source_t *src, const char *repo, const char *path) {
     if (!src || !repo || !path) return NULL;
-    char url[HERMES_PATH_MAX * 2];
+    char url[SLERMES_PATH_MAX * 2];
     snprintf(url, sizeof(url), "https://api.github.com/repos/%s/contents/%s", repo, path);
     /* Python uses Accept: v3.raw. We just GET. */
     int status = 0;
@@ -2157,7 +2157,7 @@ int github_source_search(github_source_t *src, const char *query, int limit,
     for (char *p = qbuf; *p; p++) *p = (char)tolower((unsigned char)*p);
     for (int t = 0; t < src->tap_count && found < limit; t++) {
         /* For each tap, list directories via Contents API */
-        char url[HERMES_PATH_MAX * 2];
+        char url[SLERMES_PATH_MAX * 2];
         const char *repo = src->taps[t].repo;
         const char *path = src->taps[t].path;
         if (path[0])
@@ -2181,7 +2181,7 @@ int github_source_search(github_source_t *src, const char *query, int limit,
             char nbuf[256]; snprintf(nbuf, sizeof(nbuf), "%s", name);
             for (char *p = nbuf; *p; p++) *p = (char)tolower((unsigned char)*p);
             if (!strstr(nbuf, qbuf)) continue;
-            char ident[HERMES_PATH_MAX];
+            char ident[SLERMES_PATH_MAX];
             if (strlen(path) > 0)
                 snprintf(ident, sizeof(ident), "%s/%s/%s", repo, path, name);
             else

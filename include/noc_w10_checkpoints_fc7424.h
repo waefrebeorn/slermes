@@ -8,7 +8,7 @@ extern "C" {
  * 1/0 for bool. cfg is the config object (or NULL). */
 int w10_checkpoints_fc7424_load_enabled(const struct json_t *cfg);
 /* PoP: w10_checkpoints_fc7424_resolve_enabled_ex @ tui_gateway/checkpoints.py:resolve_checkpoints_enabled
- * Explicit seam: env_value is the value of HERMES_TUI_CHECKPOINTS (NULL = unset).
+ * Explicit seam: env_value is the value of SLERMES_TUI_CHECKPOINTS (NULL = unset).
  * 1/0 for bool. */
 int w10_checkpoints_fc7424_resolve_enabled_ex(const struct json_t *cfg, const struct json_t *env_value);
 /* PoP: w10_checkpoints_fc7424_undo_hint_fields @ tui_gateway/checkpoints.py:undo_hint_fields

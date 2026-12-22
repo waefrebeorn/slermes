@@ -1,5 +1,5 @@
 /*
- * port_slack_cli.h -- pure helper ported from hermes_cli/slack_cli.py.
+ * port_slack_cli.h -- pure helper ported from slermes_cli/slack_cli.py.
  *
  * The slash-command discovery (slack_native_slashes -> the command registry
  * and plugin entries) stays in Python; the manifest assembly is here.

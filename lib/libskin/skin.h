@@ -3,9 +3,9 @@
 
 /*
  * libskin.h — Skin engine for data-driven CLI theming.
- * Replaces Python's skin engine (hermes_cli/skin_engine.py).
+ * Replaces Python's skin engine (slermes_cli/skin_engine.py).
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  *
  * A skin defines colors, symbols, branding, and formatting for every
  * display element.  Skins are loaded from JSON files.
@@ -15,7 +15,7 @@
  *   if (!s) s = skin_default(); // fallback
  *   const char *prompt = skin_get(s, "prompt");
  *   const char *color  = skin_get(s, "colors.banner");
- *   const char *brand  = skin_get_branding(s, "agent_name", "Hermes Agent");
+ *   const char *brand  = skin_get_branding(s, "agent_name", "Slermes Agent");
  *   skin_free(s);
  *
  * Colors support:
@@ -49,10 +49,10 @@
  *       "tool": "yellow"
  *     },
  *     "branding": {
- *       "agent_name": "Hermes Agent",
- *       "welcome": "Welcome to Hermes Agent! ...",
+ *       "agent_name": "Slermes Agent",
+ *       "welcome": "Welcome to Slermes Agent! ...",
  *       "goodbye": "Goodbye! ⚕",
- *       "response_label": " ⚕ Hermes ",
+ *       "response_label": " ⚕ Slermes ",
  *       "prompt_symbol": "❯",
  *       "help_header": "(^_^)? Available Commands"
  *     },

@@ -1,7 +1,7 @@
 /*
  * port_slack_cli.c
  *
- * Pure helper ported from hermes_cli/slack_cli.py.
+ * Pure helper ported from slermes_cli/slack_cli.py.
  *
  *   sl_build_full_manifest <- slack_cli.py:_build_full_manifest
  *
@@ -48,7 +48,7 @@ static int cmp_str(const void *a, const void *b);
  *  messaging_experience value is invalid (the Python raises ValueError).
  * =========================================================================== */
 
-/* PoP: sl_build_full_manifest @ hermes_cli/slack_cli.py:_build_full_manifest */
+/* PoP: sl_build_full_manifest @ slermes_cli/slack_cli.py:_build_full_manifest */
 char *sl_build_full_manifest(const char *bot_name, const char *bot_description,
                              int include_assistant, const char *messaging_experience,
                              const char *long_description,
@@ -94,14 +94,14 @@ char *sl_build_full_manifest(const char *bot_name, const char *bot_description,
 
     if (strcmp(mode, "assistant") == 0) {
         view_key = "assistant_view";
-        view_desc = "Chat with Hermes in threads and DMs.";
+        view_desc = "Chat with Slermes in threads and DMs.";
         view_field = "assistant_description";
         extra_scopes[n_extra_scopes++] = "assistant:write";
         extra_events[n_extra_events++] = "assistant_thread_context_changed";
         extra_events[n_extra_events++] = "assistant_thread_started";
     } else if (strcmp(mode, "agent") == 0) {
         view_key = "agent_view";
-        view_desc = "Chat with Hermes in Slack Messages.";
+        view_desc = "Chat with Slermes in Slack Messages.";
         view_field = "agent_description";
         extra_scopes[n_extra_scopes++] = "assistant:write";
         extra_events[n_extra_events++] = "app_context_changed";
@@ -131,7 +131,7 @@ char *sl_build_full_manifest(const char *bot_name, const char *bot_description,
     p += sprintf(p, "{\"_metadata\":{\"major_version\":1,\"minor_version\":1},");
     p += sprintf(p, "\"display_information\":{\"name\":\"%.*s\",\"description\":\"%.*s\","
                     "\"background_color\":\"#1a1a2e\"",
-                 35, name, 140, (desc[0] ? desc : "Your Hermes agent on Slack"));
+                 35, name, 140, (desc[0] ? desc : "Your Slermes agent on Slack"));
     if (long_description) {
         p += sprintf(p, ",\"long_description\":\"");
         for (const char *q = long_description; *q; q++) {

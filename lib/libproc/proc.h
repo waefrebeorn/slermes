@@ -5,7 +5,7 @@
  * libproc.h — Process monitoring via /proc filesystem.
  * Zero external deps. Replaces Python's psutil for Linux.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  *
  * Usage:
  *   proc_t p = {0};

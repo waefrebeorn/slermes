@@ -2,7 +2,7 @@
  * noc_w24_cli_c07d7e.h - C surface for upstream
  * plugins/google_meet/node/cli.py (gate w24_cli_c07d7e).
  *
- * The `hermes meet node ...` subcommand tree. The command handlers reach the
+ * The `slermes meet node ...` subcommand tree. The command handlers reach the
  * registry file, the node server and the network; every one of those is a seam.
  * What is ported here is what the CLI prints and returns around them: the
  * `_COMMANDS` dispatch table and its unknown-command refusal, the listing /
@@ -12,7 +12,7 @@
 #define W24_CLI_C07D7E_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -11,8 +11,8 @@
  *   CommandTokenSource.__call__    -> command_token_source_call
  *   build_command_token_provider   -> build_command_token_provider
  */
-#ifndef HERMES_AGENT_COMMAND_TOKEN_SOURCE_H
-#define HERMES_AGENT_COMMAND_TOKEN_SOURCE_H
+#ifndef SLERMES_AGENT_COMMAND_TOKEN_SOURCE_H
+#define SLERMES_AGENT_COMMAND_TOKEN_SOURCE_H
 
 #include <stddef.h>
 #include <pthread.h>
@@ -43,4 +43,4 @@ char *command_token_source_call(command_token_source_t *s);
 command_token_source_t *build_command_token_provider(const char *key_cmd,
                                                      const char *provider_label);
 
-#endif /* HERMES_AGENT_COMMAND_TOKEN_SOURCE_H */
+#endif /* SLERMES_AGENT_COMMAND_TOKEN_SOURCE_H */

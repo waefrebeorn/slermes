@@ -1,6 +1,6 @@
 /*
  * telegram_send_path_recovery.c -- real C11 port of the Telegram in-place
- * send-path recovery edge in upstream Hermes
+ * send-path recovery edge in upstream Slermes
  * plugins/platforms/telegram/telegram_send_path_recovery.py.
  *
  * PoP: w20_telegramse_1853c7_finalize @ plugins/platforms/telegram/telegram_send_path_recovery.py:TelegramSendPathRecoveryMixin._finalize_delivery_obligation
@@ -13,7 +13,7 @@
  * Python edge would perform (clear / status write / task create / replay /
  * redeliver), so the decisions are comparable without asyncio or a socket.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_telegramse_1853c7.h"
 
 #include <stdio.h>

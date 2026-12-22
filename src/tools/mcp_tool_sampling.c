@@ -1,12 +1,12 @@
 /*
- * mcp_tool_sampling.c — C home for upstream Hermes tools/mcp_tool_sampling.py.
+ * mcp_tool_sampling.c — C home for upstream Slermes tools/mcp_tool_sampling.py.
  * PoP: w10_mcptoolsa_facd26_parse_tool_call_arguments @ tools/mcp_tool_sampling.py:_parse_tool_call_arguments
  * PoP: w10_mcptoolsa_facd26_accepted_consent_content @ tools/mcp_tool_sampling.py:_accepted_consent_content
  * PoP: w10_mcptoolsa_facd26_format_elicitation_schema_summary @ tools/mcp_tool_sampling.py:_format_elicitation_schema_summary
  *
  * strip_unicode_tags() is identity on the ASCII fixture domain.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

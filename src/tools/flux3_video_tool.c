@@ -21,8 +21,8 @@
 #include "managed_gateway.h"
 #include "tool_backend.h"
 #include "port_auth_store.h"  /* get_provider_auth_state */
-#include "hermes_billing.h"  /* peek/read_nous_access_token */
-#include "hermes_gateway_session_context.h"  /* gw_session_is_messaging_surface */
+#include "slermes_billing.h"  /* peek/read_nous_access_token */
+#include "slermes_gateway_session_context.h"  /* gw_session_is_messaging_surface */
 #include "slermes_home.h"  /* slermes_home */
 #include "libhttp/http.h"  /* http_t, http_get, http_request, http_resp_t */
 #include "port_tools_flux3_video.h"  /* f3_error, f3_delivery_lead_in, f3_looks_like_local_path, etc. */
@@ -335,8 +335,8 @@ char *f3_call_gateway(const char *method, const char *url,
                       const char *json_body, double read_timeout) {
     /* Python: one HTTP round trip via httpx, with auth headers. */
     char auth_buf[4096];
-    const char *hermes_home = slermes_home();
-    if (managed_gateway_auth_headers(hermes_home, url, auth_buf, sizeof(auth_buf)) != 0) {
+    const char *home_dir = slermes_home();
+    if (managed_gateway_auth_headers(home_dir, url, auth_buf, sizeof(auth_buf)) != 0) {
         json_t *err = json_object();
         json_set(err, "error", json_string(F3_SIGN_IN_MESSAGE));
         char *out = json_serialize(err);

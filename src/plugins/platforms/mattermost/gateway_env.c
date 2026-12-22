@@ -1,9 +1,9 @@
 /*
- * gateway_env.c — real C port of upstream Hermes plugins/platforms/mattermost/gateway_env.py constant tables.
+ * gateway_env.c — real C port of upstream Slermes plugins/platforms/mattermost/gateway_env.py constant tables.
  * PoP: cn_21f12b8852_constants @ plugins/platforms/mattermost/gateway_env.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_21f12b8852.h"
 
 json_t *cn_21f12b8852_constants(void) {

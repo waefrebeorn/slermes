@@ -39,15 +39,15 @@
  *      self._write_runtime_status_safe -> BasePlatformAdapter writer (kwargs)
  *      runs._mark_shutdown_requested -> _api_runs._mark_shutdown_requested(self)
  *      runs._idempotency_capabilities -> _api_runs._idempotency_capabilities(self, store_type=...)
- *      config.load_config / config.cfg_get -> hermes_cli.config in-function import
+ *      config.load_config / config.cfg_get -> slermes_cli.config in-function import
  *      resolve_request_runtime_agent_kwargs -> claimed module sibling
  *      run._resolve_runtime_agent_kwargs_for_provider -> gateway.run fallback
- *      models.get_default_model_for_provider -> hermes_cli.models
- *      model_switch.resolve_effective_model -> hermes_cli.model_switch
+ *      models.get_default_model_for_provider -> slermes_cli.models
+ *      model_switch.resolve_effective_model -> slermes_cli.model_switch
  *      session_model_override_for   -> claimed adapter sibling
  *      resolve_model_name           -> claimed adapter sibling
- *      hermes_version               -> claimed module sibling _hermes_version
- *      auth.is_rate_limited_auth_error -> hermes_cli.auth
+ *      slermes_version               -> claimed module sibling _slermes_version
+ *      auth.is_rate_limited_auth_error -> slermes_cli.auth
  *      t                            -> agent.i18n.t(key, **kwargs)
  *      request_profile              -> _api_request_profile.get()
  *      web.json_response            -> aiohttp web.json_response(data, status=, headers=)
@@ -121,8 +121,8 @@ static const as2_flag AS2_STATIC_FEATURE_FLAGS[] = {
     {"reasoning_streaming",0,true,NULL},{"admin_config_rw",0,false,NULL},{"jobs_admin",0,false,NULL},
     {"memory_write_api",0,false,NULL},{"skills_api",0,true,NULL},{"audio_api",0,false,NULL},
     {"realtime_voice",0,false,NULL},
-    {"session_continuity_header",1,false,"X-Hermes-Session-Id"},
-    {"session_key_header",1,false,"X-Hermes-Session-Key"},
+    {"session_continuity_header",1,false,"X-Slermes-Session-Id"},
+    {"session_key_header",1,false,"X-Slermes-Session-Key"},
 };
 /* _CAPABILITY_ENDPOINTS: name -> (method, path[, feature]). */
 typedef struct { const char *name, *method, *path, *feature; } as2_endpoint;
@@ -1157,8 +1157,8 @@ static json_t *as2_turn_runtime_metadata(as2_env *e, const json_t *in) {
     const json_t *requested_runtime = json_obj_get(in, "requested_runtime");
     const char *route_source = json_get_str(in, "route_source", "");
     bool confirmed_runtime_lock = json_get_bool(in, "confirmed_runtime_lock", false);
-    /* runtime = dict(getattr(agent, "_hermes_api_runtime", {}) or {}) */
-    const json_t *har = agent ? json_obj_get(agent, "_hermes_api_runtime") : NULL;
+    /* runtime = dict(getattr(agent, "_slermes_api_runtime", {}) or {}) */
+    const json_t *har = agent ? json_obj_get(agent, "_slermes_api_runtime") : NULL;
     json_t *runtime = as2_truth(har) ? json_copy(har) : json_object();
     const json_t *raw_provider = agent ? json_obj_get(agent, "provider") : NULL;
     const json_t *raw_model = agent ? json_obj_get(agent, "model") : NULL;
@@ -1277,7 +1277,7 @@ static json_t *as2_finish_turn_result(as2_env *e, const json_t *in) {
 /* PoP @ gateway/platforms/api_server.py:_handle_health */
 static json_t *as2_handle_health(as2_env *e, const json_t *in) {
     (void)in;
-    json_t *ver = as2_seam_obj(e, "hermes_version");
+    json_t *ver = as2_seam_obj(e, "slermes_version");
     if (as2_is_raise(ver)) return ver;
     json_t *data = json_object();
     json_set(data, "status", json_string("ok"));
@@ -1316,7 +1316,7 @@ static json_t *as2_handle_models(as2_env *e, const json_t *in) {
         json_set(m, "id", json_string(model_name));
         json_set(m, "object", json_string("model"));
         json_set(m, "created", json_number(now_i));
-        json_set(m, "owned_by", json_string("hermes"));
+        json_set(m, "owned_by", json_string("slermes"));
         json_set(m, "permission", json_array());
         json_set(m, "root", json_string(model_name));
         json_set(m, "parent", json_null());
@@ -1334,7 +1334,7 @@ static json_t *as2_handle_models(as2_env *e, const json_t *in) {
             json_set(m, "id", json_string(alias));
             json_set(m, "object", json_string("model"));
             json_set(m, "created", json_number(now_i));
-            json_set(m, "owned_by", json_string("hermes"));
+            json_set(m, "owned_by", json_string("slermes"));
             json_set(m, "permission", json_array());
             json_set(m, "root", json_string(root));
             json_set(m, "parent", json_string(model_name));
@@ -1400,11 +1400,11 @@ static json_t *as2_handle_capabilities(as2_env *e, const json_t *in) {
     json_set(runtime, "tool_execution", json_string("server"));
     json_set(runtime, "split_runtime", json_bool(false));
     json_set(runtime, "description", json_string(
-        "The API server creates a server-side Hermes AIAgent; "
+        "The API server creates a server-side Slermes AIAgent; "
         "tools execute on the API-server host unless a future "
         "explicit split-runtime mode is enabled."));
     json_t *data = json_object();
-    json_set(data, "object", json_string("hermes.api_server.capabilities"));
+    json_set(data, "object", json_string("slermes.api_server.capabilities"));
     json_set(data, "platform", json_string("slermes-agent"));
     json_set(data, "model", json_string(as2_st_str(e, "model_name", "slermes-agent")));
     json_set(data, "auth", auth);

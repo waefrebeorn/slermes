@@ -13,7 +13,7 @@
  */
 #include "noc_w5_downloader_69e11a.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,6 +1,6 @@
 /*
  * noc_w30_updatecmdp_fa52e9_p2.h - C surface for upstream
- * hermes_cli/update_cmd_posix_pause.py (gate w30_updatecmdp_fa52e9_p2).
+ * slermes_cli/update_cmd_posix_pause.py (gate w30_updatecmdp_fa52e9_p2).
  *
  * The naming, drain-ACK, supervisor-attribution, left-running and refusal
  * surfaces of the POSIX pause: what a paused set is called, whether a gateway
@@ -15,7 +15,7 @@
 #define NOC_W30_UPDATE_CMDP_FA52E9_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

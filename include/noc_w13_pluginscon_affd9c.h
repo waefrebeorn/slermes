@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w13_pluginscon_affd9c_mcp_envelope @ hermes_cli/plugins_context.py:PluginContext._mcp_envelope */
+/* PoP: w13_pluginscon_affd9c_mcp_envelope @ slermes_cli/plugins_context.py:PluginContext._mcp_envelope */
 struct json_t *w13_pluginscon_affd9c_mcp_envelope(const struct json_t *in);
 
 #ifdef __cplusplus

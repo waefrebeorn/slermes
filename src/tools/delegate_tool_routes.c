@@ -1,5 +1,5 @@
 /*
- * delegate_tool_routes.c - C home for upstream Hermes tools/delegate_tool_routes.py.
+ * delegate_tool_routes.c - C home for upstream Slermes tools/delegate_tool_routes.py.
  * PoP: w14_delegateto_56c3a1_param_error @ tools/delegate_tool_routes.py:_param_error
  * PoP: w14_delegateto_56c3a1_clean_route @ tools/delegate_tool_routes.py:_clean_route
  * PoP: w14_delegateto_56c3a1_with_inherited_fallback @ tools/delegate_tool_routes.py:_with_inherited_fallback
@@ -10,7 +10,7 @@
  * Provider lookup, credential resolution and profile scopes are injected as
  * JSON; only deterministic validation/projection lives here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

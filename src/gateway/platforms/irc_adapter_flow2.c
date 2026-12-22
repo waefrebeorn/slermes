@@ -15,7 +15,7 @@
  * methods, Platform enum construction, coerce_port, _get_scoped_secret, the
  * platform_registry import + lookup, asyncio Event/open_connection/sleep/
  * create_task/get_running_loop, the stream/event doubles, t (i18n), cancel_task,
- * logger, the hermes_cli.setup / setup_platforms wizard functions, builtin
+ * logger, the slermes_cli.setup / setup_platforms wizard functions, builtin
  * print, and ctx.register_platform) are SEAMED.
  *
  * Universal seam: every SEAMED call enters through ONE callback
@@ -72,12 +72,12 @@
  *   t                         i18n t(key)
  *   logger.error / logger.info / logger.warning   logger.<level>(fmt, *args)
  *   print                     builtin print() (bare; args [])
- *   print_header / print_info / print_warning / print_success   hermes_cli
- *   prompt                    hermes_cli prompt(question, default= / password=)
- *   prompt_yes_no             hermes_cli prompt_yes_no(question, default)
- *   save_env_value            hermes_cli save_env_value(key, value)
- *   get_env_value             hermes_cli get_env_value(key)
- *   declines_reconfigure      hermes_cli declines_reconfigure(label, question, *env_vars)
+ *   print_header / print_info / print_warning / print_success   slermes_cli
+ *   prompt                    slermes_cli prompt(question, default= / password=)
+ *   prompt_yes_no             slermes_cli prompt_yes_no(question, default)
+ *   save_env_value            slermes_cli save_env_value(key, value)
+ *   get_env_value             slermes_cli get_env_value(key)
+ *   declines_reconfigure      slermes_cli declines_reconfigure(label, question, *env_vars)
  *   ctx.register_platform     ctx.register_platform(**kwargs)
  *
  * Representation contract (shared with tests/oracle_irc_adapter_flow2.py):
@@ -127,7 +127,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -644,8 +644,8 @@ static json_t *irc2_adapter_init_c(irc2_ctx_t *ctx, const json_t *config) {
     json_free(def_port);
     if (irc2_is_raise(port)) { json_free(def_empty); json_free(extra); return port; }
     irc2_set_self(ctx, "port", port);
-    /* self.nickname = _env_or_extra(extra, "IRC_NICKNAME", "nickname", "hermes-bot") */
-    json_t *def_nick = json_string("hermes-bot");
+    /* self.nickname = _env_or_extra(extra, "IRC_NICKNAME", "nickname", "slermes-bot") */
+    json_t *def_nick = json_string("slermes-bot");
     json_t *nick = irc2_env_or_extra(ctx, extra, "IRC_NICKNAME", "nickname", def_nick);
     json_free(def_nick);
     if (irc2_is_raise(nick)) { json_free(def_empty); json_free(extra); return nick; }
@@ -997,13 +997,13 @@ static json_t *irc2_connect(irc2_ctx_t *ctx, const json_t *args) {
         IA2_PROP(r);
         json_free(r);
     }
-    /* await self._send_raw(f"USER {nickname} 0 * :Hermes Agent") */
+    /* await self._send_raw(f"USER {nickname} 0 * :Slermes Agent") */
     const json_t *nick3 = irc2_req(ctx, "IRCAdapter", "nickname", &err);
     if (err) return err;
     {
         char *s = irc2_pystr(nick3);
         char *line = malloc(strlen(s) + 32);
-        sprintf(line, "USER %s 0 * :Hermes Agent", s);
+        sprintf(line, "USER %s 0 * :Slermes Agent", s);
         free(s);
         json_t *r = irc2_send_raw(ctx, line);
         free(line);
@@ -1224,7 +1224,7 @@ static json_t *irc2_interactive_setup(irc2_ctx_t *ctx, const json_t *args) {
     if (declines) { json_free(existing_server); return json_null(); }
     /* info(two lines) */
     json_t *lines1 = json_array();
-    json_append(lines1, json_string("Connect Hermes to an IRC network. Uses Python stdlib \xe2\x80\x94 no extra packages needed."));
+    json_append(lines1, json_string("Connect Slermes to an IRC network. Uses Python stdlib \xe2\x80\x94 no extra packages needed."));
     json_append(lines1, json_string("   Works with Libera.Chat, OFTC, your own ZNC/InspIRCd, etc."));
     r = irc2_info_c(ctx, lines1);
     json_free(lines1);
@@ -1309,7 +1309,7 @@ static json_t *irc2_interactive_setup(irc2_ctx_t *ctx, const json_t *args) {
         IA2_PROP(gv);
         json_t *deflt = irc2_truthy(gv) ? json_copy(gv) : json_string("");
         json_free(gv);
-        json_t *lbl = json_string("Bot nickname (e.g. hermes-bot)");
+        json_t *lbl = json_string("Bot nickname (e.g. slermes-bot)");
         json_t *envn = json_string("IRC_NICKNAME");
         json_t *whatn = json_string("Nickname");
         json_t *req = irc2__required_c(ctx, lbl, envn, deflt, whatn);
@@ -1325,7 +1325,7 @@ static json_t *irc2_interactive_setup(irc2_ctx_t *ctx, const json_t *args) {
         IA2_PROP(gv);
         json_t *deflt = irc2_truthy(gv) ? json_copy(gv) : json_string("");
         json_free(gv);
-        json_t *lbl = json_string("Channel to join (e.g. #hermes \xe2\x80\x94 comma-separate for multiple)");
+        json_t *lbl = json_string("Channel to join (e.g. #slermes \xe2\x80\x94 comma-separate for multiple)");
         json_t *envn = json_string("IRC_CHANNEL");
         json_t *whatn = json_string("Channel");
         json_t *req = irc2__required_c(ctx, lbl, envn, deflt, whatn);
@@ -1443,9 +1443,9 @@ static json_t *irc2_interactive_setup(irc2_ctx_t *ctx, const json_t *args) {
     /* print() */
     r = irc2_print(ctx); IA2_PROP(r); json_free(r);
     /* print_success / print_info finale */
-    r = irc2_print_text(ctx, "print_success", "IRC configuration saved to ~/.hermes/.env");
+    r = irc2_print_text(ctx, "print_success", "IRC configuration saved to ~/.slermes/.env");
     IA2_PROP(r); json_free(r);
-    r = irc2_print_text(ctx, "print_info", "Restart the gateway for changes to take effect: hermes gateway restart");
+    r = irc2_print_text(ctx, "print_info", "Restart the gateway for changes to take effect: slermes gateway restart");
     IA2_PROP(r); json_free(r);
     return json_null();
 }
@@ -1532,8 +1532,8 @@ static json_t *irc2_register(irc2_ctx_t *ctx, const json_t *args) {
     if (irc2_is_none(ctxv)) return irc2_attr_err("NoneType", "register_platform");
     json_t *kw = json_object();
     irc2_set_s(kw, "name", "irc");
-    irc2_set_s(kw, "dashboard_description", "Relay messages between an IRC channel (or DMs) and Hermes.");
-    irc2_set_s(kw, "docs_url", "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/irc");
+    irc2_set_s(kw, "dashboard_description", "Relay messages between an IRC channel (or DMs) and Slermes.");
+    irc2_set_s(kw, "docs_url", "https://slermes-agent.nousresearch.com/docs/user-guide/messaging/irc");
     irc2_set_s(kw, "label", "IRC");
     json_t *af = json_object(); irc2_set_s(af, "__cls__", "IRCAdapter");
     json_set(kw, "adapter_factory", af);

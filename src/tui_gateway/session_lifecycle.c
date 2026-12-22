@@ -1,5 +1,5 @@
 /*
- * session_lifecycle.c — C home for upstream Hermes tui_gateway/session_lifecycle.py.
+ * session_lifecycle.c — C home for upstream Slermes tui_gateway/session_lifecycle.py.
  *
  * PoP: w18_sessionlif_2e5c9b_lease_metadata @ tui_gateway/session_lifecycle.py:_lease_metadata
  * PoP: w18_sessionlif_2e5c9b_is_gateway_owned_source @ tui_gateway/session_lifecycle.py:_is_gateway_owned_source

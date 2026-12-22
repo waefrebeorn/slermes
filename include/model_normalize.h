@@ -1,13 +1,13 @@
 /*
  * model_normalize.h — per-provider model-name normalization (PoP port).
  *
- * Faithful C port of hermes_cli/model_normalize.py. All functions that
+ * Faithful C port of slermes_cli/model_normalize.py. All functions that
  * return a new string use malloc (caller frees); the deepseek mapper returns
- * a static string. Provider ids should be Hermes-canonical (the module
+ * a static string. Provider ids should be Slermes-canonical (the module
  * resolves aliases itself via model_normalize_provider from model_catalog).
  */
-#ifndef HERMES_MODEL_NORMALIZE_H
-#define HERMES_MODEL_NORMALIZE_H
+#ifndef SLERMES_MODEL_NORMALIZE_H
+#define SLERMES_MODEL_NORMALIZE_H
 
 #include <stddef.h>
 
@@ -39,4 +39,4 @@ char *model_normalize_for_provider(const char *model_input, const char *target_p
 #ifdef __cplusplus
 }
 #endif
-#endif /* HERMES_MODEL_NORMALIZE_H */
+#endif /* SLERMES_MODEL_NORMALIZE_H */

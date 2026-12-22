@@ -6,7 +6,7 @@
  * PoP: w10_checkpoints_fc7424_resolve_enabled_ex @ tui_gateway/checkpoints.py:resolve_checkpoints_enabled
  * PoP: w10_checkpoints_fc7424_undo_hint_fields @ tui_gateway/checkpoints.py:undo_hint_fields
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w10_checkpoints_fc7424.h"
 #include <string.h>

@@ -4,9 +4,9 @@
  * C implementations for name parity.
  */
 
-#include "hermes_logger.h"
-#include "hermes_gateway_core.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_gateway_core.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,7 +20,7 @@
  */
 static int get_inbound_media_max_bytes(void)
 {
-    const char* env = getenv("HERMES_MAX_MEDIA_BYTES");
+    const char* env = getenv("SLERMES_MAX_MEDIA_BYTES");
     if (env) {
         int val = atoi(env);
         if (val > 0) return val;
@@ -59,14 +59,14 @@ json_t* read_httpx_body_with_limit(const char* body_data, size_t body_len, const
     if (content_length_header) {
         long content_len = atol(content_length_header);
         if (content_len > max_bytes) {
-            hermes_log(LOG_WARNING, "port", "Content-Length %ld exceeds max %d", content_len, max_bytes);
+            slermes_log(LOG_WARNING, "port", "Content-Length %ld exceeds max %d", content_len, max_bytes);
             return NULL;
         }
     }
 
     /* Check actual body length */
     if (body_len > (size_t)max_bytes) {
-        hermes_log(LOG_WARNING, "port", "Body length %zu exceeds max %d", body_len, max_bytes);
+        slermes_log(LOG_WARNING, "port", "Body length %zu exceeds max %d", body_len, max_bytes);
         return NULL;
     }
 

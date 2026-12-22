@@ -1,5 +1,5 @@
 /*
- * camofox_state.c — Hermes-managed Camofox browser state helpers.
+ * camofox_state.c — Slermes-managed Camofox browser state helpers.
  *
  * Port of Python tools/browser_camofox_state.py.
  *
@@ -16,21 +16,21 @@
 #include <errno.h>
 
 /* Port of Python tools/browser_camofox_state.py:get_camofox_state_dir(). */
-const char *get_camofox_state_dir(const char *hermes_home, char out_path[CAMOFOX_PATH_MAX])
+const char *get_camofox_state_dir(const char *slermes_home, char out_path[CAMOFOX_PATH_MAX])
 {
-    if (!hermes_home || !out_path)
+    if (!slermes_home || !out_path)
         return NULL;
     snprintf(out_path, CAMOFOX_PATH_MAX, "%s/%s/%s",
-             hermes_home, CAMOFOX_STATE_DIR_NAME, CAMOFOX_STATE_SUBDIR);
+             slermes_home, CAMOFOX_STATE_DIR_NAME, CAMOFOX_STATE_SUBDIR);
     return out_path;
 }
 
-bool camofox_gen_identity(const char *hermes_home,
+bool camofox_gen_identity(const char *slermes_home,
                            const char *task_id,
                            char out_user_id[CAMOFOX_USER_ID_MAX],
                            char out_session_key[CAMOFOX_SESSION_KEY_MAX])
 {
-    if (!hermes_home) {
+    if (!slermes_home) {
         if (out_user_id) out_user_id[0] = '\0';
         if (out_session_key) out_session_key[0] = '\0';
         return false;
@@ -42,7 +42,7 @@ bool camofox_gen_identity(const char *hermes_home,
     /* Build namespace and name strings */
     char scope_root[CAMOFOX_PATH_MAX];
     snprintf(scope_root, sizeof(scope_root), "%s/%s/%s",
-             hermes_home, CAMOFOX_STATE_DIR_NAME, CAMOFOX_STATE_SUBDIR);
+             slermes_home, CAMOFOX_STATE_DIR_NAME, CAMOFOX_STATE_SUBDIR);
 
     /* Generate user_id: UUID5(camofox-user:<scope_root>), first 10 hex chars */
     char user_name[CAMOFOX_PATH_MAX + 32];
@@ -55,7 +55,7 @@ bool camofox_gen_identity(const char *hermes_home,
         return false;
     }
 
-    /* Extract first 10 hex chars (skip "hermes_" prefix in output) */
+    /* Extract first 10 hex chars (skip "slermes_" prefix in output) */
     if (out_user_id) {
         /* Copy first 10 non-hyphen hex chars from the UUID */
         int dst = 0;
@@ -67,7 +67,7 @@ bool camofox_gen_identity(const char *hermes_home,
             char c = user_uuid_str[src];
             if (c != '-') {
                 out_user_id[dst++] = c;
-                if (dst - 7 >= 10) break;  /* 10 hex chars after "hermes_" */
+                if (dst - 7 >= 10) break;  /* 10 hex chars after "slermes_" */
             }
         }
         out_user_id[dst] = '\0';
@@ -106,9 +106,9 @@ bool camofox_gen_identity(const char *hermes_home,
 
 /* ── Session Persistence ─────────────────────────────────────── */
 
-static bool ensure_session_dir(const char *hermes_home) {
+static bool ensure_session_dir(const char *slermes_home) {
     char dir[CAMOFOX_PATH_MAX];
-    const char *base = get_camofox_state_dir(hermes_home, dir);
+    const char *base = get_camofox_state_dir(slermes_home, dir);
     if (!base) return false;
 
     /* Create directory chain: every component including the final one */
@@ -145,28 +145,28 @@ static bool ensure_session_dir(const char *hermes_home) {
     return true;
 }
 
-static char *session_file_path(const char *hermes_home,
+static char *session_file_path(const char *slermes_home,
                                 const char *task_id,
                                 char out[CAMOFOX_PATH_MAX]) {
-    const char *base = get_camofox_state_dir(hermes_home, out);
+    const char *base = get_camofox_state_dir(slermes_home, out);
     if (!base) return NULL;
     size_t len = strlen(out);
     snprintf(out + len, CAMOFOX_PATH_MAX - len, "/sessions/%s.json", task_id);
     return out;
 }
 
-bool camofox_save_session(const char *hermes_home,
+bool camofox_save_session(const char *slermes_home,
                            const char *task_id,
                            const char *cdp_url) {
-    if (!hermes_home || !task_id || !cdp_url) return false;
-    if (!ensure_session_dir(hermes_home)) return false;
+    if (!slermes_home || !task_id || !cdp_url) return false;
+    if (!ensure_session_dir(slermes_home)) return false;
 
     char path[CAMOFOX_PATH_MAX];
-    if (!session_file_path(hermes_home, task_id, path)) return false;
+    if (!session_file_path(slermes_home, task_id, path)) return false;
 
     char user_id[CAMOFOX_USER_ID_MAX] = "";
     char session_key[CAMOFOX_SESSION_KEY_MAX] = "";
-    camofox_gen_identity(hermes_home, task_id, user_id, session_key);
+    camofox_gen_identity(slermes_home, task_id, user_id, session_key);
 
     /* Build JSON: {"cdp_url":"...","user_id":"...","session_key":"...","task_id":"..."} */
     char json[4096];
@@ -184,16 +184,16 @@ bool camofox_save_session(const char *hermes_home,
     return written == (size_t)n;
 }
 
-bool camofox_load_session(const char *hermes_home,
+bool camofox_load_session(const char *slermes_home,
                            const char *task_id,
                            char out_cdp_url[CAMOFOX_PATH_MAX]) {
-    if (!hermes_home || !task_id || !out_cdp_url) {
+    if (!slermes_home || !task_id || !out_cdp_url) {
         if (out_cdp_url) out_cdp_url[0] = '\0';
         return false;
     }
 
     char path[CAMOFOX_PATH_MAX];
-    if (!session_file_path(hermes_home, task_id, path)) return false;
+    if (!session_file_path(slermes_home, task_id, path)) return false;
 
     FILE *f = fopen(path, "r");
     if (!f) { out_cdp_url[0] = '\0'; return false; }
@@ -217,16 +217,16 @@ bool camofox_load_session(const char *hermes_home,
     return dst > 0;
 }
 
-bool camofox_delete_session(const char *hermes_home,
+bool camofox_delete_session(const char *slermes_home,
                              const char *task_id) {
-    if (!hermes_home || !task_id) return false;
+    if (!slermes_home || !task_id) return false;
     char path[CAMOFOX_PATH_MAX];
-    if (!session_file_path(hermes_home, task_id, path)) return false;
+    if (!session_file_path(slermes_home, task_id, path)) return false;
     return unlink(path) == 0 || errno == ENOENT;
 }
 
 /* Tool-facing alias for get_camofox_state_dir(). */
-const char *camofox_state_dir(const char *hermes_home, char out_path[CAMOFOX_PATH_MAX])
+const char *camofox_state_dir(const char *slermes_home, char out_path[CAMOFOX_PATH_MAX])
 {
-    return get_camofox_state_dir(hermes_home, out_path);
+    return get_camofox_state_dir(slermes_home, out_path);
 }

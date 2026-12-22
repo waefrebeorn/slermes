@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"   /* json_t */
+#include "slermes_json.h"   /* json_t */
 #include "gateway_status_paths.h"
 #include "gateway_status_proc.h"
 

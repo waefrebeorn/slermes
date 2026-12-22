@@ -147,9 +147,9 @@ void window_set_deep_link_callback(window_t *w, deep_link_cb cb) {
 
 bool window_handle_deep_link(window_t *w, const char *url) {
     (void)w;
-    if (!url || strncmp(url, "hermes://", 9) != 0) return false;
+    if (!url || strncmp(url, "slermes://", 9) != 0) return false;
 
-    /* Parse hermes://action?params */
+    /* Parse slermes://action?params */
     const char *action = url + 9;
     const char *params = strchr(action, '?');
     if (params) {

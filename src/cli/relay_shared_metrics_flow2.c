@@ -1,5 +1,5 @@
 /* relay_shared_metrics_flow2.c — FLOW + leaf port of the UNCLAIMED remainder of
- * hermes_cli/observability/relay_shared_metrics.py (the claimed siblings live in
+ * slermes_cli/observability/relay_shared_metrics.py (the claimed siblings live in
  * relay_shared_metrics.c / relay_shared_metrics_flow.c / _gaps and are SEAMED
  * here through the injected universal seam rsm2_io_t).
  *
@@ -47,7 +47,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -262,7 +262,7 @@ static char *rsm2_strip_lower(const char *s)
 /* ══════════════════════════════════════════════════════════════════════════
  * 1. _text
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_text_field @ hermes_cli/observability/relay_shared_metrics.py:_text */
+/* PoP: rsm2_text_field @ slermes_cli/observability/relay_shared_metrics.py:_text */
 static json_t *rsm2_text_field(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)io; (void)st;
@@ -275,7 +275,7 @@ static json_t *rsm2_text_field(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 2. _elapsed_ms  — max(0, (monotonic_ns() - started_ns) // 1_000_000)
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_elapsed_ms @ hermes_cli/observability/relay_shared_metrics.py:_elapsed_ms */
+/* PoP: rsm2_elapsed_ms @ slermes_cli/observability/relay_shared_metrics.py:_elapsed_ms */
 static json_t *rsm2_elapsed_ms(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -293,7 +293,7 @@ static json_t *rsm2_elapsed_ms(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 3. _scope_handle — task.handle if task is not None else session.relay_session.handle
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_scope_handle @ hermes_cli/observability/relay_shared_metrics.py:_scope_handle */
+/* PoP: rsm2_scope_handle @ slermes_cli/observability/relay_shared_metrics.py:_scope_handle */
 static json_t *rsm2_scope_handle(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)io; (void)st;
@@ -308,7 +308,7 @@ static json_t *rsm2_scope_handle(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 4. _sole — the single identity-distinct element, else None
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_sole @ hermes_cli/observability/relay_shared_metrics.py:_sole */
+/* PoP: rsm2_sole @ slermes_cli/observability/relay_shared_metrics.py:_sole */
 static json_t *rsm2_sole(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)io; (void)st;
@@ -326,7 +326,7 @@ static json_t *rsm2_sole(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 5. _forget — drop key from index only while it still points at owner
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_forget @ hermes_cli/observability/relay_shared_metrics.py:_forget */
+/* PoP: rsm2_forget @ slermes_cli/observability/relay_shared_metrics.py:_forget */
 static json_t *rsm2_forget(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)io;
@@ -343,7 +343,7 @@ static json_t *rsm2_forget(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 6. _task_parent_handle
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_task_parent_handle @ hermes_cli/observability/relay_shared_metrics.py:_task_parent_handle */
+/* PoP: rsm2_task_parent_handle @ slermes_cli/observability/relay_shared_metrics.py:_task_parent_handle */
 static json_t *rsm2_task_parent_handle(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -379,7 +379,7 @@ static json_t *rsm2_task_parent_handle(rsm2_io_t *io, const json_t *in, json_t *
 /* ══════════════════════════════════════════════════════════════════════════
  * 7. _with_launch_entrypoint
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_with_launch_entrypoint @ hermes_cli/observability/relay_shared_metrics.py:_with_launch_entrypoint */
+/* PoP: rsm2_with_launch_entrypoint @ slermes_cli/observability/relay_shared_metrics.py:_with_launch_entrypoint */
 static json_t *rsm2_with_launch_entrypoint(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -406,7 +406,7 @@ static json_t *rsm2_with_launch_entrypoint(rsm2_io_t *io, const json_t *in, json
     if (!single) return rsm2_copy_or_null(event);
 
     json_t *ga = json_object();
-    rsm2_arg_s(ga, "name", "HERMES_SESSION_SOURCE");
+    rsm2_arg_s(ga, "name", "SLERMES_SESSION_SOURCE");
     rsm2_arg_s(ga, "default", "");
     json_t *env = rsm2_call(io, "get_session_env", ga);
     if (rsm2_is_raise(env)) return env;
@@ -425,7 +425,7 @@ static json_t *rsm2_with_launch_entrypoint(rsm2_io_t *io, const json_t *in, json
 /* ══════════════════════════════════════════════════════════════════════════
  * 8. _cold_key (staticmethod) — get_conversation_context() or session_id
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_cold_key @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._cold_key */
+/* PoP: rsm2_cold_key @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._cold_key */
 static json_t *rsm2_cold_key(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -439,7 +439,7 @@ static json_t *rsm2_cold_key(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 9. _process_marks_admitted — turn is None or turn.relay_enabled
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_process_marks_admitted @ hermes_cli/observability/relay_shared_metrics.py:_process_marks_admitted */
+/* PoP: rsm2_process_marks_admitted @ slermes_cli/observability/relay_shared_metrics.py:_process_marks_admitted */
 static json_t *rsm2_process_marks_admitted(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)in; (void)st;
@@ -460,7 +460,7 @@ static json_t *rsm2_process_marks_admitted(rsm2_io_t *io, const json_t *in, json
 /* ══════════════════════════════════════════════════════════════════════════
  * 10. _raw_config — read_raw_config_readonly() or {}
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_raw_config @ hermes_cli/observability/relay_shared_metrics.py:_raw_config */
+/* PoP: rsm2_raw_config @ slermes_cli/observability/relay_shared_metrics.py:_raw_config */
 static json_t *rsm2_raw_config(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)in; (void)st;
@@ -473,7 +473,7 @@ static json_t *rsm2_raw_config(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 11. _resolved_send_config — resolve_send_config(_raw_config())
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_resolved_send_config @ hermes_cli/observability/relay_shared_metrics.py:_resolved_send_config */
+/* PoP: rsm2_resolved_send_config @ slermes_cli/observability/relay_shared_metrics.py:_resolved_send_config */
 static json_t *rsm2_resolved_send_config(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     json_t *cfg = rsm2_raw_config(io, in, st);   /* REAL composition */
@@ -501,7 +501,7 @@ static json_t *rsm2_guarded_core(rsm2_io_t *io, const char *message,
     }
     return r;
 }
-/* PoP: rsm2_guarded @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._guarded */
+/* PoP: rsm2_guarded @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._guarded */
 static json_t *rsm2_guarded(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -535,7 +535,7 @@ static json_t *rsm2_with_scope_stack_core(rsm2_io_t *io, const json_t *callback,
     json_free(gs);
     return rsm2_invoke_callable(io, callback, args_arr, kwargs_obj);
 }
-/* PoP: rsm2_with_scope_stack @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._with_scope_stack */
+/* PoP: rsm2_with_scope_stack @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._with_scope_stack */
 static json_t *rsm2_with_scope_stack(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -556,14 +556,14 @@ static json_t *rsm2_with_scope_stack(rsm2_io_t *io, const json_t *in, json_t *st
 /* ══════════════════════════════════════════════════════════════════════════
  * 14. _emit_rows — guarded mark per row (process mark when session is None)
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_emit_rows @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._emit_rows */
+/* PoP: rsm2_emit_rows @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._emit_rows */
 static json_t *rsm2_emit_rows(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
     const json_t *session = rsm2_get(in, "session");
     const json_t *rows = rsm2_get(in, "rows");
     bool has_session = !rsm2_is_null(session);
-    const char *msg = "Hermes shared-metrics efficiency mark failed";
+    const char *msg = "Slermes shared-metrics efficiency mark failed";
     if (!rsm2_is_arr(rows)) return NULL;
     for (size_t i = 0; i < rows->c.count; i++) {
         const json_t *row = rows->c.items[i];
@@ -593,7 +593,7 @@ static json_t *rsm2_emit_rows(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 15. _any_session — _task_session(event, allow_task_id_fallback=True) or _session(event)
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_any_session @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._any_session */
+/* PoP: rsm2_any_session @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._any_session */
 static json_t *rsm2_any_session(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -613,7 +613,7 @@ static json_t *rsm2_any_session(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 16. _task_pair — resolve (session, task); start opens a missing task
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_task_pair @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._task_pair */
+/* PoP: rsm2_task_pair @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._task_pair */
 static json_t *rsm2_task_pair(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -661,7 +661,7 @@ static json_t *rsm2_task_pair(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 17. _abort_session — mark closing; system-abort open tasks
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_abort_session @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._abort_session */
+/* PoP: rsm2_abort_session @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._abort_session */
 static json_t *rsm2_abort_session(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     json_t *session = rsm2_get(st, "session");
@@ -706,7 +706,7 @@ static json_t *rsm2_abort_session(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 18. start_user_turn — task = start_task(event); task.cost.user_turn = True
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_start_user_turn @ hermes_cli/observability/relay_shared_metrics.py:_Runtime.start_user_turn */
+/* PoP: rsm2_start_user_turn @ slermes_cli/observability/relay_shared_metrics.py:_Runtime.start_user_turn */
 static json_t *rsm2_start_user_turn(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     const json_t *event = rsm2_get(in, "event");
@@ -725,7 +725,7 @@ static json_t *rsm2_start_user_turn(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 19. _deregister — _safe(deregister, name); release_managed_execution; flag
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_deregister @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._deregister */
+/* PoP: rsm2_deregister @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._deregister */
 static json_t *rsm2_deregister(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)in;
@@ -781,7 +781,7 @@ static json_t *rsm2_join_send_thread_core(rsm2_io_t *io, json_t *st, double time
     json_free(jr);
     return NULL;
 }
-/* PoP: rsm2_join_send_thread @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._join_send_thread */
+/* PoP: rsm2_join_send_thread @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._join_send_thread */
 static json_t *rsm2_join_send_thread(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     double timeout = rsm2_num(in, "timeout", 2.0);
@@ -791,7 +791,7 @@ static json_t *rsm2_join_send_thread(rsm2_io_t *io, const json_t *in, json_t *st
 /* ══════════════════════════════════════════════════════════════════════════
  * 21. _release — _join_send_thread(); suppress(Exception) atexit.unregister
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_release @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._release */
+/* PoP: rsm2_release @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._release */
 static json_t *rsm2_release(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)in;
@@ -817,7 +817,7 @@ static json_t *rsm2_release(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 22. _lineage_spent — lineages[lineage_of.get(session_id, "")].spent or None
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_lineage_spent @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._lineage_spent */
+/* PoP: rsm2_lineage_spent @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._lineage_spent */
 static json_t *rsm2_lineage_spent(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)io;
@@ -834,7 +834,7 @@ static json_t *rsm2_lineage_spent(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 23. _close_child_session — close_session({session_id}) when child id present
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_close_child_session @ hermes_cli/observability/relay_shared_metrics.py:_close_child_session */
+/* PoP: rsm2_close_child_session @ slermes_cli/observability/relay_shared_metrics.py:_close_child_session */
 static json_t *rsm2_close_child_session(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -878,7 +878,7 @@ static json_t *rsm2_rt_safe(rsm2_io_t *io, const json_t *runtime, const char *cb
 /* ══════════════════════════════════════════════════════════════════════════
  * 24. _run_task_hook — enabled gate; _get_runtime; _safe(getattr(rt, method))
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_run_task_hook @ hermes_cli/observability/relay_shared_metrics.py:_run_task_hook */
+/* PoP: rsm2_run_task_hook @ slermes_cli/observability/relay_shared_metrics.py:_run_task_hook */
 static json_t *rsm2_run_task_hook(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -908,7 +908,7 @@ static json_t *rsm2_run_task_hook(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 25. record_process_mark (module) — enabled + admitted gates; _get_runtime; _safe
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_record_process_mark @ hermes_cli/observability/relay_shared_metrics.py:record_process_mark */
+/* PoP: rsm2_record_process_mark @ slermes_cli/observability/relay_shared_metrics.py:record_process_mark */
 static json_t *rsm2_record_process_mark(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -941,7 +941,7 @@ static json_t *rsm2_record_process_mark(rsm2_io_t *io, const json_t *in, json_t 
 /* ══════════════════════════════════════════════════════════════════════════
  * 26. record_process_marks_saved (module) — gates; len(marks) fallback; _safe or 0
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_record_process_marks_saved @ hermes_cli/observability/relay_shared_metrics.py:record_process_marks_saved */
+/* PoP: rsm2_record_process_marks_saved @ slermes_cli/observability/relay_shared_metrics.py:record_process_marks_saved */
 static json_t *rsm2_record_process_marks_saved(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -977,7 +977,7 @@ static json_t *rsm2_record_process_marks_saved(rsm2_io_t *io, const json_t *in, 
 /* ══════════════════════════════════════════════════════════════════════════
  * 27. close_session_run — session_id + enabled gates; registry lookup; _safe
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_close_session_run @ hermes_cli/observability/relay_shared_metrics.py:close_session_run */
+/* PoP: rsm2_close_session_run @ slermes_cli/observability/relay_shared_metrics.py:close_session_run */
 static json_t *rsm2_close_session_run(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     const char *session_id = json_get_str(in, "session_id", "");
@@ -1007,7 +1007,7 @@ static json_t *rsm2_close_session_run(rsm2_io_t *io, const json_t *in, json_t *s
 /* ══════════════════════════════════════════════════════════════════════════
  * 28. rotate_segment (module) — id guards + enabled; registry lookup; _safe
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_rotate_segment @ hermes_cli/observability/relay_shared_metrics.py:rotate_segment */
+/* PoP: rsm2_rotate_segment @ slermes_cli/observability/relay_shared_metrics.py:rotate_segment */
 static json_t *rsm2_rotate_segment(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     const char *old_id = json_get_str(in, "old_session_id", "");
@@ -1037,7 +1037,7 @@ static json_t *rsm2_rotate_segment(rsm2_io_t *io, const json_t *in, json_t *st)
 /* ══════════════════════════════════════════════════════════════════════════
  * 29. shutdown_runtimes — filter live runtimes; _safe(shutdown) each
  * ══════════════════════════════════════════════════════════════════════════ */
-/* PoP: rsm2_shutdown_runtimes @ hermes_cli/observability/relay_shared_metrics.py:shutdown_runtimes */
+/* PoP: rsm2_shutdown_runtimes @ slermes_cli/observability/relay_shared_metrics.py:shutdown_runtimes */
 static json_t *rsm2_shutdown_runtimes(rsm2_io_t *io, const json_t *in, json_t *st)
 {
     (void)in;

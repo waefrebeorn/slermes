@@ -10,7 +10,7 @@
 #define SLERMES_BOT_MODE_DM_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -61,7 +61,7 @@ char *message_agent_tool(const char *target, const char *message,
                          const bot_mode_dm_agent_vtab_t *agent);
 
 /* Roster helpers (exposed for the oracle twin). */
-char *bot_mode_dm_hermes_root(const char *home, char *out, size_t n);   /* _hermes_root */
+char *bot_mode_dm_slermes_root(const char *home, char *out, size_t n);   /* _slermes_root */
 char *bot_mode_dm_self_profile_name(const char *home, char *out, size_t n); /* _self_profile_name */
 char **bot_mode_dm_local_roster(const char *root, size_t *count);       /* _local_roster */
 char *bot_mode_dm_handle(const char *name, char *out, size_t n);        /* _handle */

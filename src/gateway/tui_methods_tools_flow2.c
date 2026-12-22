@@ -63,7 +63,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -381,7 +381,7 @@ static json_t *tmt2_skill_dispatch_or_refuse(tmt2_ctx_t *ctx, const json_t *args
 /* PoP: tmt2_bundle_key_for @ tui_gateway/methods_tools.py:_bundle_key_for */
 static json_t *tmt2_bundle_key_for(tmt2_ctx_t *ctx, const json_t *args) {
     const char *name = tmt2_sv(json_obj_get(args, "name"));
-    json_t *rc = T2C("hermes_cli.commands.resolve_command", tmt2_as("name", name));
+    json_t *rc = T2C("slermes_cli.commands.resolve_command", tmt2_as("name", name));
     if (tmt2_is_raise(rc)) return json_null();
     if (rc && rc->type != JSON_NULL) return json_null();
     json_t *bk = T2C("agent.skill_bundles.resolve_bundle_command_key", tmt2_as("name", name));
@@ -640,7 +640,7 @@ static json_t *tmt2_cmd_moa(tmt2_ctx_t *ctx, const json_t *args) {
         return T2C("err", tmt2_err_args(rid, 5030, m, NULL));
     }
     const json_t *mcfg = json_obj_get(cfg, "moa");
-    json_t *norm = T2C("hermes_cli.moa_config.normalize_moa_config", tmt2_a1("config", mcfg));
+    json_t *norm = T2C("slermes_cli.moa_config.normalize_moa_config", tmt2_a1("config", mcfg));
     T2_RET_IF_RAISE(norm);
     const json_t *preset = (norm && norm->type == JSON_OBJECT) ? json_obj_get(norm, "default_preset") : NULL;
     const char *ps = tmt2_sv(preset) ? tmt2_sv(preset) : "";
@@ -697,7 +697,7 @@ static json_t *tmt2_cmd_focus(tmt2_ctx_t *ctx, const json_t *args) {
     bool cur = false;
     if (disp && disp->type == JSON_OBJECT) cur = tmt2_truthy(json_obj_get(disp, "focus_view"));
     json_t *ra = json_object(); json_set(ra, "arg", arg ? json_copy(arg) : json_null()); json_set(ra, "cur", json_bool(cur));
-    json_t *action = T2C("hermes_cli.focus_view.resolve_focus_arg", ra); T2_RET_IF_RAISE(action);
+    json_t *action = T2C("slermes_cli.focus_view.resolve_focus_arg", ra); T2_RET_IF_RAISE(action);
     const char *a = tmt2_sv(action) ? tmt2_sv(action) : "";
     if (!strcmp(a, "usage")) return T2C("err", tmt2_err_args(rid, 4004, "usage: /focus [on|off|status]", NULL));
     if (!strcmp(a, "status")) {
@@ -705,7 +705,7 @@ static json_t *tmt2_cmd_focus(tmt2_ctx_t *ctx, const json_t *args) {
         json_t *saved = (json_t *)saved0;
         if (!tmt2_truthy(saved)) { saved = T2C("load_tool_progress_mode", tmt2_a0()); T2_RET_IF_RAISE(saved); }
         json_t *fa = json_object(); json_set(fa, "cur", json_bool(cur)); json_set(fa, "saved", saved ? json_copy(saved) : json_null());
-        json_t *out = T2C("hermes_cli.focus_view.format_focus_status", fa); T2_RET_IF_RAISE(out);
+        json_t *out = T2C("slermes_cli.focus_view.format_focus_status", fa); T2_RET_IF_RAISE(out);
         return T2C("exec_out", tmt2_a2("rid", rid, "output", out));
     }
     bool target = tmt2_truthy(action);
@@ -719,7 +719,7 @@ static json_t *tmt2_cmd_focus(tmt2_ctx_t *ctx, const json_t *args) {
     const json_t *tp = (rr && rr->type == JSON_OBJECT) ? json_obj_get(rr, "tool_progress") : NULL;
     if (!tmt2_truthy(tp)) tp = json_string("all");
     json_t *fa = json_object(); json_set(fa, "target", json_bool(target)); json_set(fa, "tool_progress", json_copy(tp));
-    json_t *out = T2C("hermes_cli.focus_view.format_focus_toggle_message", fa); T2_RET_IF_RAISE(out);
+    json_t *out = T2C("slermes_cli.focus_view.format_focus_toggle_message", fa); T2_RET_IF_RAISE(out);
     return T2C("exec_out", tmt2_a2("rid", rid, "output", out));
 }
 
@@ -794,7 +794,7 @@ static json_t *tmt2_cmd_goal(tmt2_ctx_t *ctx, const json_t *args) {
     const json_t *session = json_obj_get(args, "session");
     const json_t *arg = json_obj_get(args, "arg");
     json_t *ps = T2C("profile_scope", tmt2_a1("session", session)); T2_RET_IF_RAISE(ps);
-    json_t *sk = T2C("session_key_or_err", tmt2_a2("module", json_string("hermes_cli.goals"), "label", json_string("goals")));
+    json_t *sk = T2C("session_key_or_err", tmt2_a2("module", json_string("slermes_cli.goals"), "label", json_string("goals")));
     T2_RET_IF_RAISE(sk);
     const json_t *er = (sk && sk->type == JSON_ARRAY && json_len(sk) > 2) ? json_get(sk, 2) : NULL;
     if (tmt2_truthy(er)) return json_copy(er);
@@ -808,8 +808,8 @@ static json_t *tmt2_cmd_goal(tmt2_ctx_t *ctx, const json_t *args) {
     }
     json_t *ma = json_object(); json_set(ma, "session_id", skey ? json_copy(skey) : json_null());
     json_set(ma, "default_max_turns", json_number(max_turns));
-    json_t *mgr = T2C("hermes_cli.goals.GoalManager", ma); T2_RET_IF_RAISE(mgr);
-    json_t *lu = T2C("hermes_cli.goals.last_user_message_from_db", tmt2_a1("session_id", skey)); T2_RET_IF_RAISE(lu);
+    json_t *mgr = T2C("slermes_cli.goals.GoalManager", ma); T2_RET_IF_RAISE(mgr);
+    json_t *lu = T2C("slermes_cli.goals.last_user_message_from_db", tmt2_a1("session_id", skey)); T2_RET_IF_RAISE(lu);
     json_t *da = json_object(); json_set(da, "mgr", mgr ? json_copy(mgr) : json_null());
     json_set(da, "arg", arg ? json_copy(arg) : json_null());
     json_set(da, "last_user_message", lu ? json_copy(lu) : json_null());
@@ -837,18 +837,18 @@ static json_t *tmt2_cmd_loop(tmt2_ctx_t *ctx, const json_t *args) {
     const json_t *rid = json_obj_get(args, "rid");
     const json_t *session = json_obj_get(args, "session");
     const json_t *arg = json_obj_get(args, "arg");
-    json_t *sk = T2C("session_key_or_err", tmt2_a2("module", json_string("hermes_cli.loops"), "label", json_string("loops")));
+    json_t *sk = T2C("session_key_or_err", tmt2_a2("module", json_string("slermes_cli.loops"), "label", json_string("loops")));
     T2_RET_IF_RAISE(sk);
     const json_t *er = (sk && sk->type == JSON_ARRAY && json_len(sk) > 2) ? json_get(sk, 2) : NULL;
     if (tmt2_truthy(er)) return json_copy(er);
     const json_t *skey = json_get(sk, 0);
-    json_t *lm = T2C("hermes_cli.loops.LoopManager", tmt2_a1("session_id", skey)); T2_RET_IF_RAISE(lm);
+    json_t *lm = T2C("slermes_cli.loops.LoopManager", tmt2_a1("session_id", skey)); T2_RET_IF_RAISE(lm);
     json_t *da = json_object(); json_set(da, "mgr", lm ? json_copy(lm) : json_null());
     json_set(da, "arg", arg ? json_copy(arg) : json_null());
-    json_t *res = T2C("hermes_cli.loops.dispatch_loop_command", da); T2_RET_IF_RAISE(res);
+    json_t *res = T2C("slermes_cli.loops.dispatch_loop_command", da); T2_RET_IF_RAISE(res);
     json_t *output = json_string(tmt2_sv(json_obj_get(res, "output")) ? tmt2_sv(json_obj_get(res, "output")) : "");
     if (json_get_bool(res, "created", false)) {
-        json_t *gb = T2C("hermes_cli.loops.goal_blocks_loop_tick", tmt2_a1("session_id", skey));
+        json_t *gb = T2C("slermes_cli.loops.goal_blocks_loop_tick", tmt2_a1("session_id", skey));
         if (!tmt2_is_raise(gb) && tmt2_truthy(gb)) {
             char *o = malloc(strlen(tmt2_sv(output)) + 200);
             if (o) {
@@ -1038,7 +1038,7 @@ static json_t *tmt2_cmd_skills(tmt2_ctx_t *ctx, const json_t *args) {
         while (*p && !tmt2_ws((unsigned char)*p)) p++;
         if (*p) *p++ = '\0';
     }
-    json_t *rc = T2C("hermes_cli.commands.resolve_command", tmt2_as("name", "skills")); T2_RET_IF_RAISE(rc);
+    json_t *rc = T2C("slermes_cli.commands.resolve_command", tmt2_as("name", "skills")); T2_RET_IF_RAISE(rc);
     const json_t *allowed = (rc && rc->type == JSON_OBJECT) ? json_obj_get(rc, "desktop_subcommands") : NULL;
     if (!nt) { free(astr); return json_null(); }
     char *first = tmt2_lower(toks[0]);
@@ -1138,10 +1138,10 @@ static json_t *tmt2_configure_session_tools(tmt2_ctx_t *ctx, const json_t *args)
         if (*s) json_append(targets, json_string(s)); free(s);
     }
     if (json_len(targets) == 0) { free(act); return T2C("err", tmt2_err_args(rid, 4018, "names required", NULL)); }
-    json_t *hc = T2C("tools_mod", tmt2_as("module", "hermes_cli.config")); T2_RET_IF_RAISE(hc);
-    json_t *tc = T2C("tools_mod", tmt2_as("module", "hermes_cli.tools_config")); T2_RET_IF_RAISE(tc);
-    json_t *cfg = T2C("hermes_cli.config.load_config", tmt2_a0()); T2_RET_IF_RAISE(cfg);
-    json_t *valid = T2C("hermes_cli.tools_config._get_plugin_toolset_keys", tmt2_a0()); T2_RET_IF_RAISE(valid);
+    json_t *hc = T2C("tools_mod", tmt2_as("module", "slermes_cli.config")); T2_RET_IF_RAISE(hc);
+    json_t *tc = T2C("tools_mod", tmt2_as("module", "slermes_cli.tools_config")); T2_RET_IF_RAISE(tc);
+    json_t *cfg = T2C("slermes_cli.config.load_config", tmt2_a0()); T2_RET_IF_RAISE(cfg);
+    json_t *valid = T2C("slermes_cli.tools_config._get_plugin_toolset_keys", tmt2_a0()); T2_RET_IF_RAISE(valid);
     json_t *mcp = json_array(), *unknown = json_array(), *ts = json_array();
     for (size_t i=0;i<json_len(targets);i++) {
         const char *s = tmt2_sv(json_get(targets,i));
@@ -1155,7 +1155,7 @@ static json_t *tmt2_configure_session_tools(tmt2_ctx_t *ctx, const json_t *args)
     if (json_len(ts) > 0) {
         json_t *a = json_object(); json_set(a,"cfg",json_copy(cfg)); json_set_hdr(a,"scope","cli");
         json_set(a,"targets",json_copy(ts)); json_set_hdr(a,"action",act);
-        json_t *r = T2C("hermes_cli.tools_config._apply_toolset_change", a); T2_RET_IF_RAISE(r);
+        json_t *r = T2C("slermes_cli.tools_config._apply_toolset_change", a); T2_RET_IF_RAISE(r);
     }
     json_t *msr = T2C("mcp_server_rows", tmt2_a0()); T2_RET_IF_RAISE(msr);
     const json_t *plugins = (msr && msr->type == JSON_ARRAY && json_len(msr)>1) ? json_get(msr,1) : NULL;
@@ -1172,14 +1172,14 @@ static json_t *tmt2_configure_session_tools(tmt2_ctx_t *ctx, const json_t *args)
     json_t *missing = json_array();
     if (json_len(mcp) > 0) {
         json_t *a = json_object(); json_set(a,"cfg",json_copy(cfg)); json_set(a,"targets",json_copy(mcp)); json_set_hdr(a,"action",act);
-        json_t *r = T2C("hermes_cli.tools_config._apply_mcp_change", a); T2_RET_IF_RAISE(r);
+        json_t *r = T2C("slermes_cli.tools_config._apply_mcp_change", a); T2_RET_IF_RAISE(r);
         if (r && r->type == JSON_ARRAY) for (size_t i=0;i<json_len(r);i++) json_append(missing, json_copy(json_get(r,i)));
     }
-    json_t *sv = T2C("hermes_cli.config.save_config", tmt2_a1("cfg", cfg)); T2_RET_IF_RAISE(sv);
+    json_t *sv = T2C("slermes_cli.config.save_config", tmt2_a1("cfg", cfg)); T2_RET_IF_RAISE(sv);
     json_t *info = NULL;
     if (tmt2_truthy(session)) { info = T2C("reset_session_agent", tmt2_a2("sid", sid, "session", session)); T2_RET_IF_RAISE(info); }
-    json_t *cfg2 = T2C("hermes_cli.config.load_config", tmt2_a0()); T2_RET_IF_RAISE(cfg2);
-    json_t *en = T2C("hermes_cli.tools_config._get_platform_tools", tmt2_a1("cfg", cfg2)); T2_RET_IF_RAISE(en);
+    json_t *cfg2 = T2C("slermes_cli.config.load_config", tmt2_a0()); T2_RET_IF_RAISE(cfg2);
+    json_t *en = T2C("slermes_cli.tools_config._get_platform_tools", tmt2_a1("cfg", cfg2)); T2_RET_IF_RAISE(en);
     json_t *enabled = json_array();
     if (en && en->type == JSON_ARRAY) {
         for (size_t i=0;i<json_len(en);i++) json_append(enabled, json_copy(json_get(en,i)));
@@ -1208,7 +1208,7 @@ static json_t *tmt2_skills_install(tmt2_ctx_t *ctx, const json_t *args) {
     const json_t *rid = json_obj_get(args, "rid");
     const json_t *query = json_obj_get(args, "query");
     json_t *va = json_object(); json_set(va,"query",json_copy(query)); json_set(va,"skip_confirm",json_bool(true));
-    json_t *verdict = T2C("hermes_cli.skills_hub.do_install", va); T2_RET_IF_RAISE(verdict);
+    json_t *verdict = T2C("slermes_cli.skills_hub.do_install", va); T2_RET_IF_RAISE(verdict);
     bool t = (verdict && verdict->type == JSON_BOOL && verdict->bool_val);
     bool is_none = (!verdict || verdict->type == JSON_NULL);
     bool installed = t;

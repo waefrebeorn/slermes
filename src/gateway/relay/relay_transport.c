@@ -5,15 +5,15 @@
  */
 
 #include <stdio.h>
-#include "hermes_gateway_core.h"
+#include "slermes_gateway_core.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 #include <stdbool.h>
 #include <time.h>
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 
 typedef void (*inbound_handler_fn)(const char *message_json, size_t len);
 typedef void (*passthrough_handler_fn)(const char *forward_json, size_t len, int buffer_id);
@@ -25,12 +25,12 @@ static volatile int relay_idle_acked = 0;
 void relay_transport_set_inbound_handler(inbound_handler_fn handler)
 {
     relay_inbound_handler = handler;
-    hermes_log(LOG_DEBUG, "port", "relay_transport_set_inbound_handler: handler=%p", handler);
+    slermes_log(LOG_DEBUG, "port", "relay_transport_set_inbound_handler: handler=%p", handler);
 }
 
 inbound_handler_fn relay_transport_get_inbound_handler(void)
 {
-    hermes_log(LOG_DEBUG, "port", "relay_transport_get_inbound_handler: handler=%p", relay_inbound_handler);
+    slermes_log(LOG_DEBUG, "port", "relay_transport_get_inbound_handler: handler=%p", relay_inbound_handler);
     return relay_inbound_handler;
 }
 
@@ -44,7 +44,7 @@ inbound_handler_fn relay_transport_get_inbound_handler(void)
 void relay_transport_set_passthrough_handler(passthrough_handler_fn handler)
 {
     relay_passthrough_handler = handler;
-    hermes_log(LOG_DEBUG, "port", "relay_transport_set_passthrough_handler: handler=%p", handler);
+    slermes_log(LOG_DEBUG, "port", "relay_transport_set_passthrough_handler: handler=%p", handler);
 }
 
 passthrough_handler_fn relay_transport_get_passthrough_handler(void)

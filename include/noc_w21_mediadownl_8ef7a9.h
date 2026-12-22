@@ -13,7 +13,7 @@
 #ifndef NOC_W21_MEDIADOWNL_8EF7A9_H
 #define NOC_W21_MEDIADOWNL_8EF7A9_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* _CHUNK_SIZE (65536): the iter_chunked() size the download streams at. */
 int w21_mediadownl_8ef7a9_chunk_size(void);

@@ -1,5 +1,5 @@
 /*
- * run_delivery_queue_watch.c -- real C11 port of upstream Hermes
+ * run_delivery_queue_watch.c -- real C11 port of upstream Slermes
  *   gateway/run_delivery_queue_watch.py.
  *
  * PoP: w20_rundeliver_c36151_watch_seconds @ gateway/run_delivery_queue_watch.py:DELIVERY_QUEUE_WATCH_SECONDS
@@ -13,7 +13,7 @@
  * loop) is ported verbatim.  Homes are taken as already-resolved absolute
  * roots, matching queue_path()'s resolved root.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_rundeliver_c36151.h"
 

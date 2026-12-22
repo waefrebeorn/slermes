@@ -6,8 +6,8 @@
  * All returned strings are malloc'd — caller must free().
  */
 
-#ifndef HERMES_UUID_H
-#define HERMES_UUID_H
+#ifndef SLERMES_UUID_H
+#define SLERMES_UUID_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -64,4 +64,4 @@ int  uuid_version(const char *str);
 }
 #endif
 
-#endif /* HERMES_UUID_H */
+#endif /* SLERMES_UUID_H */

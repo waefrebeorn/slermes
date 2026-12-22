@@ -610,7 +610,7 @@ char *scheduler_preflight_check_delivery(const char *deliver_value,
                 char *reason = NULL;
                 asprintf(&reason,
                     "delivery platform '%s' has no gateway credentials "
-                    "configured (not connected). Configure it via `hermes "
+                    "configured (not connected). Configure it via `slermes "
                     "setup` or change the job's `deliver` target.", plat2);
                 free(norm);
                 return reason;
@@ -624,7 +624,7 @@ char *scheduler_preflight_check_delivery(const char *deliver_value,
 
 /* PoP: scheduler_cron_inactivity_seconds @ cron/scheduler.py:_cron_inactivity_seconds */
 double scheduler_cron_inactivity_seconds(void) {
-    const char *raw = getenv("HERMES_CRON_TIMEOUT");
+    const char *raw = getenv("SLERMES_CRON_TIMEOUT");
     if (raw) raw = raw + strspn(raw, " \t");
     if (!raw || !*raw) return 600.0;
     char *end;
@@ -662,10 +662,10 @@ char *scheduler_utcnow_iso_ms(void) {
 /* PoP: scheduler_usage_audit_path @ cron/scheduler.py:_usage_audit_path */
 /* Returns malloc'd path to usage_audit.jsonl. Caller frees. */
 char *scheduler_usage_audit_path(void) {
-    extern char *dashboard_procs_hermes_home_dir(void);
-    char *home = dashboard_procs_hermes_home_dir();
+    extern char *dashboard_procs_slermes_home_dir(void);
+    char *home = dashboard_procs_slermes_home_dir();
     char *out = NULL;
-    asprintf(&out, "%s/cron/usage_audit.jsonl", home ? home : "~/.hermes");
+    asprintf(&out, "%s/cron/usage_audit.jsonl", home ? home : "~/.slermes");
     free(home);
     return out;
 }

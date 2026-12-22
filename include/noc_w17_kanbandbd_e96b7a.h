@@ -1,12 +1,12 @@
 /*
  * noc_w17_kanbandbd_e96b7a.h -- public C API for the pure dispatch helpers of
- * upstream hermes_cli/kanban_db_dispatch.py (wave17 gate w17_kanbandbd_e96b7a).
+ * upstream slermes_cli/kanban_db_dispatch.py (wave17 gate w17_kanbandbd_e96b7a).
  */
 #ifndef NOC_W17_KANBANDBD_E96B7A_H
 #define NOC_W17_KANBANDBD_E96B7A_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,7 +1,7 @@
 /* noc_w19_adaptervau_0f2138.h - public C API for plugins/platforms/slack/adapter_vault_code.py. */
 #ifndef NOC_W19_ADAPTERVAU_0F2138_H
 #define NOC_W19_ADAPTERVAU_0F2138_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -1,5 +1,5 @@
 /*
- * session_workdir.c - C home for upstream Hermes tui_gateway/session_workdir.py.
+ * session_workdir.c - C home for upstream Slermes tui_gateway/session_workdir.py.
  * PoP: w15_sessionwor_7524ea_is_container_path @ tui_gateway/session_workdir.py:_is_container_path
  * PoP: w15_sessionwor_7524ea_workdir_valid_generation @ tui_gateway/session_workdir.py:_workdir_valid_generation
  * PoP: w15_sessionwor_7524ea_policy_backend @ tui_gateway/session_workdir.py:_policy_backend
@@ -9,7 +9,7 @@
  * state stay with the live Python owner; 64-bit values cross the boundary as
  * decimal strings (this JSON library stores numbers as double).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>

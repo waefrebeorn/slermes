@@ -1,5 +1,5 @@
 /*
- * git_probe.c -- C home for upstream Hermes tui_gateway/git_probe.py
+ * git_probe.c -- C home for upstream Slermes tui_gateway/git_probe.py
  * (wave8 gate w8_gitprobe_0c1af8).
  *
  * PoP: w8_gitprobe_0c1af8_branch @ tui_gateway/git_probe.py:branch
@@ -9,7 +9,7 @@
  * strings, so the C side reproduces the pure decision logic of each function
  * without ever starting a git subprocess.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w8_gitprobe_0c1af8.h"

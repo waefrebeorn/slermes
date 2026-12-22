@@ -1,6 +1,6 @@
 /*
  * vocabulary.c -- real C11 port of the shared authority vocabulary of upstream
- * Hermes persistence/authority/vocabulary.py: the canonical admission
+ * Slermes persistence/authority/vocabulary.py: the canonical admission
  * fingerprint (json.dumps(sort_keys, ensure_ascii=False, separators=(",", ":"))
  * + sha256) and the shared label sets every admission, worker and gateway
  * agrees on.
@@ -11,7 +11,7 @@
  * PoP: w20_vocabulary_6f97e2_admitted_request_conflict @ persistence/authority/vocabulary.py:ADMITTED_REQUEST_CONFLICT
  * PoP: w20_vocabulary_6f97e2_classify_label @ persistence/authority/vocabulary.py:LEGACY_LOCAL_SOURCES
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_vocabulary_6f97e2.h"
 
 #include <math.h>

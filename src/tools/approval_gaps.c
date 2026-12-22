@@ -5,8 +5,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── tools/approval.py: 13 missing functions ── */
 
@@ -152,7 +152,7 @@ json_t *is_unattended_platform_approval_context(ap2_io_t *io, json_t *in) {
     (void)in;
     /* _get_session_platform() in _UNATTENDED_APPROVAL_PLATFORMS */
     json_t *args = json_object();
-    json_set_hdr(args, "name", "HERMES_SESSION_PLATFORM");
+    json_set_hdr(args, "name", "SLERMES_SESSION_PLATFORM");
     json_t *r = ap2_seam(io, "session_env", args);
     json_free(args);
     if (ap2_is_raise(r)) return r;  /* live has no guard here */
@@ -189,9 +189,9 @@ json_t *is_single_query_approval_context(ap2_io_t *io, json_t *in) {
         json_free(r);
         if (is_true) return json_bool(1);
     }
-    /* return is_truthy_value(_session_env("HERMES_SINGLE_QUERY_SESSION")) */
+    /* return is_truthy_value(_session_env("SLERMES_SINGLE_QUERY_SESSION")) */
     json_t *args = json_object();
-    json_set_hdr(args, "name", "HERMES_SINGLE_QUERY_SESSION");
+    json_set_hdr(args, "name", "SLERMES_SINGLE_QUERY_SESSION");
     json_t *e = ap2_seam(io, "session_env", args);
     json_free(args);
     if (ap2_is_raise(e)) return e;

@@ -3,10 +3,10 @@
  * Port of Python gateway/platforms/msgraph_webhook.py.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_gateway_msgraph.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_gateway_msgraph.h"
 #include "gateway/msgraph_webhook_security.h"
 #include <unistd.h>
 #include <errno.h>

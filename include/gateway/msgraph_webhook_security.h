@@ -6,12 +6,12 @@
  * idempotency, and the validation/notification handlers.
  *
  * Opaque adapter struct; callers in msgraph_webhook.c (the HTTP daemon) use
- * only this public surface. No god headers — depends only on hermes_json.h
+ * only this public surface. No god headers — depends only on slermes_json.h
  * + libcrypto/crypto.h.
  */
 
-#ifndef HERMES_GATEWAY_MSGRAPH_WEBHOOK_SECURITY_H
-#define HERMES_GATEWAY_MSGRAPH_WEBHOOK_SECURITY_H
+#ifndef SLERMES_GATEWAY_MSGRAPH_WEBHOOK_SECURITY_H
+#define SLERMES_GATEWAY_MSGRAPH_WEBHOOK_SECURITY_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -106,4 +106,4 @@ int msgraph_handle_notification(msgraph_webhook_adapter_t *a,
 }
 #endif
 
-#endif /* HERMES_GATEWAY_MSGRAPH_WEBHOOK_SECURITY_H */
+#endif /* SLERMES_GATEWAY_MSGRAPH_WEBHOOK_SECURITY_H */

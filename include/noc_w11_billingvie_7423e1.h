@@ -2,7 +2,7 @@
 #define NOC_W11_BILLINGVIE_7423E1_H
 
 /* C API for the tui_gateway/billing_view.py port (gate w11_billingvie_7423e1). */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

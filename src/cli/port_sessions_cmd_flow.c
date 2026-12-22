@@ -1,11 +1,11 @@
-/* port_sessions_cmd_flow.c — hermes_cli/sessions_cmd.py session-management FLOW.
+/* port_sessions_cmd_flow.c — slermes_cli/sessions_cmd.py session-management FLOW.
  *
  * Decision-sequence port: the confirmation exit-code chain, dry-run preview
  * and pinned-skip formatting gates, flat-export renderer dispatch, output
  * path resolution, delete/pin/rename flows and the recovery verdict. All
  * store/file/stdin I/O rides the injected universal seam (scf_call); the
  * harness scripts results and records the ordered trace the oracle diffs
- * against LIVE hermes_cli/sessions_cmd.py driven under the same scripts.
+ * against LIVE slermes_cli/sessions_cmd.py driven under the same scripts.
  *
  * Representation contract: see include/port_sessions_cmd_flow.h.
  * libjson-only (default oracle deps suffice).
@@ -390,9 +390,9 @@ static json_t *scf_prune_criteria_new(scf_ctx *ctx, const json_t *criteria) {
 
 /* ── internal unclaimed steps (REAL in the oracle via AST extraction) ────── */
 
-/* _sessions_dir(): get_hermes_home() / "sessions" */
+/* _sessions_dir(): get_slermes_home() / "sessions" */
 static json_t *scf_sessions_dir(scf_ctx *ctx) {
-    json_t *home = scf_call(ctx, "get_hermes_home", NULL);
+    json_t *home = scf_call(ctx, "get_slermes_home", NULL);
     if (scf_exc_pending(ctx)) { json_free(home); return NULL; }
     if (scf_is_none(home) || home->type != JSON_STRING) {
         scf_raise(ctx, "TypeError");
@@ -427,7 +427,7 @@ static const char *SCF_FILTER_ARGS[] = {
 };
 #define SCF_NFILTER_ARGS (sizeof(SCF_FILTER_ARGS) / sizeof(SCF_FILTER_ARGS[0]))
 
-/* PoP: scf_any_filter_args @ hermes_cli/sessions_cmd.py:_any_filter_args */
+/* PoP: scf_any_filter_args @ slermes_cli/sessions_cmd.py:_any_filter_args */
 json_t *scf_any_filter_args(scf_ctx *ctx, const json_t *args) {
     (void)ctx;
     /* any(getattr(args, a, None) is not None for a in _FILTER_ARGS) —
@@ -439,7 +439,7 @@ json_t *scf_any_filter_args(scf_ctx *ctx, const json_t *args) {
     return json_bool(false);
 }
 
-/* PoP: scf_prune_args @ hermes_cli/sessions_cmd.py:_prune_args */
+/* PoP: scf_prune_args @ slermes_cli/sessions_cmd.py:_prune_args */
 json_t *scf_prune_args(scf_ctx *ctx, const json_t *filters) {
     /* criteria = dict(filters); bounds pops older_than_days then source. */
     if (!scf_is_obj(filters)) {
@@ -465,7 +465,7 @@ json_t *scf_prune_args(scf_ctx *ctx, const json_t *filters) {
     return ret;
 }
 
-/* PoP: scf_confirm_or_exit_code @ hermes_cli/sessions_cmd.py:_confirm_or_exit_code */
+/* PoP: scf_confirm_or_exit_code @ slermes_cli/sessions_cmd.py:_confirm_or_exit_code */
 json_t *scf_confirm_or_exit_code(scf_ctx *ctx, const char *prompt,
                                  const char *declined, const char *unattended) {
     json_t *a = json_object();
@@ -503,11 +503,11 @@ json_t *scf_confirm_or_exit_code(scf_ctx *ctx, const char *prompt,
     return json_number(0);
 }
 
-/* PoP: scf_not_found @ hermes_cli/sessions_cmd.py:_not_found */
+/* PoP: scf_not_found @ slermes_cli/sessions_cmd.py:_not_found */
 json_t *scf_not_found(scf_ctx *ctx, const json_t *session_id) {
     char *sid = scf_py_str(session_id);
     scf_sb sb; scf_sb_init(&sb);
-    scf_sb_appendf(&sb, "No session '%s'. Run: hermes sessions list to find the id.", sid);
+    scf_sb_appendf(&sb, "No session '%s'. Run: slermes sessions list to find the id.", sid);
     free(sid);
     char *text = scf_sb_take(&sb);
     scf_print(ctx, text);
@@ -516,14 +516,14 @@ json_t *scf_not_found(scf_ctx *ctx, const json_t *session_id) {
     return json_number(1);
 }
 
-/* PoP: scf_print_empty_store @ hermes_cli/sessions_cmd.py:_print_empty_store */
+/* PoP: scf_print_empty_store @ slermes_cli/sessions_cmd.py:_print_empty_store */
 json_t *scf_print_empty_store(scf_ctx *ctx, const char *action, const json_t *args) {
     if (scf_str_eq(action, "stats")) {
         scf_print(ctx, "Total sessions: 0\nTotal messages: 0");
     } else if (scf_str_eq(action, "pinned")) {
         json_t *j = json_obj_get(args, "json");
         scf_print(ctx, scf_truthy(j) ? "[]"
-                  : "No pinned sessions. Pin one with: hermes sessions pin <session_id>");
+                  : "No pinned sessions. Pin one with: slermes sessions pin <session_id>");
     } else {
         scf_print(ctx, "No sessions found.");
     }
@@ -531,7 +531,7 @@ json_t *scf_print_empty_store(scf_ctx *ctx, const char *action, const json_t *ar
     return NULL;
 }
 
-/* PoP: scf_delete @ hermes_cli/sessions_cmd.py:_delete */
+/* PoP: scf_delete @ slermes_cli/sessions_cmd.py:_delete */
 json_t *scf_delete(scf_ctx *ctx, const char *session_id, const json_t *fences) {
     /* media_root=_media_root() is evaluated BEFORE sessions.delete fires. */
     json_t *mr = scf_media_root(ctx);
@@ -546,7 +546,7 @@ json_t *scf_delete(scf_ctx *ctx, const char *session_id, const json_t *fences) {
     }
     json_t *removed = scf_call(ctx, "sessions_delete", a);
     if (scf_exc_pending(ctx)) { json_free(removed); return NULL; }
-    /* sessions_dir=_sessions_dir() fires get_hermes_home BEFORE the call. */
+    /* sessions_dir=_sessions_dir() fires get_slermes_home BEFORE the call. */
     json_t *sd = scf_sessions_dir(ctx);
     if (scf_exc_pending(ctx)) { json_free(removed); json_free(sd); return NULL; }
     json_t *aa = json_object();
@@ -563,7 +563,7 @@ json_t *scf_delete(scf_ctx *ctx, const char *session_id, const json_t *fences) {
     return json_bool(ret);
 }
 
-/* PoP: scf_cmd_delete @ hermes_cli/sessions_cmd.py:_cmd_delete */
+/* PoP: scf_cmd_delete @ slermes_cli/sessions_cmd.py:_cmd_delete */
 json_t *scf_cmd_delete(scf_ctx *ctx, const json_t *args) {
     json_t *resolved = NULL, *record = NULL, *ret = NULL;
     json_t *sid_node = scf_attr(ctx, args, "session_id");
@@ -638,7 +638,7 @@ json_t *scf_cmd_delete(scf_ctx *ctx, const json_t *args) {
             scf_sb eb; scf_sb_init(&eb);
             if (scf_str_eq(reason, "unknown_execution")) {
                 scf_sb_appendf(&eb, "Cannot delete session '%s': a turn was lost across a "
-                               "gateway restart. Acknowledge it first with: hermes sessions "
+                               "gateway restart. Acknowledge it first with: slermes sessions "
                                "discard %s", rid, rid);
             } else if (scf_str_eq(reason, "session_busy")) {
                 scf_sb_appendf(&eb, "Cannot delete session '%s': it has a queued or running "
@@ -674,7 +674,7 @@ done:
     return ret;
 }
 
-/* PoP: scf_cmd_rename @ hermes_cli/sessions_cmd.py:_cmd_rename */
+/* PoP: scf_cmd_rename @ slermes_cli/sessions_cmd.py:_cmd_rename */
 json_t *scf_cmd_rename(scf_ctx *ctx, const json_t *args) {
     json_t *resolved = NULL, *ret = NULL;
     char *title = NULL;
@@ -763,7 +763,7 @@ done:
     return ret;
 }
 
-/* PoP: scf_cmd_pin @ hermes_cli/sessions_cmd.py:_cmd_pin */
+/* PoP: scf_cmd_pin @ slermes_cli/sessions_cmd.py:_cmd_pin */
 json_t *scf_cmd_pin(scf_ctx *ctx, const json_t *args, bool pinning) {
     json_t *ids = scf_attr(ctx, args, "session_ids");
     if (scf_exc_pending(ctx)) return NULL;
@@ -817,7 +817,7 @@ json_t *scf_cmd_pin(scf_ctx *ctx, const json_t *args, bool pinning) {
     return failures ? json_number(1) : NULL;
 }
 
-/* PoP: scf_print_dry_run_preview @ hermes_cli/sessions_cmd.py:_print_dry_run_preview */
+/* PoP: scf_print_dry_run_preview @ slermes_cli/sessions_cmd.py:_print_dry_run_preview */
 json_t *scf_print_dry_run_preview(scf_ctx *ctx, const json_t *candidates,
                                   const json_t *filters) {
     if (candidates && !scf_is_arr(candidates)) {
@@ -865,7 +865,7 @@ json_t *scf_print_dry_run_preview(scf_ctx *ctx, const json_t *candidates,
     return NULL;
 }
 
-/* PoP: scf_note_pinned_skipped @ hermes_cli/sessions_cmd.py:_note_pinned_skipped */
+/* PoP: scf_note_pinned_skipped @ slermes_cli/sessions_cmd.py:_note_pinned_skipped */
 json_t *scf_note_pinned_skipped(scf_ctx *ctx, const json_t *filters, const char *action) {
     json_t *pa = scf_prune_args(ctx, filters);
     if (scf_exc_pending(ctx)) { json_free(pa); return NULL; }
@@ -890,10 +890,10 @@ json_t *scf_note_pinned_skipped(scf_ctx *ctx, const json_t *filters, const char 
     if (scf_str_eq(action, "prune")) {
         verb = "deleted";
         optin = "Pass --include-pinned to delete them anyway, or unpin first with "
-                "`hermes sessions unpin <id>`.";
+                "`slermes sessions unpin <id>`.";
     } else {
         verb = "archived";
-        optin = "Unpin first with `hermes sessions unpin <id>` to include them.";
+        optin = "Unpin first with `slermes sessions unpin <id>` to include them.";
     }
     scf_sb nb; scf_sb_init(&nb);
     scf_sb_appendf(&nb, "Note: %lld pinned session%s also match these filters but will NOT "
@@ -905,7 +905,7 @@ json_t *scf_note_pinned_skipped(scf_ctx *ctx, const json_t *filters, const char 
     return NULL;
 }
 
-/* PoP: scf_output_file_in_dir @ hermes_cli/sessions_cmd.py:_output_file_in_dir */
+/* PoP: scf_output_file_in_dir @ slermes_cli/sessions_cmd.py:_output_file_in_dir */
 json_t *scf_output_file_in_dir(scf_ctx *ctx, const json_t *output, const char *default_name) {
     if (!scf_truthy(output)) return output ? json_copy(output) : NULL;
     if (output->type != JSON_STRING) {
@@ -940,7 +940,7 @@ json_t *scf_output_file_in_dir(scf_ctx *ctx, const json_t *output, const char *d
     return json_copy(output);
 }
 
-/* PoP: scf_write_output @ hermes_cli/sessions_cmd.py:_write_output */
+/* PoP: scf_write_output @ slermes_cli/sessions_cmd.py:_write_output */
 json_t *scf_write_output(scf_ctx *ctx, const json_t *output, const char *text,
                          const char *summary) {
     bool to_stdout = !scf_truthy(output)
@@ -963,7 +963,7 @@ json_t *scf_write_output(scf_ctx *ctx, const json_t *output, const char *text,
     return NULL;
 }
 
-/* PoP: scf_render_only @ hermes_cli/sessions_cmd.py:_render_only */
+/* PoP: scf_render_only @ slermes_cli/sessions_cmd.py:_render_only */
 json_t *scf_render_only(scf_ctx *ctx, const json_t *args, const json_t *sessions) {
     json_t *fmt_node = scf_attr(ctx, args, "format");
     if (scf_exc_pending(ctx)) return NULL;
@@ -1008,7 +1008,7 @@ json_t *scf_render_only(scf_ctx *ctx, const json_t *args, const json_t *sessions
     return ret;
 }
 
-/* PoP: scf_render_html @ hermes_cli/sessions_cmd.py:_render_html */
+/* PoP: scf_render_html @ slermes_cli/sessions_cmd.py:_render_html */
 json_t *scf_render_html(scf_ctx *ctx, const json_t *args, const json_t *sessions) {
     if (!scf_is_arr(sessions)) {
         scf_raise(ctx, "TypeError");
@@ -1040,7 +1040,7 @@ json_t *scf_render_html(scf_ctx *ctx, const json_t *args, const json_t *sessions
     return ret;
 }
 
-/* PoP: scf_export_flat @ hermes_cli/sessions_cmd.py:_export_flat */
+/* PoP: scf_export_flat @ slermes_cli/sessions_cmd.py:_export_flat */
 json_t *scf_export_flat(scf_ctx *ctx, const char *kind, json_t *args) {
     /* _FLAT_EXPORTERS[kind] — unknown kind raises KeyError. */
     int ki;
@@ -1113,7 +1113,7 @@ json_t *scf_export_flat(scf_ctx *ctx, const char *kind, json_t *args) {
         json_t *fmt = scf_attr(ctx, args, "format");
         if (scf_exc_pending(ctx)) { json_free(sessions); return NULL; }
         scf_sb nb; scf_sb_init(&nb);
-        scf_sb_appendf(&nb, "hermes_sessions.%s", scf_jstr(fmt));
+        scf_sb_appendf(&nb, "slermes_sessions.%s", scf_jstr(fmt));
         name = scf_sb_take(&nb);
     }
     /* args.output = _output_file_in_dir(args.output, name) */
@@ -1156,7 +1156,7 @@ json_t *scf_export_flat(scf_ctx *ctx, const char *kind, json_t *args) {
     return NULL;
 }
 
-/* PoP: scf_print_recovery_verdict @ hermes_cli/sessions_cmd.py:_print_recovery_verdict */
+/* PoP: scf_print_recovery_verdict @ slermes_cli/sessions_cmd.py:_print_recovery_verdict */
 json_t *scf_print_recovery_verdict(scf_ctx *ctx, const json_t *report,
                                    const json_t *output, bool allow_partial) {
     if (!scf_is_obj(report)) {
@@ -1236,7 +1236,7 @@ json_t *scf_print_recovery_verdict(scf_ctx *ctx, const json_t *report,
     return json_number(1);
 }
 
-/* PoP: scf_repair_prompts_pin_names @ hermes_cli/sessions_cmd.py:_repair_prompts_pin_names */
+/* PoP: scf_repair_prompts_pin_names @ slermes_cli/sessions_cmd.py:_repair_prompts_pin_names */
 json_t *scf_repair_prompts_pin_names(scf_ctx *ctx, const json_t *record) {
     json_t *pin = scf_attr(ctx, record, "tool_pin");
     if (scf_exc_pending(ctx)) return NULL;

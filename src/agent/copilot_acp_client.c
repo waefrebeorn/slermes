@@ -10,8 +10,8 @@
  *
  * MIT License — WuBu Slermes Project
  */
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "copilot_acp_client.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -64,7 +64,7 @@ bool copilot_is_deprecation_message(const char *stderr_text) {
 
 /* AG26: Port of Python agent/copilot_acp_client.py:resolve_command(). */
 const char *resolve_command(void) {
-    const char *cmd = getenv("HERMES_COPILOT_ACP_COMMAND");
+    const char *cmd = getenv("SLERMES_COPILOT_ACP_COMMAND");
     if (cmd && cmd[0]) return cmd;
     cmd = getenv("COPILOT_CLI_PATH");
     if (cmd && cmd[0]) return cmd;
@@ -73,7 +73,7 @@ const char *resolve_command(void) {
 
 /* Port of Python: _resolve_args() */
 const char *resolve_args(void) {
-    const char *raw = getenv("HERMES_COPILOT_ACP_ARGS");
+    const char *raw = getenv("SLERMES_COPILOT_ACP_ARGS");
     if (raw && raw[0]) return raw;
     return "--acp --stdio";
 }
@@ -154,7 +154,7 @@ char *copilot_format_messages_as_prompt(json_node_t *messages,
 
     /* Base instructions */
     json_append(sections, json_string(
-        "You are being used as the active ACP agent backend for Hermes.\n"
+        "You are being used as the active ACP agent backend for Slermes.\n"
         "Use ACP capabilities to complete tasks.\n"
         "IMPORTANT: If you take an action with a tool, you MUST output tool calls "
         "using <tool_call>{...}</tool_call> blocks with JSON exactly in OpenAI "
@@ -164,7 +164,7 @@ char *copilot_format_messages_as_prompt(json_node_t *messages,
 
     if (model && model[0]) {
         char hint[512];
-        snprintf(hint, sizeof(hint), "Hermes requested model hint: %s", model);
+        snprintf(hint, sizeof(hint), "Slermes requested model hint: %s", model);
         json_append(sections, json_string(hint));
     }
 
@@ -534,7 +534,7 @@ struct copilot_acp_client {
 
 copilot_acp_client_t *copilot_acp_client_new(void)
 {
-    const char *cmd = resolve_command();   /* "copilot" or HERMES_COPILOT_ACP_COMMAND */
+    const char *cmd = resolve_command();   /* "copilot" or SLERMES_COPILOT_ACP_COMMAND */
     const char *args = resolve_args();      /* "--acp --stdio" */
 
     int in_fd[2];   /* parent writes -> child reads */
@@ -647,7 +647,7 @@ void copilot_acp_client_close(copilot_acp_client_t *c)
  * port_agent_copilot_acp_client.c — C port of agent/copilot_acp_client.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -680,10 +680,10 @@ char *cli_agent_copilot_acp_client__create_chat_completion(
     }
 
     if (model && *model) {
-        hermes_log(LOG_DEBUG, "copilot_acp", "create_chat_completion: model=%s", model);
+        slermes_log(LOG_DEBUG, "copilot_acp", "create_chat_completion: model=%s", model);
     }
     if (tools_json && *tools_json) {
-        hermes_log(LOG_DEBUG, "copilot_acp", "create_chat_completion: tools provided");
+        slermes_log(LOG_DEBUG, "copilot_acp", "create_chat_completion: tools provided");
     }
 
     return prompt;
@@ -704,7 +704,7 @@ int cli_agent_copilot_acp_client__run_prompt(
      * over a JSON-RPC session. Neither the subprocess spawn config nor the
      * ACP session transport is ported to C, so we cannot run the prompt.
      * Return an error code (not 0/success) with an honest message. */
-    hermes_log(LOG_WARNING, "copilot_acp",
+    slermes_log(LOG_WARNING, "copilot_acp",
         "run_prompt: Copilot ACP subprocess integration not available in C");
 
     if (stdout_out && stdout_size > 0) {

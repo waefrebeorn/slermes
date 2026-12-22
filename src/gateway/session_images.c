@@ -1,5 +1,5 @@
 /*
- * session_images.c — C port of upstream Hermes hermes/gateway/session_images.py.
+ * session_images.c — C port of upstream Slermes slermes/gateway/session_images.py.
  *
  * PoP: w8_sessionimag_8b2bc8_attach @ gateway/session_images.py:attach_bytes
  * PoP: w8_sessionimag_8b2bc8_attach @ gateway/session_images.py:_stage
@@ -12,7 +12,7 @@
  * deterministic stand-in path/name so the result is reproducible.
  */
 #include "noc_w8_sessionimag_8b2bc8.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

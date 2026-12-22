@@ -1,5 +1,5 @@
 /*
- * port_banner.h -- pure display formatting ported from hermes_cli/banner.py.
+ * port_banner.h -- pure display formatting ported from slermes_cli/banner.py.
  *
  * See port_banner.c: only the dependency-free string formatting is ported; the
  * update checks, skin lookups and rich rendering stay in Python.

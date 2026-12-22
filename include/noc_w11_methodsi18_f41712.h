@@ -1,5 +1,5 @@
 /* noc_w11_methodsi18_f41712.h — public C API for the faithful port of
- * upstream Hermes tui_gateway/methods_i18n.py (i18n.languages / i18n.catalog).
+ * upstream Slermes tui_gateway/methods_i18n.py (i18n.languages / i18n.catalog).
  *
  * PoP: w11_methodsi18_f41712_languages @ tui_gateway/methods_i18n.py:_
  * PoP: w11_methodsi18_f41712_catalog  @ tui_gateway/methods_i18n.py:_
@@ -7,7 +7,7 @@
 #ifndef NOC_W11_METHODSI18_F41712_H
 #define NOC_W11_METHODSI18_F41712_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* i18n.languages body: _ok(rid, {"languages": language_options()}) or
  * _err(rid, 5400, str(e)). fail_message non-null/non-empty models the raise. */

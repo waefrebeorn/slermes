@@ -1,9 +1,9 @@
 /*
- * search.c — real C port of upstream Hermes persistence/conversation/search.py constant tables.
+ * search.c — real C port of upstream Slermes persistence/conversation/search.py constant tables.
  * PoP: cn_d5adfd101d_constants @ persistence/conversation/search.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_d5adfd101d.h"
 
 json_t *cn_d5adfd101d_constants(void) {

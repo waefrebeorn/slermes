@@ -2,8 +2,8 @@
  * focus_pane_tool.c — canonical C11 port of tools/focus_pane_tool.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,16 +19,16 @@ int tools_focus_pane_tool_focus_pane_tool(const char *arg) {
     int valid = t1 && t1[1] == '1';
     if (!valid) { printf("error: pane must be one of: <panes>.\n"); return 0; }
     int ok = t2 && t2[1] == '1';
-    if (!ok) { printf("error: Pane focus is only available in the Hermes desktop app.\n"); return 0; }
+    if (!ok) { printf("error: Pane focus is only available in the Slermes desktop app.\n"); return 0; }
     printf("{\"success\": true, \"pane\": \"%s\"}\n", arg);
     return 0;
 }
 
 /* PoP: tools_focus_pane_tool_check_focus_pane_requirements @ tools/focus_pane_tool.py:check_focus_pane_requirements */
 int tools_focus_pane_tool_check_focus_pane_requirements(const char *arg) {
-    /* Python: env_var_enabled("HERMES_DESKTOP") — desktop GUI only. */
+    /* Python: env_var_enabled("SLERMES_DESKTOP") — desktop GUI only. */
     (void)arg;
-    const char *v = getenv("HERMES_DESKTOP");
+    const char *v = getenv("SLERMES_DESKTOP");
     int enabled = v && *v && strcmp(v, "0") != 0 && strcasecmp(v, "false") != 0;
     printf("%d\n", enabled);
     return 0;

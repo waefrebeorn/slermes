@@ -1,7 +1,7 @@
 #ifndef NOC_W13_CRONSTORE_1B947C_H
 #define NOC_W13_CRONSTORE_1B947C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of gateway/cron_store_notices.py (gate w13_cronstore_1b947c). */
 

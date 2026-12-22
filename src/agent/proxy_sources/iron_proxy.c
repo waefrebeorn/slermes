@@ -14,7 +14,7 @@
 #include <unistd.h>
 
 /* Cross-TU references (same module, separate files) */
-extern char *ipx_read_persisted_nonce(const char *hermes_home);
+extern char *ipx_read_persisted_nonce(const char *slermes_home);
 
 #define IRON_PROXY_VERSION "0.39.0"
 
@@ -22,18 +22,18 @@ extern char *ipx_read_persisted_nonce(const char *hermes_home);
  * NULL when no proxy was started in-process. */
 char *ip_proxy_nonce = NULL;
 
-#define IP_NONCE_ENV "HERMES_IRON_PROXY_NONCE"
+#define IP_NONCE_ENV "SLERMES_IRON_PROXY_NONCE"
 
-static void ip_get_hermes_home(char *out, size_t outsz) {
-    const char *hh = getenv("HERMES_HOME");
+static void ip_get_slermes_home(char *out, size_t outsz) {
+    const char *hh = getenv("SLERMES_HOME");
     if (hh && *hh) snprintf(out, outsz, "%s", hh);
-    else snprintf(out, outsz, "%s/.hermes", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(out, outsz, "%s/.slermes", getenv("HOME") ? getenv("HOME") : ".");
 }
 
 /* PoP: ip_proxy_state_dir_ro @ agent/proxy_sources/iron_proxy.py:_proxy_state_dir_ro */
 char *ip_proxy_state_dir_ro(void) {
     char home[1024];
-    ip_get_hermes_home(home, sizeof(home));
+    ip_get_slermes_home(home, sizeof(home));
     char *out = malloc(strlen(home) + 8);
     sprintf(out, "%s/proxy", home);
     return out;
@@ -174,8 +174,8 @@ char *ip_management_token_path(void) {
 int ip_pid_alive(long pid) {
     if (pid <= 0) return 0;
 
-    char hermes_home[1024];
-    ip_get_hermes_home(hermes_home, sizeof(hermes_home));
+    char slermes_home[1024];
+    ip_get_slermes_home(slermes_home, sizeof(slermes_home));
 
     /* Signal 1: nonce env var in /proc/<pid>/environ (Linux). */
     char envpath[1024];
@@ -193,7 +193,7 @@ int ip_pid_alive(long pid) {
             char needle[64];
             snprintf(needle, sizeof(needle), "%s=", IP_NONCE_ENV);
             /* Build candidate nonces: ip_proxy_nonce (in-process), on-disk persisted. */
-            char *on_disk = ipx_read_persisted_nonce(hermes_home);
+            char *on_disk = ipx_read_persisted_nonce(slermes_home);
             char *candidates[4] = {0};
             int n = 0;
             if (ip_proxy_nonce && *ip_proxy_nonce) candidates[n++] = ip_proxy_nonce;

@@ -2,7 +2,7 @@
 #define NOC_W6_TURNACICAL_C014D7_H
 #include <stddef.h>
 
-/* C home for upstream Hermes agent/turn_api_call.py (gate w6_turnapical_c014d7).
+/* C home for upstream Slermes agent/turn_api_call.py (gate w6_turnapical_c014d7).
  * The streaming decision is a pure branch over the agent's observable state;
  * all provider/profile lookups are injected by the caller as explicit seams. */
 

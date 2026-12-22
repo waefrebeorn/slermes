@@ -310,7 +310,7 @@ static json_t *th_wrapper_cd_hint(const th_seams_t *s, const char *output) {
     char *buf = malloc(cap);
     if (!buf) { json_free(groups); return NULL; }
     snprintf(buf, cap,
-        "The command never ran: Hermes could not enter its working directory %s "
+        "The command never ran: Slermes could not enter its working directory %s "
         "(%s) before running it, so a `cd` inside the command cannot help. Pass "
         "`workdir` set to an accessible directory (on each call while this one stays unusable).",
         g1, g2);

@@ -32,7 +32,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── live module constants (byte-pinned to cron/scheduler.py) ──────────── */
 #define SF_DEAD_OWNER_REAP_INTERVAL_SECONDS 300.0
@@ -130,7 +130,7 @@ static char *sf_pystr(const json_t *v) {
 
 /* JSON object keys are NOT Python str(). A dict keyed by None serialises as "null" (json.dumps({None: 1}) is
  * {"null": 1}), and True as "true" -- sf_pystr() would produce "None" / "True", which no Python dict ever yields.
- * _maybe_reap_dead_owners keys its throttle map by hermes_home_key(), so a None there wrote "None" and diverged. */
+ * _maybe_reap_dead_owners keys its throttle map by slermes_home_key(), so a None there wrote "None" and diverged. */
 static char *sf_map_key(const json_t *v) {
     if (!v || v->type == JSON_NULL) return strdup("null");
     if (v->type == JSON_BOOL) return strdup(v->bool_val ? "true" : "false");
@@ -441,12 +441,12 @@ json_t *sf_inflight_key(sf_flow_io_t *io, const char *job_id, const json_t *home
     if (home && home->type != JSON_NULL) {
         json_t *args = json_object();
         json_set(args, "home", json_copy(home));
-        key = seam(io, "hermes_home_key", args);
+        key = seam(io, "slermes_home_key", args);
     } else {
-        json_t *h = seam(io, "_get_hermes_home", NULL);
+        json_t *h = seam(io, "_get_slermes_home", NULL);
         json_t *args = json_object();
         json_set(args, "home", h);
-        key = seam(io, "hermes_home_key", args);
+        key = seam(io, "slermes_home_key", args);
     }
     json_t *out = json_array();
     json_append(out, key);
@@ -546,13 +546,13 @@ bool sf_repeat_alert_withheld(sf_flow_io_t *io, const json_t *incident) {
     bool ok = sf_parse_iso_epoch(as, &last);
     free(as);
     if (!ok) return false;  /* TypeError/ValueError -> False */
-    /* _ensure_aware(dt) resolves its default target tz via _hermes_now().tzinfo
+    /* _ensure_aware(dt) resolves its default target tz via _slermes_now().tzinfo
      * BEFORE the elapsed comparison takes its own now sample (two clock calls).
      * The tz lookup cannot change the absolute instant, so only the call is
      * modeled here; the epoch arithmetic below is timezone-independent. */
-    json_t *tz_now = seam(io, "_hermes_now", NULL);
+    json_t *tz_now = seam(io, "_slermes_now", NULL);
     json_free(tz_now);
-    json_t *now = seam(io, "_hermes_now", NULL);
+    json_t *now = seam(io, "_slermes_now", NULL);
     char *ns = sf_pystr(now);
     json_free(now);
     double now_e;
@@ -594,7 +594,7 @@ char *sf_failure_streak_nudge(sf_flow_io_t *io, const json_t *job) {
     char *out = NULL;
     if (asprintf(&out,
             "\nThis job has failed %ld runs in a row \xe2\x80\x94 worth a review. "
-            "Fix its prompt/config, or pause it with `hermes cron pause %s` "
+            "Fix its prompt/config, or pause it with `slermes cron pause %s` "
             "(resume/remove also available) to stop the noise.",
             streak, job_ref) < 0) {
         return strdup("");
@@ -617,7 +617,7 @@ double sf_inflight_min_allowance_minutes(sf_flow_io_t *io) {
     }
     json_free(cfg);
     json_t *args = json_object();
-    json_set(args, "name", json_string("HERMES_CRON_INFLIGHT_MAX_MINUTES"));
+    json_set(args, "name", json_string("SLERMES_CRON_INFLIGHT_MAX_MINUTES"));
     json_t *rawj = seam(io, "cron_env_setting", args);
     char *raw = sf_strip(rawj && rawj->type == JSON_STRING ? rawj->str_val : "");
     json_free(rawj);
@@ -790,10 +790,10 @@ json_t *sf_release_tick_lock(sf_flow_io_t *io, const json_t *lock_fd) {
 
 /* PoP: sf_maybe_reap_dead_owners @ cron/scheduler.py:_maybe_reap_dead_owners */
 void sf_maybe_reap_dead_owners(sf_flow_io_t *io) {
-    json_t *home = seam(io, "_get_hermes_home", NULL);
+    json_t *home = seam(io, "_get_slermes_home", NULL);
     json_t *ka = json_object();
     json_set(ka, "home", home);
-    json_t *keyj = seam(io, "hermes_home_key", ka);
+    json_t *keyj = seam(io, "slermes_home_key", ka);
     char *reap_key = sf_map_key(keyj);
     json_free(keyj);
     json_t *nowj = seam(io, "time.monotonic", NULL);
@@ -828,10 +828,10 @@ void sf_maybe_reap_dead_owners(sf_flow_io_t *io) {
 
 /* PoP: sf_sweep_stale_inflight_for_tick @ cron/scheduler.py:_sweep_stale_inflight_for_tick */
 void sf_sweep_stale_inflight_for_tick(sf_flow_io_t *io, const json_t *due_jobs) {
-    json_t *home = seam(io, "_get_hermes_home", NULL);
+    json_t *home = seam(io, "_get_slermes_home", NULL);
     json_t *ka = json_object();
     json_set(ka, "home", home);
-    json_t *keyj = seam(io, "hermes_home_key", ka);
+    json_t *keyj = seam(io, "slermes_home_key", ka);
     char *local_home = sf_pystr(keyj);
     json_free(keyj);
     json_t *running = sf_state_get(io, "_running_job_ids");
@@ -894,7 +894,7 @@ void sf_sweep_stale_inflight_for_tick(sf_flow_io_t *io, const json_t *due_jobs) 
 /* PoP: sf_resolve_max_parallel_workers @ cron/scheduler.py:_resolve_max_parallel_workers */
 json_t *sf_resolve_max_parallel_workers(sf_flow_io_t *io) {
     json_t *a = json_object();
-    json_set(a, "name", json_string("HERMES_CRON_MAX_PARALLEL"));
+    json_set(a, "name", json_string("SLERMES_CRON_MAX_PARALLEL"));
     json_t *envj = seam(io, "cron_env_setting", a);
     if (sf_flow_raised(envj)) {
         const char *t = sf_get_str(envj, "__raise__", "");
@@ -1298,9 +1298,9 @@ void sf_cron_run_scope_exit(sf_flow_io_t *io, json_t *scope) {
         json_free(r);
     }
     static const char *vars[] = {
-        "HERMES_CRON_AUTO_DELIVER_PLATFORM",
-        "HERMES_CRON_AUTO_DELIVER_CHAT_ID",
-        "HERMES_CRON_AUTO_DELIVER_THREAD_ID",
+        "SLERMES_CRON_AUTO_DELIVER_PLATFORM",
+        "SLERMES_CRON_AUTO_DELIVER_CHAT_ID",
+        "SLERMES_CRON_AUTO_DELIVER_THREAD_ID",
     };
     for (int i = 0; i < 3; i++) {
         json_t *a = json_object();

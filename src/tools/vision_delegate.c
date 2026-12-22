@@ -10,7 +10,7 @@
  */
 
 #include "vision_analysis_native.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: vd_delegate @ tools/vision_delegate.py:delegate */
 char *vd_delegate(const char *path, const char *mode) {

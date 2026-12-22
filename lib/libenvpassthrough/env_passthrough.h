@@ -1,5 +1,5 @@
-#ifndef HERMES_ENV_PASSTHROUGH_H
-#define HERMES_ENV_PASSTHROUGH_H
+#ifndef SLERMES_ENV_PASSTHROUGH_H
+#define SLERMES_ENV_PASSTHROUGH_H
 
 /*
  * env_passthrough.h — Environment variable passthrough registry.
@@ -8,7 +8,7 @@
  *
  * Manages a session-scoped allowlist of environment variables that should
  * pass through to sandboxed execution environments (execute_code, terminal).
- * By default, Hermes provider credentials are blocked to prevent credential
+ * By default, Slermes provider credentials are blocked to prevent credential
  * exfiltration (GHSA-rhgp-j443-p4rf).
  *
  * Two sources feed the allowlist:
@@ -31,7 +31,7 @@ extern "C" {
 #define ENV_PASSTHROUGH_MAX_NAME 128
 
 /**
- * Check whether an env var name is a Hermes-managed provider credential
+ * Check whether an env var name is a Slermes-managed provider credential
  * that must never be passed through to sandboxed execution environments.
  * @param name  Environment variable name (case-sensitive).
  * @return true if the name is in the blocklist.
@@ -40,7 +40,7 @@ bool env_passthrough_is_blocked(const char *name);
 
 /**
  * Register an environment variable as allowed in sandboxed environments.
- * Returns false if the variable is blocked (Hermes provider credential).
+ * Returns false if the variable is blocked (Slermes provider credential).
  * @param name  Environment variable name.
  * @return true if registered, false if blocked or at capacity.
  */
@@ -87,4 +87,4 @@ void env_passthrough_free_list(char **list, int count);
 }
 #endif
 
-#endif /* HERMES_ENV_PASSTHROUGH_H */
+#endif /* SLERMES_ENV_PASSTHROUGH_H */

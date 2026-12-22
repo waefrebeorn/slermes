@@ -1,9 +1,9 @@
 #ifndef NOC_W7_SCHEDULERTH_11060E_H
 #define NOC_W7_SCHEDULERTH_11060E_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
-/* C home for upstream Hermes cron/scheduler_thread.py (gate w7_schedulerth_11060e). */
+/* C home for upstream Slermes cron/scheduler_thread.py (gate w7_schedulerth_11060e). */
 
 /* PoP: w7_schedulerth_restart_if_dead @ cron/scheduler_thread.py:SupervisedTickerThread.restart_if_dead
  * Returns [restarted(bool), restarts_after(int)] as a JSON array.

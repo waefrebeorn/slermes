@@ -13,7 +13,7 @@
 #define NOC_W31_SHARED_97A29D_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -43,7 +43,7 @@ json_t *w31_shared_97a29d_p1_decode_json_list_literal(const json_t *raw);
 json_t *w31_shared_97a29d_p1_coerce_port(const json_t *value, const json_t *default_value);
 
 /* name -> str.  bridged_env_marker: the ownership marker this bridge writes
- * beside an env value it made from YAML ("HERMES_BRIDGED_" + name). */
+ * beside an env value it made from YAML ("SLERMES_BRIDGED_" + name). */
 json_t *w31_shared_97a29d_p1_bridged_env_marker(const json_t *name);
 
 /* chain -> bool.  request_never_left over the MRO names of every exception in

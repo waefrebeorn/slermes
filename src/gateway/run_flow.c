@@ -653,7 +653,7 @@ json_t *grun_flow_handoff_watch_scopes(const json_t *runner, const grun_handoff_
 int grun_flow_claim_host_gateway_role(bool force, const grun_claim_seams_t *s) {
     /* Pre-lock opt-out check (skipped entirely under --force). */
     if (!force) {
-        char *home = s->hermes_home(s->ctx);
+        char *home = s->slermes_home(s->ctx);
         json_t *decision = s->attach_decision(s->ctx, home ? home : "", NULL);
         bool refuse = decision && decision->type != JSON_NULL
                           && strcmp(json_get_str(decision, "outcome", ""), "refuse") == 0;
@@ -674,7 +674,7 @@ int grun_flow_claim_host_gateway_role(bool force, const grun_claim_seams_t *s) {
     }
     if (outcome && strcmp(outcome, "acquired") == 0) {
         /* PROVISIONAL publish: empty served set, refreshed later. */
-        char *home = s->hermes_home(s->ctx);
+        char *home = s->slermes_home(s->ctx);
         json_t *profiles = json_array();
         s->publish_record(s->ctx, "gateway", profiles, home ? home : "");
         json_free(profiles);
@@ -725,7 +725,7 @@ int grun_flow_claim_host_gateway_role(bool force, const grun_claim_seams_t *s) {
     /* Another tenant's home can never win the per-OS-user lock: start beside it. */
     if (owner) {
         const char *owner_home = json_get_str(owner, "home", "");
-        char *home = s->hermes_home(s->ctx);
+        char *home = s->slermes_home(s->ctx);
         bool tenant = s->launched_by_other_tenant(s->ctx, owner_home, home ? home : "");
         if (tenant) {
             char *desc = s->describe(s->ctx, owner);
@@ -733,7 +733,7 @@ int grun_flow_claim_host_gateway_role(bool force, const grun_claim_seams_t *s) {
             char *msg = malloc(cap);
             if (msg) {
                 snprintf(msg, cap,
-                         "Another Hermes home's gateway owns this host (%s); starting this home's gateway beside it.",
+                         "Another Slermes home's gateway owns this host (%s); starting this home's gateway beside it.",
                          desc ? desc : "");
                 s->log(s->ctx, "warning", msg);
                 free(msg);
@@ -746,14 +746,14 @@ int grun_flow_claim_host_gateway_role(bool force, const grun_claim_seams_t *s) {
 
     /* Standalone recheck after losing the atomic lock (served set may be stale). */
     {
-        char *home = s->hermes_home(s->ctx);
+        char *home = s->slermes_home(s->ctx);
         bool standalone = s->profile_is_standalone(s->ctx, home ? home : "");
         if (standalone) {
             json_t *live_owner = s->host_gateway(s->ctx, 5.0);   /* ATTACH_CHANNEL_WAIT_S */
-            /* live RE-CALLS get_hermes_home() for the recheck decision
-             * (run.py: standalone_attach_decision(get_hermes_home(), live_owner));
+            /* live RE-CALLS get_slermes_home() for the recheck decision
+             * (run.py: standalone_attach_decision(get_slermes_home(), live_owner));
              * it does not reuse the home read for profile_is_standalone. */
-            char *home2 = s->hermes_home(s->ctx);
+            char *home2 = s->slermes_home(s->ctx);
             json_t *decision = s->attach_decision(s->ctx, home2 ? home2 : "", live_owner);
             free(home2);
             if (decision && decision->type != JSON_NULL) {
@@ -804,7 +804,7 @@ bool grun_flow_owner_is_standalone(const grun_owner_seams_t *s) {
     if (!pid) goto except_path;   /* owner.pid AttributeError -> except */
     if (pid->type == JSON_NUMBER && (long long)pid->num_val == s->self_pid) return false;
 
-    char *home = s->hermes_home(s->ctx, &raised);
+    char *home = s->slermes_home(s->ctx, &raised);
     if (raised) { free(home); goto except_path; }
     char *name = s->profile_name_for_home(s->ctx, home ? home : "", &raised);
     free(home);
@@ -839,7 +839,7 @@ int grun_flow_refuse_second_host_gateway(const json_t *owner, const grun_refuse_
                  "   second one (it would double-bind this profile's platforms).\n"
                  "   Fold every profile onto the owner:  %s\n"
                  "   Or stop the other gateway first, then start this one.\n"
-                 "   Or start one anyway (skips the host-lock check):  hermes gateway run --force\n"
+                 "   Or start one anyway (skips the host-lock check):  slermes gateway run --force\n"
                  "   (--replace does not skip this check; it only replaces an owner that serves this profile.)",
                  who ? who : "", mig ? mig : "");
     }
@@ -867,7 +867,7 @@ void grun_flow_refresh_host_gateway_record(const json_t *runner, const grun_refr
     if (raised) goto except_path;
     if (!owns) return;
 
-    char *home = s->hermes_home(s->ctx, &raised);
+    char *home = s->slermes_home(s->ctx, &raised);
     if (raised) { free(home); goto except_path; }
 
     /* getattr(runner.config, ...): an ABSENT config attribute raises

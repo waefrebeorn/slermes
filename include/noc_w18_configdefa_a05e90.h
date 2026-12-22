@@ -7,13 +7,13 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w18_configdefa_a05e90_env @ hermes_cli/config_defaults_env.py:_env
+/* PoP: w18_configdefa_a05e90_env @ slermes_cli/config_defaults_env.py:_env
  * One OPTIONAL_ENV_VARS entry: {"description","prompt", **keys}.  `keys` is an
  * object whose members are copied in order.  Caller frees. */
 struct json_t *w18_configdefa_a05e90_env(const char *description, const char *prompt,
                                          const struct json_t *keys);
 
-/* PoP: w18_configdefa_a05e90_category @ hermes_cli/config_defaults_env.py:_category
+/* PoP: w18_configdefa_a05e90_category @ slermes_cli/config_defaults_env.py:_category
  * The `make` closure returned by _category, with its free variables supplied.
  * `password_default_code`: -1 == None, 0 == False, 1 == True.
  * `opts` (an object) supplies optional kwargs url/help/tools/password/advanced:
@@ -25,7 +25,7 @@ struct json_t *w18_configdefa_a05e90_category(const char *category,
     int password_default_code, int advanced_default,
     const char *description, const char *prompt, const struct json_t *opts);
 
-/* PoP: w18_configdefa_a05e90_base_url @ hermes_cli/config_defaults_env.py:_base_url
+/* PoP: w18_configdefa_a05e90_base_url @ slermes_cli/config_defaults_env.py:_base_url
  * Provider *_BASE_URL override entry (advanced, not a secret).  Caller frees. */
 struct json_t *w18_configdefa_a05e90_base_url(const char *name, const char *prompt_name);
 

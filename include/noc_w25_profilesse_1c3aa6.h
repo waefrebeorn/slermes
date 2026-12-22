@@ -1,6 +1,6 @@
 /*
  * noc_w25_profilesse_1c3aa6.h - C surface for upstream
- * hermes_cli/profiles_service_cleanup.py (gate w25_profilesse_1c3aa6).
+ * slermes_cli/profiles_service_cleanup.py (gate w25_profilesse_1c3aa6).
  *
  * The pure decision core of profile delete/rename cleanup: whether a service
  * definition belongs to the profile being removed (or to another install), and
@@ -13,7 +13,7 @@
 #define NOC_W25_PROFILESSE_1C3AA6_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

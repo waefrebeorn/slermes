@@ -17,7 +17,7 @@
  * this port exposes the turn-selection + budget math for the agent core.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

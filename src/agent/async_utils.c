@@ -1,4 +1,4 @@
-#include "hermes_posix_compat.h"
+#include "slermes_posix_compat.h"
 /*
  * async_utils.c — Port of Python agent/async_utils.py
  *
@@ -14,7 +14,7 @@
  * management helpers are implemented for real here via system()/kill().
  * No "N/A".
  */
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "async_utils.h"   /* async_coro_t, async_loop_t, async_schedule_threadsafe */
 #include <stdio.h>
 #include <stdlib.h>
@@ -105,10 +105,10 @@ void terminate_subprocess(pid_t pid) {
 
 /* Port of Python: bootstrap_process_runner() — spawn a runner subprocess.
  * Returns the child pid, or -1 on failure. argv is a NULL-terminated list. */
-hermes_pid_t bootstrap_process_runner(char *const argv[]) {
-    if (!argv || !argv[0]) return (hermes_pid_t)-1;
+slermes_pid_t bootstrap_process_runner(char *const argv[]) {
+    if (!argv || !argv[0]) return (slermes_pid_t)-1;
     /* fork+execvp -> the seam; CreateProcess with execvp's PATH search on Windows. */
-    return hermes_spawn(argv);
+    return slermes_spawn(argv);
 }
 
 /* === merged from port_async_utils.c === */

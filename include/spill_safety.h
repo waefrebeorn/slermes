@@ -2,7 +2,7 @@
  * spill_safety.h — Port of tools/spill_safety.py.
  *
  * Symlink-safe creation helpers for spill/cache files written into
- * predictable directories under ~/.hermes. A plain open(path,"w") follows a
+ * predictable directories under ~/.slermes. A plain open(path,"w") follows a
  * pre-planted symlink; every helper here refuses symlinks by construction:
  *
  *  - new files are created O_CREAT|O_EXCL|O_NOFOLLOW (fails on ANY existing

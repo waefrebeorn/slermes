@@ -1,5 +1,5 @@
 /*
- * session_policy_refresh.c — C home for upstream Hermes
+ * session_policy_refresh.c — C home for upstream Slermes
  * gateway/session_policy_refresh.py.
  *
  * PoP: w18_sessionpol_e8bda4_follow @ gateway/session_policy_refresh.py:_follow
@@ -8,7 +8,7 @@
 #include "noc_w18_sessionpol_e8bda4.h"
 #include "slermes_py_helpers.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

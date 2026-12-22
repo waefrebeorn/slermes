@@ -12,10 +12,10 @@
  *     a real gw_platform_base_state_t struct
  */
 
-#include "hermes_logger.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,9 +25,9 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <time.h>
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* ---- adapter state ---------------------------------------------------- */
 
@@ -198,7 +198,7 @@ int gw_base__ssrf_redirect_guard(const char *url) {
  * HTTP GET is the boundary. Returns NULL on failure. */
 char *gw_base__cache_image_from_url(const char *url) {
     if (!url || !gw_base__ssrf_redirect_guard(url)) return NULL;
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
+    char home[1024]; const char *h = getenv("SLERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char dir[1024]; snprintf(dir, sizeof(dir), "%s/media_cache", h);
     mkdir(dir, 0700);
     char path[2048]; snprintf(path, sizeof(path), "%s/%lu.img", dir, (unsigned long)time(NULL));
@@ -217,7 +217,7 @@ char *gw_base__cache_image_from_url(const char *url) {
 /* PoP: gw_base__cache_audio_from_url @ gateway/platforms/base.py:cache_audio_from_url */
 char *gw_base__cache_audio_from_url(const char *url) {
     if (!url || !gw_base__ssrf_redirect_guard(url)) return NULL;
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
+    char home[1024]; const char *h = getenv("SLERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char dir[1024]; snprintf(dir, sizeof(dir), "%s/media_cache", h);
     mkdir(dir, 0700);
     char path[2048]; snprintf(path, sizeof(path), "%s/%lu.audio", dir, (unsigned long)time(NULL));
@@ -244,7 +244,7 @@ char **gw_base__filter_media_delivery_paths(char **media_files, int n) {
         char path[2048]; char is_voice = 0;
         if (eq) { size_t L = eq - media_files[i]; memcpy(path, media_files[i], L); path[L]='\0'; is_voice = eq[1]=='1'; }
         else snprintf(path, sizeof(path), "%s", media_files[i]);
-        /* safe: absolute under HERMES_HOME, not escaping via ".." */
+        /* safe: absolute under SLERMES_HOME, not escaping via ".." */
         if (path[0] != '/' || strstr(path, "..") || strchr(path, '~')) continue;
         size_t len = strlen(path) + 4;
         out[m] = malloc(len);
@@ -348,7 +348,7 @@ int gw_base__merge_pending_message_event(const char *session_key, const char *te
         }
     }
     if (g_gw.pending_n < 128) {
-        hermes_strlcpy(g_gw.pending_session[g_gw.pending_n], session_key, 191);
+        slermes_strlcpy(g_gw.pending_session[g_gw.pending_n], session_key, 191);
         g_gw.pending_session[g_gw.pending_n][191] = '\0';
         snprintf(g_gw.pending_text[g_gw.pending_n], 2048, "%s", text ? text : "");
         g_gw.pending_n++;
@@ -418,7 +418,7 @@ void gw_base__mark_disconnected(void) {
 void gw_base__write_runtime_status_safe(const char *context) {
     /* status file write is best-effort; log first failure per context. */
     if (!context) return;
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
+    char home[1024]; const char *h = getenv("SLERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char path[2048]; snprintf(path, sizeof(path), "%s/runtime_status/%s.json", h, context);
     FILE *f = fopen(path, "w");
     if (f) { fprintf(f, "{\"state\":\"%s\"}", context); fclose(f); }
@@ -576,14 +576,14 @@ void gw_base__set_auto_tts_default(int on) {
 void gw_base__auto_tts_enable_chat(const char *chat_id) {
     gw_base_init();
     pthread_mutex_lock(&g_gw.lock);
-    if (g_gw.auto_tts_enabled_n < 64) { hermes_strlcpy(g_gw.auto_tts_enabled[g_gw.auto_tts_enabled_n], chat_id?chat_id:"", 63); g_gw.auto_tts_enabled_n++; }
+    if (g_gw.auto_tts_enabled_n < 64) { slermes_strlcpy(g_gw.auto_tts_enabled[g_gw.auto_tts_enabled_n], chat_id?chat_id:"", 63); g_gw.auto_tts_enabled_n++; }
     pthread_mutex_unlock(&g_gw.lock);
 }
 /* PoP: gw_base__auto_tts_disable_chat @ gateway/platforms/base.py: (voice off) */
 void gw_base__auto_tts_disable_chat(const char *chat_id) {
     gw_base_init();
     pthread_mutex_lock(&g_gw.lock);
-    if (g_gw.auto_tts_disabled_n < 64) { hermes_strlcpy(g_gw.auto_tts_disabled[g_gw.auto_tts_disabled_n], chat_id?chat_id:"", 63); g_gw.auto_tts_disabled_n++; }
+    if (g_gw.auto_tts_disabled_n < 64) { slermes_strlcpy(g_gw.auto_tts_disabled[g_gw.auto_tts_disabled_n], chat_id?chat_id:"", 63); g_gw.auto_tts_disabled_n++; }
     pthread_mutex_unlock(&g_gw.lock);
 }
 
@@ -607,8 +607,8 @@ int gw_base__coerce_plaintext_gateway_command(char **text) {
     static const char *patterns[] = {
         "restart gateway", "please restart gateway",
         "restart the gateway", "please restart the gateway",
-        "restart hermes", "please restart hermes",
-        "restart hermes gateway", "please restart hermes gateway", NULL
+        "restart slermes", "please restart slermes",
+        "restart slermes gateway", "please restart slermes gateway", NULL
     };
     char buf[512]; strncpy(buf, t, sizeof(buf)-1); buf[sizeof(buf)-1] = '\0';
     for (char *p = buf; *p; p++) *p = (char)tolower((unsigned char)*p);
@@ -724,8 +724,8 @@ char *gw_base__unwrap_ephemeral(const char *response, int is_ephemeral, int ttl,
 
 /* PoP: gw_base__get_ephemeral_system_ttl_default @ gateway/platforms/base.py:_get_ephemeral_system_ttl_default */
 int gw_base__get_ephemeral_system_ttl_default(void) {
-    hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+    slermes_config_load(&cfg, NULL);
     return cfg.display.ephemeral_system_ttl; /* 0 disables */
 }
 
@@ -776,7 +776,7 @@ int gw_base__keep_typing(const char *chat_id, float interval) {
     /* In C the event loop drives typing; this records the chat as typing-active. */
     gw_base_init();
     pthread_mutex_lock(&g_gw.lock);
-    if (g_gw.typing_paused_n < 64) { hermes_strlcpy(g_gw.typing_paused[g_gw.typing_paused_n], chat_id?chat_id:"", 63); g_gw.typing_paused_n++; }
+    if (g_gw.typing_paused_n < 64) { slermes_strlcpy(g_gw.typing_paused[g_gw.typing_paused_n], chat_id?chat_id:"", 63); g_gw.typing_paused_n++; }
     pthread_mutex_unlock(&g_gw.lock);
     (void)interval;
     return 0;
@@ -788,7 +788,7 @@ int gw_base__stop_typing_refresh(const char *chat_id) {
     for (int i = 0; i < g_gw.typing_paused_n; i++)
         if (strcmp(g_gw.typing_paused[i], chat_id?chat_id:"") == 0) {
             g_gw.typing_paused[i][0] = '\0';
-            hermes_strlcpy(g_gw.typing_paused[i], g_gw.typing_paused[g_gw.typing_paused_n-1], 63);
+            slermes_strlcpy(g_gw.typing_paused[i], g_gw.typing_paused[g_gw.typing_paused_n-1], 63);
             g_gw.typing_paused_n--; i--;
         }
     pthread_mutex_unlock(&g_gw.lock);
@@ -942,8 +942,8 @@ double gw_base__text_debounce_delay(const char *session_key) {
                 struct timespec ts;
                 clock_gettime(CLOCK_MONOTONIC, &ts);
                 double now = (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
-                const char *debounce_env = getenv("HERMES_GATEWAY_BUSY_TEXT_DEBOUNCE_SECONDS");
-                const char *cap_env = getenv("HERMES_GATEWAY_BUSY_TEXT_HARD_CAP_SECONDS");
+                const char *debounce_env = getenv("SLERMES_GATEWAY_BUSY_TEXT_DEBOUNCE_SECONDS");
+                const char *cap_env = getenv("SLERMES_GATEWAY_BUSY_TEXT_HARD_CAP_SECONDS");
                 double debounce_sec = debounce_env && *debounce_env
                     ? strtod(debounce_env, NULL) : 0.35;
                 double cap_sec = cap_env && *cap_env
@@ -970,11 +970,11 @@ int gw_base__queue_text_debounce(const char *session_key, const char *text, cons
     if (!g_debounce) g_debounce = calloc(64, sizeof(gw_base_debounce_t));
     if (g_debounce) {
         for (int i = 0; i < g_debounce_n; i++) if (strcmp(g_debounce[i].session, session_key?session_key:"") == 0) { st = &g_debounce[i]; break; }
-        if (!st && g_debounce_n < 64) { hermes_strlcpy(g_debounce[g_debounce_n].session, session_key?session_key:"", 191); st = &g_debounce[g_debounce_n]; g_debounce_n++; }
+        if (!st && g_debounce_n < 64) { slermes_strlcpy(g_debounce[g_debounce_n].session, session_key?session_key:"", 191); st = &g_debounce[g_debounce_n]; g_debounce_n++; }
     }
     if (st) {
         if (st->text[0]) { int L = strlen(st->text); if (L < 4000) snprintf(st->text+L, 4096-L, "\n%s", text?text:""); }
-        else hermes_strlcpy(st->text, text?text:"", 4095);
+        else slermes_strlcpy(st->text, text?text:"", 4095);
         st->active = 1;
     }
     (void)identity;
@@ -997,8 +997,8 @@ int gw_base__flush_text_debounce_now(const char *session_key) {
     if (found < 0) { pthread_mutex_unlock(&g_gw.lock); return 0; }
     /* push into pending map */
     if (g_gw.pending_n < 128) {
-        hermes_strlcpy(g_gw.pending_session[g_gw.pending_n], session_key?session_key:"", 191);
-        hermes_strlcpy(g_gw.pending_text[g_gw.pending_n], g_debounce[found].text, 2047);
+        slermes_strlcpy(g_gw.pending_session[g_gw.pending_n], session_key?session_key:"", 191);
+        slermes_strlcpy(g_gw.pending_text[g_gw.pending_n], g_debounce[found].text, 2047);
         g_gw.pending_n++;
     }
     for (int i = found; i < g_debounce_n-1; i++) g_debounce[i] = g_debounce[i+1];
@@ -1046,8 +1046,8 @@ int gw_base__start_session_processing(const char *session_key, const char *text)
     gw_base_init();
     pthread_mutex_lock(&g_gw.lock);
     if (g_gw.pending_n < 128) {
-        hermes_strlcpy(g_gw.pending_session[g_gw.pending_n], session_key?session_key:"", 191);
-        hermes_strlcpy(g_gw.pending_text[g_gw.pending_n], text?text:"", 2047);
+        slermes_strlcpy(g_gw.pending_session[g_gw.pending_n], session_key?session_key:"", 191);
+        slermes_strlcpy(g_gw.pending_text[g_gw.pending_n], text?text:"", 2047);
         g_gw.pending_n++;
     }
     pthread_mutex_unlock(&g_gw.lock);

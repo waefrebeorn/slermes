@@ -2,8 +2,8 @@
  * wake.c — canonical C11 port of gateway/wake.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,6 +44,6 @@ int gateway_wake_u_self_post_chat_completion(const char *arg) {
     int state = t1 && t1[1] == '1';
     if (!state) { printf("0 (API_SERVER_KEY missing — hard error, never fresh session)\n"); return 1; }
     if (!posted) { printf("0 (POST failed)\n"); return 1; }
-    printf("1 (wake text posted as session turn; wildcard bind → loopback; X-Hermes-Session-Id continuation)%s\n", (t2 && t2[1] == '1') ? "" : "");
+    printf("1 (wake text posted as session turn; wildcard bind → loopback; X-Slermes-Session-Id continuation)%s\n", (t2 && t2[1] == '1') ? "" : "");
     return 0;
 }

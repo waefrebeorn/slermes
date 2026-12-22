@@ -14,10 +14,10 @@
 #include <sys/stat.h>
 #include <time.h>
 #include "libjson/json.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "transcribe_helpers.h"
 #include "transcription_tools_pure.h"
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
@@ -31,7 +31,7 @@ static const char *slermes_temp_dir_cached(void) {
 #define TRT_MAX_FILE_SIZE (25 * 1024 * 1024)
 #define TRT_VAD_MIN_SILENCE_MS_DEFAULT 2000
 #define TRT_DEFAULT_LOCAL_MODEL "base"
-#define TRT_LOCAL_STT_LANGUAGE_ENV "HERMES_LOCAL_STT_LANGUAGE"
+#define TRT_LOCAL_STT_LANGUAGE_ENV "SLERMES_LOCAL_STT_LANGUAGE"
 #define TRT_SUPPORTED_FORMATS ".mp3 .mp4 .mpeg .mpga .m4a .wav .webm .ogg .oga .opus .aac .flac .caf"
 
 static char *lowerdup(const char *s) {
@@ -42,7 +42,7 @@ static char *lowerdup(const char *s) {
     return d;
 }
 
-/* PoP: trt_get_env_value @ hermes_cli/config.py:get_env_value */
+/* PoP: trt_get_env_value @ slermes_cli/config.py:get_env_value */
 char *trt_get_env_value(const char *key, const char *config_yaml) {
     /* Python: live config module read. */
     if (!key) return NULL;
@@ -185,7 +185,7 @@ char *trt_unregistered_stt_provider_error(const char *provider) {
     char errmsg[512];
     snprintf(errmsg, sizeof(errmsg),
              "stt.provider='%s' is set but no built-in, command, or plugin "
-             "provider registered that name. Run `hermes plugins list` to see "
+             "provider registered that name. Run `slermes plugins list` to see "
              "installed STT plugins, or configure a command provider under "
              "`stt.providers.%s.command`.",
              provider ? provider : "", provider ? provider : "");
@@ -309,7 +309,7 @@ bool trt_should_force_faster_whisper_cpu(void) {
 #else
     /* Non-Darwin: check for WSL or Apple-translation markers (not expected
      * in C CLI build on Linux). Return false → auto-detect path. */
-    hermes_log(LOG_DEBUG, "transcription_tools",
+    slermes_log(LOG_DEBUG, "transcription_tools",
                "not on Darwin; faster-whisper auto device detection");
 #endif
     return false;
@@ -480,7 +480,7 @@ char *trt_transcribe_audio_local_fallback(const char *file_path, const char *mod
     /* In C, no faster-whisper; check for whisper binary. */
     if (access("/usr/bin/whisper", X_OK) == 0 || access("/usr/local/bin/whisper", X_OK) == 0) {
         /* Would invoke whisper here. */
-        hermes_log(LOG_DEBUG, "transcription_tools", "whisper binary found for %s", file_path);
+        slermes_log(LOG_DEBUG, "transcription_tools", "whisper binary found for %s", file_path);
     }
     return trt_transcribe_prepared_audio(file_path, model);
 }
@@ -656,7 +656,7 @@ char *trt_trim_silence_for_cloud_stt(const char *file_path,
              threshold_db, keep_seconds, threshold_db, keep_seconds);
 
     /* Build a temp work dir + trimmed path. */
-    char tmpl[1024]; snprintf(tmpl, sizeof(tmpl), "%s/hermes-stt-trim-XXXXXX", slermes_temp_dir_cached());
+    char tmpl[1024]; snprintf(tmpl, sizeof(tmpl), "%s/slermes-stt-trim-XXXXXX", slermes_temp_dir_cached());
     char *work_dir = mkdtemp(tmpl);
     if (!work_dir) return NULL;
     const char *slash = strrchr(file_path, '/');

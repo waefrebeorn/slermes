@@ -1,6 +1,6 @@
 /*
  * noc_w24_kanbanprac_15da5e.h - C surface for upstream
- * hermes_cli/kanban_pr_acceptance_store.py (gate w24_kanbanprac_15da5e).
+ * slermes_cli/kanban_pr_acceptance_store.py (gate w24_kanbanprac_15da5e).
  *
  * The acceptance decision a kanban card's completion makes before and after the
  * terminal write: whether this task/run/contract may be accepted at all, the
@@ -16,7 +16,7 @@
 #define W24_KANBANPRAC_15DA5E_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

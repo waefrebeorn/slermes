@@ -1,5 +1,5 @@
 /*
- * events.c — ACP event notification bridge for Hermes C.
+ * events.c — ACP event notification bridge for Slermes C.
  *
  * Bridges agent tool events (tool.started, tool.completed, tool.failed)
  * to ACP ToolCallStart / ToolCallComplete notifications over stdio.
@@ -10,7 +10,7 @@
 
 #include "acp/events.h"
 #include "acp/server.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "hive.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -211,7 +211,7 @@ json_node_t *acp_build_plan_update_notification(
         json_object_set(entry, "content", json_new_string(content));
         json_object_set(entry, "priority", json_new_string("medium"));
 
-        /* Map Hermes status to ACP status */
+        /* Map Slermes status to ACP status */
         if (strcmp(status, "in_progress") == 0)
             json_object_set(entry, "status", json_new_string("in_progress"));
         else if (strcmp(status, "completed") == 0 || strcmp(status, "cancelled") == 0)

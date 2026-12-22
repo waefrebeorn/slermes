@@ -1,4 +1,4 @@
-#include "hermes_posix_compat.h"
+#include "slermes_posix_compat.h"
 /*
  * browser_tool_path.c — focused concern module extracted from
  * port_browser_tool.c (refactor-first monolith split). Port of
@@ -6,8 +6,8 @@
  */
 
 #include "browser_tool_path.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -27,9 +27,9 @@
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -74,8 +74,8 @@ char *browser_discover_homebrew_node_dirs(void)
 char *browser_browser_candidate_path_dirs(void)
 {
     /* Return ordered browser CLI PATH candidates */
-    const char *hermes_home = getenv("HERMES_HOME");
-    if (!hermes_home) hermes_home = home_fallback_dir(".hermes");
+    const char *slermes_home = getenv("SLERMES_HOME");
+    if (!slermes_home) slermes_home = home_fallback_dir(".slermes");
 
     char *result = malloc(8192);
     if (!result) return NULL;
@@ -187,16 +187,16 @@ static int bt_path_node_tool_runnable(const char *path) {
     argv[0] = (char *)path;
     argv[1] = (char *)"--version";
     argv[2] = NULL;
-    hermes_pid_t pid = hermes_spawn_in(NULL, argv, 1);
-    if (pid == (hermes_pid_t)-1) return 0;
+    slermes_pid_t pid = slermes_spawn_in(NULL, argv, 1);
+    if (pid == (slermes_pid_t)-1) return 0;
     int status = -1;
-    if (hermes_wait(pid, 30000, &status) != HERMES_WAIT_EXITED) return 0;
+    if (slermes_wait(pid, 30000, &status) != SLERMES_WAIT_EXITED) return 0;
     return status == 0;
 }
 
 /* PoP: browser_resolve_npx_bin @ tools/browser_tool.py:_resolve_npx_bin */
 char *browser_resolve_npx_bin(void) {
-    /* Resolve a runnable npx binary, preferring the Hermes-managed/Homebrew
+    /* Resolve a runnable npx binary, preferring the Slermes-managed/Homebrew
      * extended search over a bare ambient PATH lookup — every candidate is
      * validated before being trusted so a broken system npx cannot shadow a
      * healthy managed one. */

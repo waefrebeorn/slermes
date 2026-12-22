@@ -1,5 +1,5 @@
 /*
- * session_mutations.c — C home for upstream Hermes gateway/session_mutations.py.
+ * session_mutations.c — C home for upstream Slermes gateway/session_mutations.py.
  *
  * PoP: w12_sessionmut_83f0c3_runtime_owns_authority @ gateway/session_mutations.py:_runtime_owns_authority
  */

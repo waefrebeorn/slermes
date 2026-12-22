@@ -54,7 +54,7 @@ char *mt_str_arg(const char *const *params, const char *key)
  *
  *      if compressing:
  *          return f"session busy — a /compress is running; run /{command.lstrip('/')} when it finishes."
- *      return (f"session busy — Hermes is still replying. Stop the current reply first (Stop button, "
+ *      return (f"session busy — Slermes is still replying. Stop the current reply first (Stop button, "
  *              f"or Ctrl+C in a terminal), then run /{command.lstrip('/')}.")
  *
  *  The two branches are deliberately different: a manual /compress holds the
@@ -77,7 +77,7 @@ char *mt_busy_message(const char *command, int compressing)
                  "session busy \xE2\x80\x94 a /compress is running; run /%s when it finishes.", cmd);
     else
         snprintf(out, n,
-                 "session busy \xE2\x80\x94 Hermes is still replying. Stop the current reply first "
+                 "session busy \xE2\x80\x94 Slermes is still replying. Stop the current reply first "
                  "(Stop button, or Ctrl+C in a terminal), then run /%s.", cmd);
     return out;
 }

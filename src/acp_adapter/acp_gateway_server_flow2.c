@@ -28,7 +28,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -239,7 +239,7 @@ static json_t *agsf2_GW(void){ return json_string("GW"); }
 /* PoP: agsf2___init__ @ acp_adapter/gateway_server.py:__init__             */
 static json_t *agsf2___init__(agsf2_io_t*io,const json_t*argv,const json_t*kw){
     (void)argv;(void)kw;
-    json_t*h=agsf2_C0(io,"get_hermes_home"); if(agsf2_is_raise(h)) return h;
+    json_t*h=agsf2_C0(io,"get_slermes_home"); if(agsf2_is_raise(h)) return h;
     json_t*p=agsf2_C1(io,"gateway_profile_home",json_copy(h)); if(agsf2_is_raise(p)) return p;
     return json_null();
 }

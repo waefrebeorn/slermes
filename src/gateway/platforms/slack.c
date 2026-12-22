@@ -3,10 +3,10 @@
  * Port of Python gateway/platforms/slack.py.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_gateway_slack.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_gateway_slack.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -135,8 +135,8 @@ bool slack_update_message(http_client_t *http, const char *channel,
  *   3. POST /api/files.completeUploadExternal → attach to channel
  * No multipart needed. */
 
-/* PoP: slack_upload_file @ hermes_cli/subcommands/slack.py:_upload_file */
-/* Port of Python hermes_cli/subcommands/slack.py:_upload_file(). */
+/* PoP: slack_upload_file @ slermes_cli/subcommands/slack.py:_upload_file */
+/* Port of Python slermes_cli/subcommands/slack.py:_upload_file(). */
 bool slack_upload_file(http_client_t *http, const char *file_path,
                         const char *filename, const char *channel) {
     if (!http || !file_path || !channel) return false;

@@ -43,7 +43,7 @@
  *    _apply_yaml_config, _may_transcribe_at_gate, _log_delivery_status.
  *  SEAMED claimed flow1 siblings: _wenv, _cache_dirs, _file_content_hash,
  *    _bridge_config_fingerprint, _bridge_auth_proof, _bridge_auth_headers.
- *  SEAMED foreign calls: get_hermes_dir, expanduser / abspath (os.path),
+ *  SEAMED foreign calls: get_slermes_dir, expanduser / abspath (os.path),
  *    os.open / os.fchmod / os.replace / os.unlink / os.fdopen / os.fsync,
  *    open (builtin), stat / read_text / mkdir / resolve / is_relative_to
  *    (PathDouble), handle.seek / handle.write / handle.flush /
@@ -51,8 +51,8 @@
  *    secrets.token_urlsafe, tempfile.mkstemp, proc.poll / proc.kill /
  *    proc.terminate, psutil.Process / psutil.children / child.kill /
  *    child.terminate, subprocess.run, print, logger.info / logger.error,
- *    voice_mention_gate_enabled, _apply_yaml_bridge, hermes_subprocess_env,
- *    with_hermes_node_path, repo_root, lazy_installs_allowed,
+ *    voice_mention_gate_enabled, _apply_yaml_bridge, slermes_subprocess_env,
+ *    with_slermes_node_path, repo_root, lazy_installs_allowed,
  *    running_from_selected_environment, restart_needed, ensure_import,
  *    ClientTimeout, session.<method>, resp.enter / resp.json / resp.text /
  *    resp.exit, token_lock.enter / token_lock.exit, method (the wrapped
@@ -116,7 +116,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -688,7 +688,7 @@ static json_t *wa2__session_dir(wa2_ctx_t *ctx, const json_t *args) {
     json_t *ga = json_object();
     wa2_set_s(ga, "name", "platforms/whatsapp/session");
     wa2_set_s(ga, "fallback", "whatsapp/session");
-    json_t *gh = wa2_call(ctx, "get_hermes_dir", ga);
+    json_t *gh = wa2_call(ctx, "get_slermes_dir", ga);
     if (wa2_is_raise(gh)) return gh;
     const json_t *val = NULL;
     if (wa2_truthy(extra) && extra->type == JSON_OBJECT)
@@ -1504,7 +1504,7 @@ static json_t *wa2__authenticated_bridge_health(wa2_ctx_t *ctx, const json_t *ar
     char *url1 = malloc(u1l);
     snprintf(url1, u1l, "%s/auth-proof", base_url);
     json_t *h1 = json_object();
-    wa2_set_s(h1, "X-Hermes-Bridge-Challenge", challenge);
+    wa2_set_s(h1, "X-Slermes-Bridge-Challenge", challenge);
     json_t *g1a = json_object();
     wa2_set_s(g1a, "url", url1);
     free(url1);
@@ -1724,11 +1724,11 @@ static const char *WA2_PASSTHROUGH_ENV[] = {
 static json_t *wa2__bridge_env(wa2_ctx_t *ctx, const json_t *args) {
     (void)args;
     json_t *slf = wa2_self(ctx);
-    json_t *hse = wa2_call(ctx, "hermes_subprocess_env", json_object());
+    json_t *hse = wa2_call(ctx, "slermes_subprocess_env", json_object());
     if (wa2_is_raise(hse)) return hse;
     json_t *wa = json_object();
     json_set(wa, "env", hse);
-    json_t *env = wa2_call(ctx, "with_hermes_node_path", wa);
+    json_t *env = wa2_call(ctx, "with_slermes_node_path", wa);
     if (wa2_is_raise(env)) return env;
     if (env->type != JSON_OBJECT) {
         /* live dict ops on a non-dict raise AttributeError; out of domain
@@ -1757,7 +1757,7 @@ static json_t *wa2__bridge_env(wa2_ctx_t *ctx, const json_t *args) {
     wa2_set_s(env, "WHATSAPP_SEND_READ_RECEIPTS", wa2_truthy(srr) ? "true" : "false");
     const json_t *tok = wa2_attr(slf, "_bridge_token", &err);
     if (err) { json_free(env); return err; }
-    json_set(env, "HERMES_WHATSAPP_BRIDGE_TOKEN", json_copy(tok));
+    json_set(env, "SLERMES_WHATSAPP_BRIDGE_TOKEN", json_copy(tok));
     /* the list literal evaluates ALL _wenv calls eagerly, in order */
     json_t *vals = json_array();
     {
@@ -1816,9 +1816,9 @@ static json_t *wa2__bridge_env(wa2_ctx_t *ctx, const json_t *args) {
     char *img = wa2_str_proj(json_get(cd, 0));
     char *aud = wa2_str_proj(json_get(cd, 1));
     char *doc = wa2_str_proj(json_get(cd, 3));
-    wa2_set_s(env, "HERMES_IMAGE_CACHE_DIR", img);
-    wa2_set_s(env, "HERMES_AUDIO_CACHE_DIR", aud);
-    wa2_set_s(env, "HERMES_DOCUMENT_CACHE_DIR", doc);
+    wa2_set_s(env, "SLERMES_IMAGE_CACHE_DIR", img);
+    wa2_set_s(env, "SLERMES_AUDIO_CACHE_DIR", aud);
+    wa2_set_s(env, "SLERMES_DOCUMENT_CACHE_DIR", doc);
     free(img); free(aud); free(doc);
     json_free(cd);
     return env;
@@ -1896,7 +1896,7 @@ static json_t *wa2__bridge_died(wa2_ctx_t *ctx, const json_t *args) {
         free(code);
         code = wa2_strdup("whatsapp_passkey_required");
         free(detail);
-        detail = wa2_strdup("WhatsApp requires passkey verification. Run `hermes whatsapp --passkey-browser EXECUTABLE` in a local interactive terminal, then restart the gateway.");
+        detail = wa2_strdup("WhatsApp requires passkey verification. Run `slermes whatsapp --passkey-browser EXECUTABLE` in a local interactive terminal, then restart the gateway.");
     }
     const json_t *name = wa2_attr(slf, "name", &err);
     if (err) { free(detail); free(code); return err; }
@@ -3133,7 +3133,7 @@ static json_t *wa2__wait_for_bridge(wa2_ctx_t *ctx, const json_t *args) {
             const char *bl = self ? wa2_str(json_obj_get(self, "_bridge_log")) : NULL;
             snprintf(m2, sizeof m2, "[%s]   Bridge log: %s", nm ? nm : "None", bl ? bl : "None");
             json_t *p2 = json_object(); wa2_set_s(p2, "text", m2);
-            json_t *p3 = json_object(); wa2_set_s(p3, "text", "[whatsapp]   If session expired, re-pair: hermes whatsapp");
+            json_t *p3 = json_object(); wa2_set_s(p3, "text", "[whatsapp]   If session expired, re-pair: slermes whatsapp");
             json_free(wa2_call(ctx, "print", p2));
             json_free(wa2_call(ctx, "print", p3));
         }
@@ -3544,7 +3544,7 @@ static json_t *wa2__preflight(wa2_ctx_t *ctx, const json_t *args) {
             json_append(wa, json_string(name ? name : "None"));
             ret = wa2_pf_fail(ctx, "[%s] Node.js not found. WhatsApp requires Node.js.", wa,
                 "whatsapp_node_missing",
-                "Node.js is not installed \xE2\x80\x94 install Node.js and re-run `hermes gateway`.", false);
+                "Node.js is not installed \xE2\x80\x94 install Node.js and re-run `slermes gateway`.", false);
             json_free(wa);
             json_free(ok);
             goto pf_done;
@@ -3580,9 +3580,9 @@ static json_t *wa2__preflight(wa2_ctx_t *ctx, const json_t *args) {
             json_append(wa, json_string(name ? name : "None"));
             json_append(wa, json_string(cp));
             ret = wa2_pf_fail(ctx,
-                "[%s] WhatsApp is enabled but not paired (no creds.json at %s). Pair from the dashboard or run `hermes whatsapp`; remove WHATSAPP_ENABLED from your .env to disable.",
+                "[%s] WhatsApp is enabled but not paired (no creds.json at %s). Pair from the dashboard or run `slermes whatsapp`; remove WHATSAPP_ENABLED from your .env to disable.",
                 wa, "whatsapp_not_paired",
-                "WhatsApp enabled but not paired \xE2\x80\x94 pair from the dashboard or run `hermes whatsapp`.", false);
+                "WhatsApp enabled but not paired \xE2\x80\x94 pair from the dashboard or run `slermes whatsapp`.", false);
             json_free(wa);
             json_free(ok);
             goto pf_done;
@@ -3597,7 +3597,7 @@ static json_t *wa2__preflight(wa2_ctx_t *ctx, const json_t *args) {
             bool retryable = wa2_truthy(wa2_arr_get(miss, 1));
             char msg[1024];
             snprintf(msg, sizeof msg,
-                "aiohttp is unavailable (%s); the WhatsApp bridge client needs it. Run `hermes pm install --extra sms` (it ships aiohttp; `hermes pm repair` for a damaged install), then restart `hermes gateway`.",
+                "aiohttp is unavailable (%s); the WhatsApp bridge client needs it. Run `slermes pm install --extra sms` (it ships aiohttp; `slermes pm repair` for a damaged install), then restart `slermes gateway`.",
                 why ? why : "None");
             json_t *wa = json_array();
             json_append(wa, json_string(name ? name : "None"));
@@ -3659,7 +3659,7 @@ static json_t *wa2__unidentified_holder_remains(wa2_ctx_t *ctx, const json_t *ar
             char msg[1024];
             if (wa2_truthy(tv)) {
                 snprintf(msg, sizeof msg,
-                    "Port %s is held by a process that did not answer /health in time, so Hermes cannot tell whose WhatsApp bridge it is; nothing on port %s was stopped. Stop that process, or give this profile its own port via platforms.whatsapp.extra.bridge_port.",
+                    "Port %s is held by a process that did not answer /health in time, so Slermes cannot tell whose WhatsApp bridge it is; nothing on port %s was stopped. Stop that process, or give this profile its own port via platforms.whatsapp.extra.bridge_port.",
                     ps, ps);
             } else {
                 snprintf(msg, sizeof msg,
@@ -4138,7 +4138,7 @@ static json_t *wa2__ensure_bridge_deps(wa2_ctx_t *ctx, const json_t *args) {
     json_t *ex = wa2_call(ctx, "exists", ea);
     if (wa2_is_raise(ex)) { json_free(ph); return ex; }
     if (wa2_truthy(ex)) {
-        char *stamp = wa2_path2(nm_dir, ".hermes-pkg-hash");
+        char *stamp = wa2_path2(nm_dir, ".slermes-pkg-hash");
         json_t *ra = json_object();
         wa2_set_s(ra, "path", stamp ? stamp : "");
         wa2_set_s(ra, "encoding", "utf-8-sig");
@@ -4166,7 +4166,7 @@ static json_t *wa2__ensure_bridge_deps(wa2_ctx_t *ctx, const json_t *args) {
     json_t *nb = wa2_call(ctx, "find_node_executable", na);
     if (wa2_is_raise(nb)) { json_free(ph); return nb; }
     json_t *wpa = json_object(); wa2_set_null(wpa, "env");
-    json_t *wp = wa2_call(ctx, "with_hermes_node_path", wpa);
+    json_t *wp = wa2_call(ctx, "with_slermes_node_path", wpa);
     if (wa2_is_raise(wp)) { json_free(nb); json_free(ph); return wp; }
     json_t *ia = json_object();
     wa2_set_s(ia, "name", "WHATSAPP_NPM_INSTALL_TIMEOUT"); wa2_set_n(ia, "default", 300);
@@ -4204,7 +4204,7 @@ static json_t *wa2__ensure_bridge_deps(wa2_ctx_t *ctx, const json_t *args) {
     }
     char fmsg[2048];
     snprintf(fmsg, sizeof fmsg,
-        "WhatsApp bridge npm install failed%s. Run `hermes whatsapp`, then restart `hermes gateway`.",
+        "WhatsApp bridge npm install failed%s. Run `slermes whatsapp`, then restart `slermes gateway`.",
         detail);
     json_t *fa2 = json_object();
     wa2_set_s(fa2, "code", "whatsapp_npm_install_failed");
@@ -4227,8 +4227,8 @@ static json_t *wa2___init__(wa2_ctx_t *ctx, const json_t *args) {
     wa2_set_s(ba, "config", "config"); wa2_set_s(ba, "platform", "whatsapp");
     r = wa2_call(ctx, "_base___init__", ba);
     if (wa2_is_raise(r)) return r; json_free(r);
-    /* get_hermes_home() */
-    json_t *home = wa2_call(ctx, "get_hermes_home", json_object());
+    /* get_slermes_home() */
+    json_t *home = wa2_call(ctx, "get_slermes_home", json_object());
     if (wa2_is_raise(home)) return home;
     /* standalone_bridge_port(home, extra.bridge_port) */
     json_t *spa = json_object();
@@ -4318,7 +4318,7 @@ static json_t *wa2_register(wa2_ctx_t *ctx, const json_t *args) {
     wa2_set_s(a, "label", "WhatsApp");
     wa2_set_s(a, "adapter_factory", "WhatsAppAdapter");
     wa2_set_s(a, "check_fn", "check_whatsapp_requirements");
-    wa2_set_s(a, "dashboard_description", "Use Hermes through the bundled WhatsApp bridge with QR-based auth.");
+    wa2_set_s(a, "dashboard_description", "Use Slermes through the bundled WhatsApp bridge with QR-based auth.");
     wa2_set_s(a, "docs_url", "https://github.com/tulir/whatsmeow");
     json_t *dev = json_array();
     json_append(dev, json_string("WHATSAPP_ENABLED"));

@@ -11,7 +11,7 @@
 
 #include "gateway/msgraph_webhook_security.h"
 #include "libcrypto/crypto.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Owned by src/cli/port_msgraph_webhook_helpers.c (faithful port of the
  * standalone helper). Signature: (tenant, resource, event). */

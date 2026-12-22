@@ -12,7 +12,7 @@
  */
 
 #include "file_ops.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "base64.h"
 
 #include <stdio.h>
@@ -26,7 +26,7 @@
 #include <libgen.h>
 #include <pwd.h>
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
@@ -48,13 +48,13 @@ static void file_entry_init(file_entry_t *e, const char *name, const char *path,
 /* ── File read ──────────────────────────────────────────────────────────── */
 
 /* PoP: file_read_text @ electron/main.cjs:readFileText */
-/* PoP: file_read_text @ hermes_cli/agent_import.py:read_text */
+/* PoP: file_read_text @ slermes_cli/agent_import.py:read_text */
 char *file_read_text(const char *path, size_t *out_len) {
     if (!path) return NULL;
 
     FILE *fp = fopen(path, "rb");
     if (!fp) {
-        hermes_log(LOG_ERROR, "file_ops", "file_read_text: cannot open '%s': %s", path, strerror(errno));
+        slermes_log(LOG_ERROR, "file_ops", "file_read_text: cannot open '%s': %s", path, strerror(errno));
         return NULL;
     }
 
@@ -155,7 +155,7 @@ bool file_write_text(const char *path, const char *text) {
 
     FILE *fp = fopen(path, "wb");
     if (!fp) {
-        hermes_log(LOG_ERROR, "file_ops", "file_write_text: cannot open '%s': %s", path, strerror(errno));
+        slermes_log(LOG_ERROR, "file_ops", "file_write_text: cannot open '%s': %s", path, strerror(errno));
         return false;
     }
 
@@ -232,7 +232,7 @@ dir_listing_t *dir_list(const char *path) {
 
     DIR *dir = opendir(path);
     if (!dir) {
-        hermes_log(LOG_ERROR, "file_ops", "dir_list: cannot open '%s': %s", path, strerror(errno));
+        slermes_log(LOG_ERROR, "file_ops", "dir_list: cannot open '%s': %s", path, strerror(errno));
         free(listing);
         return NULL;
     }

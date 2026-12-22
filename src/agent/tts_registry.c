@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_tts_registry.h"
+#include "slermes_tts_registry.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;

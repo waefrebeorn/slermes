@@ -1,9 +1,9 @@
 #ifndef NOC_W13_SECRETSCO_6E907B_H
 #define NOC_W13_SECRETSCO_6E907B_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of selected pure helpers in hermes_cli/_secrets_common.py
+/* C port of selected pure helpers in slermes_cli/_secrets_common.py
  * (gate w13_secretsco_6e907b). Every symbol is gate-prefixed.
  * char* returns are malloc'd (caller frees); json_t* returns are new refs. */
 

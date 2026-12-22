@@ -2,7 +2,7 @@
 #define NOC_W11_TTSTOOLI_234137_H
 
 /* C API for the tools/tts_tool_lifecycle.py port (gate w11_ttstoolli_234137). */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

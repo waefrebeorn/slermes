@@ -1,5 +1,5 @@
 /*
- * _env.c — C port of upstream Hermes tui_gateway/_env.py.
+ * _env.c — C port of upstream Slermes tui_gateway/_env.py.
  * PoP: tenv_env_int @ tui_gateway/_env.py:env_int
  * PoP: tenv_env_float @ tui_gateway/_env.py:env_float
  * PoP: tenv_env_number @ tui_gateway/_env.py:_env_number

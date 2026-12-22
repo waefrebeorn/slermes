@@ -1,5 +1,5 @@
 /*
- * run_turn_progress.c — C port of upstream Hermes gateway/run_turn_progress.py.
+ * run_turn_progress.c — C port of upstream Slermes gateway/run_turn_progress.py.
  *
  * PoP: w12_runturnpr_ae010a_repeat_count @ gateway/run_turn_progress.py:_append_progress_repeat_count
  * PoP: w12_runturnpr_ae010a_compact @ gateway/run_turn_progress.py:GatewayTurnProgressMixin._TaskCardState._compact
@@ -12,7 +12,7 @@
  */
 #include "noc_w12_runturnpr_ae010a.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

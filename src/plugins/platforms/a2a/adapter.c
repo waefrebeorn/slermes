@@ -41,7 +41,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w29_adapter_0e0bda_p1.h"
 #include "noc_w29_adapter_0e0bda_p2.h"
 #include "noc_w29_adapter_0e0bda_p3.h"
@@ -54,7 +54,7 @@
 #define A2A_MAX_BODY              1048576
 #define A2A_SSE_KEEPALIVE         5
 #define A2A_MAX_FORWARDED_INPUTS  1000
-#define A2A_DEFAULT_DESCRIPTION   "Hermes Agent \xe2\x80\x94 a general-purpose agent reachable over A2A."
+#define A2A_DEFAULT_DESCRIPTION   "Slermes Agent \xe2\x80\x94 a general-purpose agent reachable over A2A."
 
 /* --- small utilities ---------------------------------------------------- */
 
@@ -521,7 +521,7 @@ static json_t *a2a_skills_from_toolsets(const json_t *toolsets) {
         json_set(sk, "id", js_take(&b));
         json_set(sk, "name", json_string(names[i]));
         sb_init(&b);
-        sb_add(&b, "Hermes '");
+        sb_add(&b, "Slermes '");
         sb_add(&b, names[i]);
         sb_add(&b, "' capabilities");
         json_set(sk, "description", js_take(&b));
@@ -885,7 +885,7 @@ json_t *w29_adapter_0e0bda_build_card(const json_t *agents, const json_t *agent_
     json_set(provider, "organization",
              json_string(provider_org && provider_org->type == JSON_STRING
                              ? (provider_org->str_val ? provider_org->str_val : "")
-                             : "Hermes Agent"));
+                             : "Slermes Agent"));
     json_set(provider, "url", json_string(a2a_truthy(provider_url)
                                               ? (provider_url->str_val ? provider_url->str_val : "")
                                               : url));

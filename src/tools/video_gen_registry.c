@@ -1,13 +1,13 @@
 /*
- * video_gen_registry.c — Video Generation Provider Registry for Hermes C.
+ * video_gen_registry.c — Video Generation Provider Registry for Slermes C.
  * Port of Python agent/video_gen_registry.py (117 lines).
  *
  * Thread-safe provider registry for video generation backends.
  * Mirrors image_gen_registry.py in structure and fallback logic.
  */
 #include "video_gen_registry.h"
-#include "hermes_core_types.h"
-#include "hermes_tool_config.h"
+#include "slermes_core_types.h"
+#include "slermes_tool_config.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

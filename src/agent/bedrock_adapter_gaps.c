@@ -5,8 +5,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── agent/bedrock_adapter.py: 10 missing functions ── */
 
@@ -297,11 +297,11 @@ json_t *resolve_bedrock_bearer_token(ba_io_t *io, json_t *in) {
         if (env->type != JSON_OBJECT) return ba_attr_error(env, "get");
         return ba_or_strip(json_obj_get(env, "AWS_BEARER_TOKEN_BEDROCK"));
     }
-    /* from hermes_constants import get_hermes_home_override */
-    json_t *imp = ba_seam(io, "import_get_hermes_home_override", NULL);
+    /* from slermes_constants import get_slermes_home_override */
+    json_t *imp = ba_seam(io, "import_get_slermes_home_override", NULL);
     if (ba_is_raise(imp)) return imp;
     json_free(imp);
-    json_t *ov = ba_seam(io, "get_hermes_home_override", NULL);
+    json_t *ov = ba_seam(io, "get_slermes_home_override", NULL);
     if (ba_is_raise(ov)) return ov;
     if (ov && ov->type != JSON_NULL) {
         json_free(ov);

@@ -1,11 +1,11 @@
 /*
- * mcp_oauth.c — MCP OAuth 2.1 Client Support for Hermes C.
+ * mcp_oauth.c — MCP OAuth 2.1 Client Support for Slermes C.
  * Port of Python tools/mcp_oauth.py.
  *
  * Implements token storage, PKCE, callback server, metadata discovery,
  * token exchange/refresh, and browser helpers.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "mcp_oauth.h"
@@ -52,23 +52,23 @@ static void safe_filename(const char *name, char *out, size_t out_size) {
     }
 }
 
-/* Get HERMES_HOME directory */
-static const char *get_hermes_home_dir(void) {
-    const char *home = getenv("HERMES_HOME");
+/* Get SLERMES_HOME directory */
+static const char *get_slermes_home_dir(void) {
+    const char *home = getenv("SLERMES_HOME");
     if (home && *home) return home;
     home = getenv("HOME");
     if (!home) home = "/tmp";
     /* Use static buffer */
     static char buf[512];
-    snprintf(buf, sizeof(buf), "%s/.hermes", home);
+    snprintf(buf, sizeof(buf), "%s/.slermes", home);
     return buf;
 }
 
 /* Port of Python tools/mcp_oauth.py:_get_token_dir(). */
-/* Get token directory: HERMES_HOME/mcp-tokens/ */
+/* Get token directory: SLERMES_HOME/mcp-tokens/ */
 static const char *get_token_dir(void) {
     static char buf[512];
-    snprintf(buf, sizeof(buf), "%s/mcp-tokens", get_hermes_home_dir());
+    snprintf(buf, sizeof(buf), "%s/mcp-tokens", get_slermes_home_dir());
     return buf;
 }
 
@@ -416,7 +416,7 @@ bool mcp_oauth_wait_for_callback(int port, int timeout_sec,
     const char *body;
     if (*out_code) {
         body = "<html><body><h2>Authorization Successful</h2>"
-               "<p>You can close this tab and return to Hermes.</p></body></html>";
+               "<p>You can close this tab and return to Slermes.</p></body></html>";
         got_code = true;
     } else {
         body = "<html><body><h2>Authorization Failed</h2>"

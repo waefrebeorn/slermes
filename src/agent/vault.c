@@ -1,5 +1,5 @@
 /*
- * vault.c — P167: Credential vault for Hermes C.
+ * vault.c — P167: Credential vault for Slermes C.
  *
  * Encrypted credential storage with master key unlock.
  * Stores API keys, tokens, and secrets encrypted at rest.
@@ -9,9 +9,9 @@
 
 /* PoP: encrypted credential vault (port of agent/vault) */
 
-#include "hermes_core_types.h"
-#include "hermes_crypto.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_crypto.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,7 +24,7 @@
  * ================================================================ */
 
 #define VAULT_MAX_CREDENTIALS 128   /* credentials (was 256: 256×2.3KB ≈ 576KB .bss) */
-#define VAULT_HEADER "HERMES_VAULT_V1"
+#define VAULT_HEADER "SLERMES_VAULT_V1"
 #define VAULT_DEFAULT_PATH ".slermes/vault.enc"
 
 typedef struct {
@@ -34,9 +34,9 @@ typedef struct {
 } vault_entry_t;
 
 #include "hive.h"
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 static hive_t *g_vault = NULL;   /* of vault_entry_t* (heap) */
 static int g_vault_count = 0;
 static bool g_vault_unlocked = false;
@@ -222,7 +222,7 @@ bool vault_save(void) {
 
     /* Encrypt with master key */
     size_t encrypted_len = 0;
-    unsigned char *encrypted = hermes_encrypt(
+    unsigned char *encrypted = slermes_encrypt(
         (const unsigned char *)json_str, strlen(json_str),
         g_master_key, &encrypted_len);
     free(json_str);
@@ -299,7 +299,7 @@ bool agent_vault_load(void) {
 
     /* Decrypt */
     size_t decrypted_len = 0;
-    unsigned char *decrypted = hermes_decrypt(
+    unsigned char *decrypted = slermes_decrypt(
         encrypted, data_len, g_master_key, &decrypted_len);
     free(encrypted);
 

@@ -1,5 +1,5 @@
 /*
- * delegate_tool_tasks.c — C home for upstream Hermes tools/delegate_tool_tasks.py.
+ * delegate_tool_tasks.c — C home for upstream Slermes tools/delegate_tool_tasks.py.
  * PoP: w12_delegateto_66d55c_normalize_task_images @ tools/delegate_tool_tasks.py:_normalize_task_images
  * PoP: w12_delegateto_66d55c_coerce_task_images @ tools/delegate_tool_tasks.py:_coerce_task_images
  * PoP: w12_delegateto_66d55c_validate_batch_tasks @ tools/delegate_tool_tasks.py:_validate_batch_tasks
@@ -7,7 +7,7 @@
  * Pure validation/normalisation helpers from the delegate_task input layer.
  * No filesystem, registry or network access — inputs arrive as JSON.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdarg.h>

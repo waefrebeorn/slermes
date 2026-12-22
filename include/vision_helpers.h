@@ -77,12 +77,12 @@ char *vision_rasterize_svg_to_png(const char *svg_path);
  * vision pipeline can ingest it. Returns malloc'd path (caller frees). */
 char *vision_normalize_to_supported_image(const char *path);
 
-/* Resolve the download timeout (seconds) from HERMES_VISION_DOWNLOAD_TIMEOUT,
+/* Resolve the download timeout (seconds) from SLERMES_VISION_DOWNLOAD_TIMEOUT,
  * default 30. */
 int vision_resolve_download_timeout(void);
 
 /* Number of CPU workers for parallel image encoding.
- * Reads HERMES_VISION_CPU_WORKERS; defaults to min(4, nproc). */
+ * Reads SLERMES_VISION_CPU_WORKERS; defaults to min(4, nproc). */
 int vision_resolve_cpu_workers(void);
 
 /* Detect the number of host CPUs (online). */

@@ -1,5 +1,5 @@
 /*
- * _common.c — C home for upstream Hermes plugins/image_gen/_common.py.
+ * _common.c — C home for upstream Slermes plugins/image_gen/_common.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: plugins_image_gen__common_pending @ plugins/image_gen/_common.py:<module>

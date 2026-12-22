@@ -1,5 +1,5 @@
 /*
- * stt_lease.c — C home for upstream Hermes tools/stt_lease.py.
+ * stt_lease.c — C home for upstream Slermes tools/stt_lease.py.
  *
  * PoP: w5_sttlease_a1f613_warm_stt_provider @ tools/stt_lease.py:warm_stt_provider
  *
@@ -9,7 +9,7 @@
  * provider / warmed / action / error / elapsed_ms result Python produces.
  */
 #include "noc_w5_sttlease_a1f613.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdlib.h>

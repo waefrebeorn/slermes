@@ -1,6 +1,6 @@
 /*
  * port_gateway_agent_flow.h — gateway agent-bridge FLOW cores of
- * hermes_cli/gateway_agent.py (LIVE authority: GatewayAgent + module leaves).
+ * slermes_cli/gateway_agent.py (LIVE authority: GatewayAgent + module leaves).
  *
  * Ports the DECISION sequences of the gateway-backed AIAgent stand-in: the
  * one-turn route pick / give-back state machine, off-session route staging,
@@ -72,50 +72,50 @@ bool gwa_caught(const json_t *r, const char *cls);
  */
 
 /* _effort_word(config) -> "none"|effort|NULL (caller frees). */
-/* PoP: gwa_effort_word @ hermes_cli/gateway_agent.py:_effort_word */
+/* PoP: gwa_effort_word @ slermes_cli/gateway_agent.py:_effort_word */
 char *gwa_effort_word(const json_t *config);
 
 /* _route_off_session(model, provider, alias) -> {model,provider?}|NULL */
-/* PoP: gwa_route_off_session @ hermes_cli/gateway_agent.py:_route_off_session */
+/* PoP: gwa_route_off_session @ slermes_cli/gateway_agent.py:_route_off_session */
 json_t *gwa_route_off_session(json_t *st, const char *model, const char *provider,
                               const char *alias, const gwa_seams_t *s);
 
 /* _set_reasoning(config, explicit) -> bool; mutates st._reasoning_config/state.info */
-/* PoP: gwa_set_reasoning @ hermes_cli/gateway_agent.py:_set_reasoning */
+/* PoP: gwa_set_reasoning @ slermes_cli/gateway_agent.py:_set_reasoning */
 bool gwa_set_reasoning(json_t *st, const json_t *config, bool explicit_, const gwa_seams_t *s);
 
 /* _sync_show_reasoning(); mutates st._show_reasoning_sent */
-/* PoP: gwa_sync_show_reasoning @ hermes_cli/gateway_agent.py:_sync_show_reasoning */
+/* PoP: gwa_sync_show_reasoning @ slermes_cli/gateway_agent.py:_sync_show_reasoning */
 void gwa_sync_show_reasoning(json_t *st, const gwa_seams_t *s);
 
 /* service_tier setter(tier); mutates st._service_tier / state.service_tier_sent */
-/* PoP: gwa_service_tier_set @ hermes_cli/gateway_agent.py:service_tier */
+/* PoP: gwa_service_tier_set @ slermes_cli/gateway_agent.py:service_tier */
 void gwa_service_tier_set(json_t *st, const char *tier, const gwa_seams_t *s);
 
 /* _correct(verb, text) -> json bool true/false or string "voice_stopped". */
-/* PoP: gwa_correct @ hermes_cli/gateway_agent.py:_correct */
+/* PoP: gwa_correct @ slermes_cli/gateway_agent.py:_correct */
 json_t *gwa_correct(json_t *st, const char *verb, const char *text, const gwa_seams_t *s);
 
 /* _take_turn_route() -> {model,...,reasoning?}|NULL; mutates route fields. */
-/* PoP: gwa_take_turn_route @ hermes_cli/gateway_agent.py:_take_turn_route */
+/* PoP: gwa_take_turn_route @ slermes_cli/gateway_agent.py:_take_turn_route */
 json_t *gwa_take_turn_route(json_t *st);
 
 /* _give_back_turn_route(); mutates route fields. */
-/* PoP: gwa_give_back_turn_route @ hermes_cli/gateway_agent.py:_give_back_turn_route */
+/* PoP: gwa_give_back_turn_route @ slermes_cli/gateway_agent.py:_give_back_turn_route */
 void gwa_give_back_turn_route(json_t *st);
 
 /* _prepare_submit(turn_session_id) -> notice str (caller frees; "" when none). */
-/* PoP: gwa_prepare_submit @ hermes_cli/gateway_agent.py:_prepare_submit */
+/* PoP: gwa_prepare_submit @ slermes_cli/gateway_agent.py:_prepare_submit */
 char *gwa_prepare_submit(json_t *st, const char *turn_session_id, const gwa_seams_t *s);
 
 /* _submit_params(user_message, persist_user_message, turn_author) -> params obj. */
-/* PoP: gwa_submit_params @ hermes_cli/gateway_agent.py:_submit_params */
+/* PoP: gwa_submit_params @ slermes_cli/gateway_agent.py:_submit_params */
 json_t *gwa_submit_params(json_t *st, const json_t *user_message,
                           const json_t *persist_user_message, const char *turn_author,
                           const gwa_seams_t *s);
 
 /* clarify_reply(callback_present, params) -> ClarifyResult obj. */
-/* PoP: gwa_clarify_reply @ hermes_cli/gateway_agent.py:clarify_reply */
+/* PoP: gwa_clarify_reply @ slermes_cli/gateway_agent.py:clarify_reply */
 json_t *gwa_clarify_reply(bool callback_present, const json_t *params, const gwa_seams_t *s);
 
 #ifdef __cplusplus

@@ -7,7 +7,7 @@
  * wizard flow (defaults, cancel points, retry questions, the four env writes)
  * is pure and reproduced here over a scripted answer list.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w22_setup_424f2e.h"
 

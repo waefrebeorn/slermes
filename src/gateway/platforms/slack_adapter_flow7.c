@@ -35,7 +35,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1207,7 +1207,7 @@ static json_t *sa7_build_model_picker_provider_blocks(sa7_ctx_t *ctx, const json
     json_set(pt, "text", json_string(phcut));
     json_set(pt, "emoji", json_bool(true));
     json_set(sel, "placeholder", pt);
-    json_set(sel, "action_id", json_string("hermes_model_provider"));
+    json_set(sel, "action_id", json_string("slermes_model_provider"));
     json_set(sel, "options", json_copy(options));
     json_t *cancel = json_object();
     json_set(cancel, "type", json_string("button"));
@@ -1217,7 +1217,7 @@ static json_t *sa7_build_model_picker_provider_blocks(sa7_ctx_t *ctx, const json
     json_set(ct, "emoji", json_bool(true));
     json_set(cancel, "text", ct);
     json_set(cancel, "style", json_string("danger"));
-    json_set(cancel, "action_id", json_string("hermes_model_cancel"));
+    json_set(cancel, "action_id", json_string("slermes_model_cancel"));
     json_set(cancel, "value", json_string("cancel"));
     json_t *els = json_array();
     json_append(els, sel); json_append(els, cancel);
@@ -1330,7 +1330,7 @@ static json_t *sa7_build_model_picker_model_blocks(sa7_ctx_t *ctx, const json_t 
     json_set(pt, "text", json_string(phcut));
     json_set(pt, "emoji", json_bool(true));
     json_set(sel, "placeholder", pt);
-    json_set(sel, "action_id", json_string("hermes_model_model"));
+    json_set(sel, "action_id", json_string("slermes_model_model"));
     json_set(sel, "options", json_copy(options));
     json_t *els = json_array();
     json_append(els, sel);
@@ -1347,7 +1347,7 @@ static json_t *sa7_build_model_picker_model_blocks(sa7_ctx_t *ctx, const json_t 
         json_set(bt, "text", json_string(bc));
         json_set(bt, "emoji", json_bool(true));
         json_set(back, "text", bt);
-        json_set(back, "action_id", json_string("hermes_model_back"));
+        json_set(back, "action_id", json_string("slermes_model_back"));
         json_set(back, "value", json_string(slug));
         json_append(els, back);
         free(bs); free(bc);
@@ -1365,7 +1365,7 @@ static json_t *sa7_build_model_picker_model_blocks(sa7_ctx_t *ctx, const json_t 
     json_set(ct, "emoji", json_bool(true));
     json_set(cancel, "text", ct);
     json_set(cancel, "style", json_string("danger"));
-    json_set(cancel, "action_id", json_string("hermes_model_cancel"));
+    json_set(cancel, "action_id", json_string("slermes_model_cancel"));
     json_set(cancel, "value", json_string("cancel"));
     json_append(els, cancel);
     json_t *act = json_object();

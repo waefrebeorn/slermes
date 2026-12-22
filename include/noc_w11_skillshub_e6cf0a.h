@@ -1,7 +1,7 @@
 #ifndef NOC_W11_SKILLSHUB_E6CF0A_H
 #define NOC_W11_SKILLSHUB_E6CF0A_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of tools/skills_hub_install.py (gate w11_skillshub_e6cf0a). */
 

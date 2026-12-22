@@ -1,5 +1,5 @@
 /*
- * yuanbao_media.c — Yuanbao media attachment helpers for Hermes C.
+ * yuanbao_media.c — Yuanbao media attachment helpers for Slermes C.
  *
  * Port of Python gateway/platforms/yuanbao_media.py.
  * Provides: generate_file_id(), build_image_msg_body(), build_file_msg_body().
@@ -19,11 +19,11 @@
  * MIT License — WuBu Slermes Project
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_crypto.h"
-#include "hermes_yuanbao_media.h"
-#include "hermes_url_safety.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_crypto.h"
+#include "slermes_yuanbao_media.h"
+#include "slermes_url_safety.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>

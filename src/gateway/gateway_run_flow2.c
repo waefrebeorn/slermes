@@ -430,22 +430,22 @@ static char *gr2_path_join_sessions(const char *home) {
 /* ── static env bridge maps (live dict order, gateway/run.py:1920-1936,
  * 1964-1997) ── */
 static const char *gr2_agent_env_bridge[][2] = {
-    {"gateway_timeout", "HERMES_AGENT_TIMEOUT"},
-    {"gateway_turn_lease_timeout", "HERMES_TURN_LEASE_TIMEOUT"},
-    {"gateway_timeout_warning", "HERMES_AGENT_TIMEOUT_WARNING"},
-    {"gateway_notify_interval", "HERMES_AGENT_NOTIFY_INTERVAL"},
-    {"session_stall_timeout", "HERMES_SESSION_STALL_TIMEOUT"},
-    {"restart_drain_timeout", "HERMES_RESTART_DRAIN_TIMEOUT"},
-    {"cron_drain_timeout", "HERMES_CRON_DRAIN_TIMEOUT"},
-    {"gateway_auto_continue_freshness", "HERMES_AUTO_CONTINUE_FRESHNESS"},
-    {"gateway_startup_restore_drain_timeout", "HERMES_STARTUP_RESTORE_DRAIN_TIMEOUT"},
-    {"gateway_startup_warmup_timeout", "HERMES_STARTUP_WARMUP_TIMEOUT"}};
+    {"gateway_timeout", "SLERMES_AGENT_TIMEOUT"},
+    {"gateway_turn_lease_timeout", "SLERMES_TURN_LEASE_TIMEOUT"},
+    {"gateway_timeout_warning", "SLERMES_AGENT_TIMEOUT_WARNING"},
+    {"gateway_notify_interval", "SLERMES_AGENT_NOTIFY_INTERVAL"},
+    {"session_stall_timeout", "SLERMES_SESSION_STALL_TIMEOUT"},
+    {"restart_drain_timeout", "SLERMES_RESTART_DRAIN_TIMEOUT"},
+    {"cron_drain_timeout", "SLERMES_CRON_DRAIN_TIMEOUT"},
+    {"gateway_auto_continue_freshness", "SLERMES_AUTO_CONTINUE_FRESHNESS"},
+    {"gateway_startup_restore_drain_timeout", "SLERMES_STARTUP_RESTORE_DRAIN_TIMEOUT"},
+    {"gateway_startup_warmup_timeout", "SLERMES_STARTUP_WARMUP_TIMEOUT"}};
 static const char *gr2_sessions_env_bridge[][2] = {
-    {"search_slow_ms", "HERMES_SEARCH_SLOW_MS"}};
+    {"search_slow_ms", "SLERMES_SEARCH_SLOW_MS"}};
 static const char *gr2_display_env_bridge[][2] = {
-    {"busy_input_mode", "HERMES_GATEWAY_BUSY_INPUT_MODE"},
-    {"busy_text_mode", "HERMES_GATEWAY_BUSY_TEXT_MODE"},
-    {"busy_ack_enabled", "HERMES_GATEWAY_BUSY_ACK_ENABLED"}};
+    {"busy_input_mode", "SLERMES_GATEWAY_BUSY_INPUT_MODE"},
+    {"busy_text_mode", "SLERMES_GATEWAY_BUSY_TEXT_MODE"},
+    {"busy_ack_enabled", "SLERMES_GATEWAY_BUSY_ACK_ENABLED"}};
 static const char *gr2_terminal_env_map[][2] = {
     {"backend", "TERMINAL_ENV"},
     {"degraded_mode", "TERMINAL_DEGRADED_MODE"},
@@ -561,10 +561,10 @@ static json_t *gr2_bridge_max_turns_to_env(const json_t *agent_cfg, json_t *env)
     const json_t *raw = json_obj_get(agent_cfg, "max_turns");
     if (!gr2_is_null_node(raw)) {
         char *sv = gr2_pystr(raw);
-        json_set(env, "HERMES_MAX_ITERATIONS", json_string(sv));
+        json_set(env, "SLERMES_MAX_ITERATIONS", json_string(sv));
         free(sv);
-    } else if (json_has(env, "HERMES_MAX_ITERATIONS")) {
-        json_obj_del(env, "HERMES_MAX_ITERATIONS");
+    } else if (json_has(env, "SLERMES_MAX_ITERATIONS")) {
+        json_obj_del(env, "SLERMES_MAX_ITERATIONS");
     }
     return NULL;
 }
@@ -751,15 +751,15 @@ static json_t *gr2_bridge_config_to_env(const json_t *cfg, json_t *env,
     if (r) return r;
     /* service-manager override: env wins when already set */
     if (display && display->type == JSON_OBJECT && json_has(display, "busy_steer_ack_enabled")
-            && !json_has(env, "HERMES_GATEWAY_BUSY_STEER_ACK_ENABLED")) {
+            && !json_has(env, "SLERMES_GATEWAY_BUSY_STEER_ACK_ENABLED")) {
         char *sv = gr2_pystr(json_obj_get(display, "busy_steer_ack_enabled"));
-        json_set(env, "HERMES_GATEWAY_BUSY_STEER_ACK_ENABLED", json_string(sv));
+        json_set(env, "SLERMES_GATEWAY_BUSY_STEER_ACK_ENABLED", json_string(sv));
         free(sv);
     }
     const json_t *tz = gr2_oget(cfg, "timezone");
     if (gr2_truth(tz) && tz->type == JSON_STRING) {
         char *st = gr2_strip(tz->str_val ? tz->str_val : "");
-        json_set(env, "HERMES_TIMEZONE", json_string(st));
+        json_set(env, "SLERMES_TIMEZONE", json_string(st));
         free(st);
     }
     const json_t *security = gr2_oget(cfg, "security");
@@ -768,7 +768,7 @@ static json_t *gr2_bridge_config_to_env(const json_t *cfg, json_t *env,
         if (!gr2_is_null_node(rs)) {
             char *sv = gr2_pystr(rs);
             char *low = gr2_lower(sv);
-            json_set(env, "HERMES_REDACT_SECRETS", json_string(low));
+            json_set(env, "SLERMES_REDACT_SECRETS", json_string(low));
             free(sv); free(low);
         }
     }
@@ -784,19 +784,19 @@ static json_t *gr2_bridge_config_to_env(const json_t *cfg, json_t *env,
         const json_t *tr = gr2_oget(gateway, "trust_recent_files_seconds");
         if (!gr2_is_null_node(tr)) {
             char *sv = gr2_pystr(tr);
-            json_set(env, "HERMES_MEDIA_TRUST_RECENT_SECONDS", json_string(sv));
+            json_set(env, "SLERMES_MEDIA_TRUST_RECENT_SECONDS", json_string(sv));
             free(sv);
         }
         /* escape hatch: env WINS if already set (non-blank) */
         if (json_has(gateway, "platform_connect_timeout")) {
-            const json_t *cur = gr2_oget(env, "HERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT");
+            const json_t *cur = gr2_oget(env, "SLERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT");
             const char *cs = gr2_sval(cur);
             char *stripped = gr2_strip(cs ? cs : "");
             bool blank = stripped[0] == '\0';
             free(stripped);
             if (blank) {
                 char *sv = gr2_pystr(json_obj_get(gateway, "platform_connect_timeout"));
-                json_set(env, "HERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT", json_string(sv));
+                json_set(env, "SLERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT", json_string(sv));
                 free(sv);
             }
         }
@@ -980,7 +980,7 @@ static json_t *gr2_reconnect_attention_after_secs(const gr2_seams_t *s) {
     if (kind) {
         /* except (TypeError, ValueError): fall back to the default config.
          * DEFAULT_CONFIG["agent"]["reconnect_attention_after"] == 7200
-         * (hermes_cli/config_defaults.py:239). */
+         * (slermes_cli/config_defaults.py:239). */
         free(vmsg);
         return json_number(7200.0);
     }
@@ -1127,7 +1127,7 @@ static json_t *gr2_launch_sessions_dir(const json_t *config, const gr2_seams_t *
                  "returns a str, not <class '%s'>", gr2_type_name(sd));
         return gr2_raise("TypeError", m);
     }
-    json_t *hr = gr2_call(s, "get_hermes_home", gr2_args());
+    json_t *hr = gr2_call(s, "get_slermes_home", gr2_args());
     if (gr2_raised(hr)) return hr;
     const char *hs = gr2_sval(hr);
     if (!hs) {
@@ -1150,7 +1150,7 @@ static json_t *gr2_launch_sessions_dir(const json_t *config, const gr2_seams_t *
 
 /* PoP: gr2_profile_sessions_dir @ gateway/run.py:_profile_sessions_dir */
 static json_t *gr2_profile_sessions_dir(const json_t *launch, const gr2_seams_t *s) {
-    json_t *hr = gr2_call(s, "get_hermes_home", gr2_args());
+    json_t *hr = gr2_call(s, "get_slermes_home", gr2_args());
     if (gr2_raised(hr)) return hr;
     const char *hs = gr2_sval(hr);
     if (!hs) {
@@ -1280,11 +1280,11 @@ static json_t *gr2_resolve_handoff_watch_scopes(const json_t *runner, const gr2_
     gr2_j(a, "runner", runner);
     return gr2_call(s, "_handoff_watch_scopes", a);
 }
-/* STANDALONE_DEPRECATION_NOTICE (hermes_cli/gateway_multiplex_mode.py:41) */
+/* STANDALONE_DEPRECATION_NOTICE (slermes_cli/gateway_multiplex_mode.py:41) */
 static const char *gr2_standalone_notice =
     "gateway.standalone is a temporary compatibility shim while multiplexing gaps are fixed; "
     "it will be removed once they are \xe2\x80\x94 plan to fold this profile with "
-    "`hermes gateway migrate --multiplex`.";
+    "`slermes gateway migrate --multiplex`.";
 
 /* PoP: gr2_log_standalone_profiles_at_boot @ gateway/run.py:_log_standalone_profiles_at_boot */
 static json_t *gr2_log_standalone_profiles_at_boot(const json_t *runner, const gr2_seams_t *s) {
@@ -1370,7 +1370,7 @@ static json_t *gr2_host_attach_or_none(bool replace, bool force, const gr2_seams
         json_free(r);
         return NULL;
     }
-    json_t *hr = gr2_call(s, "get_hermes_home", gr2_args());
+    json_t *hr = gr2_call(s, "get_slermes_home", gr2_args());
     if (gr2_raised(hr)) return hr;
     const char *hs = gr2_sval(hr);
     char *home = gr2_posix_norm(hs ? hs : "");

@@ -5,17 +5,17 @@ struct json_t;
 extern "C" {
 #endif
 /* A handle state is {"target_null":bool,"result":{...},"message_id":<raw>}. */
-/* PoP: w13_pluginmess_f27478_err @ hermes_cli/plugin_messages.py:_err */
+/* PoP: w13_pluginmess_f27478_err @ slermes_cli/plugin_messages.py:_err */
 struct json_t *w13_pluginmess_f27478_err(const struct json_t *code, const struct json_t *detail);
-/* PoP: w13_pluginmess_f27478_props @ hermes_cli/plugin_messages.py:PluginMessage.ok/error */
+/* PoP: w13_pluginmess_f27478_props @ slermes_cli/plugin_messages.py:PluginMessage.ok/error */
 struct json_t *w13_pluginmess_f27478_props(const struct json_t *state);
-/* PoP: w13_pluginmess_f27478_repr @ hermes_cli/plugin_messages.py:PluginMessage.__repr__ */
+/* PoP: w13_pluginmess_f27478_repr @ slermes_cli/plugin_messages.py:PluginMessage.__repr__ */
 struct json_t *w13_pluginmess_f27478_repr(const struct json_t *state);
-/* PoP: w13_pluginmess_f27478_refused @ hermes_cli/plugin_messages.py:PluginMessage._refused */
+/* PoP: w13_pluginmess_f27478_refused @ slermes_cli/plugin_messages.py:PluginMessage._refused */
 struct json_t *w13_pluginmess_f27478_refused(const struct json_t *state);
-/* PoP: w13_pluginmess_f27478_settle @ hermes_cli/plugin_messages.py:PluginMessage._settle */
+/* PoP: w13_pluginmess_f27478_settle @ slermes_cli/plugin_messages.py:PluginMessage._settle */
 struct json_t *w13_pluginmess_f27478_settle(const struct json_t *state, const struct json_t *result);
-/* PoP: w13_pluginmess_f27478_adopt @ hermes_cli/plugin_messages.py:PluginMessage._adopt */
+/* PoP: w13_pluginmess_f27478_adopt @ slermes_cli/plugin_messages.py:PluginMessage._adopt */
 struct json_t *w13_pluginmess_f27478_adopt(const struct json_t *state, const struct json_t *other);
 #ifdef __cplusplus
 }

@@ -4,8 +4,8 @@
  * Provides unified diff generation and sequence matching.
  */
 
-#ifndef HERMES_DIFFLIB_H
-#define HERMES_DIFFLIB_H
+#ifndef SLERMES_DIFFLIB_H
+#define SLERMES_DIFFLIB_H
 
 #include <stddef.h>
 
@@ -74,4 +74,4 @@ int difflib_get_close_matches(const char *word, const char **possibilities,
 }
 #endif
 
-#endif /* HERMES_DIFFLIB_H */
+#endif /* SLERMES_DIFFLIB_H */

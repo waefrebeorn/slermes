@@ -1,7 +1,7 @@
 /*
- * process_identity.h — C11 port of hermes_cli/process_identity.py
+ * process_identity.h — C11 port of slermes_cli/process_identity.py
  *
- * Spawn tags (HERMES_SPAWN), the machine-wide spawn ledger
+ * Spawn tags (SLERMES_SPAWN), the machine-wide spawn ledger
  * (spawn-ledger.json), and the Windows job-object self-attach. All of it is
  * best-effort and fail-safe; a corrupt ledger is quarantined, never
  * rewritten blind.
@@ -9,19 +9,19 @@
 #ifndef SLERMES_PROCESS_IDENTITY_H
 #define SLERMES_PROCESS_IDENTITY_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define PROCESS_IDENTITY_SPAWN_ENV_VAR "HERMES_SPAWN"
+#define PROCESS_IDENTITY_SPAWN_ENV_VAR "SLERMES_SPAWN"
 #define PROCESS_IDENTITY_LEDGER_FILENAME "spawn-ledger.json"
 
 extern const char *const PROCESS_IDENTITY_REAPABLE_PURPOSES[];
 
-/* install_id @ hermes_cli/process_identity.py:install_id — stable 12-hex id
+/* install_id @ slermes_cli/process_identity.py:install_id — stable 12-hex id
  * for THIS install derived from its canonical lowercase path. project_root
  * NULL → the running install's root. Caller frees. */
 char *process_identity_install_id(const char *project_root);
@@ -44,7 +44,7 @@ typedef struct {
 char *process_identity_build_spawn_tag(const char *purpose,
                                        const char *project_root);
 
-/* spawn_env @ ...:spawn_env — {"HERMES_SPAWN": tag} fragment. Caller frees.
+/* spawn_env @ ...:spawn_env — {"SLERMES_SPAWN": tag} fragment. Caller frees.
  * out_var/out_val point into the returned buffer semantics: both are
  * malloc'd strings, caller frees each. */
 void process_identity_spawn_env(const char *purpose, const char *project_root,

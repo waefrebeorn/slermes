@@ -1,5 +1,5 @@
 /*
- * main.c — CLI-specific entry module for Hermes C.
+ * main.c — CLI-specific entry module for Slermes C.
  * CLI configuration and setup before delegating to cli_main().
  * Separate from src/main.c (the global entry point).
  */
@@ -7,31 +7,31 @@
 
 /* PoP: CLI entry point (port of cli.py) */
 
-#include "hermes_core_types.h"
-#include "hermes_display.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_display.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 
 #include "cli.h"
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* CLI-specific initialization */
 void cli_init(void) {
     display_init();
     setup_logging();
-    hermes_log(LOG_INFO, "cli", "CLI initialized");
+    slermes_log(LOG_INFO, "cli", "CLI initialized");
 }
 
 /* Port of Python plugins/platforms/qqbot/adapter.py:_cleanup(). */
 /* Port of Python plugins/platforms/qqbot/adapter.py:cleanup, tools/environments/daytona.py:cleanup, tools/environments/docker.py:cleanup, tools/environments/local.py:cleanup, tools/environments/managed_modal.py:cleanup, tools/environments/modal.py:cleanup, tools/environments/singularity.py:cleanup, tools/environments/ssh.py:cleanup(). */
 /* CLI-specific cleanup */
 void cli_cleanup(void) {
-/* PoP: hermes_cli_entry @ plugins/platforms/qqbot/adapter.py:reset */
+/* PoP: slermes_cli_entry @ plugins/platforms/qqbot/adapter.py:reset */
     display_reset();
 }
 
 /* Additional CLI entry point called from main.c */
-int hermes_cli_entry(int argc, char **argv) {
+int slermes_cli_entry(int argc, char **argv) {
     cli_init();
     int rc = cli_main(argc, argv);
     cli_cleanup();
@@ -40,12 +40,12 @@ int hermes_cli_entry(int argc, char **argv) {
 
 /* === merged from port_main.c === */
 /*
- * port_main.c — Port of Python hermes_cli/main.py
+ * port_main.c — Port of Python slermes_cli/main.py
  *
  * C implementations for name parity.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -142,7 +142,7 @@ bool electron_dist_ok(const char* project_root)
  *
  * Python: def build_provider_choices() -> list[str]:
  *   try:
- *       from hermes_cli.models import CANONICAL_PROVIDERS as _cp
+ *       from slermes_cli.models import CANONICAL_PROVIDERS as _cp
  *       return ["auto"] + [p.slug for p in _cp]
  *   except Exception:
  *       return ["auto", "openrouter", "nous", ...]
@@ -239,7 +239,7 @@ bool restore_tui_workspace(const char* tui_dir)
  * Python: def ensure_tui_workspace(tui_dir: Path) -> None:
  *   if tui_dir.is_dir(): return
  *   if restore_tui_workspace(tui_dir):
- *       if not os.environ.get("HERMES_QUIET"):
+ *       if not os.environ.get("SLERMES_QUIET"):
  *           print(f"Restored missing TUI workspace: {tui_dir}")
  *       return
  *   raise SystemExit(...)
@@ -255,11 +255,11 @@ void ensure_tui_workspace(const char* tui_dir)
     }
 
     if (restore_tui_workspace(tui_dir)) {
-        hermes_log(LOG_INFO, "port", "Restored missing TUI workspace: %s", tui_dir);
+        slermes_log(LOG_INFO, "port", "Restored missing TUI workspace: %s", tui_dir);
         return;
     }
 
-    hermes_log(LOG_ERROR, "port", "TUI workspace missing: %s", tui_dir);
+    slermes_log(LOG_ERROR, "port", "TUI workspace missing: %s", tui_dir);
     return;
 }
 
@@ -312,7 +312,7 @@ void _atomic_replace_dir(const char* src, const char* dst)
 
 /* === merged from port_main_na.c === */
 /*
- * port_main_na.c — Port of Python hermes_cli/main.py (NA_CLI functions)
+ * port_main_na.c — Port of Python slermes_cli/main.py (NA_CLI functions)
  * Functions that don't exist in any other port file.
  */
 
@@ -327,18 +327,18 @@ void _atomic_replace_dir(const char* src, const char* dst)
 /* PoP: electron_pkg_staged_missing_dist @ plugins/platforms/qqbot/adapter.py:electron_pkg_staged_missing_dist */
 bool electron_pkg_staged_missing_dist(const char* project_root)
 {
-    hermes_log(LOG_DEBUG, "port", "electron_pkg_staged_missing_dist: called");
+    slermes_log(LOG_DEBUG, "port", "electron_pkg_staged_missing_dist: called");
 
     const char* home = project_root ? project_root : getenv("HOME");
     if (!home) home = ".";
 
     char pkg_path[4096];
-    snprintf(pkg_path, sizeof(pkg_path), "%s/.hermes/electron/package.json", home);
+    snprintf(pkg_path, sizeof(pkg_path), "%s/.slermes/electron/package.json", home);
 
     if (access(pkg_path, F_OK) != 0) return false;
 
     char dist_path[4096];
-    snprintf(dist_path, sizeof(dist_path), "%s/.hermes/electron/dist", home);
+    snprintf(dist_path, sizeof(dist_path), "%s/.slermes/electron/dist", home);
 
     return (access(dist_path, F_OK) != 0);
 }
@@ -351,7 +351,7 @@ bool electron_pkg_staged_missing_dist(const char* project_root)
 bool electron_dist_download_unimplemented(const char* project_root, const char* env)
 {
     (void)env;
-    hermes_log(LOG_DEBUG, "port", "electron_dist_download: called");
+    slermes_log(LOG_DEBUG, "port", "electron_dist_download: called");
 
     const char* home = project_root ? project_root : getenv("HOME");
     if (!home) home = ".";
@@ -360,7 +360,7 @@ bool electron_dist_download_unimplemented(const char* project_root, const char* 
     /* A real redownload fetches the electron distribution over HTTP from the
      * configured URL. That network fetch is not implemented in the C port, so
      * we must not claim success or fabricate a version marker. */
-    hermes_log(LOG_WARNING, "port",
+    slermes_log(LOG_WARNING, "port",
         "electron_dist_download: electron distribution download not implemented in C port");
     return false;
 }
@@ -368,7 +368,7 @@ bool electron_dist_download_unimplemented(const char* project_root, const char* 
 /* Port of Python: try_redownload_electron_dist */
 bool try_redownload_electron_dist(const char* project_root, const char* env)
 {
-    hermes_log(LOG_DEBUG, "port", "try_redownload_electron_dist: called");
+    slermes_log(LOG_DEBUG, "port", "try_redownload_electron_dist: called");
 
     if (!electron_pkg_staged_missing_dist(project_root)) return true;
 
@@ -376,7 +376,7 @@ bool try_redownload_electron_dist(const char* project_root, const char* env)
 }
 
 /* === merged from main_gaps.c === */
-/* port_hermes_cli_main_gaps.c — Port of hermes_cli/main.py helpers missing
+/* port_slermes_cli_main_gaps.c — Port of slermes_cli/main.py helpers missing
  * from the C port: startup fast-path wrappers, workspace-key resolution,
  * dashboard runtime parsing, systemd/cgroup introspection, bytecode
  * fingerprint sweep, PE-machine detection, macOS signing helpers, and web
@@ -392,7 +392,7 @@ bool try_redownload_electron_dist(const char* project_root, const char* env)
 #include <time.h>
 #include <sys/stat.h>
 #include <dirent.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── startup_fast wrappers (defined in port_startup_fast.c) ─────────── */
 /* PoP: _is_termux_env @ plugins/platforms/qqbot/adapter.py:_is_termux_env */
@@ -400,7 +400,7 @@ extern bool sf_is_termux_env(void);
 extern bool sf_is_termux_fast_version_argv(int argc, char **argv);
 extern bool sf_is_global_fast_version_argv(int argc, char **argv);
 extern bool sf_is_container_startup_environment(void);
-extern bool sf_active_profile_may_override_home(const char *hermes_root);
+extern bool sf_active_profile_may_override_home(const char *slermes_root);
 extern bool sf_container_mode_may_be_active(void);
 extern char *sf_read_openai_version(void);
 extern char *sf_read_install_method(void);
@@ -433,8 +433,8 @@ bool main_g_is_container_startup_environment_fast(void) {
 }
 
 /* PoP: main_g_active_profile_may_override_home_fast @ plugins/platforms/qqbot/adapter.py:_active_profile_may_override_home_fast */
-bool main_g_active_profile_may_override_home_fast(const char *hermes_root) {
-    return sf_active_profile_may_override_home(hermes_root);
+bool main_g_active_profile_may_override_home_fast(const char *slermes_root) {
+    return sf_active_profile_may_override_home(slermes_root);
 }
 
 /* PoP: main_g_container_mode_may_be_active_fast @ plugins/platforms/qqbot/adapter.py:_container_mode_may_be_active_fast */
@@ -450,8 +450,8 @@ bool main_g_try_ultrafast_version(int argc, char **argv) {
      * and never when container mode may route the command into the
      * container. Prints fast version info and returns True when handled. */
     if (sf_is_termux_env()) {
-        if (getenv("HERMES_TERMUX_DISABLE_FAST_CLI") &&
-            strcmp(getenv("HERMES_TERMUX_DISABLE_FAST_CLI"), "1") == 0)
+        if (getenv("SLERMES_TERMUX_DISABLE_FAST_CLI") &&
+            strcmp(getenv("SLERMES_TERMUX_DISABLE_FAST_CLI"), "1") == 0)
             return false;
         if (!sf_is_termux_fast_version_argv(argc, argv)) return false;
     } else {
@@ -465,7 +465,7 @@ bool main_g_try_ultrafast_version(int argc, char **argv) {
 #ifndef SLERMES_RELEASE_DATE
 #define SLERMES_RELEASE_DATE "2026.8.3"
 #endif
-    printf("Hermes Agent v%s (%s)\n", SLERMES_VERSION, SLERMES_RELEASE_DATE);
+    printf("Slermes Agent v%s (%s)\n", SLERMES_VERSION, SLERMES_RELEASE_DATE);
     char *root = sf_project_root_str();
     if (root) {
         printf("Install directory: %s\n", root);
@@ -484,7 +484,7 @@ bool main_g_try_ultrafast_version(int argc, char **argv) {
     } else {
         printf("OpenAI SDK: Not installed\n");
     }
-    printf("Run 'hermes version' for update status.\n");
+    printf("Run 'slermes version' for update status.\n");
     return true;
 }
 
@@ -530,13 +530,13 @@ int main_g_parse_dashboard_runtime(const char *command, char *mode_out, size_t m
      * mode matches. */
     if (!command) return 0;
     const char *mode = NULL;
-    if (strstr(command, "hermes dashboard") ||
-        strstr(command, "hermes_cli.main dashboard") ||
-        strstr(command, "hermes_cli/main.py dashboard"))
+    if (strstr(command, "slermes dashboard") ||
+        strstr(command, "slermes_cli.main dashboard") ||
+        strstr(command, "slermes_cli/main.py dashboard"))
         mode = "dashboard";
-    else if (strstr(command, "hermes serve") ||
-             strstr(command, "hermes_cli.main serve") ||
-             strstr(command, "hermes_cli/main.py serve"))
+    else if (strstr(command, "slermes serve") ||
+             strstr(command, "slermes_cli.main serve") ||
+             strstr(command, "slermes_cli/main.py serve"))
         mode = "serve";
     if (!mode) return 0;
     if (mode_out && mode_sz) snprintf(mode_out, mode_sz, "%s", mode);

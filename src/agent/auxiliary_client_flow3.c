@@ -32,7 +32,7 @@
  *
  * libjson-only. acf_/ac2_ prefixes are taken by flow1/flow2; this port uses ac3_.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>

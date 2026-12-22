@@ -3,7 +3,7 @@
  * returns through is ported here. */
 #ifndef NOC_W19_ADMISSIONS_C8EF95_H
 #define NOC_W19_ADMISSIONS_C8EF95_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

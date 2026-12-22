@@ -2,8 +2,8 @@
  * shutdown_watchdog.c — canonical C11 port of gateway/shutdown_watchdog.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -67,27 +67,27 @@ int gateway_shutdown_watchdog_start_loop_liveness_watchdog(const char *arg) {
     return 0;
 }
 
-/* PoP: gateway_shutdown_watchdog_u_process_hermes_home @ gateway/shutdown_watchdog.py:_process_hermes_home */
-int gateway_shutdown_watchdog_u_process_hermes_home(const char *arg) {
-    /* Python: HERMES_HOME env if set (stripped), else get_hermes_home(). */
+/* PoP: gateway_shutdown_watchdog_u_process_slermes_home @ gateway/shutdown_watchdog.py:_process_slermes_home */
+int gateway_shutdown_watchdog_u_process_slermes_home(const char *arg) {
+    /* Python: SLERMES_HOME env if set (stripped), else get_slermes_home(). */
     (void)arg;
-    const char *hh = getenv("HERMES_HOME");
+    const char *hh = getenv("SLERMES_HOME");
     if (hh && *hh) {
         while (*hh == ' ' || *hh == '\t') hh++;
         if (*hh) { printf("%s\n", hh); return 0; }
     }
-    printf("%s/.hermes\n", getenv("HOME") ? getenv("HOME") : ".");
+    printf("%s/.slermes\n", getenv("HOME") ? getenv("HOME") : ".");
     return 0;
 }
 
 /* PoP: gateway_shutdown_watchdog_get_loop_heartbeat_path @ gateway/shutdown_watchdog.py:get_loop_heartbeat_path */
 int gateway_shutdown_watchdog_get_loop_heartbeat_path(const char *arg) {
     /* Python: base / "state" / "gateway.heartbeat" where base = home or
-     * _process_hermes_home(). Arg = optional home. */
+     * _process_slermes_home(). Arg = optional home. */
     if (!arg || !*arg) {
-        const char *hh = getenv("HERMES_HOME");
+        const char *hh = getenv("SLERMES_HOME");
         if (hh && *hh) printf("%s/state/gateway.heartbeat\n", hh);
-        else printf("%s/.hermes/state/gateway.heartbeat\n", getenv("HOME") ? getenv("HOME") : ".");
+        else printf("%s/.slermes/state/gateway.heartbeat\n", getenv("HOME") ? getenv("HOME") : ".");
         return 0;
     }
     printf("%s/state/gateway.heartbeat\n", arg);
@@ -97,11 +97,11 @@ int gateway_shutdown_watchdog_get_loop_heartbeat_path(const char *arg) {
 /* PoP: gateway_shutdown_watchdog_get_shutdown_watchdog_dump_path @ gateway/shutdown_watchdog.py:get_shutdown_watchdog_dump_path */
 int gateway_shutdown_watchdog_get_shutdown_watchdog_dump_path(const char *arg) {
     /* Python: base / "state" / "gateway-shutdown-watchdog.json" (base =
-     * home arg or _process_hermes_home()). Arg = optional home. */
+     * home arg or _process_slermes_home()). Arg = optional home. */
     if (arg && *arg) { printf("%s/state/gateway-shutdown-watchdog.json\n", arg); return 0; }
-    const char *hh = getenv("HERMES_HOME");
+    const char *hh = getenv("SLERMES_HOME");
     if (hh && *hh) printf("%s/state/gateway-shutdown-watchdog.json\n", hh);
-    else printf("%s/.hermes/state/gateway-shutdown-watchdog.json\n",
+    else printf("%s/.slermes/state/gateway-shutdown-watchdog.json\n",
                 getenv("HOME") ? getenv("HOME") : ".");
     return 0;
 }

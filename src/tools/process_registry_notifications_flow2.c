@@ -500,7 +500,7 @@ json_t *prn2_completion_status(const json_t *evt) {
     char *out;
     if (!strcmp(reason, "killed")) {
         const json_t *ts = json_obj_get(evt, "termination_source");
-        char *src = (ts && prn2_jtruth(ts)) ? prn2_py_str(ts) : strdup("Hermes");
+        char *src = (ts && prn2_jtruth(ts)) ? prn2_py_str(ts) : strdup("Slermes");
         out = prn2_xsf("terminated by %s", src);
         free(src);
     } else if (!strcmp(reason, "lost")) {

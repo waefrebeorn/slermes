@@ -1,7 +1,7 @@
 #ifndef PORT_CRON_NOTEPAD_H
 #define PORT_CRON_NOTEPAD_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "sqlite3.h"
 
 /* Port of Python: cron/notepad.py

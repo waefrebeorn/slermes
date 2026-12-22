@@ -1,5 +1,5 @@
 /*
- * _venv_entry.c — faithful C11 port of upstream Hermes pm/_venv_entry.py.
+ * _venv_entry.c — faithful C11 port of upstream Slermes pm/_venv_entry.py.
  *
  * PoP: w5_venventry_82a592_plan @ pm/_venv_entry.py:main
  *

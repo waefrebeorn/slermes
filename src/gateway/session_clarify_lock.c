@@ -12,7 +12,7 @@
  * PoP: clarifylock_lock          @ gateway/session_clarify_lock.py:clarify_lock
  * PoP: clarifylock_coerce_answer @ gateway/session_clarify_lock.py:clarify_lock
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

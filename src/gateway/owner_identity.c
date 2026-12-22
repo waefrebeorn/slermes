@@ -1,5 +1,5 @@
 /*
- * owner_identity.c — C port of upstream Hermes gateway/owner_identity.py
+ * owner_identity.c — C port of upstream Slermes gateway/owner_identity.py
  * (gate w8_owneridenti_8d7dcb).
  *
  * PoP: owneridenti_login_provider @ gateway/owner_identity.py:_login_provider
@@ -12,7 +12,7 @@
  * that these functions delegate to; host facts are injected seams.
  */
 #include "noc_w8_owneridenti_8d7dcb.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,7 +1,7 @@
 #ifndef NOC_W17_SCHEDULERD_F239E7_H
 #define NOC_W17_SCHEDULERD_F239E7_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of _send_media_via_adapter with all collaborators injected via `media`
  * entries. Each entry is an object:

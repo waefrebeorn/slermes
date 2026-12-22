@@ -1,7 +1,7 @@
 #ifndef NOC_W7_APPROVALSMA_CFFB5C_H
 #define NOC_W7_APPROVALSMA_CFFB5C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Public C API for the pure shell-comment/verdict helpers of
  * tools/approval_smart.py (gate w7_approvalsma_cffb5c). apprsmart_ prefix

@@ -9,8 +9,8 @@
 #include <math.h>
 #include <pthread.h>
 #include <time.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── agent/conversation_compression.py: compression status + attempt tracking ──
  * Revival wave 2: faithful C11 ports via injected ccr_io_t seams.

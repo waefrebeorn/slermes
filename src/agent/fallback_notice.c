@@ -1,5 +1,5 @@
 /*
- * fallback_notice.c — C home for upstream Hermes agent/fallback_notice.py.
+ * fallback_notice.c — C home for upstream Slermes agent/fallback_notice.py.
  * PoP: w7_fallbacknot_a6d13b_constants @ agent/fallback_notice.py:FALLBACK_STATUS_KIND / _FALLBACK_DETAIL_MAX_CHARS
  * PoP: w7_fallbacknot_a6d13b_reason_text @ agent/fallback_notice.py:fallback_reason_text
  * PoP: w7_fallbacknot_a6d13b_trigger_text @ agent/fallback_notice.py:fallback_trigger_text

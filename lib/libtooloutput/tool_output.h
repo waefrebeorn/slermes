@@ -5,7 +5,7 @@
  * libtooloutput.h — Configurable tool-output truncation limits.
  * Port of Python tools/tool_output_limits.py.
  *
- * Reads tool_output config from environment (HERMES_TOOL_OUTPUT_* env vars)
+ * Reads tool_output config from environment (SLERMES_TOOL_OUTPUT_* env vars)
  * and falls back to hardcoded defaults matching the Python values:
  *   max_bytes:        50000  (terminal stdout/stderr cap)
  *   max_lines:        2000   (read_file pagination cap)
@@ -26,13 +26,13 @@ extern "C" {
 
 /* === Public API === */
 
-/* Get max bytes (terminal output cap). Reads HERMES_TOOL_OUTPUT_MAX_BYTES. */
+/* Get max bytes (terminal output cap). Reads SLERMES_TOOL_OUTPUT_MAX_BYTES. */
 int tool_output_get_max_bytes(void);
 
-/* Get max lines (read_file pagination cap). Reads HERMES_TOOL_OUTPUT_MAX_LINES. */
+/* Get max lines (read_file pagination cap). Reads SLERMES_TOOL_OUTPUT_MAX_LINES. */
 int tool_output_get_max_lines(void);
 
-/* Get max line length (per-line truncation cap). Reads HERMES_TOOL_OUTPUT_MAX_LINE_LENGTH. */
+/* Get max line length (per-line truncation cap). Reads SLERMES_TOOL_OUTPUT_MAX_LINE_LENGTH. */
 int tool_output_get_max_line_length(void);
 
 /* Check if a byte count exceeds the output limit */

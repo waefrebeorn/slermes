@@ -17,7 +17,7 @@
 #define NOC_W34_COMPUTEHOS_E233D0_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -29,7 +29,7 @@ extern "C" {
 #define W34_COMPUTEHOS_E233D0_COMPRESS_WAIT_CAP_SECS 630.0
 
 /* `_turn_isolation_enabled(cfg)`.  `child_env_is_1` is
- * os.environ["HERMES_COMPUTE_HOST_CHILD"] == "1" (env is the seam); a falsy cfg
+ * os.environ["SLERMES_COMPUTE_HOST_CHILD"] == "1" (env is the seam); a falsy cfg
  * means the config.yaml read, which is also a seam, so it answers 0. */
 int w34_computehos_e233d0_turn_isolation_enabled(const json_t *cfg, int child_env_is_1);
 

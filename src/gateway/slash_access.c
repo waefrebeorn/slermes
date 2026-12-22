@@ -12,9 +12,9 @@
  *   - user_allowed_commands — slash command names non-admin users may run
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_gateway_slash_access.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_gateway_slash_access.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -32,7 +32,7 @@ static const char *_DM_CHAT_TYPES[] = {"dm", "direct", "private", "", NULL};
  *  Port of Python SlashAccessPolicy dataclass
  * ================================================================ */
 
-/* (slash_policy_t defined in hermes_gateway.h) */
+/* (slash_policy_t defined in slermes_gateway.h) */
 
 /* ================================================================
  *  Internal: check if a user_id is in comma-separated list
@@ -350,7 +350,7 @@ slash_policy_t *slash_policy_for_source(json_node_t *gateway_config,
  * port_gateway_slash_access.c — C port of gateway/slash_access.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

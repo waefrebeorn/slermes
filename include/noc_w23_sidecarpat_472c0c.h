@@ -4,11 +4,11 @@
  *
  * Decides where the Photon sidecar runs from: env override, writable source
  * tree, read-only tree with baked current deps, or a mirror under
- * $HERMES_HOME/photon/sidecar.
+ * $SLERMES_HOME/photon/sidecar.
  *
  * Seams (injected by the harness, never decided here): the PHOTON_SIDECAR_DIR
  * env value, the writability probe result, the node_modules presence, the
- * lockfile-vs-install-marker freshness, the hermes home, the mirror mkdir
+ * lockfile-vs-install-marker freshness, the slermes home, the mirror mkdir
  * outcome, which source files exist, which mirror files exist and whether a
  * source/mirror pair already compares equal.
  */
@@ -16,7 +16,7 @@
 #define NOC_W23_SIDECARPAT_472C0C_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,7 +35,7 @@ const char *w23_sidecarpat_472c0c_mirror_file(size_t index);
 char *w23_sidecarpat_472c0c_path_norm(const char *path);
 
 /* world keys: source_dir (null -> default), override, writable, node_modules,
- * lock_newer, hermes_home, mirror_fail, src_files[], dst_files[], same.
+ * lock_newer, slermes_home, mirror_fail, src_files[], dst_files[], same.
  * Returns {"dir": <str>, "copies": [<name>...]}. */
 json_t *w23_sidecarpat_472c0c_resolve(const json_t *world);
 

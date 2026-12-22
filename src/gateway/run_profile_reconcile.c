@@ -1,5 +1,5 @@
 /*
- * run_profile_reconcile.c — C port of upstream Hermes gateway/run_profile_reconcile.py.
+ * run_profile_reconcile.c — C port of upstream Slermes gateway/run_profile_reconcile.py.
  *
  * PoP: w17_runprofile_3fb921_served_profile_names @ gateway/run_profile_reconcile.py:GatewayProfileReconcileMixin.served_profile_names
  * PoP: w17_runprofile_3fb921_added_profile_blocker @ gateway/run_profile_reconcile.py:_added_profile_blocker
@@ -9,12 +9,12 @@
  * decision helpers exercised by the differential oracle.
  */
 #include "noc_w17_runprofile_3fb921.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define RP_OPT_OUT_REASON "gateway.auto_multiplex_migration is false, so this gateway serves only its own profile; run `hermes gateway migrate --multiplex` to serve every profile"
+#define RP_OPT_OUT_REASON "gateway.auto_multiplex_migration is false, so this gateway serves only its own profile; run `slermes gateway migrate --multiplex` to serve every profile"
 
 struct json_t *w17_runprofile_3fb921_served_profile_names(const struct json_t *fx) {
     const json_t *homes = json_obj_get(fx, "homes");

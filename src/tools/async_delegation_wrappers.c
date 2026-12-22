@@ -10,17 +10,17 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <time.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "sqlite3.h"
 
 /* PoP: adel_u_db_path @ tools/async_delegation.py:_db_path */
 int adel_u_db_path(const char *arg) {
-    /* Python: get_hermes_home() / "state.db". */
+    /* Python: get_slermes_home() / "state.db". */
     (void)arg;
-    const char *hh = getenv("HERMES_HOME");
+    const char *hh = getenv("SLERMES_HOME");
     char base[1024];
     if (hh && *hh) snprintf(base, sizeof(base), "%s", hh);
-    else snprintf(base, sizeof(base), "%s/.hermes", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(base, sizeof(base), "%s/.slermes", getenv("HOME") ? getenv("HOME") : ".");
     printf("%s/state.db\n", base);
     return 0;
 }

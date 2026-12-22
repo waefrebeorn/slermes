@@ -1,10 +1,10 @@
 /*
  * noc_w26_profilemem_515314.h - C surface for upstream
- * hermes_cli/profile_memory_config.py (gate w26_profilemem_515314).
+ * slermes_cli/profile_memory_config.py (gate w26_profilemem_515314).
  *
  * ``--clone`` copies config.yaml but not the memory provider's own settings, so
  * the clone booted with a provider selected and silently unavailable.  The
- * ``hermes_cli.web_routers.memory_providers`` convention -- ``<home>/<provider>/``
+ * ``slermes_cli.web_routers.memory_providers`` convention -- ``<home>/<provider>/``
  * or a flat ``<home>/<provider>.json`` -- is the seam: this file owns only the
  * value logic that decides whether a parsed config names an external provider
  * and whether that name is safe to use as a path stem.
@@ -13,7 +13,7 @@
 #define NOC_W26_PROFILEMEM_515314_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

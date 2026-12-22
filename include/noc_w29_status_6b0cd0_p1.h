@@ -1,6 +1,6 @@
 /*
  * noc_w29_status_6b0cd0_p1.h - C surface for upstream
- * hermes_cli/web_routers/status.py, gate p1 (gateway/platform projection and
+ * slermes_cli/web_routers/status.py, gate p1 (gateway/platform projection and
  * the health rollup).
  *
  * Every HTTP/DB/process probe in the module is a fixture seam here: no socket
@@ -20,29 +20,29 @@
 #define NOC_W29_STATUS_6B0CD0_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* PoP: w29_status_6b0cd0_is_key @ hermes_cli/web_routers/status.py:_is_profile_platform_status_key
+/* PoP: w29_status_6b0cd0_is_key @ slermes_cli/web_routers/status.py:_is_profile_platform_status_key
  * key: any JSON value -> the runner's public ``<profile>:<platform>`` grammar
  * (``^[a-z0-9][a-z0-9_-]{0,63}:[a-z0-9][a-z0-9_-]{0,63}$``). */
 json_t *w29_status_6b0cd0_is_key(const json_t *key);
 
-/* PoP: w29_status_6b0cd0_key_allowed @ hermes_cli/web_routers/status.py:_status_platform_key_allowed
+/* PoP: w29_status_6b0cd0_key_allowed @ slermes_cli/web_routers/status.py:_status_platform_key_allowed
  * Namespaced keys are validated against the grammar unconditionally; plain
  * keys pass when ``configured`` did not load (null/absent) and are members of
  * it otherwise.  Non-string keys never pass. */
 json_t *w29_status_6b0cd0_key_allowed(const json_t *key, const json_t *configured);
 
-/* PoP: w29_status_6b0cd0_public_entry @ hermes_cli/web_routers/status.py:_public_platform_entry
+/* PoP: w29_status_6b0cd0_public_entry @ slermes_cli/web_routers/status.py:_public_platform_entry
  * Drops the writer_pid / writer_start_time recon stamps from a platform entry
  * object; a non-object value projects unchanged. */
 json_t *w29_status_6b0cd0_public_entry(const json_t *value);
 
-/* PoP: w29_status_6b0cd0_merge_platforms @ hermes_cli/web_routers/status.py:_merge_profile_gateway_platforms
+/* PoP: w29_status_6b0cd0_merge_platforms @ slermes_cli/web_routers/status.py:_merge_profile_gateway_platforms
  * gateway_platforms: the machine-level map; profile_platforms: each profile's
  * own map; active: the active profile NAME (the live ``get_active_profile_name``
  * seam).  New ``<profile>:<platform>`` keys are added only when absent. */
@@ -50,7 +50,7 @@ json_t *w29_status_6b0cd0_merge_platforms(const json_t *gateway_platforms,
                                           const json_t *profile_platforms,
                                           const json_t *active);
 
-/* PoP: w29_status_6b0cd0_project_platforms @ hermes_cli/web_routers/status.py:_project_gateway_platforms
+/* PoP: w29_status_6b0cd0_project_platforms @ slermes_cli/web_routers/status.py:_project_gateway_platforms
  * Public projection of a runtime's platform map: allowed keys only; cleared
  * when the gateway is stopped, fatal-only when it startup_failed. */
 json_t *w29_status_6b0cd0_project_platforms(const json_t *gateway_platforms,
@@ -58,7 +58,7 @@ json_t *w29_status_6b0cd0_project_platforms(const json_t *gateway_platforms,
                                             const json_t *gateway_running,
                                             const json_t *gateway_state);
 
-/* PoP: w29_status_6b0cd0_gateway_view @ hermes_cli/web_routers/status.py:_resolve_gateway_status
+/* PoP: w29_status_6b0cd0_gateway_view @ slermes_cli/web_routers/status.py:_resolve_gateway_status
  * req: {local_runtime, remote_body, gateway_running, pid, configured,
  *       retained_state, stale, heartbeat_age}
  * The state ladder after the liveness ladder: retained/durable state when the
@@ -67,17 +67,17 @@ json_t *w29_status_6b0cd0_project_platforms(const json_t *gateway_platforms,
  * ``gateway_updated_at`` stays on the normalize_updated_at seam. */
 json_t *w29_status_6b0cd0_gateway_view(const json_t *req);
 
-/* PoP: w29_status_6b0cd0_component_health @ hermes_cli/web_routers/status.py:_component_health
+/* PoP: w29_status_6b0cd0_component_health @ slermes_cli/web_routers/status.py:_component_health
  * req: {gateway_running, gateway_state, gateway_platforms, dashboard, storage,
  *       storage_error} -> components {gateway, dashboard, storage, platforms}
  * with status enums and platform counts only. */
 json_t *w29_status_6b0cd0_component_health(const json_t *req);
 
-/* PoP: w29_status_6b0cd0_overall @ hermes_cli/web_routers/status.py:get_status
+/* PoP: w29_status_6b0cd0_overall @ slermes_cli/web_routers/status.py:get_status
  * The inline verdict: "ok" only when every component's status is "ok". */
 json_t *w29_status_6b0cd0_overall(const json_t *components);
 
-/* PoP: w29_status_6b0cd0_fts_rebuild @ hermes_cli/web_routers/status.py:_fts_rebuild_status
+/* PoP: w29_status_6b0cd0_fts_rebuild @ slermes_cli/web_routers/status.py:_fts_rebuild_status
  * req: {store_exists, rebuild: {total, indexed} | null} -> {pending, total,
  * indexed, percent} with percent clamped at 100, or null. */
 json_t *w29_status_6b0cd0_fts_rebuild(const json_t *req);

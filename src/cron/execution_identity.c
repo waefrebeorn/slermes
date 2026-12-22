@@ -1,5 +1,5 @@
 /*
- * execution_identity.c - C home for upstream Hermes cron/execution_identity.py.
+ * execution_identity.c - C home for upstream Slermes cron/execution_identity.py.
  *
  * PoP: w9_executionid_8a3a66_enter_cron_execution_ex @ cron/execution_identity.py:enter_cron_execution
  * PoP: w9_executionid_8a3a66_current_cron_execution_ex @ cron/execution_identity.py:current_cron_execution

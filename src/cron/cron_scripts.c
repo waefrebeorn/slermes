@@ -1,5 +1,5 @@
 /*
- * cron_scripts.c — P177: Script-based jobs for Hermes C cron.
+ * cron_scripts.c — P177: Script-based jobs for Slermes C cron.
  *
  * Shell/Python script execution with output capture.
  * Supports #! interpreter detection and configurable interpreters.
@@ -8,8 +8,8 @@
 
 /* PoP: cron scripts (port of cron/jobs) */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "cron_jobs.h"
 #include <stdio.h>
 #include <stdlib.h>

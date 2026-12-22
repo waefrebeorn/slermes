@@ -28,7 +28,7 @@
 /* register_cli() defaults */
 static const char *const CLI_DEFAULT_HOST = "0.0.0.0";
 static const double CLI_DEFAULT_PORT = 18789;
-static const char *const CLI_DEFAULT_DISPLAY_NAME = "hermes-meet-node";
+static const char *const CLI_DEFAULT_DISPLAY_NAME = "slermes-meet-node";
 
 /* _COMMANDS */
 static const char *const CLI_COMMANDS[6] = {"run", "list", "approve", "remove", "status", "ping"};
@@ -264,7 +264,7 @@ json_t *w24_cli_c07d7e_run_banner(const json_t *req) {
     if (port && port->type == JSON_NUMBER) cli_buf_addf(&b, "%.0f", port->num_val);
     cli_buf_add(&b, "\n[meet-node] token (copy to gateway): ");
     cli_buf_add(&b, token ? token : "");
-    cli_buf_add(&b, "\n[meet-node] approve with:\n             hermes meet node approve <name> ws://<host>:");
+    cli_buf_add(&b, "\n[meet-node] approve with:\n             slermes meet node approve <name> ws://<host>:");
     if (port && port->type == JSON_NUMBER) cli_buf_addf(&b, "%.0f", port->num_val);
     cli_buf_addn(&b, " ", 1);
     cli_buf_add(&b, token ? token : "");

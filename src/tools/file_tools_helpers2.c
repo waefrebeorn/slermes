@@ -126,7 +126,7 @@ char *flt_search_tool(const char *pattern, const char *path, const char *target)
 
 /* PoP: filetools_uses_host_paths @ tools/file_tools.py:_file_ops_uses_host_paths */
 int filetools_uses_host_paths(const char *arg) {
-    /* Python: True when file_ops targets the same host filesystem as Hermes.
+    /* Python: True when file_ops targets the same host filesystem as Slermes.
      * Arg = "is_local" (1/0; empty env = True in Python). */
     if (!arg || !*arg) { printf("1\n"); return 1; }
     int is_local = arg[0] == '1';

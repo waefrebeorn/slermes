@@ -8,7 +8,7 @@
 #include <ctype.h>
 
 #include "libjson/json.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: ts_parse_payment_method @ agent/billing_view.py:_parse_payment_method
  *

@@ -95,7 +95,7 @@
  *
  * PoP annotations credit plugins/platforms/photon/adapter.py per function.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdbool.h>

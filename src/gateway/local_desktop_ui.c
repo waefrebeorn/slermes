@@ -1,10 +1,10 @@
 /*
- * local_desktop_ui.c — C home for upstream Hermes gateway/local_desktop_ui.py.
+ * local_desktop_ui.c — C home for upstream Slermes gateway/local_desktop_ui.py.
  *
  * PoP: w10_localdeskt_b6c610_theme @ gateway/local_desktop_ui.py:_theme
  * PoP: w10_localdeskt_b6c610_read_block @ gateway/local_desktop_ui.py:_read_block
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,7 +25,7 @@ json_t *w10_localdeskt_b6c610_theme(const json_t *in) {
             json_t *o = json_object();
             json_set(o, "success", json_bool(0));
             json_set(o, "error", json_string(
-                "No Hermes Desktop window answered the theme request."));
+                "No Slermes Desktop window answered the theme request."));
             return o;
         }
         json_t *parsed = json_parse(answer, NULL);   /* json.loads(answer) */

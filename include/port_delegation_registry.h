@@ -4,7 +4,7 @@
  * The plugin-discovery / provider-availability chain is runtime state, taken
  * here as booleans; the set-membership check and the user-facing backend_status
  * reason strings are the portable core. (configured_backend already lives in
- * port_hermes_cli_misc.c.)
+ * port_slermes_cli_misc.c.)
  */
 #ifndef PORT_DELEGATION_REGISTRY_H
 #define PORT_DELEGATION_REGISTRY_H

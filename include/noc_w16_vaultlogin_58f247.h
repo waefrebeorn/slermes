@@ -1,7 +1,7 @@
 #ifndef NOC_W16_VAULTLOGIN_58F247_H
 #define NOC_W16_VAULTLOGIN_58F247_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Faithful C11 port of upstream agent/vault_login_classifier.py (classification
  * + fill half). Regex word/pattern matching is expressed over the same

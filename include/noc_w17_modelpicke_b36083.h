@@ -1,12 +1,12 @@
 /*
  * noc_w17_modelpicke_b36083.h -- public C API for the plan-usage chrome helpers
- * of hermes_cli/model_picker_usage.py (wave17 gate w17_modelpicke_b36083).
+ * of slermes_cli/model_picker_usage.py (wave17 gate w17_modelpicke_b36083).
  */
 #ifndef NOC_W17_MODELPICKE_B36083_H
 #define NOC_W17_MODELPICKE_B36083_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

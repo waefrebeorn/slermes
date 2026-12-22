@@ -1,12 +1,12 @@
 /*
- * path_security.c — Path security checking tool for Hermes C.
+ * path_security.c — Path security checking tool for Slermes C.
  * Checks for path traversal, containment, and normalization.
  *
  * Port of Python tools/path_security.py.
  */
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include "path.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -93,7 +93,7 @@ void registry_init_path_security(void) {
  * port_tools_path_security.c — C port of tools/path_security.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

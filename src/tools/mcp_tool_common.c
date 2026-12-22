@@ -1,5 +1,5 @@
 /*
- * mcp_tool_common.c — C home for upstream Hermes tools/mcp_tool_common.py.
+ * mcp_tool_common.c — C home for upstream Slermes tools/mcp_tool_common.py.
  *
  * PoP: w8_mcptoolcom_f3c09b_env_ref_name @ tools/mcp_tool_common.py:_env_ref_name
  * PoP: w8_mcptoolcom_f3c09b_safe_numeric @ tools/mcp_tool_common.py:_safe_numeric
@@ -9,7 +9,7 @@
  * PoP: w8_mcptoolcom_f3c09b_prepend_path @ tools/mcp_tool_common.py:_prepend_path
  */
 #include "noc_w8_mcptoolcom_f3c09b.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <errno.h>
 #include <math.h>

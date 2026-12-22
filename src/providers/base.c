@@ -1,5 +1,5 @@
 /*
- * base.c — C home for upstream Hermes providers/base.py
+ * base.c — C home for upstream Slermes providers/base.py
  * Gate: w5_base_c4cc9e
  *
  * PoP: w5_base_c4cc9e_get_hostname @ providers/base.py:ProviderProfile.get_hostname
@@ -16,7 +16,7 @@
  * ones (client construction, streaming, credential rotation) stay on AIAgent.
  */
 #include "noc_w5_base_c4cc9e.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

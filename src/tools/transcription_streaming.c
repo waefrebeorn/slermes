@@ -11,7 +11,7 @@
  */
 #include "noc_w18_transcripti_9f815d.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

@@ -1,6 +1,6 @@
 /*
  * noc_w25_updatecmdp_22338d.h - C surface for upstream
- * hermes_cli/update_cmd_pause_gate.py (gate w25_updatecmdp_22338d).
+ * slermes_cli/update_cmd_pause_gate.py (gate w25_updatecmdp_22338d).
  *
  * The pure decision core of the paused gateways' tree gate: what one
  * checkout-writing git step binds to (its targets, its in-place paths, the
@@ -13,7 +13,7 @@
 #define NOC_W25_UPDATECMDP_22338D_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

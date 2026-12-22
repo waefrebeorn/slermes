@@ -13,7 +13,7 @@
  *   Base64 encode
  */
 
-#include "hermes_wecom_crypto.h"
+#include "slermes_wecom_crypto.h"
 #include "base64.h"
 #include <stdio.h>
 #include <stdlib.h>

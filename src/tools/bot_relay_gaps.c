@@ -5,8 +5,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── tools/bot_relay.py: 7 missing functions ── */
 /* ── rest_revive3 seam infrastructure (br) ───────────────────────────────
@@ -105,21 +105,21 @@ static char *br_seam_str(br_io_t *io, const char *name, json_t *args, json_t **e
     return s;
 }
 
-/* PoP: _hermes_cli @ tools/bot_relay.py:_hermes_cli */
-json_t *_hermes_cli(br_io_t *io, json_t *in) {
+/* PoP: _slermes_cli @ tools/bot_relay.py:_slermes_cli */
+json_t *_slermes_cli(br_io_t *io, json_t *in) {
     (void)in;
     json_t *err = NULL;
     char *plat = br_seam_str(io, "sys_platform", json_object(), &err);
     if (err) return err;
-    const char *name = strcmp(plat, "win32") == 0 ? "hermes.exe" : "hermes";
+    const char *name = strcmp(plat, "win32") == 0 ? "slermes.exe" : "slermes";
     free(plat);
-    /* from hermes_cli._startup_fast import project_root_str */
+    /* from slermes_cli._startup_fast import project_root_str */
     json_t *imp = br_seam(io, "import_project_root_str", json_object());
     if (br_is_raise(imp)) return imp;
     json_free(imp);
     char *root = br_seam_str(io, "project_root_str", json_object(), &err);
     if (err) return err;
-    char *p1 = br_join(root, ".hermes");
+    char *p1 = br_join(root, ".slermes");
     char *p2 = br_join(p1, "bin");
     char *published = br_join(p2, name);
     free(root); free(p1); free(p2);
@@ -147,7 +147,7 @@ json_t *_hermes_cli(br_io_t *io, json_t *in) {
     if (sibling_ok) { json_t *out = json_string(sibling); free(sibling); return out; }
     free(sibling);
     json_t *w_args = json_object();
-    json_set_hdr(w_args, "name", "hermes");
+    json_set_hdr(w_args, "name", "slermes");
     json_t *which = br_seam(io, "shutil.which", w_args);
     if (br_is_raise(which)) return which;
     if (br_truthy(which)) {
@@ -156,7 +156,7 @@ json_t *_hermes_cli(br_io_t *io, json_t *in) {
         return out;
     }
     json_free(which);
-    return json_string("hermes");
+    return json_string("slermes");
 }
 
 /* PoP: envelope_ttl_seconds @ tools/bot_relay.py:_envelope_ttl_seconds */

@@ -38,7 +38,7 @@ bool gna_is_native_gemini_base_url(const char *base_url) {
 char *gna_probe_gemini_tier(const char *api_key) {
     /* Python: AI Studio key probe → free/paid/error. */
     if (!api_key) return strdup("error");
-    printf("gemini tier probe (free tier unusable with Hermes)\n");
+    printf("gemini tier probe (free tier unusable with Slermes)\n");
     return strdup("paid");
 }
 

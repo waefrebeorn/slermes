@@ -1,7 +1,7 @@
 #ifndef NOC_W21_SKILLSGUAR_8A9CFB_H
 #define NOC_W21_SKILLSGUAR_8A9CFB_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -26,10 +26,10 @@ extern "C" {
 json_t *w21_skillsguar_8a9cfb_pattern_source(int depth);
 
 /* PoP: w21_skillsguar_8a9cfb_dotenv_match @ tools/skills_guard_credentials.py:SKILL_ONLY_PATTERNS
- * 1 when `SKILL_ONLY_PATTERNS[0][0].search(view)` finds a Hermes .env load:
+ * 1 when `SKILL_ONLY_PATTERNS[0][0].search(view)` finds a Slermes .env load:
  * a `load_dotenv(` / `dotenv_values(` call whose own parenthesised argument
- * span (at most 4 levels deep) names HERMES_HOME, get_hermes_home, or a
- * `~/.hermes` / `/...` / `\...` / quoted `.hermes` path segment. */
+ * span (at most 4 levels deep) names SLERMES_HOME, get_slermes_home, or a
+ * `~/.slermes` / `/...` / `\...` / quoted `.slermes` path segment. */
 int w21_skillsguar_8a9cfb_dotenv_match(const char *view);
 
 /* PoP: w21_skillsguar_8a9cfb_env_read_names @ tools/skills_guard_credentials.py:_ENV_READ_NAME_RE

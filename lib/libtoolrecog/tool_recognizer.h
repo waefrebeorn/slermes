@@ -1,19 +1,19 @@
 /*
  * tool_recognizer.h — Centralized tool-call recognition/normalization.
  *
- * Faithful port of the front half of Hermes's tool-call recognition
+ * Faithful port of the front half of Slermes's tool-call recognition
  * pipeline (agent/tool_executor.py + agent/chat_completion_helpers.py):
  *
  *   Stage 2  Deterministic call-id generation — if the model omits the
- *            tool_call id, synthesize a stable one (Hermes
+ *            tool_call id, synthesize a stable one (Slermes
  *            _deterministic_call_id).
  *   Stage 4  Malformed-arguments handling — if `arguments` is not a valid
  *            JSON object, mark the call malformed; the dispatch loop emits
  *            the "Invalid tool arguments, tool was not executed" result
- *            WITHOUT invoking the handler (Hermes _parse_tool_arguments).
+ *            WITHOUT invoking the handler (Slermes _parse_tool_arguments).
  *   Stage 5  Tool-Search unwrap — if the model invoked the `tool_call`
  *            bridge, peel it open to the underlying tool and enforce
- *            session scope before dispatch (Hermes tool_search.resolve_
+ *            session scope before dispatch (Slermes tool_search.resolve_
  *            underlying_call + _tool_search_scoped_names).
  *
  * This module is self-contained: it depends only on the shared core types
@@ -73,7 +73,7 @@ void tool_recognizer_process_response(provider_response_t *resp,
 void tool_recognizer_ensure_id(tool_call_t *tc, int index);
 
 /* Stage 4: validate tc->arguments is a JSON object. Sets tc->malformed and
- * (if malformed) rewrites tc->arguments to the Hermes-style error result so
+ * (if malformed) rewrites tc->arguments to the Slermes-style error result so
  * the dispatch loop can append it without executing the handler. */
 void tool_recognizer_validate_args(tool_call_t *tc);
 

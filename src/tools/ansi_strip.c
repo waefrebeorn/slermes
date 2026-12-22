@@ -1,13 +1,13 @@
 /*
- * strip_ansi.c — ANSI escape code stripping tool for Hermes C.
+ * strip_ansi.c — ANSI escape code stripping tool for Slermes C.
  * Removes ANSI escape sequences from text.
  * Wraps the strip_ansi library function as a registered tool.
  *
  * Port of Python tools/ansi_strip.py.
  */
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include "ansi_strip.h"
 #include <stdio.h>
 #include <stdlib.h>

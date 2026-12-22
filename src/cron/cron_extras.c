@@ -2,10 +2,10 @@
  * cron_extras.c — P172-P175: Job retry, notification, chaining, templating.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_cron.h"
-#include "hermes_skills.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_cron.h"
+#include "slermes_skills.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -468,15 +468,15 @@ const char *cron_schedule_display_for_job(json_t *job) {
  * Ensure cron directories exist with secure permissions.
  * Port of Python cron/jobs.py ensure_dirs().
  *
- * @param hermes_home  Path to HERMES_HOME (e.g. ~/.hermes)
+ * @param slermes_home  Path to SLERMES_HOME (e.g. ~/.slermes)
  */
-bool cron_ensure_dirs(const char *hermes_home) {
-    if (!hermes_home || !hermes_home[0]) return false;
+bool cron_ensure_dirs(const char *slermes_home) {
+    if (!slermes_home || !slermes_home[0]) return false;
 
-    char cron_dir[HERMES_PATH_MAX];
-    char output_dir[HERMES_PATH_MAX];
-    snprintf(cron_dir, sizeof(cron_dir), "%s/cron", hermes_home);
-    snprintf(output_dir, sizeof(output_dir), "%s/cron/output", hermes_home);
+    char cron_dir[SLERMES_PATH_MAX];
+    char output_dir[SLERMES_PATH_MAX];
+    snprintf(cron_dir, sizeof(cron_dir), "%s/cron", slermes_home);
+    snprintf(output_dir, sizeof(output_dir), "%s/cron/output", slermes_home);
 
     /* mkdir -p both */
     if (mkdir(cron_dir, 0700) != 0 && errno != EEXIST) return false;
@@ -538,27 +538,27 @@ bool cron_validate_job_id(const char *job_id, char *out_err) {
 /**
  * Build a safe output directory path for a cron job.
  *
- * Creates "{hermes_home}/cron/output/{job_id}" after validating the job_id
+ * Creates "{slermes_home}/cron/output/{job_id}" after validating the job_id
  * with cron_validate_job_id(). Returns malloc'd path (caller must free),
  * or NULL on validation failure with error in out_err.
  *
  * Port of Python cron/jobs.py _job_output_dir() returning the full path.
  */
-char *cron_job_output_dir(const char *hermes_home, const char *job_id, char *out_err) {
-    if (!hermes_home || !hermes_home[0]) {
-        if (out_err) snprintf(out_err, 256, "HERMES_HOME is empty");
+char *cron_job_output_dir(const char *slermes_home, const char *job_id, char *out_err) {
+    if (!slermes_home || !slermes_home[0]) {
+        if (out_err) snprintf(out_err, 256, "SLERMES_HOME is empty");
         return NULL;
     }
     if (!cron_validate_job_id(job_id, out_err)) {
         return NULL;
     }
-    size_t len = strlen(hermes_home) + 1 + 5 + 1 + 6 + 1 + strlen(job_id) + 1;
+    size_t len = strlen(slermes_home) + 1 + 5 + 1 + 6 + 1 + strlen(job_id) + 1;
     char *path = malloc(len);
     if (!path) {
         if (out_err) snprintf(out_err, 256, "Out of memory");
         return NULL;
     }
-    snprintf(path, len, "%s/cron/output/%s", hermes_home, job_id);
+    snprintf(path, len, "%s/cron/output/%s", slermes_home, job_id);
     return path;
 }
 
@@ -586,7 +586,7 @@ char *cron_normalize_workdir(const char *workdir, char *out_err) {
     }
 
     /* Expand ~ to $HOME */
-    char expanded[HERMES_PATH_MAX];
+    char expanded[SLERMES_PATH_MAX];
     if (p[0] == '~') {
         const char *home = getenv("HOME");
         if (!home) {
@@ -607,7 +607,7 @@ char *cron_normalize_workdir(const char *workdir, char *out_err) {
     }
 
     /* Resolve the path */
-    char resolved[HERMES_PATH_MAX];
+    char resolved[SLERMES_PATH_MAX];
     struct stat st;
     if (stat(expanded, &st) != 0) {
         if (out_err) snprintf(out_err, 256, "Cron workdir does not exist: %s", expanded);

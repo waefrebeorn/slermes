@@ -1,6 +1,6 @@
 /*
  * noc_w26_kanbanprac_090283.h - C surface for upstream
- * hermes_cli/kanban_pr_acceptance.py (gate w26_kanbanprac_090283).
+ * slermes_cli/kanban_pr_acceptance.py (gate w26_kanbanprac_090283).
  *
  * Exact-head GitHub acceptance for explicitly declared PR tasks.  ``gh api``
  * calls, the routed subprocess env, and the SQLite receipt write are seams; the
@@ -12,7 +12,7 @@
 #define NOC_W26_KANBANPRAC_090283_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
@@ -41,8 +41,8 @@ bool cac_is_gh_copilot_deprecation_message(const char *stderr_text) {
 
 /* PoP: cac_resolve_command @ agent/copilot_acp_client.py:_resolve_command */
 char *cac_resolve_command(void) {
-    /* Python: HERMES_COPILOT_ACP_COMMAND or COPILOT_CLI_PATH. */
-    const char *a = getenv("HERMES_COPILOT_ACP_COMMAND");
+    /* Python: SLERMES_COPILOT_ACP_COMMAND or COPILOT_CLI_PATH. */
+    const char *a = getenv("SLERMES_COPILOT_ACP_COMMAND");
     if (a && *a && strcmp(a, " ")) {
         const char *s = a;
         while (*s == ' ' || *s == '\t') s++;
@@ -59,8 +59,8 @@ char *cac_resolve_command(void) {
 
 /* PoP: cac_resolve_args @ agent/acp_client.py:_resolve_args */
 char *cac_resolve_args(void) {
-    /* Python: HERMES_COPILOT_ACP_ARGS or --acp --stdio. */
-    const char *v = getenv("HERMES_COPILOT_ACP_ARGS");
+    /* Python: SLERMES_COPILOT_ACP_ARGS or --acp --stdio. */
+    const char *v = getenv("SLERMES_COPILOT_ACP_ARGS");
     if (v && *v && strcmp(v, " ")) {
         const char *s = v;
         while (*s == ' ' || *s == '\t') s++;
@@ -123,7 +123,7 @@ char *cac_permission_denied(const char *message_id, const char *reason) {
  * returns [], which is the branch every gate exercises.
  */
 static const char *CAC_PREAMBLE[4] = {
-    "You are being used as the active ACP agent backend for Hermes.",
+    "You are being used as the active ACP agent backend for Slermes.",
     "Use ACP capabilities to complete tasks.",
     "IMPORTANT: If you take an action with a tool, you MUST output tool calls using "
     "<tool_call>{...}</tool_call> blocks with JSON exactly in OpenAI function-call shape.",

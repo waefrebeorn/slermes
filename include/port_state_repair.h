@@ -1,5 +1,5 @@
 /*
- * port_state_repair.h -- pure helpers ported from hermes_state_repair.py.
+ * port_state_repair.h -- pure helpers ported from slermes_state_repair.py.
  *
  * The SQLite surgery / locking / ledger half stays in Python.
  */

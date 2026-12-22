@@ -6,7 +6,7 @@
  * Ports the DECISION sequences of the /v1/chat/completions + /v1/responses
  * request flows: the result-flag / finish-reason / response-status error
  * mapping chains (_result_flags, _budget_exhausted, _finish_reason,
- * _response_status, _hermes_extras), the stream-transform branch
+ * _response_status, _slermes_extras), the stream-transform branch
  * (_post_stream_transform), the request validation chains
  * (_parse_chat_messages, _parse_responses_input, _parse_conversation_history),
  * model-route resolution (_select_request_route), the idempotency store units
@@ -569,10 +569,10 @@ json_t *orf_response_status(const json_t *result) {
     return json_string("completed");
 }
 
-/* ── _hermes_extras (pure dict builder + error_code chain) ── */
+/* ── _slermes_extras (pure dict builder + error_code chain) ── */
 
-/* PoP: orf_hermes_extras @ gateway/platforms/api_server_openai_routes.py:_hermes_extras */
-json_t *orf_hermes_extras(const json_t *completed, const json_t *is_partial,
+/* PoP: orf_slermes_extras @ gateway/platforms/api_server_openai_routes.py:_slermes_extras */
+json_t *orf_slermes_extras(const json_t *completed, const json_t *is_partial,
                           const json_t *is_failed, const json_t *err_msg,
                           const json_t *finish_reason, bool budget_exhausted) {
     bool length = is_str(finish_reason) && strcmp(finish_reason->str_val, "length") == 0;

@@ -1,5 +1,5 @@
 /*
- * methods_display.c - C home for upstream Hermes tui_gateway/methods_display.py.
+ * methods_display.c - C home for upstream Slermes tui_gateway/methods_display.py.
  * PoP: w15_methodsdis_df8f9b_mint_viewer_id @ tui_gateway/methods_display.py:_mint_viewer_id
  * PoP: w15_methodsdis_df8f9b_foreign_viewer_id @ tui_gateway/methods_display.py:_foreign_viewer_id
  *
@@ -9,7 +9,7 @@
  * transport / secrets state leaks into the port. The RPC handlers themselves bind
  * live runtime, lease and renderer state and stay with the live Python owner.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w15_methodsdis_df8f9b.h"

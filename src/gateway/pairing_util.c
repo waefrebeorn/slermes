@@ -17,7 +17,7 @@
 #include <stdlib.h>
 #include <dirent.h>
 #include "crypto.h"
-#include "hermes_encode.h"
+#include "slermes_encode.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,7 +28,7 @@
 }
 
 
-/* ── hashing (hex via shared hermes_encode.h) ── */
+/* ── hashing (hex via shared slermes_encode.h) ── */
 
 /* PoP: hash_code @ gateway/pairing.py:_hash_code */ void hash_code(const char *code, const unsigned char *salt, int salt_len, char *out_hex /*65*/) {
     unsigned char buf[64];

@@ -2,7 +2,7 @@
  * port_tools_computer_use_vision_routing.c — C port of tools/computer_use/vision_routing.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

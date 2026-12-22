@@ -1,5 +1,5 @@
 /*
- * scheduler.h — Internal header for Hermes C cron scheduler.
+ * scheduler.h — Internal header for Slermes C cron scheduler.
  * Exposes scheduler structures for cron_cli.c, cron_extras.c, etc.
  */
 
@@ -9,7 +9,7 @@
 /* Forward declaration — cron_job_t is defined in scheduler.c */
 struct cron_job_t;
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <time.h>
 
 /* ================================================================

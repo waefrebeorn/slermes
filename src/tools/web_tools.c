@@ -9,10 +9,10 @@
 
 #include "port_web_tools.h"
 #include "web_base64_img.h"
-#include "hermes_url_safety.h"
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_url_safety.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include "yaml.h"
 #include <stdbool.h>
 #include <stdlib.h>
@@ -66,7 +66,7 @@ char *web_env_value(const char *name)
 {
     if (!name) return strdup("");
 
-    /* Try hermes config first */
+    /* Try slermes config first */
     const char *val = getenv(name);
     if (!val) val = "";
 
@@ -85,10 +85,10 @@ bool web_has_env(const char *name)
 /* PoP: web_load_web_config @ tools/web_tools.py:_load_web_config */
 char *web_load_web_config(void)
 {
-    /* Load the web: section from ~/.hermes/config.yaml via hermes_config_load. */
-    hermes_config_t cfg;
+    /* Load the web: section from ~/.slermes/config.yaml via slermes_config_load. */
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_load(&cfg, NULL);
     /* Return the web config section as JSON string */
     json_t *web = json_object();
     if (cfg.tools.web_extract_backend && cfg.tools.web_extract_backend[0])
@@ -106,7 +106,7 @@ void web_ensure_web_plugins_loaded(void)
 {
     /* In C, the registry is loaded at init time — no need for lazy plugin discovery.
      * This function is a no-op for C; the web tools are already initialized. */
-    hermes_log(LOG_DEBUG, "web", "web_ensure_web_plugins_loaded: C registry already initialized");
+    slermes_log(LOG_DEBUG, "web", "web_ensure_web_plugins_loaded: C registry already initialized");
 }
 
 
@@ -219,9 +219,9 @@ int web_get_extract_char_limit(void)
 {
     /* Python: web.extract_char_limit from config, clamped to [2000, 500000],
      * default 15000 (a typo can't blow up context, footer needs 2k). */
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    if (!hermes_config_load(&cfg, NULL)) return 15000;
+    if (!slermes_config_load(&cfg, NULL)) return 15000;
     char *err = NULL;
     yaml_doc_t *doc = yaml_parse_file(cfg.config_path, &err);
     if (!doc) { free(err); return 15000; }
@@ -245,7 +245,7 @@ char *web_store_full_text(const char *url, const char *content)
 {
     if (!url || !content) return NULL;
 
-    /* In C we'd use hermes_constants get_hermes_dir and write to cache/web */
+    /* In C we'd use slermes_constants get_slermes_dir and write to cache/web */
     /* For now, return NULL to indicate not stored */
     return NULL;
 }

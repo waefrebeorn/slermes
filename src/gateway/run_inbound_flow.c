@@ -45,7 +45,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -69,7 +69,7 @@ static const char *RI_CONFIRM_TEXT_KEYS[][2] = {
 #define RI_ONE_TURN_NOTE \
     "[Note: the one-turn model override has ended. The temporary model " \
     "no longer applies; use the current model and provider in your instructions.]"
-/* hermes_cli/commands.py:GATEWAY_KNOWN_COMMANDS snapshot (sorted, 87 names). */
+/* slermes_cli/commands.py:GATEWAY_KNOWN_COMMANDS snapshot (sorted, 87 names). */
 static const char *RI_KNOWN_COMMANDS[] = {
     "agents", "approvals", "approve", "autoprune", "bg", "blueprint", "bp",
     "branch", "btw", "bundles", "busy", "codex-runtime", "codex_runtime",
@@ -781,7 +781,7 @@ static json_t *ri_in_telegram_grace(ri_ctx_t *c, const json_t *args) {
     json_t *ev = c->event;
     json_t *grace = NULL, *tt = NULL, *ret = NULL;
     json_t *fa = json_object();
-    json_set_hdr(fa, "name", "HERMES_TELEGRAM_FOLLOWUP_GRACE_SECONDS");
+    json_set_hdr(fa, "name", "SLERMES_TELEGRAM_FOLLOWUP_GRACE_SECONDS");
     json_set(fa, "default", json_number(3.0));
     grace = ri_call(c, "_float_env", fa);
     if (ri_is_raise(grace)) { ret = grace; grace = NULL; goto done; }

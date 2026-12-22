@@ -48,7 +48,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -861,7 +861,7 @@ static json_t *sau_publish_pending(sau_ctx_t *c, const json_t *args) {
     json_set(payload, "pending", pending);
     json_t *epoch = json_obj_get(c->state, "epoch");
     json_set(payload, "authority_epoch", epoch ? json_copy(epoch) : json_null());
-    json_set_hdr(payload, "desktop_protocol", "hermes-gateway-v1");
+    json_set_hdr(payload, "desktop_protocol", "slermes-gateway-v1");
     json_set(payload, "running", json_bool(sau_str_eq(json_obj_get(h, "execution_state"), "running")));
     json_t *eg = json_obj_get(h, "execution_generation");
     json_set(payload, "execution_generation", eg ? json_copy(eg) : json_null());

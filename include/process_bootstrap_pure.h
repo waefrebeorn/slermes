@@ -1,5 +1,5 @@
-#ifndef HERMES_PROCESS_BOOTSTRAP_PURE_H
-#define HERMES_PROCESS_BOOTSTRAP_PURE_H
+#ifndef SLERMES_PROCESS_BOOTSTRAP_PURE_H
+#define SLERMES_PROCESS_BOOTSTRAP_PURE_H
 
 /*
  * process_bootstrap_pure.h — pure helpers from
@@ -28,4 +28,4 @@ typedef struct {
 size_t *pbs_interleave_addrinfos(const pbs_addrinfo_t *addrinfos, size_t n,
                                  size_t *out_n);
 
-#endif /* HERMES_PROCESS_BOOTSTRAP_PURE_H */
+#endif /* SLERMES_PROCESS_BOOTSTRAP_PURE_H */

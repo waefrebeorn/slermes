@@ -6,8 +6,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <unistd.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── tools/file_operations.py: file ops + search + sample ── */
 

@@ -5,10 +5,10 @@
 
 #include "cli_cmd_memory.h"
 #include "commands_shared.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* /memory: Memory setup, status, and provider management */
-/* AG26: Port of Python hermes_cli/main.py:cmd_memory(). */
+/* AG26: Port of Python slermes_cli/main.py:cmd_memory(). */
 void cmd_memory(const char *args, agent_state_t *state) {
     if (!args || !args[0]) {
         printf("Memory configuration management.\n");
@@ -21,33 +21,33 @@ void cmd_memory(const char *args, agent_state_t *state) {
     while (*sub == ' ') sub++;
 
     if (strcmp(sub, "status") == 0) {
-        hermes_config_t cfg;
+        slermes_config_t cfg;
         /* Resolve home directory */
         char home_dir[1024];
         memset(home_dir, 0, sizeof(home_dir));
         const char *home_env = NULL;
 
-        if (state->hermes_home[0]) {
-            snprintf(home_dir, sizeof(home_dir), "%s", state->hermes_home);
+        if (state->slermes_home[0]) {
+            snprintf(home_dir, sizeof(home_dir), "%s", state->slermes_home);
         } else {
             home_env = getenv("SLERMES_HOME");
             if (!home_env) home_env = getenv("HOME");
-            if (!home_env) { printf("Error: Cannot determine Hermes home\n"); return; }
+            if (!home_env) { printf("Error: Cannot determine Slermes home\n"); return; }
 
             snprintf(home_dir, sizeof(home_dir), "%s/.slermes", home_env);
             if (access(home_dir, F_OK) != 0) {
-                snprintf(home_dir, sizeof(home_dir), "%s/.hermes", home_env);
+                snprintf(home_dir, sizeof(home_dir), "%s/.slermes", home_env);
             }
         }
 
         if (access(home_dir, F_OK) == 0) {
-            if (hermes_config_load(&cfg, home_dir)) {
+            if (slermes_config_load(&cfg, home_dir)) {
                 show_section_memory(&cfg);
             } else {
                 printf("Error: Could not load config from %s\n", home_dir);
             }
         } else {
-            printf("No Hermes home directory found at %s\n", home_dir);
+            printf("No Slermes home directory found at %s\n", home_dir);
         }
         return;
     }

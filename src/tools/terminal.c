@@ -1,5 +1,5 @@
 /*
- * terminal.c — Terminal execution tool for Hermes C.
+ * terminal.c — Terminal execution tool for Slermes C.
  * Executes shell commands and returns output.
  * Wraps popen() with timeout and size limits.
  */
@@ -8,16 +8,16 @@
 #define _GNU_SOURCE
 #endif
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_tool_config.h"
-#include "hermes_sandbox.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_tool_config.h"
+#include "slermes_sandbox.h"
 #include "tool_output.h"
 #include "env_passthrough.h"
 #include "file_sync.h"
 #include "terminal_env_registry.h"
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,7 +41,7 @@ static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_t
 #endif
 #ifdef __APPLE__
 #include <util.h>   /* forkpty/openpty live here on macOS */
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 #else
 #include <pty.h>
 #endif
@@ -126,7 +126,7 @@ static const char *safe_command_preview(const char *command, int limit) {
  * the process's own exit code.
  */
 static int win_shell_path(char *out, size_t cap) {
-    const char *env = getenv("HERMES_SHELL");
+    const char *env = getenv("SLERMES_SHELL");
     if (!env || !*env) env = getenv("SLERMES_SHELL");
     if (env && *env) {
         snprintf(out, cap, "%s", env);
@@ -515,7 +515,7 @@ char *run_command_pty(const char *command, int timeout_sec, const char *sudo_pas
 #endif
 
 
-/* EN08: SSH file sync — upload ~/.hermes files to remote host before execution.
+/* EN08: SSH file sync — upload ~/.slermes files to remote host before execution.
  * Uses scp to transfer files collected by file_sync_collect().
  * Returns 0 on success, -1 on failure. */
 static int ssh_sync_upload(const char *ssh_host, const char *ssh_user,
@@ -575,8 +575,8 @@ static int ssh_sync_upload(const char *ssh_host, const char *ssh_user,
     return 0;
 }
 
-/* EN08: SSH file sync — download remote ~/.hermes files back to host after execution.
- * Runs "ssh ... tar czf - -C <remote_home> .hermes" and extracts to local ~/.hermes.
+/* EN08: SSH file sync — download remote ~/.slermes files back to host after execution.
+ * Runs "ssh ... tar czf - -C <remote_home> .slermes" and extracts to local ~/.slermes.
  * This implements the sync-back pattern from Python file_sync.py.
  * Returns 0 on success, -1 on failure. */
 static int ssh_sync_download(const char *ssh_host, const char *ssh_user,
@@ -600,14 +600,14 @@ static int ssh_sync_download(const char *ssh_host, const char *ssh_user,
         { char *_q = hcsstuck_shlex_quote(ssh_key); pos += snprintf(ssh_prefix + pos, sizeof(ssh_prefix) - pos, " -i %s", _q ? _q : ""); free(_q); }
 
     /* Build the download command:
-     * ssh ... "tar czf - -C <remote_home> .hermes 2>/dev/null" | tar xzf - -C <local_home>
+     * ssh ... "tar czf - -C <remote_home> .slermes 2>/dev/null" | tar xzf - -C <local_home>
      * Uses tar over ssh pipe for efficient transfer. */
     char download_cmd[16384];
     { char *_quh = NULL; char *_qh = NULL; char *_ql = hcsstuck_shlex_quote(local_home ? local_home : "");
       if (asprintf(&_quh, "%s@%s", ssh_user ? ssh_user : "", ssh_host) >= 0) _qh = hcsstuck_shlex_quote(_quh);
       char _remote[2048];
       char *_qr = NULL; char *_qrh = hcsstuck_shlex_quote(remote_home ? remote_home : "~");
-      if (_qrh) { snprintf(_remote, sizeof(_remote), "tar czf - -C %s .hermes 2>/dev/null", _qrh); _qr = hcsstuck_shlex_quote(_remote); }
+      if (_qrh) { snprintf(_remote, sizeof(_remote), "tar czf - -C %s .slermes 2>/dev/null", _qrh); _qr = hcsstuck_shlex_quote(_remote); }
       snprintf(download_cmd, sizeof(download_cmd),
                "%s %s %s 2>/dev/null | tar xzf - -C %s 2>/dev/null",
                ssh_prefix, _qh ? _qh : "", _qr ? _qr : "", _ql ? _ql : "");
@@ -633,10 +633,10 @@ static char *run_command_ssh(const char *command, int timeout_sec) {
     if (!ssh_user || !ssh_user[0])
         ssh_user = getenv("USER");
 
-    /* EN08: Sync ~/.hermes files to remote host before execution */
+    /* EN08: Sync ~/.slermes files to remote host before execution */
     {
         char remote_home[1024];
-        snprintf(remote_home, sizeof(remote_home), "%s/.hermes",
+        snprintf(remote_home, sizeof(remote_home), "%s/.slermes",
                  ssh_user && ssh_user[0] ? ssh_user : "root");
         ssh_sync_upload(ssh_host, ssh_user, ssh_port, ssh_key, remote_home);
     }
@@ -687,10 +687,10 @@ static char *run_command_ssh(const char *command, int timeout_sec) {
     /* Execute the SSH command */
     char *result = run_command(ssh_cmd, timeout_sec);
 
-    /* EN08: Sync-back — pull remote ~/.hermes changes back to host */
+    /* EN08: Sync-back — pull remote ~/.slermes changes back to host */
     {
         char remote_home[1024];
-        snprintf(remote_home, sizeof(remote_home), "%s/.hermes",
+        snprintf(remote_home, sizeof(remote_home), "%s/.slermes",
                  ssh_user && ssh_user[0] ? ssh_user : "root");
         ssh_sync_download(ssh_host, ssh_user, ssh_port, ssh_key, remote_home);
     }
@@ -712,7 +712,7 @@ static char *run_command_docker(const char *command, int timeout_sec,
 
     /* Write command to temp script to avoid shell quoting issues */
     char tmpfile[64];
-    snprintf(tmpfile, sizeof(tmpfile), "%s/hermes_docker_XXXXXX", slermes_temp_dir_cached());
+    snprintf(tmpfile, sizeof(tmpfile), "%s/slermes_docker_XXXXXX", slermes_temp_dir_cached());
     int fd = mkstemp(tmpfile);
     if (fd < 0) {
         char buf[256];
@@ -749,23 +749,23 @@ static char *run_command_docker(const char *command, int timeout_sec,
         if (n > 0 && (size_t)n < remaining) { pos += n; remaining -= n; }
     }
 
-    /* EN08: Mount ~/.hermes into container for file sync */
+    /* EN08: Mount ~/.slermes into container for file sync */
     {
         const char *home = getenv("HOME");
         if (!home) home = "/root";
-        char hermes_mount[4096];
-        snprintf(hermes_mount, sizeof(hermes_mount), "%s/.hermes", home);
+        char slermes_mount[4096];
+        snprintf(slermes_mount, sizeof(slermes_mount), "%s/.slermes", home);
         struct stat st;
-        if (stat(hermes_mount, &st) == 0 && S_ISDIR(st.st_mode)) {
+        if (stat(slermes_mount, &st) == 0 && S_ISDIR(st.st_mode)) {
             n = snprintf(docker_cmd + pos, remaining,
-                         " -v \"%s:%s:ro\"", hermes_mount, hermes_mount);
+                         " -v \"%s:%s:ro\"", slermes_mount, slermes_mount);
             if (n > 0 && (size_t)n < remaining) { pos += n; remaining -= n; }
         }
     }
 
-    /* Mount temp script as /hermes_cmd.sh */
+    /* Mount temp script as /slermes_cmd.sh */
     n = snprintf(docker_cmd + pos, remaining,
-                 " -v \"%s:/hermes_cmd.sh:ro\"", tmpfile);
+                 " -v \"%s:/slermes_cmd.sh:ro\"", tmpfile);
     if (n > 0 && (size_t)n < remaining) { pos += n; remaining -= n; }
 
     /* Forward specified env vars from host */
@@ -846,7 +846,7 @@ static char *run_command_docker(const char *command, int timeout_sec,
     }
 
     /* Image + script */
-    n = snprintf(docker_cmd + pos, remaining, " %s sh /hermes_cmd.sh", image);
+    n = snprintf(docker_cmd + pos, remaining, " %s sh /slermes_cmd.sh", image);
     if (n > 0 && (size_t)n < remaining) { pos += n; remaining -= n; }
 
     /* Allow stderr debug in case docker itself fails */
@@ -915,7 +915,7 @@ static char *run_command_docker(const char *command, int timeout_sec,
 /* M35: Modal execution backend — run command via Modal CLI */
 static char *run_command_modal(const char *command, int timeout_sec) {
     if (!command) return strdup("{\"error\": \"No command provided\"}");
-    char tmpfile[1024]; snprintf(tmpfile, sizeof(tmpfile), "%s/hermes_modal_XXXXXX", slermes_temp_dir_cached());
+    char tmpfile[1024]; snprintf(tmpfile, sizeof(tmpfile), "%s/slermes_modal_XXXXXX", slermes_temp_dir_cached());
     int fd = mkstemp(tmpfile);
     if (fd < 0) return strdup("{\"error\": \"mkstemp failed\"}");
 
@@ -923,7 +923,7 @@ static char *run_command_modal(const char *command, int timeout_sec) {
     dprintf(fd,
         "import subprocess, sys, json\n"
         "import modal\n\n"
-        "app = modal.App(\"hermes-cmd\")\n\n"
+        "app = modal.App(\"slermes-cmd\")\n\n"
         "@app.function()\n"
         "def run_cmd():\n"
         "    try:\n"
@@ -1240,9 +1240,9 @@ bool terminal_sudo_nopasswd_works(void) {
  * Port of Python terminal_tool._prompt_for_sudo_password().
  * Opens /dev/tty, disables echo, reads password with timeout via poll().
  * Returns malloc'd password string (caller must free) or NULL on timeout/skip/error.
- * Only works in interactive mode (HERMES_INTERACTIVE=1). */
+ * Only works in interactive mode (SLERMES_INTERACTIVE=1). */
 char *terminal_prompt_for_sudo_password(int timeout_seconds) {
-    const char *interactive = getenv("HERMES_INTERACTIVE");
+    const char *interactive = getenv("SLERMES_INTERACTIVE");
     if (!interactive || strcmp(interactive, "1") != 0)
         return NULL;
 
@@ -1822,7 +1822,7 @@ static const char *check_foreground_guidance(const char *command) {
             free(stripped);
             return
                 "Foreground command uses shell-level background wrappers (nohup/disown/setsid). "
-                "Use terminal(background=true) so Hermes can track lifecycle, "
+                "Use terminal(background=true) so Slermes can track lifecycle, "
                 "then run readiness checks and tests in separate commands.";
         }
     }

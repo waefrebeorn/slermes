@@ -8,7 +8,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
-#include "hermes_tool_helpers.h"   /* tool_api_result_t */
+#include "slermes_tool_helpers.h"   /* tool_api_result_t */
 
 tool_api_result_t * discord_api_call(const char *url, const char *method, const char *body, int timeout, int retries);
 const char * get_token(void);

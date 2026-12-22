@@ -1,8 +1,8 @@
 /*
  * noc_w23_migrate_73e740.h - C surface for upstream
- * hermes_cli/subcommands/migrate.py (gate w23_migrate_73e740).
+ * slermes_cli/subcommands/migrate.py (gate w23_migrate_73e740).
  *
- * The `hermes migrate` command surface: which subcommands exist, their help and
+ * The `slermes migrate` command surface: which subcommands exist, their help and
  * description text, their declared options in declaration order, and the
  * handler defaults each one sets.
  *
@@ -14,13 +14,13 @@
 #define NOC_W23_MIGRATE_73E740_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Number of `hermes migrate <type>` subcommands (2 migrations + 6 agents). */
+/* Number of `slermes migrate <type>` subcommands (2 migrations + 6 agents). */
 #define W23_MIGRATE_73E740_SUBCOMMANDS 8
 
 /* path: [] or absent -> the `migrate` parser; [name] -> that subcommand.

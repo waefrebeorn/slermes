@@ -1,7 +1,7 @@
 #ifndef NOC_W10_SKILLSTOOL_52FA6B_H
 #define NOC_W10_SKILLSTOOL_52FA6B_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

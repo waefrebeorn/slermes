@@ -1,5 +1,5 @@
 /*
- * cli.c — C home for upstream Hermes plugins/teams_pipeline/cli.py.
+ * cli.c — C home for upstream Slermes plugins/teams_pipeline/cli.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: plugins_teams_pipeline_cli_pending @ plugins/teams_pipeline/cli.py:<module>

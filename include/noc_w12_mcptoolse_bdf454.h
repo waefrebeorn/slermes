@@ -1,7 +1,7 @@
 #ifndef NOC_W12_MCPTOOLSE_BDF454_H
 #define NOC_W12_MCPTOOLSE_BDF454_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of tools/mcp_tool_server_run.py (gate w12_mcptoolse_bdf454). */
 

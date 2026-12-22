@@ -10,7 +10,7 @@
  * deterministic transformations around them are.
  */
 #include "noc_w14_runtimeses_cd33f5.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <string.h>
 

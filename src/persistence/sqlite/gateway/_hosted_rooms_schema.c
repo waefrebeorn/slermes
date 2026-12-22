@@ -1,5 +1,5 @@
 /*
- * _hosted_rooms_schema.c — C11 port of upstream Hermes persistence/sqlite/gateway/_hosted_rooms_schema.py
+ * _hosted_rooms_schema.c — C11 port of upstream Slermes persistence/sqlite/gateway/_hosted_rooms_schema.py
  * (gate w26_hostedroom_598018).
  * STATUS: PORTED — behavior verified by tests/oracle_w26_hostedroom_598018.py.
  * PoP: w26_hostedroom_598018_parse_ddl @ persistence/sqlite/gateway/_hosted_rooms_schema.py:_REQUIRED_COLUMNS

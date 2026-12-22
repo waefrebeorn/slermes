@@ -8,7 +8,7 @@
  * checked faithfully without touching the host filesystem. */
 
 /* PoP: pmpaths_install_root @ pm/paths.py:install_root
- * env_value NULL/"" means HERMES_INSTALL_ROOT is unset/empty. */
+ * env_value NULL/"" means SLERMES_INSTALL_ROOT is unset/empty. */
 int pmpaths_install_root(const char *repo_root, const char *env_value, char **out);
 
 /* PoP: pmpaths_install_stamp_path @ pm/paths.py:install_stamp_path

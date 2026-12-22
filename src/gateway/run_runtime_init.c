@@ -1,10 +1,10 @@
 /*
- * run_runtime_init.c — C home for upstream Hermes gateway/run_runtime_init.py.
+ * run_runtime_init.c — C home for upstream Slermes gateway/run_runtime_init.py.
  *
  * PoP: w10_runruntime_519a08_persistence @ gateway/run_runtime_init.py:GatewayRuntimeInitMixin.persistence
  * PoP: w10_runruntime_519a08_profile_name @ gateway/run_runtime_init.py:GatewayRuntimeInitMixin._init_runtime_caches
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w10_runruntime_519a08.h"

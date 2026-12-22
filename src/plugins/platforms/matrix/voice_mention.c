@@ -1,5 +1,5 @@
 /*
- * voice_mention.c - real C11 port of upstream Hermes
+ * voice_mention.c - real C11 port of upstream Slermes
  *   plugins/platforms/matrix/voice_mention.py: the MSC3245 voice checks and the
  *   ParkedVoices state machine (arrival sequence, claim window, per-sender cap,
  *   in-flight floor), replayed deterministically with an injected monotonic clock.

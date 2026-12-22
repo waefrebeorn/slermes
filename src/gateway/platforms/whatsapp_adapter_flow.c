@@ -42,7 +42,7 @@
  *    windows_detach_flags, psutil.Process, psutil.net_connections,
  *    _pid_exists, get_process_start_time (gateway.status), time.monotonic,
  *    time.sleep, os.kill, chmod (os.chmod), logger.warning, logger.info,
- *    find_node_executable, with_hermes_node_path, lazy_installs_allowed,
+ *    find_node_executable, with_slermes_node_path, lazy_installs_allowed,
  *    get_scoped_secret, get_env_value, spawn_owned,
  *    normalize_whatsapp_mention_jid, the four cache-dir getters, and the
  *    PathDouble file ops exists / read_text / write_text / unlink /
@@ -99,7 +99,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -922,7 +922,7 @@ static const char *WA_CONSUMED_ENV[] = {
     "WHATSAPP_FORWARD_OWNER_MESSAGES", "WHATSAPP_MAX_MESSAGE_LENGTH",
     "WHATSAPP_CHUNK_DELAY_MS", "WHATSAPP_SEND_TIMEOUT_MS",
     "WHATSAPP_MODE", "WHATSAPP_REPLY_PREFIX", "WHATSAPP_SEND_READ_RECEIPTS",
-    "HERMES_IMAGE_CACHE_DIR", "HERMES_AUDIO_CACHE_DIR", "HERMES_DOCUMENT_CACHE_DIR"
+    "SLERMES_IMAGE_CACHE_DIR", "SLERMES_AUDIO_CACHE_DIR", "SLERMES_DOCUMENT_CACHE_DIR"
 };
 
 /* PoP: wa__bridge_config_fingerprint @ plugins/platforms/whatsapp/adapter.py:_bridge_config_fingerprint */
@@ -2019,7 +2019,7 @@ static json_t *wa_check_whatsapp_requirements(wa_ctx_t *ctx, const json_t *args)
         return wa_call(ctx, "lazy_installs_allowed", wa_args());
     }
     /* try region: env seam + run seam + returncode read; except Exception */
-    json_t *env = wa_call(ctx, "with_hermes_node_path", wa_args());
+    json_t *env = wa_call(ctx, "with_slermes_node_path", wa_args());
     if (wa_is_raise(env)) {
         json_free(node);
         if (wa_is_base_exc(wa_kind(env))) return env;

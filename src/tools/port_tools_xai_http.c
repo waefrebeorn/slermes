@@ -2,7 +2,7 @@
  * port_tools_xai_http.c — C port of tools/xai_http.c
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "slermes_identity.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -11,30 +11,30 @@
 #include <unistd.h>
 #include <time.h>
 
-/* Standalone compile (oracle gate links without hermes_win32.h): MinGW's mkdir
- * is single-arg (POSIX mode is the second arg). Under `make` hermes_win32.h
+/* Standalone compile (oracle gate links without slermes_win32.h): MinGW's mkdir
+ * is single-arg (POSIX mode is the second arg). Under `make` slermes_win32.h
  * provides its own shim, so guard this away when that's in force. */
 #if defined(_WIN32) && !defined(HAVE_MKDIR_MODE_STANDALONE)
 #include <direct.h>
 #define mkdir(p, m) _mkdir(p)
 #endif
 
-/* PoP: cli_tools_xai_http_hermes_xai_user_agent @ tools/xai_http.py:hermes_xai_user_agent */
+/* PoP: cli_tools_xai_http_slermes_xai_user_agent @ tools/xai_http.py:slermes_xai_user_agent */
 
-/* Port of Python tools/xai_http.py:hermes_xai_user_agent */
-/* Return a stable Hermes-specific User-Agent for xAI HTTP calls. */
-char *cli_tools_xai_http_hermes_xai_user_agent(void)
+/* Port of Python tools/xai_http.py:slermes_xai_user_agent */
+/* Return a stable Slermes-specific User-Agent for xAI HTTP calls. */
+char *cli_tools_xai_http_slermes_xai_user_agent(void)
 {
     const char *ver = SLERMES_VERSION;
     if (!ver) ver = "unknown";
 
-    /* Allocate result: "Hermes-Agent/<version>" */
-    size_t len = strlen("Hermes-Agent/") + strlen(ver) + 1;
+    /* Allocate result: "Slermes-Agent/<version>" */
+    size_t len = strlen("Slermes-Agent/") + strlen(ver) + 1;
     char *result = (char *)malloc(len);
     if (result) {
-        snprintf(result, len, "Hermes-Agent/%s", ver);
+        snprintf(result, len, "Slermes-Agent/%s", ver);
     }
-    return result ? result : strdup("Hermes-Agent/unknown");
+    return result ? result : strdup("Slermes-Agent/unknown");
 }
 
 /* PoP: cli_tools_xai_http_resolve_xai_http_credentials @ tools/xai_http.py:resolve_xai_http_credentials */
@@ -76,9 +76,9 @@ char *cli_tools_xai_http_resolve_xai_http_credentials(int force_refresh)
     }
 
     if (api_key && api_key[0]) {
-        hermes_log(LOG_DEBUG, "port", "xai_http: resolved credentials from XAI_API_KEY env var");
+        slermes_log(LOG_DEBUG, "port", "xai_http: resolved credentials from XAI_API_KEY env var");
     } else {
-        hermes_log(LOG_DEBUG, "port", "xai_http: no credentials found, returning empty key");
+        slermes_log(LOG_DEBUG, "port", "xai_http: no credentials found, returning empty key");
     }
 
     return result ? result : strdup("{\"provider\":\"xai\",\"api_key\":\"\",\"base_url\":\"https://api.x.ai/v1\"}");
@@ -145,14 +145,14 @@ char *cli_tools_xai_http__coerce_expires_after(const char *value)
  *  xAI Imagine storage config helpers
  * ================================================================ */
 
-#include "hermes_yaml.h"
+#include "slermes_yaml.h"
 
 #include <sys/stat.h>
 
-/* Resolve the config.yaml path: $HERMES_HOME/config.yaml or $HOME/config.yaml. */
+/* Resolve the config.yaml path: $SLERMES_HOME/config.yaml or $HOME/config.yaml. */
 static void xai_http_config_path(char *out, size_t out_size)
 {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !home[0]) home = getenv("HOME");
     if (!home || !home[0]) home = "";
     snprintf(out, out_size, "%s/config.yaml", home);
@@ -307,12 +307,12 @@ char *cli_tools_xai_http_xai_storage_notice_text(const char *section_name)
 }
 
 /* PoP: cli_tools_xai_http_maybe_mark_xai_storage_notice_seen @ tools/xai_http.py:maybe_mark_xai_storage_notice_seen */
-/* Returns the notice once per Hermes home, then marks it seen (state dir). */
+/* Returns the notice once per Slermes home, then marks it seen (state dir). */
 char *cli_tools_xai_http_maybe_mark_xai_storage_notice_seen(const char *section_name)
 {
     char *notice = cli_tools_xai_http_xai_storage_notice_text(section_name);
     if (!notice || !notice[0]) return NULL;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !home[0]) home = getenv("HOME");
     if (!home || !home[0]) return notice; /* no home -> always return notice */
     char marker[1024];

@@ -1,5 +1,5 @@
 /*
- * install.c — C port of upstream Hermes pm/install.py (gate w5_install_184801).
+ * install.c — C port of upstream Slermes pm/install.py (gate w5_install_184801).
  *
  * PoP: w5_install_184801_extra_key        @ pm/install.py:_extra_key
  * PoP: w5_install_184801_identity         @ pm/install.py:_identity

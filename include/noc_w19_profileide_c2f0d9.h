@@ -1,7 +1,7 @@
 /* noc_w19_profileide_c2f0d9.h - public C API for persistence/housekeeping/profile_identity.py. */
 #ifndef NOC_W19_PROFILEIDE_C2F0D9_H
 #define NOC_W19_PROFILEIDE_C2F0D9_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

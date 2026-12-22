@@ -35,7 +35,7 @@
 #define REFUSED_ISOLATED_FMT \
     "terminal.backend is %s, a plugin that runs in the plugin host " \
     "(plugins.isolation: host), and the host cannot hand its sandbox's exec " \
-    "channel to Hermes, so the screen cannot follow it. Set plugins.isolation: " \
+    "channel to Slermes, so the screen cannot follow it. Set plugins.isolation: " \
     "in_process, or bot_desktop.placement: gateway to run the desktop on the " \
     "gateway host."
 

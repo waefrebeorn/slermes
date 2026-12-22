@@ -1,5 +1,5 @@
 /*
- * web_tools_rescue.c -- faithful C11 port of upstream Hermes tools/web_tools_rescue.py.
+ * web_tools_rescue.c -- faithful C11 port of upstream Slermes tools/web_tools_rescue.py.
  *
  * PoP: w9_webtoolsre_f70a5e_policy_blocked_result @ tools/web_tools_rescue.py:_policy_blocked_result
  *

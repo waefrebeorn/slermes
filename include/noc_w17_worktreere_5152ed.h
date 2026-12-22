@@ -1,9 +1,9 @@
 #ifndef NOC_W17_WORKTREERE_5152ED_H
 #define NOC_W17_WORKTREERE_5152ED_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes hermes_cli/worktree_retention.py.
+/* C home for upstream Slermes slermes_cli/worktree_retention.py.
  * Pure reason-formatting + module constants of the worktree removal guards. */
 
 /* _named(paths, more=False): first five path names joined by ", " with the

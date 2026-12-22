@@ -1,5 +1,5 @@
 /*
- * openai_client.c -- real C11 port of upstream Hermes
+ * openai_client.c -- real C11 port of upstream Slermes
  *   plugins/google_meet/realtime/openai_client.py (pure half).
  *
  * ``RealtimeSession.connect``/``speak``/``cancel_response``/``_recv_frame`` are live
@@ -13,7 +13,7 @@
  * PoP: w19_openaiclie_7f783c_rewrite_queue @ plugins/google_meet/realtime/openai_client.py:RealtimeSpeaker._rewrite_queue
  * PoP: w19_openaiclie_7f783c_append_processed @ plugins/google_meet/realtime/openai_client.py:RealtimeSpeaker._append_processed
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w19_openaiclie_7f783c.h"
 #include <stdio.h>

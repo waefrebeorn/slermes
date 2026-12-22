@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w13_configlang_cbd080_display_language_error @ hermes_cli/config_language.py:display_language_error
+/* PoP: w13_configlang_cbd080_display_language_error @ slermes_cli/config_language.py:display_language_error
  * Exact refusal copy of the live function. The two import/env-driven dependencies are
  * injected as seams: `resolved` = resolve_display_language(value), `supported` = the
  * supported_languages() array. Returns JSON NULL when the value is acceptable. */

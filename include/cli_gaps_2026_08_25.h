@@ -5,8 +5,8 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
-#include "hermes_state_db.h"
+#include "slermes_json.h"
+#include "slermes_state_db.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -48,13 +48,13 @@ void notify_single_query_session_finalize(const char *cli_session_id,
                                            const char *agent_session_id,
                                            const char *agent_platform,
                                            const char *reason);
-void flush_one_shot_session_store(hermes_state_db_t *db,
+void flush_one_shot_session_store(slermes_state_db_t *db,
                                    const char *session_id,
                                    int persist_disabled);
-void cli_flush_one_shot_session_store(hermes_state_db_t *db,
+void cli_flush_one_shot_session_store(slermes_state_db_t *db,
                                       const char *session_id,
                                       bool persist_disabled);
-void finalize_single_query(hermes_state_db_t *db, const char *cli_session_id,
+void finalize_single_query(slermes_state_db_t *db, const char *cli_session_id,
                             const char *agent_session_id,
                             const char *agent_platform, int persist_disabled,
                             void (*release_active_session)(void));
@@ -95,8 +95,8 @@ void cleanup_worktree(json_t *info);
 void prune_stale_worktrees(const char *repo_root, int max_age_hours);
 
 /* Config-driven maintenance. */
-void run_state_db_auto_maintenance(hermes_state_db_t *session_db);
-void cli_run_state_db_auto_maintenance(hermes_state_db_t *db);
+void run_state_db_auto_maintenance(slermes_state_db_t *session_db);
+void cli_run_state_db_auto_maintenance(slermes_state_db_t *db);
 void run_checkpoint_auto_maintenance(void);
 void cli_run_checkpoint_auto_maintenance(void);
 

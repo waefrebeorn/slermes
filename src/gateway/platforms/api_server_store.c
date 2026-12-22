@@ -1,5 +1,5 @@
 /*
- * api_server_store.c — C home for upstream Hermes gateway/platforms/api_server_store.py.
+ * api_server_store.c — C home for upstream Slermes gateway/platforms/api_server_store.py.
  * STATUS: BEHAVIOR PORT — value->value store-selection parity, gate w25_apiservers_bf168e.
  * PoP: gateway_platforms_api_server_store_pending @ gateway/platforms/api_server_store.py:<module>
  * PoP: w25_apiservers_bf168e_adapter_persistence @ gateway/platforms/api_server_store.py:adapter_persistence

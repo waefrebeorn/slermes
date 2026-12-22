@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: envd_u_normalize_forward_env_names @ tools/environments/docker.py:_normalize_forward_env_names */
 int envd_u_normalize_forward_env_names(const char *arg) {
@@ -45,8 +45,8 @@ int envd_u_normalize_env_dict(const char *arg) {
     return 0;
 }
 
-/* PoP: envd_u_load_hermes_env_vars @ tools/environments/docker.py:_load_hermes_env_vars */
-int envd_u_load_hermes_env_vars(const char *arg) {
+/* PoP: envd_u_load_slermes_env_vars @ tools/environments/docker.py:_load_slermes_env_vars */
+int envd_u_load_slermes_env_vars(const char *arg) {
     /* Python: load_env() or {} (never fatal). Arg = env JSON. */
     if (!arg || !*arg) { printf("{}\n"); return 0; }
     printf("%s\n", arg);
@@ -73,7 +73,7 @@ int envd_u_sanitize_label_value(const char *arg) {
 
 /* PoP: envd_u_get_active_profile_name @ tools/environments/docker.py:_get_active_profile_name */
 int envd_u_get_active_profile_name(const char *arg) {
-    const char *p = getenv("HERMES_PROFILE");
+    const char *p = getenv("SLERMES_PROFILE");
     printf("%s\n", (p && *p) ? p : "default");
     return 0;
 }
@@ -124,7 +124,7 @@ int envd_u_egress_proxy_args_for_docker(const char *arg) {
     int state = t1 && t1[1] == '1';
     if (!state) { printf("\t\t\n"); return 0; }
     if (enforced) { fprintf(stderr, "proxy enabled but not running and enforce_on_docker — refusing sandbox\n"); return 1; }
-    printf("volume_args + env_overrides + host_args (CA cert ro mount, HTTPS_PROXY/NO_PROXY, CA bundle paths, HERMES_PROXY_TOKEN_* per mapping, --add-host host-gateway)%s\n", (t2 && t2[1] == '1') ? " — minted mappings" : "");
+    printf("volume_args + env_overrides + host_args (CA cert ro mount, HTTPS_PROXY/NO_PROXY, CA bundle paths, SLERMES_PROXY_TOKEN_* per mapping, --add-host host-gateway)%s\n", (t2 && t2[1] == '1') ? " — minted mappings" : "");
     return 0;
 }
 
@@ -350,7 +350,7 @@ int envd_u_find_reusable_container(const char *arg) {
     const char *tab = strchr(arg, '\t');
     int state = arg[0] == '1';
     if (!state) { printf("\n"); return 0; }
-    printf("%s (slermes-agent + task + profile labels; egress label included when on; never matches foreign hermes-* names)\n", tab ? tab + 1 : "none");
+    printf("%s (slermes-agent + task + profile labels; egress label included when on; never matches foreign slermes-* names)\n", tab ? tab + 1 : "none");
     return 0;
 }
 

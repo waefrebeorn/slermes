@@ -2,13 +2,13 @@
  * plugin_storage.c — canonical C11 port of plugins/plugin_storage.py.
  *
  * Per-plugin durable storage convention: one data root per plugin under
- * <hermes home>/plugin-data/<name>/ — owned by the user, untouched by
+ * <slermes home>/plugin-data/<name>/ — owned by the user, untouched by
  * install/update/remove. Secrets are deliberately NOT part of this
  * convention (credential reads go through agent.secret_scope / .env).
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,12 +16,12 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sqlite3.h>
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /*
- * Mirrors the plugin-name shape `hermes plugins install` accepts; rejects
+ * Mirrors the plugin-name shape `slermes plugins install` accepts; rejects
  * PoP: pstore_validate_name @ plugins/plugin_storage.py:_validate_name
  */
 int pstore_validate_name(const char *name) {
@@ -40,15 +40,15 @@ int pstore_validate_name(const char *name) {
 }
 
 /*
- * Returns (and creates) <hermes home>/plugin-data/<name>/ in out.
+ * Returns (and creates) <slermes home>/plugin-data/<name>/ in out.
  * PoP: pstore_data_dir @ plugins/plugin_storage.py:plugin_data_dir
  */
 int pstore_data_dir(const char *name, char *out, size_t out_sz) {
     if (pstore_validate_name(name) != 0) {
-        hermes_log(LOG_ERROR, "plugin_storage", "invalid plugin name for storage: %s", name);
+        slermes_log(LOG_ERROR, "plugin_storage", "invalid plugin name for storage: %s", name);
         return 1;
     }
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     if (!home || !*home) home = slermes_home_fallback();
     snprintf(out, out_sz, "%s/plugin-data/%s", home, name);
@@ -68,7 +68,7 @@ int pstore_data_dir(const char *name, char *out, size_t out_sz) {
  */
 sqlite3 *pstore_db_open(const char *name, const char *filename) {
     if (!filename || !*filename || strchr(filename, '/') || strstr(filename, "..")) {
-        hermes_log(LOG_ERROR, "plugin_storage", "invalid plugin db filename: %s",
+        slermes_log(LOG_ERROR, "plugin_storage", "invalid plugin db filename: %s",
                    filename ? filename : "(null)");
         return NULL;
     }
@@ -77,7 +77,7 @@ sqlite3 *pstore_db_open(const char *name, const char *filename) {
     snprintf(path, sizeof path, "%s/%s", dir, filename);
     sqlite3 *db = NULL;
     if (sqlite3_open(path, &db) != SQLITE_OK) {
-        hermes_log(LOG_ERROR, "plugin_storage", "cannot open %s", path);
+        slermes_log(LOG_ERROR, "plugin_storage", "cannot open %s", path);
         if (db) sqlite3_close(db);
         return NULL;
     }

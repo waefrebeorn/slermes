@@ -24,10 +24,10 @@ static char *lowerdup(const char *s) {
 
 /* PoP: nrg_state_path @ agent/nous_rate_guard.py:_state_path */
 char *nrg_state_path(void) {
-    const char *h = getenv("HERMES_HOME");
+    const char *h = getenv("SLERMES_HOME");
     char *out = NULL;
     if (h && *h) asprintf(&out, "%s/state/nous_rate_limit.json", h);
-    else asprintf(&out, "%s/.hermes/state/nous_rate_limit.json", getenv("HOME") ? getenv("HOME") : ".");
+    else asprintf(&out, "%s/.slermes/state/nous_rate_limit.json", getenv("HOME") ? getenv("HOME") : ".");
     return out;
 }
 

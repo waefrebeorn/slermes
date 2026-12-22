@@ -1,6 +1,6 @@
 /*
  * noc_w26_clibacktra_0c7253.h - C surface for upstream
- * hermes_cli/cli_backtrack_browse.py (gate w26_clibacktra_0c7253).
+ * slermes_cli/cli_backtrack_browse.py (gate w26_clibacktra_0c7253).
  *
  * The transcript pager's pure geometry: the pager is sized to the terminal,
  * a scroll offset is nudged the smallest amount that shows the selected
@@ -12,7 +12,7 @@
 #define NOC_W26_CLIBACKTRA_0C7253_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

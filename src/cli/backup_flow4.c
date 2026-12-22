@@ -1,6 +1,6 @@
 /*
  * backup_flow4.c -- C11 FLOW port of the last UNCLAIMED defs of
- * hermes_cli/backup.py beyond backup_flow2 / backup_flow3.
+ * slermes_cli/backup.py beyond backup_flow2 / backup_flow3.
  *
  * CRLF-aware PoP grep at authoring time (AST, class-qualified, over all of
  * src/): 64 defs / 63 unique names; backup.c + backup_gaps.c + backup_flow2.c
@@ -13,8 +13,8 @@
  * where `_backup_operation_lock` binds exactly one of them at runtime.
  *
  * All cores are `static bk4_*`, driven by tests/t_port_backup_flow4.c.
- * PoP annotations (defining module hermes_cli/backup.py):
- *   PoP: lock_op @ hermes_cli/backup.py:_lock_op
+ * PoP annotations (defining module slermes_cli/backup.py):
+ *   PoP: lock_op @ slermes_cli/backup.py:_lock_op
  *
  * Universal seam: every effectful collaborator is a named seam; a
  * {"__raise__":cls,"msg":m} object is a raised exception; a MISSING script
@@ -162,7 +162,7 @@ static void bk4_aset_j(json_t *a, const char *k, const json_t *v) {
 }
 
 /* ══════════════ 1. _lock_op (nested in _backup_operation_lock) ══════════════ */
-/* PoP: lock_op @ hermes_cli/backup.py:_lock_op */
+/* PoP: lock_op @ slermes_cli/backup.py:_lock_op */
 /*
  * Live reference (quarry backup.py):
  *   if os.name == "nt":                      # lines 197-205

@@ -1,7 +1,7 @@
 #ifndef NOC_W5_SESSIONRESC_D445B0_H
 #define NOC_W5_SESSIONRESC_D445B0_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of session_rescue.py's transcript-diversion plan. The live function
  * appends JSONL records to <sessions_dir>/<sid>.jsonl; this leaf computes

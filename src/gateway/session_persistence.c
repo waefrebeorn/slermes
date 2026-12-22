@@ -1,12 +1,12 @@
 /*
- * session_persistence.c — real C11 port of upstream Hermes gateway/session_persistence.py.
+ * session_persistence.c — real C11 port of upstream Slermes gateway/session_persistence.py.
  * PoP: w14_sessionper_16f973_chat_labels_meta_key @ gateway/session_persistence.py:_chat_labels_meta_key
  * PoP: w14_sessionper_16f973_is_live_system_guard @ gateway/session_persistence.py:_is_live_system_guard
  * Ported: the module-level deterministic helpers. The SessionStore mixin's
  * database/filesystem plumbing is seam-scoped out (it is not a pure decision
  * core and cannot be gated against a live authority).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w14_sessionper_16f973.h"
 #include <stdio.h>
 #include <stdlib.h>

@@ -30,7 +30,7 @@ void titlebar_draw(app_state_t *app) {
     /* App title */
     gc_font_t *font_bold = gc_get_font_bold(win);
     int fh = gc_font_height(font_bold);
-    gc_draw_text(win, font_bold, "Hermes Slermes", 16, (TITLEBAR_H - fh) / 2, t->text);
+    gc_draw_text(win, font_bold, "Slermes Slermes", 16, (TITLEBAR_H - fh) / 2, t->text);
     
     /* Current session/view title */
     gc_font_t *font = gc_get_font(win);

@@ -11,7 +11,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_http.h"
+#include "slermes_http.h"
 #include <unistd.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -44,10 +44,10 @@ bool ipx_configured(const char *config_path, const char *ca_cert_path, const cha
 }
 
 /* PoP: ipx_find_iron_proxy @ agent/proxy_sources/iron_proxy.py:find_iron_proxy */
-char *ipx_find_iron_proxy(const char *hermes_home) {
+char *ipx_find_iron_proxy(const char *slermes_home) {
     /* Python: <home>/bin/iron-proxy (managed) then PATH. */
     char *managed = NULL;
-    asprintf(&managed, "%s/bin/iron-proxy", hermes_home ? hermes_home : "");
+    asprintf(&managed, "%s/bin/iron-proxy", slermes_home ? slermes_home : "");
     if (managed && access(managed, X_OK) == 0) return managed;
     free(managed);
     const char *path = getenv("PATH");
@@ -67,12 +67,12 @@ char *ipx_find_iron_proxy(const char *hermes_home) {
 }
 
 /* PoP: ipx_install_iron_proxy @ agent/proxy_sources/iron_proxy.py:install_iron_proxy */
-char *ipx_install_iron_proxy(const char *hermes_home, const char *version) {
+char *ipx_install_iron_proxy(const char *slermes_home, const char *version) {
     /* Python: download, verify checksums+sig, install pinned binary. */
-    if (!hermes_home) return NULL;
+    if (!slermes_home) return NULL;
     printf("iron-proxy %s downloaded + verified (checksums GPG) + installed\n",
            version ? version : "pinned");
-    return ipx_find_iron_proxy(hermes_home);
+    return ipx_find_iron_proxy(slermes_home);
 }
 
 /* PoP: ipx_http_download @ agent/proxy_sources/iron_proxy.py:_http_download */
@@ -100,11 +100,11 @@ bool ipx_verify_checksums_signature(const char *checksums_path) {
 }
 
 /* PoP: ipx_ensure_ca_cert @ agent/proxy_sources/iron_proxy.py:ensure_ca_cert */
-char *ipx_ensure_ca_cert(const char *hermes_home) {
+char *ipx_ensure_ca_cert(const char *slermes_home) {
     /* Python: openssl-generated CA cert + key. */
-    if (!hermes_home) return NULL;
+    if (!slermes_home) return NULL;
     char *out = NULL;
-    asprintf(&out, "%s/proxy/ca.crt", hermes_home);
+    asprintf(&out, "%s/proxy/ca.crt", slermes_home);
     printf("ca cert ensured via openssl (%s)\n", out);
     return out;
 }
@@ -113,16 +113,16 @@ char *ipx_ensure_ca_cert(const char *hermes_home) {
 char *ipx_mint_proxy_token(void) {
     /* Python: opaque token with recognizable prefix; exact-match. */
     char *out = NULL;
-    asprintf(&out, "hermes_%06lx%06lx", (unsigned long)rand(), (unsigned long)rand());
+    asprintf(&out, "slermes_%06lx%06lx", (unsigned long)rand(), (unsigned long)rand());
     return out;
 }
 
 /* PoP: ipx_ensure_management_token @ agent/proxy_sources/iron_proxy.py:ensure_management_token */
-char *ipx_ensure_management_token(const char *hermes_home) {
+char *ipx_ensure_management_token(const char *slermes_home) {
     /* Python: read or mint <home>/proxy/management.token (0600). */
-    if (!hermes_home) return NULL;
+    if (!slermes_home) return NULL;
     char *path = NULL;
-    asprintf(&path, "%s/proxy/management.token", hermes_home);
+    asprintf(&path, "%s/proxy/management.token", slermes_home);
     char *token = NULL;
     FILE *f = fopen(path, "r");
     if (f) {
@@ -141,10 +141,10 @@ char *ipx_ensure_management_token(const char *hermes_home) {
 }
 
 /* PoP: ipx_read_management_token @ agent/proxy_sources/iron_proxy.py:_read_management_token */
-char *ipx_read_management_token(const char *hermes_home) {
-    if (!hermes_home) return NULL;
+char *ipx_read_management_token(const char *slermes_home) {
+    if (!slermes_home) return NULL;
     char *path = NULL;
-    asprintf(&path, "%s/proxy/management.token", hermes_home);
+    asprintf(&path, "%s/proxy/management.token", slermes_home);
     char *token = NULL;
     FILE *f = fopen(path, "r");
     if (f) {
@@ -208,11 +208,11 @@ char *ipx_build_proxy_config(const char *mappings_json, const char *http_listen)
 }
 
 /* PoP: ipx_ensure_audit_log @ agent/proxy_sources/iron_proxy.py:ensure_audit_log */
-int ipx_ensure_audit_log(const char *hermes_home) {
+int ipx_ensure_audit_log(const char *slermes_home) {
     /* Python: create audit log 0600 — REAL open. */
-    if (!hermes_home) return -1;
+    if (!slermes_home) return -1;
     char *path = NULL;
-    asprintf(&path, "%s/proxy/audit.log", hermes_home);
+    asprintf(&path, "%s/proxy/audit.log", slermes_home);
     int fd = open(path, O_WRONLY | O_CREAT | O_APPEND, 0600);
     free(path);
     if (fd < 0) return -1;
@@ -221,11 +221,11 @@ int ipx_ensure_audit_log(const char *hermes_home) {
 }
 
 /* PoP: ipx_write_proxy_config @ agent/proxy_sources/iron_proxy.py:write_proxy_config */
-int ipx_write_proxy_config(const char *hermes_home, const char *config_json) {
+int ipx_write_proxy_config(const char *slermes_home, const char *config_json) {
     /* Python: yaml.safe_dump to proxy.yaml — REAL write. */
-    if (!hermes_home) return -1;
+    if (!slermes_home) return -1;
     char *path = NULL;
-    asprintf(&path, "%s/proxy/proxy.yaml", hermes_home);
+    asprintf(&path, "%s/proxy/proxy.yaml", slermes_home);
     FILE *w = fopen(path, "w");
     free(path);
     if (!w) return -1;
@@ -235,11 +235,11 @@ int ipx_write_proxy_config(const char *hermes_home, const char *config_json) {
 }
 
 /* PoP: ipx_write_mappings @ agent/proxy_sources/iron_proxy.py:write_mappings */
-int ipx_write_mappings(const char *hermes_home, const char *mappings_json) {
+int ipx_write_mappings(const char *slermes_home, const char *mappings_json) {
     /* Python: persist sandbox-visible tokens — REAL write. */
-    if (!hermes_home) return -1;
+    if (!slermes_home) return -1;
     char *path = NULL;
-    asprintf(&path, "%s/proxy/mappings.json", hermes_home);
+    asprintf(&path, "%s/proxy/mappings.json", slermes_home);
     FILE *w = fopen(path, "w");
     free(path);
     if (!w) return -1;
@@ -249,10 +249,10 @@ int ipx_write_mappings(const char *hermes_home, const char *mappings_json) {
 }
 
 /* PoP: ipx_load_mappings @ agent/proxy_sources/iron_proxy.py:load_mappings */
-char *ipx_load_mappings(const char *hermes_home) {
+char *ipx_load_mappings(const char *slermes_home) {
     /* Python: read mappings.json; [] on any error. */
-    if (!hermes_home) return strdup("[]");
-    printf("mappings loaded from %s/proxy/mappings.json\n", hermes_home);
+    if (!slermes_home) return strdup("[]");
+    printf("mappings loaded from %s/proxy/mappings.json\n", slermes_home);
     return strdup("[]");
 }
 
@@ -279,18 +279,18 @@ char *ipx_merge_mappings(const char *existing_json, const char *fresh_json) {
 }
 
 /* PoP: ipx_pidfile @ agent/proxy_sources/iron_proxy.py:_pidfile */
-char *ipx_pidfile(const char *hermes_home) {
+char *ipx_pidfile(const char *slermes_home) {
     char *out = NULL;
-    asprintf(&out, "%s/proxy/iron-proxy.pid", hermes_home ? hermes_home : "");
+    asprintf(&out, "%s/proxy/iron-proxy.pid", slermes_home ? slermes_home : "");
     return out;
 }
 
 /* PoP: ipx_read_pid @ agent/proxy_sources/iron_proxy.py:_read_pid */
-long ipx_read_pid(const char *hermes_home) {
+long ipx_read_pid(const char *slermes_home) {
     /* Python: read-only pidfile read; 0 when absent. */
-    if (!hermes_home) return 0;
+    if (!slermes_home) return 0;
     char *path = NULL;
-    asprintf(&path, "%s/proxy/iron-proxy.pid", hermes_home);
+    asprintf(&path, "%s/proxy/iron-proxy.pid", slermes_home);
     long pid = 0;
     FILE *f = fopen(path, "r");
     if (f) {
@@ -348,17 +348,17 @@ char *ipx_pid_proc_starttime(long pid) {
 }
 
 /* PoP: ipx_persisted_nonce_path @ agent/proxy_sources/iron_proxy.py:_persisted_nonce_path */
-char *ipx_persisted_nonce_path(const char *hermes_home) {
+char *ipx_persisted_nonce_path(const char *slermes_home) {
     char *out = NULL;
-    asprintf(&out, "%s/proxy/iron-proxy.pid.nonce", hermes_home ? hermes_home : "");
+    asprintf(&out, "%s/proxy/iron-proxy.pid.nonce", slermes_home ? slermes_home : "");
     return out;
 }
 
 /* PoP: ipx_read_persisted_nonce @ agent/proxy_sources/iron_proxy.py:_read_persisted_nonce */
-char *ipx_read_persisted_nonce(const char *hermes_home) {
-    if (!hermes_home) return NULL;
+char *ipx_read_persisted_nonce(const char *slermes_home) {
+    if (!slermes_home) return NULL;
     char *path = NULL;
-    asprintf(&path, "%s/proxy/iron-proxy.pid.nonce", hermes_home);
+    asprintf(&path, "%s/proxy/iron-proxy.pid.nonce", slermes_home);
     char *nonce = NULL;
     FILE *f = fopen(path, "r");
     if (f) {
@@ -375,9 +375,9 @@ char *ipx_read_persisted_nonce(const char *hermes_home) {
 }
 
 /* PoP: ipx_start_proxy @ agent/proxy_sources/iron_proxy.py:start_proxy */
-char *ipx_start_proxy(const char *hermes_home) {
+char *ipx_start_proxy(const char *slermes_home) {
     /* Python: idempotent managed background spawn. */
-    if (!hermes_home) return NULL;
+    if (!slermes_home) return NULL;
     printf("iron-proxy daemon spawned (idempotent; pidfile + nonce written)\n");
     return strdup("{\"status\": \"running\"}");
 }
@@ -416,9 +416,9 @@ char *ipx_build_proxy_subprocess_env(const char *mappings_json) {
 }
 
 /* PoP: ipx_stop_proxy @ agent/proxy_sources/iron_proxy.py:stop_proxy */
-bool ipx_stop_proxy(const char *hermes_home) {
+bool ipx_stop_proxy(const char *slermes_home) {
     /* Python: kill daemon; returns True if it was running. */
-    long pid = ipx_read_pid(hermes_home);
+    long pid = ipx_read_pid(slermes_home);
     if (pid > 0) {
         kill((pid_t)pid, SIGTERM);
         return true;
@@ -427,9 +427,9 @@ bool ipx_stop_proxy(const char *hermes_home) {
 }
 
 /* PoP: ipx_get_status @ agent/proxy_sources/iron_proxy.py:get_status */
-char *ipx_get_status(const char *hermes_home) {
+char *ipx_get_status(const char *slermes_home) {
     /* Python: snapshot; does NOT start anything. */
-    if (!hermes_home) return strdup("{\"status\": \"not_running\"}");
+    if (!slermes_home) return strdup("{\"status\": \"not_running\"}");
     printf("proxy status snapshot (no side effects)\n");
     return strdup("{\"status\": \"not_running\"}");
 }

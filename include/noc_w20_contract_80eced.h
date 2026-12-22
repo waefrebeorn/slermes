@@ -1,7 +1,7 @@
 #ifndef NOC_W20_CONTRACT_80ECED_H
 #define NOC_W20_CONTRACT_80ECED_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

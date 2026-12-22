@@ -1,7 +1,7 @@
 #ifndef NOC_W20_AUDIOBRIDG_4173C4_H
 #define NOC_W20_AUDIOBRIDG_4173C4_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -21,7 +21,7 @@ json_t *w20_audiobridg_4173c4_parse_module_id(const char *stdout_text);
 
 /* PoP: w20_audiobridg_4173c4_setup @ plugins/google_meet/audio_bridge.py:AudioBridge.setup
  * `system` is platform.system(); `script` scripts the processes:
- *   {"prefix":"hermes_meet",
+ *   {"prefix":"slermes_meet",
  *    "sink":{"missing":false,"rc":0,"stdout":"5","stderr":""},
  *    "src":{"missing":false,"rc":0,"stdout":"7","stderr":""},
  *    "profiler":{"missing":false,"rc":0,"out":"...","err":""}}

@@ -5,7 +5,7 @@
  * PoP: w11_turnrespon_df1eeb_codex_finish_reason @ agent/turn_response_check.py:_codex_finish_reason
  * PoP: w11_turnrespon_df1eeb_derive_finish_reason @ agent/turn_response_check.py:_derive_finish_reason
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w11_turnrespon_df1eeb.h"
 #include <ctype.h>

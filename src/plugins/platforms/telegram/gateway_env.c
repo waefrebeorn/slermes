@@ -1,5 +1,5 @@
 /*
- * gateway_env.c -- real C11 port of upstream Hermes
+ * gateway_env.c -- real C11 port of upstream Slermes
  *   plugins/platforms/telegram/gateway_env.py.
  *
  * PoP: w22_gatewayenv_1c1b2e_enable_credentials @ plugins/platforms/telegram/gateway_env.py:ENV_ENABLE_CREDENTIALS
@@ -13,7 +13,7 @@
  * the one inline step that parses the fallback IP list, and that is what the
  * port reproduces verbatim.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_gatewayenv_1c1b2e.h"
 
 #include <ctype.h>

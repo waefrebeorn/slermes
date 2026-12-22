@@ -1,5 +1,5 @@
 /*
- * mem_trim.h — Public API for hermes_cli/mem_trim.py port.
+ * mem_trim.h — Public API for slermes_cli/mem_trim.py port.
  *
  * Rate-limited heap release: config coercion, /proc/self/status snapshotting,
  * glibc malloc_trim probing, and the trim_memory entry point.
@@ -8,7 +8,7 @@
 #define MEM_TRIM_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 double mt_cooldown_seconds(const json_t *value);
 int    mt_log_every_n(const json_t *value);

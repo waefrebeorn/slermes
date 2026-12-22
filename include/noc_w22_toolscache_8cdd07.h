@@ -1,7 +1,7 @@
 #ifndef NOC_W22_TOOLSCACHE_8CDD07_H
 #define NOC_W22_TOOLSCACHE_8CDD07_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,7 +35,7 @@ char *w22_toolscache_8cdd07_cache_rel(const char *origin, const char *member_key
 
 /* PoP: w22_toolscache_8cdd07_home_env @ tools/connectors/portal/tools_cache.py:<module>
  * Harness isolation seam: the home the runner handed this process
- * (SLERMES_HOME, then HERMES_HOME, then HOME), or NULL when none is set.
+ * (SLERMES_HOME, then SLERMES_HOME, then HOME), or NULL when none is set.
  * Not upstream behaviour; it proves the harness never reads a real home. */
 char *w22_toolscache_8cdd07_home_env(void);
 

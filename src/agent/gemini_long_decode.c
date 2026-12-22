@@ -1,5 +1,5 @@
 /*
- * gemini_long_decode.c — C home for upstream Hermes agent/gemini_long_decode.py.
+ * gemini_long_decode.c — C home for upstream Slermes agent/gemini_long_decode.py.
  *
  * PoP: w10_geminilong_ef98e5_long_decode_max_output_tokens @ agent/gemini_long_decode.py:long_decode_max_output_tokens
  * PoP: w10_geminilong_ef98e5_long_decode_hops @ agent/gemini_long_decode.py:long_decode_hops
@@ -9,7 +9,7 @@
  * PoP: w10_geminilong_ef98e5_merge_hop_responses @ agent/gemini_long_decode.py:merge_hop_responses
  */
 #include "noc_w10_geminilong_ef98e5.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

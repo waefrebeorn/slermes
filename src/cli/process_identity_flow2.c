@@ -1,8 +1,8 @@
 /*
- * process_identity_flow2.c — hermes_cli/process_identity.py UNCLAIMED remainder (C11 port).
- * LIVE authority: the upstream/hermes_cli/process_identity.py
+ * process_identity_flow2.c — slermes_cli/process_identity.py UNCLAIMED remainder (C11 port).
+ * LIVE authority: the upstream/slermes_cli/process_identity.py
  *
- * Sibling of src/hermes_cli/process_identity.c, process_identity_gaps3.c and
+ * Sibling of src/slermes_cli/process_identity.c, process_identity_gaps3.c and
  * src/gateway/session_kanban_flow3.c (sk3_process_birth / sk3_worker_birth).
  * Every function those PoP sets claim is SEAMED here, never re-ported:
  *   install_id build_spawn_tag spawn_env parse_spawn_tag _ledger_path _read_ledger
@@ -19,9 +19,9 @@
  *   _same_incarnation          exact boot-tick match else 2 s epoch tolerance (None matches)
  *   spawned_by_this_process    spawn-tag pid+create proof; except (psutil.Error, OSError) -> False
  *   _read_ledger_or_quarantine _read_ledger; corrupt -> os.replace park + logger.warning
- *   is_desktop_owned_backend   HERMES_DESKTOP + token / SSH-argv credential
+ *   is_desktop_owned_backend   SLERMES_DESKTOP + token / SSH-argv credential
  *   local_desktop_client       declared is True + provider local + native_bootstrap is True
- *   _desktop_spawner_identity  HERMES_PARENT_PID (+ winms:<ms> marker) -> (pid, create)
+ *   _desktop_spawner_identity  SLERMES_PARENT_PID (+ winms:<ms> marker) -> (pid, create)
  *   _new_entry                 LedgerEntry projection (install_id/time.time/_verified_boot_start)
  *   entry_still_running        _pid_alive_matches(...) is not False
  *   is_owner_death_supervisor  argv[1:2] == [str(_SUPERVISOR_SCRIPT)]
@@ -79,14 +79,14 @@
  *   logger.warning             logger.warning(fmt, *args)        args{fmt,args}    ret null
  *   logger.debug               logger.debug(fmt, *args, exc_info=True) args{fmt,args,exc_info:true} ret null
  *   logger.info                logger.info(fmt, *args)           args{fmt,args}    ret null
- *   is_desktop_ssh_backend_argv  hermes_cli._startup_fast.is_desktop_ssh_backend_argv(argv) args{argv} ret bool|raise
- *   _process_ppid              hermes_cli.dashboard_procs._process_ppid(pid) args{pid} ret int|raise
- *   _lock_owned_serve_pids     hermes_cli.dashboard_procs._lock_owned_serve_pids() args{} ret list|null|raise
+ *   is_desktop_ssh_backend_argv  slermes_cli._startup_fast.is_desktop_ssh_backend_argv(argv) args{argv} ret bool|raise
+ *   _process_ppid              slermes_cli.dashboard_procs._process_ppid(pid) args{pid} ret int|raise
+ *   _lock_owned_serve_pids     slermes_cli.dashboard_procs._lock_owned_serve_pids() args{} ret list|null|raise
  *   kill_fn                    kill_fn(pid) callback             args{pid}         ret null|raise
  *
  * Non-seam inputs (data, read directly — no trace event):
- *   env                os.environ dict (HERMES_DESKTOP / HERMES_DASHBOARD_SESSION_TOKEN /
- *                      HERMES_PARENT_PID / HERMES_PARENT_START_MARKER)
+ *   env                os.environ dict (SLERMES_DESKTOP / SLERMES_DASHBOARD_SESSION_TOKEN /
+ *                      SLERMES_PARENT_PID / SLERMES_PARENT_START_MARKER)
  *   sys_argv           sys.argv list (is_desktop_owned_backend default)
  *   psutil             {LINUX:bool, MACOS:bool} getattr(psutil, flag, False)
  *   reap_min_age       _REAP_MIN_AGE_SECONDS imported constant (_reparented_orphan)
@@ -102,7 +102,7 @@
  *    the narrower-than-str.strip file separators \x1c-\x1f and non-ASCII \xa0 are outside
  *    the ASCII domain. Underscores allowed only between digits; float accepts inf/nan
  *    (excluded from fixtures: non-finite); int is base-10 only, within long long.
- *  - the in-function imports (psutil, hermes_cli._startup_fast, hermes_cli.dashboard_procs,
+ *  - the in-function imports (psutil, slermes_cli._startup_fast, slermes_cli.dashboard_procs,
  *    time) resolve silently via sys.modules stubs; import FAILURE is outside the domain.
  *  - psutil.Error family (Error/NoSuchProcess/AccessDenied/ZombieProcess/TimeoutExpired)
  *    is carried in the exc table; scripted psutil kinds raise the stub-module class so
@@ -439,7 +439,7 @@ static char *pi2_path_with_suffix(const char *p, const char *new_suffix) {
 
 /* ═══════════════════════ boot / incarnation probes ═══════════════════════ */
 
-/* PoP: pi2_boot_start @ hermes_cli/process_identity.py:boot_start */
+/* PoP: pi2_boot_start @ slermes_cli/process_identity.py:boot_start */
 json_t *pi2_boot_start(const pi2_seams_t *s, const json_t *proc, const json_t *psutil) {
     /* import psutil (silent); if getattr(psutil, "LINUX", False):
      *     return float(proc._proc.create_time(monotonic=True))
@@ -468,7 +468,7 @@ json_t *pi2_boot_start(const pi2_seams_t *s, const json_t *proc, const json_t *p
     return json_number(f);
 }
 
-/* PoP: pi2_process_create_time @ hermes_cli/process_identity.py:_process_create_time */
+/* PoP: pi2_process_create_time @ slermes_cli/process_identity.py:_process_create_time */
 json_t *pi2_process_create_time(const pi2_seams_t *s, const json_t *pid) {
     /* try: import psutil; return process_birth(psutil.Process(os.getpid() if pid is None else pid))
      * except Exception: return None */
@@ -502,7 +502,7 @@ json_t *pi2_process_create_time(const pi2_seams_t *s, const json_t *pid) {
     return r;  /* process_birth already returns a float */
 }
 
-/* PoP: pi2_live_boot_id @ hermes_cli/process_identity.py:_live_boot_id */
+/* PoP: pi2_live_boot_id @ slermes_cli/process_identity.py:_live_boot_id */
 json_t *pi2_live_boot_id(const pi2_seams_t *s, json_t *state) {
     /* @functools.lru_cache(maxsize=1) — memo modeled as caller-held state:
      *   state {"boot_id_cached": bool, "boot_id_value": str|null}
@@ -548,7 +548,7 @@ json_t *pi2_live_boot_id(const pi2_seams_t *s, json_t *state) {
     return result;
 }
 
-/* PoP: pi2_entry_boot @ hermes_cli/process_identity.py:_entry_boot */
+/* PoP: pi2_entry_boot @ slermes_cli/process_identity.py:_entry_boot */
 json_t *pi2_entry_boot(const pi2_seams_t *s, const json_t *entry, const char *key) {
     /* recorded, live = entry.get("boot_id"), _live_boot_id()
      * if not isinstance(recorded, str) or live is None: return None
@@ -575,7 +575,7 @@ static json_t *pi2_same_incarnation(const pi2_seams_t *s, const json_t *proc,
                                     const json_t *create_time, const json_t *boot,
                                     const json_t *psutil);
 
-/* PoP: pi2_verified_boot_start @ hermes_cli/process_identity.py:_verified_boot_start */
+/* PoP: pi2_verified_boot_start @ slermes_cli/process_identity.py:_verified_boot_start */
 json_t *pi2_verified_boot_start(const pi2_seams_t *s, const json_t *pid,
                                 const json_t *create_time, const json_t *psutil) {
     /* if not isinstance(pid, int) or pid <= 0 or create_time is None or _live_boot_id() is None:
@@ -620,7 +620,7 @@ json_t *pi2_verified_boot_start(const pi2_seams_t *s, const json_t *pid,
     return bs;
 }
 
-/* PoP: pi2_same_incarnation @ hermes_cli/process_identity.py:_same_incarnation */
+/* PoP: pi2_same_incarnation @ slermes_cli/process_identity.py:_same_incarnation */
 static json_t *pi2_same_incarnation(const pi2_seams_t *s, const json_t *proc,
                                     const json_t *create_time, const json_t *boot,
                                     const json_t *psutil) {
@@ -654,7 +654,7 @@ static json_t *pi2_same_incarnation(const pi2_seams_t *s, const json_t *proc,
 
 /* ═══════════════════════ spawn tags / desktop ownership ═══════════════════════ */
 
-/* PoP: pi2_spawned_by_this_process @ hermes_cli/process_identity.py:spawned_by_this_process */
+/* PoP: pi2_spawned_by_this_process @ slermes_cli/process_identity.py:spawned_by_this_process */
 json_t *pi2_spawned_by_this_process(const pi2_seams_t *s, const json_t *pid) {
     /* import psutil
      * try: tag = parse_spawn_tag(psutil.Process(int(pid)).environ().get(SPAWN_ENV_VAR))
@@ -685,7 +685,7 @@ json_t *pi2_spawned_by_this_process(const pi2_seams_t *s, const json_t *pid) {
     }
     json_free(proc);
     /* .environ().get(SPAWN_ENV_VAR) — environ is a dict; absent -> None */
-    const json_t *rawref = pi2_is_obj(envr) ? json_obj_get(envr, "HERMES_SPAWN") : NULL;
+    const json_t *rawref = pi2_is_obj(envr) ? json_obj_get(envr, "SLERMES_SPAWN") : NULL;
     /* envr is freed before the seam reads raw: keep an owned copy. */
     char *raw = rawref ? pi2_py_str(rawref) : NULL;
     json_free(envr);
@@ -725,16 +725,16 @@ json_t *pi2_spawned_by_this_process(const pi2_seams_t *s, const json_t *pid) {
     return json_bool(result);
 }
 
-/* PoP: pi2_is_desktop_owned_backend @ hermes_cli/process_identity.py:is_desktop_owned_backend */
+/* PoP: pi2_is_desktop_owned_backend @ slermes_cli/process_identity.py:is_desktop_owned_backend */
 json_t *pi2_is_desktop_owned_backend(const pi2_seams_t *s, const json_t *env,
                                    const json_t *sys_argv, const json_t *argv) {
-    /* if os.environ.get("HERMES_DESKTOP") != "1": return False
-     * if os.environ.get("HERMES_DASHBOARD_SESSION_TOKEN"): return True
-     * from hermes_cli._startup_fast import is_desktop_ssh_backend_argv
+    /* if os.environ.get("SLERMES_DESKTOP") != "1": return False
+     * if os.environ.get("SLERMES_DASHBOARD_SESSION_TOKEN"): return True
+     * from slermes_cli._startup_fast import is_desktop_ssh_backend_argv
      * return is_desktop_ssh_backend_argv(list(sys.argv[1:] if argv is None else argv)) */
-    const char *desk = pi2_is_obj(env) ? json_get_str(env, "HERMES_DESKTOP", NULL) : NULL;
+    const char *desk = pi2_is_obj(env) ? json_get_str(env, "SLERMES_DESKTOP", NULL) : NULL;
     if (!desk || strcmp(desk, "1") != 0) return json_bool(false);
-    const json_t *tok = pi2_is_obj(env) ? json_obj_get(env, "HERMES_DASHBOARD_SESSION_TOKEN") : NULL;
+    const json_t *tok = pi2_is_obj(env) ? json_obj_get(env, "SLERMES_DASHBOARD_SESSION_TOKEN") : NULL;
     if (pi2_jtruth(tok)) return json_bool(true);
     /* build the argv list: sys.argv[1:] when argv is None, else argv */
     json_t *list = json_array();
@@ -753,7 +753,7 @@ json_t *pi2_is_desktop_owned_backend(const pi2_seams_t *s, const json_t *env,
     return r;
 }
 
-/* PoP: pi2_local_desktop_client @ hermes_cli/process_identity.py:local_desktop_client */
+/* PoP: pi2_local_desktop_client @ slermes_cli/process_identity.py:local_desktop_client */
 json_t *pi2_local_desktop_client(const json_t *identity, const json_t *declared) {
     /* return (declared is True and isinstance(identity, dict)
      *         and identity.get("provider") == "local"
@@ -768,16 +768,16 @@ json_t *pi2_local_desktop_client(const json_t *identity, const json_t *declared)
     return json_bool(nb_true);
 }
 
-/* PoP: pi2_desktop_spawner_identity @ hermes_cli/process_identity.py:_desktop_spawner_identity */
+/* PoP: pi2_desktop_spawner_identity @ slermes_cli/process_identity.py:_desktop_spawner_identity */
 json_t *pi2_desktop_spawner_identity(const json_t *env) {
-    /* try: spawner_pid = int(os.environ.get("HERMES_PARENT_PID", ""))
+    /* try: spawner_pid = int(os.environ.get("SLERMES_PARENT_PID", ""))
      * except (TypeError, ValueError): spawner_pid = 0
      * if spawner_pid <= 0: return None, None
-     * marker = os.environ.get("HERMES_PARENT_START_MARKER", "")
+     * marker = os.environ.get("SLERMES_PARENT_START_MARKER", "")
      * if not marker.startswith("winms:"): return spawner_pid, None
      * try: return spawner_pid, float(marker.split(":", 1)[1]) / 1000.0
      * except (ValueError, IndexError): return spawner_pid, None */
-    const char *pid_s = pi2_is_obj(env) ? json_get_str(env, "HERMES_PARENT_PID", "") : "";
+    const char *pid_s = pi2_is_obj(env) ? json_get_str(env, "SLERMES_PARENT_PID", "") : "";
     json_t *pid_node = json_string(pid_s ? pid_s : "");
     long long spawner_pid; json_t *ierr = NULL;
     if (pi2_py_int(pid_node, &spawner_pid, &ierr) != 0) {
@@ -792,7 +792,7 @@ json_t *pi2_desktop_spawner_identity(const json_t *env) {
         json_append(out, json_null()); json_append(out, json_null());
         return out;
     }
-    const char *marker = pi2_is_obj(env) ? json_get_str(env, "HERMES_PARENT_START_MARKER", "") : "";
+    const char *marker = pi2_is_obj(env) ? json_get_str(env, "SLERMES_PARENT_START_MARKER", "") : "";
     if (!marker) marker = "";
     json_append(out, json_number((double)spawner_pid));
     if (strncmp(marker, "winms:", 6) != 0) {
@@ -817,7 +817,7 @@ json_t *pi2_desktop_spawner_identity(const json_t *env) {
 
 /* ═══════════════════════ ledger ═══════════════════════ */
 
-/* PoP: pi2_read_ledger_or_quarantine @ hermes_cli/process_identity.py:_read_ledger_or_quarantine */
+/* PoP: pi2_read_ledger_or_quarantine @ slermes_cli/process_identity.py:_read_ledger_or_quarantine */
 json_t *pi2_read_ledger_or_quarantine(const pi2_seams_t *s, const char *path) {
     /* entries = _read_ledger(path)
      * if entries is None:
@@ -865,7 +865,7 @@ json_t *pi2_read_ledger_or_quarantine(const pi2_seams_t *s, const char *path) {
     return NULL;  /* entries was None */
 }
 
-/* PoP: pi2_new_entry @ hermes_cli/process_identity.py:_new_entry */
+/* PoP: pi2_new_entry @ slermes_cli/process_identity.py:_new_entry */
 json_t *pi2_new_entry(const pi2_seams_t *s, const json_t *pid, const json_t *create_time,
                       const char *purpose, const json_t *project_root,
                       const json_t *spawner_pid, const json_t *spawner_create,
@@ -898,7 +898,7 @@ json_t *pi2_new_entry(const pi2_seams_t *s, const json_t *pid, const json_t *cre
     pi2_set_str(o, "host", "");
     json_set(o, "port", json_null());
     pi2_set_str(o, "profile", "");
-    pi2_set_str(o, "hermes_home", "");
+    pi2_set_str(o, "slermes_home", "");
     json_set(o, "isolated", json_bool(false));
     pi2_set_node(o, "boot_start", vbs);
     json_set(o, "spawner_boot", json_null());
@@ -907,7 +907,7 @@ json_t *pi2_new_entry(const pi2_seams_t *s, const json_t *pid, const json_t *cre
     return o;
 }
 
-/* PoP: pi2_entry_still_running @ hermes_cli/process_identity.py:entry_still_running */
+/* PoP: pi2_entry_still_running @ slermes_cli/process_identity.py:entry_still_running */
 json_t *pi2_entry_still_running(const pi2_seams_t *s, const json_t *entry) {
     /* pid = entry.get("pid")
      * if not isinstance(pid, int) or pid <= 0: return False
@@ -931,7 +931,7 @@ json_t *pi2_entry_still_running(const pi2_seams_t *s, const json_t *entry) {
     return json_bool(!is_false);
 }
 
-/* PoP: pi2_is_owner_death_supervisor @ hermes_cli/process_identity.py:is_owner_death_supervisor */
+/* PoP: pi2_is_owner_death_supervisor @ slermes_cli/process_identity.py:is_owner_death_supervisor */
 json_t *pi2_is_owner_death_supervisor(const json_t *argv, const char *script_path) {
     /* return list(argv[1:2]) == [str(_SUPERVISOR_SCRIPT)] */
     char *norm = pi2_path_posix(script_path);
@@ -948,7 +948,7 @@ json_t *pi2_is_owner_death_supervisor(const json_t *argv, const char *script_pat
 
 /* ═══════════════════════ reap flows ═══════════════════════ */
 
-/* PoP: pi2_terminate_then_kill @ hermes_cli/process_identity.py:_terminate_then_kill */
+/* PoP: pi2_terminate_then_kill @ slermes_cli/process_identity.py:_terminate_then_kill */
 json_t *pi2_terminate_then_kill(const pi2_seams_t *s, const json_t *pid,
                                 const json_t *create_time, const json_t *boot,
                                 const json_t *psutil) {
@@ -1024,9 +1024,9 @@ fail:
     return json_bool(false);
 }
 
-/* PoP: pi2_reparented_orphan @ hermes_cli/process_identity.py:_reparented_orphan */
+/* PoP: pi2_reparented_orphan @ slermes_cli/process_identity.py:_reparented_orphan */
 json_t *pi2_reparented_orphan(const pi2_seams_t *s, const json_t *pid, const json_t *reap_min_age) {
-    /* try: from hermes_cli.dashboard_procs import _REAP_MIN_AGE_SECONDS, _lock_owned_serve_pids, _process_ppid
+    /* try: from slermes_cli.dashboard_procs import _REAP_MIN_AGE_SECONDS, _lock_owned_serve_pids, _process_ppid
      *      if _process_ppid(pid) not in (0, 1): return False
      *      if pid in (_lock_owned_serve_pids() or ()): return False
      *      import time as _time; import psutil
@@ -1085,7 +1085,7 @@ json_t *pi2_reparented_orphan(const pi2_seams_t *s, const json_t *pid, const jso
     return json_bool(age >= min_age);
 }
 
-/* PoP: pi2_reap_orphaned_backend_owner @ hermes_cli/process_identity.py:reap_orphaned_backend_owner */
+/* PoP: pi2_reap_orphaned_backend_owner @ slermes_cli/process_identity.py:reap_orphaned_backend_owner */
 json_t *pi2_reap_orphaned_backend_owner(const pi2_seams_t *s, const json_t *pid,
                                       const json_t *create_time, const json_t *kill_fn,
                                       const json_t *psutil, const json_t *reap_min_age) {

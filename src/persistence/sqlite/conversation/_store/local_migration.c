@@ -15,7 +15,7 @@
  *   return root
  */
 #include "noc_locmig.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <string.h>
 

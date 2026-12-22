@@ -2,9 +2,9 @@
 #define NOC_W5_INSTALL_184801_H
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes pm/install.py (gate w5_install_184801).
+/* C home for upstream Slermes pm/install.py (gate w5_install_184801).
  * The pure naming / identity / ordering helpers are ported; the install
  * transaction itself (locks, store, network, facts) stays in Python. */
 

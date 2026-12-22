@@ -1,9 +1,9 @@
 /*
- * active_lease_io.c — C home for upstream Hermes gateway/active_lease_io.py.
+ * active_lease_io.c — C home for upstream Slermes gateway/active_lease_io.py.
  *
  * PoP: w9_activelease_182481_release @ gateway/active_lease_io.py:release_soon
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w9_activelease_182481.h"

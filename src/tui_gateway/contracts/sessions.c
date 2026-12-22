@@ -947,8 +947,8 @@ json_t *w34_sessions_67685b_required(const char *model) {
  * contract does not declare (registry.validate_params). */
 static json_t *sess_extra_error(const char *method, const char *key) {
     static const char *const TAIL =
-        ": Extra inputs are not permitted \xe2\x80\x94 the client and the Hermes backend are out of "
-        "sync (different versions); run `hermes update` and restart both";
+        ": Extra inputs are not permitted \xe2\x80\x94 the client and the Slermes backend are out of "
+        "sync (different versions); run `slermes update` and restart both";
     size_t need = strlen("invalid params for ") + strlen(method) + strlen(key) + 2 + strlen(TAIL) + 1;
     char *buf = (char *)malloc(need);
     json_t *out;

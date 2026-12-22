@@ -25,7 +25,7 @@
  *   logger.warning / logger.debug logger.<level>(fmt, *args) (exc_info dropped)
  *   time.time                     time.time()
  *   is_multiplex_active           agent.secret_scope.is_multiplex_active()
- *   has_hook                      hermes_cli.lifecycle.has_hook("gateway_platform_event")
+ *   has_hook                      slermes_cli.lifecycle.has_hook("gateway_platform_event")
  *   _prefix_within_utf16_limit    gateway.platforms.base._prefix_within_utf16_limit
  *   _scoped_gate_env              gateway.platforms._shared.platform_gate_env
  *   parse_retry_after_seconds     agent.retry_utils.parse_retry_after_seconds
@@ -82,7 +82,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -723,25 +723,25 @@ static json_t *da_format_privileged_intents_guidance(da_ctx_t *ctx, const json_t
         snprintf(buf, sizeof buf,
             "Discord rejected the connection because privileged Gateway Intents "
             "are not enabled for this bot in the Developer Portal.\n"
-            "Hermes is requesting:\n"
+            "Slermes is requesting:\n"
             "  - Message Content Intent (required to read message text)\n"
             "  - Server Members Intent (required for username allowlists "
             "and/or DISCORD_ALLOWED_ROLES)\n"
             "Fix: https://discord.com/developers/applications %s your application "
             "%s Bot %s Privileged Gateway Intents %s enable the intent(s) listed "
             "above %s Save Changes, then restart the gateway.\n"
-            "Docs: https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord",
+            "Docs: https://slermes-agent.nousresearch.com/docs/user-guide/messaging/discord",
             arrow, arrow, arrow, arrow, arrow);
     } else {
         snprintf(buf, sizeof buf,
             "Discord rejected the connection because privileged Gateway Intents "
             "are not enabled for this bot in the Developer Portal.\n"
-            "Hermes is requesting:\n"
+            "Slermes is requesting:\n"
             "  - Message Content Intent (required to read message text)\n"
             "Fix: https://discord.com/developers/applications %s your application "
             "%s Bot %s Privileged Gateway Intents %s enable the intent(s) listed "
             "above %s Save Changes, then restart the gateway.\n"
-            "Docs: https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord",
+            "Docs: https://slermes-agent.nousresearch.com/docs/user-guide/messaging/discord",
             arrow, arrow, arrow, arrow, arrow);
     }
     return json_string(buf);
@@ -862,7 +862,7 @@ static json_t *da_getenv_strip(da_ctx_t *ctx, const char *key, char **out) {
 static json_t *da_discord_ready_timeout_seconds(da_ctx_t *ctx, const json_t *args) {
     (void)args;
     char *raw = NULL;
-    json_t *err = da_getenv_strip(ctx, "HERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT", &raw);
+    json_t *err = da_getenv_strip(ctx, "SLERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT", &raw);
     if (err) return err;
     if (raw && raw[0]) {
         double v;
@@ -872,7 +872,7 @@ static json_t *da_discord_ready_timeout_seconds(da_ctx_t *ctx, const json_t *arg
         }
         /* ValueError -> logger.warning (args verbatim, %r NOT applied). */
         json_t *a = json_object();
-        json_set_hdr(a, "fmt", "Ignoring invalid HERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT=%r");
+        json_set_hdr(a, "fmt", "Ignoring invalid SLERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT=%r");
         json_t *aa = json_array();
         json_append(aa, json_string(raw));
         json_set(a, "args", aa);
@@ -890,7 +890,7 @@ static json_t *da_discord_ready_timeout_seconds(da_ctx_t *ctx, const json_t *arg
 static json_t *da_text_batch_flush_deadline_seconds(da_ctx_t *ctx, const json_t *args) {
     (void)args;
     char *raw = NULL;
-    json_t *err = da_getenv_strip(ctx, "HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT", &raw);
+    json_t *err = da_getenv_strip(ctx, "SLERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT", &raw);
     if (err) return err;
     double budget = 5.0;
     if (raw && raw[0]) {

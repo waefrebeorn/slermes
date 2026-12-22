@@ -19,10 +19,10 @@
 #include <unistd.h>
 #include <pthread.h>
 #include <sys/stat.h>
-#include "hermes_json.h"
-#include "noc_w5_hermesconst_b6148b.h"
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+#include "slermes_json.h"
+#include "noc_w5_slermesconst_b6148b.h"
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
@@ -45,7 +45,7 @@ static const char *slermes_temp_dir_cached(void) {
 
 /* PoP: ve_snapshot_store_path @ tools/environments/vercel_sandbox.py:_snapshot_store_path */
 char *ve_snapshot_store_path(void) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !home[0]) home = getenv("HOME");
     if (!home || !home[0]) home = slermes_home_fallback();
     char *out = NULL;
@@ -373,19 +373,19 @@ int ve_vercel_upload(vercel_sandbox_client_t *client, const char *host_path,
 /* PoP: ve_vercel_bulk_download @ tools/environments/vercel_sandbox.py:_vercel_bulk_download */
 int ve_vercel_bulk_download(vercel_sandbox_client_t *client, const char *remote_home,
                             const char *dest_tar_path, const char *workspace_root) {
-    /* Python: tar the remote .hermes dir on the sandbox, download the tar,
+    /* Python: tar the remote .slermes dir on the sandbox, download the tar,
      * clean up. */
     if (!client || !client->run_command || !client->download_file) return -1;
     char archive_member[1024];
     if (remote_home && strcmp(remote_home, "/") == 0)
-        snprintf(archive_member, sizeof(archive_member), ".hermes");
+        snprintf(archive_member, sizeof(archive_member), ".slermes");
     else
-        snprintf(archive_member, sizeof(archive_member), "%s/.hermes",
+        snprintf(archive_member, sizeof(archive_member), "%s/.slermes",
                  remote_home ? remote_home : "/root");
     char *archive_member_clean = archive_member;
     if (archive_member[0] == '/') archive_member_clean = archive_member + 1;
     char remote_tar[1024];
-    snprintf(remote_tar, sizeof(remote_tar), "/tmp/.hermes_sync.%ld.tar", (long)getpid()); /* remote sandbox path */
+    snprintf(remote_tar, sizeof(remote_tar), "/tmp/.slermes_sync.%ld.tar", (long)getpid()); /* remote sandbox path */
     char cmd[2048];
     snprintf(cmd, sizeof(cmd), "tar cf %s -C / %s", remote_tar, archive_member_clean);
     char *args_json = NULL;

@@ -8,7 +8,7 @@
 #ifndef SLERMES_BROWSER_CONTROL_ARTIFACTS_H
 #define SLERMES_BROWSER_CONTROL_ARTIFACTS_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stddef.h>
 #include <stdint.h>
 

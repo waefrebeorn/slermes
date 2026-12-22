@@ -3,9 +3,9 @@
  * Checks allowed_chats, topics, threads, mention patterns, guest mode, etc.
  */
 
-#include "hermes_telegram_filter.h"
-#include "hermes_gateway_telegram.h"
-#include "hermes_core_types.h"
+#include "slermes_telegram_filter.h"
+#include "slermes_gateway_telegram.h"
+#include "slermes_core_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -55,8 +55,8 @@ static bool in_comma_list(const char *value, const char *list) {
  *  Config accessor helpers
  * ════════════════════════════════════════════════════════════════ */
 
-const hermes_platform_cfg_t *tg_get_config(void) {
-    return hermes_config_get_platform("telegram");
+const slermes_platform_cfg_t *tg_get_config(void) {
+    return slermes_config_get_platform("telegram");
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -77,20 +77,20 @@ bool tg_thread_in_list(int thread_id, const char *comma_list) {
 }
 
 bool tg_chat_is_allowed(const char *chat_id) {
-    const hermes_platform_cfg_t *cfg = tg_get_config();
+    const slermes_platform_cfg_t *cfg = tg_get_config();
     if (!cfg) return true; /* No config = no restriction */
     if (!cfg->allowed_chats[0]) return true; /* Empty = no restriction */
     return in_comma_list(chat_id, cfg->allowed_chats);
 }
 
 bool tg_chat_is_free_response(const char *chat_id) {
-    const hermes_platform_cfg_t *cfg = tg_get_config();
+    const slermes_platform_cfg_t *cfg = tg_get_config();
     if (!cfg || !cfg->free_response_chats[0]) return false;
     return in_comma_list(chat_id, cfg->free_response_chats);
 }
 
 bool tg_topic_is_allowed(const char *topic_id) {
-    const hermes_platform_cfg_t *cfg = tg_get_config();
+    const slermes_platform_cfg_t *cfg = tg_get_config();
     if (!cfg || !cfg->allowed_topics[0]) return true; /* Empty = no restriction */
 
     /* General topic (NULL or "1" in Telegram) maps to "1" */
@@ -102,7 +102,7 @@ bool tg_topic_is_allowed(const char *topic_id) {
 }
 
 bool tg_thread_is_ignored(int thread_id) {
-    const hermes_platform_cfg_t *cfg = tg_get_config();
+    const slermes_platform_cfg_t *cfg = tg_get_config();
     if (!cfg || !cfg->ignored_threads[0]) return false;
     return tg_thread_in_list(thread_id, cfg->ignored_threads);
 }
@@ -112,27 +112,27 @@ bool tg_thread_is_ignored(int thread_id) {
  * ════════════════════════════════════════════════════════════════ */
 
 bool tg_require_mention(void) {
-    const hermes_platform_cfg_t *cfg = tg_get_config();
+    const slermes_platform_cfg_t *cfg = tg_get_config();
     return cfg ? cfg->require_mention : false;
 }
 
 bool tg_exclusive_bot_mentions(void) {
-    const hermes_platform_cfg_t *cfg = tg_get_config();
+    const slermes_platform_cfg_t *cfg = tg_get_config();
     return cfg ? cfg->exclusive_bot_mentions : true;
 }
 
 bool tg_guest_mode(void) {
-    const hermes_platform_cfg_t *cfg = tg_get_config();
+    const slermes_platform_cfg_t *cfg = tg_get_config();
     return cfg ? cfg->guest_mode : false;
 }
 
 bool tg_observe_unmentioned(void) {
-    const hermes_platform_cfg_t *cfg = tg_get_config();
+    const slermes_platform_cfg_t *cfg = tg_get_config();
     return cfg ? cfg->observe_unmentioned : false;
 }
 
 bool tg_chat_is_group_allowed(const char *chat_id) {
-    const hermes_platform_cfg_t *cfg = tg_get_config();
+    const slermes_platform_cfg_t *cfg = tg_get_config();
     if (!cfg) return true;
     if (cfg->group_allowed_chats[0]) {
         return in_comma_list(chat_id, cfg->group_allowed_chats);
@@ -145,7 +145,7 @@ bool tg_chat_is_group_allowed(const char *chat_id) {
 }
 
 bool tg_chat_is_observe_allowed(const char *chat_id) {
-    const hermes_platform_cfg_t *cfg = tg_get_config();
+    const slermes_platform_cfg_t *cfg = tg_get_config();
     if (!cfg || !cfg->observe_allowed_chats[0]) return false;
     return in_comma_list(chat_id, cfg->observe_allowed_chats);
 }
@@ -161,7 +161,7 @@ static void tg_init_patterns(void) {
     tg_patterns_initialized = true;
     tg_pattern_count = 0;
 
-    const hermes_platform_cfg_t *cfg = tg_get_config();
+    const slermes_platform_cfg_t *cfg = tg_get_config();
     if (!cfg || !cfg->mention_patterns[0]) return;
 
     const char *src = cfg->mention_patterns;

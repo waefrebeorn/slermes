@@ -2,7 +2,7 @@
  * port_skill_bundles.c
  *
  * Pure helpers ported from agent/skill_bundles.py (14 defs, previously 0
- * ported). It is the backend behind hermes_cli/bundles.py.
+ * ported). It is the backend behind slermes_cli/bundles.py.
  *
  *   sb_bundle_key          <- skill_bundles.py:get_bundle / bundle_path_for's key
  *   sb_bundle_path_for     <- skill_bundles.py:bundle_path_for

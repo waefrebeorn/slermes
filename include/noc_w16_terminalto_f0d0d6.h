@@ -1,7 +1,7 @@
 #ifndef NOC_W16_TERMINALTO_F0D0D6_H
 #define NOC_W16_TERMINALTO_F0D0D6_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

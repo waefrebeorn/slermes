@@ -1,6 +1,6 @@
 /*
  * surface_switch.c — C11 port of the pure persisted-prompt string parsers in
- * upstream Hermes agent/surface_switch.py.
+ * upstream Slermes agent/surface_switch.py.
  *
  * PoP: w7_surfaceswit_4b9e48_split_runtime_boundary @ agent/surface_switch.py:split_runtime_boundary
  * PoP: w7_surfaceswit_4b9e48_runtime_host_value @ agent/surface_switch.py:runtime_host_value
@@ -14,8 +14,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define RT_HEADING "# Hermes runtime environment"
-#define RT_END "<!-- End Hermes runtime environment -->"
+#define RT_HEADING "# Slermes runtime environment"
+#define RT_END "<!-- End Slermes runtime environment -->"
 #define RT_SEP "\n\n" RT_HEADING "\n\n"
 
 static char *xstrndup(const char *s, size_t n) {

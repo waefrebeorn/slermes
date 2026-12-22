@@ -1,4 +1,4 @@
-/* kanban_db_flow2.c — FLOW port of the hermes_cli/kanban_db.py UNCLAIMED
+/* kanban_db_flow2.c — FLOW port of the slermes_cli/kanban_db.py UNCLAIMED
  * remainder AFTER kanban_adapter_flow.c (which ported 33 defs).
  *
  * PoP grep over src/ + include/ (kanban_db.py:<fn> annotations) leaves these
@@ -28,7 +28,7 @@
  * `suppress(ValueError)` / `suppress(OSError)` handler via the FULL builtin
  * exception-parent table below. Missing/exhausted scripts FAIL CLOSED with a
  * RuntimeError "no script for <name>" raise (harness backend). The in-function
- * `from hermes_cli import projects_db` is an "import:" seam: success retracts
+ * `from slermes_cli import projects_db` is an "import:" seam: success retracts
  * its trace token (__untrace__), failure raises.
  *
  * Composed ported siblings stay REAL on both sides: _resolve_project_link
@@ -80,7 +80,7 @@
 #include <ctype.h>
 #include <math.h>
 #include <inttypes.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── live module constants (byte-pinned to kanban_db.py) ──────────────────── */
 #define KD2_ATTACHMENT_MAX_BYTES 26214400LL   /* 25 * 1024 * 1024 */
@@ -671,10 +671,10 @@ static kd2_path_t kd2_path_parent(const kd2_path_t *p) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * PoP-ported functions (all UNCLAIMED hermes_cli/kanban_db.py defs)
+ * PoP-ported functions (all UNCLAIMED slermes_cli/kanban_db.py defs)
  * ═══════════════════════════════════════════════════════════════════════════ */
 
-/* PoP: kd2_normalize_board_slug @ hermes_cli/kanban_db.py:_normalize_board_slug */
+/* PoP: kd2_normalize_board_slug @ slermes_cli/kanban_db.py:_normalize_board_slug */
 json_t *kd2_normalize_board_slug(kd2_io_t *io, const json_t *slug) {
     (void)io;
     char *s = NULL;
@@ -725,7 +725,7 @@ json_t *kd2_normalize_board_slug(kd2_io_t *io, const json_t *slug) {
     return r;
 }
 
-/* PoP: kd2_pin_first_board_resolution @ hermes_cli/kanban_db.py:pin_first_board_resolution */
+/* PoP: kd2_pin_first_board_resolution @ slermes_cli/kanban_db.py:pin_first_board_resolution */
 json_t *kd2_pin_first_board_resolution(kd2_io_t *io, const json_t *body) {
     /* token = _PIN_FIRST_BOARD_RESOLUTION.set(True) — OUTSIDE the try: a set
      * raise propagates without a reset. */
@@ -754,7 +754,7 @@ json_t *kd2_pin_first_board_resolution(kd2_io_t *io, const json_t *body) {
     return json_null();
 }
 
-/* PoP: kd2_project_from_source_task @ hermes_cli/kanban_db_project_link.py:project_from_source_task */
+/* PoP: kd2_project_from_source_task @ slermes_cli/kanban_db_project_link.py:project_from_source_task */
 /* os.path.normcase(os.path.realpath(p)) over the lexical subset the fixtures use (absolute, symlink-free):
  * separator-insensitive, "." and ".." collapsed, ASCII-lowercased -- exactly what makes two spellings of the same
  * directory compare equal.  same_dir_workspace (kanban_db_project_link.py:16-24) is all this feeds. */
@@ -1030,7 +1030,7 @@ json_t *kd2_project_from_source_task(kd2_io_t *io, const json_t *source_task,
     return out;
 }
 
-/* PoP: kd2_resolve_project_link @ hermes_cli/kanban_db.py:_resolve_project_link */
+/* PoP: kd2_resolve_project_link @ slermes_cli/kanban_db.py:_resolve_project_link */
 json_t *kd2_resolve_project_link(kd2_io_t *io, const json_t *project_id,
                                  const json_t *project_source_task_id,
                                  const char *workspace_kind, const json_t *workspace_path) {
@@ -1054,9 +1054,9 @@ json_t *kd2_resolve_project_link(kd2_io_t *io, const json_t *project_id,
         json_append(out, json_string(wk));
         return out;
     }
-    /* from hermes_cli import projects_db as _pdb — OUTSIDE the try: an import
+    /* from slermes_cli import projects_db as _pdb — OUTSIDE the try: an import
      * failure propagates untouched. */
-    json_t *imp = kd2_seam(io, "import:hermes_cli.projects_db", json_object());
+    json_t *imp = kd2_seam(io, "import:slermes_cli.projects_db", json_object());
     if (kd2_raised(imp)) { free(norm); return imp; }
     json_free(imp);
     /* try: with _pdb.connect_closing() as _pconn:
@@ -1194,7 +1194,7 @@ json_t *kd2_resolve_project_link(kd2_io_t *io, const json_t *project_id,
     return out;
 }
 
-/* PoP: kd2_stage_completion_artifacts @ hermes_cli/kanban_db.py:_stage_completion_artifacts */
+/* PoP: kd2_stage_completion_artifacts @ slermes_cli/kanban_db.py:_stage_completion_artifacts */
 json_t *kd2_stage_completion_artifacts(kd2_io_t *io, const char *task_id,
                                        const json_t *metadata, long long now,
                                        const char *uploaded_by) {
@@ -1273,7 +1273,7 @@ json_t *kd2_stage_completion_artifacts(kd2_io_t *io, const char *task_id,
     return staged;
 }
 
-/* PoP: kd2_discard_staged_copies @ hermes_cli/kanban_db.py:_discard_staged_copies */
+/* PoP: kd2_discard_staged_copies @ slermes_cli/kanban_db.py:_discard_staged_copies */
 json_t *kd2_discard_staged_copies(kd2_io_t *io, const json_t *copies,
                                   const char *attachment_dir) {
     if (!copies || copies->type != JSON_ARRAY) {
@@ -1321,7 +1321,7 @@ json_t *kd2_discard_staged_copies(kd2_io_t *io, const json_t *copies,
     return json_null();
 }
 
-/* PoP: kd2_copy_capped @ hermes_cli/kanban_db.py:_copy_capped */
+/* PoP: kd2_copy_capped @ slermes_cli/kanban_db.py:_copy_capped */
 json_t *kd2_copy_capped(kd2_io_t *io, const char *src, const char *dest,
                         const char *artifact, long long cap) {
     char *src_p = kd2_path_norm(src ? src : "");

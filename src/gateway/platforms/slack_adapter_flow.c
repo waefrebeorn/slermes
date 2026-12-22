@@ -10,7 +10,7 @@
  *
  * Decision sequences only: every live I/O / injected callable (t,
  * is_command_on_input, get_scoped_secret, resolve_proxy_url,
- * safe_proxy_url_for_log, is_host_excluded_by_no_proxy, get_hermes_home,
+ * safe_proxy_url_for_log, is_host_excluded_by_no_proxy, get_slermes_home,
  * tokens_file.exists / read_text, warn_if_credential_file_broadly_readable,
  * logger.info / logger.warning) enters through ONE universal seam:
  * sa_call(ctx, name, args). The harness wires it to a recording stub fed the
@@ -31,7 +31,7 @@
  *   {"__obj__": {attrs}}; a plain JSON object IS a Python dict.
  * - logger seams record {"msg": <format literal>, "args": [<raw args>]} --
  *   %r/%s apply only at emission, args are recorded VERBATIM.
- * - Path modeling is POSIX: get_hermes_home returns a POSIX path string;
+ * - Path modeling is POSIX: get_slermes_home returns a POSIX path string;
  *   tokens_file = home / "slack_tokens.json" is a lexical POSIX join; the
  *   oracle's FileDouble.__str__ projects the same POSIX string.
  *   _resolve_slack_audio_ext's os.path.splitext follows ntpath._splitext
@@ -54,7 +54,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1234,8 +1234,8 @@ static json_t *sa_model_picker_expired_notice(sa_ctx_t *ctx, const json_t *args)
 }
 
 /* PoP: sa_rewrite_known_bang_command @ plugins/platforms/slack/adapter.py:_rewrite_known_bang_command */
-/* adapter.py:414-419 -- `from hermes_cli.commands import is_command_on_input`; cmd_name is looked up there (the old
- * hermes_cli.commands.is_gateway_known_command name is gone), and a name containing "/" short-circuits before it. */
+/* adapter.py:414-419 -- `from slermes_cli.commands import is_command_on_input`; cmd_name is looked up there (the old
+ * slermes_cli.commands.is_gateway_known_command name is gone), and a name containing "/" short-circuits before it. */
 static json_t *sa_rewrite_known_bang_command(sa_ctx_t *ctx, const json_t *args) {
     const json_t *textn = json_obj_get(args, "text");
     const char *text = sa_str(textn);
@@ -1454,7 +1454,7 @@ static json_t *sa_load_slack_bot_tokens(sa_ctx_t *ctx, const json_t *args) {
     char *path = NULL;
     json_t *err1 = NULL;
     json_t *present = NULL;
-    json_t *home = sa_call(ctx, "get_hermes_home", json_object());
+    json_t *home = sa_call(ctx, "get_slermes_home", json_object());
     if (sa_is_raise(home)) {
         err1 = home;
     } else if (sa_str(home)) {

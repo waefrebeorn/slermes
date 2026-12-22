@@ -1,6 +1,6 @@
 /*
  * noc_w28_webserverd_919ecc_p2.h - C surface for the PLUGIN-HUB + PLUGIN-API
- * TRUST partition of upstream hermes_cli/web_server_dashboard.py
+ * TRUST partition of upstream slermes_cli/web_server_dashboard.py
  * (gate w28_webserverd_919ecc_p2).
  *
  * Which dashboard plugins exist, how each manifest is shaped for the wire,
@@ -18,7 +18,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -59,8 +59,8 @@ json_t *w28_webserverd_919ecc_p2_api_mounted(const json_t *req);
  * (non-empty, no / \ { }, not ".."). */
 json_t *w28_webserverd_919ecc_p2_hot_name_ok(const json_t *req);
 
-/* {name, left_core:[{plugin, cli}]} -> "hermes <cli> login" for a plugin that
- * left core, else "hermes auth <name>". */
+/* {name, left_core:[{plugin, cli}]} -> "slermes <cli> login" for a plugin that
+ * left core, else "slermes auth <name>". */
 json_t *w28_webserverd_919ecc_p2_login_command(const json_t *req);
 
 /* {name, provides_tools:[str], registry:{tool:{check_fn}|null},

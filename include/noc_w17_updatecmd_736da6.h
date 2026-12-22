@@ -1,9 +1,9 @@
 #ifndef NOC_W17_UPDATECMD_736DA6_H
 #define NOC_W17_UPDATECMD_736DA6_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of selected pure helpers in hermes_cli/update_cmd_windows.py
+/* C port of selected pure helpers in slermes_cli/update_cmd_windows.py
  * (gate w17_updatecmd_736da6). Returned char* values are malloc'd and
  * caller-owned; NULL = Python None. */
 

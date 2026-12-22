@@ -70,8 +70,8 @@
  *                               caller's dirnames[:] pruning exactly as os.walk
  *                               (yield order = dict insertion order). A scripted
  *                               raise fires at the os.walk(root) call site.
- *   get_hermes_home             hermes_constants.get_hermes_home()
- *   default_config              hermes_cli.config.DEFAULT_CONFIG (module-attr
+ *   get_slermes_home             slermes_constants.get_slermes_home()
+ *   default_config              slermes_cli.config.DEFAULT_CONFIG (module-attr
  *                               import seam; the live import reads the attribute)
  *   connect_closing             pdb.connect_closing() -> YIELDED conn (CM silent)
  *   pdb.list_projects           pdb.list_projects(conn, include_archived=...)
@@ -129,7 +129,7 @@
  *   truthy); only null is falsy for the `if proj` gates in create/for_cwd.
  * - Tuples project to lists; sets to sorted lists; integral floats to ints.
  * - str()-projected values (params id/name/path/cwd, row.cwd, entry root, folder
- *   path, get_hermes_home) are str|int|null in the fixture corpus; str() folds
+ *   path, get_slermes_home) are str|int|null in the fixture corpus; str() folds
  *   ASCII only. int()/float() coercion accepts numbers, bools and simple numeric
  *   strings (ASCII whitespace padding); the ValueError messages are transcribed.
  * - Fixture paths are absolute POSIX (no drive letters/UNC); posixpath.abspath
@@ -147,7 +147,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -746,11 +746,11 @@ static json_t *tmp_isdir(tmp_ctx_t *ctx, const char *path) {
     return tmp_call(ctx, "os.path.isdir", a);
 }
 
-static json_t *tmp_get_hermes_home(tmp_ctx_t *ctx) {
-    return tmp_call(ctx, "get_hermes_home", tmp_args0());
+static json_t *tmp_get_slermes_home(tmp_ctx_t *ctx) {
+    return tmp_call(ctx, "get_slermes_home", tmp_args0());
 }
 
-/* hermes_cli.config.DEFAULT_CONFIG import -> the desktop defaults dict.
+/* slermes_cli.config.DEFAULT_CONFIG import -> the desktop defaults dict.
  * Returns an OWNED {"dc": node} pair via out params; caller frees both. */
 static json_t *tmp_default_config(tmp_ctx_t *ctx, const json_t **defaults_out,
                                   json_t **raise_out) {
@@ -1042,7 +1042,7 @@ static json_t *tmp_is_repo_junk(tmp_ctx_t *ctx, const json_t *root) {
     }
     json_t *real = tmp_realpath(ctx, root_s);
     if (tmp_is_raise(real)) return real;
-    json_t *hh_val = tmp_get_hermes_home(ctx);
+    json_t *hh_val = tmp_get_slermes_home(ctx);
     if (tmp_is_raise(hh_val)) { json_free(real); return hh_val; }
     char *hh_s = tmp_pystr(hh_val);
     json_free(hh_val);
@@ -1057,7 +1057,7 @@ static json_t *tmp_is_repo_junk(tmp_ctx_t *ctx, const json_t *root) {
     bool junk = tmp_in_str_array(nwd, real_s); /* normcase(real) in set */
     if (!junk) junk = !strcmp(real_s, hh_str);
     if (!junk) {
-        /* real.startswith(hermes_home + os.sep) */
+        /* real.startswith(slermes_home + os.sep) */
         size_t n = strlen(hh_str);
         char *pfx = malloc(n + 2);
         if (pfx) {
@@ -1085,7 +1085,7 @@ static json_t *tmp_is_session_cwd_junk(tmp_ctx_t *ctx, const json_t *cwd) {
     }
     json_t *real = tmp_realpath(ctx, cwd_s);
     if (tmp_is_raise(real)) return real;
-    json_t *hh_val = tmp_get_hermes_home(ctx);
+    json_t *hh_val = tmp_get_slermes_home(ctx);
     if (tmp_is_raise(hh_val)) { json_free(real); return hh_val; }
     char *hh_s = tmp_pystr(hh_val);
     json_free(hh_val);

@@ -27,7 +27,7 @@
 #include <errno.h>
 #include <time.h>
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libjson/json.h"
 #include "port_streaming_tts_consumer.h"
 #include "port_tts_streaming_helpers.h"
@@ -297,7 +297,7 @@ void stts_consumer_start(stts_consumer_t *c) {
     c->drain_done = false;
     if (pthread_create(&c->drain_thread, NULL, stts_drain_thread, c) != 0) {
         c->drain_thread_running = false;
-        hermes_log(LOG_WARNING, "streaming_tts_consumer",
+        slermes_log(LOG_WARNING, "streaming_tts_consumer",
                    "Failed to start streaming TTS drain thread");
         return;
     }
@@ -623,7 +623,7 @@ void stts_mark_streaming_tts_completed_turn(stts_consumer_t *c, const char *chat
     if (!c || !c->completed) return;
     char *key = stts_streaming_tts_turn_key(chat_id, session_id);
     if (key) {
-        hermes_log(LOG_INFO, "streaming_tts_consumer",
+        slermes_log(LOG_INFO, "streaming_tts_consumer",
                    "Streaming TTS turn %s fully completed — suppressing whole-file", key);
         free(key);
     }
@@ -647,11 +647,11 @@ void stts_notify_media_delivery_failure(stts_consumer_t *c, const char *chat_id,
                                          const char *error) {
     if (!c) return;
     if (!c->partial && !c->suppress_whole_file) {
-        hermes_log(LOG_WARNING, "streaming_tts_consumer",
+        slermes_log(LOG_WARNING, "streaming_tts_consumer",
                    "Media delivery failed for %s: %s (no audible output, fallback eligible)",
                    chat_id ? chat_id : "?", error ? error : "unknown");
     } else {
-        hermes_log(LOG_WARNING, "streaming_tts_consumer",
+        slermes_log(LOG_WARNING, "streaming_tts_consumer",
                    "Media delivery failed for %s: %s (partial audible, suppressing replay)",
                    chat_id ? chat_id : "?", error ? error : "unknown");
     }
@@ -666,7 +666,7 @@ void stts_cleanup_cache_dir(const char *cache_dir, int max_age_seconds) {
     /* Walk the directory and remove files older than max_age_seconds. */
     /* In a full port, this would use nftw() or opendir(). For now, this is
      * a pass-through: the caller is responsible for cache eviction. */
-    hermes_log(LOG_DEBUG, "streaming_tts_consumer",
+    slermes_log(LOG_DEBUG, "streaming_tts_consumer",
                "Cache dir cleanup requested: %s (max_age=%ds)", cache_dir, max_age_seconds);
 }
 

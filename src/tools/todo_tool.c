@@ -4,11 +4,11 @@
  * Todo Tool Module - Planning & Task Management
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
 #define MAX_TODO_CONTENT_CHARS 4000
@@ -192,7 +192,7 @@ char *todo_tool_format_for_injection(void)
     }
     if (!emitted) { free(out.buf); return NULL; }    /* Python: len(lines) > 1 else None */
     (void)before;
-    hermes_log(LOG_DEBUG, "todo_tool", "Formatted %d root item(s) for injection", emitted);
+    slermes_log(LOG_DEBUG, "todo_tool", "Formatted %d root item(s) for injection", emitted);
     return out.buf;
 }
 
@@ -323,7 +323,7 @@ char *todo_tool__cap_content(const char *content)
     if (!result) return strdup("");
     memcpy(result, content, keep_bytes);
     memcpy(result + keep_bytes, marker, strlen(marker) + 1);
-    hermes_log(LOG_DEBUG, "todo_tool", "Truncated content from %zu to %zu chars", chars, limit);
+    slermes_log(LOG_DEBUG, "todo_tool", "Truncated content from %zu to %zu chars", chars, limit);
     return result;
 }
 
@@ -472,7 +472,7 @@ int todo_tool__dedupe_by_id(TodoItem *items, int count)
         if (write != i) items[write] = items[i];
         write++;
     }
-    hermes_log(LOG_DEBUG, "todo_tool", "Deduped %d items to %d", count, write);
+    slermes_log(LOG_DEBUG, "todo_tool", "Deduped %d items to %d", count, write);
     return write;
 }
 

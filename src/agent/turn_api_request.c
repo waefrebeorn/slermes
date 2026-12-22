@@ -1,5 +1,5 @@
 /*
- * turn_api_request.c — C port of upstream Hermes agent/turn_api_request.py.
+ * turn_api_request.c — C port of upstream Slermes agent/turn_api_request.py.
  *
  * PoP: w8_turnapireq_cc50be_set_extra_header @ agent/turn_api_request.py:_set_extra_header
  * PoP: w8_turnapireq_cc50be_apply_user_turn_request_headers @ agent/turn_api_request.py:_apply_user_turn_request_headers
@@ -8,7 +8,7 @@
  * (request_headers); all ported logic is the real decision/copy work.
  */
 #include "noc_w8_turnapireq_cc50be.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 /* Python truthiness of getattr(agent, name, default). */

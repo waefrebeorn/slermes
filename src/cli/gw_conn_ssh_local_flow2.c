@@ -1,5 +1,5 @@
 /*
- * gw_conn_ssh_local_flow2.c — FLOW port of hermes_cli/gateway_connections_ssh.py
+ * gw_conn_ssh_local_flow2.c — FLOW port of slermes_cli/gateway_connections_ssh.py
  * (LIVE authority, the local 127.0.0.1 tunnel facade; sibling of ssh_remote.py).
  * Self-contained: libjson only, all functions static gcl2_*. The harness includes
  * this .c by name, wires the universal seam to scripted results and records the
@@ -25,7 +25,7 @@
  *   ssh_open            ssh.open(); args {}
  *   ssh_close           ssh.close(); args {}
  *   resolve_ssh_binary  resolve_ssh_binary(); args {}
- *   connect             connect(ConnectDeps(...)); args {ownership_id,profile,remote_hermes_path,reuse_token,ready_timeout_s}
+ *   connect             connect(ConnectDeps(...)); args {ownership_id,profile,remote_slermes_path,reuse_token,ready_timeout_s}
  *   disconnect_remote   disconnect_remote(ssh, oid); args {ownership_id}
  *   login_shell_quote   login_shell_quote(cwd); args {value}
  *   build_exec_args     build_exec_args(endpoint, command); args {endpoint,command}
@@ -377,7 +377,7 @@ static json_t *gcl2_connect(const gcl2_seams_t *s, const char *oid, const char *
         const char *remote_path, const char *reuse_token, double timeout_s) {
     json_t *a = gcl2_args();
     gcl2_aset_s(a, "ownership_id", oid); gcl2_aset_s(a, "profile", profile);
-    gcl2_aset_s(a, "remote_hermes_path", remote_path); gcl2_aset_s(a, "reuse_token", reuse_token);
+    gcl2_aset_s(a, "remote_slermes_path", remote_path); gcl2_aset_s(a, "reuse_token", reuse_token);
     gcl2_aset_n(a, "ready_timeout_s", timeout_s);
     return gcl2_call(s, "connect", a);
 }
@@ -396,17 +396,17 @@ static json_t *gcl2_build_exec_args(const gcl2_seams_t *s, const json_t *endpoin
 
 /* ── ── ── cores ── ── ── */
 
-/* PoP: gcl2_err @ hermes_cli/gateway_connections_ssh.py:_err (SshReachError re-export) */
+/* PoP: gcl2_err @ slermes_cli/gateway_connections_ssh.py:_err (SshReachError re-export) */
 static json_t *gcl2_err(const char *kind, const char *message) {
     (void)kind; /* SshReachError str() is its message */
     return gcl2_raise_spec("SshReachError", message ? message : "");
 }
 
-/* PoP: gcl2_ownership_id @ hermes_cli/gateway_connections_ssh.py:ownership_id */
+/* PoP: gcl2_ownership_id @ slermes_cli/gateway_connections_ssh.py:ownership_id */
 static json_t *gcl2_ownership_id(const json_t *root, const json_t *cid) {
     const char *rs = gcl2_jstr(root) ? gcl2_jstr(root) : "None";
     const char *cs = gcl2_jstr(cid) ? gcl2_jstr(cid) : "None";
-    const char *pre = "hermes-gateway-connections";
+    const char *pre = "slermes-gateway-connections";
     size_t plen = strlen(pre), rlen = strlen(rs), clen = strlen(cs);
     size_t n = plen + 1 + rlen + 1 + clen;
     char *buf = malloc(n + 1);
@@ -421,9 +421,9 @@ static json_t *gcl2_ownership_id(const json_t *root, const json_t *cid) {
     return out;
 }
 
-/* PoP: gcl2_fingerprint @ hermes_cli/gateway_connections_ssh.py:_fingerprint */
+/* PoP: gcl2_fingerprint @ slermes_cli/gateway_connections_ssh.py:_fingerprint */
 static json_t *gcl2_fingerprint(const json_t *connection) {
-    static const char *KEYS[6] = {"host","user","port","keyPath","remoteHermesPath","remoteProfile"};
+    static const char *KEYS[6] = {"host","user","port","keyPath","remoteSlermesPath","remoteProfile"};
     json_t *a = json_array();
     for (int i = 0; i < 6; i++) {
         char *s = gcl2_str_or_empty(connection ? json_obj_get((json_t*)connection, KEYS[i]) : NULL);
@@ -432,7 +432,7 @@ static json_t *gcl2_fingerprint(const json_t *connection) {
     return a;
 }
 
-/* PoP: gcl2_target @ hermes_cli/gateway_connections_ssh.py:_target */
+/* PoP: gcl2_target @ slermes_cli/gateway_connections_ssh.py:_target */
 static json_t *gcl2_target(const json_t *connected) {
     json_t *o = json_object();
     const json_t *c = connected;
@@ -442,11 +442,11 @@ static json_t *gcl2_target(const json_t *connected) {
     json_set(o, "remote_port", json_number((double)gcl2_jint(json_obj_get((json_t*)c, "remote_port"), 0)));
     json_set(o, "pid", json_number((double)gcl2_jint(json_obj_get((json_t*)c, "pid"), 0)));
     json_set(o, "reused", json_bool(gcl2_jbool(json_obj_get((json_t*)c, "reused"), false)));
-    gcl2_aset_s(o, "hermes_version", gcl2_jstr(json_obj_get((json_t*)c, "hermes_version")));
+    gcl2_aset_s(o, "slermes_version", gcl2_jstr(json_obj_get((json_t*)c, "slermes_version")));
     return o;
 }
 
-/* PoP: gcl2_health_ok @ hermes_cli/gateway_connections_ssh.py:_health_ok */
+/* PoP: gcl2_health_ok @ slermes_cli/gateway_connections_ssh.py:_health_ok */
 static json_t *gcl2_health_ok(const gcl2_seams_t *s, const char *base_url) {
     char *url = gcl2_xsf("%s/api/health", base_url ? base_url : "");
     json_t *r = gcl2_http_get(s, url, "");
@@ -464,7 +464,7 @@ static json_t *gcl2_health_ok(const gcl2_seams_t *s, const char *base_url) {
     return json_bool(ok);
 }
 
-/* PoP: gcl2_probe_reuse_proof @ hermes_cli/gateway_connections_ssh.py:_probe_reuse_proof */
+/* PoP: gcl2_probe_reuse_proof @ slermes_cli/gateway_connections_ssh.py:_probe_reuse_proof */
 static json_t *gcl2_probe_reuse_proof(const gcl2_seams_t *s, const char *base_url,
         const char *token, const char *nonce) {
     char *url = gcl2_xsf("%s/api/ssh/ownership", base_url ? base_url : "");
@@ -487,7 +487,7 @@ static json_t *gcl2_probe_reuse_proof(const gcl2_seams_t *s, const char *base_ur
     return out;
 }
 
-/* PoP: gcl2_wait_for_health @ hermes_cli/gateway_connections_ssh.py:_wait_for_health */
+/* PoP: gcl2_wait_for_health @ slermes_cli/gateway_connections_ssh.py:_wait_for_health */
 static json_t *gcl2_wait_for_health(const gcl2_seams_t *s, const char *base_url) {
     json_t *m0 = gcl2_monotonic(s);
     if (gcl2_is_raise(m0)) return m0;
@@ -515,7 +515,7 @@ static json_t *gcl2_wait_for_health(const gcl2_seams_t *s, const char *base_url)
         "The forwarded remote serve never answered /api/health (30s).");
 }
 
-/* PoP: gcl2_live_reuse @ hermes_cli/gateway_connections_ssh.py:_live_reuse */
+/* PoP: gcl2_live_reuse @ slermes_cli/gateway_connections_ssh.py:_live_reuse */
 static json_t *gcl2_live_reuse(const gcl2_seams_t *s, const json_t *tunnel) {
     json_t *al = gcl2_is_alive(s);
     if (gcl2_is_raise(al)) return al;
@@ -539,7 +539,7 @@ static json_t *gcl2_live_reuse(const gcl2_seams_t *s, const json_t *tunnel) {
     return json_bool(res);
 }
 
-/* PoP: gcl2_endpoint @ hermes_cli/gateway_connections_ssh.py:_endpoint */
+/* PoP: gcl2_endpoint @ slermes_cli/gateway_connections_ssh.py:_endpoint */
 static json_t *gcl2_endpoint(const gcl2_seams_t *s, const json_t *connection,
         const json_t *root, const json_t *oid) {
     char *host = gcl2_str_or_empty(json_obj_get((json_t*)connection, "host"));
@@ -569,7 +569,7 @@ static json_t *gcl2_endpoint(const gcl2_seams_t *s, const json_t *connection,
     return o;
 }
 
-/* PoP: gcl2_teardown @ hermes_cli/gateway_connections_ssh.py:_teardown */
+/* PoP: gcl2_teardown @ slermes_cli/gateway_connections_ssh.py:_teardown */
 static json_t *gcl2_teardown(const gcl2_seams_t *s, const json_t *tunnel) {
     const json_t *c = json_obj_get((json_t*)tunnel, "connected");
     long long lp = gcl2_jint(json_obj_get((json_t*)c, "local_port"), 0);
@@ -585,7 +585,7 @@ static json_t *gcl2_teardown(const gcl2_seams_t *s, const json_t *tunnel) {
     return dr;
 }
 
-/* PoP: gcl2_tunnel_status @ hermes_cli/gateway_connections_ssh.py:tunnel_status */
+/* PoP: gcl2_tunnel_status @ slermes_cli/gateway_connections_ssh.py:tunnel_status */
 static json_t *gcl2_tunnel_status(const json_t *tunnel) {
     if (gcl2_is_null(tunnel)) return NULL;
     const json_t *c = json_obj_get((json_t*)tunnel, "connected");
@@ -594,12 +594,12 @@ static json_t *gcl2_tunnel_status(const json_t *tunnel) {
     json_set(o, "remotePort", json_number((double)gcl2_jint(json_obj_get((json_t*)c, "remote_port"), 0)));
     json_set(o, "pid", json_number((double)gcl2_jint(json_obj_get((json_t*)c, "pid"), 0)));
     json_set(o, "reused", json_bool(gcl2_jbool(json_obj_get((json_t*)c, "reused"), false)));
-    gcl2_aset_s(o, "hermesVersion", gcl2_jstr(json_obj_get((json_t*)c, "hermes_version")));
+    gcl2_aset_s(o, "slermesVersion", gcl2_jstr(json_obj_get((json_t*)c, "slermes_version")));
     gcl2_aset_s(o, "host", gcl2_jstr(json_obj_get((json_t*)tunnel, "host")));
     return o;
 }
 
-/* PoP: gcl2_disconnect @ hermes_cli/gateway_connections_ssh.py:disconnect */
+/* PoP: gcl2_disconnect @ slermes_cli/gateway_connections_ssh.py:disconnect */
 static json_t *gcl2_disconnect(const gcl2_seams_t *s, const json_t *tunnel) {
     if (gcl2_is_null(tunnel)) return json_bool(false);
     json_t *td = gcl2_teardown(s, tunnel);
@@ -614,7 +614,7 @@ static json_t *gcl2_bootstrap(const gcl2_seams_t *s, const json_t *connection,
 static json_t *gcl2_ensure_tunnel(const gcl2_seams_t *s, const json_t *connection,
                                   const json_t *root, const json_t *existing);
 
-/* PoP: gcl2_bootstrap @ hermes_cli/gateway_connections_ssh.py:_bootstrap */
+/* PoP: gcl2_bootstrap @ slermes_cli/gateway_connections_ssh.py:_bootstrap */
 static json_t *gcl2_bootstrap(const gcl2_seams_t *s, const json_t *connection,
         const json_t *root, const json_t *previous) {
     const char *cid = gcl2_jstr(json_obj_get((json_t*)connection, "id"));
@@ -635,7 +635,7 @@ static json_t *gcl2_bootstrap(const gcl2_seams_t *s, const json_t *connection,
     if (!gcl2_is_null(previous))
         reuse = gcl2_jstr(json_obj_get(json_obj_get((json_t*)previous, "connected"), "token"));
     const char *prof = gcl2_jstr(json_obj_get((json_t*)connection, "remoteProfile"));
-    const char *rp = gcl2_jstr(json_obj_get((json_t*)connection, "remoteHermesPath"));
+    const char *rp = gcl2_jstr(json_obj_get((json_t*)connection, "remoteSlermesPath"));
     json_t *conn = gcl2_connect(s, oids, prof ? prof : "", rp ? rp : "", reuse ? reuse : "",
                                 GCL2_DEFAULT_READY_TIMEOUT_S);
     if (gcl2_is_raise(conn)) {
@@ -649,7 +649,7 @@ static json_t *gcl2_bootstrap(const gcl2_seams_t *s, const json_t *connection,
     return out;
 }
 
-/* PoP: gcl2_ensure_tunnel @ hermes_cli/gateway_connections_ssh.py:ensure_tunnel */
+/* PoP: gcl2_ensure_tunnel @ slermes_cli/gateway_connections_ssh.py:ensure_tunnel */
 static json_t *gcl2_ensure_tunnel(const gcl2_seams_t *s, const json_t *connection,
         const json_t *root, const json_t *existing) {
     char *cid = gcl2_str_or_empty(json_obj_get((json_t*)connection, "id"));
@@ -685,7 +685,7 @@ static json_t *gcl2_ensure_tunnel(const gcl2_seams_t *s, const json_t *connectio
     return gcl2_bootstrap(s, connection, root, existing);
 }
 
-/* PoP: gcl2_interactive_shell_argv @ hermes_cli/gateway_connections_ssh.py:interactive_shell_argv */
+/* PoP: gcl2_interactive_shell_argv @ slermes_cli/gateway_connections_ssh.py:interactive_shell_argv */
 static json_t *gcl2_interactive_shell_argv(const gcl2_seams_t *s, const json_t *connection,
         const json_t *cwd, const json_t *root, const json_t *existing) {
     json_t *et = gcl2_ensure_tunnel(s, connection, root, existing);
@@ -716,7 +716,7 @@ static json_t *gcl2_interactive_shell_argv(const gcl2_seams_t *s, const json_t *
     return out;
 }
 
-/* PoP: gcl2_close_all @ hermes_cli/gateway_connections_ssh.py:close_all */
+/* PoP: gcl2_close_all @ slermes_cli/gateway_connections_ssh.py:close_all */
 static json_t *gcl2_close_all(const gcl2_seams_t *s, const json_t *tunnels) {
     if (gcl2_is_null(tunnels) || tunnels->type != JSON_ARRAY) return NULL;
     for (size_t i = 0; i < json_len(tunnels); i++) {
@@ -731,19 +731,19 @@ static json_t *gcl2_close_all(const gcl2_seams_t *s, const json_t *tunnels) {
 }
 
 /* ── PoP annotations (registry credit; definitions above) ──
- * PoP: gcl2_ownership_id @ hermes_cli/gateway_connections_ssh.py:ownership_id
- * PoP: gcl2_fingerprint @ hermes_cli/gateway_connections_ssh.py:_fingerprint
- * PoP: gcl2_target @ hermes_cli/gateway_connections_ssh.py:_target
- * PoP: gcl2_health_ok @ hermes_cli/gateway_connections_ssh.py:_health_ok
- * PoP: gcl2_probe_reuse_proof @ hermes_cli/gateway_connections_ssh.py:_probe_reuse_proof
- * PoP: gcl2_wait_for_health @ hermes_cli/gateway_connections_ssh.py:_wait_for_health
- * PoP: gcl2_live_reuse @ hermes_cli/gateway_connections_ssh.py:_live_reuse
- * PoP: gcl2_endpoint @ hermes_cli/gateway_connections_ssh.py:_endpoint
- * PoP: gcl2_teardown @ hermes_cli/gateway_connections_ssh.py:_teardown
- * PoP: gcl2_tunnel_status @ hermes_cli/gateway_connections_ssh.py:tunnel_status
- * PoP: gcl2_disconnect @ hermes_cli/gateway_connections_ssh.py:disconnect
- * PoP: gcl2_bootstrap @ hermes_cli/gateway_connections_ssh.py:_bootstrap
- * PoP: gcl2_ensure_tunnel @ hermes_cli/gateway_connections_ssh.py:ensure_tunnel
- * PoP: gcl2_interactive_shell_argv @ hermes_cli/gateway_connections_ssh.py:interactive_shell_argv
- * PoP: gcl2_close_all @ hermes_cli/gateway_connections_ssh.py:close_all
+ * PoP: gcl2_ownership_id @ slermes_cli/gateway_connections_ssh.py:ownership_id
+ * PoP: gcl2_fingerprint @ slermes_cli/gateway_connections_ssh.py:_fingerprint
+ * PoP: gcl2_target @ slermes_cli/gateway_connections_ssh.py:_target
+ * PoP: gcl2_health_ok @ slermes_cli/gateway_connections_ssh.py:_health_ok
+ * PoP: gcl2_probe_reuse_proof @ slermes_cli/gateway_connections_ssh.py:_probe_reuse_proof
+ * PoP: gcl2_wait_for_health @ slermes_cli/gateway_connections_ssh.py:_wait_for_health
+ * PoP: gcl2_live_reuse @ slermes_cli/gateway_connections_ssh.py:_live_reuse
+ * PoP: gcl2_endpoint @ slermes_cli/gateway_connections_ssh.py:_endpoint
+ * PoP: gcl2_teardown @ slermes_cli/gateway_connections_ssh.py:_teardown
+ * PoP: gcl2_tunnel_status @ slermes_cli/gateway_connections_ssh.py:tunnel_status
+ * PoP: gcl2_disconnect @ slermes_cli/gateway_connections_ssh.py:disconnect
+ * PoP: gcl2_bootstrap @ slermes_cli/gateway_connections_ssh.py:_bootstrap
+ * PoP: gcl2_ensure_tunnel @ slermes_cli/gateway_connections_ssh.py:ensure_tunnel
+ * PoP: gcl2_interactive_shell_argv @ slermes_cli/gateway_connections_ssh.py:interactive_shell_argv
+ * PoP: gcl2_close_all @ slermes_cli/gateway_connections_ssh.py:close_all
  */

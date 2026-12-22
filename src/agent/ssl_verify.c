@@ -47,7 +47,7 @@ const char *agent_ssl_verify_resolve_httpx_verify(const char *ca_bundle, const c
     const char *candidates[8];
     int nc = 0;
     if (ca_bundle && ca_bundle[0]) candidates[nc++] = ca_bundle;
-    const char *envs[] = {"HERMES_CA_BUNDLE", "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", NULL};
+    const char *envs[] = {"SLERMES_CA_BUNDLE", "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", NULL};
     for (int i = 0; envs[i]; i++) {
         const char *e = getenv(envs[i]);
         if (e && e[0]) candidates[nc++] = e;

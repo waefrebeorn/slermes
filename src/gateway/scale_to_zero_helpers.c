@@ -12,13 +12,13 @@
  */
 
 #include <stdio.h>
-#include "hermes_strutil.h"
+#include "slermes_strutil.h"
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ---- lowercase helper ---- */
 
@@ -32,14 +32,14 @@ static int is_truthy(const char *v)
 
 /* ---------------------------------------------------------------------- */
 /* PoP: NULL @ gateway/scale_to_zero.py:scale_to_zero_enabled */
-/* environ_json: JSON object {"HERMES_SCALE_TO_ZERO": "..."} or NULL (use empty). */
+/* environ_json: JSON object {"SLERMES_SCALE_TO_ZERO": "..."} or NULL (use empty). */
 int scale_to_zero_enabled(const char *environ_json)
 {
     const char *val = NULL;
     if (environ_json && environ_json[0]) {
         json_t *e = json_parse(environ_json, NULL);
         if (e && e->type == JSON_OBJECT) {
-            json_t *v = json_object_get(e, "HERMES_SCALE_TO_ZERO");
+            json_t *v = json_object_get(e, "SLERMES_SCALE_TO_ZERO");
             if (v && v->type == JSON_STRING) val = json_string_value(v);
         }
         if (e) json_free(e);

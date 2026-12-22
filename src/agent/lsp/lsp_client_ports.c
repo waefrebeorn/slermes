@@ -118,7 +118,7 @@ char *lspc_initialize(const char *workspace_root, const char *init_options_json)
     char *out = NULL;
     asprintf(&out,
         "{\"processId\": %ld, \"rootUri\": \"file://%s\", \"rootPath\": \"%s\", "
-        "\"clientInfo\": {\"name\": \"hermes\", \"version\": \"0.1\"}, "
+        "\"clientInfo\": {\"name\": \"slermes\", \"version\": \"0.1\"}, "
         "\"capabilities\": {\"textDocument\": {\"publishDiagnostics\": {\"relatedInformation\": true}}}, "
         "\"initializationOptions\": %s}",
         (long)getpid(), workspace_root, workspace_root,

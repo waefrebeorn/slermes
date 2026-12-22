@@ -1,7 +1,7 @@
 /* noc_w19_maintenanc_c262d4.h - public C API for persistence/sqlite/admin/_maintenance.py port. */
 #ifndef NOC_W19_MAINTENANC_C262D4_H
 #define NOC_W19_MAINTENANC_C262D4_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

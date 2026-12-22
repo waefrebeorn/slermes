@@ -1,16 +1,16 @@
 /*
- * config.c — Config loading for Hermes C.
+ * config.c — Config loading for Slermes C.
  * Reads ~/.slermes/config.yaml + ~/.slermes/.env
  * Merges env vars over YAML.
  *
  */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "config_env_file.h"
 #include "config_schema.h"
-#include "hermes_yaml.h"
-#include "hermes_json.h"
-#include "hermes_auth.h"
+#include "slermes_yaml.h"
+#include "slermes_json.h"
+#include "slermes_auth.h"
 #include "provider_metadata.h"
 #include "curses_widget.h"
 #include <stdio.h>
@@ -27,7 +27,7 @@
  * Internal helpers — env var expansion, etc.
  * ================================================================ */
 
-/* Port of Python hermes_cli/config.py:_expand_env_vars(). */
+/* Port of Python slermes_cli/config.py:_expand_env_vars(). */
 /* Scans for ${...} patterns, looks up the env var, substitutes its value
  * or the :-default if the var is unset. Returns malloc'd result.
  * Caller must free(). */
@@ -235,7 +235,7 @@ static char *config_resolve_includes(const char *filepath) {
     return result;
 }
 
-/* Resolve SLERMES_HOME. Default: ~/.slermes — delegates to hermes_get_home() */
+/* Resolve SLERMES_HOME. Default: ~/.slermes — delegates to slermes_get_home() */
 
 /* ================================================================
  *  .env file parser (KEY=VALUE, one per line, # comments)
@@ -245,7 +245,7 @@ static char *config_resolve_includes(const char *filepath) {
  *  Config file loading
  * ================================================================ */
 
-bool hermes_config_load(hermes_config_t *cfg, const char *config_dir) {
+bool slermes_config_load(slermes_config_t *cfg, const char *config_dir) {
     /* Set defaults */
     memset(cfg, 0, sizeof(*cfg));
     cfg->max_turns = 90;
@@ -546,40 +546,40 @@ bool hermes_config_load(hermes_config_t *cfg, const char *config_dir) {
     cfg->display.timestamps = false;
     snprintf(cfg->display.language, sizeof(cfg->display.language), "en");
 
-    char hermes_home[HERMES_PATH_MAX];
+    char slermes_home[SLERMES_PATH_MAX];
     if (config_dir && config_dir[0])
-        snprintf(hermes_home, sizeof(hermes_home), "%s", config_dir);
+        snprintf(slermes_home, sizeof(slermes_home), "%s", config_dir);
     else
-        get_slermes_home(hermes_home, sizeof(hermes_home));
+        get_slermes_home(slermes_home, sizeof(slermes_home));
 
-    snprintf(cfg->config_path, sizeof(cfg->config_path), "%s/config.yaml", hermes_home);
+    snprintf(cfg->config_path, sizeof(cfg->config_path), "%s/config.yaml", slermes_home);
 
     /* I06: Fallback to config.yml if config.yaml doesn't exist */
     {
         struct stat st;
         if (stat(cfg->config_path, &st) != 0) {
-            char yml_path[HERMES_PATH_MAX];
-            snprintf(yml_path, sizeof(yml_path), "%s/config.yml", hermes_home);
+            char yml_path[SLERMES_PATH_MAX];
+            snprintf(yml_path, sizeof(yml_path), "%s/config.yml", slermes_home);
             if (stat(yml_path, &st) == 0) {
                 snprintf(cfg->config_path, sizeof(cfg->config_path), "%s", yml_path);
             }
         }
     }
 
-    snprintf(cfg->env_path, sizeof(cfg->env_path), "%s/.env", hermes_home);
+    snprintf(cfg->env_path, sizeof(cfg->env_path), "%s/.env", slermes_home);
 
     /* N02: Secure parent dir — chmod 0700 on config directory.
      * Skips if running as root (root can read anything anyway).
      * Creates directory if it doesn't exist. */
     {
         struct stat st;
-        if (stat(hermes_home, &st) != 0) {
+        if (stat(slermes_home, &st) != 0) {
             /* Directory doesn't exist — create it with secure permissions */
-            mkdir(hermes_home, 0700);
+            mkdir(slermes_home, 0700);
         } else if (S_ISDIR(st.st_mode)) {
             /* Directory exists — harden permissions unless root */
             if (geteuid() != 0) {
-                chmod(hermes_home, 0700);
+                chmod(slermes_home, 0700);
             }
         }
     }
@@ -601,22 +601,22 @@ bool hermes_config_load(hermes_config_t *cfg, const char *config_dir) {
         /* No config file or parse error — use defaults */
         if (err) { free(err); }
         /* Try to set model from environment as fallback */
-        const char *model_env = getenv("HERMES_MODEL");
+        const char *model_env = getenv("SLERMES_MODEL");
         if (model_env) {
             snprintf(cfg->model, sizeof(cfg->model), "%s", model_env);
             snprintf(cfg->provider_cfg.model, sizeof(cfg->provider_cfg.model), "%s", model_env);
         }
-        const char *prov_env = getenv("HERMES_PROVIDER");
+        const char *prov_env = getenv("SLERMES_PROVIDER");
         if (prov_env) {
             snprintf(cfg->provider, sizeof(cfg->provider), "%s", prov_env);
             snprintf(cfg->provider_cfg.provider, sizeof(cfg->provider_cfg.provider), "%s", prov_env);
         }
-        const char *url_env = getenv("HERMES_BASE_URL");
+        const char *url_env = getenv("SLERMES_BASE_URL");
         if (url_env) {
             snprintf(cfg->base_url, sizeof(cfg->base_url), "%s", url_env);
             snprintf(cfg->provider_cfg.base_url, sizeof(cfg->provider_cfg.base_url), "%s", url_env);
         }
-        const char *key_env = getenv("HERMES_API_KEY");
+        const char *key_env = getenv("SLERMES_API_KEY");
         if (key_env) {
             snprintf(cfg->api_key, sizeof(cfg->api_key), "%s", key_env);
             snprintf(cfg->provider_cfg.api_key, sizeof(cfg->provider_cfg.api_key), "%s", key_env);
@@ -636,7 +636,7 @@ bool hermes_config_load(hermes_config_t *cfg, const char *config_dir) {
     }
     /* B33: DeepSeek cache TTL from env */
     {
-        const char *ttl_env = getenv("HERMES_DEEPSEEK_CACHE_TTL");
+        const char *ttl_env = getenv("SLERMES_DEEPSEEK_CACHE_TTL");
         if (ttl_env && ttl_env[0]) {
             int ttl = atoi(ttl_env);
             if (ttl > 0) cfg->provider_cfg.deepseek_cache_ttl = ttl;
@@ -646,7 +646,7 @@ bool hermes_config_load(hermes_config_t *cfg, const char *config_dir) {
     }
     /* L06: supports_vision from env in env-only path */
     {
-        const char *sv_env = getenv("HERMES_SUPPORTS_VISION");
+        const char *sv_env = getenv("SLERMES_SUPPORTS_VISION");
         if (sv_env) {
             cfg->provider_cfg.supports_vision = (strcmp(sv_env, "1") == 0 ||
                                                   strcasecmp(sv_env, "true") == 0 ||
@@ -655,7 +655,7 @@ bool hermes_config_load(hermes_config_t *cfg, const char *config_dir) {
     }
     /* S06: vision_overrides from env in env-only path */
     {
-        const char *vo_env = getenv("HERMES_VISION_OVERRIDES");
+        const char *vo_env = getenv("SLERMES_VISION_OVERRIDES");
         if (vo_env) {
             strncpy(cfg->provider_cfg.vision_overrides, vo_env,
                     sizeof(cfg->provider_cfg.vision_overrides) - 1);
@@ -667,11 +667,11 @@ bool hermes_config_load(hermes_config_t *cfg, const char *config_dir) {
     /* P1: Extended provider config — parse directly into provider_cfg, then sync to flat fields */
 
     /* Read config_version for migration tracking */
-    int cfg_ver = yaml_get_int(doc, HERMES_CONFIG_VERSION_KEY, 0);
+    int cfg_ver = yaml_get_int(doc, SLERMES_CONFIG_VERSION_KEY, 0);
     cfg->config_version = cfg_ver;
-    if (cfg_ver < HERMES_CONFIG_VERSION && cfg_ver > 0) {
+    if (cfg_ver < SLERMES_CONFIG_VERSION && cfg_ver > 0) {
         fprintf(stderr, "Config version v%d < current v%d. Run '/config migrate' to upgrade.\n",
-                cfg_ver, HERMES_CONFIG_VERSION);
+                cfg_ver, SLERMES_CONFIG_VERSION);
     }
 
     /* model section */
@@ -742,8 +742,8 @@ bool hermes_config_load(hermes_config_t *cfg, const char *config_dir) {
     /* stop_sequences from model.stop list */
     size_t stop_count = yaml_list_count(doc, "model.stop");
     if (stop_count > 0) {
-        if (stop_count > HERMES_STOP_SEQUENCES_MAX)
-            stop_count = HERMES_STOP_SEQUENCES_MAX;
+        if (stop_count > SLERMES_STOP_SEQUENCES_MAX)
+            stop_count = SLERMES_STOP_SEQUENCES_MAX;
         cfg->provider_cfg.stop_count = (int)stop_count;
         for (size_t i = 0; i < stop_count; i++) {
             const char *s = yaml_list_get(doc, "model.stop", i);
@@ -883,22 +883,22 @@ bool hermes_config_load(hermes_config_t *cfg, const char *config_dir) {
     }
 
     /* Env var overrides — always checked, even when config file exists */
-    const char *model_env = getenv("HERMES_MODEL");
+    const char *model_env = getenv("SLERMES_MODEL");
     if (model_env && model_env[0]) {
         snprintf(cfg->model, sizeof(cfg->model), "%s", model_env);
         snprintf(cfg->provider_cfg.model, sizeof(cfg->provider_cfg.model), "%s", model_env);
     }
-    const char *prov_env = getenv("HERMES_PROVIDER");
+    const char *prov_env = getenv("SLERMES_PROVIDER");
     if (prov_env && prov_env[0]) {
         snprintf(cfg->provider, sizeof(cfg->provider), "%s", prov_env);
         snprintf(cfg->provider_cfg.provider, sizeof(cfg->provider_cfg.provider), "%s", prov_env);
     }
-    const char *url_env = getenv("HERMES_BASE_URL");
+    const char *url_env = getenv("SLERMES_BASE_URL");
     if (url_env && url_env[0]) {
         snprintf(cfg->base_url, sizeof(cfg->base_url), "%s", url_env);
         snprintf(cfg->provider_cfg.base_url, sizeof(cfg->provider_cfg.base_url), "%s", url_env);
     }
-    const char *key_env = getenv("HERMES_API_KEY");
+    const char *key_env = getenv("SLERMES_API_KEY");
     if (key_env && key_env[0]) {
         snprintf(cfg->api_key, sizeof(cfg->api_key), "%s", key_env);
         snprintf(cfg->provider_cfg.api_key, sizeof(cfg->provider_cfg.api_key), "%s", key_env);
@@ -924,7 +924,7 @@ bool hermes_config_load(hermes_config_t *cfg, const char *config_dir) {
 
     /* Env override for supports_vision */
     {
-        const char *sv_env = getenv("HERMES_SUPPORTS_VISION");
+        const char *sv_env = getenv("SLERMES_SUPPORTS_VISION");
         if (sv_env) {
             cfg->provider_cfg.supports_vision = (strcmp(sv_env, "1") == 0 ||
                                                   strcasecmp(sv_env, "true") == 0 ||
@@ -942,7 +942,7 @@ bool hermes_config_load(hermes_config_t *cfg, const char *config_dir) {
     }
     /* Env override for vision_overrides */
     {
-        const char *vo_env = getenv("HERMES_VISION_OVERRIDES");
+        const char *vo_env = getenv("SLERMES_VISION_OVERRIDES");
         if (vo_env) {
             strncpy(cfg->provider_cfg.vision_overrides, vo_env,
                     sizeof(cfg->provider_cfg.vision_overrides) - 1);
@@ -1074,7 +1074,7 @@ bool hermes_config_load(hermes_config_t *cfg, const char *config_dir) {
     const char *sig_num = yaml_get_string(doc, "gateway.signal.number");
     if (sig_num) snprintf(cfg->signal_number, sizeof(cfg->signal_number), "%s", sig_num);
     /* Generic per-platform config (mirrors Python's Dict[Platform, PlatformConfig]) */
-    hermes_config_load_platforms(doc);
+    slermes_config_load_platforms(doc);
     const char *proxy_h = yaml_get_string(doc, "proxy.https_proxy");
     if (proxy_h) snprintf(cfg->proxy_https, sizeof(cfg->proxy_https), "%s", proxy_h);
     const char *proxy_n = yaml_get_string(doc, "proxy.no_proxy");
@@ -1567,36 +1567,36 @@ bool hermes_config_load(hermes_config_t *cfg, const char *config_dir) {
 
     /* Auto-load profile if configured */
     if (cfg->agent.profile[0]) {
-        if (!hermes_config_load_profile(cfg, cfg->agent.profile, config_dir)) {
+        if (!slermes_config_load_profile(cfg, cfg->agent.profile, config_dir)) {
             fprintf(stderr, "Warning: profile '%s' not found in profiles/\\n", cfg->agent.profile);
         }
-        hermes_set_profile(cfg->agent.profile);
+        slermes_set_profile(cfg->agent.profile);
     }
 
     /* Environment overrides win over config.yaml.
      *
      * The env fallback above only runs when the YAML fails to parse, so with a
-     * valid config file present HERMES_MODEL / HERMES_PROVIDER / HERMES_BASE_URL
-     * / HERMES_API_KEY were silently ignored. The result was a config struct
+     * valid config file present SLERMES_MODEL / SLERMES_PROVIDER / SLERMES_BASE_URL
+     * / SLERMES_API_KEY were silently ignored. The result was a config struct
      * with empty provider and model, and the agent loop failed at the first hop
      * with "Stream drop: / after 0.0s" -- exiting 0 and reporting success while
-     * never contacting a provider. Hermes lets the environment override the
+     * never contacting a provider. Slermes lets the environment override the
      * file; so does this now. */
     {
         const char *e;
-        if ((e = getenv("HERMES_MODEL")) && e[0]) {
+        if ((e = getenv("SLERMES_MODEL")) && e[0]) {
             snprintf(cfg->model, sizeof(cfg->model), "%s", e);
             snprintf(cfg->provider_cfg.model, sizeof(cfg->provider_cfg.model), "%s", e);
         }
-        if ((e = getenv("HERMES_PROVIDER")) && e[0]) {
+        if ((e = getenv("SLERMES_PROVIDER")) && e[0]) {
             snprintf(cfg->provider, sizeof(cfg->provider), "%s", e);
             snprintf(cfg->provider_cfg.provider, sizeof(cfg->provider_cfg.provider), "%s", e);
         }
-        if ((e = getenv("HERMES_BASE_URL")) && e[0]) {
+        if ((e = getenv("SLERMES_BASE_URL")) && e[0]) {
             snprintf(cfg->base_url, sizeof(cfg->base_url), "%s", e);
             snprintf(cfg->provider_cfg.base_url, sizeof(cfg->provider_cfg.base_url), "%s", e);
         }
-        if ((e = getenv("HERMES_API_KEY")) && e[0]) {
+        if ((e = getenv("SLERMES_API_KEY")) && e[0]) {
             snprintf(cfg->api_key, sizeof(cfg->api_key), "%s", e);
             snprintf(cfg->provider_cfg.api_key, sizeof(cfg->provider_cfg.api_key), "%s", e);
         }

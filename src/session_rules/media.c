@@ -10,7 +10,7 @@
  * Standard-library-only Python logic: re patterns + pathlib PurePath rules.
  * Set results are emitted sorted (Python sorted(set)).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <strings.h>

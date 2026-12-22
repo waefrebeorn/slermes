@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: cliworktree_enter_new_worktree @ hermes_cli/cli_commands_worktree.py:enter_new_worktree
+/* PoP: cliworktree_enter_new_worktree @ slermes_cli/cli_commands_worktree.py:enter_new_worktree
  *
  * The observable decision of move_cli_workspace being accepted ("ok"), refused
  * by the gateway ("gateway_error"), or failing to chdir ("os_error"). For the

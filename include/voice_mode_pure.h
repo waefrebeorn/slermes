@@ -10,7 +10,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "hermes_json.h"  /* json_t (opaque struct) */
+#include "slermes_json.h"  /* json_t (opaque struct) */
 
 /* PoP: _is_nan @ tools/voice_mode.py:_is_nan */
 bool is_nan(double value);
@@ -37,7 +37,7 @@ bool is_wsl2_env(void);
 bool wsl_powershell_tts_available(void);
 
 /* PoP: voice_debug_enabled @ tools/voice_mode.py:voice_debug_enabled
- * True when HERMES_VOICE_DEBUG=1. */
+ * True when SLERMES_VOICE_DEBUG=1. */
 bool voice_debug_enabled(void);
 
 /* PoP: vad_log @ tools/voice_mode.py:vad_log

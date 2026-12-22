@@ -20,7 +20,7 @@
 #define NOC_W33_STANDALONE_9F791B_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -62,7 +62,7 @@ json_t *w33_standalone_9f791b_html_tag_present(const json_t *in);
 json_t *w33_standalone_9f791b_escape_markup(const json_t *in);
 
 /* _telegram_fallback_ips: in {configured, env: {name: value}} -> [ip, ...]:
- * [] when HERMES_TELEGRAM_DISABLE_FALLBACK_IPS opts out, else the normalized
+ * [] when SLERMES_TELEGRAM_DISABLE_FALLBACK_IPS opts out, else the normalized
  * configured IPv4s, else the seed list. */
 json_t *w33_standalone_9f791b_fallback_ips(const json_t *in);
 

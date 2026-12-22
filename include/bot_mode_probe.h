@@ -1,5 +1,5 @@
-#ifndef HERMES_BOT_MODE_PROBE_H
-#define HERMES_BOT_MODE_PROBE_H
+#ifndef SLERMES_BOT_MODE_PROBE_H
+#define SLERMES_BOT_MODE_PROBE_H
 
 #include <stddef.h>
 
@@ -10,8 +10,8 @@ extern "C" {
 /* Bot Mode roster probe — port of tools/bot_mode_probe.py.
  * Pure filesystem + YAML + SHA-256 logic. All functions never raise. */
 
-/* Resolve the agent's HERMES_HOME: explicit arg > HERMES_HOME env >
- * ~/.hermes > ~/.hermes. Writes into out (n bytes). Returns out. */
+/* Resolve the agent's SLERMES_HOME: explicit arg > SLERMES_HOME env >
+ * ~/.slermes > ~/.slermes. Writes into out (n bytes). Returns out. */
 const char *bot_mode_probe_resolve_home(const char *home, char *out, size_t n);
 
 /* Cached probe entry point — one filesystem pass per (home). */
@@ -42,4 +42,4 @@ void   bot_mode_probe_peers_free(char **names, size_t count);
 }
 #endif
 
-#endif /* HERMES_BOT_MODE_PROBE_H */
+#endif /* SLERMES_BOT_MODE_PROBE_H */

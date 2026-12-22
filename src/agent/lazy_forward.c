@@ -1,5 +1,5 @@
 /*
- * lazy_forward.c — C port of upstream Hermes agent/lazy_forward.py.
+ * lazy_forward.c — C port of upstream Slermes agent/lazy_forward.py.
  *
  * Python's forward() builds a closure whose only call-time-independent,
  * deterministic behaviour is the metadata it stamps on the forwarder:

@@ -3,12 +3,12 @@
  * Port of Python gateway/platforms/yuanbao.py.
  */
 
-#include "hermes_agent.h"
+#include "slermes_agent.h"
 #include "gateway/platforms/yuanbao_md.h"
 #include "gateway/platforms/yuanbao_proto.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_gateway_yuanbao.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_gateway_yuanbao.h"
 #include "websocket.h"
 #include "protobuf.h"
 #include <stdio.h>

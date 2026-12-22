@@ -1,5 +1,5 @@
-#ifndef HERMES_SKILL_AUDIT_H
-#define HERMES_SKILL_AUDIT_H
+#ifndef SLERMES_SKILL_AUDIT_H
+#define SLERMES_SKILL_AUDIT_H
 
 /*
  * skill_audit.h — AST-level deep audit for skill Python files.
@@ -9,7 +9,7 @@
  * access patterns in skill Python files. Findings are hints for human
  * review, not security verdicts.
  *
- * CLI equivalent: hermes skills audit --deep
+ * CLI equivalent: slermes skills audit --deep
  */
 
 #include <stdbool.h>
@@ -80,4 +80,4 @@ void skill_audit_format_report(const skill_audit_result_t *result,
 }
 #endif
 
-#endif /* HERMES_SKILL_AUDIT_H */
+#endif /* SLERMES_SKILL_AUDIT_H */

@@ -29,7 +29,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#include "hermes_json.h"              /* config_py_load_config_readonly via json */
+#include "slermes_json.h"              /* config_py_load_config_readonly via json */
 #include "port_config_py_helpers.h"  /* config_py_load_config_readonly */
 
 /* ── helpers ─────────────────────────────────────────────────────────────── */

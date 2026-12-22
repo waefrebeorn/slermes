@@ -1,5 +1,5 @@
 /*
- * mcp_tool_server_run.c — C home for upstream Hermes tools/mcp_tool_server_run.py.
+ * mcp_tool_server_run.c — C home for upstream Slermes tools/mcp_tool_server_run.py.
  * PoP: w12_mcptoolse_bdf454_reconnect_outcome @ tools/mcp_tool_server_run.py:MCPServerRunMixin._wait_for_reconnect_or_shutdown
  * PoP: w12_mcptoolse_bdf454_recycle_if_due @ tools/mcp_tool_server_run.py:MCPServerRunMixin._recycle_if_due
  *
@@ -7,7 +7,7 @@
  * Async waits / network transports stay in Python; only the pure post-wait
  * decision and the recycle latch decision are mirrored here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include "noc_w12_mcptoolse_bdf454.h"
 

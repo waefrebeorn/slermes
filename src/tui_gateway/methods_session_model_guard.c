@@ -1,11 +1,11 @@
 /*
  * methods_session_model_guard.c -- real C11 port of the composer overrides and
- * model x provider routing of upstream Hermes
+ * model x provider routing of upstream Slermes
  * tui_gateway/methods_session_model_guard.py.
  *
  * PoP: w21_methodsses_5b7963_str_or_empty @ tui_gateway/methods_session_model_guard.py:create_overrides
  * PoP: w21_methodsses_5b7963_truthy @ utils/env.py:is_truthy_value
- * PoP: w21_methodsses_5b7963_reasoning @ hermes_constants.py:parse_reasoning_effort
+ * PoP: w21_methodsses_5b7963_reasoning @ slermes_constants.py:parse_reasoning_effort
  * PoP: w21_methodsses_5b7963_service_tier @ agent/fast_mode.py:parse_exact_service_tier
  * PoP: w21_methodsses_5b7963_model_override @ tui_gateway/methods_session_model_guard.py:model_override_conflict
  * PoP: w21_methodsses_5b7963_create_overrides @ tui_gateway/methods_session_model_guard.py:create_overrides
@@ -13,7 +13,7 @@
  * `static_model_provider_conflict` (curated catalogs + difflib) is a different
  * module; this port decides the pair it is asked about and the override triple.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_methodsses_5b7963.h"
 
@@ -22,7 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* hermes_constants.py: VALID_REASONING_EFFORTS */
+/* slermes_constants.py: VALID_REASONING_EFFORTS */
 static const char *const MS_REASONING_EFFORTS[] = {
     "minimal", "low", "medium", "high", "xhigh", "max", "ultra", NULL
 };

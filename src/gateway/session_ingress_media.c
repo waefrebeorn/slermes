@@ -1,12 +1,12 @@
 /*
- * session_ingress_media.c — C port of upstream Hermes gateway/session_ingress_media.py.
+ * session_ingress_media.c — C port of upstream Slermes gateway/session_ingress_media.py.
  *
  * PoP: w17_sessioning_a01966_sniff_image_mime @ gateway/session_ingress_media.py:sniff_image_mime
  * PoP: w17_sessioning_a01966_admission_media_references @ gateway/session_ingress_media.py:admission_media_references
  */
 #include "noc_w17_sessioning_a01966.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 static int s_hexval(char c) { return slermes_hexval(c); }

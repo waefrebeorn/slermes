@@ -11,7 +11,7 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
@@ -123,9 +123,9 @@ int envl_u_build_provider_env_blocklist(const char *arg) {
     return 0;
 }
 
-/* PoP: envl_u_inject_context_hermes_home @ tools/environments/local.py:_inject_context_hermes_home */
-int envl_u_inject_context_hermes_home(const char *arg) {
-    /* Python: env["HERMES_HOME"] = override when set. Arg =
+/* PoP: envl_u_inject_context_slermes_home @ tools/environments/local.py:_inject_context_slermes_home */
+int envl_u_inject_context_slermes_home(const char *arg) {
+    /* Python: env["SLERMES_HOME"] = override when set. Arg =
      * "override\tenv_json" (override empty = no-op). */
     if (!arg || !*arg) { printf("0\n"); return 0; }
     const char *tab = strchr(arg, '\t');
@@ -140,7 +140,7 @@ int envl_u_inject_context_hermes_home(const char *arg) {
     size_t olen = (size_t)(tab - arg);
     if (olen >= sizeof(ov)) olen = sizeof(ov) - 1;
     memcpy(ov, arg, olen); ov[olen] = '\0';
-    json_set(env, "HERMES_HOME", json_string(ov));
+    json_set(env, "SLERMES_HOME", json_string(ov));
     char *s = json_dumps(env, 0);
     printf("%s\n", s ? s : "{}");
     free(s);
@@ -175,8 +175,8 @@ int envl_u_scrub_delegated_child_kanban_env(const char *arg) {
     return 0;
 }
 
-/* PoP: envl_hermes_subprocess_env @ tools/environments/local.py:hermes_subprocess_env */
-int envl_hermes_subprocess_env(const char *arg) {
+/* PoP: envl_slermes_subprocess_env @ tools/environments/local.py:slermes_subprocess_env */
+int envl_slermes_subprocess_env(const char *arg) {
     /* Python: 2-tier strip. Arg =
      * "inherit\tstate\tresult". */
     if (!arg || !*arg) { printf("{\n}\n"); return 0; }
@@ -197,7 +197,7 @@ int envl_u_find_bash(const char *arg) {
     const char *tab = strchr(arg, '\t');
     int state = arg[0] == '1';
     if (!state) { printf("/bin/sh\n"); return 0; }
-    printf("%s (which bash > /usr/bin/bash > /bin/bash > $SHELL > /bin/sh; Windows: HERMES_GIT_BASH_PATH + own PortableGit first)\n", tab ? tab + 1 : "");
+    printf("%s (which bash > /usr/bin/bash > /bin/bash > $SHELL > /bin/sh; Windows: SLERMES_GIT_BASH_PATH + own PortableGit first)\n", tab ? tab + 1 : "");
     return 0;
 }
 
@@ -277,7 +277,7 @@ int envl_u_git_bash_aslr_help(const char *arg) {
     printf("Reinstalling Git will not change the Windows mitigation policy. Open PowerShell as Administrator and run:\n");
     printf("$gitRoot = '%s'\n", git_root);
     printf("Get-Item \"$gitRoot\\bin\\bash.exe\", \"$gitRoot\\usr\\bin\\*.exe\" -ErrorAction SilentlyContinue | ForEach-Object { Set-ProcessMitigation -Name $_.FullName -Disable ForceRelocateImages }\n");
-    printf("Then restart Hermes. If the override is blocked or later re-applied, ask your Windows administrator to allow this per-program exception.\n");
+    printf("Then restart Slermes. If the override is blocked or later re-applied, ask your Windows administrator to allow this per-program exception.\n");
     return 0;
 }
 
@@ -328,17 +328,17 @@ int envl_u_find_shell(const char *arg) {
     return 0;
 }
 
-/* PoP: envl_u_resolve_hermes_bin_dir @ tools/environments/local.py:_resolve_hermes_bin_dir */
-int envl_u_resolve_hermes_bin_dir(const char *arg) {
-    /* Python: shutil.which("hermes") dir -> argv[0] dir (absolute hermes*
-     * executable) -> sys.executable dir with a hermes shim; None if none
+/* PoP: envl_u_resolve_slermes_bin_dir @ tools/environments/local.py:_resolve_slermes_bin_dir */
+int envl_u_resolve_slermes_bin_dir(const char *arg) {
+    /* Python: shutil.which("slermes") dir -> argv[0] dir (absolute slermes*
+     * executable) -> sys.executable dir with a slermes shim; None if none
      * is a real directory. Arg = "argv0\tsys_executable" (or empty). */
     const char *tab = arg ? strchr(arg, '\t') : NULL;
     const char *argv0 = tab ? arg : "";
     size_t a0len = tab ? (size_t)(tab - arg) : 0;
     const char *exe = tab ? tab + 1 : NULL;
     char *which = NULL;
-    FILE *fp = popen("command -v hermes 2>/dev/null", "r");
+    FILE *fp = popen("command -v slermes 2>/dev/null", "r");
     if (fp) {
         char buf[1024];
         if (fgets(buf, sizeof(buf), fp)) {
@@ -358,7 +358,7 @@ int envl_u_resolve_hermes_bin_dir(const char *arg) {
             memcpy(tmp, argv0, a0len); tmp[a0len] = '\0';
             const char *base = strrchr(tmp, '/');
             const char *bn = base ? base + 1 : tmp;
-            if (tmp[0] == '/' && (strcmp(bn, "hermes") == 0 || strncmp(bn, "hermes.", 7) == 0)
+            if (tmp[0] == '/' && (strcmp(bn, "slermes") == 0 || strncmp(bn, "slermes.", 7) == 0)
                 && access(tmp, F_OK) == 0) {
                 char *slash = strrchr(tmp, '/');
                 if (slash) { *slash = '\0'; cand = strdup(tmp); }
@@ -372,7 +372,7 @@ int envl_u_resolve_hermes_bin_dir(const char *arg) {
         if (slash) {
             *slash = '\0';
             char shim[1024];
-            snprintf(shim, sizeof(shim), "%s/hermes", tmp);
+            snprintf(shim, sizeof(shim), "%s/slermes", tmp);
             if (access(shim, F_OK) == 0) cand = strdup(tmp);
         }
     }
@@ -386,8 +386,8 @@ int envl_u_resolve_hermes_bin_dir(const char *arg) {
     return 0;
 }
 
-/* PoP: envl_u_prepend_hermes_bin_dir @ tools/environments/local.py:_prepend_hermes_bin_dir */
-int envl_u_prepend_hermes_bin_dir(const char *arg) {
+/* PoP: envl_u_prepend_slermes_bin_dir @ tools/environments/local.py:_prepend_slermes_bin_dir */
+int envl_u_prepend_slermes_bin_dir(const char *arg) {
     /* Python: prepend bin dir if missing. Arg = "bin_dir\texisting_path". */
     if (!arg || !*arg) { printf("\n"); return 0; }
     const char *tab = strchr(arg, '\t');
@@ -453,7 +453,7 @@ int envl_u_make_run_env(const char *arg) {
     const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
     int state = t1 && t1[1] == '1';
     if (!state) { printf("{}\n"); return 0; }
-    printf("run env built (%s vars: provider-stripped, sane PATH, git-bash dirs, hermes bin, session bridged)%s\n", t2 ? t2 + 1 : arg, (t2 && t2[1] == '1') ? " — kanban child scrub applied" : "");
+    printf("run env built (%s vars: provider-stripped, sane PATH, git-bash dirs, slermes bin, session bridged)%s\n", t2 ? t2 + 1 : arg, (t2 && t2[1] == '1') ? " — kanban child scrub applied" : "");
     return 0;
 }
 

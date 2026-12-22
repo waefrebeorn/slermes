@@ -14,7 +14,7 @@
 #include <string.h>
 
 /* Canonical operand-taking interpreter options, verbatim from
- * hermes_state_holders.py:39-42. */
+ * slermes_state_holders.py:39-42. */
 static const char *const LONG_OPS_WITH_OPERANDS[] = {
     "--check-hash-based-pycs", "--jit",
 };
@@ -23,7 +23,7 @@ static const char *const LONG_OPS_WITH_OPERANDS[] = {
  * source, or -1.
  *
  * Only interpreter options may precede ``-c``; the first non-option token ends
- * the option block (so ``python -m hermes_cli.main ...`` never matches). The
+ * the option block (so ``python -m slermes_cli.main ...`` never matches). The
  * walk is VALUE-AWARE: -X/-W/-Q and the two long options take a SEPARATE
  * operand, and an operand-taking letter in a short cluster consumes the rest of
  * the cluster as its attached value -- so ``-Xc`` is ``-X c``, not an

@@ -1,7 +1,7 @@
 #ifndef NOC_W7_APPROVALYOL_80B11C_H
 #define NOC_W7_APPROVALYOL_80B11C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,10 +1,10 @@
 /*
  * copilot_oauth.c — GitHub Copilot OAuth device code flow.
- * Port of Python hermes_cli/copilot_auth.py.
+ * Port of Python slermes_cli/copilot_auth.py.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

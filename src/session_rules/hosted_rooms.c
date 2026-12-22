@@ -1,5 +1,5 @@
 /*
- * hosted_rooms.c — C port of upstream Hermes session_rules/hosted_rooms.py.
+ * hosted_rooms.c — C port of upstream Slermes session_rules/hosted_rooms.py.
  *
  * PoP: w14_hostedroom_765f11_identifier @ session_rules/hosted_rooms.py:identifier
  * PoP: w14_hostedroom_765f11_bounded_int @ session_rules/hosted_rooms.py:bounded_int
@@ -13,7 +13,7 @@
  * {"error": "<message>"} so the differential oracle can compare them.
  */
 #include "noc_w14_hostedroom_765f11.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

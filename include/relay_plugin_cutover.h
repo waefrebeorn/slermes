@@ -1,7 +1,7 @@
 /*
- * relay_plugin_cutover.h — C11 port of hermes_cli/relay_plugin_cutover.py
+ * relay_plugin_cutover.h — C11 port of slermes_cli/relay_plugin_cutover.py
  *
- * Shared migration guards for Hermes' native NeMo Relay ownership.
+ * Shared migration guards for Slermes' native NeMo Relay ownership.
  */
 #ifndef SLERMES_RELAY_PLUGIN_CUTOVER_H
 #define SLERMES_RELAY_PLUGIN_CUTOVER_H
@@ -12,9 +12,9 @@
 extern "C" {
 #endif
 
-#define RELAY_PLUGINS_CONFIG_ENV "HERMES_NEMO_RELAY_PLUGINS_TOML"
+#define RELAY_PLUGINS_CONFIG_ENV "SLERMES_NEMO_RELAY_PLUGINS_TOML"
 
-/* legacy_relay_plugin_keys @ hermes_cli/relay_plugin_cutover.py:
+/* legacy_relay_plugin_keys @ slermes_cli/relay_plugin_cutover.py:
  * legacy_relay_plugin_keys — sorted removed Relay plugin identities present
  * in values. Returns a malloc'd array of malloc'd strings (sorted); caller
  * frees each + the array. */

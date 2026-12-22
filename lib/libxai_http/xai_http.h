@@ -1,5 +1,5 @@
-#ifndef HERMES_XAI_HTTP_H
-#define HERMES_XAI_HTTP_H
+#ifndef SLERMES_XAI_HTTP_H
+#define SLERMES_XAI_HTTP_H
 
 /*
  * xai_http.h — Shared helpers for direct xAI HTTP integrations.
@@ -10,8 +10,8 @@
  * (images, TTS, STT, etc.) outside the main provider framework.
  *
  * Resolution order:
- *   1. HERMES_XAI_API_KEY env var
- *   2. HERMES_XAI_BASE_URL env var (default: https://api.x.ai/v1)
+ *   1. SLERMES_XAI_API_KEY env var
+ *   2. SLERMES_XAI_BASE_URL env var (default: https://api.x.ai/v1)
  */
 
 #ifdef __cplusplus
@@ -21,13 +21,13 @@ extern "C" {
 #include <stdbool.h>
 
 #define XAI_DEFAULT_BASE_URL "https://api.x.ai/v1"
-#define XAI_USER_AGENT       "Hermes-Agent/0.14.1-wubu"
+#define XAI_USER_AGENT       "Slermes-Agent/0.14.1-wubu"
 #define XAI_API_KEY_MAX      256
 #define XAI_BASE_URL_MAX     256
 
 /**
  * Check if xAI credentials are available.
- * Returns true if HERMES_XAI_API_KEY env var is set and non-empty.
+ * Returns true if SLERMES_XAI_API_KEY env var is set and non-empty.
  */
 bool has_xai_credentials(void);
 
@@ -46,7 +46,7 @@ bool xai_get_api_key(char out_key[XAI_API_KEY_MAX]);
 void xai_get_base_url(char out_url[XAI_BASE_URL_MAX]);
 
 /**
- * Return the Hermes xAI User-Agent string.
+ * Return the Slermes xAI User-Agent string.
  * Returns a pointer to a static string — no allocation, no free needed.
  */
 const char *xai_user_agent(void);
@@ -55,4 +55,4 @@ const char *xai_user_agent(void);
 }
 #endif
 
-#endif /* HERMES_XAI_HTTP_H */
+#endif /* SLERMES_XAI_HTTP_H */

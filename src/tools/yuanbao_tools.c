@@ -1,5 +1,5 @@
 /*
- * yuanbao_tools.c — Yuanbao platform tools for Hermes C.
+ * yuanbao_tools.c — Yuanbao platform tools for Slermes C.
  * Implements yb_search_sticker (M05) and yb_send_sticker (M07).
  * MIT License — WuBu Slermes Project
  */
@@ -8,9 +8,9 @@
 /* PoP: Yuanbao tools (port of tools/yuanbao_tools) */
 
 #include "registry.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_gateway.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_gateway.h"
 #include "protobuf.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -360,7 +360,7 @@ static char *yb_send_sticker_handler(const char *args_json, const char *task_id)
             snprintf(to_uid, sizeof(to_uid), "%s", chat_id);
     } else {
         /* Try to get from session env */
-        const char *env_chat = getenv("HERMES_SESSION_CHAT_ID");
+        const char *env_chat = getenv("SLERMES_SESSION_CHAT_ID");
         if (env_chat && strncmp(env_chat, "direct:", 7) == 0)
             snprintf(to_uid, sizeof(to_uid), "%s", env_chat + 7);
         else if (env_chat)
@@ -705,25 +705,25 @@ void registry_init_yuanbao_tools(void) {
     registry_register_ex("yb_search_sticker",
         "Search Yuanbao built-in stickers by keyword. Returns matching stickers "
         "with their ID, name, description for use with yb_send_sticker.",
-        SEARCH_SCHEMA, "hermes-yuanbao", yb_search_sticker_handler);
+        SEARCH_SCHEMA, "slermes-yuanbao", yb_search_sticker_handler);
 
     registry_register_ex("yb_send_sticker",
         "Send a sticker to a yuanbao chat. Uses TIMFaceElem protocol. "
         "Use yb_search_sticker first to find the sticker you want.",
-        SEND_SCHEMA, "hermes-yuanbao", yb_send_sticker_handler);
+        SEND_SCHEMA, "slermes-yuanbao", yb_send_sticker_handler);
 
     /* M03: Query group info */
     registry_register_ex("yb_query_group_info",
         "Query Yuanbao group basic info including name, owner nickname, member count.",
-        QRY_GROUP_INFO_SCHEMA, "hermes-yuanbao", yb_query_group_info_handler);
+        QRY_GROUP_INFO_SCHEMA, "slermes-yuanbao", yb_query_group_info_handler);
 
     /* M04: Query group members */
     registry_register_ex("yb_get_group_member_list",
         "Query Yuanbao group member list with pagination (offset/limit).",
-        QRY_GROUP_MEMBERS_SCHEMA, "hermes-yuanbao", yb_get_group_member_list_handler);
+        QRY_GROUP_MEMBERS_SCHEMA, "slermes-yuanbao", yb_get_group_member_list_handler);
 
     /* M06: Send DM */
     registry_register_ex("yb_send_dm",
         "Send a direct message to a Yuanbao user. Provide user_id directly or resolve via name+group_code.",
-        SEND_DM_SCHEMA, "hermes-yuanbao", yb_send_dm_handler);
+        SEND_DM_SCHEMA, "slermes-yuanbao", yb_send_dm_handler);
 }

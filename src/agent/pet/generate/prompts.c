@@ -1,5 +1,5 @@
 /*
- * prompts.c -- real C11 port of the pure prompt builders of upstream Hermes
+ * prompts.c -- real C11 port of the pure prompt builders of upstream Slermes
  *   agent/pet/generate/prompts.py.
  *
  * PoP: w20_prompts_c0fcfd_style_hint @ agent/pet/generate/prompts.py:style_hint
@@ -13,7 +13,7 @@
  * prose contains travel as explicit UTF-8 hex escapes so this source stays pure
  * ASCII while the emitted prompt is identical to Python's.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_prompts_c0fcfd.h"
 

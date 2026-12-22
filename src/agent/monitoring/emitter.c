@@ -1,6 +1,6 @@
 /*
  * emitter.c -- real C11 port of the monitoring emitter queue/dispatch core of
- * upstream Hermes agent/monitoring/emitter.py.
+ * upstream Slermes agent/monitoring/emitter.py.
  *
  * PoP: w21_emitter_1f24b4_emit @ agent/monitoring/emitter.py:MonitoringEmitter.emit
  * PoP: w21_emitter_1f24b4_subscribe @ agent/monitoring/emitter.py:MonitoringEmitter.subscribe
@@ -15,7 +15,7 @@
  * _DRAIN_BATCH-1 more, fail-isolated subscribers, task_done) is what dispatch()
  * reproduces here.  `time.time_ns()` is the clock seam: callers pass now_ns.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_emitter_1f24b4.h"
 
 #include <stdlib.h>

@@ -1,6 +1,6 @@
 /*
  * port_update_receipt.h -- pure helpers ported from
- * hermes_cli/update_receipt.py.
+ * slermes_cli/update_receipt.py.
  *
  * The rest of the module is ContextVar plumbing and durable-filesystem
  * bookkeeping; those stay in Python.
@@ -27,7 +27,7 @@ char ***ur_str_records(const char *const *const *entries,
 char *ur_run_filename(const char *directory, const char *const *data,
                       const char *now, long default_pid);
 
-/* _launcher_correlation_id -- HERMES_UPDATE_CORRELATION_ID, stripped, or NULL
+/* _launcher_correlation_id -- SLERMES_UPDATE_CORRELATION_ID, stripped, or NULL
  * when absent/empty. `env` is a flat [key, value, ...] array; NULL reads the
  * live environment. Caller frees. */
 char *ur_launcher_corr_id(const char *const *env);

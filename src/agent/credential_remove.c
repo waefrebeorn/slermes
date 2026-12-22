@@ -61,26 +61,26 @@ void removal_result_free(removal_result_t *r) {
     removal_result_init(&result);
     removal_result_add_hint(&result, "Suppressed claude_code credential — it will not be re-seeded.");
     removal_result_add_hint(&result, "Note: Claude Code credentials still live in ~/.claude/.credentials.json");
-    removal_result_add_hint(&result, "Run `hermes auth add anthropic` to re-enable if needed.");
+    removal_result_add_hint(&result, "Run `slermes auth add anthropic` to re-enable if needed.");
     return result;
 }
 
 
-/* Port of Python agent/credential_sources.py:_remove_hermes_pkce(). */ removal_result_t remove_hermes_pkce(const char *provider, const char *source) {
+/* Port of Python agent/credential_sources.py:_remove_slermes_pkce(). */ removal_result_t remove_slermes_pkce(const char *provider, const char *source) {
     (void)provider; (void)source;
     removal_result_t result;
     removal_result_init(&result);
 
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return result;
 
     char path[1024];
-    snprintf(path, sizeof(path), "%s/.hermes/.anthropic_oauth.json", home);
+    snprintf(path, sizeof(path), "%s/.slermes/.anthropic_oauth.json", home);
 
     if (access(path, F_OK) == 0) {
         if (unlink(path) == 0) {
-            removal_result_add_cleaned(&result, "Cleared Hermes Anthropic OAuth credentials");
+            removal_result_add_cleaned(&result, "Cleared Slermes Anthropic OAuth credentials");
         } else {
             char hint[512];
             snprintf(hint, sizeof(hint), "Could not delete %s", path);
@@ -98,7 +98,7 @@ void removal_result_free(removal_result_t *r) {
     removal_result_init(&result);
     removal_result_add_hint(&result, "Suppressed qwen-cli credential — it will not be re-seeded.");
     removal_result_add_hint(&result, "Note: Qwen CLI credentials still live in ~/.qwen/oauth_creds.json");
-    removal_result_add_hint(&result, "Run `hermes auth add qwen-oauth` to re-enable if needed.");
+    removal_result_add_hint(&result, "Run `slermes auth add qwen-oauth` to re-enable if needed.");
     return result;
 }
 

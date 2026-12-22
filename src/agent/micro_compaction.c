@@ -1,5 +1,5 @@
 /*
- * micro_compaction.c — C port of upstream Hermes agent/micro_compaction.py.
+ * micro_compaction.c — C port of upstream Slermes agent/micro_compaction.py.
  *
  * PoP: w8_microcompac_666e99_is_summary_marker @ agent/micro_compaction.py:_is_summary_marker
  * PoP: w8_microcompac_666e99_is_micro_marker @ agent/micro_compaction.py:_is_micro_marker
@@ -14,7 +14,7 @@
  */
 #include "noc_w8_microcompac_666e99.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

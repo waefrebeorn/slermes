@@ -1,5 +1,5 @@
 /*
- * legacy_cli.c -- faithful C11 port of upstream Hermes agent/legacy_cli.py.
+ * legacy_cli.c -- faithful C11 port of upstream Slermes agent/legacy_cli.py.
  *
  * PoP: w6_legacycli_b0ce00_resolve @ agent/legacy_cli.py:main
  *

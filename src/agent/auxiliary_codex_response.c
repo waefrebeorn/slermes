@@ -1,5 +1,5 @@
 /*
- * auxiliary_codex_response.c — C port of upstream Hermes agent/auxiliary_codex_response.py.
+ * auxiliary_codex_response.c — C port of upstream Slermes agent/auxiliary_codex_response.py.
  *
  * PoP: w18_auxiliaryc_cbc55f_parse @ agent/auxiliary_codex_response.py:_parse_codex_final_response
  *

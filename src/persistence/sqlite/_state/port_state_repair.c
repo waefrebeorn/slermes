@@ -1,7 +1,7 @@
 /*
  * port_state_repair.c
  *
- * Pure helpers ported from hermes_state_repair.py (56 defs, previously 0
+ * Pure helpers ported from slermes_state_repair.py (56 defs, previously 0
  * ported).
  *
  *   sr_mask_volatile_header   <- mask_volatile_header
@@ -17,17 +17,17 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* hermes_state_repair.py:_FINGERPRINT_VOLATILE_HEADER_RANGES
+/* slermes_state_repair.py:_FINGERPRINT_VOLATILE_HEADER_RANGES
  * The file change counter (24-27) and the version-valid-for number (92-95) move
  * on ordinary commits, not on repair. */
 static const int SR_VOLATILE_RANGES[][2] = { { 24, 28 }, { 92, 96 } };
 #define SR_VOLATILE_N (sizeof(SR_VOLATILE_RANGES) / sizeof(SR_VOLATILE_RANGES[0]))
 
-/* hermes_state_repair.py:_DB_SIDECAR_SUFFIXES */
+/* slermes_state_repair.py:_DB_SIDECAR_SUFFIXES */
 static const char *const SR_SIDECAR_SUFFIXES[] = { "-wal", "-shm", "-journal" };
 #define SR_SIDECAR_N (sizeof(SR_SIDECAR_SUFFIXES) / sizeof(SR_SIDECAR_SUFFIXES[0]))
 
-/* hermes_state_repair.py:_REPAIR_BACKUP_MIN_FREE_BYTES (256 MiB) and
+/* slermes_state_repair.py:_REPAIR_BACKUP_MIN_FREE_BYTES (256 MiB) and
  * _REPAIR_BACKUP_FREE_FRACTION (2%). */
 #define SR_MIN_FREE_BYTES (256LL * 1024 * 1024)
 #define SR_FREE_FRACTION_NUM 2
@@ -38,7 +38,7 @@ static const char *const SR_SIDECAR_SUFFIXES[] = { "-wal", "-shm", "-journal" };
 #define SR_SQLITE_NOTADB 26
 
 /* ===========================================================================
- *  mask_volatile_header  (hermes_state_repair.py:mask_volatile_header)
+ *  mask_volatile_header  (slermes_state_repair.py:mask_volatile_header)
  *
  *      if len(head) < 96: return head
  *      buf = bytearray(head)
@@ -63,7 +63,7 @@ void sr_mask_volatile_header(unsigned char *head, size_t len)
 }
 
 /* ===========================================================================
- *  _repair_backup_headroom_bytes  (hermes_state_repair.py:_repair_backup_headroom_bytes)
+ *  _repair_backup_headroom_bytes  (slermes_state_repair.py:_repair_backup_headroom_bytes)
  *
  *      return max(_REPAIR_BACKUP_MIN_FREE_BYTES,
  *                 int(total_bytes * _REPAIR_BACKUP_FREE_FRACTION))
@@ -81,7 +81,7 @@ long long sr_backup_headroom(long long total_bytes)
 }
 
 /* ===========================================================================
- *  _repair_failure_consumes_attempt  (hermes_state_repair.py:_repair_failure_consumes_attempt)
+ *  _repair_failure_consumes_attempt  (slermes_state_repair.py:_repair_failure_consumes_attempt)
  *
  *      if not isinstance(exc, sqlite3.DatabaseError): return False
  *      if isinstance(error_code := getattr(exc, "sqlite_errorcode", None), int):
@@ -123,7 +123,7 @@ int sr_failure_consumes(int is_db_error, int error_code, const char *message)
 }
 
 /* ===========================================================================
- *  _sidecars  (hermes_state_repair.py:_sidecars)
+ *  _sidecars  (slermes_state_repair.py:_sidecars)
  *
  *      return (db_path.with_name(db_path.name + suffix)
  *              for suffix in _DB_SIDECAR_SUFFIXES)

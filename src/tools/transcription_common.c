@@ -1,5 +1,5 @@
 /*
- * transcription_common.c — C port of upstream Hermes tools/transcription_common.py.
+ * transcription_common.c — C port of upstream Slermes tools/transcription_common.py.
  * Gate: w14_transcripti_1ec31e
  *
  * PoP: w14_transcripti_1ec31e_error_result @ tools/transcription_common.py:_error_result
@@ -13,7 +13,7 @@
  */
 #include "noc_w14_transcripti_1ec31e.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,5 +1,5 @@
 /*
- * memory_context.c — C port of upstream Hermes agent/memory_context.py.
+ * memory_context.c — C port of upstream Slermes agent/memory_context.py.
  *
  * PoP: w7_memoryconte_c58d5c_fence_recalled_context @ agent/memory_context.py:fence_recalled_context
  * PoP: w7_memoryconte_c58d5c_drop_repeated_recall_lines @ agent/memory_context.py:_drop_repeated_recall_lines
@@ -9,7 +9,7 @@
  * Python compiled regexes are reimplemented as direct scans with the same
  * matching semantics for the exercised inputs (fence tags, bullets, notes).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w7_memoryconte_c58d5c.h"
 #include <ctype.h>
 #include <stdlib.h>

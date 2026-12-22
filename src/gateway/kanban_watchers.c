@@ -2,8 +2,8 @@
  * kanban_watchers.c — canonical C11 port of gateway/kanban_watchers.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <string.h>
 
 static bool g_kanban_lock_owned = false;

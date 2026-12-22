@@ -10,7 +10,7 @@
  * batch shaping -- which pair becomes an upload, which becomes a refused pair,
  * which alt text survives, and what each upload is named -- is pure and ported.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_adapterima_cff594.h"
 

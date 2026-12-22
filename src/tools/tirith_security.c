@@ -2,8 +2,8 @@
  * tirith_security.c — canonical C11 port of tools/tirith_security.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

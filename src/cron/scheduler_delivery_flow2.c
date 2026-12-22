@@ -34,8 +34,8 @@
 #include <stddef.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
-#include "hermes_scheduler_delivery_unloaded.h"
+#include "slermes_json.h"
+#include "slermes_scheduler_delivery_unloaded.h"
 
 typedef struct sd2_io_t {
     json_t *(*call)(struct sd2_io_t *io, const char *name, json_t *args);
@@ -650,9 +650,9 @@ static json_t *sd2_deliver_to_bot_chat(sd2_io_t *io, json_t *job, json_t *conten
     const char *plabel = sd2_truthy(profile) ? sd2_sval(profile) : "(own)";
     json_t *pending = NULL;
     /* `h` MUST be initialised here, before any `goto dtc_except`. It used to be declared further down, so the
-     * `get_hermes_home` raise path jumped over its initialisation and the cleanup block ran `if (h && h != pending)
+     * `get_slermes_home` raise path jumped over its initialisation and the cleanup block ran `if (h && h != pending)
      * json_free(h)` on an uninitialised stack slot -- measured as heap corruption (0xC0000374) surfacing later, at
-     * json_free() in main, on scheduler_delivery_flow2 case 77 (_deliver_to_bot_chat with get_hermes_home raising
+     * json_free() in main, on scheduler_delivery_flow2 case 77 (_deliver_to_bot_chat with get_slermes_home raising
      * SystemExit). Any real raise in that seam crashed the harness with rc=0xC0000409 and NO output; an empty
      * {"raise":{}} did not, which is what pointed at the raise-only path. */
     json_t *h = NULL;
@@ -664,7 +664,7 @@ static json_t *sd2_deliver_to_bot_chat(sd2_io_t *io, json_t *job, json_t *conten
     if (sd2_is_raise(message)) return message;
 
     /* --- try --- */
-    json_t *home = sd2_seam(io, "get_hermes_home", sd2_args());
+    json_t *home = sd2_seam(io, "get_slermes_home", sd2_args());
     if (sd2_is_raise(home)) { pending = home; goto dtc_except; }
     json_t *a1 = sd2_args(); json_set(a1, "profile", sd2_copy_or_null(profile));
     h = sd2_truthy(profile) ? sd2_seam(io, "get_profile_dir", a1) : NULL;

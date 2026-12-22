@@ -5,8 +5,8 @@
  * Reuses existing C subsystems via their opaque public APIs:
  *   - URL handling:  base64/url utilities, manual netloc strip
  *   - JSON:          libjson (json_parse/json_set/json_free, etc.)
- *   - i18n:          i18n_t / i18n_t_fmt (hermes_i18n.h)
- *   - logging:       hermes_log_* (hermes_log.h)
+ *   - i18n:          i18n_t / i18n_t_fmt (slermes_i18n.h)
+ *   - logging:       slermes_log_* (slermes_log.h)
  */
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
@@ -20,8 +20,8 @@
 #include <stdint.h>
 #include <pthread.h>
 
-#include "hermes_json.h"
-#include "hermes_i18n.h"
+#include "slermes_json.h"
+#include "slermes_i18n.h"
 #include "port_delegate_tool_ports.h"
 
 /* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
@@ -1637,7 +1637,7 @@ char *dlg_handle_control_action(const char *action, const char *subagent_id,
 /* PoP: dlg_get_worktree_isolation @ tools/delegate_tool_config.py:_get_worktree_isolation */
 /*
  *  delegation.worktree_isolation config flag (bool, default false). */
-__attribute__((weak)) int hermes_config_delegation_flag(const char *key, int dflt)
+__attribute__((weak)) int slermes_config_delegation_flag(const char *key, int dflt)
 {
     (void)key;
     return dflt;
@@ -1645,7 +1645,7 @@ __attribute__((weak)) int hermes_config_delegation_flag(const char *key, int dfl
 
 int dlg_get_worktree_isolation(void)
 {
-    return hermes_config_delegation_flag("worktree_isolation", 0) != 0;
+    return slermes_config_delegation_flag("worktree_isolation", 0) != 0;
 }
 
 /* Batch validation regexes (Python: _PLACEHOLDER_GOAL_RE / _TEMPLATE_MARKER_RE).

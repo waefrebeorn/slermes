@@ -1,4 +1,4 @@
-/* turn_tool_round.c — C home for upstream Hermes agent/turn_tool_round.py.
+/* turn_tool_round.c — C home for upstream Slermes agent/turn_tool_round.py.
  *
  * PoP: w7_turntoolro_tool_round_facts @ agent/turn_tool_round.py:stage_tool_call_message
  * The upstream stage_tool_call_message classifies each tool batch against the module
@@ -8,7 +8,7 @@
  * verdicts live in the turn loop; this module owns the exact pure decisions.
  */
 #include "noc_w7_turntoolro_99622f.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 static const char *const HOUSEKEEPING_TOOLS[] = {

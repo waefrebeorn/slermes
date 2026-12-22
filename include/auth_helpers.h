@@ -1,6 +1,6 @@
 /*
  * auth_helpers.h — Pure auth/secret helpers (faithful C11 port of the
- * testable core of hermes_cli/auth.py).
+ * testable core of slermes_cli/auth.py).
  *
  * Ports the self-contained logic only: secret validation, provider base-URL
  * resolution, retry-after parsing, ISO-timestamp / expiry / TTL logic,

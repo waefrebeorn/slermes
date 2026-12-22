@@ -2,7 +2,7 @@
  * Token acquisition (httpx POST) stays Python-side; every credential/token decision function is here. */
 #ifndef NOC_W19_GRAPHAUTH_31D6DA_H
 #define NOC_W19_GRAPHAUTH_31D6DA_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

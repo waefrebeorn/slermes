@@ -13,7 +13,7 @@
 
 #include "libjson/json.h"
 #include <sqlite3.h>
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "pairing.h"
 #include "gw_server_internals.h"
 
@@ -61,7 +61,7 @@ int gw_pairing_init(const char *profile)
 {
     extern pairing_store_t *pairing_store_open(const char *dir);
     /* store dir: <home>/profiles/<profile>/pairing or <home>/pairing */
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char dir[1400];
     if (profile && *profile)
         snprintf(dir, sizeof(dir), "%s/profiles/%s/pairing", home ? home : ".");
@@ -77,7 +77,7 @@ int gw_pairing_init(const char *profile)
 /* PoP: gw_pairing_profile @ plugins/platforms/weixin/adapter.py:profile */
 char *gw_pairing_profile(void)
 {
-    const char *p = getenv("HERMES_PROFILE");
+    const char *p = getenv("SLERMES_PROFILE");
     return strdup(p ? p : "");
 }
 
@@ -204,10 +204,10 @@ char *gw_rich_sent_key(const char *chat_id, const char *message_id)
 char *gw_rich_sent_lookup(const char *chat_id, const char *message_id)
 {
     if (!chat_id || !message_id) return NULL;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char path[1400];
     if (home) snprintf(path, sizeof(path), "%s/state/rich_sent.json", home);
-    else snprintf(path, sizeof(path), "%s/.hermes/state/rich_sent.json", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(path, sizeof(path), "%s/.slermes/state/rich_sent.json", getenv("HOME") ? getenv("HOME") : ".");
     FILE *fp = fopen(path, "r");
     if (!fp) return NULL;
     char buf[65536];
@@ -258,7 +258,7 @@ int gw_delivery_init(void)
     /* Startup sweep: clear terminal-state obligations past retention so the
      * fresh router instance starts from a clean obligation ledger. */
     long pruned = gw_delivery_ledger_prune(0.0, 0.0);
-    hermes_log(LOG_INFO, "delivery",
+    slermes_log(LOG_INFO, "delivery",
                "delivery router initialized (%ld stale obligations pruned)",
                pruned);
     return 0;
@@ -273,10 +273,10 @@ long gw_delivery_ledger_prune(double now, double retention_seconds)
     if (retention_seconds <= 0) retention_seconds = 7.0 * 24 * 3600;   /* _RETENTION_SECONDS */
     double cutoff = (now > 0 ? now : (double)time(NULL)) - retention_seconds;
 
-    const char *hh = getenv("HERMES_HOME");
+    const char *hh = getenv("SLERMES_HOME");
     char base[1024], dbp[1200];
     if (hh && *hh) snprintf(base, sizeof(base), "%s", hh);
-    else snprintf(base, sizeof(base), "%s/.hermes",
+    else snprintf(base, sizeof(base), "%s/.slermes",
                   getenv("HOME") ? getenv("HOME") : ".");
     snprintf(dbp, sizeof(dbp), "%s/state.db", base);
 
@@ -295,7 +295,7 @@ long gw_delivery_ledger_prune(double now, double retention_seconds)
     if (sqlite3_exec(db, sql, NULL, NULL, &err) == SQLITE_OK)
         pruned = (long)sqlite3_changes(db);
     else {
-        hermes_log(LOG_DEBUG, "delivery_ledger", "prune: %s", err ? err : "?");
+        slermes_log(LOG_DEBUG, "delivery_ledger", "prune: %s", err ? err : "?");
         sqlite3_free(err);
         err = NULL;
     }
@@ -307,7 +307,7 @@ long gw_delivery_ledger_prune(double now, double retention_seconds)
         "           updated_at ASC"
         "  LIMIT (SELECT MAX(COUNT(*) - 500, 0) FROM delivery_obligations))";
     if (sqlite3_exec(db, cap_sql, NULL, NULL, &err) != SQLITE_OK) {
-        hermes_log(LOG_DEBUG, "delivery_ledger", "cap: %s", err ? err : "?");
+        slermes_log(LOG_DEBUG, "delivery_ledger", "cap: %s", err ? err : "?");
         sqlite3_free(err);
         err = NULL;
     }

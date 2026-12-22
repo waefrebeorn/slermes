@@ -22,8 +22,8 @@
  * b) Are pure utilities small enough to live here.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 #include <string.h>
 #include <stdlib.h>
 
@@ -85,7 +85,7 @@ void* cli_agent_anthropic_adapter__to_oauth_wire_name(void* p1, void* p2, void* 
 void* cli_agent_anthropic_adapter_create_anthropic_message(void* p1, void* p2, void* p3, void* p4, void* p5)
 {
     (void)p1; (void)p2; (void)p3; (void)p4; (void)p5;
-    hermes_log(LOG_DEBUG, "anthropic_adapter",
+    slermes_log(LOG_DEBUG, "anthropic_adapter",
                "create_anthropic_message: dispatches to provider_anthropic "
                "(Python SDK call - use provider_anthropic_create_message in C)");
     return NULL;
@@ -132,14 +132,14 @@ bool anthropic_is_stream_unavailable_error(const char *error_msg) {
 
 
 /* === dissolved from ports_wrappers.c === */
-/* PoP: agent_anthropic_adapter_u_get_hermes_oauth_file @ agent/anthropic_credentials.py:_get_hermes_oauth_file */
-int agent_anthropic_adapter_u_get_hermes_oauth_file(const char *arg) {
-    /* Python: get_hermes_home() / ".anthropic_oauth.json". */
+/* PoP: agent_anthropic_adapter_u_get_slermes_oauth_file @ agent/anthropic_credentials.py:_get_slermes_oauth_file */
+int agent_anthropic_adapter_u_get_slermes_oauth_file(const char *arg) {
+    /* Python: get_slermes_home() / ".anthropic_oauth.json". */
     (void)arg;
-    const char *hh = getenv("HERMES_HOME");
+    const char *hh = getenv("SLERMES_HOME");
     char base[1024];
     if (hh && *hh) snprintf(base, sizeof(base), "%s", hh);
-    else snprintf(base, sizeof(base), "%s/.hermes", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(base, sizeof(base), "%s/.slermes", getenv("HOME") ? getenv("HOME") : ".");
     printf("%s/.anthropic_oauth.json\n", base);
     return 0;
 }

@@ -1,5 +1,5 @@
 /*
- * signal_format.c — C11 port of upstream Hermes
+ * signal_format.c — C11 port of upstream Slermes
  * plugins/platforms/signal/signal_format.py (gate w26_signalform_c7c246).
  *
  * PoP: w26_signalform_c7c246_utf16_len @ plugins/platforms/signal/signal_format.py:_utf16_len

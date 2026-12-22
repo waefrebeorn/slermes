@@ -1,23 +1,23 @@
-/* hermes_cli/gateway_launcher_viability.h -- whether a gateway service definition's launcher can start.
+/* slermes_cli/gateway_launcher_viability.h -- whether a gateway service definition's launcher can start.
  *
- * Port of hermes_cli/gateway_launcher_viability.py. A store-Python install runs its service through
- * <root>/.hermes/bin/hermes, which boots PM's bare interpreter and then
+ * Port of slermes_cli/gateway_launcher_viability.py. A store-Python install runs its service through
+ * <root>/.slermes/bin/slermes, which boots PM's bare interpreter and then
  * pm.environments.activate_dependencies. With no dependency environment committed for that root the
  * launcher exits 1 ("no dependency environment is committed for this install") and the supervisor's
  * restart policy turns that into an endless restart loop while the gateway never runs (#146481).
  *
  * The Python module reaches into five other modules (gateway, _launchers, pm.environments,
- * hermes_constants, pathlib); every one of those is a vtable entry here so the decision can be
+ * slermes_constants, pathlib); every one of those is a vtable entry here so the decision can be
  * measured without standing up an install.
  */
-#ifndef HERMES_GATEWAY_LAUNCHER_VIABILITY_H
-#define HERMES_GATEWAY_LAUNCHER_VIABILITY_H
+#ifndef SLERMES_GATEWAY_LAUNCHER_VIABILITY_H
+#define SLERMES_GATEWAY_LAUNCHER_VIABILITY_H
 
 #include <stdbool.h>
 #include <stddef.h>
 
 /* What `installation_command` names when a definition runs the store launcher (POSIX writers only). */
-#define GLV_STORE_LAUNCHER_SUFFIX "/.hermes/bin/hermes"
+#define GLV_STORE_LAUNCHER_SUFFIX "/.slermes/bin/slermes"
 
 /* Outcome of a call that can raise in Python. */
 typedef enum {
@@ -27,18 +27,18 @@ typedef enum {
 } glv_status;
 
 typedef struct {
-    /* hermes_cli.gateway */
+    /* slermes_cli.gateway */
     const char *(*project_root)(void);
-    const char *(*get_hermes_home)(void);
+    const char *(*get_slermes_home)(void);
     /* gw._system_service_identity(run_as_user) -> (username, group, home_dir, uid) */
     glv_status (*system_service_identity)(const char *run_as_user, char **username, char **group,
                                           char **home_dir, int *uid, char **err);
     /* gw._remap_path_for_user(str(root), home_dir) */
     char *(*remap_path_for_user)(const char *root, const char *home_dir);
-    /* gw._hermes_home_for_target_user(home_dir) */
-    char *(*hermes_home_for_target_user)(const char *home_dir);
+    /* gw._slermes_home_for_target_user(home_dir) */
+    char *(*slermes_home_for_target_user)(const char *home_dir);
 
-    /* hermes_cli._launchers.publishes_service_launcher(root) */
+    /* slermes_cli._launchers.publishes_service_launcher(root) */
     bool (*publishes_service_launcher)(const char *root);
 
     /* pm.environments */
@@ -55,9 +55,9 @@ typedef struct {
     bool (*path_is_dir)(const char *path);
     bool (*path_is_file)(const char *path);
 
-    /* hermes_constants.set_hermes_home_override / reset_hermes_home_override */
-    void *(*set_hermes_home_override)(const char *home);
-    void (*reset_hermes_home_override)(void *token);
+    /* slermes_constants.set_slermes_home_override / reset_slermes_home_override */
+    void *(*set_slermes_home_override)(const char *home);
+    void (*reset_slermes_home_override)(void *token);
 
     /* print(...) -- three lines of guidance go here. */
     void (*print)(const char *line);
@@ -65,7 +65,7 @@ typedef struct {
 
 typedef struct {
     char *root;         /* code root the launcher is published for */
-    char *home;         /* HERMES_HOME the launcher selects */
+    char *home;         /* SLERMES_HOME the launcher selects */
     bool  has_owner;
     int   owner_uid;
     char *owner_username;
@@ -89,4 +89,4 @@ bool glv_refuse_unbootable_launcher_write(const glv_deps_t *deps, const char *de
 /* Frees a scope's strings. */
 void glv_scope_free(glv_scope_t *scope);
 
-#endif /* HERMES_GATEWAY_LAUNCHER_VIABILITY_H */
+#endif /* SLERMES_GATEWAY_LAUNCHER_VIABILITY_H */

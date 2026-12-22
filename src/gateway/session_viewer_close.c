@@ -1,5 +1,5 @@
 /*
- * session_viewer_close.c — C port of upstream Hermes gateway/session_viewer_close.py.
+ * session_viewer_close.c — C port of upstream Slermes gateway/session_viewer_close.py.
  *
  * PoP: w16_sessionvie_e7b625_seconds @ gateway/session_viewer_close.py:_seconds
  * PoP: w16_sessionvie_e7b625_section @ gateway/session_viewer_close.py:_section
@@ -8,7 +8,7 @@
  * PoP: w16_sessionvie_e7b625_is_orphan_reason @ gateway/session_viewer_close.py:ORPHAN_REASONS
  */
 #include "noc_w16_sessionvie_e7b625.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

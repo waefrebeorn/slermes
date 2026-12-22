@@ -24,10 +24,10 @@ static char *lowerdup(const char *s) {
 /* PoP: i18_locales_dir @ agent/i18n.py:_locales_dir */
 char *i18_locales_dir(void) {
     /* Python: locale yaml dir; first existing wins. */
-    const char *h = getenv("HERMES_HOME");
+    const char *h = getenv("SLERMES_HOME");
     char *a = NULL, *b = NULL;
     if (h && *h) asprintf(&a, "%s/locales", h);
-    else asprintf(&a, "%s/.hermes/locales", getenv("HOME") ? getenv("HOME") : ".");
+    else asprintf(&a, "%s/.slermes/locales", getenv("HOME") ? getenv("HOME") : ".");
     asprintf(&b, "locales");
     if (a && access(a, F_OK) == 0) { free(b); return a; }
     if (b && access(b, F_OK) == 0) { free(a); return b; }
@@ -105,7 +105,7 @@ int i18_reset_language_cache(void) {
 /* PoP: i18_get_language @ agent/i18n.py:get_language */
 char *i18_get_language(const char *config_yaml) {
     /* Python: env > config > default. */
-    const char *env = getenv("HERMES_LANG");
+    const char *env = getenv("SLERMES_LANG");
     if (env && *env) return i18_normalize_lang(env);
     char *cfg = i18_config_language_cached(config_yaml);
     if (cfg) {

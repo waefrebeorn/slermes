@@ -1,5 +1,5 @@
 /*
- * send_targets.c — faithful C11 port of upstream Hermes
+ * send_targets.c — faithful C11 port of upstream Slermes
  * plugins/platforms/matrix/send_targets.py (gate mstarget).
  * PoP: mstarget_parse_send_target @ plugins/platforms/matrix/send_targets.py:_parse_send_target
  */

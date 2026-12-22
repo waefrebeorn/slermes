@@ -1,6 +1,6 @@
 /*
- * gateway_migrate_flow2.c — hermes_cli/gateway_migrate.py UNCLAIMED remainder
- * (LIVE authority: the upstream/hermes_cli/gateway_migrate.py).
+ * gateway_migrate_flow2.c — slermes_cli/gateway_migrate.py UNCLAIMED remainder
+ * (LIVE authority: the upstream/slermes_cli/gateway_migrate.py).
  *
  * Second-wave FLOW port. gateway_migrate_flow (flow1) owns the manifest/resume
  * leaves, the ownership probe, the preflight, the bring-up ladder, the removal
@@ -91,7 +91,7 @@
  *   plan_expected_served        plan.expected_served_names       {}
  *   apply_migration             apply_migration(plan, served_wait=) {plan, served_wait}
  *   profiles_to_serve           profiles.profiles_to_serve(...)  {multiplex, include_parked?|include_standalone?}
- *   profile_name_for_home       hermes_constants.profile_name_for_home(home) {home}
+ *   profile_name_for_home       slermes_constants.profile_name_for_home(home) {home}
  *   bring_root_slot_up          gateway_multiplex_s6.bring_root_slot_up() {}
  *   park_named_slot             gateway_multiplex_s6.park_named_slot(name) {name}
  *   running_under_s6            gw._running_under_s6()           {}
@@ -145,7 +145,7 @@
 #include "json.h"
 
 #define GM2_MANIFEST_NAME "gateway_migration.json"
-#define GM2_MIGRATE_COMMAND "hermes gateway migrate --multiplex"
+#define GM2_MIGRATE_COMMAND "slermes gateway migrate --multiplex"
 #define GM2_SERVED_WAIT 90.0
 
 /* ── JSON / Python-value helpers ── */
@@ -512,7 +512,7 @@ static json_t *gm2_cm_finish(const gm2_seams_t *s, const char *exit_name,
 
 /* ════════════════════════ ported functions ════════════════════════ */
 
-/* PoP: gm2_flow_profile_homes @ hermes_cli/gateway_migrate.py:_profile_homes */
+/* PoP: gm2_flow_profile_homes @ slermes_cli/gateway_migrate.py:_profile_homes */
 json_t *gm2_flow_profile_homes(const gm2_seams_t *s) {
     json_t *a = gm2_args0();
     gm2_aset_b(a, "multiplex", true);
@@ -547,7 +547,7 @@ json_t *gm2_flow_profile_homes(const gm2_seams_t *s) {
     return out;
 }
 
-/* PoP: gm2_flow_gateway_identity @ hermes_cli/gateway_migrate.py:_gateway_identity */
+/* PoP: gm2_flow_gateway_identity @ slermes_cli/gateway_migrate.py:_gateway_identity */
 json_t *gm2_flow_gateway_identity(const char *home, const json_t *pid,
                                   const json_t *services, const gm2_seams_t *s) {
     json_t *a = gm2_args0();
@@ -557,7 +557,7 @@ json_t *gm2_flow_gateway_identity(const char *home, const json_t *pid,
     return gm2_scall(s, "gateway_identity", a);
 }
 
-/* PoP: gm2_flow_windows_task_installed @ hermes_cli/gateway_migrate.py:_windows_task_installed */
+/* PoP: gm2_flow_windows_task_installed @ slermes_cli/gateway_migrate.py:_windows_task_installed */
 json_t *gm2_flow_windows_task_installed(const gm2_seams_t *s) {
     json_t *r1 = gm2_scall(s, "is_task_registered", gm2_args0());
     if (gm2_is_raise(r1)) {
@@ -576,7 +576,7 @@ json_t *gm2_flow_windows_task_installed(const gm2_seams_t *s) {
     return ret;
 }
 
-/* PoP: gm2_flow_systemd_service_user @ hermes_cli/gateway_migrate.py:_systemd_service_user */
+/* PoP: gm2_flow_systemd_service_user @ slermes_cli/gateway_migrate.py:_systemd_service_user */
 json_t *gm2_flow_systemd_service_user(const char *home, const json_t *services,
                                       const gm2_seams_t *s) {
     json_t *target = json_array();
@@ -603,7 +603,7 @@ json_t *gm2_flow_systemd_service_user(const char *home, const json_t *services,
     return gm2_cm_finish(s, "home_env_exit", home, r);
 }
 
-/* PoP: gm2_flow_s6_slot_op @ hermes_cli/gateway_migrate.py:_s6_slot_op */
+/* PoP: gm2_flow_s6_slot_op @ slermes_cli/gateway_migrate.py:_s6_slot_op */
 json_t *gm2_flow_s6_slot_op(const char *verb, const char *home, const gm2_seams_t *s) {
     json_t *a = gm2_args0(); gm2_aset_s(a, "home", home);
     json_t *pn = gm2_scall(s, "profile_name_for_home", a);
@@ -631,7 +631,7 @@ json_t *gm2_flow_s6_slot_op(const char *verb, const char *home, const gm2_seams_
     return NULL;
 }
 
-/* PoP: gm2_flow_service_op @ hermes_cli/gateway_migrate.py:_service_op */
+/* PoP: gm2_flow_service_op @ slermes_cli/gateway_migrate.py:_service_op */
 json_t *gm2_flow_service_op(const char *kind, bool system, const char *verb,
                             const char *home, const char *run_as_user,
                             const gm2_seams_t *s) {
@@ -702,7 +702,7 @@ json_t *gm2_flow_service_op(const char *kind, bool system, const char *verb,
     return gm2_cm_finish(s, "home_env_exit", home, r);
 }
 
-/* PoP: gm2_flow_stop_gateway_process @ hermes_cli/gateway_migrate.py:_stop_gateway_process */
+/* PoP: gm2_flow_stop_gateway_process @ slermes_cli/gateway_migrate.py:_stop_gateway_process */
 json_t *gm2_flow_stop_gateway_process(const char *home, const gm2_seams_t *s) {
     json_t *a = gm2_args0(); gm2_aset_s(a, "home", home);
     json_t *r = gm2_scall(s, "profiles_stop_gateway_process", a);
@@ -711,7 +711,7 @@ json_t *gm2_flow_stop_gateway_process(const char *home, const gm2_seams_t *s) {
     return NULL;
 }
 
-/* PoP: gm2_flow_spawn_detached_gateway @ hermes_cli/gateway_migrate.py:_spawn_detached_gateway */
+/* PoP: gm2_flow_spawn_detached_gateway @ slermes_cli/gateway_migrate.py:_spawn_detached_gateway */
 json_t *gm2_flow_spawn_detached_gateway(const char *home, const gm2_seams_t *s) {
     json_t *en = gm2_home_env_enter(s, home);
     GM2_PROP(en);
@@ -719,7 +719,7 @@ json_t *gm2_flow_spawn_detached_gateway(const char *home, const gm2_seams_t *s) 
     return gm2_cm_finish(s, "home_env_exit", home, r);
 }
 
-/* PoP: gm2_flow_read_multiplex_flag @ hermes_cli/gateway_migrate.py:_read_multiplex_flag */
+/* PoP: gm2_flow_read_multiplex_flag @ slermes_cli/gateway_migrate.py:_read_multiplex_flag */
 json_t *gm2_flow_read_multiplex_flag(const char *default_home, const gm2_seams_t *s) {
     json_t *a = gm2_args0();
     /* LIVE wraps default_home in Path(...) and forwards its .as_posix(); the
@@ -735,7 +735,7 @@ json_t *gm2_flow_read_multiplex_flag(const char *default_home, const gm2_seams_t
     return ret;
 }
 
-/* PoP: gm2_flow_write_multiplex_flag @ hermes_cli/gateway_migrate.py:_write_multiplex_flag */
+/* PoP: gm2_flow_write_multiplex_flag @ slermes_cli/gateway_migrate.py:_write_multiplex_flag */
 json_t *gm2_flow_write_multiplex_flag(const char *default_home, bool value,
                                       const gm2_seams_t *s) {
     char *path = gm2_path_join(default_home, "config.yaml");
@@ -769,7 +769,7 @@ json_t *gm2_flow_write_multiplex_flag(const char *default_home, bool value,
     return NULL;
 }
 
-/* PoP: gm2_flow_credential_probe @ hermes_cli/gateway_migrate.py:_credential_probe */
+/* PoP: gm2_flow_credential_probe @ slermes_cli/gateway_migrate.py:_credential_probe */
 json_t *gm2_flow_credential_probe(const json_t *pc) {
     const json_t *extra = json_obj_get(pc, "extra");
     if (gm2_jtruth(extra) && !gm2_is_obj(extra))
@@ -788,7 +788,7 @@ json_t *gm2_flow_credential_probe(const json_t *pc) {
     return out;
 }
 
-/* PoP: gm2_flow_credential_claims @ hermes_cli/gateway_migrate.py:_credential_claims */
+/* PoP: gm2_flow_credential_claims @ slermes_cli/gateway_migrate.py:_credential_claims */
 json_t *gm2_flow_credential_claims(const json_t *config, const gm2_seams_t *s) {
     const json_t *platforms = json_obj_get(config, "platforms");
     if (!gm2_is_obj(platforms))
@@ -817,7 +817,7 @@ json_t *gm2_flow_credential_claims(const json_t *config, const gm2_seams_t *s) {
     return claims;
 }
 
-/* PoP: gm2_flow_credential_key_names @ hermes_cli/gateway_migrate.py:_credential_key_names */
+/* PoP: gm2_flow_credential_key_names @ slermes_cli/gateway_migrate.py:_credential_key_names */
 json_t *gm2_flow_credential_key_names(const char *platform_value, const gm2_seams_t *s) {
     json_t *r = gm2_scall(s, "credential_env_keys", gm2_args0());
     GM2_PROP(r);
@@ -853,7 +853,7 @@ json_t *gm2_flow_credential_key_names(const char *platform_value, const gm2_seam
     return ret;
 }
 
-/* PoP: gm2_flow_duplicate_credential_lines @ hermes_cli/gateway_migrate.py:duplicate_credential_lines */
+/* PoP: gm2_flow_duplicate_credential_lines @ slermes_cli/gateway_migrate.py:duplicate_credential_lines */
 json_t *gm2_flow_duplicate_credential_lines(const json_t *configs, const gm2_seams_t *s) {
     json_t *owners = json_object();
     json_t *lines = json_array();
@@ -896,7 +896,7 @@ json_t *gm2_flow_duplicate_credential_lines(const json_t *configs, const gm2_sea
     return lines;
 }
 
-/* PoP: gm2_flow_duplicate_credential_findings @ hermes_cli/gateway_migrate.py:duplicate_credential_findings */
+/* PoP: gm2_flow_duplicate_credential_findings @ slermes_cli/gateway_migrate.py:duplicate_credential_findings */
 json_t *gm2_flow_duplicate_credential_findings(const gm2_seams_t *s) {
     json_t *en = gm2_scall(s, "multiplex_read_enter", gm2_args0());
     GM2_PROP(en);
@@ -934,7 +934,7 @@ json_t *gm2_flow_duplicate_credential_findings(const gm2_seams_t *s) {
     return result;
 }
 
-/* PoP: gm2_flow_check_duplicate_credentials @ hermes_cli/gateway_migrate.py:_check_duplicate_credentials */
+/* PoP: gm2_flow_check_duplicate_credentials @ slermes_cli/gateway_migrate.py:_check_duplicate_credentials */
 json_t *gm2_flow_check_duplicate_credentials(json_t *plan, const json_t *configs,
                                              const gm2_seams_t *s) {
     json_t *pairs = json_array();
@@ -990,7 +990,7 @@ static json_t *gm2_listener_extra(const json_t *default_cfg, const char *pv) {
     return json_object();
 }
 
-/* PoP: gm2_flow_listener_url @ hermes_cli/gateway_migrate.py:_listener_url */
+/* PoP: gm2_flow_listener_url @ slermes_cli/gateway_migrate.py:_listener_url */
 json_t *gm2_flow_listener_url(const json_t *default_cfg, const char *platform_value,
                               const char *profile, const gm2_seams_t *s) {
     json_t *extra = gm2_listener_extra(default_cfg, platform_value);
@@ -1018,7 +1018,7 @@ json_t *gm2_flow_listener_url(const json_t *default_cfg, const char *platform_va
     return ret;
 }
 
-/* PoP: gm2_flow_check_secondary_port_binders @ hermes_cli/gateway_migrate.py:_check_secondary_port_binders */
+/* PoP: gm2_flow_check_secondary_port_binders @ slermes_cli/gateway_migrate.py:_check_secondary_port_binders */
 json_t *gm2_flow_check_secondary_port_binders(json_t *plan, const json_t *configs,
                                               const gm2_seams_t *s) {
     const json_t *default_cfg = json_obj_get(configs, "default");
@@ -1040,7 +1040,7 @@ json_t *gm2_flow_check_secondary_port_binders(json_t *plan, const json_t *config
                 if (!gm2_jtruth(enabled)) continue;
                 const json_t *extra = json_obj_get(pc, "extra");
                 if (!extra) { err = gm2_raise_attr(pc, "extra"); break; }
-                /* hermes_cli/gateway_migrate.py:617-618 --
+                /* slermes_cli/gateway_migrate.py:617-618 --
                  *     if not platform_binds_port(platform.value, platform_config.extra,
                  *                                home=profile.home,
                  *                                discover=not profile_is_parked(profile.home)):
@@ -1095,7 +1095,7 @@ json_t *gm2_flow_check_secondary_port_binders(json_t *plan, const json_t *config
     return NULL;
 }
 
-/* PoP: gm2_flow_load_profile_configs @ hermes_cli/gateway_migrate.py:_load_profile_configs */
+/* PoP: gm2_flow_load_profile_configs @ slermes_cli/gateway_migrate.py:_load_profile_configs */
 json_t *gm2_flow_load_profile_configs(json_t *plan, const gm2_seams_t *s) {
     json_t *en = gm2_scall(s, "multiplex_read_enter", gm2_args0());
     GM2_PROP(en);
@@ -1129,7 +1129,7 @@ json_t *gm2_flow_load_profile_configs(json_t *plan, const gm2_seams_t *s) {
     return gm2_cm_finish(s, "multiplex_read_exit", NULL, result);
 }
 
-/* PoP: gm2_flow_plan_tail @ hermes_cli/gateway_migrate.py:_plan_tail */
+/* PoP: gm2_flow_plan_tail @ slermes_cli/gateway_migrate.py:_plan_tail */
 json_t *gm2_flow_plan_tail(const json_t *plan, const gm2_seams_t *s) {
     json_t *lines = json_array();
     const json_t *blockers = json_obj_get(plan, "blockers");
@@ -1170,7 +1170,7 @@ json_t *gm2_flow_plan_tail(const json_t *plan, const gm2_seams_t *s) {
     return lines;
 }
 
-/* PoP: gm2_flow_format_update_warning @ hermes_cli/gateway_migrate.py:format_update_warning */
+/* PoP: gm2_flow_format_update_warning @ slermes_cli/gateway_migrate.py:format_update_warning */
 json_t *gm2_flow_format_update_warning(const json_t *plan, const json_t *auto_blockers) {
     json_t *lines = json_array();
     gm2_arr_append_str(lines, "⚠ Your profiles each run their own gateway. A single multiplexed gateway is the recommended");
@@ -1190,11 +1190,11 @@ json_t *gm2_flow_format_update_warning(const json_t *plan, const json_t *auto_bl
     }
     char *line = gm2_xsf("  After fixing the above, run:  %s", GM2_MIGRATE_COMMAND);
     gm2_arr_append_str(lines, line); free(line);
-    gm2_arr_append_str(lines, "  (`hermes update` will migrate automatically once nothing blocks it.)");
+    gm2_arr_append_str(lines, "  (`slermes update` will migrate automatically once nothing blocks it.)");
     return lines;
 }
 
-/* PoP: gm2_flow_host_supports_migration @ hermes_cli/gateway_migrate.py:_host_supports_migration */
+/* PoP: gm2_flow_host_supports_migration @ slermes_cli/gateway_migrate.py:_host_supports_migration */
 json_t *gm2_flow_host_supports_migration(const gm2_seams_t *s) {
     json_t *r = gm2_scall(s, "running_under_s6", gm2_args0());
     GM2_PROP(r);
@@ -1231,7 +1231,7 @@ json_t *gm2_flow_host_supports_migration(const gm2_seams_t *s) {
     return ret;
 }
 
-/* PoP: gm2_flow_build_migration_plan @ hermes_cli/gateway_migrate.py:build_migration_plan */
+/* PoP: gm2_flow_build_migration_plan @ slermes_cli/gateway_migrate.py:build_migration_plan */
 json_t *gm2_flow_build_migration_plan(const gm2_seams_t *s) {
     json_t *dh = gm2_scall(s, "default_home", gm2_args0());
     GM2_PROP(dh);
@@ -1351,7 +1351,7 @@ json_t *gm2_flow_build_migration_plan(const gm2_seams_t *s) {
     if (gm2_is_raise(ab)) { json_free(plan); return ab; }
     if (gm2_is_arr(ab)) {
         for (size_t i = 0; i < ab->c.count; i++) {
-            char *line = gm2_xsf("Not migrated automatically by `hermes update`: %s",
+            char *line = gm2_xsf("Not migrated automatically by `slermes update`: %s",
                                  gm2_jstr(ab->c.items[i]) ? gm2_jstr(ab->c.items[i]) : "");
             gm2_arr_append_str(gm2_plan_notices(plan), line);
             free(line);
@@ -1364,7 +1364,7 @@ json_t *gm2_flow_build_migration_plan(const gm2_seams_t *s) {
     return plan;
 }
 
-/* PoP: gm2_flow_format_plan @ hermes_cli/gateway_migrate.py:format_plan */
+/* PoP: gm2_flow_format_plan @ slermes_cli/gateway_migrate.py:format_plan */
 json_t *gm2_flow_format_plan(const json_t *plan, bool dry_run, const gm2_seams_t *s) {
     const char *home = gm2_jstr(json_obj_get(plan, "default_home"));
     if (!home) home = "";
@@ -1539,7 +1539,7 @@ json_t *gm2_flow_format_plan(const json_t *plan, bool dry_run, const gm2_seams_t
     return lines;
 }
 
-/* PoP: gm2_flow_cmd_migrate @ hermes_cli/gateway_migrate.py:cmd_migrate */
+/* PoP: gm2_flow_cmd_migrate @ slermes_cli/gateway_migrate.py:cmd_migrate */
 json_t *gm2_flow_cmd_migrate(const json_t *args, const gm2_seams_t *s) {
     const json_t *backends = json_obj_get(args, "backends");
     if (gm2_jtruth(backends)) {
@@ -1636,7 +1636,7 @@ json_t *gm2_flow_cmd_migrate(const json_t *args, const gm2_seams_t *s) {
     return gm2_raise_obj("SystemExit", code);
 }
 
-/* PoP: gm2_flow_maybe_auto_migrate_after_update @ hermes_cli/gateway_migrate.py:maybe_auto_migrate_after_update */
+/* PoP: gm2_flow_maybe_auto_migrate_after_update @ slermes_cli/gateway_migrate.py:maybe_auto_migrate_after_update */
 json_t *gm2_flow_maybe_auto_migrate_after_update(const gm2_seams_t *s) {
     json_t *hs = gm2_flow_host_supports_migration(s);
     GM2_PROP(hs);

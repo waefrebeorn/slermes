@@ -6,7 +6,7 @@
  * PoP: w16_credential_33d75e_plugin_row_is_expiring @ agent/credential_pool_plugin.py:plugin_row_is_expiring
  * PoP: w16_credential_33d75e_apply_plugin_refresh_result @ agent/credential_pool_plugin.py:apply_plugin_refresh_result
  *
- * The AuthError grant-dead code set mirrors hermes_cli.auth._OAUTH_GRANT_DEAD_CODES.
+ * The AuthError grant-dead code set mirrors slermes_cli.auth._OAUTH_GRANT_DEAD_CODES.
  * The `now` clock is injected (Python reads time.time()); field names mirror
  * dataclasses.fields(PooledCredential) minus {"provider","extra"}.
  */

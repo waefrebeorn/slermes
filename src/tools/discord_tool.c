@@ -1,6 +1,6 @@
 #include "crypto.h"
 /*
- * discord_tool.c — real C11 port of upstream Hermes tools/discord_tool.py.
+ * discord_tool.c — real C11 port of upstream Slermes tools/discord_tool.py.
  *
  * PoP: discordtool_validate_snowflake @ tools/discord_tool.py:_validate_snowflake
  * PoP: discordtool_channel_type_name @ tools/discord_tool.py:_channel_type_name

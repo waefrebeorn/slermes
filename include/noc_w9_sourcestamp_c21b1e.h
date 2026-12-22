@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w9_sourcestamp_c21b1e_write_source_stamp @ hermes_cli/source_stamp.py:write_source_stamp
+/* PoP: w9_sourcestamp_c21b1e_write_source_stamp @ slermes_cli/source_stamp.py:write_source_stamp
  *
  * Pure decision layer of write_source_stamp(): the stamp dict built from the
  * identity that _git_version_info() would have returned.  The git walk, the
@@ -31,7 +31,7 @@ struct json_t *w9_sourcestamp_c21b1e_write_source_stamp(
     const char *built_at,
     int adopted);
 
-/* PoP: w9_sourcestamp_c21b1e_bootstrap_receipt_key @ hermes_cli/source_stamp.py:BOOTSTRAP_RECEIPT
+/* PoP: w9_sourcestamp_c21b1e_bootstrap_receipt_key @ slermes_cli/source_stamp.py:BOOTSTRAP_RECEIPT
  * The module constant BOOTSTRAP_RECEIPT, returned as a JSON string. */
 struct json_t *w9_sourcestamp_c21b1e_bootstrap_receipt_key(void);
 

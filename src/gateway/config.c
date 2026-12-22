@@ -15,10 +15,10 @@
 #define _POSIX_C_SOURCE 200809L
 #endif
 
-#include "hermes_json.h"
-#include "hermes_gateway_core.h"
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_gateway_core.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 #include <string.h>
 #include <strings.h>
 #include <stdlib.h>
@@ -27,7 +27,7 @@
 #include <dirent.h>
 #include <sys/stat.h>
 
-#define HERMES_LOG_WARN LOG_WARNING
+#define SLERMES_LOG_WARN LOG_WARNING
 
 /* ================================================================
  *  Coercion helpers (Port of Python gateway/config.py)
@@ -134,7 +134,7 @@ int gateway_config_coerce_optional_positive_int(const json_node_t *value, const 
     }
 
     if (json_node_is_bool(value)) {
-        hermes_log(HERMES_LOG_WARN, "gateway_config", "Ignoring invalid %s=%s (expected positive integer; 0/null disables)",
+        slermes_log(SLERMES_LOG_WARN, "gateway_config", "Ignoring invalid %s=%s (expected positive integer; 0/null disables)",
                    key, json_node_get_bool(value) ? "true" : "false");
         if (out_valid) *out_valid = false;
         return 0;
@@ -153,7 +153,7 @@ int gateway_config_coerce_optional_positive_int(const json_node_t *value, const 
     if (json_node_is_string(value)) {
         const char *s = json_node_get_string(value);
         if (!s) {
-            hermes_log(HERMES_LOG_WARN, "gateway_config", "Ignoring invalid %s=%s (expected positive integer; 0/null disables)",
+            slermes_log(SLERMES_LOG_WARN, "gateway_config", "Ignoring invalid %s=%s (expected positive integer; 0/null disables)",
                        key, "null");
             if (out_valid) *out_valid = false;
             return 0;
@@ -162,7 +162,7 @@ int gateway_config_coerce_optional_positive_int(const json_node_t *value, const 
         char *endptr;
         long val = strtol(s, &endptr, 10);
         if (endptr == s || *endptr != '\0') {
-            hermes_log(HERMES_LOG_WARN, "gateway_config", "Ignoring invalid %s=%s (expected positive integer; 0/null disables)",
+            slermes_log(SLERMES_LOG_WARN, "gateway_config", "Ignoring invalid %s=%s (expected positive integer; 0/null disables)",
                        key, s);
             if (out_valid) *out_valid = false;
             return 0;
@@ -175,7 +175,7 @@ int gateway_config_coerce_optional_positive_int(const json_node_t *value, const 
         return (int)val;
     }
 
-    hermes_log(HERMES_LOG_WARN, "gateway_config", "Ignoring invalid %s (expected positive integer; 0/null disables)", key);
+    slermes_log(SLERMES_LOG_WARN, "gateway_config", "Ignoring invalid %s (expected positive integer; 0/null disables)", key);
     if (out_valid) *out_valid = false;
     return 0;
 }
@@ -223,7 +223,7 @@ const char *gateway_config_normalize_notice_delivery(const char *value, const ch
     return default_val;
 }
 
-/* Profile-name helpers (hermes_cli/profiles.py ports). */
+/* Profile-name helpers (slermes_cli/profiles.py ports). */
 extern int profiles_normalize_profile_name(const char *name, char *out, size_t outsz);
 extern int profiles_validate_profile_name(const char *name, char *err, size_t errsz);
 
@@ -235,7 +235,7 @@ extern int profiles_validate_profile_name(const char *name, char *err, size_t er
 json_node_t *gateway_config_normalize_multiplex_profile_allowlist(const json_node_t *value) {
     if (!value || json_node_is_null(value)) return NULL;
     if (!json_node_is_array(value)) {
-        hermes_log(LOG_WARNING, "gateway_config",
+        slermes_log(LOG_WARNING, "gateway_config",
                    "Invalid gateway.multiplex_profile_allowlist (expected a list); serving only the default profile");
         return json_array();
     }
@@ -244,20 +244,20 @@ json_node_t *gateway_config_normalize_multiplex_profile_allowlist(const json_nod
     for (size_t i = 0; i < n; i++) {
         json_node_t *entry = json_array_get(value, i);
         if (!entry || !json_node_is_string(entry)) {
-            hermes_log(LOG_WARNING, "gateway_config",
+            slermes_log(LOG_WARNING, "gateway_config",
                        "Skipping invalid gateway.multiplex_profile_allowlist entry (expected a profile name)");
             continue;
         }
         const char *e = json_node_get_string(entry);
         char norm[128];
         if (profiles_normalize_profile_name(e, norm, sizeof(norm)) < 0) {
-            hermes_log(LOG_WARNING, "gateway_config",
+            slermes_log(LOG_WARNING, "gateway_config",
                        "Skipping invalid gateway.multiplex_profile_allowlist entry '%s'", e);
             continue;
         }
         char err[128];
         if (profiles_validate_profile_name(norm, err, sizeof(err)) != 0) {
-            hermes_log(LOG_WARNING, "gateway_config",
+            slermes_log(LOG_WARNING, "gateway_config",
                        "Skipping invalid gateway.multiplex_profile_allowlist entry '%s'", e);
             continue;
         }
@@ -711,14 +711,14 @@ typedef struct {
 static bool gateway_config_load_raw(const char *config_dir, gateway_config_t *out_cfg) {
     if (!out_cfg) return false;
 
-    /* Load base hermes config */
-    hermes_config_t hcfg;
-    if (!hermes_config_load(&hcfg, config_dir)) {
+    /* Load base slermes config */
+    slermes_config_t hcfg;
+    if (!slermes_config_load(&hcfg, config_dir)) {
         return false;
     }
 
     /* Apply env overrides */
-    hermes_config_load_env(&hcfg);
+    slermes_config_load_env(&hcfg);
 
     memset(out_cfg, 0, sizeof(*out_cfg));
 
@@ -741,7 +741,7 @@ static bool gateway_config_load_raw(const char *config_dir, gateway_config_t *ou
 
     /* Load YAML for gateway-specific config */
     char config_path[1024];
-    const char *base_dir = config_dir ? config_dir : getenv("HERMES_HOME");
+    const char *base_dir = config_dir ? config_dir : getenv("SLERMES_HOME");
     if (!base_dir) base_dir = "~/.slermes";
 
     // Expand ~
@@ -781,7 +781,7 @@ static bool gateway_config_load_raw(const char *config_dir, gateway_config_t *ou
     free(yaml_content);
 
     if (!yaml_doc) {
-        hermes_log(HERMES_LOG_WARN, "gateway_config", "Failed to parse config.yaml, using defaults");
+        slermes_log(SLERMES_LOG_WARN, "gateway_config", "Failed to parse config.yaml, using defaults");
         return true;
     }
 
@@ -844,7 +844,7 @@ static bool gateway_config_load_raw(const char *config_dir, gateway_config_t *ou
  * gateway_config_apply_env_overrides() was defined, declared, and never called by anything, so the
  * whole env-override path did nothing. It runs here, on the success path only, so a missing config
  * still reports the way it did. */
-void gateway_config_apply_env_overrides(gateway_config_t *cfg); /* see include/hermes_gateway_config.h */
+void gateway_config_apply_env_overrides(gateway_config_t *cfg); /* see include/slermes_gateway_config.h */
 
 bool gateway_config_load(const char *config_dir, gateway_config_t *out_cfg) {
     if (!gateway_config_load_raw(config_dir, out_cfg)) return false;
@@ -1127,7 +1127,7 @@ bool gateway_config_to_json(const gateway_config_t *cfg, json_node_t *obj)
 
     json_object_set(obj, "reset_triggers", json_string("/new,/reset"));
     json_object_set(obj, "quick_commands", json_object());
-    json_object_set(obj, "sessions_dir", json_string("~/.hermes/sessions"));
+    json_object_set(obj, "sessions_dir", json_string("~/.slermes/sessions"));
     json_object_set(obj, "always_log_local", json_bool(true));
     json_object_set(obj, "filter_silence_narration", json_bool(true));
     json_object_set(obj, "stt_enabled", json_bool(true));
@@ -1270,7 +1270,7 @@ int gateway_config_platform_missing(const char *value)
 int gateway_config_scan_bundled_plugin_platforms(char *names[], int max_names)
 {
     int count = 0;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return 0;
 
@@ -1344,7 +1344,7 @@ const char *gateway_config_get_unauthorized_dm_behavior_global(void) {
 
 /* Shared lookup: find a loaded platform config by (case-insensitive) name.
  * Returns a pointer into the loaded global config, or NULL. Declared in
- * hermes_gateway_config.h so the authz mixin (and other gateway modules)
+ * slermes_gateway_config.h so the authz mixin (and other gateway modules)
  * can reuse it without re-deriving the platform-name index. */
 const gw_platform_config_t *gateway_config_find_platform(const char *name) {
     if (!name || !*name || !g_gw_config_loaded) return NULL;

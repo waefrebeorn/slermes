@@ -4,7 +4,7 @@ struct json_t;
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* PoP: w11_stalemodul_bf7d5c_drop_stale_root_modules @ hermes_cli/stale_modules.py:drop_stale_root_modules
+/* PoP: w11_stalemodul_bf7d5c_drop_stale_root_modules @ slermes_cli/stale_modules.py:drop_stale_root_modules
  * required: null -> module default {"utils": (file_signature, file_cache_version)};
  *           object {name: [attr,...]} -> explicit checks mapping.
  * modules:  object {name: [present_attr,...]}; a missing key or JSON null means

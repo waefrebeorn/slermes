@@ -1,6 +1,6 @@
 #ifndef NOC_W11_TURNRECOVE_BA5E00_H
 #define NOC_W11_TURNRECOVE_BA5E00_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

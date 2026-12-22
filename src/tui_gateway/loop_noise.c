@@ -1,5 +1,5 @@
 /*
- * loop_noise.c -- faithful C11 port of upstream Hermes tui_gateway/loop_noise.py.
+ * loop_noise.c -- faithful C11 port of upstream Slermes tui_gateway/loop_noise.py.
  *
  * PoP: w9_loopnoise_e25da7_is_benign_teardown @ tui_gateway/loop_noise.py:_is_benign_teardown
  *

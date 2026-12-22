@@ -24,7 +24,7 @@ static char *lowerdup(const char *s) {
 }
 
 static const char *skills_home(void) {
-    const char *h = getenv("HERMES_HOME");
+    const char *h = getenv("SLERMES_HOME");
     if (h && *h) return h;
     h = getenv("HOME");
     if (h && *h) return h;
@@ -34,7 +34,7 @@ static const char *skills_home(void) {
 /* PoP: skc_resolve_skill_commands_platform @ agent/skill_commands.py:_resolve_skill_commands_platform */
 char *skc_resolve_skill_commands_platform(void) {
     /* Python: current platform scope for disabled filtering. */
-    const char *p = getenv("HERMES_PLATFORM");
+    const char *p = getenv("SLERMES_PLATFORM");
     if (p && *p) return strdup(p);
     return strdup("cli");
 }
@@ -57,7 +57,7 @@ char *skc_build_skill_message(const char *skill_info_json) {
 
 /* PoP: skc_scan_skill_commands @ agent/skill_commands.py:scan_skill_commands */
 char *skc_scan_skill_commands(void) {
-    /* Python: scan ~/.hermes/skills/ for /command mapping — REAL. */
+    /* Python: scan ~/.slermes/skills/ for /command mapping — REAL. */
     char *dir = NULL;
     asprintf(&dir, "%s/skills", skills_home());
     DIR *d = opendir(dir);
@@ -70,7 +70,7 @@ char *skc_scan_skill_commands(void) {
     struct dirent *e;
     while ((e = readdir(d)) != NULL) {
         if (e->d_name[0] == '.') continue;
-        if (!hermes_dirent_is_dir(dir, e->d_name)) continue;
+        if (!slermes_dirent_is_dir(dir, e->d_name)) continue;
         char *md = NULL;
         asprintf(&md, "%s/%s/SKILL.md", dir, e->d_name);
         if (access(md, F_OK) != 0) { free(md); continue; }
@@ -141,9 +141,9 @@ char *skc_build_preloaded_skills_prompt(const char *skills_json) {
 }
 
 /* PoP: skc_resolve_skill_commands_home @ agent/skill_commands.py:_resolve_skill_commands_home */
-/* Return the effective Hermes home the skill scan should be scoped to.
- * Mirrors the Python: str(get_hermes_home()). Caller frees the result. */
+/* Return the effective Slermes home the skill scan should be scoped to.
+ * Mirrors the Python: str(get_slermes_home()). Caller frees the result. */
 char *skc_resolve_skill_commands_home(void) {
-    const char *home = get_hermes_home();
+    const char *home = get_slermes_home();
     return strdup(home ? home : "");
 }

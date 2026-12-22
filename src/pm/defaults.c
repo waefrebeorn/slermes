@@ -1,5 +1,5 @@
 /*
- * defaults.c — C port of upstream Hermes pm/defaults.py.
+ * defaults.c — C port of upstream Slermes pm/defaults.py.
  *
  * PoP: w5defaults_canonical         @ pm/defaults.py:canonical_default_name
  * PoP: w5defaults_declined_from_json @ pm/defaults.py:declined (core logic)
@@ -9,7 +9,7 @@
  * Filesystem/registry access is injected by the gate (text and pkg metadata).
  */
 #include "noc_w5_defaults_7e72be.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

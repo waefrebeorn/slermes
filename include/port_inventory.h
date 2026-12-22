@@ -1,5 +1,5 @@
 /*
- * port_inventory.h -- pure helpers ported from hermes_cli/inventory.py.
+ * port_inventory.h -- pure helpers ported from slermes_cli/inventory.py.
  *
  * See port_inventory.c: only the dependency-free core is ported. The module's
  * config loading, HTTP probing and credential-pool reads stay in Python.
@@ -8,7 +8,7 @@
 #define PORT_INVENTORY_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* inventory.py:_slug -- stripped, lowercased slug of a row's "slug" field.
  * Missing / null / object / array -> "". Caller frees. */

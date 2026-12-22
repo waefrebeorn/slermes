@@ -47,7 +47,7 @@ typedef bool (*file_sync_delete_fn)(const char *remote_path, void *ctx);
  * or NULL on failure. */
 typedef file_sync_list_t *(*file_sync_get_files_fn)(void *ctx);
 
-/* Bulk-download callback: write a tar archive of the remote .hermes/ dir
+/* Bulk-download callback: write a tar archive of the remote .slermes/ dir
  * into local_tar_path. Returns true on success. */
 typedef bool (*file_sync_bulk_download_fn)(const char *local_tar_path,
                                             void *ctx);
@@ -58,7 +58,7 @@ typedef struct file_sync_manager file_sync_manager_t;
 /* ── Core API ───────────────────────────────────────────────────── */
 
 /* Enumerate all files to sync: credentials + skills + cache.
- * container_base is the remote base path (e.g. /root/.hermes).
+ * container_base is the remote base path (e.g. /root/.slermes).
  * Returns NULL on allocation failure. Caller must file_sync_list_free(). */
 file_sync_list_t *file_sync_collect(const char *container_base);
 
@@ -78,7 +78,7 @@ bool file_sync_upload_all(file_sync_list_t *files,
 /* Free a file_sync_list_t (including entries). */
 void file_sync_list_free(file_sync_list_t *list);
 
-/* Set HERMES_HOME path (default: ~/.hermes). Must be called before collect. */
+/* Set SLERMES_HOME path (default: ~/.slermes). Must be called before collect. */
 void file_sync_set_home(const char *home);
 
 /* ── Manager ────────────────────────────────────────────────────── */
@@ -119,12 +119,12 @@ void file_sync_manager_add_upload_only(file_sync_manager_t *m,
 /* Pull remote changes back to the host (mirrors FileSyncManager.sync_back).
  * Returns 0 on success, -1 on error. */
 int file_sync_manager_sync_back(file_sync_manager_t *m,
-                                 const char *hermes_home);
+                                 const char *slermes_home);
 
 /* Teardown pull for one sync cycle (mirrors _sync_back_transaction — thin
  * wrapper over sync_back). Returns 0 on success, -1 on error. */
 int file_sync_manager_sync_back_transaction(file_sync_manager_t *m,
-                                             const char *hermes_home);
+                                             const char *slermes_home);
 
 /* Execute one upload sync cycle (mirrors _sync_transaction).
  * force=1 skips the rate-limit guard. Returns 0 if cycled, -1 on error.

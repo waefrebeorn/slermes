@@ -7,8 +7,8 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w11_schedulerw_1873fb_pin_pythonpath @ cron/scheduler_worker_env.py:pin_hermes_tree_on_pythonpath
- * Faithful port of pin_hermes_tree_on_pythonpath. Returns a NEW env object;
+/* PoP: w11_schedulerw_1873fb_pin_pythonpath @ cron/scheduler_worker_env.py:pin_slermes_tree_on_pythonpath
+ * Faithful port of pin_slermes_tree_on_pythonpath. Returns a NEW env object;
  * inputs are not mutated. `installed_purelib` and `dependency` (NULL == None)
  * are explicit seams for sysconfig's purelib and the committed dependency
  * site-packages, injected by the fixture instead of touching the process env.

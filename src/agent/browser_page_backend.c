@@ -1,6 +1,6 @@
 /*
  * browser_page_backend.c — real C11 port of the observable interface contract
- * of upstream Hermes agent/browser_page_backend.py (gate w13_browserpag_472fc0).
+ * of upstream Slermes agent/browser_page_backend.py (gate w13_browserpag_472fc0).
  *
  * The live module declares only the abstract BrowserPageBackend ABC:
  *   has_page(self, task_id: str) -> bool

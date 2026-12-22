@@ -1,5 +1,5 @@
 /*
- * redact_discord.c — C port of upstream Hermes agent/redact_discord.py.
+ * redact_discord.c — C port of upstream Slermes agent/redact_discord.py.
  *
  * PoP: w7_redactdisco_982d70_is_discord_token @ agent/redact_discord.py:_is_discord_token
  * PoP: w7_redactdisco_982d70_mfa_left_ok @ agent/redact_discord.py:_mfa_left_ok
@@ -9,7 +9,7 @@
  * the ID form is accepted only when its first segment base64-decodes to a
  * 17-20 digit ASCII snowflake, exactly as in the live module.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w7_redactdisco_982d70.h"
 #include <ctype.h>
 #include <stdlib.h>

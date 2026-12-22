@@ -1,5 +1,5 @@
 /*
- * launch.c — C port of upstream Hermes pm/launch.py (gate w5_launch_b4dec9).
+ * launch.c — C port of upstream Slermes pm/launch.py (gate w5_launch_b4dec9).
  *
  * PoP: w5_launch_b4dec9_path_insert @ pm/launch.py:<module>
  * PoP: w5_launch_b4dec9_main @ pm/launch.py:main

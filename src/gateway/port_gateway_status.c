@@ -7,7 +7,7 @@
  *   gs_start_times_agree       <- _start_times_agree
  *   gs_fingerprints_match      <- start_time_fingerprints_match
  *   gs_lock_owner_label        <- scoped_lock_owner_label
- *   gs_same_hermes_home        <- _same_hermes_home
+ *   gs_same_slermes_home        <- _same_slermes_home
  *   gs_retained_state          <- retained_gateway_state
  *
  * The runtime-status writer / process liveness / PID probing half stays Python.
@@ -20,7 +20,7 @@
 #include <string.h>
 
 #include "hash.h"
-#include "hermes_regex.h"
+#include "slermes_regex.h"
 
 /* gateway/status.py:START_TIME_DRIFT_TOLERANCE - both fingerprint scales are
  * x100 (Linux /proc ticks, psutil centiseconds), so 200 means 2 s. */
@@ -123,7 +123,7 @@ int gs_fingerprints_match(const char *recorded, const char *current, int toleran
  *      profile = record.get("profile")
  *      if isinstance(profile, str) and _PROFILE_LABEL_RE.match(profile.strip()):
  *          return profile.strip()
- *      home = record.get("hermes_home")
+ *      home = record.get("slermes_home")
  *      return profile_label_for_home(home) if home else None
  *
  *  `record` is a flat [key, value, ...] array. Returns a malloc'd label, or
@@ -136,7 +136,7 @@ char *gs_lock_owner_label(const char *const *record, const char *default_root)
     const char *profile = NULL, *home = NULL;
     for (int i = 0; record && record[i]; i += 2) {
         if (strcmp(record[i], "profile") == 0) profile = record[i + 1];
-        else if (strcmp(record[i], "hermes_home") == 0) home = record[i + 1];
+        else if (strcmp(record[i], "slermes_home") == 0) home = record[i + 1];
     }
 
     if (profile && profile[0]) {
@@ -173,7 +173,7 @@ char *gs_lock_owner_label(const char *const *record, const char *default_root)
     /* The root home reads as "default" - compare the FULL canonical home,
      * before the basename is cut off for the profiles/ check below. */
     if (default_root && default_root[0] &&
-        gs_same_hermes_home(canon, NULL, default_root, NULL)) {
+        gs_same_slermes_home(canon, NULL, default_root, NULL)) {
         free(canon);
         return strdup("default");
     }
@@ -199,7 +199,7 @@ char *gs_lock_owner_label(const char *const *record, const char *default_root)
 }
 
 /* ===========================================================================
- *  _canonical_hermes_home  (gateway/status.py:_canonical_hermes_home)
+ *  _canonical_slermes_home  (gateway/status.py:_canonical_slermes_home)
  *
  *      return Path(path).expanduser().resolve(strict=False)
  *
@@ -208,13 +208,13 @@ char *gs_lock_owner_label(const char *const *record, const char *default_root)
  *  parameter, like the other path helpers.)
  * =========================================================================== */
 
-/* PoP: _canonical_hermes_home @ gateway/status.py:_canonical_hermes_home */
+/* PoP: _canonical_slermes_home @ gateway/status.py:_canonical_slermes_home */
 char *gs_canonical_home(const char *path, const char *resolved)
 {
     const char *raw = (resolved && resolved[0]) ? resolved : (path ? path : "");
     if (raw[0] == '~') {
         /* expanduser(): ~ and ~/... */
-        const char *home = getenv("HERMES_HOME");
+        const char *home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
         if (home) {
             size_t hl = strlen(home), tl = strlen(raw);
@@ -228,17 +228,17 @@ char *gs_canonical_home(const char *path, const char *resolved)
 }
 
 /* ===========================================================================
- *  _same_hermes_home  (gateway/status.py:_same_hermes_home)
+ *  _same_slermes_home  (gateway/status.py:_same_slermes_home)
  *
- *      left_c = os.path.normcase(str(_canonical_hermes_home(left)))
- *      return left_c == os.path.normcase(str(_canonical_hermes_home(right)))
+ *      left_c = os.path.normcase(str(_canonical_slermes_home(left)))
+ *      return left_c == os.path.normcase(str(_canonical_slermes_home(right)))
  *
  *  normcase on Windows lower-cases and converts / to \; on POSIX it is a no-op.
  *  `left_resolved` / `right_resolved` stand in for the two resolve() answers.
  * =========================================================================== */
 
-/* PoP: gs_same_hermes_home @ gateway/status.py:_same_hermes_home */
-int gs_same_hermes_home(const char *left, const char *left_resolved,
+/* PoP: gs_same_slermes_home @ gateway/status.py:_same_slermes_home */
+int gs_same_slermes_home(const char *left, const char *left_resolved,
                         const char *right, const char *right_resolved)
 {
     char *lc = gs_canonical_home(left, left_resolved);

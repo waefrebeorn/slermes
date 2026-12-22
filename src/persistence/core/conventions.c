@@ -1,6 +1,6 @@
 /*
  * conventions.c -- real C11 port of the stored-instant decoding rules of
- * upstream Hermes persistence/core/conventions.py.
+ * upstream Slermes persistence/core/conventions.py.
  *
  * PoP: w22_convention_a3be4b_ensure_utc @ persistence/core/conventions.py:ensure_utc
  * PoP: w22_convention_a3be4b_stored_epoch @ persistence/core/conventions.py:stored_instant
@@ -12,7 +12,7 @@
  * holds the window check, the numeric-string decoding and the UTC
  * normalization that decide what a stored cell reads as.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_convention_a3be4b.h"
 
 #include <ctype.h>

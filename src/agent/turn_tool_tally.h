@@ -10,7 +10,7 @@
 #ifndef TURN_TOOL_TALLY_H
 #define TURN_TOOL_TALLY_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #define TTT_TALLY_KEY   "_turn_tool_tally"
 #define TTT_MAX_RESULT  65536

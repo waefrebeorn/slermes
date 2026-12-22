@@ -1,8 +1,8 @@
 #ifndef NOC_W5_RECOVERY_15F063_H
 #define NOC_W5_RECOVERY_15F063_H
 
-/* C home for upstream Hermes pm/recovery.py — gate w5_recovery_15f063. */
-#include "hermes_json.h"
+/* C home for upstream Slermes pm/recovery.py — gate w5_recovery_15f063. */
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

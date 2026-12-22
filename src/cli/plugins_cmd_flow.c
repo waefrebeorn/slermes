@@ -1,5 +1,5 @@
 /*
- * plugins_cmd_flow.c — FLOW cores + leaves of hermes_cli/plugins_cmd.py (LIVE
+ * plugins_cmd_flow.c — FLOW cores + leaves of slermes_cli/plugins_cmd.py (LIVE
  * authority) that NO existing PoP claims: the console/config helpers (_console,
  * _table, _is_tty, _fail, _ask_yes, _config_value, _clone_timeout_seconds,
  * _config_name_set, _config_str, _write_config_value), the manifest readers
@@ -16,11 +16,11 @@
  * _plugins_dir, _get_enabled_set / _get_disabled_set / _get_current_memory_provider
  * functools.partial accessors, _get_plugin_toolset_key, left_core_migration
  * moved_plugin_hint / legacy_plugin_keys) and every foreign collaborator
- * (rich Console/Table/markup.escape, hermes_cli.config load_config/save_config/
+ * (rich Console/Table/markup.escape, slermes_cli.config load_config/save_config/
  * cfg_get/get_env_value, pm.plugin_declarations native_manifest_file/
  * read_native_manifest, pm.plugins_state read_home_selection, runtime_state
  * _digest, plugins_cmd_catalog refuse_if_installed_removed, providers
- * _declares_model_provider_kind, hermes_cli.plugins get_bundled_plugins_dir/
+ * _declares_model_provider_kind, slermes_cli.plugins get_bundled_plugins_dir/
  * discover_entrypoint_manifests, agent_plugins read_agent_plugin_manifest,
  * toolset_validation parse_platform_toolsets_value, the Path stat/IO methods,
  * sys.stdin/stdout.isatty, the _ask_yes reader, logger.warning) enter through ONE
@@ -84,10 +84,10 @@
  *   console_print                 console.print(*values) {args:[...]}
  *   stdin_isatty / stdout_isatty  sys.stdin/stdout.isatty() {}
  *   reader                        _ask_yes reader(prompt) {prompt}
- *   load_config                   hermes_cli.config.load_config() {}
- *   save_config                   hermes_cli.config.save_config(config) {config}
+ *   load_config                   slermes_cli.config.load_config() {}
+ *   save_config                   slermes_cli.config.save_config(config) {config}
  *   cfg_get                       cfg_get(config, *keys, default=default) {config,keys,default}
- *   get_env_value                 hermes_cli.config.get_env_value(name) {name}
+ *   get_env_value                 slermes_cli.config.get_env_value(name) {name}
  *   logger_warning                logger.warning(fmt, *args) {fmt,args:[...]}
  *   native_manifest_file          pm.plugin_declarations.native_manifest_file(dir) {plugin_dir}
  *   read_native_manifest          pm.plugin_declarations.read_native_manifest(file) {manifest_file}
@@ -104,13 +104,13 @@
  *   _scan_plugin_tree             _scan_plugin_tree(dir, id, **kwargs) {plugin_dir,identifier,...} [claimed]
  *   set_plugin_enabled            _set_plugin_enabled(name, enable=, aliases=, console=) [unported seam]
  *   read_home_selection           pm.plugins_state.read_home_selection(home) {home}
- *   get_hermes_home               hermes_constants.get_hermes_home() {}
- *   _digest                       hermes_cli.runtime_state._digest(path) {path}
+ *   get_slermes_home               slermes_constants.get_slermes_home() {}
+ *   _digest                       slermes_cli.runtime_state._digest(path) {path}
  *   refuse_if_installed_removed   plugins_cmd_catalog.refuse_if_installed_removed(name, dir) {name,plugin_dir}
  *   parse_platform_toolsets_value toolset_validation.parse_platform_toolsets_value(v) {value}
  *   _declares_model_provider_kind providers._declares_model_provider_kind(path) {path}
- *   get_bundled_plugins_dir       hermes_cli.plugins.get_bundled_plugins_dir() {}
- *   discover_entrypoint_manifests hermes_cli.plugins.discover_entrypoint_manifests() {}
+ *   get_bundled_plugins_dir       slermes_cli.plugins.get_bundled_plugins_dir() {}
+ *   discover_entrypoint_manifests slermes_cli.plugins.discover_entrypoint_manifests() {}
  */
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
@@ -122,7 +122,7 @@
 #include <stdarg.h>
 #include <stdbool.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── universal seam plumbing ── */
 
@@ -215,7 +215,7 @@ static const struct { const char *kind; const char *parent; } PLC_EXC_PARENTS[] 
     {"BytesWarning", "Warning"},
     {"ResourceWarning", "Warning"},
     {"EncodingWarning", "Warning"},
-    /* hermes_cli/plugins_cmd.py module classes */
+    /* slermes_cli/plugins_cmd.py module classes */
     {"PluginOperationError", "Exception"},
     {"PluginSourceMoved", "PluginOperationError"},
     {"PluginScanBlocked", "PluginOperationError"},
@@ -637,12 +637,12 @@ static json_t *plc_console_print(plc_io_t *io, const json_t *console, const char
 
 /* ── pure / config leaves ── */
 
-/* PoP: plc_console @ hermes_cli/plugins_cmd.py:_console */
+/* PoP: plc_console @ slermes_cli/plugins_cmd.py:_console */
 static json_t *plc_console(plc_io_t *io) {
     return plc_call(io, "Console", json_object());
 }
 
-/* PoP: plc_table @ hermes_cli/plugins_cmd.py:_table */
+/* PoP: plc_table @ slermes_cli/plugins_cmd.py:_table */
 static json_t *plc_table(plc_io_t *io, const json_t *columns, const json_t *kwargs) {
     json_t *ta = kwargs ? json_copy(kwargs) : json_object();
     if (ta->type != JSON_OBJECT) { json_free(ta); ta = json_object(); }
@@ -668,7 +668,7 @@ static json_t *plc_table(plc_io_t *io, const json_t *columns, const json_t *kwar
     return table;
 }
 
-/* PoP: plc_is_tty @ hermes_cli/plugins_cmd.py:_is_tty */
+/* PoP: plc_is_tty @ slermes_cli/plugins_cmd.py:_is_tty */
 static json_t *plc_is_tty(plc_io_t *io) {
     json_t *si = plc_call(io, "stdin_isatty", json_object());
     if (plc_is_raise(si)) return si;
@@ -682,7 +682,7 @@ static json_t *plc_is_tty(plc_io_t *io) {
     return json_bool(stdout_tty ? true : false);
 }
 
-/* PoP: plc_fail @ hermes_cli/plugins_cmd.py:_fail */
+/* PoP: plc_fail @ slermes_cli/plugins_cmd.py:_fail */
 static json_t *plc_fail(plc_io_t *io, const json_t *console, const char *message) {
     json_t *p = plc_console_print(io, console, message);
     if (plc_is_raise(p)) return p;
@@ -690,7 +690,7 @@ static json_t *plc_fail(plc_io_t *io, const json_t *console, const char *message
     return plc_raise("SystemExit", "1");   /* sys.exit(1) */
 }
 
-/* PoP: plc_ask_yes @ hermes_cli/plugins_cmd.py:_ask_yes */
+/* PoP: plc_ask_yes @ slermes_cli/plugins_cmd.py:_ask_yes */
 static json_t *plc_ask_yes(plc_io_t *io, const char *prompt) {
     json_t *a = json_object();
     json_set(a, "prompt", json_string(prompt ? prompt : ""));
@@ -716,7 +716,7 @@ static json_t *plc_ask_yes(plc_io_t *io, const char *prompt) {
     return json_bool(yes ? true : false);
 }
 
-/* PoP: plc_config_value @ hermes_cli/plugins_cmd.py:_config_value */
+/* PoP: plc_config_value @ slermes_cli/plugins_cmd.py:_config_value */
 static json_t *plc_config_value(plc_io_t *io, const json_t *keys, const json_t *default_v) {
     /* try: load_config(); cfg_get(...)  except Exception: return default */
     json_t *cfg = plc_call(io, "load_config", json_object());
@@ -745,7 +745,7 @@ static json_t *plc_log_warning(plc_io_t *io, const char *fmt, json_t *args_arr) 
     return plc_call(io, "logger_warning", a);
 }
 
-/* PoP: plc_clone_timeout_seconds @ hermes_cli/plugins_cmd.py:_clone_timeout_seconds */
+/* PoP: plc_clone_timeout_seconds @ slermes_cli/plugins_cmd.py:_clone_timeout_seconds */
 static json_t *plc_clone_timeout_seconds(plc_io_t *io) {
     json_t *keys = json_array();
     json_append(keys, json_string("plugins"));
@@ -778,7 +778,7 @@ static json_t *plc_clone_timeout_seconds(plc_io_t *io) {
     return value;
 }
 
-/* PoP: plc_config_name_set @ hermes_cli/plugins_cmd.py:_config_name_set */
+/* PoP: plc_config_name_set @ slermes_cli/plugins_cmd.py:_config_name_set */
 static json_t *plc_config_name_set(plc_io_t *io, const json_t *keys) {
     json_t *def = json_array();
     json_t *value = plc_config_value(io, keys, def);
@@ -793,7 +793,7 @@ static json_t *plc_config_name_set(plc_io_t *io, const json_t *keys) {
     return out;
 }
 
-/* PoP: plc_config_str @ hermes_cli/plugins_cmd.py:_config_str */
+/* PoP: plc_config_str @ slermes_cli/plugins_cmd.py:_config_str */
 static json_t *plc_config_str(plc_io_t *io, const json_t *keys, const json_t *default_v) {
     json_t *value = plc_config_value(io, keys, default_v);
     if (plc_is_raise(value)) return value;
@@ -802,7 +802,7 @@ static json_t *plc_config_str(plc_io_t *io, const json_t *keys, const json_t *de
     return default_v ? json_copy(default_v) : NULL;
 }
 
-/* PoP: plc_write_config_value @ hermes_cli/plugins_cmd.py:_write_config_value */
+/* PoP: plc_write_config_value @ slermes_cli/plugins_cmd.py:_write_config_value */
 static json_t *plc_write_config_value(plc_io_t *io, const char *section, const char *key, const json_t *value) {
     json_t *config = plc_call(io, "load_config", json_object());
     if (plc_is_raise(config)) return config;
@@ -836,7 +836,7 @@ static json_t *plc_write_config_value(plc_io_t *io, const char *section, const c
 
 /* ── manifest cluster ── */
 
-/* PoP: plc_native_manifest_file @ hermes_cli/plugins_cmd.py:_native_manifest_file */
+/* PoP: plc_native_manifest_file @ slermes_cli/plugins_cmd.py:_native_manifest_file */
 static json_t *plc_native_manifest_file(plc_io_t *io, const char *plugin_dir) {
     json_t *a = json_object();
     json_set(a, "plugin_dir", json_string(plugin_dir ? plugin_dir : ""));
@@ -853,7 +853,7 @@ static json_t *plc_native_manifest_file(plc_io_t *io, const char *plugin_dir) {
     return r;   /* path string or NULL */
 }
 
-/* PoP: plc_has_portable_manifest @ hermes_cli/plugins_cmd.py:_has_portable_manifest */
+/* PoP: plc_has_portable_manifest @ slermes_cli/plugins_cmd.py:_has_portable_manifest */
 static json_t *plc_has_portable_manifest(plc_io_t *io, const char *plugin_dir) {
     char *pf = plc_posix_join(plugin_dir ? plugin_dir : "", "plugin.json");
     json_t *e = plc_call(io, "exists", plc_path_args(pf));
@@ -869,14 +869,14 @@ static json_t *plc_has_portable_manifest(plc_io_t *io, const char *plugin_dir) {
     return json_bool(sym ? true : false);
 }
 
-/* PoP: plc_load_yaml_manifest @ hermes_cli/plugins_cmd.py:_load_yaml_manifest */
+/* PoP: plc_load_yaml_manifest @ slermes_cli/plugins_cmd.py:_load_yaml_manifest */
 static json_t *plc_load_yaml_manifest(plc_io_t *io, const char *manifest_file) {
     json_t *a = json_object();
     json_set(a, "manifest_file", json_string(manifest_file ? manifest_file : ""));
     return plc_call(io, "read_native_manifest", a);
 }
 
-/* PoP: plc_looks_like_plugin_dir @ hermes_cli/plugins_cmd.py:_looks_like_plugin_dir */
+/* PoP: plc_looks_like_plugin_dir @ slermes_cli/plugins_cmd.py:_looks_like_plugin_dir */
 static json_t *plc_looks_like_plugin_dir(plc_io_t *io, const char *target) {
     json_t *nm = plc_native_manifest_file(io, target);
     if (plc_is_raise(nm)) return nm;
@@ -897,7 +897,7 @@ static json_t *plc_looks_like_plugin_dir(plc_io_t *io, const char *target) {
     return json_bool(has ? true : false);
 }
 
-/* PoP: plc_read_manifest_info @ hermes_cli/plugins_cmd.py:_read_manifest_info */
+/* PoP: plc_read_manifest_info @ slermes_cli/plugins_cmd.py:_read_manifest_info */
 static json_t *plc_read_manifest_info(plc_io_t *io, const char *d, const char *prefix) {
     json_t *mf = plc_native_manifest_file(io, d);
     if (plc_is_raise(mf)) return mf;
@@ -971,7 +971,7 @@ static json_t *plc_read_manifest_info(plc_io_t *io, const char *d, const char *p
     return out;
 }
 
-/* PoP: plc_missing_env_specs @ hermes_cli/plugins_cmd.py:_missing_env_specs */
+/* PoP: plc_missing_env_specs @ slermes_cli/plugins_cmd.py:_missing_env_specs */
 static json_t *plc_missing_env_specs(plc_io_t *io, const json_t *manifest) {
     if (!manifest || manifest->type != JSON_OBJECT)
         return plc_raise_fmt("AttributeError", "'%s' object has no attribute 'get'", plc_type_name_of(manifest));
@@ -1013,7 +1013,7 @@ static json_t *plc_missing_env_specs(plc_io_t *io, const json_t *manifest) {
 
 /* ── message builders ── */
 
-/* PoP: plc_clone_failure_message @ hermes_cli/plugins_cmd.py:_clone_failure_message */
+/* PoP: plc_clone_failure_message @ slermes_cli/plugins_cmd.py:_clone_failure_message */
 static json_t *plc_clone_failure_message(plc_io_t *io, const char *git_url, const char *git_error) {
     char *stripped = plc_strip_ws(git_error ? git_error : "");
     json_t *a = json_object();
@@ -1023,7 +1023,7 @@ static json_t *plc_clone_failure_message(plc_io_t *io, const char *git_url, cons
     if (plc_is_raise(esc)) return esc;
     char *msg = plc_fmt(
         "Could not download the plugin from %s. Check the address (browse the catalog "
-        "with `hermes plugins search`), check your internet connection, or, if the repository "
+        "with `slermes plugins search`), check your internet connection, or, if the repository "
         "is private, sign in first with `gh auth login` (or set GITHUB_TOKEN in your .env).\n"
         "Details: %s",
         git_url ? git_url : "", plc_jstr(esc));
@@ -1033,7 +1033,7 @@ static json_t *plc_clone_failure_message(plc_io_t *io, const char *git_url, cons
     return out;
 }
 
-/* PoP: plc_unknown_plugin_message @ hermes_cli/plugins_cmd.py:_unknown_plugin_message */
+/* PoP: plc_unknown_plugin_message @ slermes_cli/plugins_cmd.py:_unknown_plugin_message */
 static json_t *plc_unknown_plugin_message(plc_io_t *io, const char *name, int downloaded_only) {
     const char *scope = downloaded_only
         ? " This command only works on downloaded plugins; bundled ones can only be enabled or disabled."
@@ -1051,9 +1051,9 @@ static json_t *plc_unknown_plugin_message(plc_io_t *io, const char *name, int do
     }
     json_free(moved);
     char *msg = plc_fmt(
-        "[red]No plugin named '%s'.[/red] Run `hermes plugins list` to see the exact names "
+        "[red]No plugin named '%s'.[/red] Run `slermes plugins list` to see the exact names "
         "(nested plugins use their full key, e.g. web/firecrawl).%s "
-        "To add one: `hermes plugins install <owner/repo>`.",
+        "To add one: `slermes plugins install <owner/repo>`.",
         name ? name : "", scope);
     json_t *out = json_string(msg ? msg : "");
     free(msg);
@@ -1105,7 +1105,7 @@ static char *plc_preserved_files_note_core(const char *exc_msg, const json_t *sc
     return full;
 }
 
-/* PoP: plc_preserved_files_note @ hermes_cli/plugins_cmd.py:_preserved_files_note */
+/* PoP: plc_preserved_files_note @ slermes_cli/plugins_cmd.py:_preserved_files_note */
 static json_t *plc_preserved_files_note(const json_t *exc, const json_t *merged) {
     /* exc projection: {message, scan_result}; live exc is PluginScanBlocked. */
     const char *msg = json_get_str(exc, "message", "");
@@ -1116,7 +1116,7 @@ static json_t *plc_preserved_files_note(const json_t *exc, const json_t *merged)
     return out;
 }
 
-/* PoP: plc_scan_merged_tree @ hermes_cli/plugins_cmd.py:_scan_merged_tree */
+/* PoP: plc_scan_merged_tree @ slermes_cli/plugins_cmd.py:_scan_merged_tree */
 static json_t *plc_scan_merged_tree(plc_io_t *io, const char *plugin_dir, const char *identifier,
                                     const json_t *merged, const json_t *kwargs) {
     /* try: return _scan_plugin_tree(plugin_dir, identifier, **kwargs) */
@@ -1150,7 +1150,7 @@ static json_t *plc_discover_all_plugins(plc_io_t *io);
 static json_t *plc_scan_level(plc_io_t *io, const char *base, const char *source,
                               const json_t *skip_names, const char *prefix, int depth, json_t *seen);
 
-/* PoP: plc_discard_key_and_leaf @ hermes_cli/plugins_cmd.py:_discard_key_and_leaf */
+/* PoP: plc_discard_key_and_leaf @ slermes_cli/plugins_cmd.py:_discard_key_and_leaf */
 static json_t *plc_discard_key_and_leaf(const json_t *names, const char *key) {
     plc_strset_t s;
     plc_ss_from_array(&s, names);
@@ -1163,7 +1163,7 @@ static json_t *plc_discard_key_and_leaf(const json_t *names, const char *key) {
     return out;
 }
 
-/* PoP: plc_plugin_aliases @ hermes_cli/plugins_cmd.py:_plugin_aliases */
+/* PoP: plc_plugin_aliases @ slermes_cli/plugins_cmd.py:_plugin_aliases */
 static json_t *plc_plugin_aliases(plc_io_t *io, const char *key, const json_t *entries) {
     json_t *a = json_object();
     json_set(a, "key", json_string(key ? key : ""));
@@ -1203,9 +1203,9 @@ static json_t *plc_plugin_aliases(plc_io_t *io, const char *key, const json_t *e
     return out;
 }
 
-/* PoP: plc_disabled_by_update @ hermes_cli/plugins_cmd.py:_disabled_by_update */
+/* PoP: plc_disabled_by_update @ slermes_cli/plugins_cmd.py:_disabled_by_update */
 static json_t *plc_disabled_by_update(plc_io_t *io, const char *key, const json_t *aliases) {
-    json_t *home = plc_call(io, "get_hermes_home", json_object());
+    json_t *home = plc_call(io, "get_slermes_home", json_object());
     if (plc_is_raise(home)) return home;
     json_t *ha = json_object();
     json_set(ha, "home", json_string(plc_jstr(home)));
@@ -1243,7 +1243,7 @@ static json_t *plc_disabled_by_update(plc_io_t *io, const char *key, const json_
     return json_bool((is_dict && hit) ? true : false);
 }
 
-/* PoP: plc_apply_activation @ hermes_cli/plugins_cmd.py:_apply_activation */
+/* PoP: plc_apply_activation @ slermes_cli/plugins_cmd.py:_apply_activation */
 static json_t *plc_apply_activation(const json_t *enabled, const json_t *disabled,
                                     const char *key, const json_t *aliases, int enable) {
     plc_strset_t en, dis, al;
@@ -1265,7 +1265,7 @@ static json_t *plc_apply_activation(const json_t *enabled, const json_t *disable
     return out;
 }
 
-/* PoP: plc_activate_key @ hermes_cli/plugins_cmd.py:_activate_key */
+/* PoP: plc_activate_key @ slermes_cli/plugins_cmd.py:_activate_key */
 static json_t *plc_activate_key(plc_io_t *io, const char *key, int enable, const json_t *console) {
     json_t *en = plc_call(io, "get_enabled_set", json_object());
     if (plc_is_raise(en)) return en;
@@ -1312,7 +1312,7 @@ static json_t *plc_activate_key(plc_io_t *io, const char *key, int enable, const
     return json_bool(true);
 }
 
-/* PoP: plc_forget_plugin_config @ hermes_cli/plugins_cmd.py:_forget_plugin_config */
+/* PoP: plc_forget_plugin_config @ slermes_cli/plugins_cmd.py:_forget_plugin_config */
 static json_t *plc_forget_plugin_config(plc_io_t *io, const json_t *aliases) {
     json_t *config = plc_call(io, "load_config", json_object());
     if (plc_is_raise(config)) return config;
@@ -1383,9 +1383,9 @@ static json_t *plc_forget_plugin_config(plc_io_t *io, const json_t *aliases) {
     return result;
 }
 
-/* PoP: plc_plugin_selection_version @ hermes_cli/plugins_cmd.py:_plugin_selection_version */
+/* PoP: plc_plugin_selection_version @ slermes_cli/plugins_cmd.py:_plugin_selection_version */
 static json_t *plc_plugin_selection_version(plc_io_t *io) {
-    json_t *home = plc_call(io, "get_hermes_home", json_object());
+    json_t *home = plc_call(io, "get_slermes_home", json_object());
     if (plc_is_raise(home)) return home;
     char *path = plc_posix_join(plc_jstr(home), "config.yaml");
     json_free(home);
@@ -1399,7 +1399,7 @@ static json_t *plc_plugin_selection_version(plc_io_t *io) {
     return json_string("missing");
 }
 
-/* PoP: plc_refuse_recalled_entry @ hermes_cli/plugins_cmd.py:_refuse_recalled_entry */
+/* PoP: plc_refuse_recalled_entry @ slermes_cli/plugins_cmd.py:_refuse_recalled_entry */
 static json_t *plc_refuse_recalled_entry(plc_io_t *io, const json_t *entry) {
     if (plc_present(entry) && entry->type == JSON_ARRAY && json_len(entry) >= 5) {
         if (strcmp(plc_jstr(json_get(entry, 3)), "bundled") != 0) {
@@ -1414,7 +1414,7 @@ static json_t *plc_refuse_recalled_entry(plc_io_t *io, const json_t *entry) {
     return NULL;
 }
 
-/* PoP: plc_tri_state_flag @ hermes_cli/plugins_cmd.py:_tri_state_flag */
+/* PoP: plc_tri_state_flag @ slermes_cli/plugins_cmd.py:_tri_state_flag */
 static json_t *plc_tri_state_flag(const json_t *args, const char *yes_attr, const char *no_attr) {
     const json_t *y = args ? json_obj_get(args, yes_attr) : NULL;
     if (plc_truthy(y)) return json_bool(true);
@@ -1423,7 +1423,7 @@ static json_t *plc_tri_state_flag(const json_t *args, const char *yes_attr, cons
     return NULL;
 }
 
-/* PoP: plc_category_active_names @ hermes_cli/plugins_cmd.py:_category_active_names */
+/* PoP: plc_category_active_names @ slermes_cli/plugins_cmd.py:_category_active_names */
 static json_t *plc_category_active_names(plc_io_t *io) {
     json_t *m = plc_call(io, "get_current_memory_provider", json_object());
     if (plc_is_raise(m)) return m;
@@ -1433,7 +1433,7 @@ static json_t *plc_category_active_names(plc_io_t *io) {
     return out;
 }
 
-/* PoP: plc_saved_list_toolset_key @ hermes_cli/plugins_cmd.py:_saved_list_toolset_key */
+/* PoP: plc_saved_list_toolset_key @ slermes_cli/plugins_cmd.py:_saved_list_toolset_key */
 static json_t *plc_saved_list_toolset_key(plc_io_t *io, const char *name) {
     json_t *cfg = plc_call(io, "load_config", json_object());
     if (plc_is_raise(cfg)) return cfg;
@@ -1472,7 +1472,7 @@ static json_t *plc_scan_warn(plc_io_t *io, const char *path, const char *exc_msg
     return plc_log_warning(io, "Skipping unreadable plugin directory %s: %s", la);
 }
 
-/* PoP: plc_scan_level @ hermes_cli/plugins_cmd.py:_scan_level */
+/* PoP: plc_scan_level @ slermes_cli/plugins_cmd.py:_scan_level */
 static json_t *plc_scan_level(plc_io_t *io, const char *base, const char *source,
                               const json_t *skip_names, const char *prefix, int depth, json_t *seen) {
     json_t *isd = plc_call(io, "is_dir", plc_path_args(base));
@@ -1587,7 +1587,7 @@ static json_t *plc_scan_level(plc_io_t *io, const char *base, const char *source
     return ret;
 }
 
-/* PoP: plc_discover_all_plugins @ hermes_cli/plugins_cmd.py:_discover_all_plugins */
+/* PoP: plc_discover_all_plugins @ slermes_cli/plugins_cmd.py:_discover_all_plugins */
 static json_t *plc_discover_all_plugins(plc_io_t *io) {
     json_t *seen = json_object();
     /* The live `for base, source, skip in ((get_bundled_plugins_dir(), ...),
@@ -1635,7 +1635,7 @@ static json_t *plc_discover_all_plugins(plc_io_t *io) {
     return out;
 }
 
-/* PoP: plc_default_on @ hermes_cli/plugins_cmd.py:_default_on */
+/* PoP: plc_default_on @ slermes_cli/plugins_cmd.py:_default_on */
 static json_t *plc_default_on(plc_io_t *io, const char *dir_path, const char *source) {
     json_t *isd = plc_call(io, "is_dir", plc_path_args(dir_path));
     if (plc_is_raise(isd)) return isd;

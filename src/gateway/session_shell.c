@@ -9,7 +9,7 @@
  * PoP: w8_sessionshel_fe6651_backend_is_local @ gateway/session_shell.py:shell_exec
  */
 #include "noc_w8_sessionshel_fe6651.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

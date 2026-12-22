@@ -1,5 +1,5 @@
 /*
- * testenv.c — C port of upstream Hermes pm/testenv.py.
+ * testenv.c — C port of upstream Slermes pm/testenv.py.
  *
  * PoP: w5testenv_developer_tools @ pm/testenv.py:developer_tools
  * PoP: w5testenv_parse_extras   @ pm/testenv.py:parse_extras

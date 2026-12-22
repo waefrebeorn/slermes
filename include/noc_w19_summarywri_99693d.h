@@ -1,7 +1,7 @@
 /* noc_w19_summarywri_99693d.h - public C API for plugins/platforms/teams/summary_writer.py port. */
 #ifndef NOC_W19_SUMMARYWRI_99693D_H
 #define NOC_W19_SUMMARYWRI_99693D_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

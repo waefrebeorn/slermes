@@ -1,11 +1,11 @@
 /*
- * session_reactions.c — C home for upstream Hermes gateway/session_reactions.py.
+ * session_reactions.c — C home for upstream Slermes gateway/session_reactions.py.
  *
  * PoP: w12_sessionrea_844dd0_parse @ gateway/session_reactions.py:_parse
  */
 #include "noc_w12_sessionrea_844dd0.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <errno.h>

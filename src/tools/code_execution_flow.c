@@ -17,7 +17,7 @@
  * Ported targets (20):
  *   tools/code_execution_env.py:  is_secret_env_name, _cache_probe_result
  *   tools/code_execution_tool.py: _sandbox_tools_for,
- *       _missing_hermes_tools_import_hint, json_parse, shell_quote, retry,
+ *       _missing_slermes_tools_import_hint, json_parse, shell_quote, retry,
  *       _sanitize_output_text, _clean_output, _with_timeout_notice,
  *       _error_result, _remote_failure, _remote_result, _apply_timeout
  *   tools/code_execution_rpc.py:  _private_dirs_cmd, _execute_checked,
@@ -75,7 +75,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct ce_io_t {
     json_t *(*call)(struct ce_io_t *io, const char *name, json_t *args);
@@ -630,15 +630,15 @@ static json_t *ce_sandbox_tools_for(ce_io_t *io, const json_t *in) {
     return s;
 }
 
-/* PoP: ce_missing_hermes_tools_import_hint @ tools/code_execution_tool.py:_missing_hermes_tools_import_hint */
-static json_t *ce_missing_hermes_tools_import_hint(ce_io_t *io, const json_t *in) {
+/* PoP: ce_missing_slermes_tools_import_hint @ tools/code_execution_tool.py:_missing_slermes_tools_import_hint */
+static json_t *ce_missing_slermes_tools_import_hint(ce_io_t *io, const json_t *in) {
     const json_t *m = ce_get(in, "m");
     const char *missing = ce_get_str(m, "group1", "");
     if (strcmp(missing, "json_parse") == 0 || strcmp(missing, "shell_quote") == 0 || strcmp(missing, "retry") == 0) {
         char *buf = malloc(strlen(missing) + 256);
-        sprintf(buf, "Import helpers with `from hermes_tools import %s`. "
+        sprintf(buf, "Import helpers with `from slermes_tools import %s`. "
                      "If that import failed, the generated module may be stale or another "
-                     "hermes_tools may be first on sys.path. Check hermes_tools.__file__ "
+                     "slermes_tools may be first on sys.path. Check slermes_tools.__file__ "
                      "and retry with reset=true.", missing);
         json_t *r = json_string(buf);
         free(buf);
@@ -1133,7 +1133,7 @@ static json_t *ce_dispatch(ce_io_t *io, const char *func, const json_t *in) {
     if (strcmp(func, "is_secret_env_name") == 0) return ce_is_secret_env_name(io, in);
     if (strcmp(func, "_cache_probe_result") == 0) return ce_cache_probe_result(io, in);
     if (strcmp(func, "_sandbox_tools_for") == 0) return ce_sandbox_tools_for(io, in);
-    if (strcmp(func, "_missing_hermes_tools_import_hint") == 0) return ce_missing_hermes_tools_import_hint(io, in);
+    if (strcmp(func, "_missing_slermes_tools_import_hint") == 0) return ce_missing_slermes_tools_import_hint(io, in);
     if (strcmp(func, "json_parse") == 0) return ce_json_parse(io, in);
     if (strcmp(func, "shell_quote") == 0) return ce_shell_quote(io, in);
     if (strcmp(func, "retry") == 0) return ce_retry(io, in);

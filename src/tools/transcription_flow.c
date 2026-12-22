@@ -85,7 +85,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1339,7 +1339,7 @@ static json_t *tr_transcribe_oversized(tr_ctx *ctx, const char *path, const json
         return tr_too_large(ctx, path, mb, "ffmpeg was not found");
     }
     json_t *ta = json_object();
-    tr_arg_str(ta, "prefix", "hermes-stt-split-");
+    tr_arg_str(ta, "prefix", "slermes-stt-split-");
     tr_arg_bool(ta, "ignore_cleanup_errors", true);
     json_t *td = tr_call(ctx, "TemporaryDirectory", ta);
     if (tr_exc_pending(ctx)) { json_free(ffmpeg); json_free(td); return NULL; }
@@ -1570,7 +1570,7 @@ fail_td:
 /* PoP: tr_model_dir @ tools/transcription_whisper_cpp.py:_model_dir */
 static json_t *tr_model_dir(tr_ctx *ctx) {
     json_t *a = json_object();
-    json_t *home = tr_call(ctx, "get_hermes_home", a);
+    json_t *home = tr_call(ctx, "get_slermes_home", a);
     if (tr_exc_pending(ctx)) { json_free(home); return NULL; }
     if (!tr_is_str(home)) {
         tr_raise_fmt(ctx, "TypeError",

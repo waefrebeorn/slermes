@@ -1,5 +1,5 @@
 /*
- * runtime.c -- real C11 port of upstream Hermes plugins/teams_pipeline/runtime.py.
+ * runtime.c -- real C11 port of upstream Slermes plugins/teams_pipeline/runtime.py.
  *
  * PoP: w22_runtime_49223c_delivery_configured @ plugins/teams_pipeline/runtime.py:_teams_delivery_is_configured
  * PoP: w22_runtime_49223c_config @ plugins/teams_pipeline/runtime.py:build_pipeline_runtime_config
@@ -10,7 +10,7 @@
  * is ported: the notification scheduler choice, the recorded runtime error and
  * the three early-return decisions.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w22_runtime_49223c.h"
 

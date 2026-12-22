@@ -48,7 +48,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w30_lostandfou_6760c6_p1.h"
 #include "noc_w30_lostandfou_6760c6_p2.h"
 
@@ -60,7 +60,7 @@
 static const char *const LAF_STUB_LABEL = "best-effort recovered";
 
 static const char *const LAF_WAL_GUIDANCE =
-    "salvage against a Hermes database with the WAL-reset bug "
+    "salvage against a Slermes database with the WAL-reset bug "
     "(https://sqlite.org/wal.html#walresetbug, fixed in 3.51.3+ / backports "
     "3.50.7 / 3.44.6; the vulnerable fresh-opener can unlink a live WAL/SHM "
     "pair and split the database into two generations, losing acknowledged "

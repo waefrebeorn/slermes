@@ -7,7 +7,7 @@
 #include <time.h>
 
 /* PoP: PERSISTENCE_ONLY_MESSAGE_FIELDS @ agent/message_metadata.py
- * These fields describe Hermes' durable record, not provider-visible message
+ * These fields describe Slermes' durable record, not provider-visible message
  * content. They must not influence context-pressure decisions. */
 const char *const persistence_only_message_fields[] = {
     "timestamp",

@@ -1,8 +1,8 @@
-#ifndef HERMES_MS_GRAPH_H
-#define HERMES_MS_GRAPH_H
+#ifndef SLERMES_MS_GRAPH_H
+#define SLERMES_MS_GRAPH_H
 
 /*
- * ms_graph.h — Microsoft Graph REST client for Hermes C.
+ * ms_graph.h — Microsoft Graph REST client for Slermes C.
  * Port of Python tools/microsoft_graph_auth.py + microsoft_graph_client.py.
  *
  * OAuth2 app-only auth + REST client for Microsoft Graph API.
@@ -27,7 +27,7 @@ extern "C" {
 #define MSGRAPH_TOKEN_SKEW    120        /* refresh token 120s early */
 #define MSGRAPH_DEFAULT_TIMEOUT 60
 #define MSGRAPH_MAX_RETRIES  3
-#define MSGRAPH_USER_AGENT   "Hermes-Agent/msgraph-c"
+#define MSGRAPH_USER_AGENT   "Slermes-Agent/msgraph-c"
 
 /* ── Types ── */
 
@@ -169,4 +169,4 @@ void msgraph_error_cleanup(msgraph_error_t *err);
 }
 #endif
 
-#endif /* HERMES_MS_GRAPH_H */
+#endif /* SLERMES_MS_GRAPH_H */

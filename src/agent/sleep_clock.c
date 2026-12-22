@@ -1,5 +1,5 @@
 /*
- * sleep_clock.c — C home for upstream Hermes agent/sleep_clock.py.
+ * sleep_clock.c — C home for upstream Slermes agent/sleep_clock.py.
  *
  * PoP: w6_sleepclock_919d0b_sleep_threshold @ agent/sleep_clock.py:_SLEEP_THRESHOLD_S
  * PoP: w6_sleepclock_919d0b_slept @ agent/sleep_clock.py:SleepWatch.slept
@@ -11,7 +11,7 @@
  * readings so it is deterministic and identical on every host.
  */
 #include "noc_w6_sleepclock_919d0b.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stddef.h>
 

@@ -1,5 +1,5 @@
 /*
- * package.c — C port of upstream Hermes pm/package.py (gate w5_package_78a049).
+ * package.c — C port of upstream Slermes pm/package.py (gate w5_package_78a049).
  *
  * PoP: w5_package_78a049_compose_env    @ pm/package.py:compose_env
  * PoP: w5_package_78a049_install_error  @ pm/package.py:InstallError.__init__
@@ -142,7 +142,7 @@ json_t *w5_package_78a049_compose_env(const w5_package_78a049_diff_t *diffs,
 
 char *w5_package_78a049_install_error(const char *package, const char *cause,
                                       const char *remedy) {
-    if (!remedy || !*remedy) remedy = "retry, or run `hermes pm doctor`";
+    if (!remedy || !*remedy) remedy = "retry, or run `slermes pm doctor`";
     size_t n = strlen(package ? package : "") + strlen(cause ? cause : "")
              + strlen(remedy) + 32;
     char *out = (char *)malloc(n);

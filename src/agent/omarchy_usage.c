@@ -1,22 +1,22 @@
 /*
  * omarchy_usage.c -- Slermes' agent-integration stack, native.
  *
- * Ports omarchy's `omarchy-agent-usage-hermes` collector (the agents-panel
+ * Ports omarchy's `omarchy-agent-usage-slermes` collector (the agents-panel
  * contract) into C11.  Omarchy's shell agents panel shows a usage record for
- * the Hermes agent by reading Hermes' local state.db; this module emits the
- * SAME JSON record from a Slermes (or Hermes) state.db, so the panel and any
+ * the Slermes agent by reading Slermes' local state.db; this module emits the
+ * SAME JSON record from a Slermes (or Slermes) state.db, so the panel and any
  * other consumer of the omarchy contract see Slermes exactly where they see
- * Hermes.
+ * Slermes.
  *
- * Reads (schema parity with hermes_state_open.c, which Slermes writes):
+ * Reads (schema parity with slermes_state_open.c, which Slermes writes):
  *   sessions(id, started_at, model, billing_provider, billing_base_url)
  *   session_model_usage(session_id, model, billing_provider, billing_base_url,
  *                       input_tokens, output_tokens, cache_read_tokens,
  *                       cache_write_tokens)
  *   messages(session_id, role, timestamp)
  *
- * JSON contract (omarchy shell/plugins/agents/collectors.py + the hermes
- * collector): schemaVersion 1, id "hermes", name "Hermes", stats block with
+ * JSON contract (omarchy shell/plugins/agents/collectors.py + the slermes
+ * collector): schemaVersion 1, id "slermes", name "Slermes", stats block with
  * todayPrompts/todaySessions/todayTotalTokens/todayTokensByModel/recentDays
  * (last 7 local days, oldest first)/totalPrompts/totalSessions/activeDays/
  * activeDates/modelUsage, and empty limits.
@@ -32,8 +32,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 #ifndef PATH_MAX
 #define PATH_MAX 4096
@@ -93,7 +93,7 @@ static day *day_of(agg *a, const char *date) {
 static mdl *model_of(agg *a, const char *name) {
     for (mdl *m = a->models; m; m = m->next) if (strcmp(m->name, name) == 0) return m;
     mdl *m = calloc(1, sizeof(*m));
-    snprintf(m->name, sizeof(m->name), "%s", (name && name[0]) ? name : "hermes");
+    snprintf(m->name, sizeof(m->name), "%s", (name && name[0]) ? name : "slermes");
     m->next = a->models; a->models = m; return m;
 }
 
@@ -195,7 +195,7 @@ int omarchy_usage_scan(const char *home, char *out, size_t cap) {
 
     char root[PATH_MAX];
     snprintf(root, sizeof(root), "%s", home ? home : "");
-    if (!home || !home[0]) snprintf(root, sizeof(root), "%s/.hermes", getenv("HOME") ? getenv("HOME") : slermes_home_fallback());
+    if (!home || !home[0]) snprintf(root, sizeof(root), "%s/.slermes", getenv("HOME") ? getenv("HOME") : slermes_home_fallback());
 
     char dbpath[PATH_MAX];
     snprintf(dbpath, sizeof(dbpath), "%s/state.db", root);
@@ -228,7 +228,7 @@ int omarchy_usage_scan(const char *home, char *out, size_t cap) {
     }
 
     sbuf b = {0};
-    sput(&b, "{\"schemaVersion\":1,\"id\":\"hermes\",\"name\":\"Hermes\",\"updatedAt\":\"");
+    sput(&b, "{\"schemaVersion\":1,\"id\":\"slermes\",\"name\":\"Slermes\",\"updatedAt\":\"");
     time_t now = time(NULL); struct tm utc; gmtime_r(&now, &utc);
     char ts[40]; strftime(ts, sizeof(ts), "%Y-%m-%dT%H:%M:%S", &utc);
     sput(&b, ts);

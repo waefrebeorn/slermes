@@ -1,7 +1,7 @@
 #ifndef NOC_W22_FREETIERTA_E95C57_H
 #define NOC_W22_FREETIERTA_E95C57_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,11 +20,11 @@ extern "C" {
  * The live agent travels as the two attributes the predicate reads
  * (`provider`, `api_key`), and `is_anonymous_agent` is ported here in full:
  * provider == "nous" and the credential's JWT payload claim
- * `account_tier == "anonymous"` (`hermes_cli.anon_auth.is_anonymous_request`,
+ * `account_tier == "anonymous"` (`slermes_cli.anon_auth.is_anonymous_request`,
  * whose `_decode_jwt_claims` is a base64url + json read of the token body).
  */
 
-/* PoP: w22_freetierta_e95c57_is_anonymous_agent @ hermes_cli/anon_auth.py:is_anonymous_agent
+/* PoP: w22_freetierta_e95c57_is_anonymous_agent @ slermes_cli/anon_auth.py:is_anonymous_agent
  * 1 when `provider == "nous"` and the JWT in `api_key` carries
  * `"account_tier": "anonymous"` in its payload. A token that is not three
  * dot-separated parts, whose body is not base64url, whose body is not JSON, or

@@ -1,5 +1,5 @@
 /*
- * search.c -- real C11 port of the caller-side search mapping of upstream Hermes
+ * search.c -- real C11 port of the caller-side search mapping of upstream Slermes
  *   persistence/sqlite/conversation/search.py.
  *
  * PoP: w20_search_de6deb_sort_arg @ persistence/sqlite/conversation/search.py:_SORT
@@ -13,7 +13,7 @@
  * refusals context manager and search_messages() itself are backend seams and
  * stay upstream; the fixture scripts their answers.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_search_de6deb.h"
 
 #include <errno.h>

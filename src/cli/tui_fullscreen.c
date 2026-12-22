@@ -1,5 +1,5 @@
 /*
- * tui_fullscreen.c — Full ncurses TUI for Hermes C (P189-P200).
+ * tui_fullscreen.c — Full ncurses TUI for Slermes C (P189-P200).
  * MIT License — WuBu Slermes Project
  *
  * Implements 12 phases:
@@ -21,9 +21,9 @@
 /* PoP: TUI fullscreen mode (TypeScript-based) */
 
 #define _GNU_SOURCE
-#include "hermes_cli.h"
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
+#include "slermes_cli.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
 #include "tui_fullscreen.h"
 
 #include <curses.h>
@@ -44,19 +44,19 @@
 #include <locale.h>
 #include "budget_tracker.h"
 #include "provider_metadata.h"
-#include "hermes_plugin.h"
+#include "slermes_plugin.h"
 #include "plugin.h"
 #include "tui_eventpub.h"
 #include "tui_slash_worker.h"
 #include "chat_render.h"
 #include "chat_composer.h"
 #include "slermes_home.h"
-#include "hermes_posix_compat.h"   /* mkfifo/socketpair shims on Windows */
+#include "slermes_posix_compat.h"   /* mkfifo/socketpair shims on Windows */
 
 /* struct dirent has no d_type on Windows, and DT_* are still defined there, so the macro test
  * cannot be trusted. Classify by lstat/stat of "<dir>/<name>" instead, which gives the caller the
  * DT_DIR/DT_REG/DT_LNK answer it was written to test. */
-static unsigned char hermes_type_at(const char *dir, const char *name)
+static unsigned char slermes_type_at(const char *dir, const char *name)
 {
     char path[1024];
     struct stat st;
@@ -73,7 +73,7 @@ static unsigned char hermes_type_at(const char *dir, const char *name)
 
 /* ── Forward definitions (hoisted; used by early helpers below, defined
  *    in full further down the file). Kept here so the translation unit is
- *    self-contained without relying on the hermes.h god header. ──────────── */
+ *    self-contained without relying on the slermes.h god header. ──────────── */
 #define MAX_MESSAGES_DISPLAY 4096
 #define MODEL_PICKER_MAX 256
 #define MODEL_NAME_MAX 128
@@ -556,7 +556,7 @@ static void tui_load_external_skins(void) {
         if (len < 6 || strcmp(entry->d_name + len - 5, ".json") != 0)
             continue;
 
-        char path[HERMES_PATH_MAX];
+        char path[SLERMES_PATH_MAX];
         snprintf(path, sizeof(path), "%s/%s", skin_dir, entry->d_name);
 
         tui_theme_t *th = (tui_theme_t *)calloc(1, sizeof(tui_theme_t));
@@ -662,7 +662,7 @@ static const tui_slash_cmd_t slash_commands[] = {
     {"/logs",    "Show log viewer", ""},
     {"/skills",  "Browse available skills", ""},
     {"/todos",   "Show todo/kanban board", ""},
-/* PoP: tui_calculate_layout @ hermes_cli/mcp_config.py:_info */
+/* PoP: tui_calculate_layout @ slermes_cli/mcp_config.py:_info */
     {"/agent",   "Show agent info (model, provider, tokens)", ""},
     {NULL, NULL, NULL}
 };
@@ -2883,7 +2883,7 @@ static void tui_draw_cron_viewer(void) {
     mvwprintw(win, y++, 0, " Poll Interval:  %ds", 60);
     y++;
     mvwprintw(win, y++, 0, " Use /cron list or cron CLI to manage jobs");
-    mvwprintw(win, y++, 0, " Use hermes cron:add <name> <schedule> <cmd>");
+    mvwprintw(win, y++, 0, " Use slermes cron:add <name> <schedule> <cmd>");
 
     wattron(win, A_DIM | COLOR_PAIR(10));
     mvwprintw(win, w_rows - 1, 0, " Press any key to close ");
@@ -3312,14 +3312,14 @@ static void tui_draw_skill_browser(void) {
         while ((entry = readdir(d)) != NULL && y < w_rows - 3) {
             /* Skip hidden and non-directory entries */
             if (entry->d_name[0] == '.') continue;
-            if (hermes_type_at(skill_dir, entry->d_name) != DT_DIR && hermes_type_at(skill_dir, entry->d_name) != DT_LNK && hermes_type_at(skill_dir, entry->d_name) != DT_REG) continue;
+            if (slermes_type_at(skill_dir, entry->d_name) != DT_DIR && slermes_type_at(skill_dir, entry->d_name) != DT_LNK && slermes_type_at(skill_dir, entry->d_name) != DT_REG) continue;
             /* Only show .md files and directories */
             size_t nlen = strlen(entry->d_name);
-            if (hermes_type_at(skill_dir, entry->d_name) == DT_REG && (nlen < 3 || strcmp(entry->d_name + nlen - 3, ".md") != 0))
+            if (slermes_type_at(skill_dir, entry->d_name) == DT_REG && (nlen < 3 || strcmp(entry->d_name + nlen - 3, ".md") != 0))
                 continue;
 
             char display[256];
-            if (hermes_type_at(skill_dir, entry->d_name) == DT_DIR) {
+            if (slermes_type_at(skill_dir, entry->d_name) == DT_DIR) {
                 snprintf(display, sizeof(display), " [%s]", entry->d_name);
             } else {
                 snprintf(display, sizeof(display), "   %s", entry->d_name);
@@ -3675,7 +3675,7 @@ static int tui_plugin_hub_handle(int ch) {
     return 0;
 }
 
-/* Port of Python hermes_cli/main.py:cmd_plugins(). */
+/* Port of Python slermes_cli/main.py:cmd_plugins(). */
 /* Activate plugin hub */
 static bool cmd_plugins(const char *line, int argc, char **argv, void *state) {
     (void)line; (void)argc; (void)argv; (void)state;
@@ -3696,7 +3696,7 @@ static void tui_draw_help(void) {
     werase(win);
 
     wattron(win, A_BOLD | COLOR_PAIR(1));
-    mvwprintw(win, 0, 0, " HERMES TUI HELP ");
+    mvwprintw(win, 0, 0, " SLERMES TUI HELP ");
     wattroff(win, A_BOLD | COLOR_PAIR(1));
 
     int y = 2;
@@ -3890,7 +3890,7 @@ static bool cmd_sessions(const char *line, int argc, char **argv, void *state) {
     tui_fullscreen_session_browse();
     return true;
 }
-/* Port of Python hermes_cli/main.py:cmd_config(). */
+/* Port of Python slermes_cli/main.py:cmd_config(). */
 static bool cmd_config(const char *line, int argc, char **argv, void *state) {
     (void)line; (void)argc; (void)argv; (void)state;
     tui_fullscreen_config_edit();
@@ -3947,7 +3947,7 @@ static bool cmd_budget(const char *line, int argc, char **argv, void *state) {
     tui_redraw_history();
     return true;
 }
-/* Port of Python hermes_cli/main.py:cmd_model(). */
+/* Port of Python slermes_cli/main.py:cmd_model(). */
 static bool cmd_model(const char *line, int argc, char **argv, void *state) {
     (void)line; (void)state;
     if (argc < 2) {
@@ -4037,21 +4037,21 @@ static bool cmd_skills_browse(const char *line, int argc, char **argv, void *sta
     tui_draw_skill_browser();
     return true;
 }
-/* Port of Python hermes_cli/main.py:cmd_logs(). */
+/* Port of Python slermes_cli/main.py:cmd_logs(). */
 static bool cmd_logs(const char *line, int argc, char **argv, void *state) {
     (void)line; (void)argc; (void)argv; (void)state;
     tui.modal_mode = MODE_LOG_VIEW;
     tui_draw_log_viewer();
     return true;
 }
-/* Port of Python hermes_cli/main.py:cmd_cron(). */
+/* Port of Python slermes_cli/main.py:cmd_cron(). */
 static bool cmd_cron(const char *line, int argc, char **argv, void *state) {
     (void)line; (void)argc; (void)argv; (void)state;
     tui.modal_mode = MODE_CRON_VIEW;
     tui_draw_cron_viewer();
     return true;
 }
-/* Port of Python hermes_cli/main.py:cmd_gateway(). */
+/* Port of Python slermes_cli/main.py:cmd_gateway(). */
 static bool cmd_gateway(const char *line, int argc, char **argv, void *state) {
     (void)line; (void)argc; (void)argv; (void)state;
     tui.modal_mode = MODE_GATEWAY_STATUS;
@@ -4984,12 +4984,12 @@ static char g_resolved_model[256] = {0};
 const char *tui_fullscreen_resolve_model(void) {
     if (g_resolved_model[0]) return g_resolved_model;
 
-    const char *env = getenv("HERMES_MODEL");
+    const char *env = getenv("SLERMES_MODEL");
     if (env && env[0]) {
         strncpy(g_resolved_model, env, sizeof(g_resolved_model) - 1);
         return g_resolved_model;
     }
-    env = getenv("HERMES_INFERENCE_MODEL");
+    env = getenv("SLERMES_INFERENCE_MODEL");
     if (env && env[0]) {
         strncpy(g_resolved_model, env, sizeof(g_resolved_model) - 1);
         return g_resolved_model;

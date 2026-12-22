@@ -2,7 +2,7 @@
  * lifecycle_ledger.h — C11 port of gateway/lifecycle_ledger.py (NS-608).
  *
  * Durable termination-reason evidence for the gateway. Persists a tiny state
- * machine to <HERMES_HOME>/state/gateway.lifecycle.json:
+ * machine to <SLERMES_HOME>/state/gateway.lifecycle.json:
  *   - record_startup() detects an unclean previous exit (phase=running with
  *     no live owner), appends a gateway.previous_unclean_exit record to
  *     logs/gateway-exit-diag.log, then claims the sentinel for this life.
@@ -25,11 +25,11 @@
 extern "C" {
 #endif
 
-/* PoP: _process_hermes_home @ gateway/lifecycle_ledger.py:_process_hermes_home */
-/* HERMES_HOME for process-level identity files (ignore task overrides).
+/* PoP: _process_slermes_home @ gateway/lifecycle_ledger.py:_process_slermes_home */
+/* SLERMES_HOME for process-level identity files (ignore task overrides).
  * Returns the path as a malloc'd string (caller frees) — prefers the
- * HERMES_HOME env var, else the canonical hermes home. */
-char *llg_process_hermes_home(void);
+ * SLERMES_HOME env var, else the canonical slermes home. */
+char *llg_process_slermes_home(void);
 
 /* PoP: get_lifecycle_sentinel_path @ gateway/lifecycle_ledger.py:get_lifecycle_sentinel_path */
 /* Return <home>/state/gateway.lifecycle.json. home==NULL => process home.

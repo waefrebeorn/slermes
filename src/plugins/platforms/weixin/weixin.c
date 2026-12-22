@@ -3,11 +3,11 @@
  * Port of Python gateway/platforms/weixin.py.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_gateway_weixin.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_gateway_weixin.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -845,26 +845,26 @@ json_t *weixin_base_info(void)
 
 /* PoP: weixin_account_dir @ plugins/platforms/weixin/adapter.py:_account_dir */
 /* PoP: weixin_account_dir @ plugins/platforms/weixin/adapter.py:_account_dir */
-char *weixin_account_dir(const char *hermes_home)
+char *weixin_account_dir(const char *slermes_home)
 {
-    if (!hermes_home) return NULL;
-    size_t sz = strlen(hermes_home) + 32;
+    if (!slermes_home) return NULL;
+    size_t sz = strlen(slermes_home) + 32;
     char *path = (char *)malloc(sz);
     if (!path) return NULL;
-    snprintf(path, sz, "%s/weixin/accounts", hermes_home);
+    snprintf(path, sz, "%s/weixin/accounts", slermes_home);
     mkdir(path, 0700);
     return path;
 }
 
 /* PoP: weixin_account_file @ plugins/platforms/weixin/adapter.py:_account_file */
 /* PoP: weixin_account_file @ plugins/platforms/weixin/adapter.py:_account_file */
-char *weixin_account_file(const char *hermes_home, const char *account_id)
+char *weixin_account_file(const char *slermes_home, const char *account_id)
 {
-    if (!hermes_home || !account_id) return NULL;
-    size_t sz = strlen(hermes_home) + strlen(account_id) + 64;
+    if (!slermes_home || !account_id) return NULL;
+    size_t sz = strlen(slermes_home) + strlen(account_id) + 64;
     char *path = (char *)malloc(sz);
     if (!path) return NULL;
-    char *dir = weixin_account_dir(hermes_home);
+    char *dir = weixin_account_dir(slermes_home);
     if (!dir) { free(path); return NULL; }
     snprintf(path, sz, "%s/%s.json", dir, account_id);
     free(dir);
@@ -1078,10 +1078,10 @@ char *weixin_rate_limit_error(double cooldown_remaining)
 
 /* PoP: weixin_load_sync_buf @ plugins/platforms/weixin/adapter.py:_load_sync_buf */
 /* PoP: weixin_load_sync_buf @ plugins/platforms/weixin/adapter.py:_load_sync_buf */
-char *weixin_load_sync_buf(const char *hermes_home, const char *account_id)
+char *weixin_load_sync_buf(const char *slermes_home, const char *account_id)
 {
-    if (!hermes_home || !account_id) return NULL;
-    char *path = weixin_account_file(hermes_home, account_id);
+    if (!slermes_home || !account_id) return NULL;
+    char *path = weixin_account_file(slermes_home, account_id);
     if (!path) return NULL;
     FILE *f = fopen(path, "r");
     free(path);

@@ -11,7 +11,7 @@
  *   connector → gateway: descriptor, inbound, outbound_result, interrupt_inbound
  */
 #include <stdio.h>
-#include "hermes_gateway_core.h"
+#include "slermes_gateway_core.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -21,11 +21,11 @@
 #include <unistd.h>
 #include <sys/time.h>
 #include <errno.h>
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libwebsocket/websocket.h"
 
 #include "relay_ws_transport.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* ── Constants ───────────────────────────────────────────────────────── */
 #define WS_HANDSHAKE_TIMEOUT_MS  30000
@@ -221,7 +221,7 @@ int ws_transport_upgrade_headers(ws_transport_t *t, ws_header_t *headers, int ma
     if (t->upgrade_secret[0] && t->gateway_id[0]) {
         /* In production: call make_upgrade_token(gateway_id, upgrade_secret) */
         /* Simplified: build a bearer token from gateway_id */
-        hermes_strlcpy(headers[0].key, "Authorization", 255);
+        slermes_strlcpy(headers[0].key, "Authorization", 255);
         snprintf(headers[0].value, 1024, "Bearer ws_token_%s", t->gateway_id);
         return 1;
     }
@@ -249,7 +249,7 @@ static void *ws_connect_worker(void *arg) {
     /* Real WebSocket connect via libwebsocket. */
     t->ws = ws_connect(t->url, t->connect_timeout_ms / 1000);
     if (!t->ws) {
-        hermes_log(LOG_ERROR, "relay_ws", "connect failed: %s", t->url);
+        slermes_log(LOG_ERROR, "relay_ws", "connect failed: %s", t->url);
         ctx->result = false;
         ctx->done = true;
         pthread_cond_signal(&ctx->cond);
@@ -465,7 +465,7 @@ static bool ws_send_frame(ws_transport_t *t, const char *frame) {
     pthread_mutex_unlock(&t->write_lock);
 
     if (rc < 0) {
-        hermes_log(LOG_ERROR, "relay_ws", "send failed: %s", frame);
+        slermes_log(LOG_ERROR, "relay_ws", "send failed: %s", frame);
         return false;
     }
     return true;
@@ -500,7 +500,7 @@ static bool ws_request_response(ws_transport_t *t, const char *action_json,
         pending->active = true;
         pending->done = false;
         pending->success = false;
-        hermes_strlcpy(pending->request_id, request_id, 63);
+        slermes_strlcpy(pending->request_id, request_id, 63);
         pthread_mutex_init(&pending->lock, NULL);
         pthread_cond_init(&pending->cond, NULL);
     }
@@ -633,7 +633,7 @@ void *ws_read_loop(void *arg) {
         }
         if (frame.opcode == WS_OP_CLOSE) {
             ws_frame_free(&frame);
-            hermes_log(LOG_INFO, "relay_ws", "server closed connection");
+            slermes_log(LOG_INFO, "relay_ws", "server closed connection");
             break;
         }
         if ((frame.opcode == WS_OP_TEXT || frame.opcode == WS_OP_BIN) &&

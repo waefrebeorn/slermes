@@ -2,7 +2,7 @@
  * port_gateway_platforms_qqbot_crypto.c — C port of gateway/platforms/qqbot/crypto.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libbase64/base64.h"
 #include "libcrypto/crypto.h"
 #include <stdio.h>
@@ -18,7 +18,7 @@ char *cli_gateway_platforms_qqbot_crypto_generate_bind_key(void)
     /* Generate 32 random bytes (256-bit key) from the OS RNG. */
     unsigned char key[32];
     if (!crypto_random_bytes(key, 32)) {
-        hermes_log(LOG_ERROR, "qqbot_crypto", "Failed to generate random key");
+        slermes_log(LOG_ERROR, "qqbot_crypto", "Failed to generate random key");
         return NULL;
     }
 
@@ -36,7 +36,7 @@ char *cli_gateway_platforms_qqbot_crypto_decrypt_secret(
     const char *encrypted_base64, const char *key_base64)
 {
     if (!encrypted_base64 || !key_base64) {
-        hermes_log(LOG_ERROR, "qqbot_crypto", "decrypt_secret: NULL argument");
+        slermes_log(LOG_ERROR, "qqbot_crypto", "decrypt_secret: NULL argument");
         return NULL;
     }
 
@@ -44,7 +44,7 @@ char *cli_gateway_platforms_qqbot_crypto_decrypt_secret(
     size_t key_len = 0;
     unsigned char *key = base64_decode(key_base64, &key_len);
     if (!key || key_len != 32) {
-        hermes_log(LOG_ERROR, "qqbot_crypto", "decrypt_secret: bad key (need 32 bytes)");
+        slermes_log(LOG_ERROR, "qqbot_crypto", "decrypt_secret: bad key (need 32 bytes)");
         free(key);
         return NULL;
     }
@@ -53,7 +53,7 @@ char *cli_gateway_platforms_qqbot_crypto_decrypt_secret(
     size_t raw_len = 0;
     unsigned char *raw = base64_decode(encrypted_base64, &raw_len);
     if (!raw || raw_len < 12 + 16 + 1) {
-        hermes_log(LOG_ERROR, "qqbot_crypto", "decrypt_secret: ciphertext too short");
+        slermes_log(LOG_ERROR, "qqbot_crypto", "decrypt_secret: ciphertext too short");
         free(key);
         free(raw);
         return NULL;
@@ -66,7 +66,7 @@ char *cli_gateway_platforms_qqbot_crypto_decrypt_secret(
     free(key);
     free(raw);
     if (!plaintext || pt_len == 0) {
-        hermes_log(LOG_ERROR, "qqbot_crypto",
+        slermes_log(LOG_ERROR, "qqbot_crypto",
                    "decrypt_secret: AES-GCM auth failed (wrong key / tampered)");
         free(plaintext);
         return NULL;
@@ -82,6 +82,6 @@ char *cli_gateway_platforms_qqbot_crypto_decrypt_secret(
     out[pt_len] = '\0';
     free(plaintext);
 
-    hermes_log(LOG_DEBUG, "qqbot_crypto", "decrypt_secret: decrypted %zu bytes", pt_len);
+    slermes_log(LOG_DEBUG, "qqbot_crypto", "decrypt_secret: decrypted %zu bytes", pt_len);
     return out;
 }

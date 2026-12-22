@@ -1,7 +1,7 @@
 #ifndef NOC_W20_CREDENTIAL_86C0F9_H
 #define NOC_W20_CREDENTIAL_86C0F9_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

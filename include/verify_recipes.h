@@ -1,10 +1,10 @@
-#ifndef HERMES_VERIFY_RECIPES_H
-#define HERMES_VERIFY_RECIPES_H
+#ifndef SLERMES_VERIFY_RECIPES_H
+#define SLERMES_VERIFY_RECIPES_H
 
 /* Faithful C11 port of agent/verify/recipes.py.
  *
  * Recipe mirrors grok-cli's VerifyRecipe: name/kind + command lists and the
- * start/port/readiness metadata that lets `hermes verify` boot the app and
+ * start/port/readiness metadata that lets `slermes verify` boot the app and
  * prove it serves HTTP. */
 
 #include <stddef.h>
@@ -66,4 +66,4 @@ recipe_t *recipe_from_dict(const char *raw);
 /* Serialize a recipe to JSON (Recipe.to_dict equivalent). Caller frees. */
 char *recipe_to_json(const recipe_t *r);
 
-#endif /* HERMES_VERIFY_RECIPES_H */
+#endif /* SLERMES_VERIFY_RECIPES_H */

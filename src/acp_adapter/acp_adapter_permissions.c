@@ -1,13 +1,13 @@
 /*
  * acp_adapter_permissions.c — canonical C11 port of acp_adapter/permissions.py
  *
- * ACP permission-option construction + outcome mapping into Hermes approval
+ * ACP permission-option construction + outcome mapping into Slermes approval
  * strings. The Python side builds SDK objects; the C port builds the same
  * option rows as JSON (ACP transport is JSON-RPC, so the wire shape is what
  * matters).
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,7 +29,7 @@ int acpp_permission_option_supports_kind(const char *kind) {
 }
 
 /*
- * Returns a JSON array of {option_id, kind, name} rows matching Hermes
+ * Returns a JSON array of {option_id, kind, name} rows matching Slermes
  * PoP: acpp_build_permission_options @ acp_adapter/permissions.py:_build_permission_options
  */
 json_t *acpp_build_permission_options(int allow_permanent, int smart_denied) {
@@ -44,7 +44,7 @@ json_t *acpp_build_permission_options(int allow_permanent, int smart_denied) {
 
     if (!smart_denied) {
         /* ACP has no session-scoped kind: use the closest persistent hint
-         * while keeping Hermes semantics in the option id. */
+         * while keeping Slermes semantics in the option id. */
         row = json_object();
         json_set(row, "option_id", json_string("allow_session"));
         json_set(row, "kind",      json_string("allow_always"));
@@ -111,10 +111,10 @@ json_t *acpp_build_permission_tool_call(const char *command, const char *descrip
 }
 
 /*
- * Map an ACP permission outcome option-id into a Hermes approval string.
- * PoP: acpp_map_outcome_to_hermes @ acp_adapter/permissions.py:_map_outcome_to_hermes
+ * Map an ACP permission outcome option-id into a Slermes approval string.
+ * PoP: acpp_map_outcome_to_slermes @ acp_adapter/permissions.py:_map_outcome_to_slermes
  */
-void acpp_map_outcome_to_hermes(const char *outcome_json,
+void acpp_map_outcome_to_slermes(const char *outcome_json,
                                 char *const *allowed_ids,
                                 char *out, size_t out_sz) {
     snprintf(out, out_sz, "deny"); /* default deny */
@@ -125,7 +125,7 @@ void acpp_map_outcome_to_hermes(const char *outcome_json,
     if (!option_id) { json_free(o); return; }
     for (int i = 0; allowed_ids && allowed_ids[i]; i++) {
         if (strcmp(option_id, allowed_ids[i]) == 0) {
-            /* _OPTION_ID_TO_HERMES mapping */
+            /* _OPTION_ID_TO_SLERMES mapping */
             if (strcmp(option_id, "allow_once") == 0 ||
                 strcmp(option_id, "allow_session") == 0)
                 snprintf(out, out_sz, "allow");

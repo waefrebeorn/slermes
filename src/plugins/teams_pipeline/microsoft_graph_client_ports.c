@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_http.h"
+#include "slermes_http.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;

@@ -1,5 +1,5 @@
 /*
- * worktree_gc.h — C11 port of hermes_cli/worktree_gc.py (+ the cli.py
+ * worktree_gc.h — C11 port of slermes_cli/worktree_gc.py (+ the cli.py
  * classification primitives it imports: repo_is_shallow,
  * deepen_shallow_repo, worktree_has_unpushed_commits,
  * worktree_commits_all_merged_upstream, worktree_lock_is_live,
@@ -78,12 +78,12 @@ int wgc_worktree_commits_all_merged_upstream(const char *worktree_path,
 char *wgc_worktree_lock_is_live(const char *repo_root, const char *worktree_path,
                                 int timeout);
 
-/* audit_worktrees @ hermes_cli/worktree_gc.py:audit_worktrees
+/* audit_worktrees @ slermes_cli/worktree_gc.py:audit_worktrees
  * Classify every tree under .worktrees/ without mutating anything. */
 wgc_tree_record_t *wgc_audit_worktrees(const char *repo_root, int with_sizes,
                                        size_t *out_n);
 
-/* reclaim_worktrees @ hermes_cli/worktree_gc.py:reclaim_worktrees
+/* reclaim_worktrees @ slermes_cli/worktree_gc.py:reclaim_worktrees
  * Remove every reap-verdict tree from a frozen audit list. Returns a
  * malloc'd NULL-terminated action-line array (*out_n set). records may be
  * NULL (fresh audit computed internally, without sizes). */
@@ -91,15 +91,15 @@ char **wgc_reclaim_worktrees(const char *repo_root, int dry_run,
                              wgc_tree_record_t *records, size_t records_n,
                              size_t *out_n);
 
-/* audit_branches @ hermes_cli/worktree_gc.py:audit_branches */
+/* audit_branches @ slermes_cli/worktree_gc.py:audit_branches */
 wgc_branch_record_t *wgc_audit_branches(const char *repo_root, size_t *out_n);
 
-/* reclaim_branches @ hermes_cli/worktree_gc.py:reclaim_branches */
+/* reclaim_branches @ slermes_cli/worktree_gc.py:reclaim_branches */
 char **wgc_reclaim_branches(const char *repo_root, int dry_run,
                             wgc_branch_record_t *records, size_t records_n,
                             size_t *out_n);
 
-/* worktrees_summary @ hermes_cli/worktree_gc.py:worktrees_summary
+/* worktrees_summary @ slermes_cli/worktree_gc.py:worktrees_summary
  * (tree_count, total_size_mb). Size best-effort: *has_size=0 when unknown. */
 void wgc_worktrees_summary(const char *repo_root, size_t *out_count,
                            int *out_size_mb, int *has_size);

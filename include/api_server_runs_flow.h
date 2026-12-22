@@ -26,7 +26,7 @@
  * state is a JSON object (asrun_state_new / asrun_state_out); sets are string
  * arrays sorted on output (Python set order is not observable). The request
  * double is {"items": {...}, "attr": null} — attr holds the fallback
- * _hermes_room_run_retention_until attribute.
+ * _slermes_room_run_retention_until attribute.
  *
  * Already-ported siblings are NOT re-ported here: _room_retention_until enters
  * as a seam (claimed by api_server_runs_gaps.c); _handle_get_run /
@@ -42,7 +42,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -257,7 +257,7 @@ json_t *asrun_durable_run_status(json_t *state, const json_t *request, json_t *r
                                  const char *run_id, const asrun_seams_t *s, char **err_out);
 
 /* NEW 202 descriptor {"run_id", "status", "replayed"}; Idempotency-Replayed
- * header when replayed, X-Hermes-Session-Key when the key is truthy. */
+ * header when replayed, X-Slermes-Session-Key when the key is truthy. */
 /* PoP: asrun_accepted_response @ gateway/platforms/api_server_runs.py:_accepted_response */
 json_t *asrun_accepted_response(const char *run_id, const json_t *status,
                                 const char *gateway_session_key, bool replayed,

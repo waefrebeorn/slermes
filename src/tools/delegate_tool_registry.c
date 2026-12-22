@@ -1,5 +1,5 @@
 /*
- * delegate_tool_registry.c - C home for upstream Hermes tools/delegate_tool_registry.py.
+ * delegate_tool_registry.c - C home for upstream Slermes tools/delegate_tool_registry.py.
  * PoP: w16_delegateto_e7d732_attribution @ tools/delegate_tool_registry.py:get_subagent_attribution
  * PoP: w16_delegateto_e7d732_resume_spec @ tools/delegate_tool_registry.py:_resume_spec
  * PoP: w16_delegateto_e7d732_public_record @ tools/delegate_tool_registry.py:list_active_subagents
@@ -8,7 +8,7 @@
  * functions are the pure projection/lookup parts of the live module. Locks, weakref walks and
  * the control plane stay in Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

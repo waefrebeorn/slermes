@@ -1,5 +1,5 @@
 /*
- * bot_live_delivery.c — C home for upstream Hermes tools/bot_live_delivery.py.
+ * bot_live_delivery.c — C home for upstream Slermes tools/bot_live_delivery.py.
  *
  * PoP: w9_botlivedel_dad0de_delivery_id @ tools/bot_live_delivery.py:_delivery_id
  * PoP: w9_botlivedel_dad0de_ticket_shape_error @ tools/bot_live_delivery.py:_ticket_shape_error
@@ -7,7 +7,7 @@
  * Both exports are the pure validation decisions of the module; no gateway,
  * filesystem or lock machinery is involved.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

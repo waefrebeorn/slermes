@@ -1,7 +1,7 @@
 #ifndef NOC_JOBSNORM_H
 #define NOC_JOBSNORM_H
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of cron/jobs_normalize.py. Every exported symbol is jobsnorm_-prefixed.
  * A NULL `value` models a Python value that is not a str (isinstance check failed).

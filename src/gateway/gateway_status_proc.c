@@ -9,7 +9,7 @@
 
 bool command_line_belongs_to_profile(const char *command,
                                             const char *profile_home);
-#include "hermes_gateway_core.h"
+#include "slermes_gateway_core.h"
 #include "slermes_home.h"
 #include "json.h"
 #include "hash.h"
@@ -189,7 +189,7 @@ static char *gateway_command_subcommand(const char *command) {
             return strdup("run");
         }
         const char *bn = basename_tok(t);
-        if (strcmp(bn, "hermes-gateway") == 0 || strcmp(bn, "hermes-gateway.exe") == 0) {
+        if (strcmp(bn, "slermes-gateway") == 0 || strcmp(bn, "slermes-gateway.exe") == 0) {
             free_tokens(raw, rawc);
             return strdup("run");
         }
@@ -198,13 +198,13 @@ static char *gateway_command_subcommand(const char *command) {
     /* has_gateway_entry check on the joined tokens. */
     bool has_entry = false;
     for (int i = 0; i < rawc && !has_entry; i++) {
-        if (strstr(raw[i], "hermes_cli.main") || strstr(raw[i], "hermes_cli/main.py"))
+        if (strstr(raw[i], "slermes_cli.main") || strstr(raw[i], "slermes_cli/main.py"))
             has_entry = true;
     }
     if (!has_entry) {
         for (int i = 0; i < rawc; i++) {
             const char *bn = basename_tok(raw[i]);
-            if (strcmp(bn, "hermes") == 0 || strcmp(bn, "hermes.exe") == 0) { has_entry = true; break; }
+            if (strcmp(bn, "slermes") == 0 || strcmp(bn, "slermes.exe") == 0) { has_entry = true; break; }
         }
     }
     if (!has_entry) { free_tokens(raw, rawc); return NULL; }
@@ -341,7 +341,7 @@ static void str_tolower_buf(const char *src, char *dst, size_t n) {
 
 /* -----------------------------------------------------------------------
  * PoP: command_line_belongs_to_profile @ gateway/status.py:_command_line_belongs_to_profile
- * Mirrors hermes_cli.gateway._matches_current_profile so a cross-profile
+ * Mirrors slermes_cli.gateway._matches_current_profile so a cross-profile
  * liveness fallback scopes a recycled PID to the right profile.
  * --------------------------------------------------------------------- */
 bool command_line_belongs_to_profile(const char *command,
@@ -362,18 +362,18 @@ bool command_line_belongs_to_profile(const char *command,
         char needle1[600], needle2[600], needle3[1400];
         snprintf(needle1, sizeof(needle1), "--profile %s", profile_lc);
         snprintf(needle2, sizeof(needle2), "-p %s", profile_lc);
-        snprintf(needle3, sizeof(needle3), "hermes_home=%s", home_lc);
+        snprintf(needle3, sizeof(needle3), "slermes_home=%s", home_lc);
         return strstr(command_lc, needle1) || strstr(command_lc, needle2) ||
                strstr(command_lc, needle3);
     }
 
     /* Default/root profile: bare (no profile flag). Reject if the command
-     * advertises some OTHER profile or a conflicting explicit HERMES_HOME. */
+     * advertises some OTHER profile or a conflicting explicit SLERMES_HOME. */
     if (strstr(command_lc, "--profile ") || strstr(command_lc, " -p "))
         return false;
-    if (strstr(command_lc, "hermes_home=")) {
+    if (strstr(command_lc, "slermes_home=")) {
         char needle3[1400];
-        snprintf(needle3, sizeof(needle3), "hermes_home=%s", home_lc);
+        snprintf(needle3, sizeof(needle3), "slermes_home=%s", home_lc);
         if (!strstr(command_lc, needle3)) return false;
     }
     return true;

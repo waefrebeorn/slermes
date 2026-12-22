@@ -1,10 +1,10 @@
 /*
- * delegations.c - real C11 port of upstream Hermes persistence/workers/delegations.py
+ * delegations.c - real C11 port of upstream Slermes persistence/workers/delegations.py
  *   module-level pure helper(s). The dataclass/Protocol declarations are types, not
  *   behaviour; the one function below is their whole executable surface.
  * PoP: w19_delegation_e064fe_delegation_payload @ persistence/workers/delegations.py:delegation_payload
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_delegation_e064fe.h"
 
 static json_t *obj_get(json_t *o, const char *k) {

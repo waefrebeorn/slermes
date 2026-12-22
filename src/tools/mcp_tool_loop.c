@@ -1,5 +1,5 @@
 /*
- * mcp_tool_loop.c -- faithful C11 port of upstream Hermes tools/mcp_tool_loop.py.
+ * mcp_tool_loop.c -- faithful C11 port of upstream Slermes tools/mcp_tool_loop.py.
  *
  * PoP: w7_mcptoolloo_e73207_should_forward    @ tools/mcp_tool_loop.py:_mcp_loop_exception_handler
  * PoP: w7_mcptoolloo_e73207_wait_ready        @ tools/mcp_tool_loop.py:_wait_for_server_session_ready

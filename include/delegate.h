@@ -3,13 +3,13 @@
  *
  * Public surface consumed by the command dispatcher (commands.c,
  * cli_cmd_session.c). Faithful extraction from the god header so callers
- * no longer include hermes.h transitively.
+ * no longer include slermes.h transitively.
  */
 
 #ifndef DELEGATE_H
 #define DELEGATE_H
 
-#include "hermes_json.h"   /* json_node_t */
+#include "slermes_json.h"   /* json_node_t */
 
 #ifdef __cplusplus
 extern "C" {

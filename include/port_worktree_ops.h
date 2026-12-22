@@ -1,5 +1,5 @@
 /*
- * port_worktree_ops.h -- pure helpers ported from hermes_cli/worktree_ops.py.
+ * port_worktree_ops.h -- pure helpers ported from slermes_cli/worktree_ops.py.
  *
  * The git execution / worktree setup / maintenance half stays in Python.
  */

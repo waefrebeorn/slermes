@@ -9,8 +9,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
-extern void hermes_user_home(char *buf, size_t sz);
+#include "slermes_json.h"
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
@@ -325,7 +325,7 @@ int appr_u_execution_flag_findings(const char *arg) {
 
 /* PoP: appr_u_is_verification_artifact_cleanup @ tools/approval_detection.py:_is_verification_artifact_cleanup */
 int appr_u_is_verification_artifact_cleanup(const char *arg) {
-    /* Python: rm -f <tmp>/hermes-verify|ad-hoc-<name>. Arg = command. */
+    /* Python: rm -f <tmp>/slermes-verify|ad-hoc-<name>. Arg = command. */
     if (!arg || !*arg) { printf("0\n"); return 0; }
     /* tokenize: rm -f path */
     char *cmd = strdup(arg);
@@ -346,7 +346,7 @@ int appr_u_is_verification_artifact_cleanup(const char *arg) {
     size_t tlen = strlen(tmp);
     if (strncmp(operand, tmp, tlen) != 0 || (operand[tlen] != '/' && operand[tlen] != '\0')) { free(cmd); printf("0\n"); return 0; }
     /* name pattern */
-    int match = (strncmp(base, "hermes-verify-", 14) == 0 || strncmp(base, "hermes-ad-hoc-", 14) == 0);
+    int match = (strncmp(base, "slermes-verify-", 14) == 0 || strncmp(base, "slermes-ad-hoc-", 14) == 0);
     free(cmd);
     printf("%d\n", match ? 1 : 0);
     return 0;

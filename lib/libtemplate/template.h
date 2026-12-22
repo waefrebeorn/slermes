@@ -6,7 +6,7 @@
  * Replaces Python's jinja2 for prompt/message template rendering.
  * Zero external dependencies.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  *
  * Syntax:
  *   {{ variable }}          — variable substitution

@@ -12,7 +12,7 @@
 #define NOC_W26_AUXILIARYR_2D56C8_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

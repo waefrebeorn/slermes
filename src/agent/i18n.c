@@ -6,7 +6,7 @@
  * MIT License — WuBu Slermes Project
  * ================================================================ */
 
-#include "hermes_i18n.h"
+#include "slermes_i18n.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -102,7 +102,7 @@ static const i18n_catalog_t *find_catalog(const char *lang)
     return NULL;
 }
 
-/* Port of Python hermes_cli/web_server.py:_catalog_lookup(). */
+/* Port of Python slermes_cli/web_server.py:_catalog_lookup(). */
 /* Linear scan through the sorted entries (sentinel-terminated) */
 static const char *catalog_lookup(const i18n_catalog_t *cat, const char *key)
 {
@@ -197,7 +197,7 @@ void i18n_set_locales_dir(const char *path)
 /* AG26: Port of Python agent/i18n.py:_config_language_cached() */
 const char *get_language(void)
 {
-    const char *env = getenv("HERMES_LANGUAGE");
+    const char *env = getenv("SLERMES_LANGUAGE");
     if (env && *env) return normalize_lang(env);
     return "en";
 }

@@ -1,5 +1,5 @@
 /*
- * turn_empty_response.c — C home for upstream Hermes agent/turn_empty_response.py.
+ * turn_empty_response.c — C home for upstream Slermes agent/turn_empty_response.py.
  *
  * Faithful C11 ports of the pure empty-response helpers: latest user display
  * kind lookup, machinery-turn quiet-exit detection, and the outgoing-tail

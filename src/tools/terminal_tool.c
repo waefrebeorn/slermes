@@ -7,15 +7,15 @@
  * PoP annotations link each C function to its Python counterpart.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 /* statvfs(3) is POSIX-only. Provide the same shape on Windows via GetDiskFreeSpaceEx so the
  * free-space check keeps working instead of being compiled out. */
 #ifdef _WIN32
-struct hermes_statvfs { unsigned long f_bsize, f_frsize, f_blocks, f_bfree, f_bavail; };
-static int statvfs(const char *path, struct hermes_statvfs *st) {
+struct slermes_statvfs { unsigned long f_bsize, f_frsize, f_blocks, f_bfree, f_bavail; };
+static int statvfs(const char *path, struct slermes_statvfs *st) {
     ULARGE_INTEGER free_b, total_b, avail_b;
     if (!GetDiskFreeSpaceExA(path, &avail_b, &total_b, &free_b)) return -1;
     st->f_bsize = 4096;
@@ -25,7 +25,7 @@ static int statvfs(const char *path, struct hermes_statvfs *st) {
     st->f_bavail = (unsigned long)(avail_b.QuadPart / st->f_bsize);
     return 0;
 }
-#define statvfs_t struct hermes_statvfs
+#define statvfs_t struct slermes_statvfs
 #else
 #define statvfs_t struct statvfs
 #endif
@@ -329,7 +329,7 @@ const char* foreground_background_guidance(const char *command) {
         char *msg = strdup(
             "Foreground command uses shell-level background wrappers (nohup/disown/setsid). "
             "Re-send WITHOUT the wrapper as terminal(command=\"<cmd>\", background=true, "
-            "notify_on_complete=true) so Hermes tracks the process, then run readiness "
+            "notify_on_complete=true) so Slermes tracks the process, then run readiness "
             "checks and tests in separate commands.");
         free(unquoted);
         return msg;
@@ -384,7 +384,7 @@ const char* foreground_background_guidance(const char *command) {
         return strdup(
             "Foreground command looks long-lived (dev server / watcher / compose up). "
             "Re-send as terminal(command=\"<cmd>\", background=true, notify_on_complete=true) "
-            "so Hermes tracks the process and you can run readiness checks and tests in "
+            "so Slermes tracks the process and you can run readiness checks and tests in "
             "follow-up commands while it runs.");
     }
     return NULL;
@@ -527,7 +527,7 @@ void register_terminal_tool(void) {
  */
 
 #include "terminal_env_registry.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdbool.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -726,7 +726,7 @@ bool terminal_ensure_task_env(const char *task_id) {
     env_type = env_type_buf;
     json_free(config);
     if (!env_json) {
-        hermes_log(LOG_WARNING, "terminal",
+        slermes_log(LOG_WARNING, "terminal",
                    "Lazy %s environment init failed for task %.8s",
                    env_type, effective_task_id);
         return false;

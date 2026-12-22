@@ -1,10 +1,10 @@
 /*
- * scheduler_ownership.c — C home for upstream Hermes cron/scheduler_ownership.py.
+ * scheduler_ownership.c — C home for upstream Slermes cron/scheduler_ownership.py.
  *
  * PoP: w10_schedulero_e0c314_claim_dead @ cron/scheduler_ownership.py:_claim_owner_is_dead
  * PoP: w10_schedulero_e0c314_record_serves @ cron/scheduler_ownership.py:record_serves_profile
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -69,7 +69,7 @@ json_t *w10_schedulero_e0c314_claim_dead(const json_t *in) {
 
 /* Mirrors record_serves_profile given injected helper results:
  *   non-dict record -> False
- *   _same_hermes_home(record_home or process_home, target) -> True
+ *   _same_slermes_home(record_home or process_home, target) -> True
  *   served_profiles not a list -> False
  *   label = _profile_label_for_home(target); label is not None and label in served */
 json_t *w10_schedulero_e0c314_record_serves(const json_t *in) {

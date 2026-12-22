@@ -2,8 +2,8 @@
  * permissions.c — canonical C11 port of tools/computer_use/permissions.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -77,7 +77,7 @@ int tools_computer_use_permissions_request_permissions_grant(const char *arg) {
         return 64;
     }
     if (strcmp(state, "missing_binary") == 0) {
-        printf("cua-driver: not installed. Run: hermes computer-use install\n");
+        printf("cua-driver: not installed. Run: slermes computer-use install\n");
         return 2;
     }
     printf("grant requested, exit=%s\n", tab ? tab + 1 : "0");

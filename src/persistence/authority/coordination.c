@@ -1,5 +1,5 @@
 /*
- * coordination.c — C home for upstream Hermes persistence/authority/coordination.py.
+ * coordination.c — C home for upstream Slermes persistence/authority/coordination.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: persistence_authority_coordination_pending @ persistence/authority/coordination.py:<module>

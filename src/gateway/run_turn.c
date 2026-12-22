@@ -1,5 +1,5 @@
 /*
- * run_turn.c — faithful C11 port of the pure helpers in upstream Hermes
+ * run_turn.c — faithful C11 port of the pure helpers in upstream Slermes
  * gateway/run_turn.py (gate w6_runturn_6f520a).
  *
  * PoP: w6_runturn_is_context_overflow    @ gateway/run_turn.py:is_context_overflow_failure_result
@@ -10,7 +10,7 @@
  * helpers.  The async turn-running methods are effectful and out of scope.
  */
 #include "noc_w6_runturn_6f520a.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <math.h>

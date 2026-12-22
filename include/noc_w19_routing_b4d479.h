@@ -1,7 +1,7 @@
 /* noc_w19_routing_b4d479.h - public C API for persistence/gateway/routing.py port. */
 #ifndef NOC_W19_ROUTING_B4D479_H
 #define NOC_W19_ROUTING_B4D479_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

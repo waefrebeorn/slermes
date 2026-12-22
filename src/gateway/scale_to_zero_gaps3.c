@@ -5,8 +5,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── gateway/scale_to_zero.py: 3 missing functions ── */
 
@@ -150,14 +150,14 @@ static json_t *sz_path_type_error(const json_t *v) {
 
 /* PoP: dashboard_client_heartbeat_path @ gateway/scale_to_zero.py:dashboard_client_heartbeat_path */
 json_t *dashboard_client_heartbeat_path(sz_io_t *io, json_t *in) {
-    json_t *home = json_obj_get(in, "hermes_home");
+    json_t *home = json_obj_get(in, "slermes_home");
     int home_owned = 0;
     if (!home || home->type == JSON_NULL) {
-        /* from hermes_constants import get_process_hermes_home */
-        json_t *imp = sz_seam(io, "import_get_process_hermes_home", NULL);
+        /* from slermes_constants import get_process_slermes_home */
+        json_t *imp = sz_seam(io, "import_get_process_slermes_home", NULL);
         if (sz_is_raise(imp)) return imp;
         json_free(imp);
-        home = sz_seam(io, "get_process_hermes_home", NULL);
+        home = sz_seam(io, "get_process_slermes_home", NULL);
         home_owned = 1;
         if (sz_is_raise(home)) return home;
     }

@@ -12,10 +12,10 @@
  * account_usage_snapshot_from_credits_state). No "N/A".
  */
 #define _GNU_SOURCE
-#include "hermes_account_usage.h"
-#include "hermes_auth.h"  /* auth_store_load_provider_state */
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_account_usage.h"
+#include "slermes_auth.h"  /* auth_store_load_provider_state */
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -697,7 +697,7 @@ void account_usage_free_lines(char **lines) {
 /* ---- Port of Python agent/account_usage.py:build_credits_view ------------ */
 
 /* Read a provider's auth state from auth.json (faithful to
- * hermes_cli.auth.get_provider_auth_state). Returns malloc'd JSON or NULL.
+ * slermes_cli.auth.get_provider_auth_state). Returns malloc'd JSON or NULL.
  * Delegates to the canonical auth_store_load_provider_state in token_exchange.c. */
 static json_t *au_load_provider_auth_state(const char *provider_id) {
     return auth_store_load_provider_state(provider_id);

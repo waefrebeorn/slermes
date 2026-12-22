@@ -1,7 +1,7 @@
 #ifndef NOC_W7_SECURITYPAC_7EAC2A_H
 #define NOC_W7_SECURITYPAC_7EAC2A_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Public C API for the pure URL-construction logic of pm/security_packages.py
  * (gate w7_securitypac_7eac2a). The secpack_ prefix avoids collisions with the

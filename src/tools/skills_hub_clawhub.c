@@ -1,5 +1,5 @@
 /*
- * skills_hub_clawhub.c — C home for upstream Hermes tools/skills_hub_clawhub.py.
+ * skills_hub_clawhub.c — C home for upstream Slermes tools/skills_hub_clawhub.py.
  * PoP: w11_skillshub_a953b1_query_terms @ tools/skills_hub_clawhub.py:_query_terms
  * PoP: w11_skillshub_a953b1_search_score @ tools/skills_hub_clawhub.py:_search_score
  * PoP: w11_skillshub_a953b1_normalize_tags @ tools/skills_hub_clawhub.py:ClawHubSource._normalize_tags
@@ -13,7 +13,7 @@
  * HTTP catalog walking / ZIP download stay in Python; these are the pure
  * identifier, ranking and payload-shape helpers used by search/inspect/fetch.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdlib.h>

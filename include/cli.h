@@ -1,7 +1,7 @@
 /*
- * cli.h — Public entry point for the Hermes command-line interface.
+ * cli.h — Public entry point for the Slermes command-line interface.
  *
- * Faithful extraction from the monolithic hermes.h god header (the
+ * Faithful extraction from the monolithic slermes.h god header (the
  * god-header-elimination pass). Defined in src/cli/cli.c. The CLI
  * entry point is consumed by the thin src/cli/main.c / src/main.c shims.
  */

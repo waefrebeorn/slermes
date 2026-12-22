@@ -1,6 +1,6 @@
 /*
  * port_gateway_windows.h -- pure helpers ported from
- * hermes_cli/gateway_windows.py.
+ * slermes_cli/gateway_windows.py.
  *
  * The SCM / schtasks / UAC / registry half stays in Python.
  */
@@ -26,16 +26,16 @@ int gw_is_access_denied(const char *detail);
 /* _should_fall_back -- exit 124, or a fallback-pattern match. */
 int gw_should_fall_back(int code, const char *detail);
 
-/* _gateway_run_argv -- python -m hermes_cli.main [profile...] gateway run.
+/* _gateway_run_argv -- python -m slermes_cli.main [profile...] gateway run.
  * `profile_arg` is a pre-split NULL-terminated list. Caller frees each string
  * and the array. */
 char **gw_run_argv(const char *python_exe, const char *const *profile_arg,
                    int *out_count);
 
-/* hermes_owns_windows_service -- a Hermes-named service, or one whose binary
- * sits under a Hermes root. */
+/* slermes_owns_windows_service -- a Slermes-named service, or one whose binary
+ * sits under a Slermes root. */
 int gw_owns_service(const char *name, const char *binpath,
-                    const char *const *hermes_roots);
+                    const char *const *slermes_roots);
 
 /* _quote_cmd_script_arg -- quote one argument inside a .cmd body. Refuses a
  * newline: returns NULL and sets *err. Caller frees both. */

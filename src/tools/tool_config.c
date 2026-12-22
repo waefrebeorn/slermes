@@ -1,16 +1,16 @@
 /*
- * tool_config.c — P54: Tool dependency injection for Hermes C.
+ * tool_config.c — P54: Tool dependency injection for Slermes C.
  *
  * Shared config lookup for tool implementations. Resolution order:
  *   1. Runtime overrides (set via tool_config_set)
  *   2. Per-tool env var (<TOOL>_<KEY>)
- *   3. Generic env var (HERMES_<KEY>)
+ *   3. Generic env var (SLERMES_<KEY>)
  *   4. Config file key (tools.<tool_name>.<key>)
  *   5. Vault (encrypted credential store via vault_retrieve)
  */
 
-#include "hermes_tool_config.h"
-#include "hermes_core_types.h"             /* for vault_retrieve */
+#include "slermes_tool_config.h"
+#include "slermes_core_types.h"             /* for vault_retrieve */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -83,9 +83,9 @@ const char *tool_config_get(const char *tool_name, const char *key) {
     /* 3. Generic env var */
     char *generic_name = NULL;
     size_t klen = strlen(key);
-    generic_name = (char *)malloc(klen + 8); /* HERMES_ + key */
+    generic_name = (char *)malloc(klen + 8); /* SLERMES_ + key */
     if (generic_name) {
-        snprintf(generic_name, klen + 8, "HERMES_");
+        snprintf(generic_name, klen + 8, "SLERMES_");
         for (size_t i = 0; i < klen; i++)
             generic_name[7 + i] = (char)toupper((unsigned char)key[i]);
         generic_name[7 + klen] = '\0';
@@ -124,7 +124,7 @@ const char *tool_config_get_token(const char *tool_name) {
     return tool_config_get_api_key(tool_name);
 }
 
-/* PoP: tool_config_set @ hermes_cli/console_engine.py:_config_set */
+/* PoP: tool_config_set @ slermes_cli/console_engine.py:_config_set */
 void tool_config_set(const char *tool_name, const char *key, const char *value) {
     if (!tool_name || !key || !value) return;
 

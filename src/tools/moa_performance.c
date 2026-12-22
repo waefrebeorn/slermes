@@ -1,5 +1,5 @@
 /*
- * moa_performance.c — MoA Performance & Consistency Module for Hermes C (slermes)
+ * moa_performance.c — MoA Performance & Consistency Module for Slermes C (slermes)
  * 
  * Provides:
  * - Thread pool reuse for parallel model queries
@@ -11,12 +11,12 @@
  * - Session history tracking
  */
 
-#include "hermes_core_types.h"
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
-#include "hermes_json.h"
-#include "hermes_logger.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
+#include "slermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_http.h"
 #include "online_research.h"
 #include "moa_performance.h"
 #include "libcrypto/crypto.h"
@@ -215,7 +215,7 @@ static void moa_project_manager_init_once(void) {
     
     g_project_manager = calloc(1, sizeof(moa_project_manager_t));
     snprintf(g_project_manager->db_path, sizeof(g_project_manager->db_path), 
-             "%s/.hermes/moa_projects/projects.db", home);
+             "%s/.slermes/moa_projects/projects.db", home);
     
     moa_ensure_dir(g_project_manager->db_path);
     g_project_manager->db = moa_open_db(g_project_manager->db_path);
@@ -292,8 +292,8 @@ moa_project_context_t *moa_project_get_or_create(const char *working_dir) {
     if (sqlite3_prepare_v2(pm->db, sql, -1, &stmt, NULL) == SQLITE_OK) {
         sqlite3_bind_text(stmt, 1, project_id, -1, SQLITE_STATIC);
         if (sqlite3_step(stmt) == SQLITE_ROW) {
-            hermes_strlcpy(ctx->project_name, sqlite3_column_text(stmt, 0) ? (char*)sqlite3_column_text(stmt, 0) : "", sizeof(ctx->project_name) - 1);
-            hermes_strlcpy(ctx->goal, sqlite3_column_text(stmt, 1) ? (char*)sqlite3_column_text(stmt, 1) : "", sizeof(ctx->goal) - 1);
+            slermes_strlcpy(ctx->project_name, sqlite3_column_text(stmt, 0) ? (char*)sqlite3_column_text(stmt, 0) : "", sizeof(ctx->project_name) - 1);
+            slermes_strlcpy(ctx->goal, sqlite3_column_text(stmt, 1) ? (char*)sqlite3_column_text(stmt, 1) : "", sizeof(ctx->goal) - 1);
             // Parse JSON fields (simplified - in production use proper JSON parser)
             const char *pref_models = (const char*)sqlite3_column_text(stmt, 4);
             if (pref_models) strncpy(ctx->preferred_models_json, pref_models, sizeof(ctx->preferred_models_json) - 1);
@@ -431,7 +431,7 @@ static void moa_response_cache_init_once(void) {
     
     g_response_cache = calloc(1, sizeof(moa_response_cache_t));
     snprintf(g_response_cache->db_path, sizeof(g_response_cache->db_path), 
-             "%s/.hermes/moa_cache/response_cache.db", home);
+             "%s/.slermes/moa_cache/response_cache.db", home);
     
     moa_ensure_dir(g_response_cache->db_path);
     g_response_cache->db = moa_open_db(g_response_cache->db_path);
@@ -602,7 +602,7 @@ static void moa_research_cache_init_once(void) {
     
     g_research_cache = calloc(1, sizeof(moa_research_cache_t));
     snprintf(g_research_cache->db_path, sizeof(g_research_cache->db_path), 
-             "%s/.hermes/moa_research/research_cache.db", home);
+             "%s/.slermes/moa_research/research_cache.db", home);
     
     moa_ensure_dir(g_research_cache->db_path);
     g_research_cache->db = moa_open_db(g_research_cache->db_path);
@@ -791,7 +791,7 @@ void moa_perf_save_project(moa_project_context_t *ctx) {
     if (ctx) moa_project_update(ctx);
 }
 
-/* PoP: moa_perf_update_project @ hermes_cli/projects_db.py:update_project */
+/* PoP: moa_perf_update_project @ slermes_cli/projects_db.py:update_project */
 void moa_perf_update_project(moa_project_context_t *ctx) {
     if (ctx) moa_project_update(ctx);
 }
@@ -879,9 +879,9 @@ void moa_perf_ensure_session(void) {
     moa_get_project_manager();
 }
 
-/* PoP: moa_perf_enter @ hermes_cli/gateway_client.py:__aenter__ */
+/* PoP: moa_perf_enter @ slermes_cli/gateway_client.py:__aenter__ */
 void moa_perf_enter(void) { g_http_client_open = 1; }
-/* PoP: moa_perf_exit @ hermes_cli/gateway_client.py:__aexit__ */
+/* PoP: moa_perf_exit @ slermes_cli/gateway_client.py:__aexit__ */
 void moa_perf_exit(void) { g_http_client_open = 0; }
 
 /* PoP: moa_perf_call_model @ tools/moa_performance.py:call_model */

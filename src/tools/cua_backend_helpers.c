@@ -141,7 +141,7 @@ char *cua_parse_key_combo(const char *keys, char ***out_modifiers, int *out_nmod
 /* PoP: cua_wsl_windows_path_to_posix @ tools/computer_use/cua_backend_driver.py:_wsl_windows_path_to_posix */
 /* Port of Python:
  *   if not re.match(r"^[A-Za-z]:[\\/]", path): return path
- *   from hermes_constants import is_wsl
+ *   from slermes_constants import is_wsl
  *   if not is_wsl(): return path
  *   win = PureWindowsPath(path)
  *   drive = (win.drive or "").rstrip(":").lower()

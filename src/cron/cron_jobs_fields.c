@@ -6,8 +6,8 @@
  */
 #include "cron_jobs_fields.h"
 #include "cron_jobs.h"
-#include "hermes_strutil.h"
-#include "hermes_fs.h"
+#include "slermes_strutil.h"
+#include "slermes_fs.h"
 #include "slermes_home.h"
 #include "datetime.h"
 #include "cron.h"

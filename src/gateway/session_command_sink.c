@@ -1,5 +1,5 @@
 /*
- * session_command_sink.c — C home for upstream Hermes gateway/session_command_sink.py.
+ * session_command_sink.c — C home for upstream Slermes gateway/session_command_sink.py.
  *
  * PoP: cmdsink_capture @ gateway/session_command_sink.py:capture
  * PoP: cmdsink_active @ gateway/session_command_sink.py:active_sink

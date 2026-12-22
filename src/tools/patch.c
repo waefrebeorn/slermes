@@ -1,13 +1,13 @@
 /*
- * patch.c — Patch/find-replace tool for Hermes C.
+ * patch.c — Patch/find-replace tool for Slermes C.
  * Port of Python tools/patch_parser.py.
  * Reads file, finds unique old_string, replaces with new_string.
  * Supports: replace_all mode, fuzzy matching (basic), diff output.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include "patch.h"
 #include <stdio.h>
 #include <stdlib.h>

@@ -5,7 +5,7 @@
 #ifndef IMAGE_GEN_PROVIDER_H
 #define IMAGE_GEN_PROVIDER_H
 
-#include "hermes_json.h" /* for json_t */
+#include "slermes_json.h" /* for json_t */
 
 /* Valid aspect ratios */
 extern const char *VALID_ASPECT_RATIOS[];

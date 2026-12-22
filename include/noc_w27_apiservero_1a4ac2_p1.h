@@ -5,7 +5,7 @@
  * The pure algebra behind an OpenAI-compatible turn's outcome: the
  * (completed, partial, failed, error) tuple a result dict implies, the
  * iteration-budget verdict, the finish_reason an SDK sees, the Responses
- * status string, the `hermes` extras block, the settled-record predicate and
+ * status string, the `slermes` extras block, the settled-record predicate and
  * the Idempotency-Key fingerprint key list.  Nothing here touches a request,
  * a store or a stream -- those stay in the caller.
  */
@@ -13,7 +13,7 @@
 #define NOC_W27_APISERVERO_1A4AC2_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -36,8 +36,8 @@ const char *w27_apiservero_1a4ac2_p1_finish_reason(int completed, int is_partial
 /* _response_status(result) -> "cancelled" | "failed" | "incomplete" | "completed". */
 json_t *w27_apiservero_1a4ac2_p1_response_status(const json_t *result);
 
-/* _hermes_extras(...) -> {completed, partial, failed, error, error_code}. */
-json_t *w27_apiservero_1a4ac2_p1_hermes_extras(int completed, int is_partial, int is_failed,
+/* _slermes_extras(...) -> {completed, partial, failed, error, error_code}. */
+json_t *w27_apiservero_1a4ac2_p1_slermes_extras(int completed, int is_partial, int is_failed,
                                                const json_t *err_msg, const char *finish_reason,
                                                int budget_exhausted);
 

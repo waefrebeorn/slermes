@@ -1,7 +1,7 @@
 #ifndef NOC_W11_TOOLPROGRE_3F5E37_H
 #define NOC_W11_TOOLPROGRE_3F5E37_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of agent/tool_progress_relay.py (wire helpers).  Every symbol is
  * prefixed w11_toolprogre_3f5e37_.  Each takes one borrowed json_t *args

@@ -15,7 +15,7 @@
  */
 
 #include "port_learning_graph.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "libyaml/yaml.h"
 #include "libskillusage/skill_usage.h"
 
@@ -29,16 +29,16 @@
 
 #define LG_PATH_MAX 4096
 
-/* Local HERMES_HOME resolver (mirrors Python get_hermes_home: HERMES_HOME env,
- * else ~/.hermes). Kept here so the module is self-contained. */
-static void lg_hermes_home(char *out, size_t sz, const char *override)
+/* Local SLERMES_HOME resolver (mirrors Python get_slermes_home: SLERMES_HOME env,
+ * else ~/.slermes). Kept here so the module is self-contained. */
+static void lg_slermes_home(char *out, size_t sz, const char *override)
 {
     if (override && *override) { snprintf(out, sz, "%s", override); return; }
-    const char *env = getenv("HERMES_HOME");
+    const char *env = getenv("SLERMES_HOME");
     if (env && *env) { snprintf(out, sz, "%s", env); return; }
     const char *home = getenv("HOME");
     if (!home) home = "";
-    snprintf(out, sz, "%s/.hermes", home);
+    snprintf(out, sz, "%s/.slermes", home);
 }
 
 /* Recursively collect SKILL.md paths under a root into a JSON array of
@@ -129,13 +129,13 @@ char *learning_graph_frontmatter(const char *skill_md_text)
 }
 
 /* PoP: name @ agent/learning_graph.py:_load_usage */
-/* hermes_home -> malloc'd JSON map keyed by skill name (use_count/state/
+/* slermes_home -> malloc'd JSON map keyed by skill name (use_count/state/
  * created_by/pinned/last_*_at). Mirrors Python load_usage() + .usage.json. */
-char *learning_graph_load_usage(const char *hermes_home)
+char *learning_graph_load_usage(const char *slermes_home)
 {
     skill_usage_map_t map;
     memset(&map, 0, sizeof(map));
-    skill_usage_load(hermes_home, &map);
+    skill_usage_load(slermes_home, &map);
 
     json_t *out = json_new_object();
     for (int i = 0; i < map.count; i++) {
@@ -282,10 +282,10 @@ char *learning_graph_build_skill_nodes(const char *skill_roots_json,
 /* PoP: learning_graph_memory_cards @ agent/learning_graph.py:_memory_cards */
 /* Reads MEMORY.md / USER.md, splits on "\n§\n", returns a malloc'd JSON array
  * of {source, timestamp, title, body}. */
-char *learning_graph_memory_cards(const char *hermes_home)
+char *learning_graph_memory_cards(const char *slermes_home)
 {
     char home[LG_PATH_MAX];
-    lg_hermes_home(home, sizeof(home), hermes_home);
+    lg_slermes_home(home, sizeof(home), slermes_home);
 
     static const char *files[2] = { "MEMORY.md", "USER.md" };
     static const char *sources[2] = { "memory", "profile" };
@@ -373,10 +373,10 @@ char *learning_graph_memory_cards(const char *hermes_home)
 /* PoP: learning_graph_skill_roots @ agent/learning_graph.py:_skill_roots */
 /* Returns malloc'd JSON: [{"source":"base","path":repo_skills},
  *                         {"source":"profile","path":home/skills}]. */
-char *learning_graph_skill_roots(const char *hermes_home, const char *repo_skills_dir)
+char *learning_graph_skill_roots(const char *slermes_home, const char *repo_skills_dir)
 {
     char home[LG_PATH_MAX];
-    lg_hermes_home(home, sizeof(home), hermes_home);
+    lg_slermes_home(home, sizeof(home), slermes_home);
     char home_skills[LG_PATH_MAX];
     snprintf(home_skills, sizeof(home_skills), "%s/skills", home);
 
@@ -399,10 +399,10 @@ char *learning_graph_skill_roots(const char *hermes_home, const char *repo_skill
 
 /* PoP: learning_graph_build @ agent/learning_graph.py:build_learning_graph */
 /* Full payload for the desktop learning panel. */
-char *learning_graph_build(const char *hermes_home, const char *repo_skills_dir)
+char *learning_graph_build(const char *slermes_home, const char *repo_skills_dir)
 {
-    char *roots = learning_graph_skill_roots(hermes_home, repo_skills_dir);
-    char *usage = learning_graph_load_usage(hermes_home);
+    char *roots = learning_graph_skill_roots(slermes_home, repo_skills_dir);
+    char *usage = learning_graph_load_usage(slermes_home);
     char *nodes_map = learning_graph_build_skill_nodes(roots, usage);
 
     /* filter learned skills: source != "base" and (created_by=="agent" or use_count>0) */
@@ -435,7 +435,7 @@ char *learning_graph_build(const char *hermes_home, const char *repo_skills_dir)
     char *learned_json = json_dumps(learned_arr, 0);
 
     char *skill_edges_json = learning_graph_build_edges(learned_json);
-    char *memory_json = learning_graph_memory_cards(hermes_home);
+    char *memory_json = learning_graph_memory_cards(slermes_home);
 
     /* memory edges need skills as [{"name":...}] */
     json_t *skills_arr = json_new_array();

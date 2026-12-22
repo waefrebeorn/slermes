@@ -1,5 +1,5 @@
 /*
- * hosted_room_work_records.c — C home for upstream Hermes gateway/hosted_room_work_records.py.
+ * hosted_room_work_records.c — C home for upstream Slermes gateway/hosted_room_work_records.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: gateway_hosted_room_work_records_pending @ gateway/hosted_room_work_records.py:<module>

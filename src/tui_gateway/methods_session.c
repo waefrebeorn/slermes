@@ -1,5 +1,5 @@
 /*
- * methods_session.c - C home for upstream Hermes tui_gateway/methods_session.py.
+ * methods_session.c - C home for upstream Slermes tui_gateway/methods_session.py.
  * PoP: w15_methodsses_0a2164_str_param @ tui_gateway/methods_session.py:_str_param
  * PoP: w15_methodsses_0a2164_int_param @ tui_gateway/methods_session.py:_int_param
  * PoP: w15_methodsses_0a2164_denied_source @ tui_gateway/methods_session.py:_denied_source
@@ -10,7 +10,7 @@
  * DB/agent/transport state and stay with the live Python owner. 64-bit values cross
  * the JSON boundary as decimal STRINGS (numbers are double in this JSON lib).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <errno.h>

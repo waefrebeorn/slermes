@@ -1,6 +1,6 @@
 /*
  * stream_consumer_directives.c -- real C11 port of the hold-back predicates of
- * upstream Hermes gateway/stream_consumer_directives.py.
+ * upstream Slermes gateway/stream_consumer_directives.py.
  *
  * The live module compiles four end-anchored patterns and asks whether the tail
  * of a draft could still become a hidden attachment. Each pattern is a suffix
@@ -25,7 +25,7 @@
  * PoP: w20_streamcons_6b51f8_pending_image @ gateway/stream_consumer_directives.py:_PENDING_IMAGE_RE
  * PoP: w20_streamcons_6b51f8_has_pending @ gateway/stream_consumer_directives.py:has_pending_media_directive
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_streamcons_6b51f8.h"
 
 #include <stdlib.h>

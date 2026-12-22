@@ -1,4 +1,4 @@
-/* port_model_switch_flow.h — hermes_cli/model_switch.py switching FLOW port.
+/* port_model_switch_flow.h — slermes_cli/model_switch.py switching FLOW port.
  *
  * Decision-sequence port of the /model switching pipeline: alias resolution
  * ordering, PATH A / PATH B routing, the validation chain, credential
@@ -17,7 +17,7 @@
  *   get_provider_profile           providers.get_provider_profile(provider)
  *   get_provider                   providers.get_provider(name, allow_network=False)
  *   list_provider_models           agent.models_dev.list_provider_models(provider)
- *   static_catalog                 hermes_cli.models.static_catalog(provider)
+ *   static_catalog                 slermes_cli.models.static_catalog(provider)
  *   is_aggregator                  providers.is_aggregator(provider)
  *   ensure_direct_aliases          model_switch._ensure_direct_aliases()
  *   direct_alias_api_key           model_switch.direct_alias_api_key(alias)
@@ -27,7 +27,7 @@
  *   auto_detect_local_model        runtime_provider._auto_detect_local_model(base_url)
  *   moa_default_preset             model_switch._moa_default_preset()
  *   provider_install_hint          left_core_migration.provider_install_hint(provider)
- *   validate_config_structure      hermes_cli.config.validate_config_structure()
+ *   validate_config_structure      slermes_cli.config.validate_config_structure()
  *   get_authenticated_provider_slugs  model_switch.get_authenticated_provider_slugs(**kwargs)
  *   get_label                      providers.get_label(provider)
  *   resolve_alias_fallback         model_switch._resolve_alias_fallback(raw_input, authenticated_providers, up, cp)
@@ -36,8 +36,8 @@
  *   custom_provider_aliases        providers.custom_provider_aliases(name, provider_key)
  *   base_url_hostname              utils.base_url_hostname(url)
  *   route_is_welcome_host          anon_auth.route_is_welcome_host(base_url)
- *   detect_provider_for_model      hermes_cli.models.detect_provider_for_model(model_name, current_provider)
- *   load_config                    hermes_cli.config.load_config()
+ *   detect_provider_for_model      slermes_cli.models.detect_provider_for_model(model_name, current_provider)
+ *   load_config                    slermes_cli.config.load_config()
  *   normalize_moa_config           moa_config.normalize_moa_config(cfg)
  *   exact_moa_preset_name          moa_config.exact_moa_preset_name(normalized, raw_input)
  *   normalize_model_for_provider   model_normalize.normalize_model_for_provider(model, provider)
@@ -45,17 +45,17 @@
  *   get_ollama_request_headers     models_local._get_ollama_request_headers()
  *   extra_headers_from_config      model_switch_providers._extra_headers_from_config(cfg)
  *   validate_requested_model       models_validate.validate_requested_model(model, provider, **kwargs)
- *   is_provider_enabled            hermes_cli.config.is_provider_enabled(cfg)
+ *   is_provider_enabled            slermes_cli.config.is_provider_enabled(cfg)
  *   same_ollama_native_root        models_local._same_ollama_native_root(base_url, configured_base)
  *   ollama_configured_base         model_switch._ollama_configured_base()
  *   read_env                       os.environ.get(name, "") in _apply_direct_alias_endpoint's lambda
  *   should_clear_context_pin       route_identity.should_clear_context_pin(cfg_model, model, cfg_base, base, cfg_prov, prov)
  *   normalize_route_base_url       route_identity.normalize_route_base_url(base_url)
- *   get_config_path                hermes_cli.config.get_config_path()
- *   read_user_config_raw           hermes_cli.config.read_user_config_raw(path)
+ *   get_config_path                slermes_cli.config.get_config_path()
+ *   read_user_config_raw           slermes_cli.config.read_user_config_raw(path)
  *   supports_file_tooling          config_backend.supports_file_tooling()
  *   write_changes                  config_backend.write_changes(path, Changes(set=..., unset=...))
- *   atomic_config_replace          hermes_cli.config.atomic_config_replace(path, config)
+ *   atomic_config_replace          slermes_cli.config.atomic_config_replace(path, config)
  *   chmod                          os.chmod(path, mode)
  *
  * Scripted results (case "io" object, seam name -> script):
@@ -96,7 +96,7 @@
 #ifndef PORT_MODEL_SWITCH_FLOW_H
 #define PORT_MODEL_SWITCH_FLOW_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
 #ifdef __cplusplus

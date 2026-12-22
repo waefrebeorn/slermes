@@ -1,13 +1,13 @@
 #ifndef NOC_W20_SHAREDMETR_D8839C_H
 #define NOC_W20_SHAREDMETR_D8839C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/observability/shared_metrics_subscriber.py (gate
+/* Port of slermes_cli/observability/shared_metrics_subscriber.py (gate
  * w20_sharedmetr_d8839c).
  *
  * Ported: `SharedMetricsSubscriber.__call__` (runtime filter, commit-ticket
@@ -35,7 +35,7 @@ extern "C" {
  */
 json_t *w20_sharedmetr_d8839c_call(const json_t *request);
 
-/* PoP: w20_sharedmetr_d8839c_persist_kind @ hermes_cli/observability/shared_metrics_subscriber.py:_persist
+/* PoP: w20_sharedmetr_d8839c_persist_kind @ slermes_cli/observability/shared_metrics_subscriber.py:_persist
  * The store call a counter routes to: "noop" (feature_used), "once_per_day"
  * (feature_disabled), "client_active", "install_snapshot" or "counter". */
 const char *w20_sharedmetr_d8839c_persist_kind(const char *metric_name);

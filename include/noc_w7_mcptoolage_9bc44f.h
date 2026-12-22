@@ -1,7 +1,7 @@
 #ifndef NOC_W7_MCPTOOLAGE_9BC44F_H
 #define NOC_W7_MCPTOOLAGE_9BC44F_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Public C API for the pure tool-definition helpers of
  * tools/mcp_tool_agent.py (gate w7_mcptoolage_9bc44f). mcptagent_ prefix

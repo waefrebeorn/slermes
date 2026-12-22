@@ -119,8 +119,8 @@ static char *pr_shlex_quote(const char *s) {
     return out;
 }
 
-json_t *w26_processreg_5c33c6_output_dir(const json_t *hermes_home) {
-    const char *home = pr_str(hermes_home);
+json_t *w26_processreg_5c33c6_output_dir(const json_t *slermes_home) {
+    const char *home = pr_str(slermes_home);
     char *norm, *out;
     size_t need;
     json_t *res;
@@ -205,7 +205,7 @@ json_t *w26_processreg_5c33c6_record_exit_command(const json_t *log, const json_
     out = (char *)malloc(need);
     if (!out) { free(quoted); return json_null(); }
     snprintf(out, need,
-             "__hermes_exit_file=%s; trap 'printf \"%%s\\n\" \"$?\" > \"$__hermes_exit_file\"' EXIT\n%s",
+             "__slermes_exit_file=%s; trap 'printf \"%%s\\n\" \"$?\" > \"$__slermes_exit_file\"' EXIT\n%s",
              quoted, cmd);
     res = json_string(out);
     free(out);

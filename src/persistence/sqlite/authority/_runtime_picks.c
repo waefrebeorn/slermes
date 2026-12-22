@@ -1,5 +1,5 @@
 /*
- * _runtime_picks.c — C home for upstream Hermes persistence/sqlite/authority/_runtime_picks.py.
+ * _runtime_picks.c — C home for upstream Slermes persistence/sqlite/authority/_runtime_picks.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: persistence_sqlite_authority__runtime_picks_pending @ persistence/sqlite/authority/_runtime_picks.py:<module>

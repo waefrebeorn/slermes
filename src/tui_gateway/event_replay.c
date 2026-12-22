@@ -1,5 +1,5 @@
 /*
- * event_replay.c — C home for upstream Hermes tui_gateway/event_replay.py.
+ * event_replay.c — C home for upstream Slermes tui_gateway/event_replay.py.
  *
  * PoP: w11_eventrepla_0d019f_batch @ tui_gateway/event_replay.py:events_since
  * PoP: w11_eventrepla_0d019f_stamp  @ tui_gateway/event_replay.py:_stamp_event

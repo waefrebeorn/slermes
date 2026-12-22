@@ -1,5 +1,5 @@
 /*
- * redact_vault_values.c — C home for upstream Hermes agent/redact_vault_values.py.
+ * redact_vault_values.c — C home for upstream Slermes agent/redact_vault_values.py.
  *
  * Faithful C11 port of the exact-value vault-secret redaction registry:
  * registration with CR/LF normalization and recency refresh, bounded

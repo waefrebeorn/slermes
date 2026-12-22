@@ -1,6 +1,6 @@
 /*
  * standalone.c -- real C11 port of the out-of-process Signal sender of upstream
- * Hermes plugins/platforms/signal/standalone.py.
+ * Slermes plugins/platforms/signal/standalone.py.
  *
  * The live function is a retry loop around one JSON-RPC shape: batch the
  * attachments, meter each batch through the process-wide scheduler, retry a
@@ -20,7 +20,7 @@
  * PoP: w20_standalone_ced4f0_send_timeout @ plugins/platforms/signal/signal_rate_limit.py:_signal_send_timeout
  * PoP: w20_standalone_ced4f0_chat_id @ plugins/platforms/signal/standalone.py:_send_signal
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_standalone_ced4f0.h"
 

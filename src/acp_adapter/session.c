@@ -1,5 +1,5 @@
 /*
- * session.c — real C11 port of the pure helpers of upstream Hermes
+ * session.c — real C11 port of the pure helpers of upstream Slermes
  * acp_adapter/session.py (gate w6_session_5810af).
  *
  * PoP: acpsess_build_session_title @ acp_adapter/session.py:_build_session_title
@@ -209,7 +209,7 @@ static void acpsess_append_unique(json_t *arr, const char *s) {
 json_t *acpsess_expand_acp_enabled_toolsets(const json_t *toolsets, const json_t *mcp_names) {
     json_t *out = json_array();
     if (!toolsets || toolsets->type == JSON_NULL) {
-        acpsess_append_unique(out, "hermes-acp");
+        acpsess_append_unique(out, "slermes-acp");
     } else if (toolsets->type == JSON_ARRAY) {
         for (size_t i = 0; i < json_len(toolsets); i++) {
             json_t *e = json_get(toolsets, i);

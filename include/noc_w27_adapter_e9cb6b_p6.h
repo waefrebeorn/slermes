@@ -11,7 +11,7 @@
 #define NOC_W27_ADAPTER_E9CB6B_P6_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,7 +40,7 @@ json_t *w27_adapter_image_exts(void);
 /* _MATRIX_MEDIA_FILENAME_EXTS, sorted. */
 json_t *w27_adapter_media_exts(void);
 
-/* (epoch_ms, 8 hex chars) -> "hermes_<ms>_<hex>". */
+/* (epoch_ms, 8 hex chars) -> "slermes_<ms>_<hex>". */
 json_t *w27_adapter_txn_id(const json_t *ms, const json_t *rand_hex);
 
 /* [event_id, ...] -> [was_duplicate, ...] over a 1000-entry ring. */

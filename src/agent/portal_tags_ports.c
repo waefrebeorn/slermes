@@ -19,25 +19,25 @@ static char *lowerdup(const char *s) {
     return d;
 }
 
-/* PoP: ptg_hermes_version @ gateway/platforms/api_server.py:_hermes_version */
-char *ptg_hermes_version(void) {
+/* PoP: ptg_slermes_version @ gateway/platforms/api_server.py:_slermes_version */
+char *ptg_slermes_version(void) {
     /* Python: release version or fallback. */
     const char *v = getenv("SLERMES_VERSION");
     if (v && *v) return strdup(v);
     return strdup("0.0.0");
 }
 
-/* PoP: ptg_hermes_client_tag @ agent/portal_tags.py:hermes_client_tag */
-char *ptg_hermes_client_tag(void) {
-    /* Python: client=hermes-<version>. */
-    char *ver = ptg_hermes_version();
+/* PoP: ptg_slermes_client_tag @ agent/portal_tags.py:slermes_client_tag */
+char *ptg_slermes_client_tag(void) {
+    /* Python: client=slermes-<version>. */
+    char *ver = ptg_slermes_version();
     char *out = NULL;
-    asprintf(&out, "client=hermes-%s", ver);
+    asprintf(&out, "client=slermes-%s", ver);
     free(ver);
     return out;
 }
 
 char *ptg_nous_portal_tags(void) {
     /* Python: canonical product tags, fresh list. */
-    return strdup("[\"hermes\", \"agent\"]");
+    return strdup("[\"slermes\", \"agent\"]");
 }

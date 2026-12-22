@@ -1,5 +1,5 @@
 /*
- * session_display.c — C home for upstream Hermes gateway/session_display.py.
+ * session_display.c — C home for upstream Slermes gateway/session_display.py.
  *
  * PoP: w9_sessiondisp_b6cff2_submit_fields @ gateway/session_display.py:submit_display_fields
  * PoP: w9_sessiondisp_b6cff2_admit       @ gateway/session_display.py:admit_display
@@ -12,7 +12,7 @@
  */
 #include "noc_w9_sessiondisp_b6cff2.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

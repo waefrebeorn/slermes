@@ -1,6 +1,6 @@
 /*
  * _http_client_limits.c -- real C11 port of the env-tuned httpx limits of
- * upstream Hermes gateway/platforms/_http_client_limits.py.
+ * upstream Slermes gateway/platforms/_http_client_limits.py.
  *
  * PoP: w22_httpclient_5f808a_positive_env_int @ gateway/platforms/_http_client_limits.py:_positive_env
  * PoP: w22_httpclient_5f808a_positive_env_float @ gateway/platforms/_http_client_limits.py:_positive_env
@@ -11,7 +11,7 @@
  * default unless the value is > 0 (>= 0 for the keepalive count) -- is the
  * live rule, spelled the way CPython's int()/float() accept a string.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_httpclient_5f808a.h"
 
 #include <errno.h>

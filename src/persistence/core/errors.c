@@ -1,5 +1,5 @@
 /*
- * errors.c - real C11 port of upstream Hermes persistence/core/errors.py.
+ * errors.c - real C11 port of upstream Slermes persistence/core/errors.py.
  * The taxonomy (parents, inherited `cause`, constructor message formats) is data; the
  * helpers are real functions. Backend I/O does not exist in this module.
  * PoP: w19_errors_c3b6af_cause @ persistence/core/errors.py:<class>.cause

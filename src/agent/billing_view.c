@@ -8,9 +8,9 @@
 #ifndef SRC_AGENT_PORT_AGENT_BILLING_VIEW_C
 #define SRC_AGENT_PORT_AGENT_BILLING_VIEW_C
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
-#include "hermes_billing.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_billing.h"
 #include "libhttp/http.h"
 #include <stdlib.h>
 #include <string.h>
@@ -92,7 +92,7 @@ static char *billing_fetch(const char *url, const char *auth_header) {
  *  JSON helpers (manual parsing for simple types)
  * ================================================================ */
 
-/* billing_json helpers live in billing_json_helpers.c (hermes_billing.h) */
+/* billing_json helpers live in billing_json_helpers.c (slermes_billing.h) */
 
 static char *json_get_string(const char *json, const char *key, char *buf, size_t buf_sz) {
 /* PoP: parse_card @ agent/billing_view.py:parse_budget_ceiling */
@@ -118,7 +118,7 @@ static char *json_get_string(const char *json, const char *key, char *buf, size_
 }
 
 /* ================================================================
- *  Data structures: provided by hermes_billing.h (avoid duplicate
+ *  Data structures: provided by slermes_billing.h (avoid duplicate
  *  definitions that conflict with the header's typedefs).
  * ================================================================ */
 
@@ -404,7 +404,7 @@ bool billing_validate_charge_amount(double amount, double min_usd, double max_us
  * ================================================================ */
 
 const char *billing_fallback_portal_url(void) {
-    hermes_log(LOG_DEBUG, "port", "billing_fallback_portal_url: returning default");
+    slermes_log(LOG_DEBUG, "port", "billing_fallback_portal_url: returning default");
     return "https://billing.nousresearch.com/portal";
 }
 

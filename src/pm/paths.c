@@ -6,7 +6,7 @@
  * PoP: pmpaths_partials_root @ pm/paths.py:partials_root
  * PoP: pmpaths_facts_path @ pm/paths.py:facts_path
  *
- * __file__-derived roots and HERMES_INSTALL_ROOT are injected at the gate;
+ * __file__-derived roots and SLERMES_INSTALL_ROOT are injected at the gate;
  * the selection logic and path joins are reproduced exactly (POSIX spelling).
  */
 #include "noc_w5_paths_f8daf3.h"
@@ -25,7 +25,7 @@ static void path_join2(const char *a, const char *b, char *out, size_t outsz) {
 }
 
 int pmpaths_install_root(const char *repo_root, const char *env_value, char **out) {
-    /* env = os.environ.get("HERMES_INSTALL_ROOT"); return Path(env) if env else repo_root() */
+    /* env = os.environ.get("SLERMES_INSTALL_ROOT"); return Path(env) if env else repo_root() */
     if (env_value && *env_value) *out = strdup(env_value);
     else *out = strdup(repo_root ? repo_root : "");
     return 1;

@@ -48,7 +48,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdbool.h>
@@ -216,11 +216,11 @@ static json_t *fa8_build_update_prompt_card(fa8_ctx_t *ctx, const json_t *args) 
         char yb[1024]; const char *ys = fa8_pystr(ly, yb, sizeof yb);
         json_t *by = fa8_args();
         fa8_set_s(by, "label", ys); fa8_set_s(by, "type", "primary");
-        fa8_set_s(by, "body", "{\"hermes_update_prompt_action\": \"y\", \"update_prompt_id\": <pid>}");
+        fa8_set_s(by, "body", "{\"slermes_update_prompt_action\": \"y\", \"update_prompt_id\": <pid>}");
         (void)by; /* replaced below with structured body */
         json_free(by);
         json_t *body_y = json_object();
-        fa8_set_s(body_y, "hermes_update_prompt_action", "y");
+        fa8_set_s(body_y, "slermes_update_prompt_action", "y");
         json_set(body_y, "update_prompt_id", pid ? json_copy(pid) : json_null());
         json_t *ay = fa8_args();
         fa8_set_s(ay, "label", ys); fa8_set_s(ay, "type", "primary");
@@ -234,7 +234,7 @@ static json_t *fa8_build_update_prompt_card(fa8_ctx_t *ctx, const json_t *args) 
         if (fa8_is_raise(ln)) { json_free(h); json_free(ly); json_free(byr); return ln; }
         char nb[1024]; const char *ns = fa8_pystr(ln, nb, sizeof nb);
         json_t *body_n = json_object();
-        fa8_set_s(body_n, "hermes_update_prompt_action", "n");
+        fa8_set_s(body_n, "slermes_update_prompt_action", "n");
         json_set(body_n, "update_prompt_id", pid ? json_copy(pid) : json_null());
         json_t *an = fa8_args();
         fa8_set_s(an, "label", ns); fa8_set_s(an, "type", "danger");
@@ -264,7 +264,7 @@ static json_t *fa8_build_update_prompt_card(fa8_ctx_t *ctx, const json_t *args) 
     if (fa8_is_raise(ly)) return ly;
     char yb[1024]; const char *ys = fa8_pystr(ly, yb, sizeof yb);
     json_t *body_y = json_object();
-    fa8_set_s(body_y, "hermes_update_prompt_action", "y");
+    fa8_set_s(body_y, "slermes_update_prompt_action", "y");
     json_set(body_y, "update_prompt_id", pid ? json_copy(pid) : json_null());
     json_t *ay = fa8_args();
     fa8_set_s(ay, "label", ys); fa8_set_s(ay, "type", "primary");
@@ -277,7 +277,7 @@ static json_t *fa8_build_update_prompt_card(fa8_ctx_t *ctx, const json_t *args) 
     if (fa8_is_raise(ln)) { json_free(ly); json_free(byr); return ln; }
     char nb[1024]; const char *ns = fa8_pystr(ln, nb, sizeof nb);
     json_t *body_n = json_object();
-    fa8_set_s(body_n, "hermes_update_prompt_action", "n");
+    fa8_set_s(body_n, "slermes_update_prompt_action", "n");
     json_set(body_n, "update_prompt_id", pid ? json_copy(pid) : json_null());
     json_t *an = fa8_args();
     fa8_set_s(an, "label", ns); fa8_set_s(an, "type", "danger");

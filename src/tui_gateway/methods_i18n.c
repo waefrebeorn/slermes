@@ -1,5 +1,5 @@
 /*
- * methods_i18n.c — C home for upstream Hermes tui_gateway/methods_i18n.py.
+ * methods_i18n.c — C home for upstream Slermes tui_gateway/methods_i18n.py.
  *
  * PoP: w11_methodsi18_f41712_languages @ tui_gateway/methods_i18n.py:_
  * PoP: w11_methodsi18_f41712_catalog  @ tui_gateway/methods_i18n.py:_

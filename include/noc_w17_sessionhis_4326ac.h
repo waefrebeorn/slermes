@@ -1,11 +1,11 @@
 /*
  * noc_w17_sessionhis_4326ac.h — public C API for the faithful C11 port of
- * upstream Hermes gateway/session_history_mount.py (gate w17_sessionhis_4326ac).
+ * upstream Slermes gateway/session_history_mount.py (gate w17_sessionhis_4326ac).
  */
 #ifndef NOC_W17_SESSIONHIS_4326AC_H
 #define NOC_W17_SESSIONHIS_4326AC_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,7 +1,7 @@
 #ifndef NOC_W13_GATEWAYSER_DC3E2A_H
 #define NOC_W13_GATEWAYSER_DC3E2A_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -17,8 +17,8 @@ extern "C" {
 char *w13_gatewayser_dc3e2a_tools_changed_notice(const struct json_t *payload);
 
 /* _bypass_route() with env values supplied explicitly (no process env reads):
- * `model`/`inference_model` map to HERMES_MODEL / HERMES_INFERENCE_MODEL and
- * `provider` to HERMES_INFERENCE_PROVIDER. Returns {"model":..,"provider":..}
+ * `model`/`inference_model` map to SLERMES_MODEL / SLERMES_INFERENCE_MODEL and
+ * `provider` to SLERMES_INFERENCE_PROVIDER. Returns {"model":..,"provider":..}
  * or {"error": "<GatewayClientError message>"}. */
 struct json_t *w13_gatewayser_dc3e2a_bypass_route(const char *model,
         const char *inference_model, const char *provider);

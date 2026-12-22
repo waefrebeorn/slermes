@@ -1,5 +1,5 @@
 /*
- * _shared.c — C11 port of upstream Hermes gateway/platforms/_shared.py
+ * _shared.c — C11 port of upstream Slermes gateway/platforms/_shared.py
  * (gates w31_shared_97a29d_p1 / w31_shared_97a29d_p2).
  *
  * PoP: w31_shared_97a29d_p1_secrets_match @ gateway/platforms/_shared.py:secrets_match
@@ -25,7 +25,7 @@
  * where C would otherwise differ: `int()` over str/float/bool, Python
  * truthiness, `is True`, `str()`, and `==`.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w31_shared_97a29d_p1.h"
 #include "noc_w31_shared_97a29d_p2.h"
@@ -218,7 +218,7 @@ json_t *w31_shared_97a29d_p1_coerce_port(const json_t *value, const json_t *defa
 
 json_t *w31_shared_97a29d_p1_bridged_env_marker(const json_t *name) {
     /* gateway/bridged_env.BRIDGED_ENV_MARKER_PREFIX */
-    static const char PREFIX[] = "HERMES_BRIDGED_";
+    static const char PREFIX[] = "SLERMES_BRIDGED_";
     char *body = sh_str_py(name);              /* f"{name}" str()s the value */
     char *buf;
     size_t need;

@@ -17,7 +17,7 @@
 #ifndef NOC_W21_AUXILIARYC_FB830D_H
 #define NOC_W21_AUXILIARYC_FB830D_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

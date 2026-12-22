@@ -1,8 +1,8 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 /*
- * whatsapp_common.c - real C11 port of upstream Hermes gateway/platforms/whatsapp_common.py
+ * whatsapp_common.c - real C11 port of upstream Slermes gateway/platforms/whatsapp_common.py
  * transport-agnostic behavior: allow-list coercion, id normalization, broadcast/DM/group
  * mention detection, outbound sanitizing and the WhatsApp markdown conversion.
  * Collaborators (config extras, env carriers, lid mapping) are injected as values so the
@@ -32,7 +32,7 @@
 static const int MAX_MESSAGE_LENGTH = 4096;
 #define BOX "\xE2\x94\x80"
 static const char DEFAULT_REPLY_PREFIX[] =
-    "\xE2\x98\xA4 *Hermes Agent*\n" BOX BOX BOX BOX BOX BOX BOX BOX BOX BOX BOX BOX "\n";
+    "\xE2\x98\xA4 *Slermes Agent*\n" BOX BOX BOX BOX BOX BOX BOX BOX BOX BOX BOX BOX "\n";
 
 static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 

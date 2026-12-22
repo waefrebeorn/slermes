@@ -20,11 +20,11 @@
 #include <strings.h>
 #include <ctype.h>
 #include <time.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── Tool side-effect classification (agent/tool_result_classification.py) ── */
 /* Tools whose interrupted/dangling execution is safe to discard because they
- * cannot mutate external or Hermes session state. Unknown/plugin/MCP tools
+ * cannot mutate external or Slermes session state. Unknown/plugin/MCP tools
  * stay effect-capable by default (mirrors Python NO_EFFECT_TOOL_NAMES). */
 static bool rc_is_no_effect_tool(const char *name)
 {
@@ -183,7 +183,7 @@ static json_t *make_recovery_tool_result(const char *name, const char *content,
 }
 
 static const char *RECOVERY_UNKNOWN =
-    "[Orphan recovery: this tool may have executed before Hermes stopped; "
+    "[Orphan recovery: this tool may have executed before Slermes stopped; "
     "its effect is UNKNOWN. Inspect current state before retrying.]";
 static const char *RECOVERY_NONE =
     "[Orphan recovery: this read-only tool did not complete and had no effect.]";

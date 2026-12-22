@@ -6,7 +6,7 @@
  *
  *   desktop_controller_init, desktop_controller_set_boot_state      include/desktop_controller.h
  *   ctx_token_path                                                  gateway/platforms/weixin_http.h
- *   discover_entrypoint_manifests                                   hermes_cli/plugins_cmd_gaps.c
+ *   discover_entrypoint_manifests                                   slermes_cli/plugins_cmd_gaps.c
  *   tui (the global), tui_redraw_status                             src/cli/tui_state.h
  *
  * These are not duplicates and not platform seams; the Python side has them and the port never
@@ -16,8 +16,8 @@
 #include "desktop_controller.h"
 #include "../gateway/platforms/weixin_http.h"
 #include "tui_state.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -35,21 +35,21 @@ static boot_state_t g_boot_state = BOOT_INIT;
 /* ── weixin context token cache path ─────────────────────────────────────────────────── */
 
 /* Python: ctx_token_path builds the cache file path for weixin context tokens. Same shape as the
- * other per-platform cache files: $HERMES_HOME (or ~/.hermes) plus a fixed leaf name. */
+ * other per-platform cache files: $SLERMES_HOME (or ~/.slermes) plus a fixed leaf name. */
 
 /* ── plugin entrypoint manifests ─────────────────────────────────────────────────────── */
 
-/* Python (hermes_cli/plugins_discovery.py:72): discover_entrypoint_manifests() returns
+/* Python (slermes_cli/plugins_discovery.py:72): discover_entrypoint_manifests() returns
  * metadata-only manifests for installed entry-point plugins, reading
- *   [hermes_agent.plugins]              name = module:callable
- *   [hermes_agent.plugin_capabilities]  <plugin>.<capability> = module:callable
+ *   [slermes_agent.plugins]              name = module:callable
+ *   [slermes_agent.plugin_capabilities]  <plugin>.<capability> = module:callable
  * from each distribution's entry_points.txt, with version/description from its METADATA. No plugin
  * code is imported: kind defaults to "standalone" because classifying it needs a source scan.
  *
  * The Python version asks importlib.metadata; a native binary has no such index, so the same files
  * are read directly out of the site-packages-like directories this process was told about. */
-#define EP_GROUP_PLUGINS      "hermes_agent.plugins"
-#define EP_GROUP_CAPABILITIES "hermes_agent.plugin_capabilities"
+#define EP_GROUP_PLUGINS      "slermes_agent.plugins"
+#define EP_GROUP_CAPABILITIES "slermes_agent.plugin_capabilities"
 #define EP_MAX_CAPS 16
 
 static const char *const EP_CAPABILITY_IDS[] = {
@@ -224,7 +224,7 @@ json_t *discover_entrypoint_manifests(void)
     if (!out) return NULL;
 
     /* Same sources a native process can legitimately know about: PYTHONPATH entries (where a
-     * Python host keeps its distributions) and the Hermes plugin directory. */
+     * Python host keeps its distributions) and the Slermes plugin directory. */
     const char *pp = getenv("PYTHONPATH");
     if (pp && *pp) {
         char buf[4096];
@@ -236,10 +236,10 @@ json_t *discover_entrypoint_manifests(void)
     const char *local = getenv("LOCALAPPDATA");
     if (local && *local) {
         char buf[1024];
-        snprintf(buf, sizeof buf, "%s/hermes/plugins", local);
+        snprintf(buf, sizeof buf, "%s/slermes/plugins", local);
         scan_root(buf, out);
     }
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (home && *home) {
         char buf[1024];
         snprintf(buf, sizeof buf, "%s/plugins", home);

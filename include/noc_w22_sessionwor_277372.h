@@ -7,14 +7,14 @@
  *
  * Seams (injected by the harness, never decided here): process liveness
  * (Popen.poll), the process table facts (ppid/status/running/parents), the
- * kernel birth from hermes_cli.process_identity, the OS name/uid/SID, the
+ * kernel birth from slermes_cli.process_identity, the OS name/uid/SID, the
  * admission-open guard and the persistence store.
  */
 #ifndef NOC_W22_SESSIONWOR_277372_H
 #define NOC_W22_SESSIONWOR_277372_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

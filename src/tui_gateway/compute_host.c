@@ -1,6 +1,6 @@
 /*
  * compute_host.c - faithful C11 port of selected pure helpers from
- * upstream Hermes tui_gateway/compute_host.py (gate w11_computehos_d481eb).
+ * upstream Slermes tui_gateway/compute_host.py (gate w11_computehos_d481eb).
  *
  * PoP: w11_computehos_d481eb_history_meta @ tui_gateway/compute_host.py:_history_meta
  * PoP: w11_computehos_d481eb_default_workers @ tui_gateway/compute_host.py:_default_workers

@@ -1,5 +1,5 @@
 /*
- * update.c — C port of upstream Hermes pm/update.py (gate w5_update_6d82c1).
+ * update.c — C port of upstream Slermes pm/update.py (gate w5_update_6d82c1).
  *
  * PoP: w5_update_6d82c1_version_key @ pm/update.py:version_key
  * PoP: w5_update_6d82c1_minor_of @ pm/update.py:minor_of

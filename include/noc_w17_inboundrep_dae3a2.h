@@ -1,7 +1,7 @@
 #ifndef NOC_W17_INBOUNDREP_DAE3A2_H
 #define NOC_W17_INBOUNDREP_DAE3A2_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* str(getattr(platform, "value", platform)).lower() + ":" + str(chat_id) */
 char *w17_inboundrep_dae3a2_chat_key(json_t *platform, json_t *chat_id);

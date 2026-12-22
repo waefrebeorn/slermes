@@ -1,7 +1,7 @@
 /* noc_w19_adapter_5d2c00.h - public C API for plugins/platforms/qqbot/adapter.py. */
 #ifndef NOC_W19_ADAPTER_5D2C00_H
 #define NOC_W19_ADAPTER_5D2C00_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

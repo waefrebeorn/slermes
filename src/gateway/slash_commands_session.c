@@ -1,10 +1,10 @@
 /*
- * slash_commands_session.c — real C11 port of upstream Hermes
+ * slash_commands_session.c — real C11 port of upstream Slermes
  *   gateway/slash_commands_session.py pure helpers.
  * PoP: w18_slashcomma_782bf8_strip_resume_name @ gateway/slash_commands_session.py:_strip_resume_name
  * PoP: w18_slashcomma_782bf8_telegram_private_chat_owner @ gateway/slash_commands_session.py:_telegram_private_chat_owner
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w18_slashcomma_782bf8.h"
 

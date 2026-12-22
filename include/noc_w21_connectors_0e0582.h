@@ -1,8 +1,8 @@
 /*
- * noc_w21_connectors_0e0582.h -- public C API for the port of upstream Hermes
- *   hermes_cli/subcommands/connectors.py (gate w21_connectors_0e0582).
+ * noc_w21_connectors_0e0582.h -- public C API for the port of upstream Slermes
+ *   slermes_cli/subcommands/connectors.py (gate w21_connectors_0e0582).
  *
- * Ported: the whole declared CLI surface of `hermes connectors` -- every
+ * Ported: the whole declared CLI surface of `slermes connectors` -- every
  * subcommand, its aliases, its help text and every argument (dest, option
  * strings, nargs, required, action class, default) -- plus the name/alias
  * lookup that argparse performs on the token. cmd_connectors itself is the
@@ -11,7 +11,7 @@
 #ifndef NOC_W21_CONNECTORS_0E0582_H
 #define NOC_W21_CONNECTORS_0E0582_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

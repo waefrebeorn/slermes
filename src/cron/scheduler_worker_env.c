@@ -1,7 +1,7 @@
 /*
- * scheduler_worker_env.c — C home for upstream Hermes cron/scheduler_worker_env.py.
+ * scheduler_worker_env.c — C home for upstream Slermes cron/scheduler_worker_env.py.
  *
- * PoP: w11_schedulerw_1873fb_pin_pythonpath @ cron/scheduler_worker_env.py:pin_hermes_tree_on_pythonpath
+ * PoP: w11_schedulerw_1873fb_pin_pythonpath @ cron/scheduler_worker_env.py:pin_slermes_tree_on_pythonpath
  *
  * The two environment probes (sysconfig purelib, the committed dependency
  * site-packages) are injected as explicit seams so the gate never mutates the
@@ -9,7 +9,7 @@
  */
 #include "noc_w11_schedulerw_1873fb.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

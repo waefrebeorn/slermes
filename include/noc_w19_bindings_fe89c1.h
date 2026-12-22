@@ -1,7 +1,7 @@
 #ifndef NOC_W19_BINDINGS_FE89C1_H
 #define NOC_W19_BINDINGS_FE89C1_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

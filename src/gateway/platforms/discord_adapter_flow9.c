@@ -29,7 +29,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -543,9 +543,9 @@ static json_t *da9_clean_discord_id(da9_ctx_t *ctx, const json_t *args) {
 static json_t *da9_command_sync_state_path(da9_ctx_t *ctx, const json_t *args) {
     (void)args;
     /* adapter.py:2160-2164: "No mkdir here: reads run before every sync, and the write's
-     * atomic_json_write creates the dir through mkdir_under_hermes_home, so a deleted or
+     * atomic_json_write creates the dir through mkdir_under_slermes_home, so a deleted or
      * renamed profile home is never recreated." */
-    json_t *home = da9_call(ctx, "get_hermes_home", json_object());
+    json_t *home = da9_call(ctx, "get_slermes_home", json_object());
     if (da9_is_raise(home)) return home;
     char *h = da9_pystr_full(home);
     char *d = da9_path_join(h, "gateway");                                   /* _DISCORD_COMMAND_SYNC_STATE_SUBDIR */
@@ -1369,8 +1369,8 @@ static json_t *da9_apply_yaml_config(da9_ctx_t *ctx, const json_t *args) {
     for (size_t i = 0; i < dc->c.count; i++)
         json_set(merged, dc->c.keys[i], json_copy(dc->c.items[i]));
     static const char *WK[][3] = {
-        {"websocket_liveness_interval_seconds", "liveness_interval_seconds", "HERMES_DISCORD_LIVENESS_INTERVAL_SECONDS"},
-        {"websocket_liveness_failure_threshold", "liveness_failure_threshold", "HERMES_DISCORD_LIVENESS_FAILURE_THRESHOLD"},
+        {"websocket_liveness_interval_seconds", "liveness_interval_seconds", "SLERMES_DISCORD_LIVENESS_INTERVAL_SECONDS"},
+        {"websocket_liveness_failure_threshold", "liveness_failure_threshold", "SLERMES_DISCORD_LIVENESS_FAILURE_THRESHOLD"},
         {"websocket_heartbeat_ack_max_age_seconds", NULL, NULL},
         {"websocket_max_latency_seconds", NULL, NULL},
         {"websocket_event_max_silence_seconds", NULL, NULL},

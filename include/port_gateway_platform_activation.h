@@ -1,7 +1,7 @@
 #ifndef PORT_GATEWAY_PLATFORM_ACTIVATION_H
 #define PORT_GATEWAY_PLATFORM_ACTIVATION_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Pure core of Python: gateway/platform_activation.py.
  * The file/env/pool scanners and the registry iterator are runtime and NOT

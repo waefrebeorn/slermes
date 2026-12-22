@@ -11,7 +11,7 @@
  *   - port_learning_graph_render_helpers.c : to_ts, format_date, period_key,
  *     period_label, node_label, node_meta, node_score, recency_ink, rgb/hsl
  *     color helpers, derive_palette, clamp, smoothstep.
- *   - hermes_json.h for all data.
+ *   - slermes_json.h for all data.
  *
  * Style-run grid format (matches Python [text, style, alpha, hex?]):
  *   run  = JSON array [string, string, number, string?]
@@ -24,7 +24,7 @@
  */
 
 #include "port_learning_graph_render.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -698,7 +698,7 @@ char *learning_graph_render_graph(const char *payload_json, int cols, int rows,
     json_t *grid = json_new_array();
     if (!payload || !nodes || nodes->type != JSON_ARRAY || json_array_size(nodes) == 0) {
         json_t *ph = json_new_array();
-        lg_add_run(ph, "no learning yet — keep using Hermes and it maps out here", "dim", 0.7, NULL);
+        lg_add_run(ph, "no learning yet — keep using Slermes and it maps out here", "dim", 0.7, NULL);
         json_array_append(grid, ph);
         json_t *out = json_new_object();
         json_object_set(out, "grid", grid);

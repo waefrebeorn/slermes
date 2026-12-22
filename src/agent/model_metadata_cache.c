@@ -1,16 +1,16 @@
 /*
- * model_metadata_cache.c — C port of upstream Hermes agent/model_metadata_cache.py.
+ * model_metadata_cache.c — C port of upstream Slermes agent/model_metadata_cache.py.
  *
  * PoP: w13_modelmetad_9e75ab_drop_context_cache_rows @ agent/model_metadata_cache.py:drop_context_cache_rows
  *
  * The lock and atomic YAML write are seams (see header): the oracle stubs
- * hermes_cli.auth._file_lock to succeed and captures the document handed to
+ * slermes_cli.auth._file_lock to succeed and captures the document handed to
  * utils.atomic_yaml_write. This translation unit models the load -> mutate ->
  * write decision of drop_context_cache_rows exactly, returning the persisted
  * document (or JSON null when the update is skipped as a no-op).
  */
 #include "noc_w13_modelmetad_9e75ab.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 /* Python truthiness of a JSON value (used by `... or {}` and `if confirmed:`). */

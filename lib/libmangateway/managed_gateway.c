@@ -101,12 +101,12 @@ static int json_extract_string(const char *json, const char *key,
 
 /* ─── Auth JSON path ─────────────────────────────────────── */
 
-void managed_gw_auth_json_path(const char *hermes_home,
+void managed_gw_auth_json_path(const char *slermes_home,
                                 char *buf, size_t sz)
 {
     if (!buf || sz == 0) return;
-    if (hermes_home && hermes_home[0]) {
-        snprintf(buf, sz, "%s/auth.json", hermes_home);
+    if (slermes_home && slermes_home[0]) {
+        snprintf(buf, sz, "%s/auth.json", slermes_home);
     } else {
         const char *home = getenv("HOME");
         if (home)
@@ -118,7 +118,7 @@ void managed_gw_auth_json_path(const char *hermes_home,
 
 /* ─── Access token reader ───────────────────────────────── */
 
-bool managed_gw_read_access_token(const char *hermes_home,
+bool managed_gw_read_access_token(const char *slermes_home,
                                    char *buf, size_t sz)
 {
     if (!buf || sz == 0) return false;
@@ -134,7 +134,7 @@ bool managed_gw_read_access_token(const char *hermes_home,
 
     /* Read auth.json */
     char path[1024];
-    managed_gw_auth_json_path(hermes_home, path, sizeof(path));
+    managed_gw_auth_json_path(slermes_home, path, sizeof(path));
 
     struct stat st;
     if (stat(path, &st) != 0 || !S_ISREG(st.st_mode))
@@ -237,7 +237,7 @@ void managed_gw_build_url(const char *vendor, char *buf, size_t sz)
 
 /* ─── Resolver ──────────────────────────────────────────── */
 
-bool managed_gw_resolve(const char *hermes_home,
+bool managed_gw_resolve(const char *slermes_home,
                          const char *vendor,
                          managed_gateway_config_t *config)
 {
@@ -261,7 +261,7 @@ bool managed_gw_resolve(const char *hermes_home,
         return false;
 
     /* Read Nous access token */
-    if (!managed_gw_read_access_token(hermes_home,
+    if (!managed_gw_read_access_token(slermes_home,
                                        config->nous_user_token,
                                        sizeof(config->nous_user_token)))
         return false;
@@ -304,10 +304,10 @@ static int gw_split_url(const char *url, char *scheme_buf, size_t scheme_sz,
 
 /* ─── Readiness check ───────────────────────────────────── */
 
-bool managed_gw_is_ready(const char *hermes_home, const char *vendor)
+bool managed_gw_is_ready(const char *slermes_home, const char *vendor)
 {
     managed_gateway_config_t cfg;
-    return managed_gw_resolve(hermes_home, vendor, &cfg);
+    return managed_gw_resolve(slermes_home, vendor, &cfg);
 }
 
 /* ─── Vendor paths ───────────────────────────────────────── */
@@ -335,11 +335,11 @@ void managed_vendor_upload_path(const char *vendor, char *buf, size_t sz)
 /* PoP: managed_vendor_endpoints @ tools/managed_tool_gateway.py:managed_vendor_endpoints
  * Resolve absolute URLs for a managed vendor. Returns 0 on success, -1
  * when no origin could be resolved. */
-int managed_vendor_endpoints(const char *hermes_home, const char *vendor,
+int managed_vendor_endpoints(const char *slermes_home, const char *vendor,
                               char *base_url, size_t base_sz,
                               char *upload_url, size_t upload_sz)
 {
-    (void)hermes_home;
+    (void)slermes_home;
     if (!vendor || !*vendor || !base_url || !upload_url) return -1;
     char origin[GW_URL_MAX];
     managed_gw_build_url("tool", origin, sizeof(origin));
@@ -356,10 +356,10 @@ int managed_vendor_endpoints(const char *hermes_home, const char *vendor,
 
 /* PoP: is_managed_nous_gateway_url @ tools/managed_tool_gateway.py:is_managed_nous_gateway_url
  * True when url is on the Nous tool-gateway origin this client builds. */
-bool is_managed_nous_gateway_url(const char *hermes_home,
+bool is_managed_nous_gateway_url(const char *slermes_home,
                                   const char *url)
 {
-    if (!url || !*url || !hermes_home) return false;
+    if (!url || !*url || !slermes_home) return false;
     char expected_host[GW_URL_MAX];
     managed_gw_build_url("tool", expected_host, sizeof(expected_host));
     char exp_scheme[16], exp_netloc[GW_URL_MAX];
@@ -378,14 +378,14 @@ bool is_managed_nous_gateway_url(const char *hermes_home,
  * Live auth headers for a managed gateway URL. Returns 0 and sets
  * "Bearer <token>" on out_buf when managed + token available.
  * Returns -1 when no token (caller should report "sign in"). */
-int managed_gateway_auth_headers(const char *hermes_home,
+int managed_gateway_auth_headers(const char *slermes_home,
                                   const char *url,
                                   char *out_buf, size_t sz)
 {
-    if (!hermes_home || !url || !out_buf || sz == 0) return -1;
-    if (!is_managed_nous_gateway_url(hermes_home, url)) return -1;
+    if (!slermes_home || !url || !out_buf || sz == 0) return -1;
+    if (!is_managed_nous_gateway_url(slermes_home, url)) return -1;
     char token[GW_TOKEN_MAX];
-    if (!managed_gw_read_access_token(hermes_home, token, sizeof(token)) || !token[0])
+    if (!managed_gw_read_access_token(slermes_home, token, sizeof(token)) || !token[0])
         return -1;
     snprintf(out_buf, sz, "Bearer %s", token);
     return 0;

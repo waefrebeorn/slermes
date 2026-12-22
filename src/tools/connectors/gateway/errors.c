@@ -1,5 +1,5 @@
 /*
- * errors.c -- real C11 port of upstream Hermes tools/connectors/gateway/errors.py.
+ * errors.c -- real C11 port of upstream Slermes tools/connectors/gateway/errors.py.
  *
  * PoP: w21_errors_5bcef1_parse @ tools/connectors/gateway/errors.py:parse_gateway_error
  * PoP: w21_errors_5bcef1_render @ tools/connectors/gateway/errors.py:render_connection_required
@@ -11,7 +11,7 @@
  * `retry_after`) is what travels.  `SIDE_AGENT_HINT` and the rest of `_HINTS`
  * are the literals below.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_errors_5bcef1.h"
 

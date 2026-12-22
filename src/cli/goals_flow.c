@@ -1,5 +1,5 @@
 /* goals_flow.c — FLOW-core port of the UNCLAIMED goal surface of
- * hermes_cli/goals.py (the /goal Ralph loop).
+ * slermes_cli/goals.py (the /goal Ralph loop).
  *
  * Ported (PoP credits each definition below):
  *   module: _decision, _render_extra_criteria, goal_kick_prompt,
@@ -81,7 +81,7 @@
 #include <stdarg.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── message-constant glyphs (byte-pinned UTF-8) ───────────────────────── */
 #define GL_HOURGLASS "\xe2\x8f\xb3"   /* ⏳ */
@@ -637,7 +637,7 @@ static json_t *gl_mgr_state(gl_flow_io_t *io) {
 
 /* ── module-level ports ────────────────────────────────────────────────── */
 
-/* PoP: gl_decision @ hermes_cli/goals.py:_decision */
+/* PoP: gl_decision @ slermes_cli/goals.py:_decision */
 json_t *gl_decision(const json_t *status, bool should_continue, const json_t *prompt,
                     const char *verdict, const char *reason, const char *message) {
     json_t *d = json_object();
@@ -650,7 +650,7 @@ json_t *gl_decision(const json_t *status, bool should_continue, const json_t *pr
     return d;
 }
 
-/* PoP: gl_render_extra_criteria @ hermes_cli/goals.py:_render_extra_criteria */
+/* PoP: gl_render_extra_criteria @ slermes_cli/goals.py:_render_extra_criteria */
 json_t *gl_render_extra_criteria(const json_t *subgoals) {
     /* enumerate() accepts any iterable: list items, str chars, dict keys. */
     size_t n = 0;
@@ -691,7 +691,7 @@ json_t *gl_render_extra_criteria(const json_t *subgoals) {
     return r;
 }
 
-/* PoP: gl_goal_kick_prompt @ hermes_cli/goals.py:goal_kick_prompt */
+/* PoP: gl_goal_kick_prompt @ slermes_cli/goals.py:goal_kick_prompt */
 json_t *gl_goal_kick_prompt(const json_t *goal, const json_t *last_user_message) {
     /* content = last_user_message; list -> " ".join(str(b.get("text","")) ...) */
     char *content = NULL;
@@ -748,7 +748,7 @@ json_t *gl_goal_kick_prompt(const json_t *goal, const json_t *last_user_message)
     return goal ? json_copy(goal) : json_null();
 }
 
-/* PoP: gl_last_user_message_content @ hermes_cli/goals.py:last_user_message_content */
+/* PoP: gl_last_user_message_content @ slermes_cli/goals.py:last_user_message_content */
 json_t *gl_last_user_message_content(const json_t *history) {
     if (!gl_truthy(history)) return json_string("");
     if (gl_is_arr(history)) {
@@ -772,7 +772,7 @@ json_t *gl_last_user_message_content(const json_t *history) {
     return r;
 }
 
-/* PoP: gl_count_active_delegations @ hermes_cli/goals.py:count_active_delegations */
+/* PoP: gl_count_active_delegations @ slermes_cli/goals.py:count_active_delegations */
 json_t *gl_count_active_delegations(gl_flow_io_t *io, const json_t *session_id) {
     if (!gl_truthy(session_id)) return json_number(0);
     json_t *imp = gl_seam(io, "async_delegation_import", json_object());
@@ -799,7 +799,7 @@ json_t *gl_count_active_delegations(gl_flow_io_t *io, const json_t *session_id) 
     return len;
 }
 
-/* PoP: gl_last_user_message_from_db @ hermes_cli/goals.py:last_user_message_from_db */
+/* PoP: gl_last_user_message_from_db @ slermes_cli/goals.py:last_user_message_from_db */
 json_t *gl_last_user_message_from_db(gl_flow_io_t *io, const json_t *session_id) {
     if (!gl_truthy(session_id)) return json_string("");
     json_t *imp = gl_seam(io, "transcript_import", json_object());
@@ -857,7 +857,7 @@ json_t *gl_last_user_message_from_db(gl_flow_io_t *io, const json_t *session_id)
     return ret;
 }
 
-/* PoP: gl_goal_judge_setting @ hermes_cli/goals.py:_goal_judge_setting */
+/* PoP: gl_goal_judge_setting @ slermes_cli/goals.py:_goal_judge_setting */
 json_t *gl_goal_judge_setting(gl_flow_io_t *io, const json_t *key, const json_t *defv,
                               const char *cast_kind) {
     json_t *fallback = defv ? json_copy(defv) : json_null();
@@ -966,7 +966,7 @@ static json_t *gl_resp_index0(const json_t *seq) {
     return r;
 }
 
-/* PoP: gl_call_goal_judge_llm @ hermes_cli/goals.py:_call_goal_judge_llm */
+/* PoP: gl_call_goal_judge_llm @ slermes_cli/goals.py:_call_goal_judge_llm */
 json_t *gl_call_goal_judge_llm(gl_flow_io_t *io, const json_t *system_prompt,
                                const json_t *user_prompt, const json_t *timeout) {
     /* kwargs evaluate left-to-right: max_tokens seam fires BEFORE call_llm. */
@@ -1018,7 +1018,7 @@ json_t *gl_call_goal_judge_llm(gl_flow_io_t *io, const json_t *system_prompt,
     return content;
 }
 
-/* PoP: gl_gate_workspace @ hermes_cli/goals.py:_gate_workspace */
+/* PoP: gl_gate_workspace @ slermes_cli/goals.py:_gate_workspace */
 json_t *gl_gate_workspace(gl_flow_io_t *io) {
     json_t *imp = gl_seam(io, "runtime_cwd_import", json_object());
     if (gl_raised(imp)) return imp;
@@ -1077,7 +1077,7 @@ json_t *gl_gate_workspace(gl_flow_io_t *io) {
     return out;
 }
 
-/* PoP: gl_acquire_session_db @ hermes_cli/goals.py:_acquire_session_db */
+/* PoP: gl_acquire_session_db @ slermes_cli/goals.py:_acquire_session_db */
 json_t *gl_acquire_session_db(gl_flow_io_t *io, const json_t *home) {
     json_t *imp = gl_seam(io, "persistence_assembly_import", json_object());
     if (gl_raised(imp)) return imp;
@@ -1102,7 +1102,7 @@ json_t *gl_acquire_session_db(gl_flow_io_t *io, const json_t *home) {
     return db;
 }
 
-/* PoP: gl_release_session_db @ hermes_cli/goals.py:_release_session_db */
+/* PoP: gl_release_session_db @ slermes_cli/goals.py:_release_session_db */
 json_t *gl_release_session_db(gl_flow_io_t *io, const json_t *db) {
     if (gl_is_null(db)) return json_null();   /* AttributeError on .close, swallowed */
     json_t *r = gl_seam(io, "db_close", json_object());
@@ -1114,7 +1114,7 @@ json_t *gl_release_session_db(gl_flow_io_t *io, const json_t *db) {
     return json_null();
 }
 
-/* PoP: gl_clear_wait @ hermes_cli/goals.py:clear_wait */
+/* PoP: gl_clear_wait @ slermes_cli/goals.py:clear_wait */
 json_t *gl_clear_wait(json_t *state) {
     if (!gl_is_obj(state)) return json_null();
     json_set(state, "waiting_on_pid", json_null());
@@ -1141,7 +1141,7 @@ static json_t *gl_arr_pop(json_t *arr, size_t idx) {
     return item;
 }
 
-/* PoP: gl_manager_refresh @ hermes_cli/goals.py:refresh */
+/* PoP: gl_manager_refresh @ slermes_cli/goals.py:refresh */
 json_t *gl_manager_refresh(gl_flow_io_t *io) {
     json_t *m = gl_mgr(io);
     json_t *a = json_object();
@@ -1154,7 +1154,7 @@ json_t *gl_manager_refresh(gl_flow_io_t *io) {
     return json_null();
 }
 
-/* PoP: gl_manager_save @ hermes_cli/goals.py:_save */
+/* PoP: gl_manager_save @ slermes_cli/goals.py:_save */
 json_t *gl_manager_save(gl_flow_io_t *io) {
     json_t *m = gl_mgr(io);
     json_t *st = gl_mgr_state(io);
@@ -1167,7 +1167,7 @@ json_t *gl_manager_save(gl_flow_io_t *io) {
     return st ? json_copy(st) : json_null();
 }
 
-/* PoP: gl_manager_require_goal @ hermes_cli/goals.py:_require_goal */
+/* PoP: gl_manager_require_goal @ slermes_cli/goals.py:_require_goal */
 json_t *gl_manager_require_goal(gl_flow_io_t *io) {
     json_t *st = gl_mgr_state(io);
     if (gl_is_null(st)) return gl_make_raise("RuntimeError", "no active goal");
@@ -1179,7 +1179,7 @@ json_t *gl_manager_require_goal(gl_flow_io_t *io) {
     return json_copy(st);
 }
 
-/* PoP: gl_manager_require_active @ hermes_cli/goals.py:_require_active */
+/* PoP: gl_manager_require_active @ slermes_cli/goals.py:_require_active */
 json_t *gl_manager_require_active(gl_flow_io_t *io) {
     json_t *st = gl_mgr_state(io);
     if (gl_is_null(st)) return gl_make_raise("RuntimeError", "no active goal to park");
@@ -1189,7 +1189,7 @@ json_t *gl_manager_require_active(gl_flow_io_t *io) {
     return json_copy(st);
 }
 
-/* PoP: gl_manager_pause_state @ hermes_cli/goals.py:_pause_state */
+/* PoP: gl_manager_pause_state @ slermes_cli/goals.py:_pause_state */
 json_t *gl_manager_pause_state(gl_flow_io_t *io, const json_t *reason) {
     json_t *st = gl_mgr_state(io);
     if (gl_is_null(st))
@@ -1203,7 +1203,7 @@ json_t *gl_manager_pause_state(gl_flow_io_t *io, const json_t *reason) {
     return json_null();
 }
 
-/* PoP: gl_manager_pause_decision @ hermes_cli/goals.py:_pause_decision */
+/* PoP: gl_manager_pause_decision @ slermes_cli/goals.py:_pause_decision */
 json_t *gl_manager_pause_decision(gl_flow_io_t *io, const char *paused_reason,
                                   const char *verdict, const char *reason, const char *message) {
     json_t *pr = json_string(paused_reason ? paused_reason : "");
@@ -1224,7 +1224,7 @@ static json_t *gl_state_getattr(const json_t *st, const char *attr) {
     return json_obj_get(st, attr);
 }
 
-/* PoP: gl_manager_pop_item @ hermes_cli/goals.py:_pop_item */
+/* PoP: gl_manager_pop_item @ slermes_cli/goals.py:_pop_item */
 json_t *gl_manager_pop_item(gl_flow_io_t *io, const char *attr, const json_t *index_1based) {
     json_t *req = gl_manager_require_goal(io);
     if (gl_raised(req)) return req;
@@ -1263,7 +1263,7 @@ json_t *gl_manager_pop_item(gl_flow_io_t *io, const char *attr, const json_t *in
     return removed;
 }
 
-/* PoP: gl_manager_clear_items @ hermes_cli/goals.py:_clear_items */
+/* PoP: gl_manager_clear_items @ slermes_cli/goals.py:_clear_items */
 json_t *gl_manager_clear_items(gl_flow_io_t *io, const char *attr) {
     json_t *req = gl_manager_require_goal(io);
     if (gl_raised(req)) return req;
@@ -1280,7 +1280,7 @@ json_t *gl_manager_clear_items(gl_flow_io_t *io, const char *attr) {
     return len;
 }
 
-/* PoP: gl_manager_park @ hermes_cli/goals.py:_park */
+/* PoP: gl_manager_park @ slermes_cli/goals.py:_park */
 json_t *gl_manager_park(gl_flow_io_t *io, const json_t *reason, const json_t *barrier) {
     json_t *req = gl_manager_require_active(io);
     if (gl_raised(req)) return req;
@@ -1312,7 +1312,7 @@ json_t *gl_manager_park(gl_flow_io_t *io, const json_t *reason, const json_t *ba
     return gl_manager_save(io);
 }
 
-/* PoP: gl_manager_waiting_decision @ hermes_cli/goals.py:_waiting_decision */
+/* PoP: gl_manager_waiting_decision @ slermes_cli/goals.py:_waiting_decision */
 json_t *gl_manager_waiting_decision(gl_flow_io_t *io, const json_t *state) {
     if (gl_is_null(state)) return gl_attr_raise("NoneType", "waiting_on_session");
     if (!gl_is_obj(state)) return gl_attr_raise(gl_type_name(state), "waiting_on_session");
@@ -1375,7 +1375,7 @@ static json_t *gl_wait_ret_attr(const json_t *ret, const char *attr) {
     return gl_attr_raise(gl_type_name(ret), attr);
 }
 
-/* PoP: gl_manager_apply_wait_directive @ hermes_cli/goals.py:_apply_wait_directive */
+/* PoP: gl_manager_apply_wait_directive @ slermes_cli/goals.py:_apply_wait_directive */
 json_t *gl_manager_apply_wait_directive(gl_flow_io_t *io, const json_t *directive,
                                         const json_t *reason, const json_t *active_delegations) {
     if (!gl_is_obj(directive)) return gl_attr_raise(gl_type_name(directive), "get");
@@ -1443,7 +1443,7 @@ json_t *gl_manager_apply_wait_directive(gl_flow_io_t *io, const json_t *directiv
     return d;
 }
 
-/* PoP: gl_manager_budget_pause @ hermes_cli/goals.py:_budget_pause */
+/* PoP: gl_manager_budget_pause @ slermes_cli/goals.py:_budget_pause */
 json_t *gl_manager_budget_pause(gl_flow_io_t *io, const json_t *state,
                                 const char *verdict, const char *reason, const json_t *note) {
     if (gl_is_null(state)) return gl_attr_raise("NoneType", "turns_used");

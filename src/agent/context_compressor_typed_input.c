@@ -1,6 +1,6 @@
 /*
  * context_compressor_typed_input.c -- real C11 port of the pure request shaper
- * of upstream Hermes agent/context_compressor_typed_input.py.
+ * of upstream Slermes agent/context_compressor_typed_input.py.
  *
  * PoP: w20_contextcom_971c8d_typed_summary_messages @ agent/context_compressor_typed_input.py:typed_summary_messages
  * PoP: w20_contextcom_971c8d_call_arguments @ agent/context_compressor_typed_input.py:_call_arguments
@@ -10,7 +10,7 @@
  * callables arrive as data), so it ports whole. Nothing here reaches the
  * network, the clock or the store.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_contextcom_971c8d.h"
 

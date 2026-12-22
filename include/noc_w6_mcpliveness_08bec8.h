@@ -1,6 +1,6 @@
 #ifndef NOC_W6_MCPLIVENESS_08BEC8_H
 #define NOC_W6_MCPLIVENESS_08BEC8_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

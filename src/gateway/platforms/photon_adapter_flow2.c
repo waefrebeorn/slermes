@@ -45,7 +45,7 @@
  *    (normalize_chat_key), _reply_inner (reply_inner), _carries_voice
  *    (carries_voice), _reactions_enabled (reactions_enabled), _markdown_enabled
  *    (markdown_enabled), _sidecar_try (sidecar_try), _sidecar_send (sidecar_send);
- *    and the foreign imports get_hermes_home, atomic_json_write, read_text,
+ *    and the foreign imports get_slermes_home, atomic_json_write, read_text,
  *    unlink, pid_exists (gateway.status._pid_exists), os.kill,
  *    load_project_credentials, get_scoped_secret (_get_scoped_secret),
  *    seed_extra_from_env (_seed_extra_from_env), coerce_port (_coerce_port),
@@ -61,7 +61,7 @@
  * - NULL json_t* == Python None; a JSON_NULL node is a real null VALUE.
  *   json_set(obj,k,NULL) is a no-op in libjson, so None is set with json_null().
  * - A raise is {"__raise__": cls, "message": str(exc)}; extra spec keys preserved.
- * - Paths project to POSIX strings (PurePosixPath str). get_hermes_home returns a
+ * - Paths project to POSIX strings (PurePosixPath str). get_slermes_home returns a
  *   home path string; the C joins with PurePosixPath algebra (exactly-two leading
  *   slashes preserved, trailing slashes normalized, '.' components dropped).
  * - PhotonSidecarError (returned, not raised, by _sidecar_error_from_response)
@@ -104,7 +104,7 @@
  *
  * PoP annotations credit plugins/platforms/photon/adapter.py per function.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdbool.h>
@@ -558,7 +558,7 @@ static char *ph2_get_str_or(const json_t *obj, const char *k, const char *def) {
 
 /* ── A. runtime-record lifecycle (REAL) ── */
 static json_t *ph2_runtime_record_path(ph2_ctx_t *ctx) {
-    json_t *r = ph2_call(ctx, "get_hermes_home", ph2_args());
+    json_t *r = ph2_call(ctx, "get_slermes_home", ph2_args());
     if (ph2_is_raise(r)) return r;
     char *home = ph2_strdup(ph2_str(r) ? ph2_str(r) : "");
     json_free(r);
@@ -925,8 +925,8 @@ static json_t *ph2_standalone_token_from_record(ph2_ctx_t *ctx, double port, con
         free(ps);
     }
     const char *base_err =
-        "Photon standalone send requires a running sidecar. Start the Hermes gateway (which spawns "
-        "the sidecar and records its address in <hermes-home>/" PH2_RUNTIME_RECORD_NAME "), "
+        "Photon standalone send requires a running sidecar. Start the Slermes gateway (which spawns "
+        "the sidecar and records its address in <slermes-home>/" PH2_RUNTIME_RECORD_NAME "), "
         "or set PHOTON_SIDECAR_TOKEN in this process's environment.";
     char *error = malloc(strlen(base_err) + strlen(stale_hint) + 1);
     sprintf(error, "%s%s", base_err, stale_hint);
@@ -952,7 +952,7 @@ static json_t *ph2_sidecar_headers(ph2_ctx_t *ctx) {
     const json_t *token = json_obj_get(ctx->state, "_sidecar_token");
     if (!token) return ph2_attr_absent("_sidecar_token");
     json_t *r = json_object();
-    ph2_set_copy(r, "X-Hermes-Sidecar-Token", token);
+    ph2_set_copy(r, "X-Slermes-Sidecar-Token", token);
     return r;
 }
 static json_t *ph2_note_upstream_activity(ph2_ctx_t *ctx) {

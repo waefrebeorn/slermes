@@ -1,9 +1,9 @@
 #ifndef PORT_AUTH_QWEN_H
 #define PORT_AUTH_QWEN_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Port of Python: hermes_cli/auth_qwen.py — the file/env half.
+/* Port of Python: slermes_cli/auth_qwen.py — the file/env half.
  *
  * Qwen OAuth reads its credentials from the qwen-cli token file
  * (<home>/.qwen/oauth_creds.json) and derives the runtime base URL from an
@@ -30,7 +30,7 @@ int qwen_save_tokens(const char *path, const char *json_text);
 int qwen_token_is_expiring(const char *expiry_date_ms, int skew_seconds,
                            double now_seconds);
 
-/* HERMES_QWEN_BASE_URL, stripped of whitespace and trailing '/', else the
+/* SLERMES_QWEN_BASE_URL, stripped of whitespace and trailing '/', else the
  * default. Malloc'd. */
 char *qwen_base_url(const char *env_value);
 

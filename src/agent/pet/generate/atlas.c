@@ -8,8 +8,8 @@
  * part. Without libwebp the function says so instead of the symbol not existing.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,11 +20,11 @@
 #  if __has_include(<webp/encode.h>)
 #    include <webp/encode.h>
 #    include <webp/mux.h>
-#    define HERMES_HAVE_WEBP 1
+#    define SLERMES_HAVE_WEBP 1
 #  endif
 #endif
-#ifndef HERMES_HAVE_WEBP
-#  define HERMES_HAVE_WEBP 0
+#ifndef SLERMES_HAVE_WEBP
+#  define SLERMES_HAVE_WEBP 0
 #endif
 
 
@@ -271,7 +271,7 @@ int agent_pet_generate_atlas_atlas_to_webp_bytes(const char *arg) {
         }
     }
 
-#if !HERMES_HAVE_WEBP
+#if !SLERMES_HAVE_WEBP
     /* No cwebp on PATH and no libwebp in this build: say so. Returning an empty result would look
      * like an empty atlas. */
     printf("error: no WebP encoder available (cwebp not on PATH and this build has no libwebp)\n");
@@ -319,7 +319,7 @@ int agent_pet_generate_atlas_atlas_to_webp_bytes(const char *arg) {
     fwrite(webp_out, 1, webp_size, stdout);
     WebPFree(webp_out);
     return 0;
-#endif /* HERMES_HAVE_WEBP */
+#endif /* SLERMES_HAVE_WEBP */
 }
 
 /* PoP: agent_pet_generate_atlas_validate_atlas @ agent/pet/generate/atlas.py:validate_atlas */

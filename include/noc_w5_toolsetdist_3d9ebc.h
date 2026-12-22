@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* C home for upstream Hermes toolset_distributions.py (gate w5_toolsetdist_3d9ebc).
+/* C home for upstream Slermes toolset_distributions.py (gate w5_toolsetdist_3d9ebc).
  * The static DISTRIBUTIONS table and its pure selection logic are ported.
  * random.random() and validate_toolset() are injected seams. */
 

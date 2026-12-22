@@ -1,6 +1,6 @@
 /*
  * plugins/web/exa/provider.c -- real C11 port of the request/response shaping
- * and keyless/tier decision of upstream Hermes plugins/web/exa/provider.py.
+ * and keyless/tier decision of upstream Slermes plugins/web/exa/provider.py.
  *
  * PoP: w20_provider_8219de_search @ plugins/web/exa/provider.py:ExaWebSearchProvider.search
  * PoP: w20_provider_8219de_extract @ plugins/web/exa/provider.py:ExaWebSearchProvider.extract
@@ -14,7 +14,7 @@
  * The exa-py SDK call, the keyless MCP ring and the env lookup stay upstream;
  * everything here is a pure function of the SDK's decoded answer.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_provider_8219de.h"
 

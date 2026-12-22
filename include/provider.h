@@ -1,5 +1,5 @@
 /*
- * provider.h — Abstract provider interface for Hermes C.
+ * provider.h — Abstract provider interface for Slermes C.
  * Phase 101-110: Multi-provider support.
  *
  * Each provider implements:
@@ -25,9 +25,9 @@
 #ifndef PROVIDER_H
 #define PROVIDER_H
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <stdlib.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include "credential_pool.h"
 
@@ -380,8 +380,8 @@ char *resolve_anthropic_token(void);
 /* Port of Python anthropic_adapter.py:is_claude_code_token_valid() */
 bool is_claude_code_token_valid(json_t *creds);
 
-/* Port of Python anthropic_adapter.py:read_hermes_oauth_credentials() */
-json_t *read_hermes_oauth_credentials(void);
+/* Port of Python anthropic_adapter.py:read_slermes_oauth_credentials() */
+json_t *read_slermes_oauth_credentials(void);
 
 /* Port of Python anthropic_adapter.py:_image_source_from_openai_url() */
 json_t *image_source_from_openai_url(const char *url);
@@ -523,7 +523,7 @@ char *anthropic_prefer_refreshable_token(const char *env_token, json_t *creds);
 /* Port of Python anthropic_adapter.py:run_oauth_setup_token(). */
 char *anthropic_run_oauth_setup(void);
 
-/* Port of Python anthropic_adapter.py:run_hermes_oauth_login_pure(). */
+/* Port of Python anthropic_adapter.py:run_slermes_oauth_login_pure(). */
 json_t *anthropic_run_oauth_login(void);
 
 /* ================================================================

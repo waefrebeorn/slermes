@@ -1,5 +1,5 @@
 /*
- * plugins_cmd_flow2.c — the UNCLAIMED remainder of hermes_cli/plugins_cmd.py
+ * plugins_cmd_flow2.c — the UNCLAIMED remainder of slermes_cli/plugins_cmd.py
  * (LIVE authority) after plugins_cmd_flow.c claimed 34 cores/leaves. This second
  * wave ports the admission/selection transaction (_admit_and_save_plugin_sets,
  * _selection_lock, _set_plugin_enabled), the name resolvers (_catalog_installed_dir,
@@ -12,16 +12,16 @@
  * Self-contained C11, libjson-only. Claimed siblings (_console, _fail, _plugins_dir,
  * _plugin_selection_version, _refuse_recalled_entry, _discover_all_plugins,
  * _apply_activation, _read_manifest, _get_plugin_toolset_key) and every foreign
- * collaborator (rich Console/markup.escape, hermes_cli.plugins_admission
- * admit_plugin_set_change + AdmissionRefused/DependencyConflict, hermes_constants
- * get_hermes_home/hermes_home_key, threading.Lock, pm.plugins_state
+ * collaborator (rich Console/markup.escape, slermes_cli.plugins_admission
+ * admit_plugin_set_change + AdmissionRefused/DependencyConflict, slermes_constants
+ * get_slermes_home/slermes_home_key, threading.Lock, pm.plugins_state
  * read_home_selection, plugins_cmd_git._read_install_metadata, plugins_cmd_catalog
  * catalog_install_record, left_core_migration.legacy_plugin_alias,
  * plugins_cmd_capabilities._declared_capabilities_for_key/_run_capability_consent/
  * _resolve_tool_override_grant, plugins_cmd_update.cmd_update,
  * plugins_cmd_update_all.cmd_update_all, plugins_auto_update.auto_update_state/
  * set_auto_update, plugin_packs.pack_command, plugins_idle_tasks.cmd_idle_tasks,
- * tools.registry.registry.get_entry, hermes_cli.plugins.discover_plugins/
+ * tools.registry.registry.get_entry, slermes_cli.plugins.discover_plugins/
  * get_plugin_manager/get_bundled_plugins_dir, the Path.is_dir stat method) enter
  * through ONE universal seam:
  *
@@ -85,10 +85,10 @@
  *   admit_plugin_set_change       plugins_admission.admit_plugin_set_change(...)
  *                                 {enabled,disabled,active_plugins_dir,extra_dirs,
  *                                  expected_config,plugin,settled}
- *   hermes_home_key               hermes_constants.hermes_home_key() {} -> str
+ *   slermes_home_key               slermes_constants.slermes_home_key() {} -> str
  *   threading_lock                threading.Lock() {} -> lock marker
  *   plugin_selection_version      _plugin_selection_version() [claimed] {} -> str
- *   get_hermes_home               hermes_constants.get_hermes_home() {} -> path str
+ *   get_slermes_home               slermes_constants.get_slermes_home() {} -> path str
  *   read_home_selection           pm.plugins_state.read_home_selection(home) {home}
  *   apply_activation              _apply_activation(enabled,disabled,name,aliases,enable=)
  *                                 [claimed] {enabled,disabled,name,aliases,enable}
@@ -104,7 +104,7 @@
  *                                 {console,key,declared_caps,context}
  *   resolve_tool_override_grant   plugins_cmd_capabilities._resolve_tool_override_grant(...)
  *                                 {console,key,allow_tool_override}
- *   catalog_module                `from hermes_cli import plugins_cmd_catalog` {} -> marker
+ *   catalog_module                `from slermes_cli import plugins_cmd_catalog` {} -> marker
  *   cmd_update                    plugins_cmd_update.cmd_update(name, force=) {name,force}
  *   cmd_update_all                plugins_cmd_update_all.cmd_update_all(yes=) {yes}
  *   auto_update_state             plugins_auto_update.auto_update_state() {}
@@ -113,8 +113,8 @@
  *   cmd_idle_tasks                plugins_idle_tasks.cmd_idle_tasks(name, pause=, resume=)
  *                                 {name,pause,resume}
  *   registry_get_entry            tools.registry.registry.get_entry(t) {name}
- *   discover_plugins              hermes_cli.plugins.discover_plugins() {}
- *   get_plugin_manager            hermes_cli.plugins.get_plugin_manager() {}
+ *   discover_plugins              slermes_cli.plugins.discover_plugins() {}
+ *   get_plugin_manager            slermes_cli.plugins.get_plugin_manager() {}
  *   read_manifest                 _read_manifest(dir) [claimed] {plugin_dir}
  */
 #ifndef _GNU_SOURCE
@@ -127,7 +127,7 @@
 #include <stdarg.h>
 #include <stdbool.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── universal seam plumbing ── */
 
@@ -229,11 +229,11 @@ static const struct { const char *kind; const char *parent; } PC2_EXC_PARENTS[] 
     {"BytesWarning", "Warning"},
     {"ResourceWarning", "Warning"},
     {"EncodingWarning", "Warning"},
-    /* hermes_cli/plugins_cmd.py module classes */
+    /* slermes_cli/plugins_cmd.py module classes */
     {"PluginOperationError", "Exception"},
     {"PluginSourceMoved", "PluginOperationError"},
     {"PluginScanBlocked", "PluginOperationError"},
-    /* hermes_cli/plugins_admission.py classes */
+    /* slermes_cli/plugins_admission.py classes */
     {"AdmissionRefused", "RuntimeError"},
     {"DependencyConflict", "AdmissionRefused"},
 };
@@ -560,7 +560,7 @@ static json_t *pc2_fail_seam(pc2_io_t *io, const json_t *console, const char *me
 
 /* ── admission transaction ── */
 
-/* PoP: pc2_admit_and_save_plugin_sets @ hermes_cli/plugins_cmd.py:_admit_and_save_plugin_sets */
+/* PoP: pc2_admit_and_save_plugin_sets @ slermes_cli/plugins_cmd.py:_admit_and_save_plugin_sets */
 static json_t *pc2_admit_and_save_plugin_sets(pc2_io_t *io, const json_t *enabled, const json_t *disabled,
                                               const json_t *extra_dirs, const json_t *console,
                                               const char *action, const json_t *expected_config,
@@ -611,7 +611,7 @@ static json_t *pc2_admit_and_save_plugin_sets(pc2_io_t *io, const json_t *enable
             json_free(p1);
             json_t *p2 = pc2_console_print(io, console,
                 "[dim]config.yaml and the active environment are unchanged. "
-                "Run `hermes pm install` to resolve dependencies, then retry.[/dim]");
+                "Run `slermes pm install` to resolve dependencies, then retry.[/dim]");
             if (pc2_is_raise(p2)) { json_free(r); return p2; }
             json_free(p2);
         }
@@ -622,9 +622,9 @@ static json_t *pc2_admit_and_save_plugin_sets(pc2_io_t *io, const json_t *enable
 
 /* ── selection lock registry ── */
 
-/* PoP: pc2_selection_lock @ hermes_cli/plugins_cmd.py:_selection_lock */
+/* PoP: pc2_selection_lock @ slermes_cli/plugins_cmd.py:_selection_lock */
 static json_t *pc2_selection_lock(pc2_io_t *io, json_t *locks) {
-    json_t *key = pc2_call(io, "hermes_home_key", json_object());
+    json_t *key = pc2_call(io, "slermes_home_key", json_object());
     if (pc2_is_raise(key)) return key;
     /* dict.setdefault(k, threading.Lock()) evaluates the factory EAGERLY. */
     json_t *lock = pc2_call(io, "threading_lock", json_object());
@@ -642,7 +642,7 @@ static json_t *pc2_find_plugin_entry(pc2_io_t *io, const char *name);
 static json_t *pc2_catalog_installed_dir(pc2_io_t *io, const char *name);
 static json_t *pc2_first_toolset(pc2_io_t *io, const json_t *tool_names);
 
-/* PoP: pc2_set_plugin_enabled @ hermes_cli/plugins_cmd.py:_set_plugin_enabled */
+/* PoP: pc2_set_plugin_enabled @ slermes_cli/plugins_cmd.py:_set_plugin_enabled */
 static json_t *pc2_set_plugin_enabled(pc2_io_t *io, const char *name, int enable,
                                       const json_t *aliases, const json_t *console,
                                       json_t *locks, json_t *work) {
@@ -661,7 +661,7 @@ static json_t *pc2_set_plugin_enabled(pc2_io_t *io, const char *name, int enable
     json_free(lk);   /* with lock: single-threaded no-op */
     json_t *ver = pc2_call(io, "plugin_selection_version", json_object());
     if (pc2_is_raise(ver)) return ver;
-    json_t *home = pc2_call(io, "get_hermes_home", json_object());
+    json_t *home = pc2_call(io, "get_slermes_home", json_object());
     if (pc2_is_raise(home)) { json_free(ver); return home; }
     json_t *ha = json_object();
     json_set(ha, "home", json_string(pc2_jstr(home)));
@@ -736,7 +736,7 @@ static json_t *pc2_set_plugin_enabled(pc2_io_t *io, const char *name, int enable
 
 /* ── name resolvers ── */
 
-/* PoP: pc2_catalog_installed_dir @ hermes_cli/plugins_cmd.py:_catalog_installed_dir */
+/* PoP: pc2_catalog_installed_dir @ slermes_cli/plugins_cmd.py:_catalog_installed_dir */
 static json_t *pc2_catalog_installed_dir(pc2_io_t *io, const char *name) {
     json_t *md = pc2_call(io, "read_install_metadata", json_object());
     if (pc2_is_raise(md)) {
@@ -802,7 +802,7 @@ static json_t *pc2_catalog_installed_dir(pc2_io_t *io, const char *name) {
     return ret;
 }
 
-/* PoP: pc2_find_plugin_entry @ hermes_cli/plugins_cmd.py:_find_plugin_entry */
+/* PoP: pc2_find_plugin_entry @ slermes_cli/plugins_cmd.py:_find_plugin_entry */
 static json_t *pc2_find_plugin_entry(pc2_io_t *io, const char *name) {
     json_t *entries = pc2_call(io, "discover_all_plugins", json_object());
     if (pc2_is_raise(entries)) return entries;
@@ -873,7 +873,7 @@ static json_t *pc2_find_plugin_entry(pc2_io_t *io, const char *name) {
     return found;
 }
 
-/* PoP: pc2_resolved_user_plugin_dir @ hermes_cli/plugins_cmd.py:_resolved_user_plugin_dir */
+/* PoP: pc2_resolved_user_plugin_dir @ slermes_cli/plugins_cmd.py:_resolved_user_plugin_dir */
 static json_t *pc2_resolved_user_plugin_dir(pc2_io_t *io, const char *name) {
     json_t *entry = pc2_find_plugin_entry(io, name);
     if (pc2_is_raise(entry)) return entry;
@@ -897,7 +897,7 @@ static json_t *pc2_resolved_user_plugin_dir(pc2_io_t *io, const char *name) {
 }
 /* ── enable consent + module accessor ── */
 
-/* PoP: pc2_enable_consent @ hermes_cli/plugins_cmd.py:_enable_consent */
+/* PoP: pc2_enable_consent @ slermes_cli/plugins_cmd.py:_enable_consent */
 static json_t *pc2_enable_consent(pc2_io_t *io, const json_t *console, const char *key,
                                   const json_t *allow_tool_override) {
     json_t *ka = json_object();
@@ -928,14 +928,14 @@ static json_t *pc2_enable_consent(pc2_io_t *io, const json_t *console, const cha
     return NULL;
 }
 
-/* PoP: pc2_catalog @ hermes_cli/plugins_cmd.py:_catalog */
+/* PoP: pc2_catalog @ slermes_cli/plugins_cmd.py:_catalog */
 static json_t *pc2_catalog(pc2_io_t *io) {
     return pc2_call(io, "catalog_module", json_object());
 }
 
 /* ── argparse action dispatchers ── */
 
-/* PoP: pc2_action_update @ hermes_cli/plugins_cmd.py:_action_update */
+/* PoP: pc2_action_update @ slermes_cli/plugins_cmd.py:_action_update */
 static json_t *pc2_action_update(pc2_io_t *io, const json_t *args) {
     const json_t *name = args ? json_obj_get(args, "name") : NULL;
     if (!name)
@@ -946,7 +946,7 @@ static json_t *pc2_action_update(pc2_io_t *io, const json_t *args) {
             json_t *con = pc2_call(io, "Console", json_object());
             if (pc2_is_raise(con)) return con;
             json_t *f = pc2_fail_seam(io, con,
-                "[red]Error:[/red] --yes only applies to `hermes plugins update` with no name.");
+                "[red]Error:[/red] --yes only applies to `slermes plugins update` with no name.");
             json_free(con);
             if (pc2_is_raise(f)) return f;
             json_free(f);
@@ -965,7 +965,7 @@ static json_t *pc2_action_update(pc2_io_t *io, const json_t *args) {
         json_t *con = pc2_call(io, "Console", json_object());
         if (pc2_is_raise(con)) return con;
         json_t *f = pc2_fail_seam(io, con,
-            "[red]Error:[/red] --force applies to one named plugin: `hermes plugins update <name> --force`.");
+            "[red]Error:[/red] --force applies to one named plugin: `slermes plugins update <name> --force`.");
         json_free(con);
         if (pc2_is_raise(f)) return f;
         json_free(f);
@@ -979,7 +979,7 @@ static json_t *pc2_action_update(pc2_io_t *io, const json_t *args) {
     return NULL;
 }
 
-/* PoP: pc2_action_auto_update @ hermes_cli/plugins_cmd.py:_action_auto_update */
+/* PoP: pc2_action_auto_update @ slermes_cli/plugins_cmd.py:_action_auto_update */
 static json_t *pc2_action_auto_update(pc2_io_t *io, const json_t *args) {
     json_t *console = pc2_call(io, "Console", json_object());
     if (pc2_is_raise(console)) return console;
@@ -1047,7 +1047,7 @@ static json_t *pc2_action_auto_update(pc2_io_t *io, const json_t *args) {
     return NULL;
 }
 
-/* PoP: pc2_action_pack @ hermes_cli/plugins_cmd.py:_action_pack */
+/* PoP: pc2_action_pack @ slermes_cli/plugins_cmd.py:_action_pack */
 static json_t *pc2_action_pack(pc2_io_t *io, const json_t *args) {
     json_t *a = json_object();
     json_set(a, "args", args ? json_copy(args) : json_object());
@@ -1057,7 +1057,7 @@ static json_t *pc2_action_pack(pc2_io_t *io, const json_t *args) {
     return NULL;
 }
 
-/* PoP: pc2_action_idle_tasks @ hermes_cli/plugins_cmd.py:_action_idle_tasks */
+/* PoP: pc2_action_idle_tasks @ slermes_cli/plugins_cmd.py:_action_idle_tasks */
 static json_t *pc2_action_idle_tasks(pc2_io_t *io, const json_t *args) {
     const json_t *name = args ? json_obj_get(args, "name") : NULL;
     if (!name)
@@ -1080,7 +1080,7 @@ static json_t *pc2_action_idle_tasks(pc2_io_t *io, const json_t *args) {
 
 /* ── nested closures ── */
 
-/* PoP: pc2_refuse_legacy_relay @ hermes_cli/plugins_cmd.py:_refuse_legacy_relay */
+/* PoP: pc2_refuse_legacy_relay @ slermes_cli/plugins_cmd.py:_refuse_legacy_relay */
 static json_t *pc2_refuse_legacy_relay(pc2_io_t *io, const json_t *console, const char *plugin,
                                        const json_t *legacy_keys, const char *env) {
     int member = 0;
@@ -1089,7 +1089,7 @@ static json_t *pc2_refuse_legacy_relay(pc2_io_t *io, const json_t *console, cons
             if (strcmp(pc2_jstr(json_get(legacy_keys, i)), plugin ? plugin : "") == 0) { member = 1; break; }
     if (!member) return NULL;
     char *m = pc2_fmt("[red]Plugin '%s' was removed.[/red] Relay lifecycle is owned "
-                      "by Hermes core; configure a standard user or system Relay plugins.toml, or use "
+                      "by Slermes core; configure a standard user or system Relay plugins.toml, or use "
                       "%s for an explicit user-file override.", plugin ? plugin : "", env ? env : "");
     json_t *f = pc2_fail_seam(io, console, m);
     free(m);
@@ -1098,7 +1098,7 @@ static json_t *pc2_refuse_legacy_relay(pc2_io_t *io, const json_t *console, cons
     return NULL;
 }
 
-/* PoP: pc2_first_toolset @ hermes_cli/plugins_cmd.py:_first_toolset */
+/* PoP: pc2_first_toolset @ slermes_cli/plugins_cmd.py:_first_toolset */
 static json_t *pc2_first_toolset(pc2_io_t *io, const json_t *tool_names) {
     if (tool_names && tool_names->type == JSON_ARRAY) {
         for (size_t i = 0; i < json_len(tool_names); i++) {
@@ -1125,7 +1125,7 @@ static json_t *pc2_first_toolset(pc2_io_t *io, const json_t *tool_names) {
     return NULL;
 }
 
-/* PoP: pc2_from_loaded_plugin @ hermes_cli/plugins_cmd.py:_from_loaded_plugin */
+/* PoP: pc2_from_loaded_plugin @ slermes_cli/plugins_cmd.py:_from_loaded_plugin */
 static json_t *pc2_from_loaded_plugin(pc2_io_t *io, const char *name) {
     json_t *dp = pc2_call(io, "discover_plugins", json_object());
     if (pc2_is_raise(dp)) return dp;
@@ -1194,7 +1194,7 @@ static json_t *pc2_from_loaded_plugin(pc2_io_t *io, const char *name) {
     return ret;
 }
 
-/* PoP: pc2_from_manifest_on_disk @ hermes_cli/plugins_cmd.py:_from_manifest_on_disk */
+/* PoP: pc2_from_manifest_on_disk @ slermes_cli/plugins_cmd.py:_from_manifest_on_disk */
 static json_t *pc2_from_manifest_on_disk(pc2_io_t *io, const char *name) {
     /* the (get_bundled_plugins_dir(), _plugins_dir()) tuple is EAGER: both fire. */
     json_t *b1 = pc2_call(io, "get_bundled_plugins_dir", json_object());

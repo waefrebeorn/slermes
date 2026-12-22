@@ -12,14 +12,14 @@
 #define NOC_W26_PROCESSREG_5C33C6_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* hermes_home: str -> str(Path(hermes_home) / "logs" / "process-output"). */
-json_t *w26_processreg_5c33c6_output_dir(const json_t *hermes_home);
+/* slermes_home: str -> str(Path(slermes_home) / "logs" / "process-output"). */
+json_t *w26_processreg_5c33c6_output_dir(const json_t *slermes_home);
 
 /* path, output_dir: str|null -> str(path) when path names a ".log" directly in
  * output_dir, else "". */

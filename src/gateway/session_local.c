@@ -1,10 +1,10 @@
 /*
- * session_local.c — C home for upstream Hermes gateway/session_local.py.
+ * session_local.c — C home for upstream Slermes gateway/session_local.py.
  *
  * PoP: w8_sessionloca_b67e17_effort_fields @ gateway/session_local.py:effort_fields
  * PoP: w8_sessionloca_b67e17_identity @ gateway/session_local.py:LocalSessionAdapter._identity
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>

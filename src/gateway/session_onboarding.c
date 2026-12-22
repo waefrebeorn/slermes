@@ -1,5 +1,5 @@
 /*
- * session_onboarding.c — C port of upstream Hermes gateway/session_onboarding.py.
+ * session_onboarding.c — C port of upstream Slermes gateway/session_onboarding.py.
  *
  * PoP: w13_sessiononb_967c70_handlers @ gateway/session_onboarding.py:handlers
  * PoP: w13_sessiononb_967c70_onboarding_connection @ gateway/session_onboarding.py:_onboarding_connection
@@ -12,7 +12,7 @@
  * run-id read with Python's `or` coercion.
  */
 #include "noc_w13_sessiononb_967c70.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Python truthiness of a JSON value. */
 static int jtruthy(const struct json_t *v) {

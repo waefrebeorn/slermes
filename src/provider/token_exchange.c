@@ -1,21 +1,21 @@
 /*
- * token_exchange.c — OAuth PKCE token exchange for Hermes C.
+ * token_exchange.c — OAuth PKCE token exchange for Slermes C.
  *
  * POSTs form-urlencoded to OAuth token endpoints, parses JSON response.
  * Supports: xAI, MiniMax, generic OAuth PKCE providers.
  *
- * Uses hermes_http for HTTPS, hermes_json for response parsing,
- * hermes_crypto for PKCE primitives. No libcurl dependency.
+ * Uses slermes_http for HTTPS, slermes_json for response parsing,
+ * slermes_crypto for PKCE primitives. No libcurl dependency.
  */
 
 
 /* PoP: OAuth token exchange (port of plugins/model-providers/oauth) */
 
-#include "hermes_core_types.h"
-#include "hermes_auth.h"
-#include "hermes_crypto.h"
-#include "hermes_http.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_auth.h"
+#include "slermes_crypto.h"
+#include "slermes_http.h"
+#include "slermes_json.h"
 #include <errno.h>
 #include <pthread.h>
 #include <stdarg.h>
@@ -125,7 +125,7 @@ bool nous_write_shared_state(const auth_entry_t *entry) {
         json_new_string("https://portal.nousresearch.com"));
     json_object_set(node, "inference_base_url", 
         json_new_string("https://inference-api.nousresearch.com/v1"));
-    json_object_set(node, "client_id", json_new_string("hermes-cli"));
+    json_object_set(node, "client_id", json_new_string("slermes-cli"));
     json_object_set(node, "scope", json_new_string("inference:invoke"));
     json_object_set(root, "nous", node);
     
@@ -530,11 +530,11 @@ void oauth_token_free(oauth_token_t *tok) {
  *  Auth store (auth.json)
  * ================================================================ */
 
-static char *_auth_json_path(const char *hermes_home) {
-    size_t len = strlen(hermes_home) + 16;
+static char *_auth_json_path(const char *slermes_home) {
+    size_t len = strlen(slermes_home) + 16;
     char *path = (char *)malloc(len);
     if (!path) return NULL;
-    snprintf(path, len, "%s/auth.json", hermes_home);
+    snprintf(path, len, "%s/auth.json", slermes_home);
     return path;
 }
 
@@ -542,8 +542,8 @@ static char *_auth_json_path(const char *hermes_home) {
  *  Provider-specific auth state (providers.<provider_id> in auth.json)
  * ================================================================ */
 /*
- * Faithful shared implementation of hermes_cli.auth.get_provider_auth_state
- * (port of Python hermes_cli.providers.auth.get_provider_auth_state).
+ * Faithful shared implementation of slermes_cli.auth.get_provider_auth_state
+ * (port of Python slermes_cli.providers.auth.get_provider_auth_state).
  * Returns a deep copy of the providers.<provider_id> sub-object (caller
  * json_frees), or NULL if the provider has no entry / auth.json is absent
  * or invalid — matching Python's None-on-missing contract.
@@ -552,14 +552,14 @@ json_t *auth_store_load_provider_state(const char *provider_id)
 {
     if (!provider_id || !*provider_id) return NULL;
 
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char path[4096];
     if (home && *home)
         snprintf(path, sizeof(path), "%s/auth.json", home);
     else {
         const char *h = getenv("HOME");
         if (!h || !*h) return NULL;
-        snprintf(path, sizeof(path), "%s/.hermes/auth.json", h);
+        snprintf(path, sizeof(path), "%s/.slermes/auth.json", h);
     }
 
     char *err = NULL;
@@ -575,10 +575,10 @@ json_t *auth_store_load_provider_state(const char *provider_id)
     return result;
 }
 
-auth_entry_t *auth_store_load(const char *hermes_home, int *out_count) {
+auth_entry_t *auth_store_load(const char *slermes_home, int *out_count) {
     if (out_count) *out_count = 0;
 
-    char *path = _auth_json_path(hermes_home);
+    char *path = _auth_json_path(slermes_home);
     if (!path) return NULL;
 
     char *err_msg = NULL;
@@ -614,7 +614,7 @@ auth_entry_t *auth_store_load(const char *hermes_home, int *out_count) {
         json_node_t *node = root->c.items[i];
         if (!provider || !node || node->type != JSON_OBJECT) continue;
 
-        hermes_strlcpy(entries[i].provider, provider, 63);
+        slermes_strlcpy(entries[i].provider, provider, 63);
         entries[i].provider[63] = '\0';
 
         const char *at = json_object_get_string(node, "access_token", "");
@@ -637,17 +637,17 @@ auth_entry_t *auth_store_load(const char *hermes_home, int *out_count) {
     return entries;
 }
 
-bool auth_store_save(const char *hermes_home, const auth_entry_t *entry) {
-    if (!hermes_home || !entry || !entry->provider[0]) {
+bool auth_store_save(const char *slermes_home, const auth_entry_t *entry) {
+    if (!slermes_home || !entry || !entry->provider[0]) {
         _set_error("auth_store_save: invalid args");
         return false;
     }
 
     /* Load existing store, or create new */
     int existing_count = 0;
-    auth_entry_t *existing = auth_store_load(hermes_home, &existing_count);
+    auth_entry_t *existing = auth_store_load(slermes_home, &existing_count);
 
-    char *path = _auth_json_path(hermes_home);
+    char *path = _auth_json_path(slermes_home);
     if (!path) return false;
 
     /* Build JSON */
@@ -729,17 +729,17 @@ bool auth_store_save(const char *hermes_home, const auth_entry_t *entry) {
     return true;
 }
 
-bool auth_store_remove(const char *hermes_home, const char *provider) {
-    if (!hermes_home || !provider) return false;
+bool auth_store_remove(const char *slermes_home, const char *provider) {
+    if (!slermes_home || !provider) return false;
 
     int count = 0;
-    auth_entry_t *entries = auth_store_load(hermes_home, &count);
+    auth_entry_t *entries = auth_store_load(slermes_home, &count);
     if (!entries || count == 0) {
         auth_store_free(entries, count);
         return true;  /* nothing to remove = success */
     }
 
-    char *path = _auth_json_path(hermes_home);
+    char *path = _auth_json_path(slermes_home);
     if (!path) { auth_store_free(entries, count); return false; }
 
     json_node_t *root = json_new_object();
@@ -1117,7 +1117,7 @@ static oauth_token_t *parse_token_response_helper(json_t *root) {
     return tok;
 }
 
-/* Port of Python hermes_cli/auth.py:_nous_device_code_login(). */
+/* Port of Python slermes_cli/auth.py:_nous_device_code_login(). */
 /* ================================================================
  *  Nous Portal device code login
  * ================================================================ */
@@ -1438,7 +1438,7 @@ static int parse_xai_callback(int fd,
 static void send_callback_response(int fd) {
     const char *body =
         "<!DOCTYPE html><html><head><meta charset='utf-8'>"
-        "<title>Hermes xAI OAuth</title>"
+        "<title>Slermes xAI OAuth</title>"
         "<style>body{font-family:sans-serif;display:flex;"
         "justify-content:center;align-items:center;height:100vh;"
         "margin:0;background:#1a1a2e;color:#e0e0e0}"
@@ -1447,7 +1447,7 @@ static void send_callback_response(int fd) {
         ".check{font-size:3em;color:#8FBC8F}</style></head>"
         "<body><div class='card'><div class='check'>&#10003;</div>"
         "<h2>Authorization Received</h2>"
-        "<p>You can close this window and return to Hermes.</p>"
+        "<p>You can close this window and return to Slermes.</p>"
         "</div></body></html>";
 
     char resp[4096];
@@ -1472,7 +1472,7 @@ oauth_token_t *xai_oauth_callback_login(int timeout_sec) {
 
     printf("\n=== xAI Grok OAuth (SuperGrok / Premium+) ===\n");
     printf("========================================\n");
-    printf("(Hermes creates its own local OAuth session)\n\n");
+    printf("(Slermes creates its own local OAuth session)\n\n");
 
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (server_fd < 0) {
@@ -1570,7 +1570,7 @@ oauth_token_t *xai_oauth_callback_login(int timeout_sec) {
         return NULL;
     }
 
-    printf("Open this URL to authorize Hermes with xAI:\n");
+    printf("Open this URL to authorize Slermes with xAI:\n");
     printf("%s\n\n", auth_url);
     printf("Waiting for callback on %s\n", redirect_uri);
     printf("(timeout: %d seconds)\n\n", timeout_sec);

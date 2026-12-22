@@ -27,10 +27,10 @@
 #include <stdbool.h>
 #include <sys/stat.h>
 #include <unistd.h>
-#include "hermes_json.h"
-extern void hermes_user_home(char *buf, size_t sz);
+#include "slermes_json.h"
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* errno mapping from _EXPECTED_WRITE_ERRNOS = {EACCES, EPERM, EROFS} */
 #define FT_EACCES 13
@@ -281,14 +281,14 @@ json_t *file_tools_filter_read_blocked_search_results(json_t *results)
     return out;
 }
 
-/* PoP: file_tools_get_hermes_config_resolved @ tools/file_tools_write_guards.py:_get_hermes_config_resolved */
-json_t *file_tools_get_hermes_config_resolved(void)
+/* PoP: file_tools_get_slermes_config_resolved @ tools/file_tools_write_guards.py:_get_slermes_config_resolved */
+json_t *file_tools_get_slermes_config_resolved(void)
 {
     json_t *cfg = json_object();
     const char *home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
     char path[1024];
-    snprintf(path, sizeof(path), "%s/.hermes/config.yaml", home);
+    snprintf(path, sizeof(path), "%s/.slermes/config.yaml", home);
     json_set(cfg, "config_path", json_string(path));
     json_set(cfg, "home", json_string(home));
     return cfg;

@@ -3,10 +3,10 @@
  * Port of Python gateway/platforms/wecom.py.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_gateway_wecom.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_gateway_wecom.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

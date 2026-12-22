@@ -1,5 +1,5 @@
 /*
- * messages.c — C home for upstream Hermes persistence/conversation/messages.py.
+ * messages.c — C home for upstream Slermes persistence/conversation/messages.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: persistence_conversation_messages_pending @ persistence/conversation/messages.py:<module>

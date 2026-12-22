@@ -1,5 +1,5 @@
 /*
- * approval_gateway_wait.c — C home for upstream Hermes tools/approval_gateway_wait.py.
+ * approval_gateway_wait.c — C home for upstream Slermes tools/approval_gateway_wait.py.
  *
  * PoP: w15_approvalga_206913_identity_digest @ tools/approval_gateway_wait.py:_identity_digest
  * PoP: w15_approvalga_206913_same_answerers @ tools/approval_gateway_wait.py:_same_answerers
@@ -12,7 +12,7 @@
  */
 #include "noc_w15_approvalga_206913.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdint.h>
 #include <stdio.h>

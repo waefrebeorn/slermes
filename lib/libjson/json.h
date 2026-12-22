@@ -6,7 +6,7 @@
  * Zero external dependencies. Recursive-descent parser.
  * Supersedes Python 'json' / 'jiter' / partially 'pydantic'.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  * https://github.com/waefrebeorn/slermes
  *
  * Usage:

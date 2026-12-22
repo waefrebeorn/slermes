@@ -1,5 +1,5 @@
 /*
- * plugin_manifest.h — pure data-model port of hermes_cli/plugins.py
+ * plugin_manifest.h — pure data-model port of slermes_cli/plugins.py
  *                       (PluginManifest + _parse_manifest logic)
  *
  * Faithful C port of the *pure* manifest-parsing surface of the plugin
@@ -19,8 +19,8 @@
  * responsibility; everything downstream is real logic.
  */
 
-#ifndef HERMES_PLUGIN_MANIFEST_H
-#define HERMES_PLUGIN_MANIFEST_H
+#ifndef SLERMES_PLUGIN_MANIFEST_H
+#define SLERMES_PLUGIN_MANIFEST_H
 
 #include <stddef.h>
 #include <stdbool.h>
@@ -92,4 +92,4 @@ char *plugin_manifest_to_json(const plugin_manifest_t *m);
 }
 #endif
 
-#endif /* HERMES_PLUGIN_MANIFEST_H */
+#endif /* SLERMES_PLUGIN_MANIFEST_H */

@@ -4,7 +4,7 @@
  * Public C API for the port of agent/credential_pool_timestamps.py (gate credtstamp).
  * All exported symbols are module-prefixed to avoid collisions.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /*
  * Best-effort parse of epoch seconds / epoch milliseconds / ISO-8601 into

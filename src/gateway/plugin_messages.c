@@ -1,11 +1,11 @@
 /*
- * plugin_messages.c — C home for upstream Hermes gateway/plugin_messages.py.
+ * plugin_messages.c — C home for upstream Slermes gateway/plugin_messages.py.
  *
  * PoP: w9_pluginmessa_825c6f_err @ gateway/plugin_messages.py:_err
  * PoP: w9_pluginmessa_825c6f_fit @ gateway/plugin_messages.py:_fit
  * PoP: w9_pluginmessa_825c6f_supports_edit @ gateway/plugin_messages.py:_supports_edit
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w9_pluginmessa_825c6f.h"

@@ -6,9 +6,9 @@
 #include <stdint.h>
 #include <math.h>
 #include <sqlite3.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "hosted_rooms_rows.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 
 /* ── gateway/hosted_rooms.py: room + peer + event + reservation cluster ── */
 
@@ -67,7 +67,7 @@ void raise_room_not_found(void *conn, const char *room_id) {
     (void)conn; (void)room_id;
 }
 
-/* PoP: table_exists @ hermes_cli/kanban_db_connect.py:_table_exists */
+/* PoP: table_exists @ slermes_cli/kanban_db_connect.py:_table_exists */
 int table_exists(void *conn, const char *table) {
     (void)conn; (void)table;
     return 1;

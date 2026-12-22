@@ -15,7 +15,7 @@
 #include "libjson/json.h"
 #include "port_config_py_helpers.h"
 #include "profile_store.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "yaml.h"
 
 #include <stdio.h>
@@ -32,10 +32,10 @@
 #include <time.h>
 #include <errno.h>
 #include <alsa/asoundlib.h>
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
-static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
+static void slermes_scratch_join(char *buf, size_t sz, const char *name) {
     extern void slermes_temp_dir(char *, size_t);
     char td[1024];
     slermes_temp_dir(td, sizeof(td));
@@ -524,7 +524,7 @@ json_t *ww_load_wake_word_config(void)
 /* PoP: ww_active_profile_name @ tools/wake_word.py:_active_profile_name */
 char *ww_active_profile_name(void)
 {
-    /* Native: infer the current profile name from HERMES_HOME.
+    /* Native: infer the current profile name from SLERMES_HOME.
      * Returns "default" when unset — matches Python's get_active_profile(). */
     return profile_get_active_name();
 }
@@ -543,7 +543,7 @@ json_t *ww_enrolled_profile_phrases(void)
     while (profile_serve_next(packed, &cursor, &name, &home)) {
         if (!name) continue;
         /* Resolve this profile's home to its config.yaml path. */
-        char cfgpath[HERMES_PATH_MAX];
+        char cfgpath[SLERMES_PATH_MAX];
         if (home && *home)
             snprintf(cfgpath, sizeof cfgpath, "%s/config.yaml", home);
         else {
@@ -711,7 +711,7 @@ char *ww_silent_audio_hint(const json_t *device_details)
 #if defined(__APPLE__)
     (void)name; (void)hostapi;
     return strdup(
-        "Microphone delivers only silence. Grant the Hermes backend "
+        "Microphone delivers only silence. Grant the Slermes backend "
         "microphone access in System Settings > Privacy & Security > "
         "Microphone, then toggle the wake word."
     );
@@ -929,11 +929,11 @@ json_t *ww_check_wake_word_requirements(const json_t *cfg)
         bool miss_stt = !stt_ok;
         bool miss_tts = !tts_ok;
         if (miss_stt && miss_tts)
-            hint = "Wake word needs speech-to-text and text-to-speech configured — run `hermes tools` (Voice section) or see the voice-mode docs.";
+            hint = "Wake word needs speech-to-text and text-to-speech configured — run `slermes tools` (Voice section) or see the voice-mode docs.";
         else if (miss_stt)
-            hint = "Wake word needs speech-to-text configured — run `hermes tools` (Voice section) or see the voice-mode docs.";
+            hint = "Wake word needs speech-to-text configured — run `slermes tools` (Voice section) or see the voice-mode docs.";
         else
-            hint = "Wake word needs text-to-speech configured — run `hermes tools` (Voice section) or see the voice-mode docs.";
+            hint = "Wake word needs text-to-speech configured — run `slermes tools` (Voice section) or see the voice-mode docs.";
     }
 
     bool available = key_ok && stt_ok && tts_ok && tflite_ok
@@ -1008,7 +1008,7 @@ static void ww_detector_halt_locked(ww_detector_t *det)
     /* Create the stop marker so the Python capture loop exits; the C
      * reader thread then falls out of fgets and can be joined. */
     char stop_file[96];
-    snprintf(stop_file, sizeof(stop_file), "%s/hermes-ww-stop-%ld", slermes_temp_dir_cached(), (long)getpid());
+    snprintf(stop_file, sizeof(stop_file), "%s/slermes-ww-stop-%ld", slermes_temp_dir_cached(), (long)getpid());
     FILE *mf = fopen(stop_file, "w");
     if (mf) fclose(mf);
     pthread_t th = det->thread;
@@ -1069,7 +1069,7 @@ void *ww_detector_run(void *arg)
 
     /* Stop marker so the Python capture loop can exit on halt. */
     char stop_file[96];
-    snprintf(stop_file, sizeof(stop_file), "%s/hermes-ww-stop-%ld", slermes_temp_dir_cached(), (long)getpid());
+    snprintf(stop_file, sizeof(stop_file), "%s/slermes-ww-stop-%ld", slermes_temp_dir_cached(), (long)getpid());
     unlink(stop_file);
 
     /* Build the capture command. The mic loop + ML inference run in the
@@ -1226,7 +1226,7 @@ char *ww_lock_path(void)
 {
     /* Lock file under the temp dir (LIVE: tempfile-based runtime dir). */
     char ref[1024];
-    hermes_scratch_join(ref, sizeof(ref), "runtime/wake-word.lock");
+    slermes_scratch_join(ref, sizeof(ref), "runtime/wake-word.lock");
     size_t need = strlen(ref) + 1;
     char *path = malloc(need);
     if (!path) return NULL;
@@ -1487,14 +1487,14 @@ static const char *WW_SH_SHERPA_MODEL_DIR =
 /* PoP: ww_sherpa_model_root @ tools/wake_word_engines.py:_sherpa_model_root */
 char *ww_sherpa_model_root(void)
 {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char *out;
     if (home && *home) {
         size_t need = strlen(home) + strlen("/cache/wakewords") + 1;
         out = malloc(need);
         if (out) snprintf(out, need, "%s/cache/wakewords", home);
     } else {
-        { char _p[1024]; hermes_scratch_join(_p, sizeof(_p), "hermes/cache/wakewords"); out = strdup(_p); }
+        { char _p[1024]; slermes_scratch_join(_p, sizeof(_p), "slermes/cache/wakewords"); out = strdup(_p); }
     }
     return out;
 }
@@ -1503,7 +1503,7 @@ char *ww_sherpa_model_root(void)
 char *ww_ensure_sherpa_model(const char *root)
 {
     char _fb[1024];
-    hermes_scratch_join(_fb, sizeof(_fb), "hermes/cache/wakewords");
+    slermes_scratch_join(_fb, sizeof(_fb), "slermes/cache/wakewords");
     const char *base = root && *root ? root : _fb;
     size_t need = strlen(base) + strlen("/") + strlen(WW_SH_SHERPA_MODEL_DIR) + 1;
     char *target = malloc(need);
@@ -1608,12 +1608,12 @@ ww_engine_t *ww_engine_create(const json_t *cfg)
                 "from sherpa_onnx import text2token; "
                 "import tempfile; "
                 "d = '%s'; "
-                "phrases = [sys.argv[1]] if len(sys.argv)>1 else ['hey hermes']; "
+                "phrases = [sys.argv[1]] if len(sys.argv)>1 else ['hey slermes']; "
                 "toks = text2token([p.upper() for p in phrases], "
                 "tokens=d + '/tokens.txt', tokens_type='bpe', "
                 "bpe_model=d + '/bpe.model'); "
                 "kw = tempfile.NamedTemporaryFile(mode='w', suffix='.txt', "
-                "prefix='hermes-kws-', delete=False); "
+                "prefix='slermes-kws-', delete=False); "
                 "for p, t in zip(phrases, toks): "
                 "  kw.write(' '.join(t) + ' @' + p.upper().replace(' ', '_') + chr(10)); "
                 "kw.close(); print(kw.name)\" "
@@ -1635,13 +1635,13 @@ ww_engine_t *ww_engine_create(const json_t *cfg)
         if (!eng->keywords_file) {
             /* Fall back to a minimal keywords file with the raw phrase. */
             char _kwref[1024];
-            hermes_scratch_join(_kwref, sizeof(_kwref), "hermes-kws-fallback.txt");
+            slermes_scratch_join(_kwref, sizeof(_kwref), "slermes-kws-fallback.txt");
             char *kw_path = strdup(_kwref);
             if (kw_path) {
                 FILE *kf = fopen(kw_path, "w");
                 if (kf) {
                     fprintf(kf, "%s @%s\n", eng->phrase,
-                            eng->phrase[0] ? eng->phrase : "HEY_HERMES");
+                            eng->phrase[0] ? eng->phrase : "HEY_SLERMES");
                     fclose(kf);
                     eng->keywords_file = kw_path;
                 } else {
@@ -1670,7 +1670,7 @@ bool ww_engine_process(ww_engine_t *eng, const int16_t *frame, size_t n)
      * the verdict captured on stdout; the C side applies the shared
      * confirmation-streak policy — the engine-rule part, not model math. */
     char tmp[64];
-    snprintf(tmp, sizeof(tmp), "%s/hermes-ww-frame-%ld.bin", slermes_temp_dir_cached(), (long)getpid());
+    snprintf(tmp, sizeof(tmp), "%s/slermes-ww-frame-%ld.bin", slermes_temp_dir_cached(), (long)getpid());
 
     FILE *out = fopen(tmp, "wb");
     if (!out) return false;
@@ -1761,10 +1761,10 @@ int wake_word_capture_sample_rate(const char *details_json) {
  * Wake word detection: capture mode, device readiness, audio resampling.
  */
 
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

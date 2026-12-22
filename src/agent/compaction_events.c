@@ -1,9 +1,9 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 /*
- * compaction_events.c — C home for upstream Hermes agent/compaction_events.py.
+ * compaction_events.c — C home for upstream Slermes agent/compaction_events.py.
  *
- * Content-free ``hermes.compaction`` v1 records for history rewrites and their
+ * Content-free ``slermes.compaction`` v1 records for history rewrites and their
  * fan-out. Every categorical field comes from a closed set with an ``other``
  * fallback. Faithful port of the schema/payload builders; the publishing and
  * hook-dispatch side effects are intentionally not part of this pure C API.
@@ -211,7 +211,7 @@ static json_t *ce_payload(json_t *values)
             if (k && v) json_object_set(p, k, json_copy(v));
         }
     }
-    json_object_set(p, "harness", json_new_string("hermes"));
+    json_object_set(p, "harness", json_new_string("slermes"));
     json_object_set(p, "kind", closed_or(json_obj_get(p, "kind"), KINDS, NEOF(KINDS), "other", NULL));
     json_object_set(p, "scope", closed_or(json_obj_get(p, "scope"), SCOPES, NEOF(SCOPES), "other", NULL));
     json_object_set(p, "method", closed_or(json_obj_get(p, "method"), METHODS, NEOF(METHODS), "other", "none"));
@@ -526,7 +526,7 @@ char *ce_payload_json(const json_t *fx) {
             json_object_set(obj, k, json_copy(values->c.items[i]));
         }
     }
-    json_object_set(obj, "harness", json_string("hermes"));
+    json_object_set(obj, "harness", json_string("slermes"));
     char buf[64];
     const char *r;
     /* kind */

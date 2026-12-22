@@ -1,6 +1,6 @@
 /*
  * noc_w28_modelswitc_6dc907_p3.h - C surface for upstream
- * hermes_cli/model_switch_providers.py (gate w28_modelswitc_6dc907_p3).
+ * slermes_cli/model_switch_providers.py (gate w28_modelswitc_6dc907_p3).
  *
  * Part 3 of 3: the post-passes over built rows -- enabled filtering, current
  * model injection, the (not current, -count) sort, MoA/Local row injection,
@@ -11,7 +11,7 @@
 #ifndef NOC_W28_MODELSWITC_6DC907_P3_H
 #define NOC_W28_MODELSWITC_6DC907_P3_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

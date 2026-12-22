@@ -6,7 +6,7 @@
  * All exported symbols are secretscope_-prefixed. Process/context state that
  * the Python module reads from globals is injected explicitly (no setenv).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* _strip_inline_comment(value) -> str. */
 json_t *secretscope_strip_inline_comment(const char *value);

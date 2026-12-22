@@ -2,7 +2,7 @@
  * port_tools_microsoft_graph_client.c — C port of tools/microsoft_graph_client.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,14 +24,14 @@
 /* Port of Python tools/microsoft_graph_client.py:from_env */
 int cli_tools_microsoft_graph_client_from_env(char *tenant_buf, size_t tenant_size, char *client_buf, size_t client_size, char *secret_buf, size_t secret_size) {
     if (!tenant_buf || !client_buf || !secret_buf) {
-        hermes_log(LOG_WARNING, "graph_client", "from_env: invalid args");
+        slermes_log(LOG_WARNING, "graph_client", "from_env: invalid args");
         return -1;
     }
     const char *tenant = getenv("MSGRAPH_TENANT_ID");
     const char *client = getenv("MSGRAPH_CLIENT_ID");
     const char *secret = getenv("MSGRAPH_CLIENT_SECRET");
     if (!tenant || !client || !secret) {
-        hermes_log(LOG_WARNING, "graph_client", "from_env: missing env vars");
+        slermes_log(LOG_WARNING, "graph_client", "from_env: missing env vars");
         return -1;
     }
     strncpy(tenant_buf, tenant, tenant_size - 1);
@@ -40,7 +40,7 @@ int cli_tools_microsoft_graph_client_from_env(char *tenant_buf, size_t tenant_si
     client_buf[client_size - 1] = '\0';
     strncpy(secret_buf, secret, secret_size - 1);
     secret_buf[secret_size - 1] = '\0';
-    hermes_log(LOG_DEBUG, "graph_client", "from_env: tenant=%s client=%s", tenant_buf, client_buf);
+    slermes_log(LOG_DEBUG, "graph_client", "from_env: tenant=%s client=%s", tenant_buf, client_buf);
     return 0;
 }
 

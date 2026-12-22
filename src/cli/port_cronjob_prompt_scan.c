@@ -11,7 +11,7 @@
 /* PoP: cps_first_pattern_error @ cron/prompt_scan.py:_first_pattern_error */
 #include "port_cronjob_prompt_scan.h"
 
-#include "hermes_regex.h"
+#include "slermes_regex.h"
 
 #include <stdlib.h>
 #include <string.h>

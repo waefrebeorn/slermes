@@ -183,7 +183,7 @@ static const cr2_exc_pair_t CR2_EXC_TREE[] = {
     {"RuntimeWarning", "Warning"},
     {"SyntaxWarning", "Warning"},
     {"UserWarning", "Warning"},
-    /* quarry exception (hermes_cli.sqlite_safe_read) */
+    /* quarry exception (slermes_cli.sqlite_safe_read) */
     {"LiveConnectionError", "Exception"},
 };
 static const char *cr2_exc_parent(const char *c) {

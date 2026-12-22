@@ -24,7 +24,7 @@ static char *lowerdup(const char *s) {
 
 /* PoP: smt_skills_dir @ tools/skill_manager_tool.py:_skills_dir */
 char *smt_skills_dir(void) {
-    const char *h = getenv("HERMES_HOME");
+    const char *h = getenv("SLERMES_HOME");
     if (h && *h) {
         char *out = NULL;
         asprintf(&out, "%s/skills", h);

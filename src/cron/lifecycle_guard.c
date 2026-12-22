@@ -22,11 +22,11 @@
  * Branch B includes submit|bootstrap (persistent keepalive laundering, #62891). */
 static const char *LIFECYCLE_PATTERN =
     "(?i)"
-    "(?:hermes\\s+gateway\\s+(?:restart|stop))"
-    "|(?:launchctl\\s+(?:kickstart|unload|load|stop|restart|submit|bootstrap)\\b[^\\n]*\\bhermes[.\\-]?gateway)"
-    "|(?:systemctl\\s+(?:-\\S+\\s+)*(?:restart|stop|start)\\b[^\\n]*\\bhermes[.\\-]?gateway)"
-    "|(?:p?kill\\b[^\\n]*\\bhermes\\b[^\\n]*\\bgateway)"
-    "|(?:p?kill\\b[^\\n]*\\bgateway\\b[^\\n]*\\bhermes)";
+    "(?:slermes\\s+gateway\\s+(?:restart|stop))"
+    "|(?:launchctl\\s+(?:kickstart|unload|load|stop|restart|submit|bootstrap)\\b[^\\n]*\\bslermes[.\\-]?gateway)"
+    "|(?:systemctl\\s+(?:-\\S+\\s+)*(?:restart|stop|start)\\b[^\\n]*\\bslermes[.\\-]?gateway)"
+    "|(?:p?kill\\b[^\\n]*\\bslermes\\b[^\\n]*\\bgateway)"
+    "|(?:p?kill\\b[^\\n]*\\bgateway\\b[^\\n]*\\bslermes)";
 
 /* _SHELL_LINE_CONTINUATION: a backslash immediately followed by a newline is
  * a POSIX shell line continuation — the shell joins the lines before parsing.
@@ -39,7 +39,7 @@ static const char *LINE_CONTINUATION_PATTERN = "\\\\\\r?\\n[ \\t]*";
 /* PoP: Python @ cron/lifecycle_guard.py:_resolve_script_path */
 /* Resolve a cron `script` value the same way the scheduler does. A bare/
  * relative path lives under <SLERMES_HOME>/scripts/; an absolute path is
- * used as-is. Faithful to the Python (which uses HERMES_HOME).
+ * used as-is. Faithful to the Python (which uses SLERMES_HOME).
  * Returns a malloc'd string (caller frees). */
 char *cron_lifecycle_resolve_script_path(const char *script_path)
 {
@@ -70,7 +70,7 @@ char *cron_lifecycle_resolve_script_path(const char *script_path)
 /* PoP: string @ cron/lifecycle_guard.py:_read_script_for_scanning */
 /* Read a cron script with the bounded terminal-script scanner. Non-regular or
  * oversized inputs fail closed by returning the lifecycle-shaped sentinel
- * "hermes gateway restart"; missing/unreadable paths return "".
+ * "slermes gateway restart"; missing/unreadable paths return "".
  * Returns a malloc'd string (caller frees). */
 char *cron_lifecycle_read_script_for_scanning(const char *script_path)
 {
@@ -80,7 +80,7 @@ char *cron_lifecycle_read_script_for_scanning(const char *script_path)
     bool unsafe = false;
     char *text = cron_lifecycle_read_referenced_script(rp, &unsafe);
     free(rp);
-    if (unsafe) return strdup("hermes gateway restart");
+    if (unsafe) return strdup("slermes gateway restart");
     return text ? text : strdup("");
 }
 
@@ -134,7 +134,7 @@ char *cron_lifecycle_check_gateway_lifecycle(const char *prompt,
             "Blocked: cron job contains a gateway lifecycle command or persistent "
             "launchctl submit operation. This is blocked to prevent agent-driven "
             "SIGTERM-respawn loops under launchd/systemd supervision "
-            "(#30719). Run `hermes gateway restart` from a shell outside "
+            "(#30719). Run `slermes gateway restart` from a shell outside "
             "the running gateway instead.");
     }
     if (script_text) free(script_text);
@@ -948,9 +948,9 @@ static char *str_strip_dup(const char *s) {
 /* _LAUNCHCTL_LIFECYCLE_VERBS_RE (#78028 companion) */
 static const char *LAUNCHCTL_LIFECYCLE_VERBS_PATTERN =
     "(?i)\\blaunchctl\\s+(?:kickstart|unload|load|stop|restart|bootout|kill|disable|remove)\\b";
-/* _HERMES_GATEWAY_LABEL_RE */
-static const char *HERMES_GATEWAY_LABEL_PATTERN =
-    "(?i)\\bhermes[.\\-]?gateway\\b";
+/* _SLERMES_GATEWAY_LABEL_RE */
+static const char *SLERMES_GATEWAY_LABEL_PATTERN =
+    "(?i)\\bslermes[.\\-]?gateway\\b";
 /* _PIPE_TO_INTERPRETER */
 static const char *PIPE_TO_INTERPRETER_PATTERN =
     "\\|\\s*&?\\s*(?:sudo\\s+)?(?:sh|bash|dash|ksh|zsh|xargs|eval|source)\\b";
@@ -1075,9 +1075,9 @@ static bool is_dot_command_argument(const char *arg)
 char *cron_lifecycle_current_profile_name(void)
 {
     /* Prefer the explicit env markers (profile launcher / kanban spawns),
-     * falling back to the HERMES_HOME-derived active profile name.
+     * falling back to the SLERMES_HOME-derived active profile name.
      * Returns malloc'd name or NULL when neither source yields one. */
-    static const char *env_names[] = { "HERMES_PROFILE_NAME", "HERMES_PROFILE", NULL };
+    static const char *env_names[] = { "SLERMES_PROFILE_NAME", "SLERMES_PROFILE", NULL };
     for (int i = 0; env_names[i]; i++) {
         const char *value = getenv(env_names[i]);
         if (value && *value) {
@@ -1123,9 +1123,9 @@ bool cron_lifecycle_named_profile_is_current(const char *named)
 bool cron_lifecycle_contains_launchctl_gateway_lifecycle(const char *normalized_text)
 {
     /* Order-independent companion to Branch B: a launchctl lifecycle verb
-     * AND a hermes-gateway label anywhere in the normalized text. */
+     * AND a slermes-gateway label anywhere in the normalized text. */
     return lg_regex_search_once(LAUNCHCTL_LIFECYCLE_VERBS_PATTERN, normalized_text) &&
-           lg_regex_search_once(HERMES_GATEWAY_LABEL_PATTERN, normalized_text);
+           lg_regex_search_once(SLERMES_GATEWAY_LABEL_PATTERN, normalized_text);
 }
 
 /* ================================================================

@@ -5,7 +5,7 @@
  * libdotenv.h — .env file parser for C.
  * Zero external deps. Replaces Python's python-dotenv.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  *
  * Usage:
  *   env_t *env = dotenv_load(".env", NULL);

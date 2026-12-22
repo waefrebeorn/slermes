@@ -2,7 +2,7 @@
  * rate_guard.c — Cross-session rate limit guard implementation.
  */
 #include "rate_guard.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "path.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,7 +16,7 @@
 static void build_state_path(const char *name, char *buf, size_t bufsz) {
     const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) {
-        home = getenv("HERMES_HOME");
+        home = getenv("SLERMES_HOME");
     }
     if (!home || !*home) {
         home = getenv("HOME");

@@ -1,6 +1,6 @@
 /*
  * runtime_self_protection.c — real C11 port of selected pure helpers of
- * upstream Hermes agent/runtime_self_protection.py.
+ * upstream Slermes agent/runtime_self_protection.py.
  *
  * PoP: w17_runtimesel_1fc3a5_version_spec_matches @ agent/runtime_self_protection.py:_version_spec_matches
  * PoP: w17_runtimesel_1fc3a5_overlaps @ agent/runtime_self_protection.py:_overlaps

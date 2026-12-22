@@ -1,5 +1,5 @@
 /*
- * gw_conn_ssh_flow2.c — FLOW port of hermes_cli/gateway_connections_ssh_remote.py
+ * gw_conn_ssh_flow2.c — FLOW port of slermes_cli/gateway_connections_ssh_remote.py
  * (LIVE authority). Self-contained: libjson only, all functions static gcs2_*.
  * The harness (#include "cli/gw_conn_ssh_flow2.c") wires the universal seam to
  * scripted results and records the ordered trace.
@@ -45,7 +45,7 @@
 #endif
 #include <stdio.h>
 #include "slermes_py_helpers.h"
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -375,10 +375,10 @@ static bool gcs2_creation_time_ok(const char *s) {
 static const char *gcs2_classify(const char *c) {
     if (!c) c = "";
     if (strstr(c,"uname -s")) return "uname";
-    if (strstr(c,"HERMES_HOME")) return "home";
-    if (!strncmp(c,"python3 - ",10) && strstr(c,"hermes-update-in-progress")) return "marker_gate";
+    if (strstr(c,"SLERMES_HOME")) return "home";
+    if (!strncmp(c,"python3 - ",10) && strstr(c,"slermes-update-in-progress")) return "marker_gate";
     if (strstr(c,"[ -x ")) return "is_exec";
-    if (strstr(c,"command -v hermes")) return "command_v";
+    if (strstr(c,"command -v slermes")) return "command_v";
     if (strstr(c,"--version")) return "version";
     if (strstr(c,"grep -q ssh-session-token-file")) return "help";
     if (strstr(c,"fi; cat ")) return "read_lock";
@@ -443,17 +443,17 @@ static json_t *gcs2_probe_proof(const gcs2_seams_t *s, const char *url, const ch
 static const char *gcs2_res_str(const json_t *r) { return gcs2_jstr(r); }
 static bool gcs2_res_bool(const json_t *r, bool d) { return gcs2_jbool(r, d); }
 
-#define GCS2_LOCK_DIR "~/.hermes/desktop-ssh"
+#define GCS2_LOCK_DIR "~/.slermes/desktop-ssh"
 
 /* ── ── ── identity, paths, quoting ── ── ── */
 
-/* PoP: gcs2_err @ hermes_cli/gateway_connections_ssh_remote.py:_err */
+/* PoP: gcs2_err @ slermes_cli/gateway_connections_ssh_remote.py:_err */
 static json_t *gcs2_err(const char *kind, const char *message) {
     (void)kind; /* SshReachError str() is its message */
     return gcs2_raise_spec("SshReachError", message);
 }
 
-/* PoP: gcs2_backend_profile_arg @ hermes_cli/gateway_connections_ssh_remote.py:backend_profile_arg */
+/* PoP: gcs2_backend_profile_arg @ slermes_cli/gateway_connections_ssh_remote.py:backend_profile_arg */
 static json_t *gcs2_backend_profile_arg(const json_t *profile) {
     const char *s = gcs2_jstr(profile);
     if (!s) return NULL;
@@ -473,7 +473,7 @@ static json_t *gcs2_backend_profile_arg(const json_t *profile) {
     return r;
 }
 
-/* PoP: gcs2_fingerprint_token @ hermes_cli/gateway_connections_ssh_remote.py:fingerprint_token */
+/* PoP: gcs2_fingerprint_token @ slermes_cli/gateway_connections_ssh_remote.py:fingerprint_token */
 static json_t *gcs2_fingerprint_token(const json_t *token) {
     const char *s = gcs2_jstr(token);
     char *h = gcs2_sha256_hex(s ? s : "");
@@ -483,14 +483,14 @@ static json_t *gcs2_fingerprint_token(const json_t *token) {
     return r;
 }
 
-/* PoP: gcs2_validate_ownership_id @ hermes_cli/gateway_connections_ssh_remote.py:validate_ownership_id */
+/* PoP: gcs2_validate_ownership_id @ slermes_cli/gateway_connections_ssh_remote.py:validate_ownership_id */
 static json_t *gcs2_validate_ownership_id(const json_t *oid) {
     const char *s = gcs2_jstr(oid);
     if (!gcs2_hex_all(s ? s : "", 32))
         return gcs2_err("unknown", "SSH ownership ID is invalid.");
     return json_copy((json_t*)oid);
 }
-/* PoP: gcs2_validate_spawn_nonce @ hermes_cli/gateway_connections_ssh_remote.py:validate_spawn_nonce */
+/* PoP: gcs2_validate_spawn_nonce @ slermes_cli/gateway_connections_ssh_remote.py:validate_spawn_nonce */
 static json_t *gcs2_validate_spawn_nonce(const json_t *nonce) {
     const char *s = gcs2_jstr(nonce);
     if (!gcs2_hex_all(s ? s : "", 16))
@@ -516,35 +516,35 @@ static char *gcs2_nonce_s(const json_t *nonce, json_t **err) {
     return r;
 }
 
-/* PoP: gcs2_ownership_directory @ hermes_cli/gateway_connections_ssh_remote.py:ownership_directory */
+/* PoP: gcs2_ownership_directory @ slermes_cli/gateway_connections_ssh_remote.py:ownership_directory */
 static json_t *gcs2_ownership_directory(const json_t *oid) {
     json_t *err=NULL; char *id=gcs2_oid_s(oid,&err);
     if (err) return err;
     char *s = gcs2_xsf("%s/%s", GCS2_LOCK_DIR, id);
     free(id); json_t *r=json_string(s); free(s); return r;
 }
-/* PoP: gcs2_lockfile_path @ hermes_cli/gateway_connections_ssh_remote.py:lockfile_path */
+/* PoP: gcs2_lockfile_path @ slermes_cli/gateway_connections_ssh_remote.py:lockfile_path */
 static json_t *gcs2_lockfile_path(const json_t *oid) {
     json_t *d = gcs2_ownership_directory(oid);
     if (gcs2_is_raise(d)) return d;
     const char *s=gcs2_jstr(d); char *p=gcs2_xsf("%s/backend.lock.json", s?s:"");
     json_free(d); json_t *r=json_string(p); free(p); return r;
 }
-/* PoP: gcs2_connect_reservation_path @ hermes_cli/gateway_connections_ssh_remote.py:connect_reservation_path */
+/* PoP: gcs2_connect_reservation_path @ slermes_cli/gateway_connections_ssh_remote.py:connect_reservation_path */
 static json_t *gcs2_connect_reservation_path(const json_t *oid) {
     json_t *d = gcs2_ownership_directory(oid);
     if (gcs2_is_raise(d)) return d;
     const char *s=gcs2_jstr(d); char *p=gcs2_xsf("%s/.connect.lock", s?s:"");
     json_free(d); json_t *r=json_string(p); free(p); return r;
 }
-/* PoP: gcs2_spawn_log_path @ hermes_cli/gateway_connections_ssh_remote.py:spawn_log_path */
+/* PoP: gcs2_spawn_log_path @ slermes_cli/gateway_connections_ssh_remote.py:spawn_log_path */
 static json_t *gcs2_spawn_log_path(const json_t *oid, const json_t *nonce) {
     json_t *err=NULL; char *id=gcs2_oid_s(oid,&err); if(err) return err;
     char *nn=gcs2_nonce_s(nonce,&err); if(err){free(id);return err;}
     char *s=gcs2_xsf("%s/%s/%s.log", GCS2_LOCK_DIR, id, nn);
     free(id); free(nn); json_t *r=json_string(s); free(s); return r;
 }
-/* PoP: gcs2_spawn_token_path @ hermes_cli/gateway_connections_ssh_remote.py:spawn_token_path */
+/* PoP: gcs2_spawn_token_path @ slermes_cli/gateway_connections_ssh_remote.py:spawn_token_path */
 static json_t *gcs2_spawn_token_path(const json_t *oid, const json_t *nonce) {
     json_t *err=NULL; char *id=gcs2_oid_s(oid,&err); if(err) return err;
     char *nn=gcs2_nonce_s(nonce,&err); if(err){free(id);return err;}
@@ -552,7 +552,7 @@ static json_t *gcs2_spawn_token_path(const json_t *oid, const json_t *nonce) {
     free(id); free(nn); json_t *r=json_string(s); free(s); return r;
 }
 
-/* PoP: gcs2_shq @ hermes_cli/gateway_connections_ssh_remote.py:shq */
+/* PoP: gcs2_shq @ slermes_cli/gateway_connections_ssh_remote.py:shq */
 static json_t *gcs2_shq(const json_t *value) {
     char *v = gcs2_pystr(value);
     gcs2_buf b; gcs2_binit(&b);
@@ -566,7 +566,7 @@ static json_t *gcs2_shq(const json_t *value) {
     char *s=gcs2_btake(&b); json_t *r=json_string(s); free(s); return r;
 }
 
-/* PoP: gcs2_validate_remote_path @ hermes_cli/gateway_connections_ssh_remote.py:validate_remote_path */
+/* PoP: gcs2_validate_remote_path @ slermes_cli/gateway_connections_ssh_remote.py:validate_remote_path */
 static json_t *gcs2_validate_remote_path(const json_t *path) {
     const char *s0=gcs2_jstr(path); const char *s=s0?s0:"";
     if (!*s) return gcs2_err("unknown","Remote path must not be empty.");
@@ -578,7 +578,7 @@ static json_t *gcs2_validate_remote_path(const json_t *path) {
     }
     return NULL; /* None */
 }
-/* PoP: gcs2_expand_remote_path @ hermes_cli/gateway_connections_ssh_remote.py:expand_remote_path */
+/* PoP: gcs2_expand_remote_path @ slermes_cli/gateway_connections_ssh_remote.py:expand_remote_path */
 static json_t *gcs2_expand_remote_path(const json_t *path) {
     json_t *v=gcs2_validate_remote_path(path);
     if (v) return v; /* raised */
@@ -602,7 +602,7 @@ static json_t *gcs2_expand_remote_path(const json_t *path) {
     char *o=gcs2_btake(&b); json_t *r=json_string(o); free(o); return r;
 }
 
-/* PoP: gcs2_assert_safe_remote_home @ hermes_cli/gateway_connections_ssh_remote.py:assert_safe_remote_home */
+/* PoP: gcs2_assert_safe_remote_home @ slermes_cli/gateway_connections_ssh_remote.py:assert_safe_remote_home */
 static json_t *gcs2_assert_safe_remote_home(const json_t *home) {
     const char *s0=gcs2_jstr(home);
     char *raw=s0?strdup(s0):strdup("");
@@ -616,11 +616,11 @@ static json_t *gcs2_assert_safe_remote_home(const json_t *home) {
     bool ok = body && *body && !strstr(beg,"..");
     if (ok) for (const char *p=body; *p; p++)
         if (!(isalnum((unsigned char)*p)||*p=='.'||*p=='_'||*p=='/'||*p=='+'||*p=='-')) { ok=false; break; }
-    if (!ok) { free(raw); return gcs2_err("unknown","Unsafe remote Hermes home."); }
+    if (!ok) { free(raw); return gcs2_err("unknown","Unsafe remote Slermes home."); }
     size_t n=strlen(beg); while(n>0 && beg[n-1]=='/') beg[--n]='\0';
     json_t *r=json_string(beg); free(raw); return r;
 }
-/* PoP: gcs2_remote_install_root @ hermes_cli/gateway_connections_ssh_remote.py:remote_install_root */
+/* PoP: gcs2_remote_install_root @ slermes_cli/gateway_connections_ssh_remote.py:remote_install_root */
 static json_t *gcs2_remote_install_root(const json_t *home) {
     json_t *v=gcs2_assert_safe_remote_home(home);
     if (gcs2_is_raise(v)) return v;
@@ -721,7 +721,7 @@ static json_t *gcs2_lines_last(const char *text) {
     return json_string(last);
 }
 
-/* PoP: gcs2_probe_remote_platform @ hermes_cli/gateway_connections_ssh_remote.py:probe_remote_platform */
+/* PoP: gcs2_probe_remote_platform @ slermes_cli/gateway_connections_ssh_remote.py:probe_remote_platform */
 static json_t *gcs2_probe_remote_platform(const gcs2_seams_t *s) {
     json_t *r=gcs2_exec(s,"uname -s; uname -m");
     if (gcs2_is_raise(r)) return r;
@@ -740,35 +740,35 @@ static json_t *gcs2_probe_remote_platform(const gcs2_seams_t *s) {
     free(osn); free(arch); return out;
 }
 
-/* PoP: gcs2_probe_remote_hermes_home @ hermes_cli/gateway_connections_ssh_remote.py:probe_remote_hermes_home */
-static json_t *gcs2_probe_remote_hermes_home(const gcs2_seams_t *s) {
-    json_t *r=gcs2_exec(s,"echo \"${HERMES_HOME:-$HOME/.hermes}\"");
+/* PoP: gcs2_probe_remote_slermes_home @ slermes_cli/gateway_connections_ssh_remote.py:probe_remote_slermes_home */
+static json_t *gcs2_probe_remote_slermes_home(const gcs2_seams_t *s) {
+    json_t *r=gcs2_exec(s,"echo \"${SLERMES_HOME:-$HOME/.slermes}\"");
     if (gcs2_is_raise(r)) {
-        if (gcs2_caught(r,"SshReachError")) { json_free(r); return gcs2_err("transient-transport-error","Could not resolve the remote Hermes home."); }
+        if (gcs2_caught(r,"SshReachError")) { json_free(r); return gcs2_err("transient-transport-error","Could not resolve the remote Slermes home."); }
         return r;
     }
     char *t=gcs2_strip_dup(gcs2_out_str(r)); json_free(r);
     json_t *last=gcs2_lines_last(t); free(t);
     const char *ls=gcs2_jstr(last);
-    json_t *out = (ls && *ls) ? json_copy(last) : json_string("~/.hermes");
+    json_t *out = (ls && *ls) ? json_copy(last) : json_string("~/.slermes");
     json_free(last); return out;
 }
 
-/* PoP: gcs2_assert_remote_install_update_clear @ hermes_cli/gateway_connections_ssh_remote.py:assert_remote_install_update_clear */
-static json_t *gcs2_assert_remote_install_update_clear(const gcs2_seams_t *s, const json_t *home, const json_t *hermes_path) {
+/* PoP: gcs2_assert_remote_install_update_clear @ slermes_cli/gateway_connections_ssh_remote.py:assert_remote_install_update_clear */
+static json_t *gcs2_assert_remote_install_update_clear(const gcs2_seams_t *s, const json_t *home, const json_t *slermes_path) {
     json_t *root=gcs2_remote_install_root(home);
     if (gcs2_is_raise(root)) return root;
     const char *rs=gcs2_jstr(root)?gcs2_jstr(root):"";
-    char *mp=gcs2_xsf("%s/.hermes-update-in-progress",rs);
+    char *mp=gcs2_xsf("%s/.slermes-update-in-progress",rs);
     json_t *jm=json_string(mp); json_t *marker=gcs2_expand_remote_path(jm);
     json_free(jm); free(mp);
     if (gcs2_is_raise(marker)) { json_free(root); return marker; }
     gcs2_buf cmd; gcs2_binit(&cmd);
     gcs2_bputs(&cmd,"python3 - "); gcs2_bputs(&cmd,gcs2_jstr(marker)?gcs2_jstr(marker):"");
     json_free(marker); json_free(root);
-    const char *hp=gcs2_jstr(hermes_path);
+    const char *hp=gcs2_jstr(slermes_path);
     if (hp && *hp) {
-        json_t *ex=gcs2_expand_remote_path((json_t*)hermes_path);
+        json_t *ex=gcs2_expand_remote_path((json_t*)slermes_path);
         if (gcs2_is_raise(ex)) { gcs2_bfree(&cmd); return ex; }
         gcs2_bputs(&cmd," '' "); gcs2_bputs(&cmd,gcs2_jstr(ex)?gcs2_jstr(ex):"");
         json_free(ex);
@@ -777,7 +777,7 @@ static json_t *gcs2_assert_remote_install_update_clear(const gcs2_seams_t *s, co
     json_t *r=gcs2_exec_c(s,cmds,NULL,NULL);
     free(cmds);
     if (gcs2_is_raise(r)) {
-        if (gcs2_caught(r,"SshReachError")) { json_free(r); return gcs2_err("update-in-progress","Could not prove that the remote Hermes install is clear for SSH startup."); }
+        if (gcs2_caught(r,"SshReachError")) { json_free(r); return gcs2_err("update-in-progress","Could not prove that the remote Slermes install is clear for SSH startup."); }
         return r;
     }
     /* splitlines -> last */
@@ -792,15 +792,15 @@ static json_t *gcs2_assert_remote_install_update_clear(const gcs2_seams_t *s, co
     if (!strncmp(ob,"LIVE:",5)) {
         const char *p=ob+5;
         bool ok=*p>='1'&&*p<='9'; for(const char *q=p;ok&&*q;q++) if(*q<'0'||*q>'9') ok=false;
-        if(ok && *p){ dyn=gcs2_xsf("Remote Hermes update process %s is still running; SSH startup is paused.",p); msg=dyn; }
+        if(ok && *p){ dyn=gcs2_xsf("Remote Slermes update process %s is still running; SSH startup is paused.",p); msg=dyn; }
     }
-    if (!msg && !strcmp(ob,"HELD")) msg="A process the remote Hermes update started still holds the install; SSH startup is paused.";
-    if (!msg) msg="The remote Hermes update marker is unreadable, malformed, or locked; refusing SSH startup.";
+    if (!msg && !strcmp(ob,"HELD")) msg="A process the remote Slermes update started still holds the install; SSH startup is paused.";
+    if (!msg) msg="The remote Slermes update marker is unreadable, malformed, or locked; refusing SSH startup.";
     out=gcs2_err("update-in-progress",msg);
     free(dyn); free(ob); return out;
 }
 
-/* PoP: gcs2_is_executable @ hermes_cli/gateway_connections_ssh_remote.py:_is_executable */
+/* PoP: gcs2_is_executable @ slermes_cli/gateway_connections_ssh_remote.py:_is_executable */
 static bool gcs2_is_executable(const gcs2_seams_t *s, const json_t *candidate) {
     json_t *v=gcs2_validate_remote_path(candidate);
     if (v) { /* raised SshReachError -> False */ json_free(v); return false; }
@@ -814,17 +814,17 @@ static bool gcs2_is_executable(const gcs2_seams_t *s, const json_t *candidate) {
     bool ok=!strcmp(t,"OK"); free(t); return ok;
 }
 
-/* PoP: gcs2_locate_hermes @ hermes_cli/gateway_connections_ssh_remote.py:locate_hermes */
-static json_t *gcs2_locate_hermes(const gcs2_seams_t *s, const json_t *remote_path) {
+/* PoP: gcs2_locate_slermes @ slermes_cli/gateway_connections_ssh_remote.py:locate_slermes */
+static json_t *gcs2_locate_slermes(const gcs2_seams_t *s, const json_t *remote_path) {
     const char *rp=gcs2_jstr(remote_path);
     if (rp && *rp) {
         if (gcs2_is_executable(s,(json_t*)remote_path)) return json_copy((json_t*)remote_path);
-        char *m=gcs2_xsf("The Hermes path set for this connection is not an executable on the remote host: \"%s\". It must be the full path to the remote `hermes` binary, or blank to auto-detect.",rp);
-        json_t *e=gcs2_err("hermes-not-found",m); free(m); return e;
+        char *m=gcs2_xsf("The Slermes path set for this connection is not an executable on the remote host: \"%s\". It must be the full path to the remote `slermes` binary, or blank to auto-detect.",rp);
+        json_t *e=gcs2_err("slermes-not-found",m); free(m); return e;
     }
-    /* bash -lc 'command -v hermes' */
-    json_t *r=gcs2_exec(s,"bash -lc 'command -v hermes'");
-    const char *cands[]={"~/.local/bin/hermes","/usr/local/bin/hermes","~/.hermes/slermes-agent/venv/bin/hermes"};
+    /* bash -lc 'command -v slermes' */
+    json_t *r=gcs2_exec(s,"bash -lc 'command -v slermes'");
+    const char *cands[]={"~/.local/bin/slermes","/usr/local/bin/slermes","~/.slermes/slermes-agent/venv/bin/slermes"};
     char *found=strdup("");
     if (!gcs2_is_raise(r)) { char *t=gcs2_strip_dup(gcs2_out_str(r)); json_free(r); if(*t){ char *nl=strrchr(t,'\n'); char *last=nl?gcs2_strip_dup(nl+1):gcs2_strip_dup(t); free(found); found=last; } free(t); }
     else json_free(r);
@@ -839,12 +839,12 @@ static json_t *gcs2_locate_hermes(const gcs2_seams_t *s, const json_t *remote_pa
         json_t *jc=json_string(cands[i]); bool ok=gcs2_is_executable(s,jc); json_free(jc);
         if (ok) return json_string(cands[i]);
     }
-    return gcs2_err("hermes-not-found","Hermes is not installed on the remote host (no `hermes` executable found). Install it there, or set the Hermes path explicitly on the connection.");
+    return gcs2_err("slermes-not-found","Slermes is not installed on the remote host (no `slermes` executable found). Install it there, or set the Slermes path explicitly on the connection.");
 }
 
-/* PoP: gcs2_probe_hermes_version @ hermes_cli/gateway_connections_ssh_remote.py:probe_hermes_version */
-static json_t *gcs2_probe_hermes_version(const gcs2_seams_t *s, const json_t *hermes_path) {
-    json_t *ex=gcs2_expand_remote_path((json_t*)hermes_path);
+/* PoP: gcs2_probe_slermes_version @ slermes_cli/gateway_connections_ssh_remote.py:probe_slermes_version */
+static json_t *gcs2_probe_slermes_version(const gcs2_seams_t *s, const json_t *slermes_path) {
+    json_t *ex=gcs2_expand_remote_path((json_t*)slermes_path);
     if (gcs2_is_raise(ex)) return ex;
     char *inner=gcs2_xsf("%s --version 2>&1", gcs2_jstr(ex)?gcs2_jstr(ex):"");
     json_free(ex);
@@ -858,9 +858,9 @@ static json_t *gcs2_probe_hermes_version(const gcs2_seams_t *s, const json_t *he
     json_t *out=json_string(f); free(f); return out;
 }
 
-/* PoP: gcs2_remote_supports_ssh_ownership @ hermes_cli/gateway_connections_ssh_remote.py:remote_supports_ssh_ownership */
-static json_t *gcs2_remote_supports_ssh_ownership(const gcs2_seams_t *s, const json_t *hermes_path) {
-    json_t *ex=gcs2_expand_remote_path((json_t*)hermes_path);
+/* PoP: gcs2_remote_supports_ssh_ownership @ slermes_cli/gateway_connections_ssh_remote.py:remote_supports_ssh_ownership */
+static json_t *gcs2_remote_supports_ssh_ownership(const gcs2_seams_t *s, const json_t *slermes_path) {
+    json_t *ex=gcs2_expand_remote_path((json_t*)slermes_path);
     if (gcs2_is_raise(ex)) return ex;
     char *inner=gcs2_xsf("%s serve --help 2>&1", gcs2_jstr(ex)?gcs2_jstr(ex):"");
     json_free(ex);
@@ -876,7 +876,7 @@ static json_t *gcs2_remote_supports_ssh_ownership(const gcs2_seams_t *s, const j
 
 
 /* ── lockfile ── */
-/* PoP: gcs2_valid_int @ hermes_cli/gateway_connections_ssh_remote.py:_valid_int */
+/* PoP: gcs2_valid_int @ slermes_cli/gateway_connections_ssh_remote.py:_valid_int */
 static bool gcs2_valid_int(const json_t *v, int lo, int hi) {
     if (!v || v->type!=JSON_NUMBER) return false;
     double d=v->num_val;
@@ -884,7 +884,7 @@ static bool gcs2_valid_int(const json_t *v, int lo, int hi) {
     return d>=lo && d<=hi;
 }
 
-/* PoP: gcs2_parse_lockfile @ hermes_cli/gateway_connections_ssh_remote.py:parse_lockfile */
+/* PoP: gcs2_parse_lockfile @ slermes_cli/gateway_connections_ssh_remote.py:parse_lockfile */
 static json_t *gcs2_parse_lockfile(const json_t *text, const json_t *ownership_id) {
     char *t=gcs2_strip_dup(gcs2_jstr(text)?gcs2_jstr(text):"");
     if (!*t) { free(t); return NULL; }
@@ -918,7 +918,7 @@ static json_t *gcs2_parse_lockfile(const json_t *text, const json_t *ownership_i
     const char *lpv=gcs2_jstr(json_obj_get(parsed,"logPath"));
     if (!lpv || strcmp(lpv,gcs2_jstr(slp)?gcs2_jstr(slp):"")) { json_free(slp); json_free(parsed); return gcs2_skew("log-path-mismatch"); }
     json_free(slp);
-    const char *fields[]={"profile","hermesPath","hermesHome","logPath","startedAt",NULL};
+    const char *fields[]={"profile","slermesPath","slermesHome","logPath","startedAt",NULL};
     for (int i=0;fields[i];i++) {
         json_t *fv=json_obj_get(parsed,fields[i]);
         const char *fs=gcs2_jstr(fv);
@@ -930,7 +930,7 @@ static json_t *gcs2_parse_lockfile(const json_t *text, const json_t *ownership_i
     return parsed;
 }
 
-/* PoP: gcs2_read_lockfile @ hermes_cli/gateway_connections_ssh_remote.py:read_lockfile */
+/* PoP: gcs2_read_lockfile @ slermes_cli/gateway_connections_ssh_remote.py:read_lockfile */
 static json_t *gcs2_read_lockfile(const gcs2_seams_t *s, const json_t *oid) {
     json_t *lp=gcs2_lockfile_path(oid);
     if (gcs2_is_raise(lp)) return lp;
@@ -948,13 +948,13 @@ static json_t *gcs2_read_lockfile(const gcs2_seams_t *s, const json_t *oid) {
     json_free(r); return out;
 }
 
-/* PoP: gcs2_lock_json @ hermes_cli/gateway_connections_ssh_remote.py:_lock_json */
+/* PoP: gcs2_lock_json @ slermes_cli/gateway_connections_ssh_remote.py:_lock_json */
 static json_t *gcs2_lock_json(const json_t *lock) {
     char *s=gcs2_compact(lock);
     json_t *r=json_string(s); free(s); return r;
 }
 
-/* PoP: gcs2_write_lockfile @ hermes_cli/gateway_connections_ssh_remote.py:write_lockfile */
+/* PoP: gcs2_write_lockfile @ slermes_cli/gateway_connections_ssh_remote.py:write_lockfile */
 static json_t *gcs2_write_lockfile(const gcs2_seams_t *s, const json_t *oid, const json_t *lock) {
     json_t *dir=gcs2_ownership_directory(oid);
     if (gcs2_is_raise(dir)) return dir;
@@ -977,7 +977,7 @@ static json_t *gcs2_write_lockfile(const gcs2_seams_t *s, const json_t *oid, con
     return r; /* NULL == None; raise propagates */
 }
 
-/* PoP: gcs2_remove_lockfile @ hermes_cli/gateway_connections_ssh_remote.py:remove_lockfile */
+/* PoP: gcs2_remove_lockfile @ slermes_cli/gateway_connections_ssh_remote.py:remove_lockfile */
 static json_t *gcs2_remove_lockfile(const gcs2_seams_t *s, const json_t *oid) {
     json_t *lp=gcs2_lockfile_path(oid);
     if (gcs2_is_raise(lp)) return lp;
@@ -993,7 +993,7 @@ static json_t *gcs2_remove_lockfile(const gcs2_seams_t *s, const json_t *oid) {
 }
 
 /* ── process identity ── */
-/* PoP: gcs2_exec_probe_verdict @ hermes_cli/gateway_connections_ssh_remote.py:exec_probe_verdict */
+/* PoP: gcs2_exec_probe_verdict @ slermes_cli/gateway_connections_ssh_remote.py:exec_probe_verdict */
 static json_t *gcs2_exec_probe_verdict(const gcs2_seams_t *s, const char *cmd, const json_t *sentinels, const char *failure) {
     for (int attempt=0; attempt<PROBE_VERDICT_ATTEMPTS; attempt++) {
         if (attempt) { json_t *sl=gcs2_sleep(s,PROBE_VERDICT_RETRY_S); if (gcs2_is_raise(sl)) return sl; json_free(sl); }
@@ -1012,7 +1012,7 @@ static json_t *gcs2_exec_probe_verdict(const gcs2_seams_t *s, const char *cmd, c
     return gcs2_err("transient-transport-error",failure);
 }
 
-/* PoP: gcs2_remote_pid_alive @ hermes_cli/gateway_connections_ssh_remote.py:remote_pid_alive */
+/* PoP: gcs2_remote_pid_alive @ slermes_cli/gateway_connections_ssh_remote.py:remote_pid_alive */
 static json_t *gcs2_remote_pid_alive(const gcs2_seams_t *s, const json_t *pid) {
     if (!pid || pid->type!=JSON_NUMBER || pid->num_val<=0 || pid->num_val!=floor(pid->num_val)) return json_bool(false);
     long long p=(long long)pid->num_val;
@@ -1024,7 +1024,7 @@ static json_t *gcs2_remote_pid_alive(const gcs2_seams_t *s, const json_t *pid) {
     const char *v=gcs2_jstr(r); bool ok=v&&!strcmp(v,"ALIVE"); json_free(r); return json_bool(ok);
 }
 
-/* PoP: gcs2_remote_process_creation_time @ hermes_cli/gateway_connections_ssh_remote.py:remote_process_creation_time */
+/* PoP: gcs2_remote_process_creation_time @ slermes_cli/gateway_connections_ssh_remote.py:remote_process_creation_time */
 static json_t *gcs2_remote_process_creation_time(const gcs2_seams_t *s, const json_t *pid) {
     if (!pid || pid->type!=JSON_NUMBER || pid->num_val<=0 || pid->num_val!=floor(pid->num_val)) return json_string("");
     long long p=(long long)pid->num_val;
@@ -1037,12 +1037,12 @@ static json_t *gcs2_remote_process_creation_time(const gcs2_seams_t *s, const js
     free(t); return out;
 }
 
-/* PoP: gcs2_pid_is_our_serve @ hermes_cli/gateway_connections_ssh_remote.py:pid_is_our_serve */
+/* PoP: gcs2_pid_is_our_serve @ slermes_cli/gateway_connections_ssh_remote.py:pid_is_our_serve */
 static json_t *gcs2_pid_is_our_serve(const gcs2_seams_t *s, const json_t *lock, const json_t *oid) {
     json_t *pidv=json_obj_get((json_t*)lock,"pid");
     json_t *noncev=json_obj_get((json_t*)lock,"spawnNonce");
     const char *nonce=gcs2_jstr(noncev)?gcs2_jstr(noncev):"";
-    json_t *hpv=json_obj_get((json_t*)lock,"hermesPath");
+    json_t *hpv=json_obj_get((json_t*)lock,"slermesPath");
     const char *hp=gcs2_jstr(hpv)?gcs2_jstr(hpv):"";
     bool pidtruth = pidv && gcs2_jtruth(pidv);
     if (!pidtruth || !gcs2_hex_all(nonce,16) || !*hp) return json_bool(false);
@@ -1056,7 +1056,7 @@ static json_t *gcs2_pid_is_our_serve(const gcs2_seams_t *s, const json_t *lock, 
     const char *v=gcs2_jstr(r); bool ok=v&&!strcmp(v,"OWNED"); json_free(r); return json_bool(ok);
 }
 
-/* PoP: gcs2_terminate @ hermes_cli/gateway_connections_ssh_remote.py:_terminate */
+/* PoP: gcs2_terminate @ slermes_cli/gateway_connections_ssh_remote.py:_terminate */
 static json_t *gcs2_terminate(const gcs2_seams_t *s, const json_t *pid) {
     long long p=gcs2_jint(pid,0);
     char *c1=gcs2_xsf("kill %lld && i=0; while kill -0 %lld; do i=$((i+1)); [ \"$i\" -ge 50 ]; sleep 0.1; done",p,p);
@@ -1073,7 +1073,7 @@ static json_t *gcs2_terminate(const gcs2_seams_t *s, const json_t *pid) {
     json_free(r2); return NULL;
 }
 
-/* PoP: gcs2_cleanup_stale @ hermes_cli/gateway_connections_ssh_remote.py:cleanup_stale */
+/* PoP: gcs2_cleanup_stale @ slermes_cli/gateway_connections_ssh_remote.py:cleanup_stale */
 static json_t *gcs2_cleanup_stale(const gcs2_seams_t *s, const json_t *oid, const json_t *lock, bool pid_alive) {
     if (gcs2_is_skew(lock)) return NULL;
     bool lock_truth = lock && lock->type==JSON_OBJECT && lock->c.count>0;
@@ -1105,7 +1105,7 @@ static json_t *gcs2_cleanup_stale(const gcs2_seams_t *s, const json_t *oid, cons
     json_free(r); return NULL;
 }
 
-/* PoP: gcs2_disconnect_remote @ hermes_cli/gateway_connections_ssh_remote.py:disconnect_remote */
+/* PoP: gcs2_disconnect_remote @ slermes_cli/gateway_connections_ssh_remote.py:disconnect_remote */
 static json_t *gcs2_disconnect_remote(const gcs2_seams_t *s, const json_t *oid) {
     json_t *lock=gcs2_read_lockfile(s,oid);
     if (gcs2_is_raise(lock)) return lock;
@@ -1121,20 +1121,20 @@ static json_t *gcs2_disconnect_remote(const gcs2_seams_t *s, const json_t *oid) 
 }
 
 
-/* PoP: gcs2_mint_token @ hermes_cli/gateway_connections_ssh_remote.py:mint_token */
+/* PoP: gcs2_mint_token @ slermes_cli/gateway_connections_ssh_remote.py:mint_token */
 static json_t *gcs2_mint_token(const gcs2_seams_t *s) { return gcs2_token_hex(s,32); }
 
-/* PoP: gcs2_with_remote_update_mutex @ hermes_cli/gateway_connections_ssh_remote.py:with_remote_update_mutex */
-static json_t *gcs2_with_remote_update_mutex(const char *command, const char *marker_word, const char *hermes_word) {
+/* PoP: gcs2_with_remote_update_mutex @ slermes_cli/gateway_connections_ssh_remote.py:with_remote_update_mutex */
+static json_t *gcs2_with_remote_update_mutex(const char *command, const char *marker_word, const char *slermes_word) {
     /* Projection: the giant embedded marker-gate script is opaque; the
-       observable decision is (command tag, marker present, hermes present). */
+       observable decision is (command tag, marker present, slermes present). */
     const char *tag=gcs2_classify(command);
-    return json_string(gcs2_xsf("mutex:%s:%d:%d",tag,(marker_word&&*marker_word)?1:0,(hermes_word&&*hermes_word)?1:0));
+    return json_string(gcs2_xsf("mutex:%s:%d:%d",tag,(marker_word&&*marker_word)?1:0,(slermes_word&&*slermes_word)?1:0));
 }
 
-/* PoP: gcs2_spawn_payload_prefix @ hermes_cli/gateway_connections_ssh_remote.py:_spawn_payload_prefix */
+/* PoP: gcs2_spawn_payload_prefix @ slermes_cli/gateway_connections_ssh_remote.py:_spawn_payload_prefix */
 static json_t *gcs2_spawn_payload_prefix(const json_t *plan) {
-    json_t *ex=gcs2_expand_remote_path(json_obj_get((json_t*)plan,"hermes_path"));
+    json_t *ex=gcs2_expand_remote_path(json_obj_get((json_t*)plan,"slermes_path"));
     if (gcs2_is_raise(ex)) return ex;
     json_t *lg=gcs2_expand_remote_path(json_obj_get((json_t*)plan,"log_path"));
     if (gcs2_is_raise(lg)) { json_free(ex); return lg; }
@@ -1148,15 +1148,15 @@ static json_t *gcs2_spawn_payload_prefix(const json_t *plan) {
     json_free(ex); json_free(lg); return out;
 }
 
-/* PoP: gcs2_build_spawn_command @ hermes_cli/gateway_connections_ssh_remote.py:build_spawn_command */
+/* PoP: gcs2_build_spawn_command @ slermes_cli/gateway_connections_ssh_remote.py:build_spawn_command */
 static json_t *gcs2_build_spawn_command(const json_t *plan) {
     /* run the real validation/composition path (raises propagate), then project
        the opaque shell text to a canonical tag. */
     json_t *prefix=gcs2_spawn_payload_prefix(plan);
     if (gcs2_is_raise(prefix)) return prefix;
     json_free(prefix);
-    const char *home=gcs2_jstr(json_obj_get((json_t*)plan,"hermes_home"));
-    if (!home || !*home) home="~/.hermes";
+    const char *home=gcs2_jstr(json_obj_get((json_t*)plan,"slermes_home"));
+    if (!home || !*home) home="~/.slermes";
     json_t *jh=json_string(home);
     json_t *root=gcs2_remote_install_root(jh);
     if (gcs2_is_raise(root)) { json_free(jh); return root; }
@@ -1168,7 +1168,7 @@ static json_t *gcs2_build_spawn_command(const json_t *plan) {
     return json_string("spawn_cmd");
 }
 
-/* PoP: gcs2_remove_remote @ hermes_cli/gateway_connections_ssh_remote.py:_remove_remote */
+/* PoP: gcs2_remove_remote @ slermes_cli/gateway_connections_ssh_remote.py:_remove_remote */
 static json_t *gcs2_remove_remote(const gcs2_seams_t *s, const json_t *path) {
     json_t *ex=gcs2_expand_remote_path((json_t*)path);
     if (gcs2_is_raise(ex)) { json_free(ex); return NULL; }
@@ -1179,7 +1179,7 @@ static json_t *gcs2_remove_remote(const gcs2_seams_t *s, const json_t *path) {
     json_free(r); return NULL;
 }
 
-/* PoP: gcs2_now_iso @ hermes_cli/gateway_connections_ssh_remote.py:_now_iso */
+/* PoP: gcs2_now_iso @ slermes_cli/gateway_connections_ssh_remote.py:_now_iso */
 static json_t *gcs2_now_iso(const gcs2_seams_t *s) {
     json_t *r=gcs2_seam0(s,"now_iso");
     if (gcs2_is_raise(r)) return r;
@@ -1203,7 +1203,7 @@ static bool gcs2_ci_contains(const char *hay, const char *needle) {
     }
     return false;
 }
-/* PoP: gcs2_remote_profile_missing_error @ hermes_cli/gateway_connections_ssh_remote.py:remote_profile_missing_error */
+/* PoP: gcs2_remote_profile_missing_error @ slermes_cli/gateway_connections_ssh_remote.py:remote_profile_missing_error */
 static json_t *gcs2_remote_profile_missing_error(const json_t *output) {
     const char *src=gcs2_jstr(output)?gcs2_jstr(output):"";
     /* find case-insensitive "Error: Profile " */
@@ -1234,14 +1234,14 @@ static json_t *gcs2_remote_profile_missing_error(const json_t *output) {
         char *trim=gcs2_strip_dup(create); free(create); create=trim;
     }
     char *hint = *create ? gcs2_xsf(" or create it with: %s",create) : strdup(".");
-    char *m=gcs2_xsf("The remote Hermes profile '%s' does not exist. Select an existing remote profile%s",name,hint);
+    char *m=gcs2_xsf("The remote Slermes profile '%s' does not exist. Select an existing remote profile%s",name,hint);
     json_t *e=gcs2_err("spawn-failed",m);
     free(m); free(hint); free(create); free(name); return e;
 }
 
-/* READY_RE search: (?<!\w)HERMES_(BACKEND|DASHBOARD)_READY port=(\d+) */
+/* READY_RE search: (?<!\w)SLERMES_(BACKEND|DASHBOARD)_READY port=(\d+) */
 static bool gcs2_ready_port(const char *tail, int *port) {
-    const char *marks[]={"HERMES_BACKEND_READY port=","HERMES_DASHBOARD_READY port=",NULL};
+    const char *marks[]={"SLERMES_BACKEND_READY port=","SLERMES_DASHBOARD_READY port=",NULL};
     for (int i=0;marks[i];i++) {
         const char *p=tail;
         while ((p=strstr(p,marks[i]))) {
@@ -1258,7 +1258,7 @@ static bool gcs2_ready_port(const char *tail, int *port) {
     }
     return false;
 }
-/* PoP: gcs2_scrape_ready_port @ hermes_cli/gateway_connections_ssh_remote.py:scrape_ready_port */
+/* PoP: gcs2_scrape_ready_port @ slermes_cli/gateway_connections_ssh_remote.py:scrape_ready_port */
 static json_t *gcs2_scrape_ready_port(const gcs2_seams_t *s, const json_t *log_path, double timeout_s) {
     json_t *m1=gcs2_call(s,"monotonic",gcs2_args());
     if (gcs2_is_raise(m1)) return m1;
@@ -1270,7 +1270,7 @@ static json_t *gcs2_scrape_ready_port(const gcs2_seams_t *s, const json_t *log_p
         json_t *now=gcs2_call(s,"monotonic",gcs2_args());
         if (gcs2_is_raise(now)) { free(cmd); return now; }
         double cur=gcs2_jnum(now,0); json_free(now);
-        if (!(cur<deadline)) { free(cmd); return gcs2_err("ready-timeout",gcs2_xsf("Timed out waiting for the remote Hermes serve to announce its port (%.0fs).",timeout_s)); }
+        if (!(cur<deadline)) { free(cmd); return gcs2_err("ready-timeout",gcs2_xsf("Timed out waiting for the remote Slermes serve to announce its port (%.0fs).",timeout_s)); }
         json_t *r=gcs2_exec(s,cmd);
         char *tail=strdup("");
         if (gcs2_is_raise(r)) { if(!gcs2_caught(r,"SshReachError")){free(tail);free(cmd);return r;} json_free(r); }
@@ -1282,10 +1282,10 @@ static json_t *gcs2_scrape_ready_port(const gcs2_seams_t *s, const json_t *log_p
         json_t *sl=gcs2_sleep(s,READY_POLL_INTERVAL_S);
         if (gcs2_is_raise(sl)) { free(cmd); return sl; } json_free(sl);
     }
-    free(cmd); return gcs2_err("ready-timeout","Timed out waiting for the remote Hermes serve to announce its port.");
+    free(cmd); return gcs2_err("ready-timeout","Timed out waiting for the remote Slermes serve to announce its port.");
 }
 
-/* PoP: gcs2_classify_ssh_reuse_proof @ hermes_cli/gateway_connections_ssh_remote.py:classify_ssh_reuse_proof */
+/* PoP: gcs2_classify_ssh_reuse_proof @ slermes_cli/gateway_connections_ssh_remote.py:classify_ssh_reuse_proof */
 static json_t *gcs2_classify_ssh_reuse_proof(const json_t *proof, const json_t *nonce) {
     bool ok = false;
     if (proof && proof->type==JSON_OBJECT) {
@@ -1302,9 +1302,9 @@ static json_t *gcs2_classify_ssh_reuse_proof(const json_t *proof, const json_t *
     return json_string(ok?"authenticated-ok":"authenticated-stale");
 }
 
-/* PoP: gcs2_lock_serves_connect @ hermes_cli/gateway_connections_ssh_remote.py:lock_serves_connect */
+/* PoP: gcs2_lock_serves_connect @ slermes_cli/gateway_connections_ssh_remote.py:lock_serves_connect */
 static json_t *gcs2_lock_serves_connect(const json_t *lock, const char *profile, const json_t *reuse_token,
-                                        const char *hermes_path, const char *hermes_home) {
+                                        const char *slermes_path, const char *slermes_home) {
     json_t *port=json_obj_get((json_t*)lock,"port");
     if (!port || port->type!=JSON_NUMBER || port->num_val<=0) return json_bool(false);
     const char *lp=gcs2_jstr(json_obj_get((json_t*)lock,"profile"));
@@ -1315,17 +1315,17 @@ static json_t *gcs2_lock_serves_connect(const json_t *lock, const char *profile,
     const char *lfp=gcs2_jstr(json_obj_get((json_t*)lock,"tokenFingerprint"));
     if (!lfp || strcmp(lfp,gcs2_jstr(fp)?gcs2_jstr(fp):"")) { json_free(fp); return json_bool(false); }
     json_free(fp);
-    const char *lh=gcs2_jstr(json_obj_get((json_t*)lock,"hermesPath"));
-    if (!lh || strcmp(lh,hermes_path?hermes_path:"")) return json_bool(false);
-    const char *lhm=gcs2_jstr(json_obj_get((json_t*)lock,"hermesHome"));
-    if (!lhm || strcmp(lhm,hermes_home?hermes_home:"")) return json_bool(false);
+    const char *lh=gcs2_jstr(json_obj_get((json_t*)lock,"slermesPath"));
+    if (!lh || strcmp(lh,slermes_path?slermes_path:"")) return json_bool(false);
+    const char *lhm=gcs2_jstr(json_obj_get((json_t*)lock,"slermesHome"));
+    if (!lhm || strcmp(lhm,slermes_home?slermes_home:"")) return json_bool(false);
     json_t *ds=json_obj_get((json_t*)lock,"devServer");
     const char *dsv=gcs2_jstr(ds);
     if (dsv && *dsv) return json_bool(false);
     return json_bool(true);
 }
 
-/* PoP: gcs2_is_forward_bind_collision @ hermes_cli/gateway_connections_ssh_remote.py:is_forward_bind_collision */
+/* PoP: gcs2_is_forward_bind_collision @ slermes_cli/gateway_connections_ssh_remote.py:is_forward_bind_collision */
 static bool gcs2_is_forward_bind_collision(const char *s) {
     if (!s) return false;
     if (gcs2_ci_contains(s,"address already in use") || gcs2_ci_contains(s,"cannot listen to port")) return true;
@@ -1344,7 +1344,7 @@ static bool gcs2_exc_is_collision(const json_t *r) {
     return gcs2_is_forward_bind_collision(m?m:"");
 }
 
-/* PoP: gcs2_open_forward @ hermes_cli/gateway_connections_ssh_remote.py:open_forward */
+/* PoP: gcs2_open_forward @ slermes_cli/gateway_connections_ssh_remote.py:open_forward */
 static json_t *gcs2_open_forward(const gcs2_seams_t *s, int remote_port, int attempts) {
     for (int attempt=0; attempt<attempts; attempt++) {
         json_t *pr=gcs2_seam0(s,"pick_port");
@@ -1358,7 +1358,7 @@ static json_t *gcs2_open_forward(const gcs2_seams_t *s, int remote_port, int att
     return gcs2_raise_spec("AssertionError","unreachable");
 }
 
-/* PoP: gcs2_wait_for_remote_spawn_completion @ hermes_cli/gateway_connections_ssh_remote.py:wait_for_remote_spawn_completion */
+/* PoP: gcs2_wait_for_remote_spawn_completion @ slermes_cli/gateway_connections_ssh_remote.py:wait_for_remote_spawn_completion */
 static json_t *gcs2_wait_for_remote_spawn_completion(const gcs2_seams_t *s, const json_t *oid, double timeout_s) {
     json_t *m1=gcs2_call(s,"monotonic",gcs2_args());
     if (gcs2_is_raise(m1)) return m1;
@@ -1382,13 +1382,13 @@ static json_t *gcs2_wait_for_remote_spawn_completion(const gcs2_seams_t *s, cons
     return gcs2_err("spawn-failed","Timed out waiting for a concurrent SSH connection to publish its backend.");
 }
 
-/* PoP: gcs2_skew_error @ hermes_cli/gateway_connections_ssh_remote.py:_skew_error */
+/* PoP: gcs2_skew_error @ slermes_cli/gateway_connections_ssh_remote.py:_skew_error */
 static json_t *gcs2_skew_error(const json_t *oid, const json_t *skew) {
     json_t *lp=gcs2_lockfile_path(oid);
     if (gcs2_is_raise(lp)) return lp;
     const char *path=gcs2_jstr(lp)?gcs2_jstr(lp):"";
     const char *reason=gcs2_jstr(json_obj_get((json_t*)skew,"reason"));
-    char *m=gcs2_xsf("The remote ownership record %s does not match this Hermes build (%s). It was probably written by a different build sharing this remote, or the file is corrupt. Refusing to reap or overwrite it. If nothing else uses this remote, delete that file there and reconnect.", path?path:"", reason?reason:"");
+    char *m=gcs2_xsf("The remote ownership record %s does not match this Slermes build (%s). It was probably written by a different build sharing this remote, or the file is corrupt. Refusing to reap or overwrite it. If nothing else uses this remote, delete that file there and reconnect.", path?path:"", reason?reason:"");
     json_free(lp);
     json_t *e=gcs2_err("remote-lockfile-skew",m); free(m); return e;
 }
@@ -1410,12 +1410,12 @@ static json_t *gcs2_spawned(bool existing, const char *pid, const char *nonce, c
     return r;
 }
 
-/* PoP: gcs2_spawn_remote_serve @ hermes_cli/gateway_connections_ssh_remote.py:spawn_remote_serve */
-static json_t *gcs2_spawn_remote_serve(const gcs2_seams_t *s, const json_t *hermes_path, const char *profile,
+/* PoP: gcs2_spawn_remote_serve @ slermes_cli/gateway_connections_ssh_remote.py:spawn_remote_serve */
+static json_t *gcs2_spawn_remote_serve(const gcs2_seams_t *s, const json_t *slermes_path, const char *profile,
                                        const json_t *token, const json_t *oid, const json_t *home) {
-    json_t *sup=gcs2_remote_supports_ssh_ownership(s,hermes_path);
+    json_t *sup=gcs2_remote_supports_ssh_ownership(s,slermes_path);
     if (gcs2_is_raise(sup)) return sup;
-    if (!gcs2_jbool(sup,false)) return gcs2_err("update-required","The remote Hermes install does not support --ssh-session-token-file and --ssh-owner-nonce. Update Hermes on the remote host.");
+    if (!gcs2_jbool(sup,false)) return gcs2_err("update-required","The remote Slermes install does not support --ssh-session-token-file and --ssh-owner-nonce. Update Slermes on the remote host.");
     json_t *nonce=gcs2_token_hex(s,8);
     if (gcs2_is_raise(nonce)) return nonce;
     const char *ns=gcs2_jstr(nonce)?gcs2_jstr(nonce):"";
@@ -1448,7 +1448,7 @@ static json_t *gcs2_spawn_remote_serve(const gcs2_seams_t *s, const json_t *herm
         bool positive=digits && atoll(last)>0;
         if (!positive) {
             json_t *ig=gcs2_remove_remote(s,tp); if(ig)json_free(ig);
-            out=gcs2_err("spawn-failed","Failed to launch the remote Hermes serve (no pid returned).");
+            out=gcs2_err("spawn-failed","Failed to launch the remote Slermes serve (no pid returned).");
         } else out=gcs2_spawned(false,last,ns,gcs2_jstr(lp)?gcs2_jstr(lp):"",gcs2_jstr(tp)?gcs2_jstr(tp):"");
     }
     free(last); json_free(nonce); json_free(tp); json_free(lp); return out;
@@ -1457,24 +1457,24 @@ static json_t *gcs2_spawn_remote_serve(const gcs2_seams_t *s, const json_t *herm
 static json_t *gcs2_remote_t(const json_t *platform, const char *home, const char *path, const char *ver, const char *prof) {
     json_t *r=json_object();
     json_set(r,"platform",json_copy((json_t*)platform));
-    json_set(r,"hermes_home",json_string(home));
-    json_set(r,"hermes_path",json_string(path));
-    json_set(r,"hermes_version",json_string(ver));
+    json_set(r,"slermes_home",json_string(home));
+    json_set(r,"slermes_path",json_string(path));
+    json_set(r,"slermes_version",json_string(ver));
     json_set(r,"profile",json_string(prof));
     return r;
 }
 
-/* PoP: gcs2_probe_remote @ hermes_cli/gateway_connections_ssh_remote.py:_probe_remote */
+/* PoP: gcs2_probe_remote @ slermes_cli/gateway_connections_ssh_remote.py:_probe_remote */
 static json_t *gcs2_probe_remote(const gcs2_seams_t *s, const json_t *deps) {
     json_t *plat=gcs2_probe_remote_platform(s);
     if (gcs2_is_raise(plat)) return plat;
-    json_t *home=gcs2_probe_remote_hermes_home(s);
+    json_t *home=gcs2_probe_remote_slermes_home(s);
     if (gcs2_is_raise(home)) { json_free(plat); return home; }
     json_t *ac=gcs2_assert_remote_install_update_clear(s,home,json_string(""));
     if (gcs2_is_raise(ac)) { json_free(plat); json_free(home); return ac; } json_free(ac);
-    json_t *path=gcs2_locate_hermes(s,json_string(gcs2_dstr(deps,"remote_hermes_path")));
+    json_t *path=gcs2_locate_slermes(s,json_string(gcs2_dstr(deps,"remote_slermes_path")));
     if (gcs2_is_raise(path)) { json_free(plat); json_free(home); return path; }
-    json_t *ver=gcs2_probe_hermes_version(s,path);
+    json_t *ver=gcs2_probe_slermes_version(s,path);
     if (gcs2_is_raise(ver)) { json_free(plat); json_free(home); json_free(path); return ver; }
     json_t *pj=json_string(gcs2_dstr(deps,"profile"));
     json_t *prof=gcs2_backend_profile_arg(pj); json_free(pj);
@@ -1492,12 +1492,12 @@ static json_t *gcs2_connected(const char *base_url, const char *tok, int local, 
     json_set(o,"remote_port",json_number(remote));
     json_set(o,"pid",json_number((double)pid));
     json_set(o,"reused",json_bool(reused));
-    const char *keys[]={"hermes_version","hermes_path","hermes_home","spawn_nonce","platform",NULL};
+    const char *keys[]={"slermes_version","slermes_path","slermes_home","spawn_nonce","platform",NULL};
     for(int i=0;keys[i];i++) json_set(o,keys[i],json_copy(json_obj_get((json_t*)r,keys[i])));
     return o;
 }
 
-/* PoP: gcs2_try_reuse @ hermes_cli/gateway_connections_ssh_remote.py:_try_reuse */
+/* PoP: gcs2_try_reuse @ slermes_cli/gateway_connections_ssh_remote.py:_try_reuse */
 static json_t *gcs2_try_reuse(const gcs2_seams_t *s, const json_t *deps, const json_t *remote, json_t *lock) {
     const char *oid=gcs2_dstr(deps,"ownership_id");
     json_t *alive=gcs2_remote_pid_alive(s,json_obj_get(lock,"pid"));
@@ -1508,11 +1508,11 @@ static json_t *gcs2_try_reuse(const gcs2_seams_t *s, const json_t *deps, const j
     bool own=pa && gcs2_jbool(ours,false); json_free(ours);
     json_t *reuse_tok=json_string(gcs2_dstr(deps,"reuse_token"));
     json_t *serves=gcs2_lock_serves_connect(lock,gcs2_dstr(remote,"profile"),reuse_tok,
-                        gcs2_dstr(remote,"hermes_path"),gcs2_dstr(remote,"hermes_home"));
+                        gcs2_dstr(remote,"slermes_path"),gcs2_dstr(remote,"slermes_home"));
     json_free(reuse_tok);
     bool reusable=own && gcs2_jbool(serves,false); json_free(serves);
     if (!reusable) {
-        json_t *ac=gcs2_assert_remote_install_update_clear(s,json_string(gcs2_dstr(remote,"hermes_home")),json_string(gcs2_dstr(remote,"hermes_path")));
+        json_t *ac=gcs2_assert_remote_install_update_clear(s,json_string(gcs2_dstr(remote,"slermes_home")),json_string(gcs2_dstr(remote,"slermes_path")));
         if(gcs2_is_raise(ac)) return ac; json_free(ac);
         json_t *c=gcs2_cleanup_stale(s,json_string(oid),lock,pa); if(gcs2_is_raise(c)) return c; json_free(c);
         return NULL;
@@ -1525,7 +1525,7 @@ static json_t *gcs2_try_reuse(const gcs2_seams_t *s, const json_t *deps, const j
         if (have) { json_set(lock,"creationTime",json_copy(creation)); json_t *w=gcs2_write_lockfile(s,json_string(oid),lock); if(gcs2_is_raise(w)){json_free(creation);return w;} json_free(w); }
         json_free(creation);
     }
-    json_t *ac=gcs2_assert_remote_install_update_clear(s,json_string(gcs2_dstr(remote,"hermes_home")),json_string(gcs2_dstr(remote,"hermes_path")));
+    json_t *ac=gcs2_assert_remote_install_update_clear(s,json_string(gcs2_dstr(remote,"slermes_home")),json_string(gcs2_dstr(remote,"slermes_path")));
     if(gcs2_is_raise(ac)) return ac; json_free(ac);
     int rport=(int)gcs2_jnum(json_obj_get(lock,"port"),0);
     json_t *lp=gcs2_open_forward(s,rport,3);
@@ -1542,19 +1542,19 @@ static json_t *gcs2_try_reuse(const gcs2_seams_t *s, const json_t *deps, const j
     bool ok=vv&&!strcmp(vv,"authenticated-ok"); json_free(verdict);
     if (!ok) {
         json_t *cf=gcs2_cancel_forward(s,local,rport); if(cf)json_free(cf);
-        json_t *a=gcs2_assert_remote_install_update_clear(s,json_string(gcs2_dstr(remote,"hermes_home")),json_string(gcs2_dstr(remote,"hermes_path"))); if(a)json_free(a);
+        json_t *a=gcs2_assert_remote_install_update_clear(s,json_string(gcs2_dstr(remote,"slermes_home")),json_string(gcs2_dstr(remote,"slermes_path"))); if(a)json_free(a);
         json_t *c=gcs2_cleanup_stale(s,json_string(oid),lock,pa); if(c)json_free(c);
         free(base); return NULL;
     }
     json_t *alive2=gcs2_remote_pid_alive(s,json_obj_get(lock,"pid"));
     if(gcs2_is_raise(alive2)){free(base);return alive2;}
     bool a2=gcs2_jbool(alive2,false); json_free(alive2);
-    if (!a2) { json_t *cf=gcs2_cancel_forward(s,local,rport); if(cf)json_free(cf); free(base); return gcs2_err("spawn-failed","The reused remote Hermes serve exited while it was being verified."); }
+    if (!a2) { json_t *cf=gcs2_cancel_forward(s,local,rport); if(cf)json_free(cf); free(base); return gcs2_err("spawn-failed","The reused remote Slermes serve exited while it was being verified."); }
     json_t *out=gcs2_connected(base,gcs2_dstr(deps,"reuse_token"),local,rport,(long long)gcs2_jnum(json_obj_get(lock,"pid"),0),true,remote);
     free(base); return out;
 }
 
-/* PoP: gcs2_rollback_spawn @ hermes_cli/gateway_connections_ssh_remote.py:_rollback_spawn */
+/* PoP: gcs2_rollback_spawn @ slermes_cli/gateway_connections_ssh_remote.py:_rollback_spawn */
 static json_t *gcs2_rollback_spawn(const gcs2_seams_t *s, const char *oid, const json_t *owned, const json_t *spawned,
                                    int local_port, int remote_port) {
     if (local_port && remote_port) {
@@ -1571,14 +1571,14 @@ static json_t *gcs2_rollback_spawn(const gcs2_seams_t *s, const char *oid, const
     return r;
 }
 
-/* PoP: gcs2_spawn_fresh @ hermes_cli/gateway_connections_ssh_remote.py:_spawn_fresh */
+/* PoP: gcs2_spawn_fresh @ slermes_cli/gateway_connections_ssh_remote.py:_spawn_fresh */
 static json_t *gcs2_spawn_fresh(const gcs2_seams_t *s, const json_t *deps, const json_t *remote) {
     const char *oid=gcs2_dstr(deps,"ownership_id");
-    json_t *ac=gcs2_assert_remote_install_update_clear(s,json_string(gcs2_dstr(remote,"hermes_home")),json_string(gcs2_dstr(remote,"hermes_path")));
+    json_t *ac=gcs2_assert_remote_install_update_clear(s,json_string(gcs2_dstr(remote,"slermes_home")),json_string(gcs2_dstr(remote,"slermes_path")));
     if(gcs2_is_raise(ac)) return ac; json_free(ac);
     json_t *token=gcs2_mint_token(s);
     if(gcs2_is_raise(token)) return token;
-    json_t *sp=gcs2_spawn_remote_serve(s,json_string(gcs2_dstr(remote,"hermes_path")),gcs2_dstr(remote,"profile"),token,json_string(oid),json_string(gcs2_dstr(remote,"hermes_home")));
+    json_t *sp=gcs2_spawn_remote_serve(s,json_string(gcs2_dstr(remote,"slermes_path")),gcs2_dstr(remote,"profile"),token,json_string(oid),json_string(gcs2_dstr(remote,"slermes_home")));
     if(gcs2_is_raise(sp)){json_free(token);return sp;}
     bool existing=gcs2_jbool(json_obj_get(sp,"existing"),false);
     if (existing) {
@@ -1598,8 +1598,8 @@ static json_t *gcs2_spawn_fresh(const gcs2_seams_t *s, const json_t *deps, const
     json_set(owned,"pid",json_copy(json_obj_get(sp,"pid")));
     json_set(owned,"port",json_number(0));
     json_set(owned,"profile",json_string(gcs2_dstr(remote,"profile")));
-    json_set(owned,"hermesPath",json_string(gcs2_dstr(remote,"hermes_path")));
-    json_set(owned,"hermesHome",json_string(gcs2_dstr(remote,"hermes_home")));
+    json_set(owned,"slermesPath",json_string(gcs2_dstr(remote,"slermes_path")));
+    json_set(owned,"slermesHome",json_string(gcs2_dstr(remote,"slermes_home")));
     json_set(owned,"logPath",json_copy(json_obj_get(sp,"log_path")));
     json_set(owned,"tokenFingerprint",json_copy(fp));
     json_set(owned,"protocolVersion",json_number(PROTOCOL_VERSION));
@@ -1627,7 +1627,7 @@ static json_t *gcs2_spawn_fresh(const gcs2_seams_t *s, const json_t *deps, const
     return out;
 }
 
-/* PoP: gcs2_connect @ hermes_cli/gateway_connections_ssh_remote.py:connect */
+/* PoP: gcs2_connect @ slermes_cli/gateway_connections_ssh_remote.py:connect */
 static json_t *gcs2_connect(const gcs2_seams_t *s, const json_t *deps) {
     json_t *remote=gcs2_probe_remote(s,deps);
     if(gcs2_is_raise(remote)) return remote;

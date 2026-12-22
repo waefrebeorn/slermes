@@ -1,6 +1,6 @@
 /*
  * noc_w23_profilesin_594c72.h - C surface for upstream
- * hermes_cli/profiles_initialization.py (gate w23_profilesin_594c72).
+ * slermes_cli/profiles_initialization.py (gate w23_profilesin_594c72).
  *
  * The four things a profile creation does before publication: name the staging
  * tree beside the final directory, drop a vault key that belongs to an
@@ -15,7 +15,7 @@
 #define NOC_W23_PROFILESIN_594C72_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

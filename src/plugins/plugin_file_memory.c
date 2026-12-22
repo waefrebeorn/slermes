@@ -284,16 +284,16 @@ int plugin_init(void) {
     g_interface.memory_search = memory_search;
     g_interface.memory_clear = memory_clear;
 
-    /* Determine store path — use HERMES_HOME if available, else /tmp */
-    const char *home = getenv("HERMES_HOME");
+    /* Determine store path — use SLERMES_HOME if available, else /tmp */
+    const char *home = getenv("SLERMES_HOME");
     if (home && *home) {
         snprintf(g_store_path, sizeof(g_store_path), "%s/file_memory.dat", home);
     } else {
         const char *home2 = getenv("HOME");
         if (home2 && *home2)
-            snprintf(g_store_path, sizeof(g_store_path), "%s/.hermes/file_memory.dat", home2);
+            snprintf(g_store_path, sizeof(g_store_path), "%s/.slermes/file_memory.dat", home2);
         else
-            snprintf(g_store_path, sizeof(g_store_path), "%s/hermes_file_memory.dat", slermes_temp_dir_cached());
+            snprintf(g_store_path, sizeof(g_store_path), "%s/slermes_file_memory.dat", slermes_temp_dir_cached());
     }
     ensure_dir(g_store_path);
 

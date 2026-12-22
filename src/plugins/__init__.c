@@ -1,11 +1,11 @@
 /*
- * plugins/__init__.c — faithful C11 port of upstream Hermes plugins/__init__.py.
+ * plugins/__init__.c — faithful C11 port of upstream Slermes plugins/__init__.py.
  *
  * PoP: w6_init_d99929_doc          @ plugins/__init__.py:__doc__
  * PoP: w6_init_d99929_public_names @ plugins/__init__.py:<module>
  * PoP: w6_init_d99929_has_symbol   @ plugins/__init__.py:<module>
  *
- * The upstream module is a single comment (`# Hermes plugins package`).
+ * The upstream module is a single comment (`# Slermes plugins package`).
  * Importing it binds no non-dunder names and defines no docstring, so the
  * entire observable contract is an empty namespace and a null docstring.
  */

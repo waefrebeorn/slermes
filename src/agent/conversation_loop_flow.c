@@ -66,7 +66,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1161,7 +1161,7 @@ static json_t *cl_ollama_context_limit_error(cl_io_t *io, const json_t *in, json
     json_append(args_arr, json_number(tool_count));
     json_append(args_arr, json_string(sid_str));
     json_t *lr = cl_log(io, "warning",
-        "Ollama runtime context too small for Hermes tool use: model=%s provider=%s base_url=%s "
+        "Ollama runtime context too small for Slermes tool use: model=%s provider=%s base_url=%s "
         "runtime_context=%d minimum_context=%d estimated_request_tokens=%d tool_count=%d session=%s",
         args_arr, 0);
     if (cl_is_raise(lr)) { free(sid_str); return lr; }
@@ -1169,10 +1169,10 @@ static json_t *cl_ollama_context_limit_error(cl_io_t *io, const json_t *in, json
     char *ctx_g = cl_thousands(cl_num(runtime_ctx));
     char *min_g = cl_thousands(CL_MINIMUM_CONTEXT_LENGTH);
     char *ret = cl_xfmt(
-        "Ollama loaded `%s` with only %s tokens of runtime context, but Hermes "
+        "Ollama loaded `%s` with only %s tokens of runtime context, but Slermes "
         "needs at least %s tokens for reliable tool use.\n\n"
         "Increase the Ollama context for this model and restart/reload the model before trying "
-        "again. A known-good starting point is 65,536 tokens. In Hermes config, set "
+        "again. A known-good starting point is 65,536 tokens. In Slermes config, set "
         "`model.ollama_num_ctx: 65536` (and `model.context_length: 65536` if you also override the "
         "displayed model context). If you manage the model through an Ollama Modelfile, set "
         "`PARAMETER num_ctx 65536` there instead.",

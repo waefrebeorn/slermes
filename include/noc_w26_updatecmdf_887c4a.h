@@ -1,6 +1,6 @@
 /*
  * noc_w26_updatecmdf_887c4a.h - C surface for upstream
- * hermes_cli/update_cmd_fleet_unit_budget.py (gate w26_updatecmdf_887c4a).
+ * slermes_cli/update_cmd_fleet_unit_budget.py (gate w26_updatecmdf_887c4a).
  *
  * systemd unit timing budgets for the update's gateway restarts: how long a
  * restart client waits (the unit's stop + start budgets) and how long an
@@ -13,7 +13,7 @@
 #define NOC_W26_UPDATECMDF_887C4A_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

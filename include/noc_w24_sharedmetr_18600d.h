@@ -1,6 +1,6 @@
 /*
  * noc_w24_sharedmetr_18600d.h - C surface for upstream
- * hermes_cli/web_routers/shared_metrics.py (gate w24_sharedmetr_18600d).
+ * slermes_cli/web_routers/shared_metrics.py (gate w24_sharedmetr_18600d).
  *
  * The dashboard's first-run shared-metrics offer, ported as the values it
  * decides: the request model's field validation (``ConsentAnswer``), the
@@ -14,7 +14,7 @@
 #define W24_SHAREDMETR_18600D_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

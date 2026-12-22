@@ -1,5 +1,5 @@
 /*
- * register.c -- real C11 port of the declarative surface of upstream Hermes
+ * register.c -- real C11 port of the declarative surface of upstream Slermes
  * plugins/platforms/qqbot/register.py.
  *
  * PoP: w21_register_55dd31_is_connected @ plugins/platforms/qqbot/register.py:is_connected
@@ -13,7 +13,7 @@
  * `standalone_send` (REST sender) and `register` itself (live PluginContext,
  * QQAdapter, gateway_env bridge) stay upstream.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_register_55dd31.h"
 
 #include <stdio.h>
@@ -127,7 +127,7 @@ json_t *w21_register_55dd31_register_meta(void) {
     json_set(meta, "emoji", json_string("\xf0\x9f\x90\xa7"));
     json_set(meta, "docs_url", json_string("https://q.qq.com"));
     json_set(meta, "dashboard_description",
-             json_string("Connect Hermes to a QQ Bot from the QQ Open Platform."));
+             json_string("Connect Slermes to a QQ Bot from the QQ Open Platform."));
     json_append(required, json_string("QQ_APP_ID"));
     json_append(required, json_string("QQ_CLIENT_SECRET"));
     json_set(meta, "required_env", required);

@@ -1,5 +1,5 @@
 /*
- * process_transport.c - real C11 port of upstream Hermes agent/process_transport.py.
+ * process_transport.c - real C11 port of upstream Slermes agent/process_transport.py.
  *
  * PoP: w9_processtran_ea08b8_is_local_server  @ agent/process_transport.py:is_local_server
  * PoP: w9_processtran_ea08b8_waits_like_local @ agent/process_transport.py:waits_like_local
@@ -9,7 +9,7 @@
  * the oracle seeds them from the fixture and C reproduces this module's own
  * boolean composition over the same inputs.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w9_processtran_ea08b8.h"
 #include <string.h>
 

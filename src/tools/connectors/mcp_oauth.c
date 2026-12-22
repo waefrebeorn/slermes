@@ -1,5 +1,5 @@
 /*
- * mcp_oauth.c — C home for upstream Hermes tools/connectors/mcp_oauth.py.
+ * mcp_oauth.c — C home for upstream Slermes tools/connectors/mcp_oauth.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: tools_connectors_mcp_oauth_pending @ tools/connectors/mcp_oauth.py:<module>

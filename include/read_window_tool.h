@@ -13,12 +13,12 @@
  *   typedef int (*read_window_below_cb)(void *ctx, char **out, char **err);
  *     - returns 0: *out = raw answer (malloc'd, caller frees)
  *     - returns -1: bridge raised; *err = exception text (malloc'd)
- *   A NULL callback means "not running inside the Hermes desktop app",
+ *   A NULL callback means "not running inside the Slermes desktop app",
  *   exactly like Python's callback=None.
  */
 
-#ifndef HERMES_READ_WINDOW_TOOL_H
-#define HERMES_READ_WINDOW_TOOL_H
+#ifndef SLERMES_READ_WINDOW_TOOL_H
+#define SLERMES_READ_WINDOW_TOOL_H
 
 #include <stdbool.h>
 
@@ -33,7 +33,7 @@ typedef int (*read_window_below_cb)(void *ctx, char **out, char **err);
 char *read_window_tool_error(const char *message);
 
 /* PoP: read_window_below_tool @ tools/read_window_tool.py:read_window_below_tool
- * Returns a malloc'd JSON string (the window underneath the Hermes window),
+ * Returns a malloc'd JSON string (the window underneath the Slermes window),
  * or a {"error": ...} JSON string on every failure path — never NULL. */
 char *read_window_below_tool(read_window_below_cb callback, void *ctx);
 
@@ -54,4 +54,4 @@ bool read_window_tool_register(void);
 }
 #endif
 
-#endif /* HERMES_READ_WINDOW_TOOL_H */
+#endif /* SLERMES_READ_WINDOW_TOOL_H */

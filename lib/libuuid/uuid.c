@@ -18,7 +18,7 @@
 #endif
 
 /* For UUID v5 we need SHA-1 — include libhash if available */
-#ifdef HERMES_HASH_H
+#ifdef SLERMES_HASH_H
 #  error "Do not include hash.h here — use forward decl to avoid header coupling"
 #endif
 

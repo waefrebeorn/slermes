@@ -3,8 +3,8 @@
  * Faithful C port of tools/memory_tool.py (MemoryStore + load_on_disk_store).
  *
  * Self-contained, opaque struct, minimal includes. Two stores:
- *   - "memory"  -> <HERMES_HOME>/memories/MEMORY.md
- *   - "user"    -> <HERMES_HOME>/memories/USER.md
+ *   - "memory"  -> <SLERMES_HOME>/memories/MEMORY.md
+ *   - "user"    -> <SLERMES_HOME>/memories/USER.md
  * Entries are separated by "\n§\n" (ENTRY_DELIMITER), may be multiline.
  *
  * Mid-session writes update files on disk immediately (durable) but the
@@ -16,11 +16,11 @@
  * library (mirrors Python's tools.threat_patterns import). Default: no scan.
  */
 
-#ifndef HERMES_MEMORY_STORE_H
-#define HERMES_MEMORY_STORE_H
+#ifndef SLERMES_MEMORY_STORE_H
+#define SLERMES_MEMORY_STORE_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -133,7 +133,7 @@ char *memory_tool_missing_old_text_error(memory_store_t *store,
 
 /* ---- live-tool wiring (singleton store + gate seam) ----------------
  * The "memory" tool is persistent: the store is loaded once from
- * <HERMES_HOME>/memories and reused across calls. The gate is injected by the
+ * <SLERMES_HOME>/memories and reused across calls. The gate is injected by the
  * wiring layer (tool_init.c) so this module stays self-contained. */
 memory_store_t *memory_tool_get_store(void);
 void memory_tool_set_store(memory_store_t *store);
@@ -143,4 +143,4 @@ void memory_tool_set_gate(memory_store_write_gate_t gate);
 }
 #endif
 
-#endif /* HERMES_MEMORY_STORE_H */
+#endif /* SLERMES_MEMORY_STORE_H */

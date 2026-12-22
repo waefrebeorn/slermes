@@ -6,7 +6,7 @@
  * PoP: w11_turnrecove_ba5e00_is_codex_token_expired @ agent/turn_recovery_codex.py:_is_codex_token_expired
  * PoP: w11_turnrecove_ba5e00_classify_codex_soft_failure @ agent/turn_recovery_codex.py:classify_codex_soft_failure
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w11_turnrecove_ba5e00.h"
 #include <ctype.h>
 #include <stdio.h>

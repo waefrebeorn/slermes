@@ -1,6 +1,6 @@
 /*
  * port_models_validate.h — public API for the model-validation port of
- * hermes_cli/models.py:validate_requested_model (+ ensure_lmstudio_model_loaded).
+ * slermes_cli/models.py:validate_requested_model (+ ensure_lmstudio_model_loaded).
  *
  * All external surface is INJECTED (HTTP transport, MoA-preset resolver,
  * catalog resolver) so the orchestration logic is faithfully testable
@@ -68,7 +68,7 @@ models_validate_result_t models_validate_requested_model(
     moa_presets_fn moa_resolve, void *moa_ctx,
     catalog_resolver_fn catalog_resolve, void *cat_ctx);
 
-/* PoP: mv_non_public_host @ hermes_cli/models_validate.py:_non_public_host.
+/* PoP: mv_non_public_host @ slermes_cli/models_validate.py:_non_public_host.
  * True when *host* is a user's own endpoint (loopback, LAN, single-label, or an
  * RFC1918/loopback IPv4 literal) rather than a vendor catalog host. */
 int mv_non_public_host(const char *host);

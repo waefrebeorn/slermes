@@ -6,8 +6,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <ctype.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── gateway/platforms/base.py: 22 missing functions ── */
 /* ── rest_revive3 seam infrastructure (bm) ───────────────────────────────
@@ -718,8 +718,8 @@ json_t *translate_docker_container_media_path(bm_io_t *io, json_t *in) {
         }
         json_free(wr);
     }
-    int cand_root_hermes = strncmp(candidate, "/root/.hermes", 13) == 0;
-    if (!has_root && !cand_root_hermes) {
+    int cand_root_slermes = strncmp(candidate, "/root/.slermes", 13) == 0;
+    if (!has_root && !cand_root_slermes) {
         json_t *args = json_object();
         json_set_hdr(args, "session_key", session_key);
         json_set_hdr(args, "leaf", "home");

@@ -16,7 +16,7 @@
  *
  * Seams, deliberately not ported: the bot object, the TelegramAdapter, the
  * httpx client and the Python process environment. resolve_notifications_mode
- * reads os.getenv and hermes_cli.config; here those two reads are the arguments
+ * reads os.getenv and slermes_cli.config; here those two reads are the arguments
  * ``env`` and ``cfg``, and the unknown-value logger.warning becomes the same
  * "important" answer.
  */

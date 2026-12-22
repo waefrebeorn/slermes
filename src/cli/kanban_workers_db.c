@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 #define KB_DEFAULT_FAILURE_LIMIT 2
 #define KB_RECLAIM_DEFER_GRACE_SECONDS 120

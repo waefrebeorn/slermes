@@ -1,5 +1,5 @@
 /*
- * notification_park.c — C home for upstream Hermes tui_gateway/notification_park.py.
+ * notification_park.c — C home for upstream Slermes tui_gateway/notification_park.py.
  *
  * PoP: w18_notificatio_e552e1_parkable @ tui_gateway/notification_park.py:_parkable
  * PoP: w18_notificatio_e552e1_is_progress @ tui_gateway/notification_park.py:_is_progress

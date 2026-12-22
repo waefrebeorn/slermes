@@ -1,5 +1,5 @@
 /*
- * verify_cmd.h — Port of hermes_cli/verify_cmd.py ("hermes verify").
+ * verify_cmd.h — Port of slermes_cli/verify_cmd.py ("slermes verify").
  *
  * Detects a project's run recipe and smoke-tests it. The heavy lifting
  * (recipe detection, phase execution, readiness poll, evidence ledger) lives
@@ -63,7 +63,7 @@ typedef struct {
 vc_result_t *vc_result_new(void);
 void vc_result_free(vc_result_t *r);
 
-/* CLI args (argparse surface of `hermes verify`) */
+/* CLI args (argparse surface of `slermes verify`) */
 typedef struct {
     const char *path;          /* getattr(args,"path",None) or "." */
     int path_ok;               /* root.is_dir() result (1 unless scripted) */
@@ -101,7 +101,7 @@ typedef struct verify_cmd_hooks {
     void *ctx;
 } verify_cmd_hooks_t;
 
-/* PoP: run_verify_command @ hermes_cli/verify_cmd.py — returns the CLI exit
+/* PoP: run_verify_command @ slermes_cli/verify_cmd.py — returns the CLI exit
  * code; prints to stdout/stderr exactly like the Python. */
 int verify_cmd_run_verify_command(const verify_cmd_args_t *args,
                                   const verify_cmd_hooks_t *hooks,

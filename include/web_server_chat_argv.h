@@ -1,7 +1,7 @@
 /*
  * web_server_chat_argv.h — chat PTY argv/env assembly + session descendant
  * resolution (faithful C11 port of _resolve_chat_argv, _resolve_profile_dir,
- * and _session_latest_descendant from hermes_cli/web_server.py).
+ * and _session_latest_descendant from slermes_cli/web_server.py).
  */
 #ifndef WEB_SERVER_CHAT_ARGV_H
 #define WEB_SERVER_CHAT_ARGV_H
@@ -20,7 +20,7 @@ char *ws_chat_resolve_profile_dir(const char *name, int *status, char **detail);
 json_t *ws_chat_session_latest_descendant(const char *db_path,
                                           const char *session_id);
 
-/* resolve_session_id (hermes_state.py): exact id, else unique-prefix.
+/* resolve_session_id (slermes_state.py): exact id, else unique-prefix.
  * malloc'd full id or NULL. */
 char *ws_chat_resolve_session_id(const char *db_path, const char *prefix);
 

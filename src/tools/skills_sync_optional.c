@@ -1,5 +1,5 @@
 /*
- * skills_sync_optional.c — C port of upstream Hermes tools/skills_sync_optional.py.
+ * skills_sync_optional.c — C port of upstream Slermes tools/skills_sync_optional.py.
  *
  * PoP: w14_skillssync_38160e_safe_rel_install_path @ tools/skills_sync_optional.py:_safe_rel_install_path
  * PoP: w14_skillssync_38160e_hub_lock_entries @ tools/skills_sync_optional.py:_hub_lock_entries
@@ -11,7 +11,7 @@
  * same decision tree can be exercised deterministically in C.
  */
 #include "noc_w14_skillssync_38160e.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

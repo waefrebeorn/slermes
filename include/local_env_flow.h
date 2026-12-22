@@ -16,8 +16,8 @@
  * recording monkeypatch stubs driving the LIVE Python with the same scripts.
  *
  * ── Models ──────────────────────────────────────────────────────────────────
- * proc:        {"pid": <int>, "_hermes_pgid": <int|null>,
- *               "_hermes_pgid_start": <fingerprint|null>, ...}
+ * proc:        {"pid": <int>, "_slermes_pgid": <int|null>,
+ *               "_slermes_pgid_start": <fingerprint|null>, ...}
  *              Absent keys model getattr(proc, name, None) == None. proc method
  *              calls (poll/wait/kill) are seams keyed by pid.
  * descendants: [{"pid": <int>}, ...] — the psutil children snapshot; each child's
@@ -93,9 +93,9 @@
  *                         str|null (value key kept even when null)
  *   secret_source_bootstrap_env  local_env_policy._secret_source_bootstrap_env
  *                         {}; [str,...]
- *   get_hermes_home_override  hermes_constants.get_hermes_home_override {};
+ *   get_slermes_home_override  slermes_constants.get_slermes_home_override {};
  *                         str|null (may raise)
- *   apply_subprocess_home_env hermes_constants.apply_subprocess_home_env {env};
+ *   apply_subprocess_home_env slermes_constants.apply_subprocess_home_env {env};
  *                         updates object|null (effect applied to env)
  *
  * String-valued seams are scripted with strings; env keys / path strings in

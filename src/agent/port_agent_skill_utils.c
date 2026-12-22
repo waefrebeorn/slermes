@@ -2,7 +2,7 @@
  * port_agent_skill_utils.c — C port of agent/skill_utils.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "path.h"
 #include "skill_utils.h"
 #include <stdio.h>
@@ -42,17 +42,17 @@ void cli_agent_skill_utils__raw_config_cache_clear(void)
 /* Read config.yaml with a shared mtime+size keyed cache. */
 char *cli_agent_skill_utils__load_raw_config(void)
 {
-    const char *config_path = getenv("HERMES_CONFIG_PATH");
+    const char *config_path = getenv("SLERMES_CONFIG_PATH");
     char path[1024];
     if (!config_path || !*config_path) {
-        /* Default: $HERMES_HOME/config.yaml */
-        const char *home = getenv("HERMES_HOME");
+        /* Default: $SLERMES_HOME/config.yaml */
+        const char *home = getenv("SLERMES_HOME");
         if (!home || !*home) {
             home = getenv("HOME");
             if (!home || !*home) {
                 return strdup("{}");
             }
-            snprintf(path, sizeof(path), "%s/.hermes/config.yaml", home);
+            snprintf(path, sizeof(path), "%s/.slermes/config.yaml", home);
             config_path = path;
         } else {
             snprintf(path, sizeof(path), "%s/config.yaml", home);
@@ -78,7 +78,7 @@ char *cli_agent_skill_utils__load_raw_config(void)
     /* Read config.yaml */
     FILE *f = fopen(config_path, "r");
     if (!f) {
-        hermes_log(LOG_DEBUG, "skill_utils", "Cannot read config: %s", config_path);
+        slermes_log(LOG_DEBUG, "skill_utils", "Cannot read config: %s", config_path);
         return strdup("{}");
     }
 
@@ -146,13 +146,13 @@ int cli_agent_skill_utils__is_external_skill_path(const char *path)
     char *candidate = cli_agent_skill_utils__resolve_for_skill_ownership(path);
     if (!candidate) return 0;
 
-    const char *config_path = getenv("HERMES_CONFIG_PATH");
+    const char *config_path = getenv("SLERMES_CONFIG_PATH");
     char cfgbuf[1024];
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char homebuf[1024];
     if (!home || !*home) {
         const char *h = getenv("HOME");
-        if (h && *h) { snprintf(homebuf, sizeof(homebuf), "%s/.hermes", h); home = homebuf; }
+        if (h && *h) { snprintf(homebuf, sizeof(homebuf), "%s/.slermes", h); home = homebuf; }
         else home = "";
     }
     if (!config_path || !*config_path) {

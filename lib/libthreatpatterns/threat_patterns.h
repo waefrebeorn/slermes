@@ -1,5 +1,5 @@
-#ifndef HERMES_THREAT_PATTERNS_H
-#define HERMES_THREAT_PATTERNS_H
+#ifndef SLERMES_THREAT_PATTERNS_H
+#define SLERMES_THREAT_PATTERNS_H
 
 /*
  * threat_patterns.h — Shared threat-pattern library for context scanning.
@@ -63,4 +63,4 @@ void threat_patterns_cleanup(void);
 }
 #endif
 
-#endif /* HERMES_THREAT_PATTERNS_H */
+#endif /* SLERMES_THREAT_PATTERNS_H */

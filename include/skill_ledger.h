@@ -62,11 +62,11 @@ const char *derive_actor(void);
 
 /* ── Paths + config gate ─────────────────────────────────────────────────── */
 
-/* Returns the ledger path: ~/.hermes/skills/.curator_ledger.jsonl
+/* Returns the ledger path: ~/.slermes/skills/.curator_ledger.jsonl
  * (static buffer, do not free). */
 const char *ledger_path(void);
 
-/* Returns the blobs dir: ~/.hermes/.curator_backups/blobs
+/* Returns the blobs dir: ~/.slermes/.curator_backups/blobs
  * (static buffer, do not free). */
 const char *blobs_dir(void);
 

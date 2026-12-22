@@ -1,6 +1,6 @@
 #ifndef NOC_W11_MEMORYCALL_6310DC_H
 #define NOC_W11_MEMORYCALL_6310DC_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of agent/memory_caller_scope.py (gate w11_memorycall_6310dc). */
 char   *w11_memorycall_6310dc_refused_tool_message(const char *tool_name);

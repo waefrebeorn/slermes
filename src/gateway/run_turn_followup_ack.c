@@ -1,5 +1,5 @@
 /*
- * run_turn_followup_ack.c — faithful C11 port of upstream Hermes
+ * run_turn_followup_ack.c — faithful C11 port of upstream Slermes
  * gateway/run_turn_followup_ack.py (gate w17_runturnfo_18196f).
  *
  * PoP: w17_runturnfo_18196f_followup_processing_hooks_apply @ gateway/run_turn_followup_ack.py:_followup_processing_hooks_apply

@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 /* PoP: w14_synthetict_f47965_synth_turn_armed @ tui_gateway/synthetic_turn.py:synth_turn_armed
- * env_value is the injected HERMES_ISO_CERTIFY_SYNTH_TURN value (Windows CRT env pitfall). */
+ * env_value is the injected SLERMES_ISO_CERTIFY_SYNTH_TURN value (Windows CRT env pitfall). */
 struct json_t *w14_synthetict_f47965_synth_turn_armed(const struct json_t *env_value);
 /* PoP: w14_synthetict_f47965_parse_spec @ tui_gateway/synthetic_turn.py:SyntheticHeavyAgent._parse_spec
  * defaults carries the injected _env_float/_env_int values. */

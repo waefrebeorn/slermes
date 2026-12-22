@@ -196,7 +196,7 @@ void provider_profile_free(provider_profile_t *p)
 static const char *profile_user_agent(void)
 {
     static char ua[64];
-    if (!ua[0]) snprintf(ua, sizeof(ua), "hermes-cli/%s", SLERMES_VERSION);
+    if (!ua[0]) snprintf(ua, sizeof(ua), "slermes-cli/%s", SLERMES_VERSION);
     return ua;
 }
 

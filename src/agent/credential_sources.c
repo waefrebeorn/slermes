@@ -9,9 +9,9 @@
 
 #include "credential_sources.h"
 #include "slermes_home.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -102,7 +102,7 @@ static bool clear_auth_store_provider(const char *provider) {
     if (!provider || !*provider) return false;
 
     /* SLERMES IDENTITY: auth.json lives in the slermes root,
-     * never in the Python project's ~/.hermes. */
+     * never in the Python project's ~/.slermes. */
     const char *cred_root = getenv("SLERMES_HOME");
     if (!cred_root || !cred_root[0]) cred_root = slermes_home();
     if (!cred_root || !cred_root[0]) cred_root = getenv("HOME");
@@ -330,7 +330,7 @@ static removal_result_t remove_env_source(const char *provider, const char *sour
     bool env_in_process = (val && *val);
 
     /* Check if var is in .env file — slermes identity: .env lives
-     * in the slermes root, never in the Python project's ~/.hermes. */
+     * in the slermes root, never in the Python project's ~/.slermes. */
     bool env_in_dotenv = false;
     const char *root = getenv("SLERMES_HOME");
     if (!root || !root[0]) root = slermes_home();
@@ -370,9 +370,9 @@ static removal_result_t remove_env_source(const char *provider, const char *sour
             "Note: %s is still set in your shell environment (not in ~/.slermes/.env).", env_var);
         removal_result_add_hint(&result, hint);
         removal_result_add_hint(&result,
-            "  Unset it there (shell profile, systemd EnvironmentFile, launchd plist, etc.) or it will keep being visible to Hermes.");
+            "  Unset it there (shell profile, systemd EnvironmentFile, launchd plist, etc.) or it will keep being visible to Slermes.");
         snprintf(hint, sizeof(hint),
-            "  The pool entry is now suppressed — Hermes will ignore %s until you run `hermes auth add %s`.",
+            "  The pool entry is now suppressed — Slermes will ignore %s until you run `slermes auth add %s`.",
             env_var, provider);
         removal_result_add_hint(&result, hint);
     } else {
@@ -392,12 +392,12 @@ static removal_result_t remove_claude_code(const char *provider, const char *sou
     removal_result_init(&result);
     removal_result_add_hint(&result, "Suppressed claude_code credential — it will not be re-seeded.");
     removal_result_add_hint(&result, "Note: Claude Code credentials still live in ~/.claude/.credentials.json");
-    removal_result_add_hint(&result, "Run `hermes auth add anthropic` to re-enable if needed.");
+    removal_result_add_hint(&result, "Run `slermes auth add anthropic` to re-enable if needed.");
     return result;
 }
 
-/* Port of Python agent/credential_sources.py:_remove_hermes_pkce(). */
-static removal_result_t remove_hermes_pkce(const char *provider, const char *source) {
+/* Port of Python agent/credential_sources.py:_remove_slermes_pkce(). */
+static removal_result_t remove_slermes_pkce(const char *provider, const char *source) {
     (void)provider; (void)source;
     removal_result_t result;
     removal_result_init(&result);
@@ -413,7 +413,7 @@ static removal_result_t remove_hermes_pkce(const char *provider, const char *sou
 
     if (access(path, F_OK) == 0) {
         if (unlink(path) == 0) {
-            removal_result_add_cleaned(&result, "Cleared Hermes Anthropic OAuth credentials");
+            removal_result_add_cleaned(&result, "Cleared Slermes Anthropic OAuth credentials");
         } else {
             char hint[512];
             snprintf(hint, sizeof(hint), "Could not delete %s", path);
@@ -452,7 +452,7 @@ static removal_result_t remove_xai_oauth(const char *provider, const char *sourc
         removal_result_add_cleaned(&result, msg);
     }
     removal_result_add_hint(&result,
-        "Run `hermes model` → xAI Grok OAuth (SuperGrok / Premium+) to re-authenticate if needed.");
+        "Run `slermes model` → xAI Grok OAuth (SuperGrok / Premium+) to re-authenticate if needed.");
 
     return result;
 }
@@ -472,7 +472,7 @@ static removal_result_t remove_codex_device_code(const char *provider, const cha
     suppress_credential_source(provider, "device_code");
     removal_result_add_hint(&result, "Suppressed openai-codex device_code source — it will not be re-seeded.");
     removal_result_add_hint(&result, "Note: Codex CLI credentials still live in ~/.codex/auth.json");
-    removal_result_add_hint(&result, "Run `hermes auth add openai-codex` to re-enable if needed.");
+    removal_result_add_hint(&result, "Run `slermes auth add openai-codex` to re-enable if needed.");
 
     return result;
 }
@@ -484,7 +484,7 @@ static removal_result_t remove_qwen_cli(const char *provider, const char *source
     removal_result_init(&result);
     removal_result_add_hint(&result, "Suppressed qwen-cli credential — it will not be re-seeded.");
     removal_result_add_hint(&result, "Note: Qwen CLI credentials still live in ~/.qwen/oauth_creds.json");
-    removal_result_add_hint(&result, "Run `hermes auth add qwen-oauth` to re-enable if needed.");
+    removal_result_add_hint(&result, "Run `slermes auth add qwen-oauth` to re-enable if needed.");
     return result;
 }
 
@@ -501,7 +501,7 @@ static removal_result_t remove_copilot_gh(const char *provider, const char *sour
 
     removal_result_add_hint(&result, "Suppressed all copilot token sources (gh_cli + env vars) — they will not be re-seeded.");
     removal_result_add_hint(&result, "Note: Your gh CLI / shell environment is unchanged.");
-    removal_result_add_hint(&result, "Run `hermes auth add copilot` to re-enable if needed.");
+    removal_result_add_hint(&result, "Run `slermes auth add copilot` to re-enable if needed.");
 
     return result;
 }
@@ -583,11 +583,11 @@ void credential_sources_init(void) {
         .description = "~/.claude/.credentials.json"
     });
 
-    /* Hermes PKCE */
+    /* Slermes PKCE */
     credential_sources_register(&(removal_step_t){
         .provider = "anthropic",
-        .source_id = "hermes_pkce",
-        .remove_fn = remove_hermes_pkce,
+        .source_id = "slermes_pkce",
+        .remove_fn = remove_slermes_pkce,
         .description = "~/.slermes/.anthropic_oauth.json"
     });
 
@@ -652,6 +652,6 @@ int agent_credential_sources_u_remove_xai_oauth_device_code(const char *arg) {
     int state = tab && tab[1] == '1';
     if (!state) { printf("removal skipped\n"); return 0; }
     if (arg[0] == '1') printf("Cleared xai-oauth OAuth tokens from auth store\n");
-    printf("Run `hermes model` → xAI Grok OAuth (SuperGrok / Premium+) to re-authenticate if needed.\n");
+    printf("Run `slermes model` → xAI Grok OAuth (SuperGrok / Premium+) to re-authenticate if needed.\n");
     return 0;
 }

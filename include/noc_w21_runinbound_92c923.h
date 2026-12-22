@@ -1,7 +1,7 @@
 #ifndef NOC_W21_RUNINBOUND_92C923_H
 #define NOC_W21_RUNINBOUND_92C923_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -38,7 +38,7 @@ char *w21_runinbound_92c923_rate_limited(void);
  * `neutralize_untrusted_inline_text(user_name, 64)`, sigil strip, then the
  * owner notice with the platform's allowlist env hint. */
 char *w21_runinbound_92c923_owner_hint(const char *platform_name, const char *user_id,
-                                       const char *user_name, const char *hermes_home);
+                                       const char *user_name, const char *slermes_home);
 
 /* PoP: w21_runinbound_92c923_first_time @ gateway/run_inbound_unauthorized.py:UnauthorizedOwnerNotifier.first_time
  * One drop against a persisted LRU order: `state` is the seen list as

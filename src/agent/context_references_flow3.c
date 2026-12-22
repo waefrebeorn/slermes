@@ -1090,19 +1090,19 @@ static bool cr3_deny_under(const char *p, const char *base) {
     return strncmp(p, base, n) == 0 && (p[n] == '\0' || p[n] == '/');
 }
 static json_t *cr3_ensure_path_allowed(cr3_seams_t *sp, const char *path,
-                                       const json_t *constants, const char *home_in, const char *hermes_in) {
-    /* live: Path(expanduser("~")).resolve(), get_hermes_home().resolve() */
+                                       const json_t *constants, const char *home_in, const char *slermes_in) {
+    /* live: Path(expanduser("~")).resolve(), get_slermes_home().resolve() */
     json_t *ha = json_object(); cr3_set_str(ha, "path", home_in);
     json_t *hr = cr3_call(sp, "resolve_path", ha);
     if (cr3_is_raise(hr)) return hr;
     const char *home = cr3_sval(hr);
-    json_t *hb = json_object(); cr3_set_str(hb, "path", hermes_in);
+    json_t *hb = json_object(); cr3_set_str(hb, "path", slermes_in);
     json_t *hres = cr3_call(sp, "resolve_path", hb);
     if (cr3_is_raise(hres)) { json_free(hr); return hres; }
-    const char *hermes_home = cr3_sval(hres);
-    /* seed-sensitive home files / hermes dirs / credential dirs come from `constants`. */
+    const char *slermes_home = cr3_sval(hres);
+    /* seed-sensitive home files / slermes dirs / credential dirs come from `constants`. */
     const json_t *sf = json_obj_get(constants, "sensitive_home_files");
-    const json_t *sh = json_obj_get(constants, "sensitive_hermes_dirs");
+    const json_t *sh = json_obj_get(constants, "sensitive_slermes_dirs");
     const json_t *cd = json_obj_get(constants, "credential_dirs");
     /* blocked_exact keys */
     json_t *exact = json_array();
@@ -1110,14 +1110,14 @@ static json_t *cr3_ensure_path_allowed(cr3_seams_t *sp, const char *path,
         char *p = cr3_path_join(home, cr3_sval(json_get(sf, i)));
         json_append(exact, json_string(p)); free(p);
     }
-    { char *p = cr3_path_join(hermes_home, ".env"); json_append(exact, json_string(p)); free(p); }
+    { char *p = cr3_path_join(slermes_home, ".env"); json_append(exact, json_string(p)); free(p); }
     json_t *dirs = json_array();
     if (cr3_is_arr(cd)) for (size_t i = 0; i < cd->c.count; i++) {
         char *p = cr3_path_join(home, cr3_sval(json_get(cd, i)));
         json_append(dirs, json_string(p)); free(p);
     }
     if (cr3_is_arr(sh)) for (size_t i = 0; i < sh->c.count; i++) {
-        char *p = cr3_path_join(hermes_home, cr3_sval(json_get(sh, i)));
+        char *p = cr3_path_join(slermes_home, cr3_sval(json_get(sh, i)));
         json_append(dirs, json_string(p)); free(p);
     }
     const char *pk = path ? path : "";
@@ -1126,7 +1126,7 @@ static json_t *cr3_ensure_path_allowed(cr3_seams_t *sp, const char *path,
             return cr3_raise("ValueError", "path is a sensitive credential file and cannot be attached");
     for (size_t i = 0; i < dirs->c.count; i++)
         if (cr3_deny_under(pk, cr3_sval(json_get(dirs, i))))
-            return cr3_raise("ValueError", "path is a sensitive credential or internal Hermes path and cannot be attached");
+            return cr3_raise("ValueError", "path is a sensitive credential or internal Slermes path and cannot be attached");
     /* get_read_block_error(path) seam: try ValueError->raise; Exception->fail-closed */
     json_t *ba = json_object(); cr3_set_str(ba, "path", pk);
     json_t *blk = cr3_call(sp, "read_block", ba);
@@ -1144,7 +1144,7 @@ static json_t *cr3_ensure_path_allowed(cr3_seams_t *sp, const char *path,
     json_free(blk);
     json_free(exact); json_free(dirs);
     if (blocked)
-        return cr3_raise("ValueError", "path is a sensitive credential or internal Hermes path and cannot be attached");
+        return cr3_raise("ValueError", "path is a sensitive credential or internal Slermes path and cannot be attached");
     return NULL;
 }
 

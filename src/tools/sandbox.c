@@ -62,12 +62,12 @@ void sandbox_init(void) {
      * "C:\\Users\\..." paths the Windows APIs produce -- every sandboxed file operation refused. */
     const char *home = getenv("USERPROFILE");
     if (!home || !*home) home = getenv("HOME");
-    /* A stripped environment leaves both empty (see hermes_user_home): ask Windows. Without this
+    /* A stripped environment leaves both empty (see slermes_user_home): ask Windows. Without this
      * the allowlist held nothing and every file_batch answered "Source path not allowed". */
     static char home_buf[SB_PATH_MAX];
     if (!home || !*home || home[0] == '/') {
-        extern void hermes_user_home(char *, size_t);
-        hermes_user_home(home_buf, sizeof(home_buf));
+        extern void slermes_user_home(char *, size_t);
+        slermes_user_home(home_buf, sizeof(home_buf));
         home = home_buf;
     }
 #else
@@ -471,9 +471,9 @@ bool is_safe_path(const char *path) {
     /* Path doesn't exist yet (write/create) — fallback to static checks */
     /* Block absolute paths outside home */
     {
-        extern void hermes_user_home(char *, size_t);
+        extern void slermes_user_home(char *, size_t);
         char homebuf[1024];
-        hermes_user_home(homebuf, sizeof(homebuf));
+        slermes_user_home(homebuf, sizeof(homebuf));
         if (path[0] == '/' && strncmp(path, homebuf, strlen(homebuf)) != 0) {
             /* Allow temp dir and common paths */
             if (!path_under_root(path, slermes_temp_dir_cached()) && strncmp(path, "/dev/", 5) != 0)

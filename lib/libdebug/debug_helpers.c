@@ -59,7 +59,7 @@ static void get_timestamp(char *buf, size_t buf_size)
 void debug_session_init(debug_session_t *session,
                          const char *tool_name,
                          const char *env_var,
-                         const char *hermes_home)
+                         const char *slermes_home)
 {
     if (!session) return;
 
@@ -79,9 +79,9 @@ void debug_session_init(debug_session_t *session,
         generate_uuid(session->session_id, sizeof(session->session_id));
         get_timestamp(session->start_time, sizeof(session->start_time));
 
-        if (hermes_home) {
+        if (slermes_home) {
             snprintf(session->log_dir, sizeof(session->log_dir),
-                     "%s/logs", hermes_home);
+                     "%s/logs", slermes_home);
             mkdir(session->log_dir, 0755);
         }
     }
@@ -117,15 +117,15 @@ void debug_session_log_call(debug_session_t *session,
 }
 
 void debug_session_save(debug_session_t *session,
-                         const char *hermes_home)
+                         const char *slermes_home)
 {
     if (!session || !session->enabled) return;
 
     char log_path[1024];
-    if (hermes_home) {
+    if (slermes_home) {
         snprintf(log_path, sizeof(log_path),
                  "%s/logs/%s_debug_%s.json",
-                 hermes_home, session->tool_name, session->session_id);
+                 slermes_home, session->tool_name, session->session_id);
     } else if (session->log_dir[0]) {
         snprintf(log_path, sizeof(log_path),
                  "%s/%s_debug_%s.json",

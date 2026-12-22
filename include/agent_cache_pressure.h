@@ -10,7 +10,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"   /* json_t / json_* (via libjson) */
+#include "slermes_json.h"   /* json_t / json_* (via libjson) */
 
 #ifdef __cplusplus
 extern "C" {

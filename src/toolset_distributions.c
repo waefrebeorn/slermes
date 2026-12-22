@@ -1,5 +1,5 @@
 /*
- * toolset_distributions.c — faithful C11 port of upstream Hermes
+ * toolset_distributions.c — faithful C11 port of upstream Slermes
  * toolset_distributions.py (gate w5_toolsetdist_3d9ebc).
  *
  * PoP: w5_toolsetdist_3d9ebc_get_distribution @ toolset_distributions.py:get_distribution
@@ -12,7 +12,7 @@
  * the port stays deterministic and diffable.
  */
 #include "noc_w5_toolsetdist_3d9ebc.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -196,7 +196,7 @@ struct json_t *w5_toolsetdist_3d9ebc_sample(const char *name,
 }
 
 /* PoP: ts_validate_toolset_json @ toolsets.py:validate_toolset */
-/* fx = {"name": str, "plugin_names": [str], "registry_aliases": [str], "hermes_get_toolset_found": bool} */
+/* fx = {"name": str, "plugin_names": [str], "registry_aliases": [str], "slermes_get_toolset_found": bool} */
 bool ts_validate_toolset_json(const json_t *fx) {
     const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "name") : NULL;
     const char *name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
@@ -205,16 +205,16 @@ bool ts_validate_toolset_json(const json_t *fx) {
         "bot_room", "browser", "catalog", "clarify", "code_execution", "coding",
         "computer_use", "connections", "context_engine", "cronjob", "debugging",
         "delegation", "desktop_ui", "discord", "discord_admin", "file",
-        "hermes-acp", "hermes-api-server", "hermes-bluebubbles", "hermes-cli",
-        "hermes-cron", "hermes-discord", "hermes-email", "hermes-gateway",
-        "hermes-matrix", "hermes-mattermost", "hermes-signal", "hermes-slack",
-        "hermes-sms", "hermes-telegram", "hermes-webhook", "hermes-whatsapp",
+        "slermes-acp", "slermes-api-server", "slermes-bluebubbles", "slermes-cli",
+        "slermes-cron", "slermes-discord", "slermes-email", "slermes-gateway",
+        "slermes-matrix", "slermes-mattermost", "slermes-signal", "slermes-slack",
+        "slermes-sms", "slermes-telegram", "slermes-webhook", "slermes-whatsapp",
         "image_gen", "kanban", "memory", "onboarding", "project", "safe",
         "search", "session_search", "skills", "terminal", "todo", "tts",
         "video", "video_gen", "vision", "web", "x_search", NULL};
     for (int i = 0; CORE[i]; i++)
         if (strcmp(name, CORE[i]) == 0) return true;
-    if (strcmp(name, "hermes-qqbot") == 0 || strcmp(name, "hermes-weixin") == 0)
+    if (strcmp(name, "slermes-qqbot") == 0 || strcmp(name, "slermes-weixin") == 0)
         return true;
     const json_t *pn = fx ? json_obj_get(fx, "plugin_names") : NULL;
     if (pn && pn->type == JSON_ARRAY) {
@@ -232,8 +232,8 @@ bool ts_validate_toolset_json(const json_t *fx) {
                 strcmp(name, it->str_val) == 0) return true;
         }
     }
-    const json_t *hf = fx ? json_obj_get(fx, "hermes_get_toolset_found") : NULL;
+    const json_t *hf = fx ? json_obj_get(fx, "slermes_get_toolset_found") : NULL;
     bool found = hf && hf->type == JSON_BOOL && hf->bool_val;
-    if (strncmp(name, "hermes-", 7) == 0 && found) return true;
+    if (strncmp(name, "slermes-", 7) == 0 && found) return true;
     return false;
 }

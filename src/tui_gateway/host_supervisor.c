@@ -42,7 +42,7 @@ json_t *w15_hostsuperv_6cf43d_validate_hello(int hello_present,
     const char *gh = hello_home ? hello_home : "";
     if (*gh && strcmp(gh, eh)) {
         char buf[1024];
-        snprintf(buf, sizeof(buf), "compute host HERMES_HOME mismatch: %s != %s", gh, eh);
+        snprintf(buf, sizeof(buf), "compute host SLERMES_HOME mismatch: %s != %s", gh, eh);
         return json_string(buf);
     }
     const char *gs = hello_sha ? hello_sha : "";

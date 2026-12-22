@@ -1,5 +1,5 @@
 /*
- * platform_env.c — faithful C11 port of upstream Hermes gateway/platform_env.py.
+ * platform_env.c — faithful C11 port of upstream Slermes gateway/platform_env.py.
  *
  * PoP: w7_platformenv_955637_csv_list @ gateway/platform_env.py:csv_list
  * PoP: w7_platformenv_955637_strip_slash @ gateway/platform_env.py:strip_slash
@@ -9,7 +9,7 @@
  * PoP: w7_platformenv_955637_mention_patterns @ gateway/platform_env.py:mention_patterns
  * PoP: w7_platformenv_955637_env_first @ gateway/platform_env.py:env_first
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w7_platformenv_955637.h"
 #include <ctype.h>

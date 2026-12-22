@@ -3,7 +3,7 @@
  *
  * User-initiated edit/delete for journey nodes (learned skills + memories).
  * Maps a node id back to its on-disk home and performs the mutation, shared
- * by the CLI (`hermes journey delete|edit`), the TUI `/journey` overlay, and
+ * by the CLI (`slermes journey delete|edit`), the TUI `/journey` overlay, and
  * the desktop GUI (REST). Pure C port; reuses libskillusage (archive/pin),
  * the learning_graph memory_cards reader, and standard POSIX I/O — mirroring
  * the Python module's reliance on skill_usage / _memory_cards / MemoryStore.

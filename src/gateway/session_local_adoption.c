@@ -1,5 +1,5 @@
 /*
- * session_local_adoption.c — C home for upstream Hermes
+ * session_local_adoption.c — C home for upstream Slermes
  * gateway/session_local_adoption.py.
  *
  * PoP: w18_sessionloc_866cb3_binding @ gateway/session_local_adoption.py:_binding
@@ -10,7 +10,7 @@
  */
 #include "noc_w18_sessionloc_866cb3.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

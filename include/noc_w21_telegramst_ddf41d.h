@@ -15,7 +15,7 @@
 #ifndef NOC_W21_TELEGRAMST_DDF41D_H
 #define NOC_W21_TELEGRAMST_DDF41D_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

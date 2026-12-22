@@ -1,14 +1,14 @@
 /*
- * scheduler_gateway_gate.c — C port of upstream Hermes cron/scheduler_gateway_gate.py.
+ * scheduler_gateway_gate.c — C port of upstream Slermes cron/scheduler_gateway_gate.py.
  *
  * PoP: w14_schedulerg_cccc6c_gateway_unavailable @ cron/scheduler_gateway_gate.py:_gateway_unavailable
  * PoP: w14_schedulerg_cccc6c_refuse_jobs @ cron/scheduler_gateway_gate.py:refuse_agent_jobs_without_gateway
  *
- * The env read (HERMES_TUI_GATEWAY_URL) and discover_gateway_endpoint() are
+ * The env read (SLERMES_TUI_GATEWAY_URL) and discover_gateway_endpoint() are
  * injected seams: the fixture supplies env_value / state / reason_code.
  */
 #include "noc_w14_schedulerg_cccc6c.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -17,8 +17,8 @@
 
 #define DOWN_HINT \
     "the gateway is not running, so agent jobs cannot fire; they run at the next " \
-    "tick once it is up. Start it with `hermes gateway start` " \
-    "(or `hermes gateway install` for a service)."
+    "tick once it is up. Start it with `slermes gateway start` " \
+    "(or `slermes gateway install` for a service)."
 
 /* Python str.strip() for the ASCII whitespace this gate cares about. */
 static int blank(const char *s) {
@@ -38,17 +38,17 @@ const char *w14_schedulerg_cccc6c_gateway_unavailable(const char *env_value,
         size_t n = strlen(state);
         if (reason_code && *reason_code) n += strlen(reason_code) + 3;
         n += strlen(", so agent jobs cannot fire; they run at the next tick once it is ready. "
-                    "Check it with `hermes gateway status`.") + 16;
+                    "Check it with `slermes gateway status`.") + 16;
         if (n < sizeof(buf)) {
             if (reason_code && *reason_code)
                 snprintf(buf, sizeof buf,
                     "the gateway is %s (%s), so agent jobs cannot fire; they run at the next "
-                    "tick once it is ready. Check it with `hermes gateway status`.",
+                    "tick once it is ready. Check it with `slermes gateway status`.",
                     state, reason_code);
             else
                 snprintf(buf, sizeof buf,
                     "the gateway is %s, so agent jobs cannot fire; they run at the next tick "
-                    "once it is ready. Check it with `hermes gateway status`.", state);
+                    "once it is ready. Check it with `slermes gateway status`.", state);
             return buf;
         }
     }

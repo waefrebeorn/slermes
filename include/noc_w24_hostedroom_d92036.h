@@ -12,7 +12,7 @@
 #define W24_HOSTEDROOM_D92036_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -6,7 +6,7 @@
  * PoP: w16_contextdef_baf639_was_context_defaulted @ agent/context_default_record.py:was_context_defaulted
  * PoP: w16_contextdef_baf639_record_resolution @ agent/context_default_record.py:records_context_defaults
  *
- * Python reads hermes_constants.hermes_home_key() and thread-local contextvars;
+ * Python reads slermes_constants.slermes_home_key() and thread-local contextvars;
  * both are injected here as explicit seams (profile_home, outer_present, flag).
  * The record bookkeeping (str().strip().rstrip('/') key normalisation, the 512
  * cap/clear, the pop-on-no-default) is ported verbatim.

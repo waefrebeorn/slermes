@@ -5,7 +5,7 @@
  *
  * A refusal is represented as {"__raise__":"AuthorityRefusal","reason":"invalid_params"}.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w9_sessionsurf_b02f14.h"
 #include <stdio.h>
 #include <stdlib.h>

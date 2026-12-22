@@ -9,10 +9,10 @@
  * a masked unlock prompt owned by the surface, and are not registered: a tool that offers a verb it
  * cannot perform teaches the model to trust a lie.
  */
-#ifndef HERMES_BROWSER_VAULT_H
-#define HERMES_BROWSER_VAULT_H
+#ifndef SLERMES_BROWSER_VAULT_H
+#define SLERMES_BROWSER_VAULT_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Registry handler: args {"action": "list"|"fill", "handle"?, "password"?, "page_origin"?}.
  * Returns a malloc'd JSON string (caller frees). */
@@ -26,4 +26,4 @@ char *browser_vault_tool(const char *args_json, const char *task_id);
 json_t *browser_vault_fill(const char *base, const char *handle, const char *password_override,
                            const char *origin_override);
 
-#endif /* HERMES_BROWSER_VAULT_H */
+#endif /* SLERMES_BROWSER_VAULT_H */

@@ -1,5 +1,5 @@
 /*
- * ws.c — C home for upstream Hermes tui_gateway/ws.py
+ * ws.c — C home for upstream Slermes tui_gateway/ws.py
  * Gate: w5_ws_735c83
  *
  * PoP: w5_ws_735c83_peer_label @ tui_gateway/ws.py:_ws_peer_label
@@ -12,7 +12,7 @@
  * loop, socket writes and thread/loop handoff stay in the Python transport.
  */
 #include "noc_w5_ws_735c83.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

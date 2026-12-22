@@ -1,5 +1,5 @@
 /*
- * run_turn_prepare.c — C home for upstream Hermes gateway/run_turn_prepare.py.
+ * run_turn_prepare.c — C home for upstream Slermes gateway/run_turn_prepare.py.
  *
  * PoP: w10_runturnpr_6928a3_session_override_snapshot @ gateway/run_turn_prepare.py:_session_override_snapshot
  * PoP: w10_runturnpr_6928a3_recover_or_remember_model @ gateway/run_turn_prepare.py:_recover_or_remember_model
@@ -9,7 +9,7 @@
  * (state_last / star_last) instead of a live SessionStore.
  */
 #include "noc_w10_runturnpr_6928a3.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

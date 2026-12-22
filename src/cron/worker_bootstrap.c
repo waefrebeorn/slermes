@@ -1,4 +1,4 @@
-/* worker_bootstrap.c — C home for upstream Hermes cron/worker_bootstrap.py.
+/* worker_bootstrap.c — C home for upstream Slermes cron/worker_bootstrap.py.
  *
  * PoP: w7_workerboots_worker_bootstrap_ex @ cron/worker_bootstrap.py:worker_bootstrap
  * The marker gate is the whole decision: PM's activate_dependencies (with its lease)
@@ -6,12 +6,12 @@
  * env value is injected through the _ex seam instead of mutating the CRT environment.
  */
 #include "noc_w7_workerboots_fdb251.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <string.h>
 
-/* cron/worker_bootstrap.py: WORKER_MARKER = "_HERMES_CRON_WORKER_BOOT" */
-static const char *const WORKER_MARKER = "_HERMES_CRON_WORKER_BOOT";
+/* cron/worker_bootstrap.py: WORKER_MARKER = "_SLERMES_CRON_WORKER_BOOT" */
+static const char *const WORKER_MARKER = "_SLERMES_CRON_WORKER_BOOT";
 
 /* Python passes Path(project_root_str()) into activate_dependencies. Mirror
  * pathlib's Windows string form: "/" -> "\\", collapse separators, drop "."

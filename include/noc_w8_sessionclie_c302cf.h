@@ -5,7 +5,7 @@
  * Public C API for the port of gateway/session_client.py (gate w8_sessionclie_c302cf).
  * All exported symbols are sessionclie_-prefixed to avoid collisions.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: sessionclie_client_problem @ gateway/session_client.py:client_problem
  * Returns the validation error string, or JSON null when the label is valid. */

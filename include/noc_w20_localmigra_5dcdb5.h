@@ -1,7 +1,7 @@
 #ifndef NOC_W20_LOCALMIGRA_5DCDB5_H
 #define NOC_W20_LOCALMIGRA_5DCDB5_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

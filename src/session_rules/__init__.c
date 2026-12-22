@@ -1,12 +1,12 @@
 /*
- * __init__.c — C home for upstream Hermes session_rules/__init__.py.
+ * __init__.c — C home for upstream Slermes session_rules/__init__.py.
  * PoP: w8_init_8bc62e_doc @ session_rules/__init__.py:__doc__
  * PoP: w8_init_8bc62e_public_names @ session_rules/__init__.py:<module>
  * PoP: w8_init_8bc62e_has_symbol @ session_rules/__init__.py:<module>
  * PoP: w8_init_8bc62e_is_package @ session_rules/__init__.py:<module>
  */
 #include "noc_w8_init_8bc62e.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 const char *w8_init_8bc62e_doc(void) {

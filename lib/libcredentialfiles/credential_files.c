@@ -122,7 +122,7 @@ bool credfiles_register_file(const char *relative_path,
     if (!relative_path || !*relative_path)
         return false;
 
-    const char *base = container_base ? container_base : "/root/.hermes";
+    const char *base = container_base ? container_base : "/root/.slermes";
 
     /* Reject absolute paths */
     if (_path_is_absolute(relative_path))
@@ -132,14 +132,14 @@ bool credfiles_register_file(const char *relative_path,
     if (contains_path_traversal(relative_path))
         return false;
 
-    /* Resolve HERMES_HOME */
-    const char *hermes_home = credfiles_get_hermes_home();
-    if (!hermes_home)
+    /* Resolve SLERMES_HOME */
+    const char *slermes_home = credfiles_get_slermes_home();
+    if (!slermes_home)
         return false;
 
-    /* Build host path: HERMES_HOME/relative_path */
+    /* Build host path: SLERMES_HOME/relative_path */
     char host_path[CREDFILES_MAX_PATH];
-    _normalize_path(host_path, sizeof(host_path), hermes_home, relative_path);
+    _normalize_path(host_path, sizeof(host_path), slermes_home, relative_path);
 
     /* Check file exists */
     if (!_file_exists(host_path))
@@ -256,14 +256,14 @@ credfiles_path_list_t credfiles_load_config_mounts(void)
     result.count = 0;
 
     /* In C, config is loaded from YAML at agent startup and stored as
-     * environment variables or config structs. For now, check HERMES_CREDENTIAL_FILES
+     * environment variables or config structs. For now, check SLERMES_CREDENTIAL_FILES
      * env var as a fallback (colon-separated relative paths). */
-    const char *env = getenv("HERMES_CREDENTIAL_FILES");
+    const char *env = getenv("SLERMES_CREDENTIAL_FILES");
     if (!env || !*env)
         return result;
 
-    const char *hermes_home = credfiles_get_hermes_home();
-    if (!hermes_home)
+    const char *slermes_home = credfiles_get_slermes_home();
+    if (!slermes_home)
         return result;
 
     /* Parse colon-separated paths */
@@ -276,11 +276,11 @@ credfiles_path_list_t credfiles_load_config_mounts(void)
         char *trimmed = str_trim(token);
         if (*trimmed && !_path_is_absolute(trimmed) && !contains_path_traversal(trimmed)) {
             char host_path[CREDFILES_MAX_PATH];
-            _normalize_path(host_path, sizeof(host_path), hermes_home, trimmed);
+            _normalize_path(host_path, sizeof(host_path), slermes_home, trimmed);
 
             if (_file_exists(host_path)) {
                 char container_path[CREDFILES_MAX_PATH];
-                _normalize_path(container_path, sizeof(container_path), "/root/.hermes", trimmed);
+                _normalize_path(container_path, sizeof(container_path), "/root/.slermes", trimmed);
 
                 memcpy(result.entries[result.count].host_path, host_path, CREDFILES_MAX_PATH - 1);
                 result.entries[result.count].host_path[CREDFILES_MAX_PATH - 1] = '\0';
@@ -300,14 +300,14 @@ credfiles_path_list_t credfiles_get_skills_mount(const char *container_base)
     credfiles_path_list_t result;
     result.count = 0;
 
-    const char *base = container_base ? container_base : "/root/.hermes";
-    const char *hermes_home = credfiles_get_hermes_home();
-    if (!hermes_home)
+    const char *base = container_base ? container_base : "/root/.slermes";
+    const char *slermes_home = credfiles_get_slermes_home();
+    if (!slermes_home)
         return result;
 
     /* Build skills dir path */
     char skills_dir[CREDFILES_MAX_PATH];
-    snprintf(skills_dir, sizeof(skills_dir), "%s/skills", hermes_home);
+    snprintf(skills_dir, sizeof(skills_dir), "%s/skills", slermes_home);
 
     if (!_dir_exists(skills_dir))
         return result;
@@ -329,9 +329,9 @@ credfiles_path_list_t credfiles_get_cache_mounts(const char *container_base)
     credfiles_path_list_t result;
     result.count = 0;
 
-    const char *base = container_base ? container_base : "/root/.hermes";
-    const char *hermes_home = credfiles_get_hermes_home();
-    if (!hermes_home)
+    const char *base = container_base ? container_base : "/root/.slermes";
+    const char *slermes_home = credfiles_get_slermes_home();
+    if (!slermes_home)
         return result;
 
     /* Cache subdirectories (matching Python's _CACHE_DIRS) */
@@ -345,7 +345,7 @@ credfiles_path_list_t credfiles_get_cache_mounts(const char *container_base)
 
     for (int i = 0; i < num_cache_dirs && result.count < CREDFILES_MAX_CACHE_DIRS; i++) {
         char host_dir[CREDFILES_MAX_PATH];
-        snprintf(host_dir, sizeof(host_dir), "%s/%s", hermes_home, cache_dirs[i]);
+        snprintf(host_dir, sizeof(host_dir), "%s/%s", slermes_home, cache_dirs[i]);
 
         if (_dir_exists(host_dir)) {
             char container_path[CREDFILES_MAX_PATH];
@@ -362,18 +362,18 @@ credfiles_path_list_t credfiles_get_cache_mounts(const char *container_base)
     return result;
 }
 
-const char *credfiles_get_hermes_home(void)
+const char *credfiles_get_slermes_home(void)
 {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (home && *home)
         return home;
 
-    /* Fallback: ~/.hermes */
+    /* Fallback: ~/.slermes */
     home = getenv("HOME");
     if (!home)
         return NULL;
 
     static char buf[CREDFILES_MAX_PATH];
-    snprintf(buf, sizeof(buf), "%s/.hermes", home);
+    snprintf(buf, sizeof(buf), "%s/.slermes", home);
     return buf;
 }

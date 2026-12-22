@@ -11,16 +11,16 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: gstat_u_get_starts_log_path @ gateway/status.py:_get_starts_log_path */
 int gstat_u_get_starts_log_path(const char *arg) {
-    /* Python: get_hermes_home() / "gateway-starts.log" (respawn-storm
-     * ledger, distinct from restart_loop.json). Arg = optional hermes home. */
+    /* Python: get_slermes_home() / "gateway-starts.log" (respawn-storm
+     * ledger, distinct from restart_loop.json). Arg = optional slermes home. */
     if (arg && *arg) { printf("%s/gateway-starts.log\n", arg); return 0; }
-    const char *hh = getenv("HERMES_HOME");
+    const char *hh = getenv("SLERMES_HOME");
     if (hh && *hh) printf("%s/gateway-starts.log\n", hh);
-    else printf("%s/.hermes/gateway-starts.log\n",
+    else printf("%s/.slermes/gateway-starts.log\n",
                 getenv("HOME") ? getenv("HOME") : ".");
     return 0;
 }
@@ -38,9 +38,9 @@ int gstat_record_start_and_check_storm(const char *arg) {
     return 0;
 }
 
-/* PoP: gstat_u_get_process_hermes_home @ gateway/status.py:_get_process_hermes_home */
-int gstat_u_get_process_hermes_home(const char *arg) {
-    /* Python: env HERMES_HOME or platform default. Arg = "env_home\tdefault". */
+/* PoP: gstat_u_get_process_slermes_home @ gateway/status.py:_get_process_slermes_home */
+int gstat_u_get_process_slermes_home(const char *arg) {
+    /* Python: env SLERMES_HOME or platform default. Arg = "env_home\tdefault". */
     if (!arg || !*arg) { printf("\n"); return 0; }
     const char *tab = strchr(arg, '\t');
     if (arg[0]) { printf("%s\n", arg); return 0; }
@@ -48,10 +48,10 @@ int gstat_u_get_process_hermes_home(const char *arg) {
     return 0;
 }
 
-/* PoP: gstat_u_canonical_hermes_home @ gateway/status.py:_canonical_hermes_home */
-int gstat_u_canonical_hermes_home(const char *arg) {
+/* PoP: gstat_u_canonical_slermes_home @ gateway/status.py:_canonical_slermes_home */
+int gstat_u_canonical_slermes_home(const char *arg) {
     /* Python: Path(path).expanduser().resolve(strict=False) — a stable
-     * absolute HERMES_HOME for persisted identity data. */
+     * absolute SLERMES_HOME for persisted identity data. */
     if (!arg || !*arg) { printf("\n"); return 0; }
     char *resolved = realpath(arg, NULL);
     if (resolved) {
@@ -71,10 +71,10 @@ int gstat_u_canonical_hermes_home(const char *arg) {
     return 0;
 }
 
-/* PoP: gstat_u_same_hermes_home @ gateway/status.py:_same_hermes_home */
-int gstat_u_same_hermes_home(const char *arg) {
+/* PoP: gstat_u_same_slermes_home @ gateway/status.py:_same_slermes_home */
+int gstat_u_same_slermes_home(const char *arg) {
     /* Python: normcase(canonical(left)) == normcase(canonical(right)).
-     * Arg = "left\tright" hermes homes. */
+     * Arg = "left\tright" slermes homes. */
     if (!arg || !*arg) { printf("1\n"); return 0; }
     const char *tab = strchr(arg, '\t');
     if (!tab) { printf("1\n"); return 0; }

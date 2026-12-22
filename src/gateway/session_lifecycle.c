@@ -1,12 +1,12 @@
 /*
- * session_lifecycle.c — C home for upstream Hermes gateway/session_lifecycle.py.
+ * session_lifecycle.c — C home for upstream Slermes gateway/session_lifecycle.py.
  *
  * PoP: w12_sessionlif_36761a_is_delegate_child_row @ gateway/session_lifecycle.py:is_delegate_child_row
  * PoP: w12_sessionlif_36761a_auto_continue_freshness_window_ex @ gateway/session_lifecycle.py:auto_continue_freshness_window
  */
 #include "noc_w12_sessionlif_36761a.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <math.h>

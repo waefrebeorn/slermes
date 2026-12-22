@@ -8,7 +8,7 @@
  * share the struct pointer, which gives the same shared-mutation semantics).
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

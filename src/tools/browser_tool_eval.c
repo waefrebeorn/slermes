@@ -5,8 +5,8 @@
  */
 
 #include "browser_tool_eval.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -155,7 +155,7 @@ char *browser_current_page_private_url(const char *effective_task_id)
     const char *current_url = browser_get_current_url();
     if (current_url && current_url[0]) {
         if (browser_is_always_blocked_url(current_url) || !browser_is_safe_url(current_url)) {
-            hermes_log(LOG_DEBUG, "port", "browser_current_page_private_url: found private URL %s", current_url);
+            slermes_log(LOG_DEBUG, "port", "browser_current_page_private_url: found private URL %s", current_url);
             return strdup(current_url);
         }
     }
@@ -167,7 +167,7 @@ char *browser_current_page_private_url(const char *effective_task_id)
 bool browser_allow_unsafe_browser_evaluate(void)
 {
     /* Check config.yaml for browser.allow_unsafe_evaluate */
-    const char *env = getenv("HERMES_BROWSER_ALLOW_UNSAFE_EVALUATE");
+    const char *env = getenv("SLERMES_BROWSER_ALLOW_UNSAFE_EVALUATE");
     if (env && (strcmp(env, "true") == 0 || strcmp(env, "1") == 0)) {
         return true;
     }

@@ -8,7 +8,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
-#include "hermes_http.h"   /* http_client_t */
+#include "slermes_http.h"   /* http_client_t */
 
 char * search_brave(http_client_t *client, const char *query, int count);
 char * search_firecrawl(http_client_t *client, const char *query, int count);

@@ -1,6 +1,6 @@
 /*
  * session_vault_code_card.c -- real C11 port of the request/author decision
- * half of upstream Hermes gateway/session_vault_code_card.py.
+ * half of upstream Slermes gateway/session_vault_code_card.py.
  *
  * PoP: w20_sessionvau_bfb027_code_request @ gateway/session_vault_code_card.py:_CodeRequest
  * PoP: w20_sessionvau_bfb027_code_request @ gateway/session_vault_code_card.py:_CodeRequest.submit
@@ -19,7 +19,7 @@
  * card may be installed at all, which author it binds to, and how one pending
  * code settles.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_sessionvau_bfb027.h"
 

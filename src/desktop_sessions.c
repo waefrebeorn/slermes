@@ -11,8 +11,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <time.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "desktop_state.h"
 
 int desktop_session_create(const char *title, const char *model, const char *provider) {

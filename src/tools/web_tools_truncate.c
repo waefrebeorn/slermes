@@ -1,6 +1,6 @@
 /*
  * web_tools_truncate.c - faithful C11 port of selected pure helpers from
- * upstream Hermes tools/web_tools_truncate.py (gate w11_webtoolst_dae278).
+ * upstream Slermes tools/web_tools_truncate.py (gate w11_webtoolst_dae278).
  *
  * PoP: w11_webtoolst_dae278_clamp_char_limit @ tools/web_tools_truncate.py:_clamp_char_limit
  * PoP: w11_webtoolst_dae278_clamp_or_default @ tools/web_tools_truncate.py:_clamp_or_default

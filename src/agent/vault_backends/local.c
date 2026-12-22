@@ -1,5 +1,5 @@
 /*
- * local.c -- real C11 port of upstream Hermes agent/vault_backends/local.py.
+ * local.c -- real C11 port of upstream Slermes agent/vault_backends/local.py.
  *
  * PoP: w22_local_259750_backend_info @ agent/vault_backends/local.py:LocalLoginBackend
  * PoP: w22_local_259750_list_items @ agent/vault_backends/local.py:LocalLoginBackend.list_items
@@ -26,7 +26,7 @@
  * VaultError("no vault item with id <handle!r>") upstream; here that is the
  * {"ok":false,"error":...} answer.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_local_259750.h"
 
 #include <math.h>
@@ -669,7 +669,7 @@ static json_t *vl_meta(const json_t *rec) {
 json_t *w22_local_259750_backend_info(void) {
     json_t *out = json_object();
     json_set(out, "name", json_string("local"));
-    json_set(out, "display_name", json_string("Hermes vault"));
+    json_set(out, "display_name", json_string("Slermes vault"));
     json_set(out, "prefix", json_string("vault_"));
     json_set(out, "needs_unlock", json_bool(0));
     return out;

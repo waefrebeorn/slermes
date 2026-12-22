@@ -1,4 +1,4 @@
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 /*
  * credits_tracker.c — Credits tracking for Nous inference API.
  *
@@ -15,12 +15,12 @@
  * Port of Python: _credits_state_from_account (agent-dependent — INLINE in C agent loop)
  * Port of Python: _hydrate_seed_state (agent-dependent — INLINE in C agent loop)
  * Port of Python: seed_credits_at_session_start (agent-dependent — INLINE in C agent loop)
- * CreditsState — Python dataclass, realized as credits_state_t (hermes_credits_tracker.h)
- * AgentNotice — Python dataclass, realized as agent_notice_t (hermes_credits_tracker.h)
+ * CreditsState — Python dataclass, realized as credits_state_t (slermes_credits_tracker.h)
+ * AgentNotice — Python dataclass, realized as agent_notice_t (slermes_credits_tracker.h)
  */
 #define _GNU_SOURCE
-#include "hermes_credits_tracker.h"
-#include "hermes_logger.h"
+#include "slermes_credits_tracker.h"
+#include "slermes_logger.h"
 #include "port_anon_auth.h"      /* anon_route_is_welcome_host */
 #include "models_gaps.h"         /* models_peek_cached_pricing */
 #include "port_models_helpers.h" /* is_model_free */
@@ -251,8 +251,8 @@ bool credits_tracker_parse_headers(credits_state_t *state,
         static bool version_warning_emitted = false;
         if (version_val > 1 && !version_warning_emitted) {
             version_warning_emitted = true;
-            hermes_log(LOG_WARNING, "credits",
-                       "credits header version %lld unsupported, ignoring — update Hermes",
+            slermes_log(LOG_WARNING, "credits",
+                       "credits header version %lld unsupported, ignoring — update Slermes",
                        (long long)version_val);
         }
         return false;
@@ -428,7 +428,7 @@ void credits_tracker_evaluate_notices(const credits_state_t *state,
     /* Helper: add a key to active set */
     #define LATCH_ADD(key) do { \
         if (latch->active_count < 16) { \
-            hermes_strlcpy(latch->active_keys[latch->active_count], (key), 63); \
+            slermes_strlcpy(latch->active_keys[latch->active_count], (key), 63); \
             latch->active_keys[latch->active_count][63] = '\0'; \
             latch->active_count++; \
         } \
@@ -478,7 +478,7 @@ void credits_tracker_evaluate_notices(const credits_state_t *state,
     if (target_band != latch->usage_band) {
         /* Clear existing usage notice if active */
         if (LATCH_ACTIVE(CREDITS_USAGE_KEY)) {
-            hermes_strlcpy(to_clear[*n_to_clear], CREDITS_USAGE_KEY, 63);
+            slermes_strlcpy(to_clear[*n_to_clear], CREDITS_USAGE_KEY, 63);
             to_clear[*n_to_clear][63] = '\0';
             (*n_to_clear)++;
             LATCH_REMOVE(CREDITS_USAGE_KEY);
@@ -517,7 +517,7 @@ void credits_tracker_evaluate_notices(const credits_state_t *state,
         (*n_to_show)++;
         LATCH_ADD(CREDITS_GRANT_KEY);
     } else if (LATCH_ACTIVE(CREDITS_GRANT_KEY) && !grant_cond) {
-        hermes_strlcpy(to_clear[*n_to_clear], CREDITS_GRANT_KEY, 63);
+        slermes_strlcpy(to_clear[*n_to_clear], CREDITS_GRANT_KEY, 63);
         to_clear[*n_to_clear][63] = '\0';
         (*n_to_clear)++;
         LATCH_REMOVE(CREDITS_GRANT_KEY);
@@ -535,7 +535,7 @@ void credits_tracker_evaluate_notices(const credits_state_t *state,
         (*n_to_show)++;
         LATCH_ADD(CREDITS_DEPLETED);
     } else if (LATCH_ACTIVE(CREDITS_DEPLETED) && !depleted_cond) {
-        hermes_strlcpy(to_clear[*n_to_clear], CREDITS_DEPLETED, 63);
+        slermes_strlcpy(to_clear[*n_to_clear], CREDITS_DEPLETED, 63);
         to_clear[*n_to_clear][63] = '\0';
         (*n_to_clear)++;
         LATCH_REMOVE(CREDITS_DEPLETED);
@@ -557,7 +557,7 @@ void credits_tracker_evaluate_notices(const credits_state_t *state,
 }
 
 /* PoP: credits_latch_init @ credits_tracker:depleted */
-/* (implementation in include/hermes_credits_tracker.h as static inline) */
+/* (implementation in include/slermes_credits_tracker.h as static inline) */
 
 /* ── Latch init ───────────────────────────────────────────────────────── */
 
@@ -577,8 +577,8 @@ void credits_latch_init(credits_latch_t *latch) {
 bool credits_tracker_dev_fixture(credits_state_t *state) {
     if (!state) return false;
 
-    /* Hard prod-leak guard: HERMES_DEV_CREDITS must also be set */
-    const char *dev_flag = getenv("HERMES_DEV_CREDITS");
+    /* Hard prod-leak guard: SLERMES_DEV_CREDITS must also be set */
+    const char *dev_flag = getenv("SLERMES_DEV_CREDITS");
     if (!dev_flag || !dev_flag[0]) return false;
 
     /* Check for truthy value */
@@ -588,7 +588,7 @@ bool credits_tracker_dev_fixture(credits_state_t *state) {
         strcmp(p, "no") == 0 || strcmp(p, "off") == 0 || strcmp(p, "") == 0)
         return false;
 
-    const char *raw = getenv("HERMES_DEV_CREDITS_FIXTURE");
+    const char *raw = getenv("SLERMES_DEV_CREDITS_FIXTURE");
     if (!raw || !raw[0]) return false;
 
     /* Skip leading whitespace */

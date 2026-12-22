@@ -1,6 +1,6 @@
 /*
  * gateway_agent_flow2.c — UNCLAIMED event-handler / settings / server-request
- * FLOW remainder of hermes_cli/gateway_agent.py (the upstream), second wave
+ * FLOW remainder of slermes_cli/gateway_agent.py (the upstream), second wave
  * after port_gateway_agent_flow.c / gateway_agent_cli_flow.c claimed the
  * reasoning-route, submit-staging, interrupt, CLI-summary and rate-limit
  * cores. 36 methods of GatewayAgent (PoP annotations credit each definer):
@@ -64,7 +64,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -561,7 +561,7 @@ static json_t *ga2_tp_args(const char *kind, const json_t *name, const json_t *m
 /* ════════════════ ported methods ════════════════ */
 
 /* ── tool_progress_mode setter ── */
-/* PoP: ga2_tool_progress_mode_set @ hermes_cli/gateway_agent.py:tool_progress_mode */
+/* PoP: ga2_tool_progress_mode_set @ slermes_cli/gateway_agent.py:tool_progress_mode */
 static json_t *ga2_tool_progress_mode_set(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *mode = json_obj_get(args, "mode");
@@ -584,7 +584,7 @@ static json_t *ga2_tool_progress_mode_set(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── pin_reasoning ── */
-/* PoP: ga2_pin_reasoning @ hermes_cli/gateway_agent.py:pin_reasoning */
+/* PoP: ga2_pin_reasoning @ slermes_cli/gateway_agent.py:pin_reasoning */
 static json_t *ga2_pin_reasoning(ga2_ctx_t *c, json_t *args) {
     json_t *a = json_object();
     ga2_set_j(a, "config", json_obj_get(args, "config"));
@@ -593,7 +593,7 @@ static json_t *ga2_pin_reasoning(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── stage_turn_reasoning ── */
-/* PoP: ga2_stage_turn_reasoning @ hermes_cli/gateway_agent.py:stage_turn_reasoning */
+/* PoP: ga2_stage_turn_reasoning @ slermes_cli/gateway_agent.py:stage_turn_reasoning */
 static json_t *ga2_stage_turn_reasoning(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *config = json_obj_get(args, "config");
@@ -607,7 +607,7 @@ static json_t *ga2_stage_turn_reasoning(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── restore_reasoning ── */
-/* PoP: ga2_restore_reasoning @ hermes_cli/gateway_agent.py:restore_reasoning */
+/* PoP: ga2_restore_reasoning @ slermes_cli/gateway_agent.py:restore_reasoning */
 static json_t *ga2_restore_reasoning(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *config = json_obj_get(args, "config");
@@ -617,7 +617,7 @@ static json_t *ga2_restore_reasoning(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── reasoning_callback setter ── */
-/* PoP: ga2_reasoning_callback_set @ hermes_cli/gateway_agent.py:reasoning_callback */
+/* PoP: ga2_reasoning_callback_set @ slermes_cli/gateway_agent.py:reasoning_callback */
 static json_t *ga2_reasoning_callback_set(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *cb = json_obj_get(args, "callback");
@@ -629,7 +629,7 @@ static json_t *ga2_reasoning_callback_set(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── _close_segment ── */
-/* PoP: ga2_close_segment @ hermes_cli/gateway_agent.py:_close_segment */
+/* PoP: ga2_close_segment @ slermes_cli/gateway_agent.py:_close_segment */
 static json_t *ga2_close_segment(ga2_ctx_t *c, json_t *starts, bool separator) {
     json_t *st = c->state;
     json_t *turn = ga2_turn(st);
@@ -657,7 +657,7 @@ static json_t *ga2_close_segment(ga2_ctx_t *c, json_t *starts, bool separator) {
 }
 
 /* ── _on_delta ── */
-/* PoP: ga2_on_delta @ hermes_cli/gateway_agent.py:_on_delta */
+/* PoP: ga2_on_delta @ slermes_cli/gateway_agent.py:_on_delta */
 static json_t *ga2_on_delta(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *payload = json_obj_get(args, "payload");
@@ -690,7 +690,7 @@ static json_t *ga2_on_delta(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── _on_interim ── */
-/* PoP: ga2_on_interim @ hermes_cli/gateway_agent.py:_on_interim */
+/* PoP: ga2_on_interim @ slermes_cli/gateway_agent.py:_on_interim */
 static json_t *ga2_on_interim(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *payload = json_obj_get(args, "payload");
@@ -727,7 +727,7 @@ static json_t *ga2_on_interim(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── _on_tool_generating ── */
-/* PoP: ga2_on_tool_generating @ hermes_cli/gateway_agent.py:_on_tool_generating */
+/* PoP: ga2_on_tool_generating @ slermes_cli/gateway_agent.py:_on_tool_generating */
 static json_t *ga2_on_tool_generating(ga2_ctx_t *c, json_t *args) {
     json_t *payload = json_obj_get(args, "payload");
     json_t *a = json_object();
@@ -738,7 +738,7 @@ static json_t *ga2_on_tool_generating(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── _on_tool_progress ── */
-/* PoP: ga2_on_tool_progress @ hermes_cli/gateway_agent.py:_on_tool_progress */
+/* PoP: ga2_on_tool_progress @ slermes_cli/gateway_agent.py:_on_tool_progress */
 static json_t *ga2_on_tool_progress(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     if (!ga2_cb_present(st, "tool_progress_callback")) return json_null();
@@ -756,7 +756,7 @@ static json_t *ga2_on_tool_progress(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── _refresh_stats ── */
-/* PoP: ga2_refresh_stats @ hermes_cli/gateway_agent.py:_refresh_stats */
+/* PoP: ga2_refresh_stats @ slermes_cli/gateway_agent.py:_refresh_stats */
 static json_t *ga2_refresh_stats(ga2_ctx_t *c, json_t *turn) {
     json_t *st = c->state;
     json_t *kw = json_object();
@@ -805,7 +805,7 @@ static json_t *ga2_refresh_stats(ga2_ctx_t *c, json_t *turn) {
 }
 
 /* ── _on_tool_start ── */
-/* PoP: ga2_on_tool_start @ hermes_cli/gateway_agent.py:_on_tool_start */
+/* PoP: ga2_on_tool_start @ slermes_cli/gateway_agent.py:_on_tool_start */
 static json_t *ga2_on_tool_start(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *starts = json_obj_get(args, "starts");
@@ -851,7 +851,7 @@ static json_t *ga2_on_tool_start(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── _set_todos ── */
-/* PoP: ga2_set_todos @ hermes_cli/gateway_agent.py:_set_todos */
+/* PoP: ga2_set_todos @ slermes_cli/gateway_agent.py:_set_todos */
 static json_t *ga2_set_todos(ga2_ctx_t *c, json_t *snapshot) {
     if (!ga2_is_obj(snapshot)) return json_null();
     json_t *todos = json_obj_get(snapshot, "todos");
@@ -870,7 +870,7 @@ static json_t *ga2_set_todos(ga2_ctx_t *c, json_t *snapshot) {
 }
 
 /* ── _todo_from_result ── */
-/* PoP: ga2_todo_from_result @ hermes_cli/gateway_agent.py:_todo_from_result */
+/* PoP: ga2_todo_from_result @ slermes_cli/gateway_agent.py:_todo_from_result */
 static json_t *ga2_todo_from_result(ga2_ctx_t *c, json_t *args) {
     json_t *result = json_obj_get(args, "result");
     json_t *data = NULL;
@@ -889,13 +889,13 @@ static json_t *ga2_todo_from_result(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── _on_todo ── */
-/* PoP: ga2_on_todo @ hermes_cli/gateway_agent.py:_on_todo */
+/* PoP: ga2_on_todo @ slermes_cli/gateway_agent.py:_on_todo */
 static json_t *ga2_on_todo(ga2_ctx_t *c, json_t *args) {
     return ga2_set_todos(c, json_obj_get(args, "payload"));
 }
 
 /* ── _on_tool_complete ── */
-/* PoP: ga2_on_tool_complete @ hermes_cli/gateway_agent.py:_on_tool_complete */
+/* PoP: ga2_on_tool_complete @ slermes_cli/gateway_agent.py:_on_tool_complete */
 static json_t *ga2_on_tool_complete(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *p = json_obj_get(args, "payload");
@@ -1008,14 +1008,14 @@ static json_t *ga2_on_tool_complete(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── simple callback forwarders ── */
-/* PoP: ga2_on_control_update @ hermes_cli/gateway_agent.py:_on_control_update */
+/* PoP: ga2_on_control_update @ slermes_cli/gateway_agent.py:_on_control_update */
 static json_t *ga2_on_control_update(ga2_ctx_t *c, json_t *args) {
     (void)args;
     json_t *r = ga2_fire(c, c->state, "control_update_callback", json_object());
     GA2_CHK(r); json_free(r);
     return json_null();
 }
-/* PoP: ga2_on_thinking @ hermes_cli/gateway_agent.py:_on_thinking */
+/* PoP: ga2_on_thinking @ slermes_cli/gateway_agent.py:_on_thinking */
 static json_t *ga2_on_thinking(ga2_ctx_t *c, json_t *args) {
     json_t *p = json_obj_get(args, "payload");
     json_t *text = ga2_is_obj(p) ? json_obj_get(p, "text") : NULL;
@@ -1026,7 +1026,7 @@ static json_t *ga2_on_thinking(ga2_ctx_t *c, json_t *args) {
     GA2_CHK(r); json_free(r);
     return json_null();
 }
-/* PoP: ga2_on_reasoning @ hermes_cli/gateway_agent.py:_on_reasoning */
+/* PoP: ga2_on_reasoning @ slermes_cli/gateway_agent.py:_on_reasoning */
 static json_t *ga2_on_reasoning(ga2_ctx_t *c, json_t *args) {
     json_t *p = json_obj_get(args, "payload");
     json_t *text = ga2_is_obj(p) ? json_obj_get(p, "text") : NULL;
@@ -1037,7 +1037,7 @@ static json_t *ga2_on_reasoning(ga2_ctx_t *c, json_t *args) {
     GA2_CHK(r); json_free(r);
     return json_null();
 }
-/* PoP: ga2_on_reasoning_available @ hermes_cli/gateway_agent.py:_on_reasoning_available */
+/* PoP: ga2_on_reasoning_available @ slermes_cli/gateway_agent.py:_on_reasoning_available */
 static json_t *ga2_on_reasoning_available(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     if (!ga2_cb_present(st, "tool_progress_callback")) return json_null();
@@ -1054,7 +1054,7 @@ static json_t *ga2_on_reasoning_available(ga2_ctx_t *c, json_t *args) {
     GA2_CHK(r); json_free(r);
     return json_null();
 }
-/* PoP: ga2_on_notice @ hermes_cli/gateway_agent.py:_on_notice */
+/* PoP: ga2_on_notice @ slermes_cli/gateway_agent.py:_on_notice */
 static json_t *ga2_on_notice(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     if (!ga2_cb_present(st, "notice_callback")) return json_null();
@@ -1077,7 +1077,7 @@ static json_t *ga2_on_notice(ga2_ctx_t *c, json_t *args) {
     GA2_CHK(r); json_free(r);
     return json_null();
 }
-/* PoP: ga2_on_notice_clear @ hermes_cli/gateway_agent.py:_on_notice_clear */
+/* PoP: ga2_on_notice_clear @ slermes_cli/gateway_agent.py:_on_notice_clear */
 static json_t *ga2_on_notice_clear(ga2_ctx_t *c, json_t *args) {
     json_t *p = json_obj_get(args, "payload");
     json_t *a = json_object();
@@ -1086,7 +1086,7 @@ static json_t *ga2_on_notice_clear(ga2_ctx_t *c, json_t *args) {
     GA2_CHK(r); json_free(r);
     return json_null();
 }
-/* PoP: ga2_on_reaction @ hermes_cli/gateway_agent.py:_on_reaction */
+/* PoP: ga2_on_reaction @ slermes_cli/gateway_agent.py:_on_reaction */
 static json_t *ga2_on_reaction(ga2_ctx_t *c, json_t *args) {
     json_t *p = json_obj_get(args, "payload");
     json_t *a = json_object();
@@ -1095,7 +1095,7 @@ static json_t *ga2_on_reaction(ga2_ctx_t *c, json_t *args) {
     GA2_CHK(r); json_free(r);
     return json_null();
 }
-/* PoP: ga2_on_connection_request @ hermes_cli/gateway_agent.py:_on_connection_request */
+/* PoP: ga2_on_connection_request @ slermes_cli/gateway_agent.py:_on_connection_request */
 static json_t *ga2_on_connection_request(ga2_ctx_t *c, json_t *args) {
     json_t *a = json_object();
     ga2_set_j(a, "payload", json_obj_get(args, "payload"));
@@ -1103,7 +1103,7 @@ static json_t *ga2_on_connection_request(ga2_ctx_t *c, json_t *args) {
     GA2_CHK(r); json_free(r);
     return json_null();
 }
-/* PoP: ga2_on_connection_update @ hermes_cli/gateway_agent.py:_on_connection_update */
+/* PoP: ga2_on_connection_update @ slermes_cli/gateway_agent.py:_on_connection_update */
 static json_t *ga2_on_connection_update(ga2_ctx_t *c, json_t *args) {
     json_t *a = json_object();
     ga2_set_j(a, "payload", json_obj_get(args, "payload"));
@@ -1111,7 +1111,7 @@ static json_t *ga2_on_connection_update(ga2_ctx_t *c, json_t *args) {
     GA2_CHK(r); json_free(r);
     return json_null();
 }
-/* PoP: ga2_restore_connection_card @ hermes_cli/gateway_agent.py:_restore_connection_card */
+/* PoP: ga2_restore_connection_card @ slermes_cli/gateway_agent.py:_restore_connection_card */
 static json_t *ga2_restore_connection_card(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *pending = json_obj_get(args, "pending");
@@ -1133,7 +1133,7 @@ static json_t *ga2_restore_connection_card(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── connection_respond / connection_retry ── */
-/* PoP: ga2_connection_respond @ hermes_cli/gateway_agent.py:connection_respond */
+/* PoP: ga2_connection_respond @ slermes_cli/gateway_agent.py:connection_respond */
 static json_t *ga2_connection_respond(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *kw = json_object();
@@ -1145,7 +1145,7 @@ static json_t *ga2_connection_respond(ga2_ctx_t *c, json_t *args) {
     json_set(kw, "owner", owner);
     return ga2_conn_call(c, st, "connection.respond", kw);
 }
-/* PoP: ga2_connection_retry @ hermes_cli/gateway_agent.py:connection_retry */
+/* PoP: ga2_connection_retry @ slermes_cli/gateway_agent.py:connection_retry */
 static json_t *ga2_connection_retry(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *kw = json_object();
@@ -1161,7 +1161,7 @@ static json_t *ga2_connection_retry(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── _on_request_withdrawn ── */
-/* PoP: ga2_on_request_withdrawn @ hermes_cli/gateway_agent.py:_on_request_withdrawn */
+/* PoP: ga2_on_request_withdrawn @ slermes_cli/gateway_agent.py:_on_request_withdrawn */
 static json_t *ga2_on_request_withdrawn(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *current = json_obj_get(st, "_open_request");
@@ -1183,7 +1183,7 @@ static json_t *ga2_on_request_withdrawn(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── _ask_clarify ── */
-/* PoP: ga2_ask_clarify @ hermes_cli/gateway_agent.py:_ask_clarify */
+/* PoP: ga2_ask_clarify @ slermes_cli/gateway_agent.py:_ask_clarify */
 static json_t *ga2_ask_clarify(ga2_ctx_t *c, json_t *params) {
     json_t *a = json_object();
     json_set(a, "callback_present", json_bool(ga2_cb_present(c->state, "clarify_callback")));
@@ -1191,7 +1191,7 @@ static json_t *ga2_ask_clarify(ga2_ctx_t *c, json_t *params) {
     return ga2_call(c, "clarify_reply", a);
 }
 /* ── _ask_sudo ── */
-/* PoP: ga2_ask_sudo @ hermes_cli/gateway_agent.py:_ask_sudo */
+/* PoP: ga2_ask_sudo @ slermes_cli/gateway_agent.py:_ask_sudo */
 static json_t *ga2_ask_sudo(ga2_ctx_t *c, json_t *params) {
     (void)params;
     json_t *getter = ga2_call(c, "_get_sudo_password_callback", json_object());
@@ -1208,7 +1208,7 @@ static json_t *ga2_ask_sudo(ga2_ctx_t *c, json_t *params) {
     return json_string("");
 }
 /* ── _ask_vault_unlock ── */
-/* PoP: ga2_ask_vault_unlock @ hermes_cli/gateway_agent.py:_ask_vault_unlock */
+/* PoP: ga2_ask_vault_unlock @ slermes_cli/gateway_agent.py:_ask_vault_unlock */
 static json_t *ga2_ask_vault_unlock(ga2_ctx_t *c, json_t *params) {
     json_t *getter = ga2_call(c, "get_unlock_prompt_callback", json_object());
     GA2_CHK(getter);
@@ -1230,7 +1230,7 @@ static json_t *ga2_ask_vault_unlock(ga2_ctx_t *c, json_t *params) {
     return json_string("");
 }
 /* ── _ask_vault_save_login ── */
-/* PoP: ga2_ask_vault_save_login @ hermes_cli/gateway_agent.py:_ask_vault_save_login */
+/* PoP: ga2_ask_vault_save_login @ slermes_cli/gateway_agent.py:_ask_vault_save_login */
 static json_t *ga2_ask_vault_save_login(ga2_ctx_t *c, json_t *params) {
     json_t *getter = ga2_call(c, "get_save_login_prompt_callback", json_object());
     GA2_CHK(getter);
@@ -1261,7 +1261,7 @@ static json_t *ga2_ask_vault_save_login(ga2_ctx_t *c, json_t *params) {
     return out;
 }
 /* ── _ask_vault_code ── */
-/* PoP: ga2_ask_vault_code @ hermes_cli/gateway_agent.py:_ask_vault_code */
+/* PoP: ga2_ask_vault_code @ slermes_cli/gateway_agent.py:_ask_vault_code */
 static json_t *ga2_ask_vault_code(ga2_ctx_t *c, json_t *params) {
     json_t *getter = ga2_call(c, "get_code_prompt_callback", json_object());
     GA2_CHK(getter);
@@ -1284,7 +1284,7 @@ static json_t *ga2_ask_vault_code(ga2_ctx_t *c, json_t *params) {
 }
 
 /* ── _answer_request ── */
-/* PoP: ga2_answer_request @ hermes_cli/gateway_agent.py:_answer_request */
+/* PoP: ga2_answer_request @ slermes_cli/gateway_agent.py:_answer_request */
 static json_t *ga2_answer_request(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *frame = json_obj_get(args, "frame");
@@ -1346,7 +1346,7 @@ static json_t *ga2_answer_request(ga2_ctx_t *c, json_t *args) {
 }
 
 /* ── _voice_stopped ── */
-/* PoP: ga2_voice_stopped @ hermes_cli/gateway_agent.py:_voice_stopped */
+/* PoP: ga2_voice_stopped @ slermes_cli/gateway_agent.py:_voice_stopped */
 static json_t *ga2_voice_stopped(ga2_ctx_t *c, json_t *args) {
     json_t *st = c->state;
     json_t *r = ga2_call(c, "self._give_back_turn_route", json_object());

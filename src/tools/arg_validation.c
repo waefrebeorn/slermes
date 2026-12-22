@@ -8,7 +8,7 @@
  *
  * Only the pure data helpers needing no live ToolEntry/registry are ported.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

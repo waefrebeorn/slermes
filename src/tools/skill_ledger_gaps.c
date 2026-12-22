@@ -5,8 +5,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── tools/skill_ledger.py: 6 missing functions ── */
 
@@ -249,19 +249,19 @@ static int sl_non_package_top(const char *seg) {
            strcmp(seg, ".archive") == 0 || strcmp(seg, ".locks") == 0;
 }
 
-/* get_hermes_home() seam -> home string (owned). */
+/* get_slermes_home() seam -> home string (owned). */
 static char *sl_get_home(sl_io_t *io) {
-    json_t *r = sl_seam(io, "get_hermes_home", json_object());
+    json_t *r = sl_seam(io, "get_slermes_home", json_object());
     if (sl_is_raise(r)) { json_free(r); return NULL; }
     char *s = strdup(r && r->type == JSON_STRING && r->str_val ? r->str_val : "");
     json_free(r);
     return s;
 }
 
-/* _skills_dir() = get_hermes_home()/"skills". NULL on raise (propagated). */
+/* _skills_dir() = get_slermes_home()/"skills". NULL on raise (propagated). */
 static char *sl_skills_dir(sl_io_t *io, json_t **err) {
     *err = NULL;
-    json_t *r = sl_seam(io, "get_hermes_home", json_object());
+    json_t *r = sl_seam(io, "get_slermes_home", json_object());
     if (sl_is_raise(r)) { *err = r; return NULL; }
     const char *home = r && r->type == JSON_STRING && r->str_val ? r->str_val : "";
     char *skills = sl_joinpath(home, NULL, 0);
@@ -474,7 +474,7 @@ json_t *fill_snapshot_from_curator_backup(sl_io_t *io, json_t *in) {
         const char *base = has_root ? root : skills;
         char *dest = sl_joinpath(base, parts + start, np - start);
         for (size_t k=0;k<np;k++) free(parts[k]); free(parts);
-        /* if not _is_within(skills, dest) or not _is_within(get_hermes_home(), dest): continue */
+        /* if not _is_within(skills, dest) or not _is_within(get_slermes_home(), dest): continue */
         if (!sl_is_within(skills, dest)) { free(dest); continue; }
         char *home = sl_get_home(io);
         if (!home) { free(dest); continue; }

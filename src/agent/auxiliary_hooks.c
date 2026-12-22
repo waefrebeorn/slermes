@@ -1,5 +1,5 @@
 /*
- * auxiliary_hooks.c — C home for upstream Hermes agent/auxiliary_hooks.py.
+ * auxiliary_hooks.c — C home for upstream Slermes agent/auxiliary_hooks.py.
  * PoP: w7_auxiliaryho_d1a407_constants @ agent/auxiliary_hooks.py:PRE/POST_AUXILIARY_CALL
  * PoP: w7_auxiliaryho_d1a407_parent_turn_identity @ agent/auxiliary_hooks.py:_parent_turn_identity
  * PoP: w7_auxiliaryho_d1a407_system_prompt @ agent/auxiliary_hooks.py:_system_prompt

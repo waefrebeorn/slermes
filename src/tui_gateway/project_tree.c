@@ -1,5 +1,5 @@
 /*
- * project_tree.c — C home for upstream Hermes tui_gateway/project_tree.py.
+ * project_tree.c — C home for upstream Slermes tui_gateway/project_tree.py.
  *
  * PoP: w11_projecttre_cfc189_path_key      @ tui_gateway/project_tree.py:_path_key
  * PoP: w11_projecttre_cfc189_lane_key      @ tui_gateway/project_tree.py:_lane_key

@@ -1,7 +1,7 @@
 #ifndef NOC_W6_RUNTIMESCOP_C06314_H
 #define NOC_W6_RUNTIMESCOP_C06314_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of the pure value helpers in agent/runtime_scope.py. */
 

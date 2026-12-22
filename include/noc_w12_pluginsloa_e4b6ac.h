@@ -1,8 +1,8 @@
-/* noc_w12_pluginsloa_e4b6ac.h — public C API port of hermes_cli/plugins_loader.py */
+/* noc_w12_pluginsloa_e4b6ac.h — public C API port of slermes_cli/plugins_loader.py */
 #ifndef NOC_W12_PLUGINSLOA_E4B6AC_H
 #define NOC_W12_PLUGINSLOA_E4B6AC_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

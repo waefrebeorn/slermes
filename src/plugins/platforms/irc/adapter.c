@@ -798,7 +798,7 @@ json_t *w33_adapter_eaa5eb_p2_next_nick_collision(const json_t *req) {
     return out;
 }
 
-/* nickname.rstrip("_0123456789-")[:24] or "hermes-bot". */
+/* nickname.rstrip("_0123456789-")[:24] or "slermes-bot". */
 static char *a_nick_base(const char *nickname) {
     size_t n, keep, take;
     if (!nickname) nickname = "";
@@ -809,7 +809,7 @@ static char *a_nick_base(const char *nickname) {
         keep--;
     take = a_u8off(nickname, W33_ADAPTER_EAA5EB_P2_NICK_BASE_MAX);
     if (take > keep) take = keep;
-    if (take == 0) return a_dup("hermes-bot");
+    if (take == 0) return a_dup("slermes-bot");
     return a_dup_strip(nickname, take, 0, 0);
 }
 
@@ -961,7 +961,7 @@ json_t *w33_adapter_eaa5eb_p2_standalone_target(const json_t *req) {
     }
 
     target_dup = a_dup(target);
-    base = a_nick_base((nickname && nickname[0]) ? nickname : "hermes-bot");
+    base = a_nick_base((nickname && nickname[0]) ? nickname : "slermes-bot");
     out = json_object();
     if (!out) {
         free(target_dup);

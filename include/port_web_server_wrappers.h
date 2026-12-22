@@ -11,7 +11,7 @@
 #define PORT_WEB_SERVER_WRAPPERS_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Shared reference; NULL on cache miss. */
 json_t *ws_topology_cache_get(void *fn);

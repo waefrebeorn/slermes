@@ -11,7 +11,7 @@
  * carries a "label" and equal non-empty labels mean the same object. CPython
  * singleton identity is mirrored for booleans and for small integers.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_telegramin_6b9a1e.h"
 
 #include <math.h>

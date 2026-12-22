@@ -1,5 +1,5 @@
 /*
- * stream_delivery.c — C port of upstream Hermes agent/stream_delivery.py.
+ * stream_delivery.c — C port of upstream Slermes agent/stream_delivery.py.
  *
  * PoP: streamdeliv_normalize_interim_visible_text @ agent/stream_delivery.py:StreamDeliveryMixin._normalize_interim_visible_text
  * PoP: streamdeliv_interim_content_was_streamed @ agent/stream_delivery.py:StreamDeliveryMixin._interim_content_was_streamed
@@ -11,7 +11,7 @@
  * are reproduced faithfully here.
  */
 #include "noc_w7_streamdeliv_9f8ea8.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

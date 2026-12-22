@@ -21,7 +21,7 @@ static const char *ERR_PREFIX = "login backend prefix must be '<name>:'";
 static const char *ERR_SUBCLASS = "login backend must subclass LoginBackend";
 static const char *ERR_ACCESS = "login backend must not override attribute access";
 static const char *ERR_ATTRS = "login backend name and prefix must be plain string attributes";
-static const char *ERR_UNLOCK = "plugin login backends cannot use the Hermes master-password prompt (needs_unlock)";
+static const char *ERR_UNLOCK = "plugin login backends cannot use the Slermes master-password prompt (needs_unlock)";
 
 static int is_lower_ident(const char *s) {
     size_t i;

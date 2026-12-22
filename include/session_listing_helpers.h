@@ -1,5 +1,5 @@
 /*
- * session_listing_helpers.h — public API for the pure hermes_cli/
+ * session_listing_helpers.h — public API for the pure slermes_cli/
  * session_listing.py helpers. Opaque, minimal includes (forward-declares json_t).
  */
 

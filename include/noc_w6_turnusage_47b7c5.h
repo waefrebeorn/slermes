@@ -1,10 +1,10 @@
 #ifndef NOC_W6_TURNUSAGE_47B7C5_H
 #define NOC_W6_TURNUSAGE_47B7C5_H
 
-/* Ports of upstream Hermes agent/turn_usage.py pure helpers.
+/* Ports of upstream Slermes agent/turn_usage.py pure helpers.
  * Token counts are int64: callers pass/receive them as DECIMAL STRINGS so no
  * double rounding occurs; the C side uses strtoll/lltoa internally. */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* add_session_usage: fold one reply's token counts into the eight running
  * session counters. Returns an object with the eight updated counters, each

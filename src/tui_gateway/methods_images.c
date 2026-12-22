@@ -1,5 +1,5 @@
 /*
- * methods_images.c — C port of upstream Hermes tui_gateway/methods_images.py.
+ * methods_images.c — C port of upstream Slermes tui_gateway/methods_images.py.
  *
  * PoP: w14_methodsima_f49896_image_generate @ tui_gateway/methods_images.py:image.generate
  * PoP: w14_methodsima_f49896_image_render @ tui_gateway/methods_images.py:image.render
@@ -10,7 +10,7 @@
  */
 #include "noc_w14_methodsima_f49896.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -137,7 +137,7 @@ struct json_t *w14_methodsima_f49896_image_generate(const struct json_t *params,
         struct json_t *o = json_object();
         json_set(o, "available", json_bool(false));
         json_set(o, "success", json_bool(false));
-        json_set_hdr(o, "error", "No image generation backend configured (run `hermes tools` to enable one).");
+        json_set_hdr(o, "error", "No image generation backend configured (run `slermes tools` to enable one).");
         return o;
     }
     char *prompt = str_or_empty(p ? json_obj_get(p, "prompt") : NULL);

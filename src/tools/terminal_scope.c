@@ -4,8 +4,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── tools/terminal_scope.py: 9 missing functions ── */
 
@@ -62,7 +62,7 @@ void set_terminal_scope(const char *scope) { (void)scope; }
 /* PoP: get_terminal_scope @ tools/terminal_scope.py:get_terminal_scope */
 json_t *get_terminal_scope(ts_io_t *io, json_t *in) {
     (void)in;
-    /* from hermes_scope import current_state */
+    /* from slermes_scope import current_state */
     json_t *imp = ts_seam(io, "import_current_state", NULL);
     if (ts_is_raise(imp)) return imp;
     json_free(imp);

@@ -1,5 +1,5 @@
 /*
- * stream_consumer_think.c — C port of upstream Hermes gateway/stream_consumer_think.py.
+ * stream_consumer_think.c — C port of upstream Slermes gateway/stream_consumer_think.py.
  *
  * Mirrors the tag primitives bound from agent/think_scrubber.py (THINK_TAG_NAMES).
  *
@@ -9,7 +9,7 @@
  */
 #include "noc_w17_streamcons_bd185c.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

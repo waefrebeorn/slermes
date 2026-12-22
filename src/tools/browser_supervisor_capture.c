@@ -1,5 +1,5 @@
 /*
- * browser_supervisor_capture.c - real C11 port of the pure admission logic in upstream Hermes
+ * browser_supervisor_capture.c - real C11 port of the pure admission logic in upstream Slermes
  *   tools/browser_supervisor_capture.py.
  * The event loop, WebSocket and thread scheduling stay in Python; what is ported is the
  * connection-validity predicate, the invalid-handle message, call()'s ordered admission checks
@@ -10,7 +10,7 @@
  * PoP: w19_browsersup_1c8a2d_call_gate @ tools/browser_supervisor_capture.py:CapturedCDP.call
  * PoP: w19_browsersup_1c8a2d_capture_error @ tools/browser_supervisor_capture.py:capture
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w19_browsersup_1c8a2d.h"
 #include <math.h>

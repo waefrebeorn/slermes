@@ -1,5 +1,5 @@
 /*
- * delegation_registry.c - C home for upstream Hermes agent/delegation_registry.py.
+ * delegation_registry.c - C home for upstream Slermes agent/delegation_registry.py.
  * PoP: w11_delegation_c4a4e9_configured_backend @ agent/delegation_registry.py:configured_backend
  * PoP: w11_delegation_c4a4e9_lower_key @ agent/provider_registry.py:lower_key
  * PoP: w11_delegation_c4a4e9_bundled_name_matches @ agent/delegation_registry.py:_BUNDLED_NAME_RE
@@ -8,7 +8,7 @@
  *   DEFAULT_BACKEND = "default"
  *   _BUNDLED_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

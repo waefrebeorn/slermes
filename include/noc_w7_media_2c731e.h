@@ -7,7 +7,7 @@
  * Set-valued Python results are returned as JSON arrays in sorted order so a
  * differential harness compares them deterministically.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* hosted_document_references(request_id, payload, media_root) */
 json_t *w7_media_hosted_document_references(const char *request_id,

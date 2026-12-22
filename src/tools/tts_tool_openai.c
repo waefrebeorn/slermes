@@ -1,5 +1,5 @@
 /*
- * tts_tool_openai.c -- C home for upstream Hermes tools/tts_tool_openai.py
+ * tts_tool_openai.c -- C home for upstream Slermes tools/tts_tool_openai.py
  * (wave8 gate w8_ttstoolope_a2db02).
  *
  * PoP: w8_ttstoolope_a2db02_openai_extra_body @ tools/tts_tool_openai.py:_openai_extra_body
@@ -9,7 +9,7 @@
  * config or client object.  The injected status/message seam stands in for the
  * exception object of _is_response_format_rejection.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w8_ttstoolope_a2db02.h"

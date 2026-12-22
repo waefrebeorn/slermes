@@ -24,8 +24,8 @@
 #include <signal.h>
 #include <sys/wait.h>
 
-#include "hermes_json.h"
-#include "auth_helpers.h" /* auth_parse_iso_timestamp — hermes_cli.auth._parse_iso_timestamp */
+#include "slermes_json.h"
+#include "auth_helpers.h" /* auth_parse_iso_timestamp — slermes_cli.auth._parse_iso_timestamp */
 
 const int CMD_TOKEN_MINT_TIMEOUT_SECONDS = 15;
 const double CMD_TOKEN_REFRESH_LEEWAY_SECONDS = 60.0;

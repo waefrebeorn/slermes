@@ -1,5 +1,5 @@
 /*
- * model_switch.c — C home for upstream Hermes tui_gateway/model_switch.py.
+ * model_switch.c — C home for upstream Slermes tui_gateway/model_switch.py.
  *
  * PoP: w11_modelswitc_9ef4ed_lazy_info_route     @ tui_gateway/model_switch.py:_lazy_info_route
  * PoP: w11_modelswitc_9ef4ed_current_runtime     @ tui_gateway/model_switch.py:_current_model_runtime
@@ -120,7 +120,7 @@ json_t *w11_modelswitc_9ef4ed_switch_away_provider(bool has_agent,
     if (has_agent || !ms_truthy_str(explicit_provider)) {
         return current_provider ? json_string(current_provider) : json_null();
     }
-    /* if env_provider := os.environ.get("HERMES_TUI_PROVIDER", "").strip(): */
+    /* if env_provider := os.environ.get("SLERMES_TUI_PROVIDER", "").strip(): */
     const char *env = env_provider ? env_provider : "";
     while (*env == ' ' || *env == '\t' || *env == '\n' || *env == '\r' ||
            *env == '\f' || *env == '\v') env++;

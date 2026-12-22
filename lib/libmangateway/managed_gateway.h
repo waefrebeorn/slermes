@@ -1,5 +1,5 @@
-#ifndef HERMES_MANAGED_GATEWAY_H
-#define HERMES_MANAGED_GATEWAY_H
+#ifndef SLERMES_MANAGED_GATEWAY_H
+#define SLERMES_MANAGED_GATEWAY_H
 
 /*
  * managed_gateway.h — Generic managed-tool gateway helpers for
@@ -34,10 +34,10 @@ typedef struct {
 } managed_gateway_config_t;
 
 /**
- * Build the path to the Hermes auth store (auth.json within hermes_home).
+ * Build the path to the Slermes auth store (auth.json within slermes_home).
  * Returns the full path in buf.
  */
-void managed_gw_auth_json_path(const char *hermes_home, char *buf, size_t sz);
+void managed_gw_auth_json_path(const char *slermes_home, char *buf, size_t sz);
 
 /**
  * Read the Nous Subscriber OAuth access token.
@@ -47,12 +47,12 @@ void managed_gw_auth_json_path(const char *hermes_home, char *buf, size_t sz);
  * 2. auth.json -> providers.nous.access_token (if not expiring)
  * 3. auth.json cached token (even if expiring, as fallback)
  *
- * @param hermes_home  Path to SLERMES_HOME for auth.json lookup.
+ * @param slermes_home  Path to SLERMES_HOME for auth.json lookup.
  * @param buf          Output buffer for the token.
  * @param sz           Buffer size.
  * @return             true if a token was resolved (buf is set).
  */
-bool managed_gw_read_access_token(const char *hermes_home,
+bool managed_gw_read_access_token(const char *slermes_home,
                                    char *buf, size_t sz);
 
 /**
@@ -82,12 +82,12 @@ void managed_gw_build_url(const char *vendor, char *buf, size_t sz);
  * Returns false when managed tools are disabled or gateway
  * cannot be configured (no token, no URL).
  *
- * @param hermes_home  Path to SLERMES_HOME.
+ * @param slermes_home  Path to SLERMES_HOME.
  * @param vendor       Vendor name.
  * @param config       Output config (only set when return is true).
  * @return             true if gateway is ready.
  */
-bool managed_gw_resolve(const char *hermes_home,
+bool managed_gw_resolve(const char *slermes_home,
                          const char *vendor,
                          managed_gateway_config_t *config);
 
@@ -95,7 +95,7 @@ bool managed_gw_resolve(const char *hermes_home,
  * Quick check: is the managed tool gateway ready for a vendor?
  * Returns true when gateway URL and Nous access token are available.
  */
-bool managed_gw_is_ready(const char *hermes_home, const char *vendor);
+bool managed_gw_is_ready(const char *slermes_home, const char *vendor);
 
 /* ─── Vendor paths ────────────────────────────────────────── */
 
@@ -106,15 +106,15 @@ void managed_vendor_base_path(const char *vendor, char *buf, size_t sz);
 void managed_vendor_upload_path(const char *vendor, char *buf, size_t sz);
 
 /* Resolve absolute URLs for a managed vendor. -1 if no origin. */
-int managed_vendor_endpoints(const char *hermes_home, const char *vendor,
+int managed_vendor_endpoints(const char *slermes_home, const char *vendor,
                               char *base_url, size_t base_sz,
                               char *upload_url, size_t upload_sz);
 
 /* True when url is on the Nous tool-gateway origin this client builds. */
-bool is_managed_nous_gateway_url(const char *hermes_home, const char *url);
+bool is_managed_nous_gateway_url(const char *slermes_home, const char *url);
 
 /* Live auth headers. Writes "Bearer <token>" into out_buf (0 on success, -1 no token). */
-int managed_gateway_auth_headers(const char *hermes_home, const char *url,
+int managed_gateway_auth_headers(const char *slermes_home, const char *url,
                                   char *out_buf, size_t sz);
 
 /* ─── Access token override ─────────────────────────────── */
@@ -126,4 +126,4 @@ bool managed_gw_read_user_token_override(char *buf, size_t sz);
 }
 #endif
 
-#endif /* HERMES_MANAGED_GATEWAY_H */
+#endif /* SLERMES_MANAGED_GATEWAY_H */

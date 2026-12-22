@@ -1,12 +1,12 @@
 /*
  * methods_plugin_catalog.c -- real C11 port of the request body of upstream
- * Hermes tui_gateway/methods_plugin_catalog.py (`plugins.catalog.lookup`), with
+ * Slermes tui_gateway/methods_plugin_catalog.py (`plugins.catalog.lookup`), with
  * the name rule and kill-list matcher it calls.
  *
  * PoP: w21_methodsplu_29402f_lookup @ tui_gateway/methods_plugin_catalog.py:_
- * PoP: w21_methodsplu_29402f_looks_like_catalog_name @ hermes_cli/plugins_cmd_catalog.py:looks_like_catalog_name
- * PoP: w21_methodsplu_29402f_normalize_repo @ hermes_cli/plugin_catalog.py:_normalize_repo
- * PoP: w21_methodsplu_29402f_match_removed @ hermes_cli/plugin_catalog.py:match_removed
+ * PoP: w21_methodsplu_29402f_looks_like_catalog_name @ slermes_cli/plugins_cmd_catalog.py:looks_like_catalog_name
+ * PoP: w21_methodsplu_29402f_normalize_repo @ slermes_cli/plugin_catalog.py:_normalize_repo
+ * PoP: w21_methodsplu_29402f_match_removed @ slermes_cli/plugin_catalog.py:match_removed
  *
  * The catalog reader and the kill-list resolver (cache file, network fetch,
  * in-tree fallback) are the seams; the registry plumbing (`method`,

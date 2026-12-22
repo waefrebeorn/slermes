@@ -1,5 +1,5 @@
 /*
- * feishu_tools.c — D22: Feishu doc/drive tool support for Hermes C.
+ * feishu_tools.c — D22: Feishu doc/drive tool support for Slermes C.
  *
  * Registers two tools:
  *   feishu_doc_read   — read Feishu/Lark document content as plain text
@@ -10,10 +10,10 @@
 
 /* PoP: Feishu tools (port of tools/feishu_doc_tool, feishu_drive_tool) */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>

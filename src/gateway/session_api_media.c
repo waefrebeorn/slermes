@@ -1,5 +1,5 @@
 /*
- * session_api_media.c — C port of upstream Hermes gateway/session_api_media.py.
+ * session_api_media.c — C port of upstream Slermes gateway/session_api_media.py.
  *
  * PoP: w12_sessionapi_cd0976_image_urls @ gateway/session_api_media.py:_image_urls
  * PoP: w12_sessionapi_cd0976_restore_images @ gateway/session_api_media.py:restore_api_images
@@ -8,7 +8,7 @@
  * media_paths is the restore_native_media seam injected from the fixture.
  */
 #include "noc_w12_sessionapi_cd0976.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

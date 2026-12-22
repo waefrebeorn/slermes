@@ -1,7 +1,7 @@
 #ifndef NOC_W22_STATE_FD0065_H
 #define NOC_W22_STATE_FD0065_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

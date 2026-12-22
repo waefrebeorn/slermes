@@ -1,7 +1,7 @@
 #ifndef NOC_W17_JOBSONESHO_343221_H
 #define NOC_W17_JOBSONESHO_343221_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Both return the exact diagnostic text the live function hands to
  * cron.jobs.save_job_output (malloc'd caller-owned), or NULL when the live

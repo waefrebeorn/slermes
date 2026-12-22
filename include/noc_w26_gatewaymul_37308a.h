@@ -1,6 +1,6 @@
 /*
  * noc_w26_gatewaymul_37308a.h - C surface for upstream
- * hermes_cli/gateway_multiplex_served.py (gate w26_gatewaymul_37308a).
+ * slermes_cli/gateway_multiplex_served.py (gate w26_gatewaymul_37308a).
  *
  * Every function in the upstream module answers one question about the DEFAULT
  * multiplexer's runtime record: which secondary profiles it serves, which of a
@@ -17,7 +17,7 @@
 #define NOC_W26_GATEWAYMUL_37308A_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

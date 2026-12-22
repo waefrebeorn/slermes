@@ -1,12 +1,12 @@
 /*
- * methods_tools.c — C port of upstream Hermes tui_gateway/methods_tools.py.
+ * methods_tools.c — C port of upstream Slermes tui_gateway/methods_tools.py.
  *
  * PoP: w13_methodstoo_ab6609_str_arg @ tui_gateway/methods_tools.py:_str_arg
  * PoP: w13_methodstoo_ab6609_joined_output @ tui_gateway/methods_tools.py:_joined_output
  * PoP: w13_methodstoo_ab6609_is_snapshot_restore @ tui_gateway/methods_tools.py:_is_snapshot_restore
  */
 #include "noc_w13_methodstoo_ab6609.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>

@@ -103,7 +103,7 @@
  */#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -187,7 +187,7 @@ static bool ktr2_is_true(const json_t *v) {
  * Multiple inheritance is a parent LIST. An unknown scripted kind defaults to
  * Exception — exactly the oracle make_exc fallback type(kind, (Exception,)).
  * BaseException-only kinds never reach Exception. AuthError(RuntimeError) is
- * the hermes_cli.auth_constants class credential_failure_flags isinstance-
+ * the slermes_cli.auth_constants class credential_failure_flags isinstance-
  * checks. */
 typedef struct ktr2_exc_parent {
     const char *kind;
@@ -504,7 +504,7 @@ static const double KTR2_RECOVERY_DELAYS[] = { 15.0, 45.0, 90.0 };
 
 static json_t *ktr2_kanban_task_id(ktr2_ctx_t *ctx, const json_t *args) {
     (void)args;
-    const json_t *e = ktr2_env_get(ctx, "HERMES_KANBAN_TASK");
+    const json_t *e = ktr2_env_get(ctx, "SLERMES_KANBAN_TASK");
     /* (os.environ.get(...) or "").strip() */
     json_t *base = ktr2_truthy(e) ? json_copy(e) : json_string("");
     json_t *stripped = ktr2_strip(base);
@@ -543,7 +543,7 @@ static json_t *ktr2_kanban_turn_recovery_enabled(ktr2_ctx_t *ctx, const json_t *
 
 static json_t *ktr2_max_recovery_attempts(ktr2_ctx_t *ctx, const json_t *args) {
     (void)args;
-    const json_t *e = ktr2_env_get(ctx, "HERMES_KANBAN_TURN_RECOVERY");
+    const json_t *e = ktr2_env_get(ctx, "SLERMES_KANBAN_TURN_RECOVERY");
     json_t *base = ktr2_truthy(e) ? json_copy(e) : json_string("");
     json_t *stripped = ktr2_strip(base);
     json_free(base);
@@ -643,7 +643,7 @@ static json_t *ktr2_should_recover_turn(ktr2_ctx_t *ctx, const json_t *args) {
 
 static json_t *ktr2_kanban_db_path(ktr2_ctx_t *ctx, const json_t *args) {
     (void)args;
-    const json_t *e = ktr2_env_get(ctx, "HERMES_KANBAN_DB");
+    const json_t *e = ktr2_env_get(ctx, "SLERMES_KANBAN_DB");
     json_t *base = ktr2_truthy(e) ? json_copy(e) : json_string("");
     json_t *stripped = ktr2_strip(base);
     json_free(base);
@@ -860,7 +860,7 @@ static json_t *ktr2_worker_claim_is_live(ktr2_ctx_t *ctx, const json_t *args) {
     char *rid_s;
     if (rid_arg && rid_arg->type != JSON_NULL) rid_s = ktr2_pystr(rid_arg);
     else {
-        const json_t *e = ktr2_env_get(ctx, "HERMES_KANBAN_RUN_ID");
+        const json_t *e = ktr2_env_get(ctx, "SLERMES_KANBAN_RUN_ID");
         rid_s = ktr2_truthy(e) ? ktr2_pystr(e) : ktr2_strdup("");
     }
     json_t *rid_node = json_string(rid_s); free(rid_s);
@@ -872,7 +872,7 @@ static json_t *ktr2_worker_claim_is_live(ktr2_ctx_t *ctx, const json_t *args) {
     char *lock_s;
     if (lock_arg && lock_arg->type != JSON_NULL) lock_s = ktr2_pystr(lock_arg);
     else {
-        const json_t *e = ktr2_env_get(ctx, "HERMES_KANBAN_CLAIM_LOCK");
+        const json_t *e = ktr2_env_get(ctx, "SLERMES_KANBAN_CLAIM_LOCK");
         lock_s = ktr2_truthy(e) ? ktr2_pystr(e) : ktr2_strdup("");
     }
     json_t *lock_node = json_string(lock_s); free(lock_s);

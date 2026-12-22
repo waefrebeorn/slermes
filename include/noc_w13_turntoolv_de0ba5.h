@@ -1,7 +1,7 @@
 #ifndef NOC_W13_TURNTOOLV_DE0BA5_H
 #define NOC_W13_TURNTOOLV_DE0BA5_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of agent/turn_tool_validation.py (gate w13_turntoolv_de0ba5). */
 

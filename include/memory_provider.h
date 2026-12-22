@@ -31,8 +31,8 @@
 #ifndef MEMORY_PROVIDER_H
 #define MEMORY_PROVIDER_H
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include <time.h>
 
 #ifdef __cplusplus
@@ -43,7 +43,7 @@ extern "C" {
 typedef struct memory_provider_t memory_provider_t;
 typedef struct memory_provider_vtable_t memory_provider_vtable_t;
 
-/* Config field descriptor for 'hermes memory setup' */
+/* Config field descriptor for 'slermes memory setup' */
 typedef struct {
     char key[128];
     char description[512];
@@ -71,7 +71,7 @@ struct memory_provider_vtable_t {
     bool (*is_available)(memory_provider_t *self);
 
     /* Initialize for a session. May create resources, connect, etc.
-     * hermes_home: active HERMES_HOME path.
+     * slermes_home: active SLERMES_HOME path.
      * platform: "cli", "telegram", "discord", "cron", etc.
      * agent_context: "primary", "subagent", "cron", "flush".
      * agent_identity: profile name (e.g. "coder").
@@ -80,7 +80,7 @@ struct memory_provider_vtable_t {
      * user_id: platform user identifier.
      * user_id_alt: optional alternate stable user identifier. */
     void (*initialize)(memory_provider_t *self, const char *session_id,
-                       const char *hermes_home, const char *platform,
+                       const char *slermes_home, const char *platform,
                        const char *agent_context, const char *agent_identity,
                        const char *agent_workspace,
                        const char *parent_session_id,
@@ -151,15 +151,15 @@ struct memory_provider_vtable_t {
     void (*on_delegation)(memory_provider_t *self, const char *task,
                           const char *result, const char *child_session_id);
 
-    /* Return config fields for 'hermes memory setup'.
+    /* Return config fields for 'slermes memory setup'.
      * Returns NULL-terminated array of config field descriptors. */
     memory_provider_config_field_t *(*get_config_schema)(memory_provider_t *self);
 
     /* Write non-secret config to provider's native location.
      * values: JSON string of non-secret fields.
-     * hermes_home: active HERMES_HOME path. */
+     * slermes_home: active SLERMES_HOME path. */
     void (*save_config)(memory_provider_t *self, const char *values_json,
-                        const char *hermes_home);
+                        const char *slermes_home);
 
     /* Called when built-in memory tool writes an entry.
      * action: "add", "replace", "remove".
@@ -179,7 +179,7 @@ struct memory_provider_t {
     const memory_provider_vtable_t *vtable;
     void            *plugin_handle;     /* Plugin .so handle (dlopen) */
     char            *session_id;
-    char            *hermes_home;
+    char            *slermes_home;
     char            *platform;
     bool             initialized;
     /* Provider-specific data follows in plugin-allocated memory */

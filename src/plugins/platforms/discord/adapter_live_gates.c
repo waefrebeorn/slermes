@@ -1,9 +1,9 @@
 /*
- * adapter_live_gates.c — real C port of upstream Hermes plugins/platforms/discord/adapter_live_gates.py constant tables.
+ * adapter_live_gates.c — real C port of upstream Slermes plugins/platforms/discord/adapter_live_gates.py constant tables.
  * PoP: cn_c9aed165f4_constants @ plugins/platforms/discord/adapter_live_gates.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_c9aed165f4.h"
 
 json_t *cn_c9aed165f4_constants(void) {

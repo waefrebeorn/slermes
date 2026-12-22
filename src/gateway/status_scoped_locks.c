@@ -1,12 +1,12 @@
 /*
- * status_scoped_locks.c — real C11 port of upstream Hermes gateway/status_scoped_locks.py.
+ * status_scoped_locks.c — real C11 port of upstream Slermes gateway/status_scoped_locks.py.
  * PoP: w14_statusscop_7d459d_same_owner @ gateway/status_scoped_locks.py:_same_owner
  * Ported: _same_owner and the pure helpers it reads (_pid_from_record,
  * _start_times_conflict) so the ownership decision can be differentially
  * gated against the live module. Process-probing / filesystem helpers remain
  * external seams and are excluded.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w14_statusscop_7d459d.h"
 #include <ctype.h>
 #include <errno.h>

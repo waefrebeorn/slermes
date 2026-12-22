@@ -1,5 +1,5 @@
 /*
- * provider_registry.c - real C11 port of upstream Hermes agent/provider_registry.py.
+ * provider_registry.c - real C11 port of upstream Slermes agent/provider_registry.py.
  *
  * PoP: w9_providerreg_49f364_lower_key           @ agent/provider_registry.py:lower_key
  * PoP: w9_providerreg_49f364_exact_key           @ agent/provider_registry.py:exact_key
@@ -10,7 +10,7 @@
  * provider.is_available) are injected as seams by the oracle; C reproduces the
  * module's own normalization, Nous->fal mapping and safe-bool composition.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w9_providerreg_49f364.h"
 #include <ctype.h>
 #include <stdlib.h>

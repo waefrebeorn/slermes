@@ -13,7 +13,7 @@
  * the same subst="uq", brace=True semantics used by approval_smart.
  * Fixtures use ASCII so byte offsets == Python character offsets.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

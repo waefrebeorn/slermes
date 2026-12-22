@@ -1,6 +1,6 @@
 /*
  * noc_w18_pluginstra_7bc196.h -- public C API for the deterministic
- * update-dependency refusal message in hermes_cli/plugins_transaction.py
+ * update-dependency refusal message in slermes_cli/plugins_transaction.py
  * (wave18 gate w18_pluginstra_7bc196).
  */
 #ifndef NOC_W18_PLUGINSTRA_7BC196_H
@@ -8,19 +8,19 @@
 
 #include <stddef.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* PoP: w18_pluginstra_7bc196_update_deps_message @ hermes_cli/plugins_transaction.py:_refresh_declared_dependencies
+/* PoP: w18_pluginstra_7bc196_update_deps_message @ slermes_cli/plugins_transaction.py:_refresh_declared_dependencies
  * The non-interactive refusal text of _refresh_declared_dependencies:
  *   added = tuple(s for s in after.reqs if s not in before.reqs)
  *   if not added and not (after.installs_packages and not before.installs_packages):
  *       return None
  *   "The update declares new Python dependencies (" + (", ".join(added) or
- *   "in its pyproject.toml") + "); run `hermes plugins update {name}` in a
+ *   "in its pyproject.toml") + "); run `slermes plugins update {name}` in a
  *   terminal to review them."
  * Returns JSON null when there is no message, else a JSON string. Caller frees. */
 /* needs_workspace_member is a BOUNDARY, not a rule to re-derive here (pm/plugin_declarations.py:914): it is False for

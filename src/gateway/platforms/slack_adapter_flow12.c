@@ -40,7 +40,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1186,7 +1186,7 @@ static json_t *sa12_prefilter_inbound(sa12_ctx_t *ctx, const json_t *args) {
         if (v[0] == 'T') { author = v; break; }
     }
     const char *ctype = sa12_s(json_obj_get(event, "channel_type"), "");
-    const char *rsrc = sa12_s(json_obj_get(event, "_hermes_reaction_source_channel"), "");
+    const char *rsrc = sa12_s(json_obj_get(event, "_slermes_reaction_source_channel"), "");
     bool is_dm = (strcmp(ctype, "im") == 0 || cid[0] == 'D' || rsrc[0] == 'D');
     if (is_dm) {
         json_t *fw = sa12_o(); sa12_ss(fw, "author_team", author); sa12_ss(fw, "team_id", tid);
@@ -1260,7 +1260,7 @@ static json_t *sa12_register_bolt_handlers(sa12_ctx_t *ctx, const json_t *args) 
     json_t *nw = sa12_o(); json_set(nw, "names", json_copy(names)); json_free(names);
     json_t *slash = sa12_call(ctx, "re_compile", nw);
     if (sa12_is_raise(slash)) return slash;
-    json_t *cw2 = sa12_o(); json_set(cw2, "pattern", json_copy(slash)); sa12_ss(cw2, "handler", "_handle_hermes_command");
+    json_t *cw2 = sa12_o(); json_set(cw2, "pattern", json_copy(slash)); sa12_ss(cw2, "handler", "_handle_slermes_command");
     json_free(slash);
     r = sa12_call(ctx, "app_command", cw2);
     if (sa12_is_raise(r)) return r; json_free(r);
@@ -1277,15 +1277,15 @@ static json_t *sa12_register_bolt_handlers(sa12_ctx_t *ctx, const json_t *args) 
             }
         }
     }
-    json_t *aw = sa12_o(); sa12_ss(aw, "action_id", "hermes_feedback"); sa12_ss(aw, "handler", "_handle_feedback_action");
+    json_t *aw = sa12_o(); sa12_ss(aw, "action_id", "slermes_feedback"); sa12_ss(aw, "handler", "_handle_feedback_action");
     r = sa12_call(ctx, "app_action", aw); if (sa12_is_raise(r)) return r; json_free(r);
-    json_t *clarw = sa12_o(); sa12_ss(clarw, "pattern", "^hermes_clarify_choice_\\d+$");
+    json_t *clarw = sa12_o(); sa12_ss(clarw, "pattern", "^slermes_clarify_choice_\\d+$");
     json_t *clar = sa12_call(ctx, "re_compile", clarw);
     if (sa12_is_raise(clar)) return clar;
     aw = sa12_o(); json_set(aw, "action_id", json_copy(clar)); sa12_ss(aw, "handler", "_handle_clarify_action");
     json_free(clar);
     r = sa12_call(ctx, "app_action", aw); if (sa12_is_raise(r)) return r; json_free(r);
-    aw = sa12_o(); sa12_ss(aw, "action_id", "hermes_clarify_other"); sa12_ss(aw, "handler", "_handle_clarify_action");
+    aw = sa12_o(); sa12_ss(aw, "action_id", "slermes_clarify_other"); sa12_ss(aw, "handler", "_handle_clarify_action");
     r = sa12_call(ctx, "app_action", aw); if (sa12_is_raise(r)) return r; json_free(r);
     json_t *mlst = json_obj_get(ctx->state, "_MODEL_PICKER_ACTION_IDS");
     if (mlst && mlst->type == JSON_ARRAY) {

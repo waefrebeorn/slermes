@@ -1,5 +1,5 @@
 /*
- * _errors.c -- real C11 port of the refusal-translation table of upstream Hermes
+ * _errors.c -- real C11 port of the refusal-translation table of upstream Slermes
  *   persistence/sqlite/conversation/_errors.py.
  *
  * ``refusals`` is a context manager wrapped around ``translated()``; its body is
@@ -16,7 +16,7 @@
  * PoP: w20_errors_93204b_target_class @ persistence/sqlite/conversation/_errors.py:refusals
  * PoP: w20_errors_93204b_translate @ persistence/sqlite/conversation/_errors.py:refusals
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_errors_93204b.h"
 
 #include <stdlib.h>

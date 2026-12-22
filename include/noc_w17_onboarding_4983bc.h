@@ -1,9 +1,9 @@
 #ifndef NOC_W17_ONBOARDING_4983BC_H
 #define NOC_W17_ONBOARDING_4983BC_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes session_rules/onboarding_flow.py.
+/* C home for upstream Slermes session_rules/onboarding_flow.py.
  * Pure record/answer helpers of the first-run onboarding state machine. */
 
 json_t *w17_onboarding_4983bc_next_beat(const json_t *record);

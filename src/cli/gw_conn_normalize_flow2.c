@@ -1,11 +1,11 @@
 /* gw_conn_normalize_flow2.c — FLOW / leaves port of the UNCLAIMED remainder of
- * hermes_cli/gateway_connections_normalize.py (the TS connection-registry twin).
+ * slermes_cli/gateway_connections_normalize.py (the TS connection-registry twin).
  *
  * The strict CRLF-aware PoP grep found ZERO annotations crediting this module:
  * every one of its 39 real_gap defs is UNCLAIMED (the scanner's 4 "PORTED" hits
  * are loose-name false positives credited to OTHER modules: __str__->gateway.py,
  * __init__/js_str->unrelated static helpers). PoP credits below name the DEFINING
- * module, hermes_cli/gateway_connections_normalize.py.
+ * module, slermes_cli/gateway_connections_normalize.py.
  *
  * This is a PURE normalizer module: no collaborator I/O, so there are NO seams
  * and the trace is empty. The harness drives each def with fixture args and
@@ -41,7 +41,7 @@
 #include <stdarg.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── small value/string helpers ─────────────────────────────────────────── */
 static const char *gcn2_sval(const json_t *v) {
@@ -494,36 +494,36 @@ static char *gcn2_url_host(const gcn2_url_t *u) { /* (hostname or '').lower(); b
     return strdup(h);
 }
 
-/* PoP: gcn2_js_string @ hermes_cli/gateway_connections_normalize.py:js_string */
+/* PoP: gcn2_js_string @ slermes_cli/gateway_connections_normalize.py:js_string */
 static json_t *gcn2_js_string_f(const json_t *v) { char *s = gcn2_js_string(v); json_t *r = json_string(s ? s : ""); free(s); return r; }
-/* PoP: gcn2_js_falsy @ hermes_cli/gateway_connections_normalize.py:js_falsy */
+/* PoP: gcn2_js_falsy @ slermes_cli/gateway_connections_normalize.py:js_falsy */
 static json_t *gcn2_js_falsy_f(const json_t *v) { return json_bool(gcn2_js_falsy(v)); }
-/* PoP: gcn2_js_str @ hermes_cli/gateway_connections_normalize.py:js_str (internal helper, not a gap) */
+/* PoP: gcn2_js_str @ slermes_cli/gateway_connections_normalize.py:js_str (internal helper, not a gap) */
 static json_t *gcn2_js_str_f(const json_t *v) { char *s = gcn2_js_str(v); json_t *r = json_string(s ? s : ""); free(s); return r; }
-/* PoP: gcn2_label_key @ hermes_cli/gateway_connections_normalize.py:label_key */
+/* PoP: gcn2_label_key @ slermes_cli/gateway_connections_normalize.py:label_key */
 static json_t *gcn2_label_key_f(const json_t *v) { char *s = gcn2_label_key_val(v); json_t *r = json_string(s); free(s); return r; }
-/* PoP: gcn2_unique_label @ hermes_cli/gateway_connections_normalize.py:unique_label */
+/* PoP: gcn2_unique_label @ slermes_cli/gateway_connections_normalize.py:unique_label */
 static json_t *gcn2_unique_label_f(const json_t *cand, const json_t *taken) {
     char *s = gcn2_unique_label(cand, taken); json_t *r = json_string(s); free(s); return r;
 }
-/* PoP: gcn2_label_slug @ hermes_cli/gateway_connections_normalize.py:label_slug */
+/* PoP: gcn2_label_slug @ slermes_cli/gateway_connections_normalize.py:label_slug */
 static json_t *gcn2_label_slug_f(const json_t *v) { char *s = gcn2_label_slug(v); json_t *r = json_string(s); free(s); return r; }
-/* PoP: gcn2_connection_id_for_label @ hermes_cli/gateway_connections_normalize.py:connection_id_for_label */
+/* PoP: gcn2_connection_id_for_label @ slermes_cli/gateway_connections_normalize.py:connection_id_for_label */
 static json_t *gcn2_connection_id_for_label_f(const json_t *label, const json_t *taken) {
     char *s = gcn2_cid_for_label(label, taken); json_t *r = json_string(s); free(s); return r;
 }
-/* PoP: gcn2_norm_auth_mode @ hermes_cli/gateway_connections_normalize.py:norm_auth_mode */
+/* PoP: gcn2_norm_auth_mode @ slermes_cli/gateway_connections_normalize.py:norm_auth_mode */
 static json_t *gcn2_norm_auth_mode_f(const json_t *v) { char *s = gcn2_norm_auth_mode(v); json_t *r = json_string(s); free(s); return r; }
-/* PoP: gcn2_stored_auth_mode @ hermes_cli/gateway_connections_normalize.py:stored_auth_mode */
+/* PoP: gcn2_stored_auth_mode @ slermes_cli/gateway_connections_normalize.py:stored_auth_mode */
 static json_t *gcn2_stored_auth_mode_f(const json_t *kind, const json_t *am, const json_t *tok) {
     char *s = gcn2_stored_auth_mode(kind, am, tok); json_t *r = json_string(s); free(s); return r;
 }
-/* PoP: gcn2_url_host @ hermes_cli/gateway_connections_normalize.py:_url_host */
+/* PoP: gcn2_url_host @ slermes_cli/gateway_connections_normalize.py:_url_host */
 static json_t *gcn2_url_host_f(const json_t *url) {
     char *js = gcn2_js_str(url); gcn2_url_t u; gcn2_url_parse(js, &u); free(js);
     char *h = gcn2_url_host(&u); json_t *r = json_string(h); free(h); gcn2_url_free(&u); return r;
 }
-/* PoP: gcn2_normalize_remote_base_url @ hermes_cli/gateway_connections_normalize.py:normalize_remote_base_url */
+/* PoP: gcn2_normalize_remote_base_url @ slermes_cli/gateway_connections_normalize.py:normalize_remote_base_url */
 static json_t *gcn2_normalize_remote_base_url(const json_t *raw) {
     char *js = gcn2_js_str(raw); char *val = gcn2_strip(js); free(js);
     if (!val[0]) { free(val); return gcn2_raise_cs("Remote gateway URL is required."); }
@@ -554,7 +554,7 @@ static json_t *gcn2_normalize_remote_base_url(const json_t *raw) {
     free(final); free(full); free(path); free(pp); free(ui); free(host); gcn2_url_free(&u);
     return ret;
 }
-/* PoP: gcn2_host_label_from_base_url @ hermes_cli/gateway_connections_normalize.py:host_label_from_base_url */
+/* PoP: gcn2_host_label_from_base_url @ slermes_cli/gateway_connections_normalize.py:host_label_from_base_url */
 static json_t *gcn2_host_label_from_base_url(const json_t *base) {
     char *js = gcn2_js_str(base); char *raw = gcn2_strip(js); free(js);
     if (!raw[0]) { free(raw); return json_null(); }
@@ -573,18 +573,18 @@ static json_t *gcn2_host_label_from_base_url(const json_t *base) {
     free(host); gcn2_url_free(&u);
     return ret;
 }
-/* PoP: gcn2_sanitize_header_value @ hermes_cli/gateway_connections_normalize.py:sanitize_header_value */
+/* PoP: gcn2_sanitize_header_value @ slermes_cli/gateway_connections_normalize.py:sanitize_header_value */
 static json_t *gcn2_sanitize_header_value_f(const json_t *v) {
     char *s = gcn2_sanitize_header_value(v); json_t *r = json_string(s); free(s); return r;
 }
 static bool gcn2_forbidden(const char *h) {
     static const char *F[] = {"authorization","connection","content-length","content-type","cookie","host",
-        "origin","referer","te","trailer","transfer-encoding","upgrade","x-hermes-session-token",NULL};
+        "origin","referer","te","trailer","transfer-encoding","upgrade","x-slermes-session-token",NULL};
     char *lo = gcn2_lower(h);
     for (int i = 0; F[i]; i++) if (strcmp(lo, F[i]) == 0) { free(lo); return true; }
     free(lo); return false;
 }
-/* PoP: gcn2_normalize_remote_headers @ hermes_cli/gateway_connections_normalize.py:normalize_remote_headers */
+/* PoP: gcn2_normalize_remote_headers @ slermes_cli/gateway_connections_normalize.py:normalize_remote_headers */
 static json_t *gcn2_normalize_remote_headers(const json_t *raw) {
     json_t *out = json_object();
     if (!gcn2_is_obj(raw)) return out;
@@ -652,7 +652,7 @@ static bool gcn2_explicit_port(const json_t *raw, long *out) {
     free(text); return false;
 }
 static bool gcn2_reserved_profile(const char *p) {
-    static const char *R[] = {"hermes","test","tmp","root","sudo",NULL};
+    static const char *R[] = {"slermes","test","tmp","root","sudo",NULL};
     for (int i = 0; R[i]; i++) if (strcmp(p, R[i]) == 0) return true;
     return false;
 }
@@ -679,7 +679,7 @@ static json_t *gcn2_normalize_ssh_config(const json_t *entry) {
     long port = hasexp ? exp : (sh.has_port ? sh.port : 0);
     bool hasport = hasexp || sh.has_port;
     if (hasport && port > 0 && port <= 65535 && port != 22) json_set(out, "port", json_number((double)port));
-    const char *flds[] = {"keyPath", "remoteHermesPath", NULL};
+    const char *flds[] = {"keyPath", "remoteSlermesPath", NULL};
     for (int i = 0; flds[i]; i++) {
         char *vjs = gcn2_js_str(json_obj_get(entry, flds[i]));
         char *st = gcn2_strip(vjs); free(vjs);
@@ -693,7 +693,7 @@ static json_t *gcn2_normalize_ssh_config(const json_t *entry) {
     gcn2_sshhost_free(&sh);
     return out;
 }
-/* PoP: gcn2_split_ssh_host @ hermes_cli/gateway_connections_normalize.py:_split_ssh_host */
+/* PoP: gcn2_split_ssh_host @ slermes_cli/gateway_connections_normalize.py:_split_ssh_host */
 static json_t *gcn2_split_ssh_host_f(const json_t *host) {
     gcn2_sshhost_t s = gcn2_split_ssh_host(gcn2_sval(host));
     json_t *out = json_object();
@@ -703,13 +703,13 @@ static json_t *gcn2_split_ssh_host_f(const json_t *host) {
     gcn2_sshhost_free(&s);
     return out;
 }
-/* PoP: gcn2_explicit_port @ hermes_cli/gateway_connections_normalize.py:_explicit_port */
+/* PoP: gcn2_explicit_port @ slermes_cli/gateway_connections_normalize.py:_explicit_port */
 static json_t *gcn2_explicit_port_f(const json_t *raw) {
     long v = 0;
     json_t *r = gcn2_explicit_port(raw, &v) ? json_number((double)v) : json_null();
     return r;
 }
-/* PoP: gcn2_normalize_ssh_config @ hermes_cli/gateway_connections_normalize.py:normalize_ssh_config */
+/* PoP: gcn2_normalize_ssh_config @ slermes_cli/gateway_connections_normalize.py:normalize_ssh_config */
 static json_t *gcn2_normalize_ssh_config_f(const json_t *entry) { return gcn2_normalize_ssh_config(entry); }
 static json_t *gcn2_ssh_fields(const json_t *ssh) {
     json_t *out = json_object();
@@ -718,9 +718,9 @@ static json_t *gcn2_ssh_fields(const json_t *ssh) {
         if (strcmp(ssh->c.keys[i], "mode") != 0) json_set(out, ssh->c.keys[i], json_copy(ssh->c.items[i]));
     return out;
 }
-/* PoP: gcn2_ssh_fields @ hermes_cli/gateway_connections_normalize.py:_ssh_fields */
+/* PoP: gcn2_ssh_fields @ slermes_cli/gateway_connections_normalize.py:_ssh_fields */
 static json_t *gcn2_ssh_fields_f(const json_t *ssh) { return gcn2_ssh_fields(ssh); }
-/* PoP: gcn2_local_entry @ hermes_cli/gateway_connections_normalize.py:_local_entry */
+/* PoP: gcn2_local_entry @ slermes_cli/gateway_connections_normalize.py:_local_entry */
 static json_t *gcn2_local_entry(const json_t *label) {
     json_t *e = json_object();
     json_set(e, "id", json_string("local"));
@@ -762,7 +762,7 @@ static json_t *g_ssh_clean(json_t *clean, const json_t *entry) {
     if (entry && json_has(entry, "token")) json_set(clean, "token", json_copy(json_obj_get(entry, "token")));
     return json_null();
 }
-/* PoP: gcn2_remote_like_clean @ hermes_cli/gateway_connections_normalize.py:_remote_like_clean */
+/* PoP: gcn2_remote_like_clean @ slermes_cli/gateway_connections_normalize.py:_remote_like_clean */
 static json_t *gcn2_remote_like_clean_f(const json_t *clean, const json_t *entry, const json_t *kind) {
     json_t *cc = json_copy(clean ? clean : json_object());
     json_t *r = g_remote_like_clean(cc, entry, gcn2_sval(kind));
@@ -771,7 +771,7 @@ static json_t *gcn2_remote_like_clean_f(const json_t *clean, const json_t *entry
     json_set(out, "clean", cc);
     return out;
 }
-/* PoP: gcn2_ssh_clean @ hermes_cli/gateway_connections_normalize.py:_ssh_clean */
+/* PoP: gcn2_ssh_clean @ slermes_cli/gateway_connections_normalize.py:_ssh_clean */
 static json_t *gcn2_ssh_clean_f(const json_t *clean, const json_t *entry) {
     json_t *cc = json_copy(clean ? clean : json_object());
     json_t *r = g_ssh_clean(cc, entry);
@@ -848,18 +848,18 @@ static void gcn2_norm_add(json_t *st, const json_t *item) {
     /* _add_entry in this domain never raises a caught exception. */
     gcn2_add_entry(st, item);
 }
-/* PoP: gcn2_quarantine @ hermes_cli/gateway_connections_normalize.py:_Normalizer.quarantine */
+/* PoP: gcn2_quarantine @ slermes_cli/gateway_connections_normalize.py:_Normalizer.quarantine */
 static json_t *gcn2_quarantine_f(json_t *st, const json_t *reason, const json_t *entry) {
     gcn2_quarantine(st, gcn2_sval(reason), entry); return json_null();
 }
-/* PoP: gcn2_add @ hermes_cli/gateway_connections_normalize.py:_Normalizer.add */
+/* PoP: gcn2_add @ slermes_cli/gateway_connections_normalize.py:_Normalizer.add */
 static json_t *gcn2_add_f(json_t *st, const json_t *item) { gcn2_norm_add(st, item); return json_null(); }
-/* PoP: gcn2_add_entry @ hermes_cli/gateway_connections_normalize.py:_Normalizer._add_entry */
+/* PoP: gcn2_add_entry @ slermes_cli/gateway_connections_normalize.py:_Normalizer._add_entry */
 static json_t *gcn2_add_entry_f(json_t *st, const json_t *entry) {
     if (gcn2_is_obj(entry)) gcn2_add_entry(st, entry); return json_null();
 }
 
-/* PoP: gcn2_normalize_registry @ hermes_cli/gateway_connections_normalize.py:normalize_registry */
+/* PoP: gcn2_normalize_registry @ slermes_cli/gateway_connections_normalize.py:normalize_registry */
 static json_t *gcn2_normalize_registry(const json_t *raw) {
     json_t *st = json_object();
     json_set(st, "labels", json_array());
@@ -924,7 +924,7 @@ static char *gcn2_url_key(const char *v) {
     char *lo = gcn2_lower(rs); free(rs);
     return lo;
 }
-/* PoP: gcn2_url_key @ hermes_cli/gateway_connections_normalize.py:_url_key */
+/* PoP: gcn2_url_key @ slermes_cli/gateway_connections_normalize.py:_url_key */
 static json_t *gcn2_url_key_f(const json_t *v) { char *s = gcn2_url_key(gcn2_sval(v)); json_t *r = json_string(s); free(s); return r; }
 static char *gcn2_ssh_key(const json_t *c) {
     json_t *uv = json_obj_get(c, "user"), *hv = json_obj_get(c, "host"), *pv = json_obj_get(c, "port"), *rv = json_obj_get(c, "remoteProfile");
@@ -937,7 +937,7 @@ static char *gcn2_ssh_key(const json_t *c) {
     free(ul); free(hl); free(rs);
     return out;
 }
-/* PoP: gcn2_ssh_key @ hermes_cli/gateway_connections_normalize.py:_ssh_key */
+/* PoP: gcn2_ssh_key @ slermes_cli/gateway_connections_normalize.py:_ssh_key */
 static json_t *gcn2_ssh_key_f(const json_t *c) { char *s = gcn2_ssh_key(c); json_t *r = json_string(s); free(s); return r; }
 
 static json_t *g_check_label(const char *label, const json_t *input_id, const json_t *registry) {
@@ -957,14 +957,14 @@ static json_t *g_check_label(const char *label, const json_t *input_id, const js
     }
     free(key); return NULL;
 }
-/* PoP: gcn2_check_label @ hermes_cli/gateway_connections_normalize.py:_check_label */
+/* PoP: gcn2_check_label @ slermes_cli/gateway_connections_normalize.py:_check_label */
 static json_t *gcn2_check_label_f(const json_t *label, const json_t *input_id, const json_t *registry) {
     json_t *r = g_check_label(gcn2_sval(label), input_id, registry);
     return r ? r : json_null();
 }
 static json_t *g_ssh_input(const json_t *data, const char *cid, const json_t *registry) {
     json_t *d = json_object(); json_set(d, "mode", json_string("ssh"));
-    const char *keys[] = {"host","user","port","keyPath","remoteHermesPath","remoteProfile",NULL};
+    const char *keys[] = {"host","user","port","keyPath","remoteSlermesPath","remoteProfile",NULL};
     for (int i = 0; keys[i]; i++) json_set(d, keys[i], json_copy(json_obj_get(data, keys[i]) ? json_obj_get(data, keys[i]) : json_null()));
     json_t *ssh = gcn2_normalize_ssh_config(d); json_free(d);
     if (gcn2_is_null(ssh)) return gcn2_raise_cs("SSH connections need a host.");
@@ -991,7 +991,7 @@ static json_t *g_ssh_input(const json_t *data, const char *cid, const json_t *re
     json_free(fields); json_free(ssh);
     return entry;
 }
-/* PoP: gcn2_ssh_input @ hermes_cli/gateway_connections_normalize.py:_ssh_input */
+/* PoP: gcn2_ssh_input @ slermes_cli/gateway_connections_normalize.py:_ssh_input */
 static json_t *gcn2_ssh_input_f(const json_t *data, const json_t *cid, const json_t *registry) {
     return g_ssh_input(data, gcn2_sval(cid), registry);
 }
@@ -1003,7 +1003,7 @@ static json_t *g_same_url(const json_t *a, const json_t *b) {
     json_t *r = json_bool(gcn2_eq(x, y));
     json_free(x); json_free(y); return r;
 }
-/* PoP: gcn2_same_url @ hermes_cli/gateway_connections_normalize.py:_same_url */
+/* PoP: gcn2_same_url @ slermes_cli/gateway_connections_normalize.py:_same_url */
 static json_t *gcn2_same_url_f(const json_t *a, const json_t *b) { return g_same_url(a, b); }
 static json_t *g_remote_input(const json_t *data, const char *cid, const char *kind, const json_t *registry) {
     json_t *url = gcn2_normalize_remote_base_url(json_obj_get(data, "url"));
@@ -1047,11 +1047,11 @@ static json_t *g_remote_input(const json_t *data, const char *cid, const char *k
     free(am); json_free(url);
     return entry;
 }
-/* PoP: gcn2_remote_input @ hermes_cli/gateway_connections_normalize.py:_remote_input */
+/* PoP: gcn2_remote_input @ slermes_cli/gateway_connections_normalize.py:_remote_input */
 static json_t *gcn2_remote_input_f(const json_t *data, const json_t *cid, const json_t *kind, const json_t *registry) {
     return g_remote_input(data, gcn2_sval(cid), gcn2_sval(kind), registry);
 }
-/* PoP: gcn2_normalize_connection_input @ hermes_cli/gateway_connections_normalize.py:normalize_connection_input */
+/* PoP: gcn2_normalize_connection_input @ slermes_cli/gateway_connections_normalize.py:normalize_connection_input */
 static json_t *gcn2_normalize_connection_input(const json_t *data, const json_t *registry) {
     char *ljs = gcn2_js_str(json_obj_get(data, "label"));
     char *label = gcn2_strip(ljs); free(ljs);
@@ -1091,7 +1091,7 @@ static json_t *gcn2_normalize_connection_input(const json_t *data, const json_t 
     json_free(d); free(cid); free(label); json_free(input_id);
     return ret;
 }
-/* PoP: gcn2_merge_connection_input @ hermes_cli/gateway_connections_normalize.py:merge_connection_input */
+/* PoP: gcn2_merge_connection_input @ slermes_cli/gateway_connections_normalize.py:merge_connection_input */
 static json_t *gcn2_merge_connection_input(const json_t *data, const json_t *existing) {
     if (!gcn2_truthy(existing) || !gcn2_is_obj(existing)) return json_copy(data);
     json_t *dk = json_obj_get(data, "kind"), *ek = json_obj_get(existing, "kind");
@@ -1112,7 +1112,7 @@ static json_t *gcn2_merge_connection_input(const json_t *data, const json_t *exi
         }
         if (do_inherit) GINHERIT("name");
     }
-    const char *sshf[] = {"host","keyPath","remoteHermesPath","remoteProfile","headers",NULL};
+    const char *sshf[] = {"host","keyPath","remoteSlermesPath","remoteProfile","headers",NULL};
     for (int i = 0; sshf[i]; i++) GINHERIT(sshf[i]);
     int need = 0;
     if (!json_has(data, "host")) need = 1;
@@ -1121,17 +1121,17 @@ static json_t *gcn2_merge_connection_input(const json_t *data, const json_t *exi
     #undef GINHERIT
     return merged;
 }
-/* PoP: gcn2_connection_dial_fields_changed @ hermes_cli/gateway_connections_normalize.py:connection_dial_fields_changed */
+/* PoP: gcn2_connection_dial_fields_changed @ slermes_cli/gateway_connections_normalize.py:connection_dial_fields_changed */
 static json_t *gcn2_connection_dial_fields_changed(const json_t *before, const json_t *after) {
     int changed = 0;
     if (!gcn2_eq(json_obj_get(before, "kind"), json_obj_get(after, "kind"))) changed = 1;
-    const char *f[] = {"url","authMode","org","host","user","port","keyPath","remoteHermesPath","remoteProfile",NULL};
+    const char *f[] = {"url","authMode","org","host","user","port","keyPath","remoteSlermesPath","remoteProfile",NULL};
     for (int i = 0; f[i] && !changed; i++) if (!gcn2_eq(json_obj_get(before, f[i]), json_obj_get(after, f[i]))) changed = 1;
     if (!changed && (!gcn2_eq(json_obj_get(before, "token"), json_obj_get(after, "token")) ||
                     !gcn2_eq(json_obj_get(before, "headers"), json_obj_get(after, "headers")))) changed = 1;
     return json_bool(changed);
 }
-/* PoP: gcn2_upsert_connection @ hermes_cli/gateway_connections_normalize.py:upsert_connection */
+/* PoP: gcn2_upsert_connection @ slermes_cli/gateway_connections_normalize.py:upsert_connection */
 static json_t *gcn2_upsert_connection(const json_t *registry, const json_t *entry) {
     const char *eid = gcn2_sval(json_obj_get(entry, "id"));
     json_t *conns = json_obj_get(registry, "connections");
@@ -1147,7 +1147,7 @@ static json_t *gcn2_upsert_connection(const json_t *registry, const json_t *entr
     if (!in) json_append(nc, json_copy(entry));
     json_t *out = json_copy(registry); json_set(out, "connections", nc); return out;
 }
-/* PoP: gcn2_remove_connection @ hermes_cli/gateway_connections_normalize.py:remove_connection */
+/* PoP: gcn2_remove_connection @ slermes_cli/gateway_connections_normalize.py:remove_connection */
 static json_t *gcn2_remove_connection(const json_t *registry, const json_t *cid) {
     const char *c = gcn2_sval(cid);
     json_t *conns = json_obj_get(registry, "connections");
@@ -1179,19 +1179,19 @@ static json_t *g_require(const json_t *registry, const char *cid) {
     char *m = gcn2_fmt("No connection with id \"%s\".", cid);
     json_t *r = gcn2_raise_nosuch(m); free(m); return r;
 }
-/* PoP: gcn2_require @ hermes_cli/gateway_connections_normalize.py:_require */
+/* PoP: gcn2_require @ slermes_cli/gateway_connections_normalize.py:_require */
 static json_t *gcn2_require_f(const json_t *registry, const json_t *cid) { return g_require(registry, gcn2_sval(cid)); }
-/* PoP: gcn2_set_primary_connection @ hermes_cli/gateway_connections_normalize.py:set_primary_connection */
+/* PoP: gcn2_set_primary_connection @ slermes_cli/gateway_connections_normalize.py:set_primary_connection */
 static json_t *gcn2_set_primary_connection(const json_t *registry, const json_t *cid) {
     json_t *r = g_require(registry, gcn2_sval(cid)); if (gcn2_raised(r)) return r; json_free(r);
     json_t *out = json_copy(registry); json_set(out, "primary", json_string(gcn2_sval(cid))); return out;
 }
-/* PoP: gcn2_set_last_used_connection @ hermes_cli/gateway_connections_normalize.py:set_last_used_connection */
+/* PoP: gcn2_set_last_used_connection @ slermes_cli/gateway_connections_normalize.py:set_last_used_connection */
 static json_t *gcn2_set_last_used_connection(const json_t *registry, const json_t *cid) {
     json_t *r = g_require(registry, gcn2_sval(cid)); if (gcn2_raised(r)) return r; json_free(r);
     json_t *out = json_copy(registry); json_set(out, "lastUsed", json_string(gcn2_sval(cid))); return out;
 }
-/* PoP: gcn2_set_connection_launch_mode @ hermes_cli/gateway_connections_normalize.py:set_connection_launch_mode */
+/* PoP: gcn2_set_connection_launch_mode @ slermes_cli/gateway_connections_normalize.py:set_connection_launch_mode */
 static json_t *gcn2_set_connection_launch_mode(const json_t *registry, const json_t *mode) {
     const char *m = gcn2_sval(mode);
     if (strcmp(m, "last-used") && strcmp(m, "primary")) {

@@ -1,6 +1,6 @@
 /*
  * gateway_env.c -- C11 port of the WhatsApp (Baileys bridge) env -> gateway
- * config bridge, upstream Hermes plugins/platforms/whatsapp/gateway_env.py.
+ * config bridge, upstream Slermes plugins/platforms/whatsapp/gateway_env.py.
  *
  * PoP: w22_gatewayenv_bc3450_env_enable_credentials @ plugins/platforms/whatsapp/gateway_env.py:ENV_ENABLE_CREDENTIALS
  * PoP: w22_gatewayenv_bc3450_authz @ plugins/platforms/whatsapp/gateway_env.py:AUTHZ
@@ -11,7 +11,7 @@
  * config seam and stay upstream: the C functions take one env reading and
  * answer the decision the step takes on it. Pure C11, ASCII, no VLA.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_gatewayenv_bc3450.h"
 
 #include <ctype.h>

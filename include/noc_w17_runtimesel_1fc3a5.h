@@ -1,7 +1,7 @@
 #ifndef NOC_W17_RUNTIMSEL_1FC3A5_H
 #define NOC_W17_RUNTIMSEL_1FC3A5_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Pure helpers from agent/runtime_self_protection.py. */
 

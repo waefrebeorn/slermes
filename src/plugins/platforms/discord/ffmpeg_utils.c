@@ -9,7 +9,7 @@
  * PoP: w22_ffmpegutil_86b841_expand_path @ plugins/platforms/discord/ffmpeg_utils.py:resolve_ffmpeg_executable
  * PoP: w22_ffmpegutil_86b841_resolve @ plugins/platforms/discord/ffmpeg_utils.py:resolve_ffmpeg_executable
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w22_ffmpegutil_86b841.h"
 

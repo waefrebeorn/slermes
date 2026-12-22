@@ -1,6 +1,6 @@
 /*
  * noc_w30_modelscata_4ee086.h - C surface for upstream
- * hermes_cli/models_catalog_static.py (gate w30_modelscata_4ee086).
+ * slermes_cli/models_catalog_static.py (gate w30_modelscata_4ee086).
  *
  * The curated provider/model catalogue: per-provider curated id lists, the
  * canonical provider registry, display groups, the alias table and the
@@ -9,7 +9,7 @@
  * the frozen built-in tables.
  *
  * SEAMS (they stay in the caller and are never entered here): the models.dev
- * disk cache behind _xai_curated_models(), hermes_cli.codex_models behind
+ * disk cache behind _xai_curated_models(), slermes_cli.codex_models behind
  * _codex_curated_models(), and the plugin provider registry that
  * sync_plugin_provider_catalog() folds into the tables at import.
  */
@@ -17,7 +17,7 @@
 #define NOC_W30_MODELSCATA_4EE086_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

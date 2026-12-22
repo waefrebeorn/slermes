@@ -1,5 +1,5 @@
 /*
- * turn_facade.c — C home for upstream Hermes agent/turn_facade.py.
+ * turn_facade.c — C home for upstream Slermes agent/turn_facade.py.
  *
  * PoP: w6_turnfacade_bf7ace_chat @ agent/turn_facade.py:TurnFacadeMixin.chat
  * PoP: w6_turnfacade_bf7ace_outcome @ agent/turn_facade.py:TurnFacadeMixin.run_conversation
@@ -13,7 +13,7 @@
  * live Python without threads, network or a session database.
  */
 #include "noc_w6_turnfacade_bf7ace.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

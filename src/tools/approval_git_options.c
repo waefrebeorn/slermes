@@ -1,5 +1,5 @@
 /*
- * approval_git_options.c - C home for upstream Hermes tools/approval_git_options.py.
+ * approval_git_options.c - C home for upstream Slermes tools/approval_git_options.py.
  * PoP: w14_approvalgi_b1c8ff_join_escaped_word_chars @ tools/approval_git_options.py:_join_escaped_word_chars
  *
  * Faithful port of the escaped-word joiner used by the destructive-git approval
@@ -8,7 +8,7 @@
  * re.sub(r'\\(.)', ...) inside each matched span. This is a linear scanner that
  * reproduces the same leftmost, non-overlapping match semantics.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

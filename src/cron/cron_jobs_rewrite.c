@@ -3,7 +3,7 @@
  * the caller; load_jobs/save_jobs are represented by the before/after arrays
  * in the returned object so the oracle can compare the full state transition.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

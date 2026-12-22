@@ -1,15 +1,15 @@
 /*
- * runtime_scope.c — C port of upstream Hermes agent/runtime_scope.py.
+ * runtime_scope.c — C port of upstream Slermes agent/runtime_scope.py.
  *
  * PoP: w6_runtimescop_c06314_claim_fence @ agent/runtime_scope.py:claim_fence
  * PoP: w6_runtimescop_c06314_identity @ agent/runtime_scope.py:_identity
  *
  * Only the deterministic, side-effect-free helpers are ported. The scope
- * binding/context-manager machinery depends on process-global hermes_scope
+ * binding/context-manager machinery depends on process-global slermes_scope
  * state and is not exercised by this differential gate.
  */
 #include "noc_w6_runtimescop_c06314.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Fence requires type(x) is int and x > 0 for epoch and generation. */
 static int positive_int(const json_t *v) {

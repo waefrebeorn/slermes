@@ -1,5 +1,5 @@
 /*
- * registry.c — Tool registry for Hermes C.
+ * registry.c — Tool registry for Slermes C.
  * Tools register themselves at init time.
  * Agent loop calls registry to find + dispatch tools.
  *
@@ -9,10 +9,10 @@
 
 #define _GNU_SOURCE
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_tool_result.h"  /* tool_error(), tool_result_obj() for standardized JSON */
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_tool_result.h"  /* tool_error(), tool_result_obj() for standardized JSON */
 #include "tool_result_classification.h"  /* tool_classify_error() for retry signals */
 #include "tool_idempotency.h"            /* idempotency cache for safe retries */
 #include "registry.h"
@@ -213,9 +213,9 @@ static void idem_ensure(void) {
     if (g_idem_cache) return;
     g_idem_cache = tool_idem_new();
     if (!g_idem_cache) return;
-    /* Restart-survival: persist to a JSON file under HERMES_HOME so the cache
+    /* Restart-survival: persist to a JSON file under SLERMES_HOME so the cache
      * (and therefore safe retries) survives process restarts. Resolution mirrors
-     * main.c: SLERMES_HOME, else ~/.slermes, else ~/.hermes. */
+     * main.c: SLERMES_HOME, else ~/.slermes, else ~/.slermes. */
     const char *home_env = getenv("SLERMES_HOME");
     char hh[512];
     if (home_env && *home_env) {
@@ -225,7 +225,7 @@ static void idem_ensure(void) {
         if (!uh) return;  /* no home -> keep in-memory only */
         snprintf(hh, sizeof hh, "%s/.slermes", uh);
         if (access(hh, F_OK) != 0) {
-            snprintf(hh, sizeof hh, "%s/.hermes", uh);
+            snprintf(hh, sizeof hh, "%s/.slermes", uh);
             if (access(hh, F_OK) != 0) return;
         }
     }
@@ -1864,9 +1864,9 @@ int tools_registry_check_tool_availability(const char *arg) {
  * ================================================================== */
 
 #include <limits.h>
-#include "hermes_posix_compat.h"   /* dlopen/dlsym/dlclose/dlerror, Windows-aware */
-#include "hermes_logger.h"
-#include "port_web_server_paths.h"   /* get_hermes_home() */
+#include "slermes_posix_compat.h"   /* dlopen/dlsym/dlclose/dlerror, Windows-aware */
+#include "slermes_logger.h"
+#include "port_web_server_paths.h"   /* get_slermes_home() */
 
 /* ── scoped tool overlay (Python _scoped_tools) ─────────────────────── */
 #define SCOPED_TOOLS_MAX 256
@@ -1959,8 +1959,8 @@ uint64_t tools_registry_plugin_register_policy(const char *module_namespace,
 
 /* PoP: tools_registry_current_scope_key @ tools/registry.py:current_scope_key */
 char *tools_registry_current_scope_key(void) {
-    /* hermes_home_key(): stable key for the active Hermes home/profile. */
-    const char *home = get_hermes_home();
+    /* slermes_home_key(): stable key for the active Slermes home/profile. */
+    const char *home = get_slermes_home();
     if (!home || !*home) home = ".";
     char resolved[PATH_MAX];
     if (!realpath(home, resolved)) snprintf(resolved, sizeof resolved, "%s", home);
@@ -2111,9 +2111,9 @@ char *tools_registry_plugin_namespace_of_module(const char *module_namespace) {
     }
     if (best) { char *o = strdup(best); pthread_mutex_unlock(&g_registry_mutex); return o; }
     pthread_mutex_unlock(&g_registry_mutex);
-    /* Defensive gate: a handler defined under hermes_plugins.* is plugin
+    /* Defensive gate: a handler defined under slermes_plugins.* is plugin
      * code even before its policy is recorded. */
-    if (strncmp(module_namespace, "hermes_plugins.", 15) == 0) {
+    if (strncmp(module_namespace, "slermes_plugins.", 15) == 0) {
         const char *dot2 = strchr(module_namespace + 15, '.');
         size_t n = dot2 ? (size_t)(dot2 - module_namespace) : strlen(module_namespace);
         char *o = malloc(n + 1);
@@ -2146,7 +2146,7 @@ char *tools_registry_plugin_scope_of(const char *module_namespace) {
     char *only = (m->nscopes == 1) ? strdup(m->scopes[0]) : NULL;
     pthread_mutex_unlock(&g_registry_mutex);
     if (!only) {
-        hermes_log(LOG_ERROR, "registry",
+        slermes_log(LOG_ERROR, "registry",
                    "Plugin module '%s' is active in multiple profiles and cannot "
                    "register outside one of those scopes.", module_namespace);
     }

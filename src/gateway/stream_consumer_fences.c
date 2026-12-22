@@ -1,11 +1,11 @@
 /*
- * stream_consumer_fences.c — real C11 port of upstream Hermes
+ * stream_consumer_fences.c — real C11 port of upstream Slermes
  *   gateway/stream_consumer_fences.py (code-fence display helpers).
  * PoP: w18_streamcons_75ce67_escape_code_fences_for_display @ gateway/stream_consumer_fences.py:escape_code_fences_for_display
  * PoP: w18_streamcons_75ce67_open_code_fence_span @ gateway/stream_consumer_fences.py:open_code_fence_span
  * PoP: w18_streamcons_75ce67_ensure_closed_code_fences @ gateway/stream_consumer_fences.py:ensure_closed_code_fences
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w18_streamcons_75ce67.h"
 

@@ -1,5 +1,5 @@
 /*
- * browser_vault_context.c - C home for upstream Hermes tools/browser_vault_context.py.
+ * browser_vault_context.c - C home for upstream Slermes tools/browser_vault_context.py.
  * PoP: w15_browservau_3f8d5c_saved_origins @ tools/browser_vault_context.py:saved_origins
  * PoP: w15_browservau_3f8d5c_snapshot_refusal @ tools/browser_vault_context.py:snapshot_refusal
  *
@@ -8,7 +8,7 @@
  * as JSON/ints; only the deterministic binding checks and refusal construction live
  * here. No backend, lock, or plugin is ever touched by this translation unit.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

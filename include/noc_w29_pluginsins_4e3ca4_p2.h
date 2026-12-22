@@ -1,6 +1,6 @@
 /*
  * noc_w29_pluginsins_4e3ca4_p2.h - C surface for upstream
- * hermes_cli/plugins_install_scan_context.py (gate w29_pluginsins_4e3ca4_p2).
+ * slermes_cli/plugins_install_scan_context.py (gate w29_pluginsins_4e3ca4_p2).
  *
  * Gate p2 partition: the literal/exec seam predicates - quoted test data,
  * base64 media and archive round-trips, alternation tokens inside literals,
@@ -15,7 +15,7 @@
 #define NOC_W29_PLUGINSINS_4E3CA4_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w29_pluginsins_4e3ca4_p1.h"
 
 #ifdef __cplusplus

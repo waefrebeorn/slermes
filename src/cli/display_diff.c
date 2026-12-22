@@ -4,9 +4,9 @@
  * Split from display_core.c (soul.md: self-contained modules). Owns its
  * cached ANSI colour buffers; no other file-scope state.
  */
-#include "hermes_display.h"
+#include "slermes_display.h"
 #include "display_diff.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "skin.h"
 #include "ansi.h"
 #include <stdio.h>
@@ -20,8 +20,8 @@
 #include <limits.h>
 #include <libgen.h>
 #include <errno.h>
-#include "hermes_tokenizer.h"
-#include "hermes_tool_result.h"
+#include "slermes_tokenizer.h"
+#include "slermes_tool_result.h"
 
 /* Static buffers for skin-aware ANSI diff colors */
 static char g_ansi_diff_dim[64];
@@ -254,7 +254,7 @@ char *display_split_diff_sections(const char *diff) {
             current_arr = json_array();
             json_append(arr, current_arr);
         }
-/* PoP: section @ hermes_cli/doctor.py:_section */
+/* PoP: section @ slermes_cli/doctor.py:_section */
         /* Add line to current section (without newline) */
         size_t len = (size_t)(nl - p);
         char *line = (char *)malloc(len + 1);

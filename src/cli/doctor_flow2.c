@@ -3,12 +3,12 @@
  * The doctor.py facade itself is fully claimed (doctor_flow.c). This port takes
  * the next unclaimed leaves of the doctor_* siblings. Defining modules (PoP
  * credits the DEFINING module, never the re-exporting doctor.py facade):
- *   hermes_cli/doctor_tools.py      _plural, _setup_gated, _pm_tool_path,
+ *   slermes_cli/doctor_tools.py      _plural, _setup_gated, _pm_tool_path,
  *                                   _pm_package_for_command, _require,
  *                                   _chromium_not_needed_reason
- *   hermes_cli/doctor_config.py     _failing_boot_migration, _drift_deprecations,
+ *   slermes_cli/doctor_config.py     _failing_boot_migration, _drift_deprecations,
  *                                   _drift_structure, _provider_has_credentials
- *   hermes_cli/doctor_platform.py   _python_repair_hint, _unreadable_reason
+ *   slermes_cli/doctor_platform.py   _python_repair_hint, _unreadable_reason
  *
  * Universal seam: every collaborator / I/O call goes through
  * df2_seam(io, name, args); the dispatcher appends `name` to io->trace,
@@ -48,7 +48,7 @@
 #include <stdarg.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── seam dispatcher + trace + state ───────────────────────────────────── */
 typedef struct df2_io_t {
@@ -221,12 +221,12 @@ static void df2_section(df2_io_t *io, const char *title) {
 
 /* ══════════════════════ PORTED FLOW FUNCTIONS ═══════════════════════════ */
 
-/* PoP: df2_plural @ hermes_cli/doctor_tools.py:_plural */
+/* PoP: df2_plural @ slermes_cli/doctor_tools.py:_plural */
 json_t *df2_plural(double n) {
     return json_string(n == 1.0 ? "vulnerability" : "vulnerabilities");
 }
 
-/* PoP: df2_setup_gated @ hermes_cli/doctor_tools.py:_setup_gated */
+/* PoP: df2_setup_gated @ slermes_cli/doctor_tools.py:_setup_gated */
 json_t *df2_setup_gated(const json_t *item) {
     if (df2_truthy(json_obj_get(item, "missing_vars")) || df2_truthy(json_obj_get(item, "env_vars"))) {
         return json_bool(true);
@@ -235,7 +235,7 @@ json_t *df2_setup_gated(const json_t *item) {
     return json_bool(strcmp(name, "image_gen") == 0);
 }
 
-/* PoP: df2_pm_tool_path @ hermes_cli/doctor_tools.py:_pm_tool_path */
+/* PoP: df2_pm_tool_path @ slermes_cli/doctor_tools.py:_pm_tool_path */
 json_t *df2_pm_tool_path(df2_io_t *io, const char *name) {
     json_t *a = json_object();
     json_set(a, "name", json_string(name ? name : ""));
@@ -251,7 +251,7 @@ json_t *df2_pm_tool_path(df2_io_t *io, const char *name) {
     return out;
 }
 
-/* PoP: df2_pm_package_for_command @ hermes_cli/doctor_tools.py:_pm_package_for_command */
+/* PoP: df2_pm_package_for_command @ slermes_cli/doctor_tools.py:_pm_package_for_command */
 json_t *df2_pm_package_for_command(df2_io_t *io, const char *command) {
     json_t *tgt = df2_seam(io, "current_target", json_object());
     if (df2_raised(tgt)) {
@@ -319,7 +319,7 @@ json_t *df2_pm_package_for_command(df2_io_t *io, const char *command) {
     return result;
 }
 
-/* PoP: df2_require @ hermes_cli/doctor_tools.py:_require */
+/* PoP: df2_require @ slermes_cli/doctor_tools.py:_require */
 json_t *df2_require(df2_io_t *io, const json_t *cond, const json_t *ok,
                     const json_t *bad, const char *issue) {
     json_t *a = json_object();
@@ -334,7 +334,7 @@ json_t *df2_require(df2_io_t *io, const json_t *cond, const json_t *ok,
     return json_null();
 }
 
-/* PoP: df2_chromium_not_needed_reason @ hermes_cli/doctor_tools.py:_chromium_not_needed_reason */
+/* PoP: df2_chromium_not_needed_reason @ slermes_cli/doctor_tools.py:_chromium_not_needed_reason */
 json_t *df2_chromium_not_needed_reason(df2_io_t *io) {
     json_t *cfg = df2_seam(io, "load_config_readonly", json_object());
     if (df2_raised(cfg)) return cfg;
@@ -375,7 +375,7 @@ json_t *df2_chromium_not_needed_reason(df2_io_t *io) {
     return json_string("");
 }
 
-/* PoP: df2_failing_boot_migration @ hermes_cli/doctor_config.py:_failing_boot_migration */
+/* PoP: df2_failing_boot_migration @ slermes_cli/doctor_config.py:_failing_boot_migration */
 json_t *df2_failing_boot_migration(df2_io_t *io) {
     static const char *const CAUGHT[] = {"ImportError", "OSError", "ValueError"};
     json_t *root = df2_seam(io, "install_root", json_object());
@@ -406,7 +406,7 @@ json_t *df2_failing_boot_migration(df2_io_t *io) {
     return out;
 }
 
-/* PoP: df2_drift_deprecations @ hermes_cli/doctor_config.py:_drift_deprecations */
+/* PoP: df2_drift_deprecations @ slermes_cli/doctor_config.py:_drift_deprecations */
 json_t *df2_drift_deprecations(df2_io_t *io, const char *config_path) {
     json_t *raw = json_object();
     if (config_path) {
@@ -432,7 +432,7 @@ json_t *df2_drift_deprecations(df2_io_t *io, const char *config_path) {
     return json_null();
 }
 
-/* PoP: df2_drift_structure @ hermes_cli/doctor_config.py:_drift_structure */
+/* PoP: df2_drift_structure @ slermes_cli/doctor_config.py:_drift_structure */
 json_t *df2_drift_structure(df2_io_t *io) {
     json_t *issues = df2_seam(io, "validate_config_structure", json_object());
     if (df2_raised(issues)) return issues;
@@ -461,7 +461,7 @@ json_t *df2_drift_structure(df2_io_t *io) {
     return json_null();
 }
 
-/* PoP: df2_provider_has_credentials @ hermes_cli/doctor_config.py:_provider_has_credentials */
+/* PoP: df2_provider_has_credentials @ slermes_cli/doctor_config.py:_provider_has_credentials */
 json_t *df2_provider_has_credentials(df2_io_t *io, const char *provider) {
     if (strcmp(provider, "openrouter") == 0) {
         const char *keys[] = {"OPENROUTER_API_KEY", "OPENAI_API_KEY"};
@@ -492,7 +492,7 @@ json_t *df2_provider_has_credentials(df2_io_t *io, const char *provider) {
     return json_bool(ok);
 }
 
-/* PoP: df2_python_repair_hint @ hermes_cli/doctor_platform.py:_python_repair_hint */
+/* PoP: df2_python_repair_hint @ slermes_cli/doctor_platform.py:_python_repair_hint */
 json_t *df2_python_repair_hint(df2_io_t *io) {
     json_t *mr = df2_seam(io, "detect_install_method", json_object());
     if (df2_raised(mr)) return mr;
@@ -521,17 +521,17 @@ json_t *df2_python_repair_hint(df2_io_t *io) {
     json_t *out;
     if (docker_apt) {
         char *s = df2_fmt("Run `%s`", cs);
-        if (strcmp(method, "docker") == 0) { char *s2 = df2_join(s, ", then recreate the Hermes container"); free(s); s = s2; }
+        if (strcmp(method, "docker") == 0) { char *s2 = df2_join(s, ", then recreate the Slermes container"); free(s); s = s2; }
         out = json_string(s ? s : ""); free(s);
     } else {
-        out = json_string("Run `hermes pm repair`, then restart Hermes");
+        out = json_string("Run `slermes pm repair`, then restart Slermes");
     }
     free(method);
     if (cmd) json_free(cmd);
     return out;
 }
 
-/* PoP: df2_unreadable_reason @ hermes_cli/doctor_platform.py:_unreadable_reason */
+/* PoP: df2_unreadable_reason @ slermes_cli/doctor_platform.py:_unreadable_reason */
 json_t *df2_unreadable_reason(df2_io_t *io, const char *path) {
     json_t *a = json_object(); json_set(a, "path", json_string(path ? path : ""));
     json_t *r = df2_seam(io, "path_stat", a);

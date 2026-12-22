@@ -1,9 +1,9 @@
 #define _GNU_SOURCE
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 /*
- * verification_stop.c - C home for upstream Hermes agent/verification_stop.py.
+ * verification_stop.c - C home for upstream Slermes agent/verification_stop.py.
  *
  * PoP: w9_verification_1c81c6_is_non_code_path @ agent/verification_stop.py:_is_non_code_path
  * PoP: w9_verification_1c81c6_format_changed_paths @ agent/verification_stop.py:_format_changed_paths
@@ -11,7 +11,7 @@
  *
  * The env lookup is an explicit seam: Windows CRT setenv(name,"") UNSETS the
  * variable while Python os.environ[name]="" keeps it, so the caller injects the
- * resolved HERMES_VERIFY_ON_STOP value instead of mutating the process env.
+ * resolved SLERMES_VERIFY_ON_STOP value instead of mutating the process env.
  */
 #include "noc_w9_verification_1c81c6.h"
 #include <ctype.h>
@@ -165,8 +165,8 @@ static char *vs_elision_marker(long omitted, long total) {
     vs_num_commas(total, tb, sizeof(tb));
     char *out = NULL;
     asprintf(&out,
-        "\xe2\x9f\xaaHERMES-CONTEXT-COMPRESSION: %s of %s chars omitted here by "
-        "Hermes's context compressor.\xe2\x9f\xab", ob, tb);
+        "\xe2\x9f\xaaSLERMES-CONTEXT-COMPRESSION: %s of %s chars omitted here by "
+        "Slermes's context compressor.\xe2\x9f\xab", ob, tb);
     return out;
 }
 static char *vs_elide(const char *text, long limit) {

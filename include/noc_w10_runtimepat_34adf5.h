@@ -1,7 +1,7 @@
 #ifndef NOC_W10_RUNTIMEPAT_34ADF5_H
 #define NOC_W10_RUNTIMEPAT_34ADF5_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

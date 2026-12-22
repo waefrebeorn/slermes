@@ -1,6 +1,6 @@
 #ifndef NOC_WHTARGET_H
 #define NOC_WHTARGET_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 /*
  * Public C API for the port of gateway/webhook_targets.py (gate whtarget).
  * All exported symbols carry the whtarget_ prefix.

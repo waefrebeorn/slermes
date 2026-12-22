@@ -32,7 +32,7 @@
 
 #include "libjson/json.h"
 #include "port_otlp_exporter.h"
-#include "hermes_gateway_health.h"
+#include "slermes_gateway_health.h"
 #include "port_agent_monitoring_health_export.h"
 
 /* ── Resource attribute allowlist (mirrors _RESOURCE_ATTRIBUTE_KEYS) ── */
@@ -168,7 +168,7 @@ const char *ghe_version(void)
 {
 #ifdef SLERMES_VERSION
     /* The C build macro is "<version>-slermes" but Python's
-     * hermes_cli.__version__ is just "<version>". Strip the suffix for parity. */
+     * slermes_cli.__version__ is just "<version>". Strip the suffix for parity. */
     static char _buf[64];
     static bool _cached = false;
     if (!_cached) {
@@ -194,11 +194,11 @@ const char *ghe_version(void)
 
 /* PoP: ghe_profile @ agent/monitoring/gateway_health_export.py:_profile */
 /* Returns the active profile name, or "default".
- * Checks HERMESSES_PROFILE then HERMES_PROFILE env, falls back to "default". */
+ * Checks SLERMESSES_PROFILE then SLERMES_PROFILE env, falls back to "default". */
 const char *ghe_profile(void)
 {
-    const char *p = getenv("HERMESSES_PROFILE");
-    if (!p) p = getenv("HERMES_PROFILE");
+    const char *p = getenv("SLERMESSES_PROFILE");
+    if (!p) p = getenv("SLERMES_PROFILE");
     if (!p || !*p) return "default";
     return p;
 }
@@ -278,8 +278,8 @@ char *ghe_runtime_resource_attributes(const char *config_json, const char *telem
         free(safe);
     }
 
-    /* attrs["service.name"] = "hermes-gateway" (override) */
-    json_set(out, "service.name", json_string("hermes-gateway"));
+    /* attrs["service.name"] = "slermes-gateway" (override) */
+    json_set(out, "service.name", json_string("slermes-gateway"));
 
     /* attrs["service.instance.id"] = _safe_instance_id(_install_id(config)) */
     char *iid = ghe_install_id(config_json);

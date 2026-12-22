@@ -13,14 +13,14 @@
  * Key functions ported:
  *   tool_backend_select, tool_backend_available, tool_backend_resolve
  */
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* === merged from port_tools_tool_backend_helpers.c === */
 /*
  * port_tools_tool_backend_helpers.c — C port of tools/tool_backend_helpers.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "credential_pool.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -48,7 +48,7 @@ char *cli_tools_tool_backend_helpers_nous_tool_gateway_unavailable_message(
     if (!msg) return NULL;
 
     snprintf(msg, buf_size,
-        "%s is unavailable. Run `hermes model` to refresh your "
+        "%s is unavailable. Run `slermes model` to refresh your "
         "Nous Portal login and billing status.",
         capability);
 
@@ -301,7 +301,7 @@ static int tbh_str_or_none(json_t *raw, const char *key, char *out, size_t sz)
 }
 
 /* PoP: tools_tool_backend_helpers_read_selection @ tools/tool_backend_helpers.py:read_selection */
-/* Return the stored `hermes tools` provider string for a config section.
+/* Return the stored `slermes tools` provider string for a config section.
  * Reads the RAW config.yaml so key presence means a selection was actually
  * written. Legacy shim: truthy use_gateway maps to "nous". Returns the name
  * in out ("nous" or vendor), or 0 when never configured (Python None). */
@@ -399,8 +399,8 @@ void tools_tool_backend_helpers_selection_error(const char *section,
 {
     if (!out || sz == 0) return;
     snprintf(out, sz,
-             "%s is configured to use %s (set via hermes tools), but %s. "
-             "Run 'hermes tools' to change it.",
+             "%s is configured to use %s (set via slermes tools), but %s. "
+             "Run 'slermes tools' to change it.",
              section ? section : "",
              selection_name ? selection_name : "",
              failure ? failure : "");

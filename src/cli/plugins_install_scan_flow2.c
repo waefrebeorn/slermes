@@ -1,5 +1,5 @@
 /* plugins_install_scan_flow2.c — FLOW port of the UNCLAIMED remainder of
- * hermes_cli/plugins_install_scan_context.py (all 38 defs; strict PoP grep at
+ * slermes_cli/plugins_install_scan_context.py (all 38 defs; strict PoP grep at
  * authoring time found 0 claims for this module). The predicates are pure over
  * (finding, line, rel_path) but regex-dense, so every module-level compiled
  * pattern is a SEAM: the harness feeds the exact match projection recorded
@@ -17,7 +17,7 @@
  *   - seam queues live in `in.io`, consumed through pis2_seam in source order.
  * libjson-only; the harness #includes "cli/plugins_install_scan_flow2.c".
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -214,17 +214,17 @@ static const char *PROSE_IDS[] = {
     "context_exfil", "send_to_url", "md_image_exfil", "md_link_exfil", "ssh_backdoor",
     "curl_pipe_shell", "wget_pipe_shell", "curl_pipe_python",
     "agent_config_mod", "agent_config_mod_shell", "agent_config_contract", "agent_config_ref",
-    "hermes_config_mod", "hermes_config_mod_shell", "hermes_config_ref",
+    "slermes_config_mod", "slermes_config_mod_shell", "slermes_config_ref",
     "other_agent_config_mod", "other_agent_config_mod_shell", "other_agent_config_ref", NULL};
 static const char *CI_SUFFIX[] = {".yml", ".yaml", NULL};
 static const char *TRUST_HOSTS[] = {
-    "hermes-agent.nousresearch.com", "ollama.com", "bun.sh", "get.docker.com",
+    "slermes-agent.nousresearch.com", "ollama.com", "bun.sh", "get.docker.com",
     "sh.rustup.rs", "deno.land", "astral.sh", "app.factory.ai", NULL};
 static const char *PIPE_IDS[] = {"curl_pipe_shell", "wget_pipe_shell", "curl_pipe_python", NULL};
 static const char *CATALOG_SUFFIX[] = {".yaml", ".yml", NULL};
 static const char *CATALOG_IDS[] = {
     "agent_config_mod", "agent_config_mod_shell", "agent_config_contract", "agent_config_ref",
-    "hermes_config_mod", "hermes_config_mod_shell", "hermes_config_ref",
+    "slermes_config_mod", "slermes_config_mod_shell", "slermes_config_ref",
     "other_agent_config_mod", "other_agent_config_mod_shell", "other_agent_config_ref", NULL};
 static const char *TEST_DIRS[] = {"tests", "test", "testing", "spec", "specs", "fixtures", NULL};
 static const char *TEST_ANY[] = {"__tests__", "__fixtures__", "__mocks__", NULL};
@@ -235,7 +235,7 @@ static const char *BENIGN_OS[] = {
     "getpid", "getppid", "urandom", "cpu_count", "uname", "stat", "listdir", "scandir",
     "walk", "access", "isatty", "get_terminal_size", "devnull", "curdir", "pardir",
     "extsep", "altsep", "pathsep", NULL};
-static const char *DISCLOSED_IDS[] = {"hermes_config_mod", NULL};
+static const char *DISCLOSED_IDS[] = {"slermes_config_mod", NULL};
 static const char *AGENT_DOC[] = {"after-install.md", NULL};
 static const char *CONT_IDS[] = {"env_exfil_curl", "env_exfil_wget", NULL};
 static const char *LOOPBACK_HOSTS[] = {"localhost", "127.0.0.1", "[::1]", NULL};
@@ -257,7 +257,7 @@ static int pis2_rank(const char *sev) {
 
 /* ═════════════════════ ported defs ═══════════════════════════════════════ */
 
-/* PoP: pis2_is_doc_prose @ hermes_cli/plugins_install_scan_context.py:is_doc_prose */
+/* PoP: pis2_is_doc_prose @ slermes_cli/plugins_install_scan_context.py:is_doc_prose */
 static json_t *pis2_is_doc_prose(pis2_ctx *ctx, json_t *in) {
     (void)ctx;
     const char *rp = pis2_jstr(pis2_get(in, "rel_path"));
@@ -271,7 +271,7 @@ static json_t *pis2_is_doc_prose(pis2_ctx *ctx, json_t *in) {
     return json_bool(true);
 }
 
-/* PoP: pis2_is_ci_workflow @ hermes_cli/plugins_install_scan_context.py:is_ci_workflow */
+/* PoP: pis2_is_ci_workflow @ slermes_cli/plugins_install_scan_context.py:is_ci_workflow */
 static json_t *pis2_is_ci_workflow(pis2_ctx *ctx, json_t *in) {
     (void)ctx;
     const char *rp = pis2_jstr(pis2_get(in, "rel_path"));
@@ -285,7 +285,7 @@ static json_t *pis2_is_ci_workflow(pis2_ctx *ctx, json_t *in) {
                      && pis2_in_ci(suf, CI_SUFFIX));
 }
 
-/* PoP: pis2_is_agent_facing @ hermes_cli/plugins_install_scan_context.py:is_agent_facing */
+/* PoP: pis2_is_agent_facing @ slermes_cli/plugins_install_scan_context.py:is_agent_facing */
 static bool pis2_agent_facing(json_t *in) {
     return pis2_in(pis2_fstr(in, "category"), PROSE_CATS)
         || pis2_in(pis2_fstr(in, "pattern_id"), PROSE_IDS);
@@ -300,7 +300,7 @@ static void pis2_stepdown(const char *sev, char *out, size_t n) {
     else if (pis2_eq(sev, "high")) snprintf(out, n, "medium");
     else out[0] = '\0';
 }
-/* PoP: pis2_prose_cap @ hermes_cli/plugins_install_scan_context.py:prose_cap */
+/* PoP: pis2_prose_cap @ slermes_cli/plugins_install_scan_context.py:prose_cap */
 static json_t *pis2_prose_cap(pis2_ctx *ctx, json_t *in) {
     (void)ctx;
     if (pis2_agent_facing(in)) return json_null();
@@ -371,7 +371,7 @@ static json_t *pis2_uninstall_operand(pis2_ctx *ctx, json_t *in) {
     const char *g = pis2_jstr(pis2_get(in, "group"));
     char buf[512];
     snprintf(buf, sizeof buf,
-             "(?P<%s>[\"\\']?)(?:\\$HOME|\\$\\{HOME\\}|~)/\\.hermes(?:/[A-Za-z0-9][A-Za-z0-9._-]*)+/?(?P=%s)",
+             "(?P<%s>[\"\\']?)(?:\\$HOME|\\$\\{HOME\\}|~)/\\.slermes(?:/[A-Za-z0-9][A-Za-z0-9._-]*)+/?(?P=%s)",
              g, g);
     return json_string(buf);
 }

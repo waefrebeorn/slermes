@@ -1,6 +1,6 @@
 /*
  * auxiliary_stream_watchdog.c -- real C11 port of the pure window arithmetic,
- * the re-arm/fire state machine and the message shaping of upstream Hermes
+ * the re-arm/fire state machine and the message shaping of upstream Slermes
  *   agent/auxiliary_stream_watchdog.py.
  *
  * PoP: w20_auxiliarys_066a48_stream_windows @ agent/auxiliary_stream_watchdog.py:chat_stream_windows
@@ -16,7 +16,7 @@
  * caps, the "replace only an earlier deadline" rule and the fired/deadline
  * checks -- is the upstream code path.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_auxiliarys_066a48.h"
 

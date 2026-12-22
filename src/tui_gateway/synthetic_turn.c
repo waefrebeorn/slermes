@@ -1,5 +1,5 @@
 /*
- * synthetic_turn.c — C port of upstream Hermes tui_gateway/synthetic_turn.py.
+ * synthetic_turn.c — C port of upstream Slermes tui_gateway/synthetic_turn.py.
  *
  * PoP: w14_synthetict_f47965_synth_turn_armed @ tui_gateway/synthetic_turn.py:synth_turn_armed
  * PoP: w14_synthetict_f47965_parse_spec @ tui_gateway/synthetic_turn.py:SyntheticHeavyAgent._parse_spec
@@ -8,7 +8,7 @@
  * Env reads and the arm flag are explicit fixture seams (no process env mutation).
  */
 #include "noc_w14_synthetict_f47965.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -103,10 +103,10 @@ struct json_t *w14_synthetict_f47965_parse_spec(const struct json_t *message, co
     long long chunk = 20000, tpd = 512;
     if (d) {
         double x; long long i;
-        if (py_float(json_obj_get(d, "HERMES_ISO_CERTIFY_DURATION_S"), &x)) duration = x;
-        if (py_float(json_obj_get(d, "HERMES_ISO_CERTIFY_DELTA_S"), &x)) delta = x;
-        if (py_int(json_obj_get(d, "HERMES_ISO_CERTIFY_CHUNK"), &i)) chunk = i;
-        if (py_int(json_obj_get(d, "HERMES_ISO_CERTIFY_TPD"), &i)) tpd = i;
+        if (py_float(json_obj_get(d, "SLERMES_ISO_CERTIFY_DURATION_S"), &x)) duration = x;
+        if (py_float(json_obj_get(d, "SLERMES_ISO_CERTIFY_DELTA_S"), &x)) delta = x;
+        if (py_int(json_obj_get(d, "SLERMES_ISO_CERTIFY_CHUNK"), &i)) chunk = i;
+        if (py_int(json_obj_get(d, "SLERMES_ISO_CERTIFY_TPD"), &i)) tpd = i;
     }
     /* spec.get(key, default()) then the field's caster */
     double vd; long long vi;

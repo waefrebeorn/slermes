@@ -13,7 +13,7 @@
 #define PORT_SLASH_COMMAND_GUARDS_H
 
 #include <stdbool.h>
-#include "hermes_gateway_types.h"
+#include "slermes_gateway_types.h"
 
 /* _typed_command_prefix_for(platform) -> str
  * Return the prefix users can always type to reach commands. Reads the

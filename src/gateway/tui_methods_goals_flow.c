@@ -1,24 +1,24 @@
 /*
  * tui_methods_goals_flow.c -- FLOW + leaf port of the TUI /goal command methods
- * (the upstream): hermes_cli/goal_command.py (the CLI's /goal semantics shared
+ * (the upstream): slermes_cli/goal_command.py (the CLI's /goal semantics shared
  * by every goal command surface -- the TUI's methods_tools.py:_cmd_goal calls
  * dispatch_goal_command) plus the UNCLAIMED gate/contract manager leaves of
- * hermes_cli/goals.py that the dispatcher composes (clear / add_gate /
+ * slermes_cli/goals.py that the dispatcher composes (clear / add_gate /
  * remove_gate / clear_gates / render_gates / render_contract /
  * wait_on_session / _check_gates).
  *
  * MODULE RESOLUTION: the task named tui_gateway/methods_goals.py, which does
  * NOT exist in the quarry (the TUI method surface is the methods_*.py family).
- * The goal-command methods live in hermes_cli/goal_command.py (verified fully
+ * The goal-command methods live in slermes_cli/goal_command.py (verified fully
  * UNCLAIMED: no PoP in src/ references it); the gate/contract leaves are the
- * unclaimed remainder of hermes_cli/goals.py (the claimed siblings -- pause /
+ * unclaimed remainder of slermes_cli/goals.py (the claimed siblings -- pause /
  * resume / set / status_line / has_goal / stop_waiting / wait_on /
  * next_continuation_prompt / _save / _require_goal / _require_active /
  * _pop_item / _clear_items / _park / _pause_decision / state property /
  * parse_contract / draft_contract / goal_kick_prompt / is_empty /
  * render_block / has_contract / _gate_workspace / run_gate / _decision --
  * are SEAMED, never re-ported). PoP credit is to the REAL defining modules
- * (hermes_cli/goal_command.py:<fn>, hermes_cli/goals.py:<fn>).
+ * (slermes_cli/goal_command.py:<fn>, slermes_cli/goals.py:<fn>).
  *
  * Ports the DECISION SEQUENCES -- branch order, error-message composition,
  * seam call order, f-string/dict-literal evaluation order, state mutation
@@ -116,7 +116,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -704,7 +704,7 @@ static void tmg_asetb(json_t *a, const char *k, bool v) { json_set(a, k, json_bo
 static void tmg_asetn(json_t *a, const char *k, double v) { json_set(a, k, json_number(v)); }
 
 /* -- GoalCommandResult projection (dataclass field order) -- */
-/* PoP: tmg_result @ hermes_cli/goal_command.py:GoalCommandResult */
+/* PoP: tmg_result @ slermes_cli/goal_command.py:GoalCommandResult */
 static json_t *tmg_result(json_t *output, json_t *prompt, bool kickoff,
                           json_t *clear_pending, bool error) {
     json_t *r = json_object();
@@ -751,7 +751,7 @@ static json_t *tmg_mgr_check(const json_t *mgr, const char *method) {
 
 /* -- goal_command.py handlers -- */
 
-/* PoP: tmg_english @ hermes_cli/goal_command.py:_english */
+/* PoP: tmg_english @ slermes_cli/goal_command.py:_english */
 static json_t *tmg_english(tmg_ctx_t *ctx, const json_t *args) {
     (void)ctx;
     const json_t *def = json_obj_get(args, "default");
@@ -764,7 +764,7 @@ static json_t *tmg_english(tmg_ctx_t *ctx, const json_t *args) {
     return tmg_str_own(out);
 }
 
-/* PoP: tmg_status @ hermes_cli/goal_command.py:_status */
+/* PoP: tmg_status @ slermes_cli/goal_command.py:_status */
 static json_t *tmg_status(tmg_ctx_t *ctx, json_t *mgr) {
     json_t *ck = tmg_mgr_check(mgr, "status_line");
     if (ck) return ck;
@@ -773,7 +773,7 @@ static json_t *tmg_status(tmg_ctx_t *ctx, json_t *mgr) {
     return tmg_result_simple(sl);
 }
 
-/* PoP: tmg_pause @ hermes_cli/goal_command.py:_pause */
+/* PoP: tmg_pause @ slermes_cli/goal_command.py:_pause */
 static json_t *tmg_pause(tmg_ctx_t *ctx, json_t *mgr) {
     json_t *ck = tmg_mgr_check(mgr, "pause");
     if (ck) return ck;
@@ -799,7 +799,7 @@ static json_t *tmg_pause(tmg_ctx_t *ctx, json_t *mgr) {
     return tmg_result(out, NULL, false, cp, false);
 }
 
-/* PoP: tmg_resume @ hermes_cli/goal_command.py:_resume */
+/* PoP: tmg_resume @ slermes_cli/goal_command.py:_resume */
 static json_t *tmg_resume(tmg_ctx_t *ctx, json_t *mgr) {
     json_t *ck = tmg_mgr_check(mgr, "resume");
     if (ck) return ck;
@@ -828,7 +828,7 @@ static json_t *tmg_resume(tmg_ctx_t *ctx, json_t *mgr) {
 /* the goals.py clear leaf (below) composes here */
 static json_t *tmg_mgr_clear(tmg_ctx_t *ctx, json_t *mgr);
 
-/* PoP: tmg_clear @ hermes_cli/goal_command.py:_clear */
+/* PoP: tmg_clear @ slermes_cli/goal_command.py:_clear */
 static json_t *tmg_clear(tmg_ctx_t *ctx, json_t *mgr) {
     json_t *ck = tmg_mgr_check(mgr, "has_goal");
     if (ck) return ck;
@@ -847,7 +847,7 @@ static json_t *tmg_clear(tmg_ctx_t *ctx, json_t *mgr) {
     return tmg_result(out, NULL, false, json_string("clear"), false);
 }
 
-/* PoP: tmg_unwait @ hermes_cli/goal_command.py:_unwait */
+/* PoP: tmg_unwait @ slermes_cli/goal_command.py:_unwait */
 static json_t *tmg_unwait(tmg_ctx_t *ctx, json_t *mgr) {
     json_t *ck = tmg_mgr_check(mgr, "stop_waiting");
     if (ck) return ck;
@@ -860,7 +860,7 @@ static json_t *tmg_unwait(tmg_ctx_t *ctx, json_t *mgr) {
     return tmg_result_simple(json_string(msg));
 }
 
-/* PoP: tmg_wait @ hermes_cli/goal_command.py:_wait */
+/* PoP: tmg_wait @ slermes_cli/goal_command.py:_wait */
 static json_t *tmg_wait(tmg_ctx_t *ctx, json_t *mgr, const json_t *arg) {
     if (!tmg_truthy(arg))
         return tmg_result_error(json_string("Usage: /goal wait <pid> [reason]"));
@@ -916,7 +916,7 @@ static json_t *tmg_mgr_remove_gate(tmg_ctx_t *ctx, json_t *mgr, const json_t *in
 static json_t *tmg_mgr_clear_gates(tmg_ctx_t *ctx, json_t *mgr);
 static json_t *tmg_mgr_render_gates(tmg_ctx_t *ctx, json_t *mgr);
 
-/* PoP: tmg_gate_add @ hermes_cli/goal_command.py:_gate_add */
+/* PoP: tmg_gate_add @ slermes_cli/goal_command.py:_gate_add */
 static json_t *tmg_gate_add(tmg_ctx_t *ctx, json_t *mgr, const json_t *arg) {
     json_t *gate = tmg_mgr_add_gate(ctx, mgr, arg, NULL, NULL);
     if (tmg_is_raise(gate)) return gate;
@@ -946,7 +946,7 @@ static json_t *tmg_gate_add(tmg_ctx_t *ctx, json_t *mgr, const json_t *arg) {
     return raise;
 }
 
-/* PoP: tmg_gate_remove @ hermes_cli/goal_command.py:_gate_remove */
+/* PoP: tmg_gate_remove @ slermes_cli/goal_command.py:_gate_remove */
 static json_t *tmg_gate_remove(tmg_ctx_t *ctx, json_t *mgr, const json_t *arg) {
     json_t *idx = tmg_int_coerce(arg);
     if (tmg_is_raise(idx)) return idx;
@@ -962,7 +962,7 @@ static json_t *tmg_gate_remove(tmg_ctx_t *ctx, json_t *mgr, const json_t *arg) {
     return tmg_result_simple(tmg_str_own(out));
 }
 
-/* PoP: tmg_gate_clear @ hermes_cli/goal_command.py:_gate_clear */
+/* PoP: tmg_gate_clear @ slermes_cli/goal_command.py:_gate_clear */
 static json_t *tmg_gate_clear(tmg_ctx_t *ctx, json_t *mgr, const json_t *arg) {
     (void)arg;
     json_t *count = tmg_mgr_clear_gates(ctx, mgr);
@@ -1018,7 +1018,7 @@ static json_t *tmg_run_exact(tmg_ctx_t *ctx, json_t *mgr, tmg_handler_id h) {
     }
 }
 
-/* PoP: tmg_bare_control @ hermes_cli/goal_command.py:_bare_control */
+/* PoP: tmg_bare_control @ slermes_cli/goal_command.py:_bare_control */
 static json_t *tmg_bare_control(tmg_ctx_t *ctx, json_t *mgr, const json_t *verb,
                                 const json_t *rest) {
     const char *vs = tmg_str(verb);
@@ -1053,7 +1053,7 @@ static json_t *tmg_bare_control(tmg_ctx_t *ctx, json_t *mgr, const json_t *verb,
     return nr;
 }
 
-/* PoP: tmg_gate @ hermes_cli/goal_command.py:_gate */
+/* PoP: tmg_gate @ slermes_cli/goal_command.py:_gate */
 static json_t *tmg_gate(tmg_ctx_t *ctx, json_t *mgr, const json_t *arg) {
     bool list_path = !tmg_truthy(arg);
     if (!list_path) {
@@ -1126,7 +1126,7 @@ static json_t *tmg_gate(tmg_ctx_t *ctx, json_t *mgr, const json_t *arg) {
     return ret;
 }
 
-/* PoP: tmg_set @ hermes_cli/goal_command.py:_set */
+/* PoP: tmg_set @ slermes_cli/goal_command.py:_set */
 static json_t *tmg_set(tmg_ctx_t *ctx, json_t *mgr, const json_t *arg, bool drafting,
                        const json_t *last_user_message, bool has_progress) {
     json_t *headline = NULL;
@@ -1309,7 +1309,7 @@ static json_t *tmg_set(tmg_ctx_t *ctx, json_t *mgr, const json_t *arg, bool draf
         if (buf)
             snprintf(buf, cap,
                      "\nAfter each turn, a judge model checks if the goal is done%s. "
-                     "Hermes keeps working until it is, you pause/clear it, or the budget is "
+                     "Slermes keeps working until it is, you pause/clear it, or the budget is "
                      "exhausted. Use /goal status, /goal show, /goal pause, /goal resume, /goal clear.",
                      against);
         json_t *joined = tmg_concat(out, buf ? buf : "");
@@ -1347,7 +1347,7 @@ static json_t *tmg_set(tmg_ctx_t *ctx, json_t *mgr, const json_t *arg, bool draf
     return tmg_result(out, kick, true, NULL, false);
 }
 
-/* PoP: tmg_show @ hermes_cli/goal_command.py:_show */
+/* PoP: tmg_show @ slermes_cli/goal_command.py:_show */
 static json_t *tmg_show(tmg_ctx_t *ctx, json_t *mgr) {
     json_t *ck = tmg_mgr_check(mgr, "status_line");
     if (ck) return ck;
@@ -1365,7 +1365,7 @@ static json_t *tmg_show(tmg_ctx_t *ctx, json_t *mgr) {
     return tmg_result_simple(tmg_str_own(out));
 }
 
-/* PoP: tmg_is_goal_control @ hermes_cli/goal_command.py:is_goal_control */
+/* PoP: tmg_is_goal_control @ slermes_cli/goal_command.py:is_goal_control */
 static json_t *tmg_is_goal_control(tmg_ctx_t *ctx, const json_t *args) {
     (void)ctx;
     const json_t *arg = json_obj_get(args, "arg");
@@ -1385,7 +1385,7 @@ static json_t *tmg_is_goal_control(tmg_ctx_t *ctx, const json_t *args) {
     return json_bool(hit);
 }
 
-/* PoP: tmg_dispatch @ hermes_cli/goal_command.py:dispatch_goal_command */
+/* PoP: tmg_dispatch @ slermes_cli/goal_command.py:dispatch_goal_command */
 static json_t *tmg_dispatch(tmg_ctx_t *ctx, json_t *mgr, const json_t *arg,
                             const json_t *last_user_message, bool has_progress) {
     const char *as = tmg_str(arg);
@@ -1452,9 +1452,9 @@ static json_t *tmg_dispatch(tmg_ctx_t *ctx, json_t *mgr, const json_t *arg,
     return ret;
 }
 
-/* -- hermes_cli/goals.py UNCLAIMED manager leaves -- */
+/* -- slermes_cli/goals.py UNCLAIMED manager leaves -- */
 
-/* PoP: tmg_mgr_clear @ hermes_cli/goals.py:clear */
+/* PoP: tmg_mgr_clear @ slermes_cli/goals.py:clear */
 static json_t *tmg_mgr_clear(tmg_ctx_t *ctx, json_t *mgr) {
     json_t *raise = NULL;
     const json_t *state = tmg_attr(mgr, "_state", false, NULL, &raise);
@@ -1471,7 +1471,7 @@ static json_t *tmg_mgr_clear(tmg_ctx_t *ctx, json_t *mgr) {
     return json_null();
 }
 
-/* PoP: tmg_mgr_add_gate @ hermes_cli/goals.py:add_gate */
+/* PoP: tmg_mgr_add_gate @ slermes_cli/goals.py:add_gate */
 static json_t *tmg_mgr_add_gate(tmg_ctx_t *ctx, json_t *mgr, const json_t *command,
                                 const json_t *timeout_seconds, const json_t *max_retries) {
     json_t *ck = tmg_mgr_check(mgr, "_require_goal");
@@ -1525,7 +1525,7 @@ static json_t *tmg_mgr_add_gate(tmg_ctx_t *ctx, json_t *mgr, const json_t *comma
     return gate;
 }
 
-/* PoP: tmg_mgr_remove_gate @ hermes_cli/goals.py:remove_gate */
+/* PoP: tmg_mgr_remove_gate @ slermes_cli/goals.py:remove_gate */
 static json_t *tmg_mgr_remove_gate(tmg_ctx_t *ctx, json_t *mgr, const json_t *index) {
     json_t *ck = tmg_mgr_check(mgr, "_pop_item");
     if (ck) return ck;
@@ -1542,7 +1542,7 @@ static json_t *tmg_mgr_remove_gate(tmg_ctx_t *ctx, json_t *mgr, const json_t *in
     return out;
 }
 
-/* PoP: tmg_mgr_clear_gates @ hermes_cli/goals.py:clear_gates */
+/* PoP: tmg_mgr_clear_gates @ slermes_cli/goals.py:clear_gates */
 static json_t *tmg_mgr_clear_gates(tmg_ctx_t *ctx, json_t *mgr) {
     json_t *ck = tmg_mgr_check(mgr, "_clear_items");
     if (ck) return ck;
@@ -1551,7 +1551,7 @@ static json_t *tmg_mgr_clear_gates(tmg_ctx_t *ctx, json_t *mgr) {
     return tmg_call(ctx, "clear_items", a);
 }
 
-/* PoP: tmg_mgr_render_gates @ hermes_cli/goals.py:render_gates */
+/* PoP: tmg_mgr_render_gates @ slermes_cli/goals.py:render_gates */
 static json_t *tmg_mgr_render_gates(tmg_ctx_t *ctx, json_t *mgr) {
     (void)ctx;
     json_t *raise = NULL;
@@ -1619,7 +1619,7 @@ static json_t *tmg_mgr_render_gates(tmg_ctx_t *ctx, json_t *mgr) {
     return tmg_str_own(o);
 }
 
-/* PoP: tmg_mgr_render_contract @ hermes_cli/goals.py:render_contract */
+/* PoP: tmg_mgr_render_contract @ slermes_cli/goals.py:render_contract */
 static json_t *tmg_mgr_render_contract(tmg_ctx_t *ctx, json_t *mgr) {
     json_t *raise = NULL;
     const json_t *state = tmg_attr(mgr, "_state", false, NULL, &raise);
@@ -1640,7 +1640,7 @@ static json_t *tmg_mgr_render_contract(tmg_ctx_t *ctx, json_t *mgr) {
     return tmg_call(ctx, "contract_render_block", tmg_args0());
 }
 
-/* PoP: tmg_mgr_wait_on_session @ hermes_cli/goals.py:wait_on_session */
+/* PoP: tmg_mgr_wait_on_session @ slermes_cli/goals.py:wait_on_session */
 static json_t *tmg_mgr_wait_on_session(tmg_ctx_t *ctx, json_t *mgr,
                                        const json_t *session_id, const json_t *reason) {
     json_t *ck = tmg_mgr_check(mgr, "_require_active");
@@ -1680,7 +1680,7 @@ static const char TMG_GATE_FAILED_TEMPLATE[] =
     "confirm. Do not declare the goal complete while any gate fails. If the "
     "gate itself is wrong or cannot pass, say so clearly and stop.";
 
-/* PoP: tmg_mgr_check_gates @ hermes_cli/goals.py:_check_gates */
+/* PoP: tmg_mgr_check_gates @ slermes_cli/goals.py:_check_gates */
 static json_t *tmg_mgr_check_gates(tmg_ctx_t *ctx, json_t *mgr) {
     json_t *raise = NULL;
     const json_t *state = tmg_attr(mgr, "_state", false, NULL, &raise);

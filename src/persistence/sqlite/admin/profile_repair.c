@@ -1,5 +1,5 @@
 /*
- * profile_repair.c - real C11 port of upstream Hermes
+ * profile_repair.c - real C11 port of upstream Slermes
  *   persistence/sqlite/admin/profile_repair.py pure/helper logic.
  *
  * The live class methods are SQL drivers; what this file ports is the row-shaping
@@ -12,7 +12,7 @@
  * PoP: w19_profilerep_3b4c1c_key_profiles @ persistence/sqlite/admin/profile_repair.py:key_profiles_for_chat
  * PoP: w19_profilerep_3b4c1c_import_moved @ persistence/sqlite/admin/profile_repair.py:import_moved_session
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w19_profilerep_3b4c1c.h"
 #include <math.h>

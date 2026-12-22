@@ -5,7 +5,7 @@
  * Implements the portable subset: workspace detection, profile resolution,
  * edit-format guidance, and RuntimeMode construction.
  * Python-only constructs (dataclasses, config dict access, Path objects)
- * are omitted — C gets config via hermes_config_t.
+ * are omitted — C gets config via slermes_config_t.
  *
  * Port of Python agent/coding_context.py:_model_family() — consolidated in coding_context_model_family()
  * Port of Python agent/coding_context.py:_edit_format_line() — consolidated in coding_context_edit_format_line()
@@ -37,11 +37,11 @@
  * Port of Python agent/coding_context.py:resolve_runtime_mode() — consolidated in coding_context_resolve_runtime_mode()
  */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "slermes_py_helpers.h"
-#include "noc_w5_hermesconst_b6148b.h"
-#include "hermes_yaml.h"
-#include "hermes_json.h"
+#include "noc_w5_slermesconst_b6148b.h"
+#include "slermes_yaml.h"
+#include "slermes_json.h"
 #include <string.h>
 #include <stdlib.h>
 #include "path_compat.h"
@@ -62,7 +62,7 @@ char *coding_context_build_brief(const char *model, int has_todo);
 /* Defined near the end of this file (config mode resolution). */
 const char *coding_ctx_mode(json_t *config);
 /* Forward declaration of coding_context_coding_instructions (defined later) */
-char *coding_context_coding_instructions(const hermes_config_t *config);
+char *coding_context_coding_instructions(const slermes_config_t *config);
 /* Forward declaration of coding_context_build_workspace_block (defined later) */
 char *coding_context_build_workspace_block(const char *cwd);
 
@@ -177,7 +177,7 @@ static const char *PATCH_NEEDLES[] = {
 static const char *REPLACE_NEEDLES[] = {
     "claude", "sonnet", "opus", "haiku",
     "gemini", "gemma", "deepseek", "qwen", "kimi", "glm", "grok",
-    "hermes", "llama", "mistral", "devstral", "minimax", NULL
+    "slermes", "llama", "mistral", "devstral", "minimax", NULL
 };
 #define REPLACE_GUIDANCE \
     "- Edit format: author new files with `write_file`; for edits to " \
@@ -266,7 +266,7 @@ static void path_dirname(const char *path, char *out, size_t out_size) {
     if (!path || !out || out_size == 0) return;
     char *copy = strdup(path);
     if (!copy) { out[0] = '\0'; return; }
-    char *d = hermes_dirname(copy);
+    char *d = slermes_dirname(copy);
     snprintf(out, out_size, "%s", d);
     free(copy);
 }
@@ -303,7 +303,7 @@ const coding_context_profile_t *coding_context_get_profile(const char *name) {
 /* ================================================================== */
 
 /* AG26: Port of Python agent/coding_context.py:_coding_mode() */
-const char *coding_context_resolve_mode(const hermes_config_t *config) {
+const char *coding_context_resolve_mode(const slermes_config_t *config) {
     const char *raw = "auto";
     if (config && config->agent.coding_context[0])
         raw = config->agent.coding_context;
@@ -334,7 +334,7 @@ const char *coding_context_resolve_mode(const hermes_config_t *config) {
 /* ================================================================== */
 
 /* AG26: Port of Python agent/coding_context.py:_resolve_cwd() */
-void resolve_cwd(const hermes_config_t *config, char *out, size_t out_size) {
+void resolve_cwd(const slermes_config_t *config, char *out, size_t out_size) {
     if (config && config->agent.agent_cwd[0]) {
         snprintf(out, out_size, "%s", config->agent.agent_cwd);
         return;
@@ -537,13 +537,13 @@ struct coding_runtime_mode_s {
     char cwd[PATH_MAX];
     char config_mode[16];
     char model[128];
-    const hermes_config_t *config;
+    const slermes_config_t *config;
 };
 
 coding_runtime_mode_t *coding_runtime_mode_create(
     const char *platform,
     const char *cwd,
-    const hermes_config_t *config,
+    const slermes_config_t *config,
     const char *model) {
 
     coding_runtime_mode_t *mode = calloc(1, sizeof(coding_runtime_mode_t));
@@ -612,7 +612,7 @@ const char *coding_runtime_mode_model(const coding_runtime_mode_t *mode) {
 /* PoP: coding_runtime_mode_toolset_selection @ agent/coding_context.py:toolset_selection */
 /* AG26: Port of Python agent/coding_context.py:toolset_selection() */
 const char **coding_runtime_mode_toolset_selection(
-    const coding_runtime_mode_t *mode, const hermes_config_t *config) {
+    const coding_runtime_mode_t *mode, const slermes_config_t *config) {
     static const char *result[2];
 
     if (!mode || strcmp(mode->config_mode, "focus") != 0)
@@ -710,7 +710,7 @@ const char **coding_runtime_mode_compact_skill_categories(const coding_runtime_m
 coding_runtime_mode_t *coding_context_resolve_runtime_mode(
     const char *platform,
     const char *cwd,
-    const hermes_config_t *config,
+    const slermes_config_t *config,
     const char *model) {
 
     return coding_runtime_mode_create(platform, cwd, config, model);
@@ -1132,7 +1132,7 @@ char *coding_context_build_workspace_block(const char *cwd)
 }
 
 /* PoP: coding_context_coding_selection @ agent/coding_context.py:coding_selection */
-const char **coding_context_coding_selection(const char *platform, const char *cwd, const hermes_config_t *config)
+const char **coding_context_coding_selection(const char *platform, const char *cwd, const slermes_config_t *config)
 {
     coding_runtime_mode_t *mode = coding_context_resolve_runtime_mode(platform, cwd, config, NULL);
     if (!mode) return NULL;
@@ -1144,7 +1144,7 @@ const char **coding_context_coding_selection(const char *platform, const char *c
 /* PoP: coding_context_coding_system_blocks @ agent/coding_context.py:system_prompt_parts */
 /* PoP: coding_context_coding_system_blocks @ agent/coding_context.py:coding_system_prompt_parts */
 /* PoP: coding_context_coding_system_blocks @ agent/coding_context.py:coding_system_blocks */
-char **coding_context_coding_system_blocks(const char *platform, const char *cwd, const hermes_config_t *config, const char *model, int *out_count)
+char **coding_context_coding_system_blocks(const char *platform, const char *cwd, const slermes_config_t *config, const char *model, int *out_count)
 {
     coding_runtime_mode_t *mode = coding_context_resolve_runtime_mode(platform, cwd, config, model);
     if (!mode) { if (out_count) *out_count = 0; return NULL; }
@@ -1154,7 +1154,7 @@ char **coding_context_coding_system_blocks(const char *platform, const char *cwd
 }
 
 /* PoP: coding_context_coding_compact_skill_categories @ agent/coding_context.py:coding_compact_skill_categories */
-const char **coding_context_coding_compact_skill_categories(const char *platform, const char *cwd, const hermes_config_t *config)
+const char **coding_context_coding_compact_skill_categories(const char *platform, const char *cwd, const slermes_config_t *config)
 {
     coding_runtime_mode_t *mode = coding_context_resolve_runtime_mode(platform, cwd, config, NULL);
     if (!mode) return NULL;
@@ -1168,7 +1168,7 @@ const char **coding_context_coding_compact_skill_categories(const char *platform
  * from config.yaml's `mcp_servers` map (a server is enabled unless it sets
  * enabled:false). Caller frees each string and the array. NULL on none/err.
  * Mirrors Python read_raw_config()["mcp_servers"] + _parse_enabled_flag. */
-/* PoP: coding_context_mcp_names_json @ hermes_cli/tools_config.py:enabled_mcp_server_names
+/* PoP: coding_context_mcp_names_json @ slermes_cli/tools_config.py:enabled_mcp_server_names
  * The pure half: names whose entry is a MAPPING and passes mcp_server_enabled (which is what
  * makes `disabled: true` win over `enabled: true`, and makes a scalar entry like `a: true`
  * count as absent). python returns a set and _enabled_mcp_servers() sorts it; that sort is
@@ -1289,17 +1289,17 @@ json_t *coding_context_focus_toolsets(const json_t *config) {
     return coding_context_posture_toolsets(config);
 }
 
-char **coding_context_enabled_mcp_servers(const hermes_config_t *config)
+char **coding_context_enabled_mcp_servers(const slermes_config_t *config)
 {
     if (!config) return NULL;
     /* Resolve config.yaml path from the loaded config. */
-    char yaml_path[HERMES_PATH_MAX];
+    char yaml_path[SLERMES_PATH_MAX];
     if (config->config_path[0]) {
         snprintf(yaml_path, sizeof(yaml_path), "%s", config->config_path);
     } else {
         const char *home = getenv("HOME");
         if (!home) return NULL;
-        snprintf(yaml_path, sizeof(yaml_path), "%s/.hermes/config.yaml", home);
+        snprintf(yaml_path, sizeof(yaml_path), "%s/.slermes/config.yaml", home);
     }
 
     char *err = NULL;
@@ -1470,15 +1470,15 @@ char *coding_context_join_instructions(const json_t *raw) {
     return out;
 }
 
-char *coding_context_coding_instructions(const hermes_config_t *config)
+char *coding_context_coding_instructions(const slermes_config_t *config)
 {
-    char yaml_path[HERMES_PATH_MAX];
+    char yaml_path[SLERMES_PATH_MAX];
     if (config && config->config_path[0]) {
         snprintf(yaml_path, sizeof(yaml_path), "%s", config->config_path);
     } else {
         const char *home = getenv("HOME");
         if (!home) return strdup("");
-        snprintf(yaml_path, sizeof(yaml_path), "%s/.hermes/config.yaml", home);
+        snprintf(yaml_path, sizeof(yaml_path), "%s/.slermes/config.yaml", home);
     }
     char *err = NULL;
     yaml_doc_t *doc = yaml_parse_file(yaml_path, &err);
@@ -1536,10 +1536,10 @@ char *coding_context_coding_instructions(const hermes_config_t *config)
 /* PoP: resolve_runtime_mode @ agent/coding_context.py:is_coding_context */
 /* PoP: resolve_runtime_mode @ agent/coding_context.py:is_coding_context */
 
-/* Port of Python is_coding_context: whether Hermes should operate in its
+/* Port of Python is_coding_context: whether Slermes should operate in its
  * coding posture right now. Thin wrapper over resolve_runtime_mode().is_coding. */
 int is_coding_context(const char *platform, const char *cwd,
-                                     const hermes_config_t *config) {
+                                     const slermes_config_t *config) {
     coding_runtime_mode_t *mode = coding_context_resolve_runtime_mode(
         platform, cwd, (const void *)config, NULL);
     if (!mode) return 0;
@@ -1836,7 +1836,7 @@ json_t *project_facts_for(const char *cwd) {
     
     char resolved[1024];
     if (realpath(cwd, resolved) == NULL) {
-        hermes_strlcpy(resolved, cwd, sizeof(resolved));
+        slermes_strlcpy(resolved, cwd, sizeof(resolved));
         resolved[sizeof(resolved)-1] = '\0';
     }
     
@@ -1860,7 +1860,7 @@ json_t *project_facts_for(const char *cwd) {
         }
         if (has_marker) break;
         
-        char *parent = hermes_dirname(p);
+        char *parent = slermes_dirname(p);
         if (strcmp(parent, p) == 0) {
             free(root);
             return NULL;
@@ -1902,8 +1902,8 @@ json_t *project_facts_for(const char *cwd) {
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
@@ -2104,7 +2104,7 @@ char *coding_ctx_detect_profile(const char *mode, const char *platform, const ch
 /* ── is_coding_context (L?) ── */
 /* PoP: coding_ctx_is_coding @ agent/coding_context.py:is_coding_context */
 bool coding_ctx_is_coding(void) {
-    const char *mode = getenv("HERMES_CODING_MODE");
+    const char *mode = getenv("SLERMES_CODING_MODE");
     return mode && *mode;
 }
 

@@ -1,5 +1,5 @@
 /*
- * legacy_local.c — C port of upstream Hermes session_rules/legacy_local.py.
+ * legacy_local.c — C port of upstream Slermes session_rules/legacy_local.py.
  *
  * PoP: w14_legacyloca_18b83d_parse_authenticated_subject @ session_rules/legacy_local.py:parse_authenticated_subject
  * PoP: w14_legacyloca_18b83d_login_label @ session_rules/legacy_local.py:login_label
@@ -19,7 +19,7 @@
  * {"error": "not_found"}.
  */
 #include "noc_w14_legacyloca_18b83d.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

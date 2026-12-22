@@ -30,7 +30,7 @@ char *lspi_get_service(void) {
     }
     /* Lazy-create when LSP is enabled (lsp.enabled config default). */
     extern lsp_service_t *lsp_service_create(bool enabled, lsp_server_desc_t **servers);
-    const char *enabled_env = getenv("HERMES_LSP_ENABLED");
+    const char *enabled_env = getenv("SLERMES_LSP_ENABLED");
     bool enabled = enabled_env ? (strcmp(enabled_env, "1") == 0 ||
                                   strcasecmp(enabled_env, "true") == 0 ||
                                   strcasecmp(enabled_env, "yes") == 0)

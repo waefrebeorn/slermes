@@ -1,8 +1,8 @@
 /*
  * noc_w25_usage_61b537.h - C surface for upstream
- * hermes_cli/subcommands/usage.py (gate w25_usage_61b537).
+ * slermes_cli/subcommands/usage.py (gate w25_usage_61b537).
  *
- * What is ported is the value->value core of ``hermes usage``: the ``--json``
+ * What is ported is the value->value core of ``slermes usage``: the ``--json``
  * document built from an account-usage snapshot, the stderr advisory printed
  * when a provider yields no snapshot, and the subcommand's own argparse
  * contract (name/help/description/flags) that cron jobs and shell loops bind
@@ -13,7 +13,7 @@
 #define NOC_W25_USAGE_61B537_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

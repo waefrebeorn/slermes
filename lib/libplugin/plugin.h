@@ -5,7 +5,7 @@
  * libplugin.h — Dynamic plugin loader for C (dlopen-based).
  * P126-P129: Typed plugin API, discovery, lifecycle, config injection.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  *
  * Usage:
  *   plugin_t *p = plugin_load("path/to/plugin.so");
@@ -26,7 +26,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -305,12 +305,12 @@ bool plugin_satisfies_dep(const plugin_t *p, const plugin_dep_t *dep);
  * Returns 0 if all satisfied, or count of unsatisfied deps. */
 int plugin_check_deps(const plugin_t *p, plugin_registry_t *reg);
 
-/* ── hermes_cli/plugins.py ports ── */
-const char *plugin_get_bundled_plugins_dir(const char *hermes_home);
+/* ── slermes_cli/plugins.py ports ── */
+const char *plugin_get_bundled_plugins_dir(const char *slermes_home);
 void plugin_install_debug_handler(void);
 bool plugin_env_enabled(const char *name);
-json_t *plugin_get_disabled_plugins(const char *hermes_home);
-json_t *plugin_get_enabled_plugins(const char *hermes_home);
+json_t *plugin_get_disabled_plugins(const char *slermes_home);
+json_t *plugin_get_enabled_plugins(const char *slermes_home);
 void plugin_register_tool(const char *name, const char *desc);
 bool plugin_tool_override_allowed(const char *name);
 void plugin_inject_message(const char *source_platform, const char *chat_id, json_t *payload);

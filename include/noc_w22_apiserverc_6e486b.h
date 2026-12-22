@@ -1,7 +1,7 @@
 #ifndef NOC_W22_APISERVERC_6E486B_H
 #define NOC_W22_APISERVERC_6E486B_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

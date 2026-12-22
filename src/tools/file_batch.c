@@ -1,15 +1,15 @@
 /*
- * file_batch.c — F15: Batch file operations for Hermes C.
+ * file_batch.c — F15: Batch file operations for Slermes C.
  * Multi-file copy, move, delete, chmod, touch, stat, hash with progress reporting.
  */
 
 /* PoP: batch file operations (port of tools/file_operations) */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "file_batch_rename.h"
 #include "file_batch_fs.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

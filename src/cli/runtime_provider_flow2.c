@@ -1,5 +1,5 @@
 /* runtime_provider_flow2.c — FLOW port of the UNCLAIMED remainder of
- * hermes_cli/runtime_provider.py. Claimed siblings (flow1 port_runtime_provider_flow.c,
+ * slermes_cli/runtime_provider.py. Claimed siblings (flow1 port_runtime_provider_flow.c,
  * runtime_provider.c, provider_registry.c, timeouts.c, util_helpers.c) are SEAMED here;
  * only defs with no strict PoP claim are ported under rp2_* with a PoP annotation.
  *
@@ -17,7 +17,7 @@
  *
  * libjson-only. Self-contained: the harness #includes "cli/runtime_provider_flow2.c".
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -117,22 +117,22 @@ static void rp2_arg_n(json_t *a, const char *k, double v) { json_set(a, k, json_
 /* Every collaborator is a seam. Ported siblings are ALSO seamed (each def is driven
  * standalone by the oracle), which keeps each C function self-contained. */
 
-/* PoP: rp2_load_config @ hermes_cli/runtime_provider.py:load_config */
+/* PoP: rp2_load_config @ slermes_cli/runtime_provider.py:load_config */
 static json_t *rp2_load_config(rp2_ctx *c, json_t *in) {
     (void)in;
     return rp2_call(c, "load_config", json_object());
 }
-/* PoP: rp2_get_compatible_custom_providers @ hermes_cli/runtime_provider.py:get_compatible_custom_providers */
+/* PoP: rp2_get_compatible_custom_providers @ slermes_cli/runtime_provider.py:get_compatible_custom_providers */
 static json_t *rp2_get_compatible_custom_providers(rp2_ctx *c, json_t *in) {
     json_t *a = json_object(); rp2_arg(a, "config", rp2_get(in, "config"));
     return rp2_call(c, "get_compatible_custom_providers", a);
 }
-/* PoP: rp2_normalize_extra_headers @ hermes_cli/runtime_provider.py:normalize_extra_headers */
+/* PoP: rp2_normalize_extra_headers @ slermes_cli/runtime_provider.py:normalize_extra_headers */
 static json_t *rp2_normalize_extra_headers(rp2_ctx *c, json_t *in) {
     json_t *a = json_object(); rp2_arg(a, "value", rp2_get(in, "value"));
     return rp2_call(c, "normalize_extra_headers", a);
 }
-/* PoP: rp2__effective_model @ hermes_cli/runtime_provider.py:_effective_model */
+/* PoP: rp2__effective_model @ slermes_cli/runtime_provider.py:_effective_model */
 static json_t *rp2__effective_model(rp2_ctx *c, json_t *in) {
     (void)c;
     json_t *t = rp2_get(in, "target_model");
@@ -141,7 +141,7 @@ static json_t *rp2__effective_model(rp2_ctx *c, json_t *in) {
     if (rp2_truth(d)) return json_copy(d);
     return json_string("");
 }
-/* PoP: rp2__pool_entry_api_key @ hermes_cli/runtime_provider.py:_pool_entry_api_key */
+/* PoP: rp2__pool_entry_api_key @ slermes_cli/runtime_provider.py:_pool_entry_api_key */
 static json_t *rp2__pool_entry_api_key(rp2_ctx *c, json_t *in) {
     (void)c;
     json_t *e = rp2_get(in, "entry");
@@ -150,7 +150,7 @@ static json_t *rp2__pool_entry_api_key(rp2_ctx *c, json_t *in) {
     v = rp2_get(e, "access_token");
     return v ? json_copy(v) : json_string("");
 }
-/* PoP: rp2__pool_entry_base_url @ hermes_cli/runtime_provider.py:_pool_entry_base_url */
+/* PoP: rp2__pool_entry_base_url @ slermes_cli/runtime_provider.py:_pool_entry_base_url */
 static json_t *rp2__pool_entry_base_url(rp2_ctx *c, json_t *in) {
     (void)c;
     json_t *e = rp2_get(in, "entry");
@@ -160,17 +160,17 @@ static json_t *rp2__pool_entry_base_url(rp2_ctx *c, json_t *in) {
     if (rp2_truth(v)) return json_copy(v);
     return json_string("");
 }
-/* PoP: rp2__nous_min_key_ttl @ hermes_cli/runtime_provider.py:_nous_min_key_ttl */
+/* PoP: rp2__nous_min_key_ttl @ slermes_cli/runtime_provider.py:_nous_min_key_ttl */
 static json_t *rp2__nous_min_key_ttl(rp2_ctx *c, json_t *in) {
     (void)in;
     json_t *a = json_object();
-    rp2_arg_s(a, "key", "HERMES_NOUS_MIN_KEY_TTL_SECONDS"); rp2_arg_n(a, "default", 1800);
+    rp2_arg_s(a, "key", "SLERMES_NOUS_MIN_KEY_TTL_SECONDS"); rp2_arg_n(a, "default", 1800);
     json_t *r = rp2_call(c, "env_int", a);
     if (rp2_exc_pending(c) || !rp2_num(r)) { json_free(r); return json_number(1800); }
     double v = r->num_val; json_free(r);
     return json_number(v > 60 ? v : 60);
 }
-/* PoP: rp2__finalize_base_url @ hermes_cli/runtime_provider.py:_finalize_base_url */
+/* PoP: rp2__finalize_base_url @ slermes_cli/runtime_provider.py:_finalize_base_url */
 static json_t *rp2__finalize_base_url(rp2_ctx *c, json_t *in) {
     json_t *base = rp2_copy_null(rp2_get(in, "base_url"));
     json_t *a = json_object(); rp2_arg(a, "provider", rp2_get(in, "provider"));
@@ -195,7 +195,7 @@ static json_t *rp2__finalize_base_url(rp2_ctx *c, json_t *in) {
 }
 /* helper for the two-element tuple results above */
 /* host match via seam (both sides use the scripted answer) */
-/* PoP: rp2__actual_local_key @ hermes_cli/runtime_provider.py:_actual_local_key */
+/* PoP: rp2__actual_local_key @ slermes_cli/runtime_provider.py:_actual_local_key */
 static json_t *rp2__actual_local_key(rp2_ctx *c, json_t *in) {
     json_t *key=rp2_get(in,"api_key");
     const char *prov=json_get_str(in,"provider","");
@@ -208,7 +208,7 @@ static json_t *rp2__actual_local_key(rp2_ctx *c, json_t *in) {
     }
     return rp2_copy_null(key);
 }
-/* PoP: rp2__actual_url @ hermes_cli/runtime_provider.py:_actual_url */
+/* PoP: rp2__actual_url @ slermes_cli/runtime_provider.py:_actual_url */
 static json_t *rp2__actual_url(rp2_ctx *c, json_t *in) {
     const char *prov=json_get_str(in,"provider","");
     if (rp2_eq(prov,"actual")) {
@@ -225,7 +225,7 @@ static json_t *rp2__tag(rp2_ctx *c, json_t *in) {
     json_set(r,"requested_provider",rp2_copy_null(rp2_get(in,"requested_provider")));
     return r;
 }
-/* PoP: rp2__named_custom_rung @ hermes_cli/runtime_provider.py:_named_custom_rung */
+/* PoP: rp2__named_custom_rung @ slermes_cli/runtime_provider.py:_named_custom_rung */
 static json_t *rp2__named_custom_rung(rp2_ctx *c, json_t *in) {
     json_t *a=json_object(); rp2_arg_s(a,"requested_provider",json_get_str(in,"requested_provider",""));
     rp2_arg(a,"explicit_api_key",rp2_get(in,"explicit_api_key")); rp2_arg(a,"explicit_base_url",rp2_get(in,"explicit_base_url"));
@@ -248,7 +248,7 @@ static json_t *rp2__named_custom_rung(rp2_ctx *c, json_t *in) {
     }
     return tagged;
 }
-/* PoP: rp2__openrouter_fallback @ hermes_cli/runtime_provider.py:_openrouter_fallback */
+/* PoP: rp2__openrouter_fallback @ slermes_cli/runtime_provider.py:_openrouter_fallback */
 static json_t *rp2__openrouter_fallback(rp2_ctx *c, json_t *in) {
     json_t *a=json_object(); rp2_arg_s(a,"requested_provider",json_get_str(in,"requested_provider",""));
     rp2_arg(a,"explicit_api_key",rp2_get(in,"explicit_api_key")); rp2_arg(a,"explicit_base_url",rp2_get(in,"explicit_base_url"));
@@ -257,7 +257,7 @@ static json_t *rp2__openrouter_fallback(rp2_ctx *c, json_t *in) {
     json_t *ta=json_object(); json_set(ta,"runtime",raw); rp2_arg_s(ta,"requested_provider",json_get_str(in,"requested_provider",""));
     json_t *r=rp2__tag(c,ta); json_free(ta); return r;
 }
-/* PoP: rp2__owned_url_credential @ hermes_cli/runtime_provider.py:_owned_url_credential */
+/* PoP: rp2__owned_url_credential @ slermes_cli/runtime_provider.py:_owned_url_credential */
 static json_t *rp2__owned_url_credential(rp2_ctx *c, json_t *in) {
     json_t *a=json_object();
     rp2_arg(a,"base_url",rp2_get(in,"base_url")); rp2_arg(a,"model_cfg",rp2_get(in,"model_cfg"));

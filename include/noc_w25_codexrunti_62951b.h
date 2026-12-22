@@ -12,7 +12,7 @@
 #define NOC_W25_CODEXRUNTI_62951B_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -21,7 +21,7 @@ extern "C" {
 #define W25_CODEXRUNTI_62951B_MAX_HISTORY_SEED_CHARS 32000
 #define W25_CODEXRUNTI_62951B_TOOL_RESULT_PREVIEW_CHARS 400
 #define W25_CODEXRUNTI_62951B_HEADER \
-    "Prior conversation from this Hermes session (the thread you are continuing was started fresh; " \
+    "Prior conversation from this Slermes session (the thread you are continuing was started fresh; " \
     "treat these turns as already having happened):"
 
 /* A message ``content`` (str | list of str/{"text":..}) -> its text. */

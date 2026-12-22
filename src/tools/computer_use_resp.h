@@ -8,7 +8,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
-#include "hermes_computer_use.h"
+#include "slermes_computer_use.h"
 
 char * make_capture_response(const cu_capture_t *cap, int max_elements);
 char * make_error_response(const char *fmt, ...);

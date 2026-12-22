@@ -1,5 +1,5 @@
 /*
- * image_token_cost.c — C port of upstream Hermes agent/image_token_cost.py.
+ * image_token_cost.c — C port of upstream Slermes agent/image_token_cost.py.
  *
  * PoP: w8_imagetoken_c457d3_key @ agent/image_token_cost.py:_key
  * PoP: w8_imagetoken_c457d3_learned @ agent/image_token_cost.py:learned_image_token_cost
@@ -12,7 +12,7 @@
  * injected from the fixture (documented seams).
  */
 #include "noc_w8_imagetoken_c457d3.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

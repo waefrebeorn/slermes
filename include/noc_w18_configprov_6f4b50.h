@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w18_configprov_6f4b50_entries_for @ hermes_cli/config_provider_env.py:_entries_for
+/* PoP: w18_configprov_6f4b50_entries_for @ slermes_cli/config_provider_env.py:_entries_for
  * Entries for the auth_type="api_key" profiles' env vars, minus `skip`; the
  * first profile to declare a name wins.  `profiles` is an array of objects
  * (auth_type, env_vars, display_name, name, signup_url); `skip` is an array of

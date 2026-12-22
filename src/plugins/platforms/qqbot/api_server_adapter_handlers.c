@@ -4,9 +4,9 @@
  */
 
 #include "gateway/platforms/api_server_adapter.h"
-#include "hermes_json.h"
-#include "hermes_gateway_webhook.h"
-#include "hermes_gateway_config.h"
+#include "slermes_json.h"
+#include "slermes_gateway_webhook.h"
+#include "slermes_gateway_config.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -61,12 +61,12 @@ void sse_write_event_fd(int fd, const char *event_type, const char *data) {
     dprintf(fd, "data: %s\n\n", data ? data : "");
 }
 
-/* Port of Python plugins/platforms/qqbot/utils.py:_get_hermes_version(). */
+/* Port of Python plugins/platforms/qqbot/utils.py:_get_slermes_version(). */
 /* ── Helper: Get Herm Version ─────────────────────────────────────── */
 
-/* PoP: get_hermes_version @ plugins/platforms/qqbot/utils.py:_hermes_version */
-static const char *get_hermes_version(void) {
-    /* Would use hermes_cli.__version__ or package metadata */
+/* PoP: get_slermes_version @ plugins/platforms/qqbot/utils.py:_slermes_version */
+static const char *get_slermes_version(void) {
+    /* Would use slermes_cli.__version__ or package metadata */
     return "dev";
 }
 
@@ -127,8 +127,8 @@ void api_server_handle_health(api_server_adapter_t *adapter, int client_fd, cons
 
     json_t *root = json_object();
     json_set(root, "status", json_string("ok"));
-    json_set(root, "service", json_string("hermes-api-server"));
-    json_set(root, "version", json_string(get_hermes_version()));
+    json_set(root, "service", json_string("slermes-api-server"));
+    json_set(root, "version", json_string(get_slermes_version()));
     json_set(root, "timestamp", json_number(time(NULL)));
 
     char *out = json_serialize(root);
@@ -177,7 +177,7 @@ void api_server_handle_models(api_server_adapter_t *adapter, int client_fd, cons
     json_t *model = json_object();
     json_set(model, "id", json_string(adapter->model_name));
     json_set(model, "object", json_string("model"));
-    json_set(model, "owned_by", json_string("hermes"));
+    json_set(model, "owned_by", json_string("slermes"));
     json_append(data, model);
 
     json_set(root, "data", data);

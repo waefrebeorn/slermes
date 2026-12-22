@@ -1,5 +1,5 @@
 /*
- * reasoning_carriers.c — C home for upstream Hermes agent/reasoning_carriers.py.
+ * reasoning_carriers.c — C home for upstream Slermes agent/reasoning_carriers.py.
  *
  * Faithful C11 ports of provider-native assistant reasoning carriers: Gemini
  * thought-signature extraction, carrier-record capture, tool-call signature
@@ -16,7 +16,7 @@
 
 #include <string.h>
 
-#define CARRIER_TYPE "hermes.native_assistant"
+#define CARRIER_TYPE "slermes.native_assistant"
 #define GEMINI_KEY "extra_content"
 
 static char *py_strip(const char *s) {

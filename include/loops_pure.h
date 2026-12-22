@@ -1,5 +1,5 @@
-#ifndef HERMES_LOOPS_PURE_H
-#define HERMES_LOOPS_PURE_H
+#ifndef SLERMES_LOOPS_PURE_H
+#define SLERMES_LOOPS_PURE_H
 
 #include <stddef.h>
 
@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* Pure, deterministic helpers ported from hermes_cli/loops.py.
+/* Pure, deterministic helpers ported from slermes_cli/loops.py.
  * All return freshly malloc'd strings (free with free()) or NULL. */
 
 int  loops_parse_interval_token(const char *token);
@@ -24,32 +24,32 @@ char *loops_parse_loop_args(const char *text);
 /* LoopState (loops.py::LoopState) — opaque. Construct via from_json. */
 typedef struct loop_state loop_state_t;
 
-/* PoP: loops_state_from_json @ hermes_cli/loops.py:LoopState.from_json */
+/* PoP: loops_state_from_json @ slermes_cli/loops.py:LoopState.from_json */
 loop_state_t *loops_state_from_json(const char *raw);
-/* PoP: loops_state_cadence_label @ hermes_cli/loops.py:LoopState.cadence_label */
+/* PoP: loops_state_cadence_label @ slermes_cli/loops.py:LoopState.cadence_label */
 char *loops_state_cadence_label(const loop_state_t *s);
-/* PoP: loops_state_remaining_label @ hermes_cli/loops.py:LoopState.remaining_label
+/* PoP: loops_state_remaining_label @ slermes_cli/loops.py:LoopState.remaining_label
  * `now` is injected (Python uses time.time()) for deterministic output. */
 char *loops_state_remaining_label(const loop_state_t *s, double now);
-/* PoP: loops_state_is_due @ hermes_cli/loops.py:LoopManager.is_due */
+/* PoP: loops_state_is_due @ slermes_cli/loops.py:LoopManager.is_due */
 int loops_state_is_due(const loop_state_t *s, double now);
-/* PoP: loops_state_status_line @ hermes_cli/loops.py:LoopManager.status_line
+/* PoP: loops_state_status_line @ slermes_cli/loops.py:LoopManager.status_line
  * `now` injected for deterministic remaining-label computation. */
 char *loops_state_status_line(const loop_state_t *s, double now);
 
-/* PoP: awaiting_response @ hermes_cli/loops.py:LoopState.awaiting_response */
+/* PoP: awaiting_response @ slermes_cli/loops.py:LoopState.awaiting_response */
 bool loops_state_awaiting_response(const loop_state_t *s);
 
-/* PoP: ticks_fired @ hermes_cli/loops.py:LoopState.ticks_fired */
+/* PoP: ticks_fired @ slermes_cli/loops.py:LoopState.ticks_fired */
 long loops_state_ticks_fired(const loop_state_t *s);
 
-/* PoP: loops_digest_response @ hermes_cli/loops.py:_digest_response
+/* PoP: loops_digest_response @ slermes_cli/loops.py:_digest_response
  * Returns malloc'd lowercase SHA-256 hex digest (free with free()). */
 char *loops_digest_response(const char *response);
 
 void loops_state_free(loop_state_t *s);
 
-/* PoP: LoopState.to_json @ hermes_cli/loops.py — malloc'd JSON (free with free()). */
+/* PoP: LoopState.to_json @ slermes_cli/loops.py — malloc'd JSON (free with free()). */
 char *loops_state_to_json(const loop_state_t *s);
 
 /* ── LoopManager (loops.py::LoopManager) ────────────────────────────────
@@ -98,7 +98,7 @@ char *loops_manager_complete_tick(loop_manager_t *m, const char *last_response,
                                   double now, double self_paced_floor,
                                   double self_paced_ceiling);
 
-/* PoP: goal_blocks_loop_tick @ hermes_cli/loops.py — goal liveness via
+/* PoP: goal_blocks_loop_tick @ slermes_cli/loops.py — goal liveness via
  * injectable hooks (NULL hooks => false, Python's except path). */
 typedef struct {
     int (*goal_is_active)(const char *session_id);
@@ -114,7 +114,7 @@ char *loops_list_active_loops(const char *prefix, const loops_manager_vtab_t *vt
 int   loops_migrate_loop_to_session(const char *old_sid, const char *new_sid,
                                     const loops_manager_vtab_t *vtab);
 
-/* PoP: dispatch_loop_command @ hermes_cli/loops.py — surface-agnostic
+/* PoP: dispatch_loop_command @ slermes_cli/loops.py — surface-agnostic
  * /loop handler. Returns malloc'd JSON {"output","created"}.
  * `now` + config knobs injected for determinism. */
 char *loops_dispatch_loop_command(loop_manager_t *mgr, const char *args,
@@ -126,4 +126,4 @@ char *loops_dispatch_loop_command(loop_manager_t *mgr, const char *args,
 }
 #endif
 
-#endif /* HERMES_LOOPS_PURE_H */
+#endif /* SLERMES_LOOPS_PURE_H */

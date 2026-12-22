@@ -65,7 +65,7 @@ char *azu_from_dict(const char *data_json, const char *default_scope) {
 char *azu_build_default_credential(const char *config_json) {
     /* Python: DefaultAzureCredential for config. */
     if (!config_json) return NULL;
-    printf("default azure credential built (hermes-selected chain)\n");
+    printf("default azure credential built (slermes-selected chain)\n");
     return strdup(config_json);
 }
 

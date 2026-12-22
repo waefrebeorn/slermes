@@ -6,8 +6,8 @@
  * oracle-viable entry points are declared here.
  */
 
-#ifndef HERMES_URL_SAFETY_CLI_H
-#define HERMES_URL_SAFETY_CLI_H
+#ifndef SLERMES_URL_SAFETY_CLI_H
+#define SLERMES_URL_SAFETY_CLI_H
 
 #include <stddef.h>
 
@@ -34,4 +34,4 @@ int cli_tools_url_safety_is_always_blocked_url(const char *url);
 }
 #endif
 
-#endif /* HERMES_URL_SAFETY_CLI_H */
+#endif /* SLERMES_URL_SAFETY_CLI_H */

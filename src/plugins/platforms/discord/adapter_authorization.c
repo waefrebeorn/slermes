@@ -1,6 +1,6 @@
 /*
  * adapter_authorization.c -- real C11 port of the decision surface of upstream
- * Hermes plugins/platforms/discord/adapter_authorization.py.
+ * Slermes plugins/platforms/discord/adapter_authorization.py.
  *
  * PoP: w21_adapteraut_272509_is_automated_message @ plugins/platforms/discord/adapter_authorization.py:is_automated_message
  * PoP: w21_adapteraut_272509_reauthorize @ plugins/platforms/discord/adapter_authorization.py:DiscordAuthorizationMixin.reauthorize_native_roles
@@ -11,7 +11,7 @@
  * decides -- author classification, the CSV role-set coercion, and each of the
  * early-return conditions of the reauthorization walk -- is here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_adapteraut_272509.h"
 
 #include <ctype.h>

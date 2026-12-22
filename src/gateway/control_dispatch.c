@@ -12,7 +12,7 @@
  * PoP: ctrldisp_is_producer @ gateway/control_dispatch.py:ControlRequestDispatcher.dispatch
  * PoP: ctrldisp_select      @ gateway/control_dispatch.py:ControlRequestDispatcher.dispatch
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 #include "noc_ctrldisp.h"
 

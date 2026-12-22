@@ -1,5 +1,5 @@
 /*
- * tools.c — C home for upstream Hermes acp_adapter/tools.py.
+ * tools.c — C home for upstream Slermes acp_adapter/tools.py.
  * PoP: w6_tools_9c1fca_tool_kind @ acp_adapter/tools.py:get_tool_kind
  * PoP: w6_tools_9c1fca_plural @ acp_adapter/tools.py:_plural
  * PoP: w6_tools_9c1fca_nonempty @ acp_adapter/tools.py:_nonempty
@@ -12,7 +12,7 @@
  * PoP: w6_tools_9c1fca_arg @ acp_adapter/tools.py:_arg
  */
 #include "noc_w6_tools_9c1fca.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

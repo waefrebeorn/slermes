@@ -1,7 +1,7 @@
 /* noc_w19_schemahist_ddcbcb.h - public C API for persistence/sqlite/admin/_schema_history.py port. */
 #ifndef NOC_W19_SCHEMAHIST_DDCBCB_H
 #define NOC_W19_SCHEMAHIST_DDCBCB_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

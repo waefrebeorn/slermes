@@ -1,6 +1,6 @@
 /* plugins_gaps.h — C11 port of the remaining REAL_GAP surface of
- * hermes_cli/plugins.py (PluginRegistration / PluginState / PluginContext /
- * PluginManager runtime) and hermes_cli/plugins_cmd.py helpers.
+ * slermes_cli/plugins.py (PluginRegistration / PluginState / PluginContext /
+ * PluginManager runtime) and slermes_cli/plugins_cmd.py helpers.
  *
  * Opaque-ish structs, C11 only, pthread-based event bus. No god header.
  */
@@ -13,17 +13,17 @@
 #include <stddef.h>
 #include <pthread.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /* ── constants (mirrors of module-level Python constants) ─────────────── */
-#define PLG_ENTRY_POINTS_GROUP                    "hermes_agent.plugins"
-#define PLG_ENTRY_POINT_CAPABILITIES_GROUP        "hermes_agent.plugin_capabilities"
-#define PLG_HERMES_EVENT_NAMESPACE                "hermes"
-#define PLG_NS_PARENT                             "hermes_plugins"
+#define PLG_ENTRY_POINTS_GROUP                    "slermes_agent.plugins"
+#define PLG_ENTRY_POINT_CAPABILITIES_GROUP        "slermes_agent.plugin_capabilities"
+#define PLG_SLERMES_EVENT_NAMESPACE                "slermes"
+#define PLG_NS_PARENT                             "slermes_plugins"
 #define PLG_MAX_SYSTEM_PROMPT_SECTIONS            32
 #define PLG_MAX_SECTIONS_TOTAL_CHARS              8192
 #define PLG_PLUGIN_STATE_QUOTA_BYTES              (10 * 1024 * 1024)

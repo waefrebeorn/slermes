@@ -20,7 +20,7 @@
 #include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w24_httpdiagno_5c2dc9.h"
 
 /* Response headers that name the hop that answered. */

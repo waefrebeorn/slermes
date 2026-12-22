@@ -8,10 +8,10 @@
 /* strcasestr and friends are GNU extensions — musl (alpine) needs
  * _GNU_SOURCE to declare them; glibc exposes them by default. */
 #define _GNU_SOURCE
-#include "hermes_skills.h"
+#include "slermes_skills.h"
 #include "slermes_py_helpers.h"
-#include "hermes_system_prompt.h"
-#include "hermes_json.h"
+#include "slermes_system_prompt.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include "path_compat.h"
@@ -207,10 +207,10 @@ char *context_find_git_root(const char *start_dir) {
             break;
         }
 
-        /* Walk up to parent. hermes_dirname cuts in place, both separators, no CRT call */
+        /* Walk up to parent. slermes_dirname cuts in place, both separators, no CRT call */
         char *current_copy = strdup(current);
         if (!current_copy) break;
-        char *parent = hermes_dirname(current_copy);
+        char *parent = slermes_dirname(current_copy);
         char *parent_copy = strdup(parent);
         free(current_copy);
         if (!parent_copy) break;
@@ -235,18 +235,18 @@ char *context_find_git_root(const char *start_dir) {
 /* Port of Python: load_soul_md */
 /* PoP: load_soul_md @ agent/prompt_builder.py:load_soul_md */
 char *load_soul_md(void) {
-    const char *hermes_home = getenv("HERMES_HOME");
-    if (!hermes_home) {
-        /* Fallback: ~/.hermes/ */
+    const char *slermes_home = getenv("SLERMES_HOME");
+    if (!slermes_home) {
+        /* Fallback: ~/.slermes/ */
         const char *home = getenv("HOME");
         if (!home) home = "/root";
         static char default_home[1024];
-        snprintf(default_home, sizeof(default_home), "%s/.hermes", home);
-        hermes_home = default_home;
+        snprintf(default_home, sizeof(default_home), "%s/.slermes", home);
+        slermes_home = default_home;
     }
 
     char soul_path[4096];
-    snprintf(soul_path, sizeof(soul_path), "%s/SOUL.md", hermes_home);
+    snprintf(soul_path, sizeof(soul_path), "%s/SOUL.md", slermes_home);
 
     struct stat st;
     if (stat(soul_path, &st) != 0)
@@ -273,14 +273,14 @@ char *load_soul_md(void) {
 }
 
 /* ================================================================
- *  .hermes.md / HERMES.md loading
+ *  .slermes.md / SLERMES.md loading
  * ================================================================ */
 
-/* Port of Python: _load_hermes_md, _find_hermes_md — consolidated: hermes.md discovery + loading */
-/* AG26: Port of Python agent/prompt_builder.py:_load_hermes_md() */
-/* AG26: Port of Python agent/prompt_builder.py:_find_hermes_md() */
-/* PoP: context_load_hermes_md @ agent/prompt_builder.py:_load_hermes_md */
-char *context_load_hermes_md(const char *cwd) {
+/* Port of Python: _load_slermes_md, _find_slermes_md — consolidated: slermes.md discovery + loading */
+/* AG26: Port of Python agent/prompt_builder.py:_load_slermes_md() */
+/* AG26: Port of Python agent/prompt_builder.py:_find_slermes_md() */
+/* PoP: context_load_slermes_md @ agent/prompt_builder.py:_load_slermes_md */
+char *context_load_slermes_md(const char *cwd) {
     if (!cwd) return NULL;
 
     char *stop_at = context_find_git_root(cwd);
@@ -297,7 +297,7 @@ char *context_load_hermes_md(const char *cwd) {
     if (!current) { free(stop_at); return NULL; }
 
     char *result = NULL;
-    const char *names[] = { ".hermes.md", "HERMES.md", NULL };
+    const char *names[] = { ".slermes.md", "SLERMES.md", NULL };
 
     while (1) {
         for (int i = 0; names[i]; i++) {
@@ -317,7 +317,7 @@ char *context_load_hermes_md(const char *cwd) {
                             result = scan_result;
                         } else {
                             /* Build results with ## heading */
-                            size_t heading_len = strlen(names[i]) + 4; /* "## .hermes.md\n\n" */
+                            size_t heading_len = strlen(names[i]) + 4; /* "## .slermes.md\n\n" */
                             size_t body_len = strlen(stripped);
                             result = (char *)malloc(heading_len + body_len + 1);
                             if (result) {
@@ -328,7 +328,7 @@ char *context_load_hermes_md(const char *cwd) {
                         }
                         /* Truncate */
                         if (result) {
-                            char *truncated = context_truncate_content(result, ".hermes.md",
+                            char *truncated = context_truncate_content(result, ".slermes.md",
                                                                         CONTEXT_FILE_MAX_CHARS);
                             free(result);
                             result = truncated;
@@ -340,10 +340,10 @@ char *context_load_hermes_md(const char *cwd) {
             }
         }
 
-        /* Walk up to parent. hermes_dirname cuts in place, both separators, no CRT call */
+        /* Walk up to parent. slermes_dirname cuts in place, both separators, no CRT call */
         char *current_copy = strdup(current);
         if (!current_copy) break;
-        char *parent = hermes_dirname(current_copy);
+        char *parent = slermes_dirname(current_copy);
         char *parent_copy = strdup(parent);
         free(current_copy);
         if (!parent_copy) break;
@@ -570,7 +570,7 @@ char *build_context_files_prompt(const char *cwd, bool skip_soul) {
     int n_sections = 0;
 
     /* Priority-based project context: first match wins */
-    char *project = context_load_hermes_md(cwd);
+    char *project = context_load_slermes_md(cwd);
     if (!project) project = context_load_agents_md(cwd);
     if (!project) project = context_load_claude_md(cwd);
     if (!project) project = context_load_cursorrules(cwd);
@@ -578,7 +578,7 @@ char *build_context_files_prompt(const char *cwd, bool skip_soul) {
     if (project && n_sections < MAX_SECTIONS)
         sections[n_sections++] = project;
 
-    /* SOUL.md from HERMES_HOME (independent of project context) */
+    /* SOUL.md from SLERMES_HOME (independent of project context) */
     if (!skip_soul) {
         char *soul = load_soul_md();
         if (soul && n_sections < MAX_SECTIONS)
@@ -586,7 +586,7 @@ char *build_context_files_prompt(const char *cwd, bool skip_soul) {
     }
 
     if (n_sections == 0)
-        return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: hermes setup, hermes setup tools, hermes setup terminal, hermes status.\n");
+        return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: slermes setup, slermes setup tools, slermes setup terminal, slermes status.\n");
 
     /* Build combined prompt */
     const char *header =
@@ -768,7 +768,7 @@ const char *platform_hint_get(const char *platform_name) {
 
     if (strcmp(platform_name, "api_server") == 0 || strcmp(platform_name, "webui") == 0) {
         if (strcmp(platform_name, "webui") == 0)
-            return "You are in the Hermes WebUI, a browser-based chat interface. "
+            return "You are in the Slermes WebUI, a browser-based chat interface. "
                    "Full Markdown rendering is supported -- headings, bold, italic, code "
                    "blocks, tables, math (LaTeX), and Mermaid diagrams all render natively. "
                    "To display local or remote media/files inline, include "
@@ -879,7 +879,7 @@ char *build_environment_hints(void) {
 /* ================================================================
  *  Buffer append helpers
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <pthread.h>
 #include <errno.h>
 
@@ -903,21 +903,21 @@ static struct {
 } skills_cache[SKILLS_PROMPT_CACHE_MAX];
 static int skills_cache_count = 0;
 
-/* Get path to snapshot file in hermes_home */
+/* Get path to snapshot file in slermes_home */
 /* Port of Python: _skills_prompt_snapshot_path */
 /* PoP: skills_prompt_snapshot_path @ agent/prompt_builder.py:_skills_prompt_snapshot_path */
-static char *skills_prompt_snapshot_path(const char *hermes_home) {
-    if (!hermes_home) return NULL;
-    size_t len = strlen(hermes_home) + strlen(SNAPSHOT_FILENAME) + 2;
+static char *skills_prompt_snapshot_path(const char *slermes_home) {
+    if (!slermes_home) return NULL;
+    size_t len = strlen(slermes_home) + strlen(SNAPSHOT_FILENAME) + 2;
     char *path = malloc(len);
-    if (path) snprintf(path, len, "%s/%s", hermes_home, SNAPSHOT_FILENAME);
+    if (path) snprintf(path, len, "%s/%s", slermes_home, SNAPSHOT_FILENAME);
     return path;
 }
 
 /* Clear the in-process skills prompt cache (and optionally disk snapshot) */
 /* Port of Python: clear_skills_system_prompt_cache */
 /* PoP: clear_skills_system_prompt_cache @ agent/prompt_builder.py:clear_skills_system_prompt_cache */
-void clear_skills_system_prompt_cache(const char *hermes_home, bool clear_snapshot) {
+void clear_skills_system_prompt_cache(const char *slermes_home, bool clear_snapshot) {
     pthread_mutex_lock(&skills_cache_lock);
     for (int i = 0; i < skills_cache_count; i++) {
         free(skills_cache[i].value);
@@ -927,8 +927,8 @@ void clear_skills_system_prompt_cache(const char *hermes_home, bool clear_snapsh
     skills_cache_count = 0;
     pthread_mutex_unlock(&skills_cache_lock);
 
-    if (clear_snapshot && hermes_home) {
-        char *spath = skills_prompt_snapshot_path(hermes_home);
+    if (clear_snapshot && slermes_home) {
+        char *spath = skills_prompt_snapshot_path(slermes_home);
         if (spath) {
             unlink(spath);
             free(spath);
@@ -952,7 +952,7 @@ json_node_t *build_skills_manifest(const char *skills_dir) {
 
         struct dirent *entry;
         while ((entry = readdir(dir)) != NULL) {
-            if (!hermes_dirent_is_dir(skills_dir, entry->d_name)) continue;
+            if (!slermes_dirent_is_dir(skills_dir, entry->d_name)) continue;
             if (entry->d_name[0] == '.') continue;
 
             /* Check category/SKILL.md */
@@ -980,7 +980,7 @@ json_node_t *build_skills_manifest(const char *skills_dir) {
 
             struct dirent *subentry;
             while ((subentry = readdir(subdir)) != NULL) {
-                if (!hermes_dirent_is_dir(subdir_path, subentry->d_name)) continue;
+                if (!slermes_dirent_is_dir(subdir_path, subentry->d_name)) continue;
                 if (subentry->d_name[0] == '.') continue;
 
                 snprintf(filepath, sizeof(filepath), "%s/%s/%s/%s",
@@ -1010,10 +1010,10 @@ json_node_t *build_skills_manifest(const char *skills_dir) {
 /* Load the disk snapshot if it exists and its manifest still matches.
  * Returns JSON snapshot object or NULL. */
 /* PoP: load_skills_snapshot @ agent/prompt_builder.py:_load_skills_snapshot */
-json_node_t *load_skills_snapshot(const char *skills_dir, const char *hermes_home) {
-    if (!hermes_home) return NULL;
+json_node_t *load_skills_snapshot(const char *skills_dir, const char *slermes_home) {
+    if (!slermes_home) return NULL;
 
-    char *spath = skills_prompt_snapshot_path(hermes_home);
+    char *spath = skills_prompt_snapshot_path(slermes_home);
     if (!spath) return NULL;
 
     FILE *f = fopen(spath, "r");
@@ -1072,10 +1072,10 @@ json_node_t *load_skills_snapshot(const char *skills_dir, const char *hermes_hom
 /* Write skill metadata to disk for fast cold-start reuse. */
 /* Port of Python: _write_skills_snapshot */
 /* PoP: write_skills_snapshot @ agent/prompt_builder.py:_write_skills_snapshot */
-void write_skills_snapshot(const char *skills_dir, const char *hermes_home,
+void write_skills_snapshot(const char *skills_dir, const char *slermes_home,
                             json_node_t *manifest, json_node_t *skill_entries,
                             json_node_t *category_descriptions) {
-    if (!hermes_home) return;
+    if (!slermes_home) return;
 
     json_node_t *payload = json_object();
     json_object_set(payload, "version", json_number(SKILLS_SNAPSHOT_VERSION));
@@ -1089,7 +1089,7 @@ void write_skills_snapshot(const char *skills_dir, const char *hermes_home,
 
     if (!json_str) return;
 
-    char *spath = skills_prompt_snapshot_path(hermes_home);
+    char *spath = skills_prompt_snapshot_path(slermes_home);
     if (!spath) { free(json_str); return; }
 
     FILE *f = fopen(spath, "w");
@@ -1322,7 +1322,7 @@ char *build_skills_system_prompt(const char *disabled_csv) {
     skill_list_t *list = skills_scan_all();
     if (!list || list->count == 0) {
         skills_scan_free(list);
-        return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: hermes setup, hermes setup tools, hermes setup terminal, hermes status.\n");
+        return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: slermes setup, slermes setup tools, slermes setup terminal, slermes status.\n");
     }
 
     /* Filter out disabled skills and group by category.
@@ -1354,7 +1354,7 @@ char *build_skills_system_prompt(const char *disabled_csv) {
             if (ncategories >= cat_capacity) {
                 cat_capacity = cat_capacity == 0 ? 8 : cat_capacity * 2;
                 categories = (category_t *)realloc(categories, cat_capacity * sizeof(category_t));
-                if (!categories) { skills_scan_free(list); return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: hermes setup, hermes setup tools, hermes setup terminal, hermes status.\n"); }
+                if (!categories) { skills_scan_free(list); return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: slermes setup, slermes setup tools, slermes setup terminal, slermes status.\n"); }
             }
             memset(&categories[ci], 0, sizeof(category_t));
             snprintf(categories[ci].name, sizeof(categories[ci].name), "%s", cat);
@@ -1366,7 +1366,7 @@ char *build_skills_system_prompt(const char *disabled_csv) {
             categories[ci].capacity = categories[ci].capacity == 0 ? 8 : categories[ci].capacity * 2;
             categories[ci].skills = (skill_meta_t *)realloc(categories[ci].skills,
                 categories[ci].capacity * sizeof(skill_meta_t));
-            if (!categories[ci].skills) { skills_scan_free(list); return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: hermes setup, hermes setup tools, hermes setup terminal, hermes status.\n"); }
+            if (!categories[ci].skills) { skills_scan_free(list); return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: slermes setup, slermes setup tools, slermes setup terminal, slermes status.\n"); }
         }
         categories[ci].skills[categories[ci].count++] = *m;
     }
@@ -1374,7 +1374,7 @@ char *build_skills_system_prompt(const char *disabled_csv) {
     if (ncategories == 0) {
         free(categories);
         skills_scan_free(list);
-        return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: hermes setup, hermes setup tools, hermes setup terminal, hermes status.\n");
+        return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: slermes setup, slermes setup tools, slermes setup terminal, slermes status.\n");
     }
 
     /* Sort categories by name */
@@ -1386,7 +1386,7 @@ char *build_skills_system_prompt(const char *disabled_csv) {
     size_t buf_cap = 8192;
     size_t buf_len = 0;
     char *buf = (char *)malloc(buf_cap);
-    if (!buf) { free(cat_names); free(categories); skills_scan_free(list); return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: hermes setup, hermes setup tools, hermes setup terminal, hermes status.\n"); }
+    if (!buf) { free(cat_names); free(categories); skills_scan_free(list); return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: slermes setup, slermes setup tools, slermes setup terminal, slermes status.\n"); }
     buf[0] = '\0';
 
     /* Header — matches Python's format */
@@ -1403,10 +1403,10 @@ char *build_skills_system_prompt(const char *disabled_csv) {
         "for tasks like code review, planning, and testing — load them even for tasks you "
         "already know how to do, because the skill defines how it should be done here.\n"
         "Whenever the user asks you to configure, set up, install, enable, disable, modify, "
-        "or troubleshoot Hermes Agent itself — its CLI, config, models, providers, tools, "
+        "or troubleshoot Slermes Agent itself — its CLI, config, models, providers, tools, "
         "skills, voice, gateway, plugins, or any feature — load the `slermes-agent` skill "
-        "first. It has the actual commands (e.g. `hermes config set …`, `hermes tools`, "
-        "`hermes setup`) so you don't have to guess or invent workarounds.\n"
+        "first. It has the actual commands (e.g. `slermes config set …`, `slermes tools`, "
+        "`slermes setup`) so you don't have to guess or invent workarounds.\n"
         "If a skill has issues, fix it with skill_manage(action='patch').\n"
         "After difficult/iterative tasks, offer to save as a skill. "
         "If a skill you loaded was missing steps, had wrong commands, or needed "
@@ -1496,10 +1496,10 @@ char *format_steer_marker(const char *steer_text) {
 /* Port of Python: build_nous_subscription_prompt */
 /* PoP: build_nous_subscription_prompt @ agent/prompt_builder.py:build_nous_subscription_prompt */
 char *build_nous_subscription_prompt(void) {
-    /* Nous subscription system is Nous-specific (hermes_cli.nous_subscription).
+    /* Nous subscription system is Nous-specific (slermes_cli.nous_subscription).
      * C has no equivalent — return empty string, matching Python behavior
      * when the import fails. */
-    return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: hermes setup, hermes setup tools, hermes setup terminal, hermes status.\n");
+    return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: slermes setup, slermes setup tools, slermes setup terminal, slermes status.\n");
 }
 
 /* Port of Python: _session_cwd_override — return the session cwd override or NULL */
@@ -1981,7 +1981,7 @@ char *probe_remote_backend(const char *env_type) {
 #include <ctype.h>
 #include <stdbool.h>
 #include <time.h>
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 
 /* Port of Python: _dynamic_context_file_max_chars */
@@ -2010,7 +2010,7 @@ static int n_truncation_warnings = 0;
 
 void record_truncation_warning(const char *warning) {
     if (!warning || n_truncation_warnings >= MAX_WARNINGS) return;
-    hermes_strlcpy(truncation_warnings[n_truncation_warnings], warning, 511);
+    slermes_strlcpy(truncation_warnings[n_truncation_warnings], warning, 511);
     truncation_warnings[n_truncation_warnings][511] = '\0';
     n_truncation_warnings++;
 }

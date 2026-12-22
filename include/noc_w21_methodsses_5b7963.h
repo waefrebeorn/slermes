@@ -1,7 +1,7 @@
 #ifndef NOC_W21_METHODSSES_5B7963_H
 #define NOC_W21_METHODSSES_5B7963_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -16,7 +16,7 @@ extern "C" {
  * `parse_reasoning_effort` and `parse_exact_service_tier`'s strict ValueError.
  *
  * Not ported: the coherence verdict itself. `static_model_provider_conflict`
- * lives in hermes_cli/models_validate.py over the curated catalogs plus
+ * lives in slermes_cli/models_validate.py over the curated catalogs plus
  * difflib's `get_close_matches` -- another module with its own gate -- so the
  * port delivers exactly what this module contributes to it: the pair to ask
  * about, or "nothing to ask".
@@ -30,7 +30,7 @@ char *w21_methodsses_5b7963_str_or_empty(const json_t *value);
  * None -> default(False); a str must strip/lower into {1,true,yes,on}. */
 int w21_methodsses_5b7963_truthy(const json_t *value);
 
-/* PoP: w21_methodsses_5b7963_reasoning @ hermes_constants.py:parse_reasoning_effort
+/* PoP: w21_methodsses_5b7963_reasoning @ slermes_constants.py:parse_reasoning_effort
  * dict form passes `effort` verbatim; bare words are strict. NULL = no override. */
 json_t *w21_methodsses_5b7963_reasoning(const json_t *effort);
 

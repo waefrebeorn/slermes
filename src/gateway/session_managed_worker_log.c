@@ -8,7 +8,7 @@
  * PoP: w25_sessionman_1c48ef_constants @ gateway/session_managed_worker_log.py:<module constants>
  *
  * The worker log is a thread plus a file, and both are seams: the dedicated
- * drain thread, the per-file lock dict, mkdir_under_hermes_home, the 0600
+ * drain thread, the per-file lock dict, mkdir_under_slermes_home, the 0600
  * os.open/os.write pair, the os.replace rotation and the redactor all stay in
  * the caller.  Ported here is the decision core the thread runs on: the sink
  * path (absolute home or nothing), the framing state machine -- ``skipping``

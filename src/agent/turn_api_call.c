@@ -1,5 +1,5 @@
 /*
- * turn_api_call.c — C home for upstream Hermes agent/turn_api_call.py.
+ * turn_api_call.c — C home for upstream Slermes agent/turn_api_call.py.
  * Ported behavior: the _should_stream() decision tree. Request execution,
  * interrupt handling and the Nous rate guard stay in Python (all I/O +
  * in-place agent mutation).

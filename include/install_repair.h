@@ -1,5 +1,5 @@
 /*
- * install_repair.h — faithful C11 port of hermes_cli/_install_repair.py
+ * install_repair.h — faithful C11 port of slermes_cli/_install_repair.py
  * (dependency install execution shared between early recovery and full
  * recovery).
  *
@@ -9,7 +9,7 @@
  *   _resolve_install_target            -> install_repair_resolve_install_target
  *   _venv_scripts_dir                  -> install_repair_venv_scripts_dir
  *   _load_console_script_names         -> install_repair_load_console_script_names
- *   _quarantine_running_hermes_exe     -> install_repair_quarantine_running_hermes_exe
+ *   _quarantine_running_slermes_exe     -> install_repair_quarantine_running_slermes_exe
  *   _restore_quarantined_exes          -> install_repair_restore_quarantined_exes
  *   _run_install_cmd                   -> install_repair_run_install_cmd
  *   _load_installable_optional_extras  -> install_repair_load_installable_optional_extras
@@ -20,12 +20,12 @@
  * through injectable function pointers / parameters so hosts can substitute
  * fakes; the defaults do the real thing.
  */
-#ifndef HERMES_INSTALL_REPAIR_H
-#define HERMES_INSTALL_REPAIR_H
+#ifndef SLERMES_INSTALL_REPAIR_H
+#define SLERMES_INSTALL_REPAIR_H
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -66,10 +66,10 @@ char *install_repair_venv_scripts_dir(const char *root);
  * Returns malloc'd string array (+count); NULL on any failure/absence. */
 char **install_repair_load_console_script_names(const char *root, size_t *n);
 
-/* Windows-only quarantine of live hermes*.exe shims. On non-Windows this is
+/* Windows-only quarantine of live slermes*.exe shims. On non-Windows this is
  * a faithful no-op returning 0 moved pairs (mirrors the Python early-out). */
 typedef struct { char *original; char *quarantined; } install_repair_move_t;
-size_t install_repair_quarantine_running_hermes_exe(const char *scripts_dir,
+size_t install_repair_quarantine_running_slermes_exe(const char *scripts_dir,
                                                     install_repair_move_t **out);
 void install_repair_restore_quarantined_exes(install_repair_move_t *moved,
                                              size_t n);
@@ -93,4 +93,4 @@ void install_repair_run_core_install(const char *root,
 #ifdef __cplusplus
 }
 #endif
-#endif /* HERMES_INSTALL_REPAIR_H */
+#endif /* SLERMES_INSTALL_REPAIR_H */

@@ -5,7 +5,7 @@
  *   _merge_mcp_into_per_job_toolsets
  *   _resolve_cron_enabled_toolsets
  *
- * Reuses the existing platform_tools C plumbing (hermes_cli/tools_config.py
+ * Reuses the existing platform_tools C plumbing (slermes_cli/tools_config.py
  * port) — enabled_mcp_server_names and _get_platform_tools — via the
  * platform_tools.h subsystem header. No god headers.
  */
@@ -16,7 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "platform_tools.h"
 
 /* ── small list helpers ─────────────────────────────────────────────── */

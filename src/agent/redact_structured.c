@@ -1,5 +1,5 @@
 /*
- * redact_structured.c - C home for upstream Hermes agent/redact_structured.py.
+ * redact_structured.c - C home for upstream Slermes agent/redact_structured.py.
  *
  * PoP: w9_redactstruc_8d7c7b_redact_structured @ agent/redact_structured.py:redact_structured
  * PoP: w9_redactstruc_8d7c7b_redact_structured @ agent/redact_structured.py:_walk

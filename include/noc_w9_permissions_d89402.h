@@ -1,7 +1,7 @@
 #ifndef NOC_W9_PERMISSIONS_D89402_H
 #define NOC_W9_PERMISSIONS_D89402_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -15,7 +15,7 @@ extern "C" {
  * _get_approval_timeout() value). Mirrors float() coercion. */
 double w9_permissions_d89402_resolve_timeout(double timeout, int given, double config_timeout);
 
-/* PoP: w9_permissions_d89402_map_outcome @ acp_adapter/permissions.py:_map_outcome_to_hermes
+/* PoP: w9_permissions_d89402_map_outcome @ acp_adapter/permissions.py:_map_outcome_to_slermes
  * valid mirrors isinstance(outcome, AllowedOutcome); allowed is a JSON array of option ids.
  * Returns a borrowed static string ("once"/"session"/"always"/"deny"). */
 const char *w9_permissions_d89402_map_outcome(const char *option_id, int valid, const json_t *allowed);

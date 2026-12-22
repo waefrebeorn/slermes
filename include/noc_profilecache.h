@@ -7,11 +7,11 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: profile_slot_get @ hermes_cli/models_profile_cache.py:profile_slot_get
- * PoP: profile_slot_set @ hermes_cli/models_profile_cache.py:profile_slot_set
+/* PoP: profile_slot_get @ slermes_cli/models_profile_cache.py:profile_slot_get
+ * PoP: profile_slot_set @ slermes_cli/models_profile_cache.py:profile_slot_set
  *
- * Drives one module's slots with injected get_hermes_home_override() /
- * hermes_home_key() per operation. `initial` seeds module attributes; `ops`
+ * Drives one module's slots with injected get_slermes_home_override() /
+ * slermes_home_key() per operation. `initial` seeds module attributes; `ops`
  * are {"op":"set"|"get","attr":...,"value"/"default":...,
  *        "override": <string|null>, "home": <string>}.
  * Returns a JSON array with one result per "get" op. */

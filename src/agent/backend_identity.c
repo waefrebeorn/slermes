@@ -46,7 +46,7 @@ char *agent_backend_identity_norm_model(const char *value) {
     return agent_backend_identity_norm_provider(value);
 }
 
-/* PoP: agent_backend_identity_norm_base_url @ hermes_cli/main.py:_norm_base_url */
+/* PoP: agent_backend_identity_norm_base_url @ slermes_cli/main.py:_norm_base_url */
 char *agent_backend_identity_norm_base_url(const char *value) {
     /* Python: (value or "").strip().rstrip("/").lower() */
     char *stripped = agent_backend_identity_norm_provider(value);
@@ -115,7 +115,7 @@ const char *agent_backend_identity_base_url(const BackendIdentity *bi)  { return
 bool agent_backend_identity_both_first_class(const BackendIdentity *a, const BackendIdentity *b) {
     /* Python:
      *   if not a.provider or not b.provider or a.provider == b.provider: return False
-     *   try: from hermes_cli.auth import PROVIDER_REGISTRY
+     *   try: from slermes_cli.auth import PROVIDER_REGISTRY
      *        return a.provider in PROVIDER_REGISTRY and b.provider in PROVIDER_REGISTRY
      *   except Exception: return False
      */

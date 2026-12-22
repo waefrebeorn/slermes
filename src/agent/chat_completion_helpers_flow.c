@@ -18,7 +18,7 @@
  * pulled from it are borrowed and copied before being stored in `out`.
  */
 
-#include "hermes_cch_flow.h"
+#include "slermes_cch_flow.h"
 #include "slermes_py_helpers.h"
 #include "port_chat_completion_helpers.h"
 
@@ -2118,20 +2118,20 @@ done:
  * Seam name -> live call table:
  *   env_float                       utils.env_float(name, default)
  *   env_has                         name in os.environ
- *   load_config_readonly            hermes_cli.config.load_config_readonly()
- *   load_config                     hermes_cli.config.load_config()
+ *   load_config_readonly            slermes_cli.config.load_config_readonly()
+ *   load_config                     slermes_cli.config.load_config()
  *   time.time                       time.time()
  *   time.monotonic                  time.monotonic()
  *   estimate_request_context_tokens estimate_request_context_tokens(api_kwargs)
  *   scale_stale_timeout_for_context _scale_stale_timeout_for_context(base, est)
  *   get_reasoning_stale_timeout_floor agent.reasoning_timeouts.get_reasoning_stale_timeout_floor(model_id)
  *   bedrock_reasoning_stale_floor   _bedrock_reasoning_stale_floor(model_id)
- *   get_provider_stale_timeout      hermes_cli.timeouts.get_provider_stale_timeout(provider, model)
+ *   get_provider_stale_timeout      slermes_cli.timeouts.get_provider_stale_timeout(provider, model)
  *   model_dump                      obj.model_dump(warnings=False) / obj.model_dump()
  *   hint_fn                         agent._codex_silent_hang_hint(model=...)
  *   logger.info / logger.warning / logger.debug   logger.<lvl>(fmt, *args)
- *   get_hermes_home                 hermes_constants.get_hermes_home()
- *   profile_name_for_home           hermes_constants.profile_name_for_home(home)
+ *   get_slermes_home                 slermes_constants.get_slermes_home()
+ *   profile_name_for_home           slermes_constants.profile_name_for_home(home)
  *   load_route_pool                 agent.custom_entry_pool.load_route_pool(provider, base_url)
  *   load_pool                       agent.credential_pool.load_pool(provider)
  *   pool_has_credentials            pool.has_credentials()
@@ -2140,12 +2140,12 @@ done:
  *   get_model_context_length        agent.model_metadata.get_model_context_length(...)
  *   compressor.update_model         compressor.update_model(...)
  *   revalidate_compression_feasibility  ...revalidate_compression_feasibility(agent)
- *   resolve_reasoning_config        hermes_constants.resolve_reasoning_config(cfg, model)
+ *   resolve_reasoning_config        slermes_constants.resolve_reasoning_config(cfg, model)
  *   custom_provider_extra_body_for_agent  agent.agent_init._custom_provider_extra_body_for_agent(...)
  *   merge_custom_provider_extra_body      agent.agent_init._merge_custom_provider_extra_body(agent, cp)
- *   parse_api_mode                  hermes_cli.runtime_provider._parse_api_mode(value)
- *   get_named_custom_provider       hermes_cli.runtime_provider._get_named_custom_provider(provider)
- *   host_mandated_api_mode          hermes_cli.providers.host_mandated_api_mode(url)
+ *   parse_api_mode                  slermes_cli.runtime_provider._parse_api_mode(value)
+ *   get_named_custom_provider       slermes_cli.runtime_provider._get_named_custom_provider(provider)
+ *   host_mandated_api_mode          slermes_cli.providers.host_mandated_api_mode(url)
  *   relay_llm.execute_current       agent.relay_llm.execute_current(...)
  *   is_router_timeout_shim          agent.transports.chat_completions.is_router_timeout_shim(response)
  *   transport.normalize_response    transport.normalize_response(response, **kw)
@@ -2824,12 +2824,12 @@ json_t *cch2_stream_env_stale_base(cch2_io_t *io, const json_t *in, json_t *st)
 {
     (void)in; (void)st;
     json_t *a = cch2_args();
-    json_set(a, "name", json_string("HERMES_STREAM_STALE_TIMEOUT"));
+    json_set(a, "name", json_string("SLERMES_STREAM_STALE_TIMEOUT"));
     json_set(a, "default", json_number(180.0));
     json_t *r1 = cch2_call(io, "env_float", a);
     if (cch2_is_raise(r1)) return r1;
     json_t *a2 = cch2_args();
-    json_set(a2, "name", json_string("HERMES_STREAM_STALE_TIMEOUT"));
+    json_set(a2, "name", json_string("SLERMES_STREAM_STALE_TIMEOUT"));
     json_t *r2 = cch2_call(io, "env_has", a2);
     if (cch2_is_raise(r2)) { json_free(r1); return r2; }
     json_t *arr = json_array();
@@ -2858,7 +2858,7 @@ json_t *cch2_local_stream_stale_timeout_default(cch2_io_t *io, const json_t *in,
         json_free(cfg);
     }
     json_t *a = cch2_args();
-    json_set(a, "name", json_string("HERMES_LOCAL_STREAM_STALE_TIMEOUT"));
+    json_set(a, "name", json_string("SLERMES_LOCAL_STREAM_STALE_TIMEOUT"));
     json_set(a, "default", json_number(local_default));
     return cch2_call(io, "env_float", a);   /* outside suppress: propagates */
 }
@@ -3052,7 +3052,7 @@ json_t *cch2_fallback_chain_exhausted(cch2_io_t *io, const json_t *in, json_t *s
     double old_eff = cch2_truth(old) ? cch2_num(old) : 0.0;
     double final = old_eff;
     if (cch2_truth(chain) && !cch2_reason_in_set(reason)) {
-        /* `hermes_time.deadline_clock()` (agent/chat_completion_helpers.py:2010 and fallback_cooldown.py:26-28): the
+        /* `slermes_time.deadline_clock()` (agent/chat_completion_helpers.py:2010 and fallback_cooldown.py:26-28): the
            cooldown deadline is a suspend-aware process clock, compared against the same function. time.monotonic() does
            not advance during suspend, so a laptop that slept through the cooldown would still be gated -- and every
            `_rate_limited_until` written by the arm path is stamped by deadline_clock, never monotonic. */
@@ -3085,7 +3085,7 @@ json_t *cch2_log_fallback_activated(cch2_io_t *io, const json_t *in, json_t *st)
         json_free(r);
         return NULL;
     }
-    json_t *home = cch2_call(io, "get_hermes_home", cch2_args());
+    json_t *home = cch2_call(io, "get_slermes_home", cch2_args());
     if (cch2_is_raise(home)) return home;
     json_t *a = cch2_args();
     json_set(a, "home", cch2_copy_or_null(home));
@@ -3094,8 +3094,8 @@ json_t *cch2_log_fallback_activated(cch2_io_t *io, const json_t *in, json_t *st)
     if (cch2_is_raise(prof)) return prof;
     char *profile = cch2_truth(prof) ? cch2_pystr(prof) : cch2_xfmt("default");
     json_free(prof);
-    char *remedy = (strcmp(profile, "default") == 0) ? cch2_xfmt("hermes model")
-                   : cch2_xfmt("hermes -p %s model", profile);
+    char *remedy = (strcmp(profile, "default") == 0) ? cch2_xfmt("slermes model")
+                   : cch2_xfmt("slermes -p %s model", profile);
     json_t *args = json_array();
     json_append(args, json_string(profile));
     json_append(args, cch2_copy_or_null(old_model));

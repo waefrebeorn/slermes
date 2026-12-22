@@ -1,7 +1,7 @@
 #ifndef NOC_W14_HOSTEDROOM_3724B3_H
 #define NOC_W14_HOSTEDROOM_3724B3_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of gateway/hosted_room_context.py (gate w14_hostedroom_3724b3).
  *

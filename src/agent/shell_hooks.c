@@ -1,4 +1,4 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 /*
  * port_shell_hooks_remaining.c — Port of agent/shell_hooks.py surface.
  * Hook spec parsing, subprocess spawning, payload serialization, response
@@ -32,9 +32,9 @@
  * Python keeps {"approvals": [{"event","command","approved_at",...}]} and matches an
  * entry on (event, command); these helpers reproduce exactly that.
  */
-char *shk_allowlist_path(const char *hermes_home);
-char *shk_load_allowlist(const char *hermes_home);
-int   shk_save_allowlist(const char *hermes_home, const char *data_json);
+char *shk_allowlist_path(const char *slermes_home);
+char *shk_load_allowlist(const char *slermes_home);
+int   shk_save_allowlist(const char *slermes_home, const char *data_json);
 
 /* bounded substring search (memmem is not portable to every mingw build) */
 static const char *shk_memmem(const char *h, size_t n, const char *needle, size_t m) {
@@ -45,12 +45,12 @@ static const char *shk_memmem(const char *h, size_t n, const char *needle, size_
 }
 
 static const char *shk_home(void) {
-    const char *h = getenv("HERMES_HOME");
+    const char *h = getenv("SLERMES_HOME");
     if (h && *h) return h;
     const char *u = getenv("USERPROFILE");
     if (!u || !*u) u = getenv("HOME");
     static char buf[1024];
-    snprintf(buf, sizeof buf, "%s/.hermes", (u && *u) ? u : ".");
+    snprintf(buf, sizeof buf, "%s/.slermes", (u && *u) ? u : ".");
     return buf;
 }
 
@@ -333,7 +333,7 @@ char *shk_block_message(const char *primary, const char *fallback) {
 }
 
 /* PoP: shk_parse_response @ agent/shell_hooks.py:_parse_response */
-/* Translate stdout JSON into Hermes wire-shape. For pre_tool_call, the
+/* Translate stdout JSON into Slermes wire-shape. For pre_tool_call, the
  * Claude-Code-style {"decision":"block","reason":"..."} is translated to
  * canonical {"action":"block","message":"..."}; {"context":"..."} passes
  * through for pre_llm_call. Returns NULL for non-matching/empty. */
@@ -386,17 +386,17 @@ char *shk_parse_response(const char *stdout_json) {
 }
 
 /* PoP: shk_allowlist_path @ agent/shell_hooks.py:allowlist_path */
-char *shk_allowlist_path(const char *hermes_home) {
+char *shk_allowlist_path(const char *slermes_home) {
     char *out = NULL;
-    asprintf(&out, "%s/shell-hooks-allowlist.json", hermes_home ? hermes_home : "~/.hermes");
+    asprintf(&out, "%s/shell-hooks-allowlist.json", slermes_home ? slermes_home : "~/.slermes");
     return out;
 }
 
 /* PoP: shk_load_allowlist @ agent/shell_hooks.py:load_allowlist */
-char *shk_load_allowlist(const char *hermes_home) {
+char *shk_load_allowlist(const char *slermes_home) {
     /* Python: parsed allowlist or empty skeleton. */
-    if (!hermes_home) return strdup("{\"approvals\": []}");
-    char *path = shk_allowlist_path(hermes_home);
+    if (!slermes_home) return strdup("{\"approvals\": []}");
+    char *path = shk_allowlist_path(slermes_home);
     char *out = NULL;
     FILE *f = fopen(path, "r");
     if (f) {
@@ -419,10 +419,10 @@ char *shk_load_allowlist(const char *hermes_home) {
 }
 
 /* PoP: shk_save_allowlist @ agent/shell_hooks.py:save_allowlist */
-int shk_save_allowlist(const char *hermes_home, const char *data_json) {
+int shk_save_allowlist(const char *slermes_home, const char *data_json) {
     /* Python: atomic mkstemp + os.replace (cross-process safe). */
-    if (!hermes_home || !data_json) return -1;
-    char *path = shk_allowlist_path(hermes_home);
+    if (!slermes_home || !data_json) return -1;
+    char *path = shk_allowlist_path(slermes_home);
     char *tmp = NULL;
     asprintf(&tmp, "%s.tmp.%ld", path, (long)getpid());
     FILE *w = fopen(tmp, "w");

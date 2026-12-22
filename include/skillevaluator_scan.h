@@ -17,12 +17,12 @@
  * injectable function pointers so hosts can substitute fakes; the defaults do
  * the real thing (which(3)-style PATH search, fork/execvp of the scanner).
  */
-#ifndef HERMES_SKILLEVALUATOR_SCAN_H
-#define HERMES_SKILLEVALUATOR_SCAN_H
+#ifndef SLERMES_SKILLEVALUATOR_SCAN_H
+#define SLERMES_SKILLEVALUATOR_SCAN_H
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -105,4 +105,4 @@ skillevaluator_scan_report_t *skillevaluator_run_tier1_scan(const char *skill_di
 #ifdef __cplusplus
 }
 #endif
-#endif /* HERMES_SKILLEVALUATOR_SCAN_H */
+#endif /* SLERMES_SKILLEVALUATOR_SCAN_H */

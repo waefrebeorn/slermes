@@ -1,7 +1,7 @@
 #ifndef NOC_W11_SIDEQUESTI_649034_H
 #define NOC_W11_SIDEQUESTI_649034_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of agent/side_question_lease.py (pure decision helpers).  Every
  * symbol is prefixed w11_sidequesti_649034_.  Each takes one borrowed

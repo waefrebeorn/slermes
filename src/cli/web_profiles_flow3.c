@@ -1,6 +1,6 @@
 /*
  * web_profiles_flow3.c — FLOW port of the UNCLAIMED remainder of
- * hermes_cli/web_routers/profiles.py (LIVE authority): async endpoints and the
+ * slermes_cli/web_routers/profiles.py (LIVE authority): async endpoints and the
  * sidebar profile-cache writers. Complements web_profiles_flow2.c (the 14
  * unclaimed pure/leaf helpers). Self-contained: libjson only. Every function is
  * a static wp3_*; the harness (#include "cli/web_profiles_flow3.c") wires ONE
@@ -41,7 +41,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdarg.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── universal seam ── */
 typedef struct wp3_seams {
@@ -235,7 +235,7 @@ static bool wp3_cache_key_match(const json_t *pair, const json_t *key) {
 }
 
 /* ═══════════════════════ WP3 FLOW 1: _profile_targets ═══════════════════════ */
-/* PoP: wp3_profile_targets @ hermes_cli/web_routers/profiles.py:_profile_targets */
+/* PoP: wp3_profile_targets @ slermes_cli/web_routers/profiles.py:_profile_targets */
 static json_t *wp3_profile_targets(const wp3_seams_t *sp, const char *log_label) {
     json_t *a = wp3_args();
     wp3_aset_s(a, "log_label", log_label);
@@ -279,7 +279,7 @@ static json_t *wp3_profile_targets(const wp3_seams_t *sp, const char *log_label)
 }
 
 /* ═══════════════════════ WP3 FLOW 2: _sidebar_profile_cache_put ═════════════ */
-/* PoP: wp3_sidebar_cache_put @ hermes_cli/web_routers/profiles.py:_sidebar_profile_cache_put */
+/* PoP: wp3_sidebar_cache_put @ slermes_cli/web_routers/profiles.py:_sidebar_profile_cache_put */
 static json_t *wp3_sidebar_cache_put(const wp3_seams_t *sp, const json_t *key,
                                      const json_t *value, const json_t *cache, long max_entries) {
     (void)sp;
@@ -322,14 +322,14 @@ static json_t *wp3_sidebar_cache_put(const wp3_seams_t *sp, const json_t *key,
 }
 
 /* ═══════════════════════ WP3 FLOW 3: _sidebar_profile_cache_clear ═══════════ */
-/* PoP: wp3_sidebar_cache_clear @ hermes_cli/web_routers/profiles.py:_sidebar_profile_cache_clear */
+/* PoP: wp3_sidebar_cache_clear @ slermes_cli/web_routers/profiles.py:_sidebar_profile_cache_clear */
 static json_t *wp3_sidebar_cache_clear(const wp3_seams_t *sp, const json_t *cache) {
     (void)sp; (void)cache;
     return json_array();
 }
 
 /* ═══════════════════════ WP3 FLOW 4: _profile_errors ═════════════════════════ */
-/* PoP: wp3_profile_errors @ hermes_cli/web_routers/profiles.py:_profile_errors */
+/* PoP: wp3_profile_errors @ slermes_cli/web_routers/profiles.py:_profile_errors */
 static json_t *wp3_profile_errors(const wp3_seams_t *sp, const json_t *exc,
                                   const char *log_msg, const json_t *args,
                                   const json_t *not_found, const json_t *bad_request) {
@@ -337,7 +337,7 @@ static json_t *wp3_profile_errors(const wp3_seams_t *sp, const json_t *exc,
 }
 
 /* ═══════════════════════ WP3 FLOW 5: _read_off_loop ══════════════════════════ */
-/* PoP: wp3_read_off_loop @ hermes_cli/web_routers/profiles.py:_read_off_loop */
+/* PoP: wp3_read_off_loop @ slermes_cli/web_routers/profiles.py:_read_off_loop */
 static json_t *wp3_read_off_loop(const wp3_seams_t *sp, const char *label,
                                  const json_t *errors, const char *read_name) {
     json_t *a = wp3_args();
@@ -356,7 +356,7 @@ static json_t *wp3_read_off_loop(const wp3_seams_t *sp, const char *label,
 }
 
 /* ═══════════════════════ WP3 FLOW 6: get_profile_setup_command ══════════════ */
-/* PoP: wp3_get_profile_setup_command @ hermes_cli/web_routers/profiles.py:get_profile_setup_command */
+/* PoP: wp3_get_profile_setup_command @ slermes_cli/web_routers/profiles.py:get_profile_setup_command */
 static json_t *wp3_get_profile_setup_command(const wp3_seams_t *sp, const char *name) {
     json_t *a = wp3_args();
     wp3_aset_s(a, "name", name);
@@ -365,7 +365,7 @@ static json_t *wp3_get_profile_setup_command(const wp3_seams_t *sp, const char *
     if (wp3_is_raise(r)) return r;
     json_free(r);
     json_t *out = json_object();
-    wp3_aset_s(out, "command", !strcmp(name, "default") ? "hermes setup" : NULL);
+    wp3_aset_s(out, "command", !strcmp(name, "default") ? "slermes setup" : NULL);
     if (strcmp(name, "default")) {
         char *cmd = wp3_xsf("%s setup", name);
         wp3_aset_s(out, "command", cmd);
@@ -375,7 +375,7 @@ static json_t *wp3_get_profile_setup_command(const wp3_seams_t *sp, const char *
 }
 
 /* ═══════════════════════ WP3 FLOW 7: get_active_profile_endpoint ════════════ */
-/* PoP: wp3_get_active_profile @ hermes_cli/web_routers/profiles.py:get_active_profile_endpoint */
+/* PoP: wp3_get_active_profile @ slermes_cli/web_routers/profiles.py:get_active_profile_endpoint */
 static json_t *wp3_get_active_profile(const wp3_seams_t *sp) {
     json_t *a = wp3_args();
     json_t *r1 = wp3_seam(sp, "get_active_profile", a);
@@ -393,7 +393,7 @@ static json_t *wp3_get_active_profile(const wp3_seams_t *sp) {
 }
 
 /* ═══════════════════════ WP3 FLOW 8: set_active_profile_endpoint ════════════ */
-/* PoP: wp3_set_active_profile @ hermes_cli/web_routers/profiles.py:set_active_profile_endpoint */
+/* PoP: wp3_set_active_profile @ slermes_cli/web_routers/profiles.py:set_active_profile_endpoint */
 static json_t *wp3_set_active_profile(const wp3_seams_t *sp, const char *name) {
     json_t *a = wp3_args();
     wp3_aset_s(a, "name", name);
@@ -419,7 +419,7 @@ static json_t *wp3_set_active_profile(const wp3_seams_t *sp, const char *name) {
 }
 
 /* ═══════════════════════ WP3 FLOW 9: rename_profile_endpoint ════════════════ */
-/* PoP: wp3_rename_profile @ hermes_cli/web_routers/profiles.py:rename_profile_endpoint */
+/* PoP: wp3_rename_profile @ slermes_cli/web_routers/profiles.py:rename_profile_endpoint */
 static json_t *wp3_rename_profile(const wp3_seams_t *sp, const char *name, const char *new_name) {
     json_t *a = wp3_args();
     wp3_aset_s(a, "name", name);
@@ -474,7 +474,7 @@ static json_t *wp3_rename_profile(const wp3_seams_t *sp, const char *name, const
 }
 
 /* ═══════════════════════ WP3 FLOW 10: delete_profile_endpoint ═══════════════ */
-/* PoP: wp3_delete_profile @ hermes_cli/web_routers/profiles.py:delete_profile_endpoint */
+/* PoP: wp3_delete_profile @ slermes_cli/web_routers/profiles.py:delete_profile_endpoint */
 static json_t *wp3_delete_profile(const wp3_seams_t *sp, const char *name) {
     json_t *a = wp3_args();
     wp3_aset_s(a, "name", name);
@@ -507,7 +507,7 @@ static json_t *wp3_delete_profile(const wp3_seams_t *sp, const char *name) {
 }
 
 /* ═══════════════════════ WP3 FLOW 11: get_profile_soul ═══════════════════════ */
-/* PoP: wp3_get_profile_soul @ hermes_cli/web_routers/profiles.py:get_profile_soul */
+/* PoP: wp3_get_profile_soul @ slermes_cli/web_routers/profiles.py:get_profile_soul */
 static json_t *wp3_get_profile_soul(const wp3_seams_t *sp, const char *name) {
     json_t *out = json_object();
     json_t *a = wp3_args();
@@ -556,7 +556,7 @@ static json_t *wp3_get_profile_soul(const wp3_seams_t *sp, const char *name) {
 }
 
 /* ═══════════════════════ WP3 FLOW 12: update_profile_soul ═══════════════════ */
-/* PoP: wp3_update_profile_soul @ hermes_cli/web_routers/profiles.py:update_profile_soul */
+/* PoP: wp3_update_profile_soul @ slermes_cli/web_routers/profiles.py:update_profile_soul */
 static json_t *wp3_update_profile_soul(const wp3_seams_t *sp, const char *name, const char *content) {
     json_t *pa = wp3_args();
     wp3_aset_s(pa, "name", name);
@@ -591,7 +591,7 @@ static json_t *wp3_update_profile_soul(const wp3_seams_t *sp, const char *name, 
 }
 
 /* ═══════════════════════ WP3 FLOW 13: update_profile_model_endpoint ═════════ */
-/* PoP: wp3_update_profile_model @ hermes_cli/web_routers/profiles.py:update_profile_model_endpoint */
+/* PoP: wp3_update_profile_model @ slermes_cli/web_routers/profiles.py:update_profile_model_endpoint */
 static json_t *wp3_update_profile_model(const wp3_seams_t *sp, const char *name,
                                         const char *provider_raw, const char *model_raw) {
     json_t *a = wp3_args();
@@ -633,7 +633,7 @@ static json_t *wp3_update_profile_model(const wp3_seams_t *sp, const char *name,
 }
 
 /* ═══════════════════════ WP3 FLOW 14: describe_profile_auto_endpoint ════════ */
-/* PoP: wp3_describe_profile_auto @ hermes_cli/web_routers/profiles.py:describe_profile_auto_endpoint */
+/* PoP: wp3_describe_profile_auto @ slermes_cli/web_routers/profiles.py:describe_profile_auto_endpoint */
 static json_t *wp3_describe_profile_auto(const wp3_seams_t *sp, const char *name, bool overwrite) {
     json_t *a = wp3_args();
     wp3_aset_s(a, "name", name);
@@ -664,7 +664,7 @@ static json_t *wp3_describe_profile_auto(const wp3_seams_t *sp, const char *name
 }
 
 /* ═══════════════════════ WP3 FLOW 15: create_profile_endpoint ════════════════ */
-/* PoP: wp3_create_profile @ hermes_cli/web_routers/profiles.py:create_profile_endpoint */
+/* PoP: wp3_create_profile @ slermes_cli/web_routers/profiles.py:create_profile_endpoint */
 static json_t *wp3_create_profile(const wp3_seams_t *sp, const json_t *body) {
     const char *clone_from_default_raw = wp3_jstr(wp3_get(body, "clone_from", NULL));
     bool clone_all = wp3_jtruth(wp3_get(body, "clone_all", NULL));
@@ -751,7 +751,7 @@ static json_t *wp3_create_profile(const wp3_seams_t *sp, const json_t *body) {
 }
 
 /* ═══════════════════════ WP3 FLOW 16: open_profile_terminal_endpoint ════════ */
-/* PoP: wp3_open_profile_terminal @ hermes_cli/web_routers/profiles.py:open_profile_terminal_endpoint */
+/* PoP: wp3_open_profile_terminal @ slermes_cli/web_routers/profiles.py:open_profile_terminal_endpoint */
 static json_t *wp3_open_profile_terminal(const wp3_seams_t *sp, const char *name, const char *platform) {
     json_t *out = json_object();
     json_t *a = wp3_args();
@@ -769,10 +769,10 @@ static json_t *wp3_open_profile_terminal(const wp3_seams_t *sp, const char *name
     }
     /* LIVE _profile_setup_command(name) calls _resolve_profile_dir(name) for
      * its trace/side effect, then derives the command from the NAME itself —
-     * "hermes setup" for "default", otherwise "<name> setup". The seam's
+     * "slermes setup" for "default", otherwise "<name> setup". The seam's
      * return string is NOT the command. */
     char *command = !strcmp(name ? name : "", "default")
-                  ? strdup("hermes setup")
+                  ? strdup("slermes setup")
                   : wp3_xsf("%s setup", name ? name : "");
     json_set(out, "command", json_string(command));
     bool is_win = platform && !strncmp(platform, "win", 3);
@@ -863,7 +863,7 @@ static json_t *wp3_open_profile_terminal(const wp3_seams_t *sp, const char *name
 }
 
 /* ═══════════════════════ WP3 FLOW 17: _read_profiles ═════════════════════════ */
-/* PoP: wp3_read_profiles @ hermes_cli/web_routers/profiles.py:_read_profiles */
+/* PoP: wp3_read_profiles @ slermes_cli/web_routers/profiles.py:_read_profiles */
 static json_t *wp3_read_profiles(const wp3_seams_t *sp) {
     json_t *a = wp3_args();
     json_t *r = wp3_seam(sp, "list_profiles", a);
@@ -893,13 +893,13 @@ static json_t *wp3_read_profiles(const wp3_seams_t *sp) {
 }
 
 /* ═══════════════════════ WP3 FLOW 18: list_profiles_endpoint ════════════════ */
-/* PoP: wp3_list_profiles_endpoint @ hermes_cli/web_routers/profiles.py:list_profiles_endpoint */
+/* PoP: wp3_list_profiles_endpoint @ slermes_cli/web_routers/profiles.py:list_profiles_endpoint */
 static json_t *wp3_list_profiles_endpoint(const wp3_seams_t *sp) {
     return wp3_read_profiles(sp);
 }
 
 /* ═══════════════════════ WP3 FLOW 19: _read_desktop_overlay ══════════════════ */
-/* PoP: wp3_read_desktop_overlay @ hermes_cli/web_routers/profiles.py:_read_desktop_overlay */
+/* PoP: wp3_read_desktop_overlay @ slermes_cli/web_routers/profiles.py:_read_desktop_overlay */
 static json_t *wp3_read_desktop_overlay(const wp3_seams_t *sp, const char *profile_dir) {
     json_t *a = wp3_args();
     wp3_aset_s(a, "profile_dir", profile_dir);

@@ -1,5 +1,5 @@
 /* noc_w11_modelswitc_9ef4ed.h — public C API for faithful port of upstream
- * Hermes tui_gateway/model_switch.py pure composition helpers.
+ * Slermes tui_gateway/model_switch.py pure composition helpers.
  *
  * PoP: w11_modelswitc_9ef4ed_lazy_info_route @ tui_gateway/model_switch.py:_lazy_info_route
  * PoP: w11_modelswitc_9ef4ed_switch_away_provider @ tui_gateway/model_switch.py:_switch_away_provider
@@ -8,7 +8,7 @@
 #ifndef NOC_W11_MODELSWITC_9EF4ED_H
 #define NOC_W11_MODELSWITC_9EF4ED_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Module constants: LARGE_MODEL_NOTICE_KEY and _RUNTIME_KEYS. */
 json_t *w11_modelswitc_9ef4ed_constants(void);

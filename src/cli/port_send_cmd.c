@@ -1,7 +1,7 @@
 /*
  * port_send_cmd.c
  *
- * Pure helpers ported from hermes_cli/send_cmd.py.
+ * Pure helpers ported from slermes_cli/send_cmd.py.
  *
  *   sc_exit_code <- send_cmd.py:_emit_result's exit-code decision
  *   sc_display   <- send_cmd.py:_emit_result's output routing
@@ -14,7 +14,7 @@
  *          payload = {"error": "invalid JSON from send_message_tool", "raw": result_json}
  *      if json_mode: print(json.dumps(payload, indent=2))
  *      elif not quiet:
- *          if payload.get("error"): print(f"hermes send: {payload['error']}", stderr)
+ *          if payload.get("error"): print(f"slermes send: {payload['error']}", stderr)
  *          elif payload.get("success"): print(payload.get("note") or "sent")
  *          else: print(json.dumps(payload, indent=2))   # unknown shape
  *      if not payload.get("error") and (payload.get("skipped") or payload.get("success")):
@@ -30,7 +30,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* send_cmd.py:_SUCCESS_EXIT / _FAILURE_EXIT */
 #define SC_SUCCESS_EXIT 0
@@ -80,7 +80,7 @@ static json_t *sc_parse_payload(const char *result_json)
  *  as no error, matching Python.
  * =========================================================================== */
 
-/* PoP: _emit_result (exit-code decision) @ hermes_cli/send_cmd.py:_emit_result */
+/* PoP: _emit_result (exit-code decision) @ slermes_cli/send_cmd.py:_emit_result */
 int sc_exit_code(const char *result_json)
 {
     json_t *p = sc_parse_payload(result_json);
@@ -118,7 +118,7 @@ int sc_exit_code(const char *result_json)
  *  formatting choice, not a decision.
  * =========================================================================== */
 
-/* PoP: _emit_result (output routing) @ hermes_cli/send_cmd.py:_emit_result */
+/* PoP: _emit_result (output routing) @ slermes_cli/send_cmd.py:_emit_result */
 int sc_display(const char *result_json, int json_mode, int quiet,
                char **out_text, int *out_to_stderr)
 {

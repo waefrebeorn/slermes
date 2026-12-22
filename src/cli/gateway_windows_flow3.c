@@ -1,6 +1,6 @@
 /*
  * gateway_windows_flow3.c -- FLOW port of the UNCLAIMED remainder of
- * hermes_cli/gateway_windows.py (LIVE authority), third slice after
+ * slermes_cli/gateway_windows.py (LIVE authority), third slice after
  * port_gateway_windows_flow.c and gateway_windows_flow2.c. Self-contained:
  * libjson only. All functions static gw3_*; the harness
  * (#include "cli/gateway_windows_flow3.c") wires the universal seam to
@@ -9,7 +9,7 @@
  * Covered flows (PoP per function):
  *   console encoding / decode: _windows_console_encodings,
  *     _decode_schtasks_output
- *   service roots / launcher settings: hermes_service_roots,
+ *   service roots / launcher settings: slermes_service_roots,
  *     _launcher_settings, _launcher_scripts
  *   dead-launcher refresh / drift: refresh_dead_launcher,
  *     launcher_script_drift
@@ -29,7 +29,7 @@
  * (BaseException passthrough). A MISSING seam key fail-closes: the harness
  * delivers {"__raise__":"RuntimeError","msg":"unscripted seam: <name>"}; a
  * present JSON null is a valid None. Claimed siblings (_schtasks_encoding,
- * _hermes_home, _preserve_hermes_home_path, _stable_gateway_working_dir,
+ * _slermes_home, _preserve_slermes_home_path, _stable_gateway_working_dir,
  * _sanitize_filename, _render_launchers, get_task_script_path,
  * _assert_windows, _write_launcher_scripts) and foreign collaborators
  * (project_root_str, get_python_path, _profile_arg, _vbs_identity,
@@ -49,14 +49,14 @@
  *   get_oem_cp                     kernel32.GetOEMCP() -> number
  *   get_acp                        kernel32.GetACP() -> number
  *   project_root_str               project_root_str() -> str
- *   hermes_home                    _hermes_home() -> posix str|null
- *   import_project_root            from hermes_cli.gateway import PROJECT_ROOT (value)
- *   import_profile_arg             from hermes_cli.gateway import _profile_arg (marker)
- *   import_get_python_path         from hermes_cli.gateway import get_python_path (marker)
+ *   slermes_home                    _slermes_home() -> posix str|null
+ *   import_project_root            from slermes_cli.gateway import PROJECT_ROOT (value)
+ *   import_profile_arg             from slermes_cli.gateway import _profile_arg (marker)
+ *   import_get_python_path         from slermes_cli.gateway import get_python_path (marker)
  *   get_python_path                get_python_path() -> str
- *   preserve_hermes_home_path      _preserve_hermes_home_path(value) -> str
+ *   preserve_slermes_home_path      _preserve_slermes_home_path(value) -> str
  *   stable_gateway_working_dir     _stable_gateway_working_dir(project_root,home) -> str
- *   profile_arg                    _profile_arg(hermes_home) -> str
+ *   profile_arg                    _profile_arg(slermes_home) -> str
  *   get_task_script_path           get_task_script_path() -> posix str
  *   render_launchers               _render_launchers(settings,script_path) -> [[p,c,e],..]
  *   sanitize_filename              _sanitize_filename(name) -> str
@@ -1007,7 +1007,7 @@ static json_t *gw3_unpack2(const json_t *r, const json_t **a0, const json_t **a1
 }
 /* -- console encodings / schtasks decode -- */
 
-/* PoP: gw3_windows_console_encodings @ hermes_cli/gateway_windows.py:_windows_console_encodings */
+/* PoP: gw3_windows_console_encodings @ slermes_cli/gateway_windows.py:_windows_console_encodings */
 static json_t *gw3_windows_console_encodings(const json_t *kernel32, const gw3_seams_t *s) {
     if (gw3_is_null(kernel32)) {
         json_t *enc = gw3_call0(s, "schtasks_encoding");
@@ -1069,7 +1069,7 @@ static json_t *gw3_windows_console_encodings(const json_t *kernel32, const gw3_s
     return pages;
 }
 
-/* PoP: gw3_decode_schtasks_output @ hermes_cli/gateway_windows.py:_decode_schtasks_output */
+/* PoP: gw3_decode_schtasks_output @ slermes_cli/gateway_windows.py:_decode_schtasks_output */
 static json_t *gw3_decode_schtasks_output(const json_t *data, const json_t *kernel32,
                                           const gw3_seams_t *s) {
     /* data: array of byte ints (bytes domain) */
@@ -1119,8 +1119,8 @@ static json_t *gw3_decode_schtasks_output(const json_t *data, const json_t *kern
 
 /* -- service roots / launcher settings -- */
 
-/* PoP: gw3_hermes_service_roots @ hermes_cli/gateway_windows.py:hermes_service_roots */
-static json_t *gw3_hermes_service_roots(const json_t *executable, const gw3_seams_t *s) {
+/* PoP: gw3_slermes_service_roots @ slermes_cli/gateway_windows.py:slermes_service_roots */
+static json_t *gw3_slermes_service_roots(const json_t *executable, const gw3_seams_t *s) {
     json_t *prs = gw3_call0(s, "project_root_str");
     if (gw3_is_raise(prs)) return prs;
     if (!prs || prs->type != JSON_STRING) {
@@ -1130,7 +1130,7 @@ static json_t *gw3_hermes_service_roots(const json_t *executable, const gw3_seam
     }
     char *root = gw3_path_norm(prs->str_val);
     json_free(prs);
-    /* str(Path(sys.executable).parent) -- Path(None) raises BEFORE hermes_home */
+    /* str(Path(sys.executable).parent) -- Path(None) raises BEFORE slermes_home */
     if (!executable || executable->type != JSON_STRING) {
         free(root);
         return gw3_path_ctor_raise(executable);
@@ -1138,8 +1138,8 @@ static json_t *gw3_hermes_service_roots(const json_t *executable, const gw3_seam
     char *enorm = gw3_path_norm(executable->str_val);
     char *eparent = gw3_path_parent(enorm);
     free(enorm);
-    /* str(_hermes_home() / "gateway-service") */
-    json_t *hh = gw3_call0(s, "hermes_home");
+    /* str(_slermes_home() / "gateway-service") */
+    json_t *hh = gw3_call0(s, "slermes_home");
     if (gw3_is_raise(hh)) { free(root); free(eparent); return hh; }
     if (gw3_is_null(hh)) {
         free(root); free(eparent); json_free(hh);
@@ -1161,9 +1161,9 @@ static json_t *gw3_hermes_service_roots(const json_t *executable, const gw3_seam
     return out;
 }
 
-/* PoP: gw3_launcher_settings @ hermes_cli/gateway_windows.py:_launcher_settings */
+/* PoP: gw3_launcher_settings @ slermes_cli/gateway_windows.py:_launcher_settings */
 static json_t *gw3_launcher_settings(const char *home, const gw3_seams_t *s) {
-    /* from hermes_cli.gateway import PROJECT_ROOT, _profile_arg, get_python_path */
+    /* from slermes_cli.gateway import PROJECT_ROOT, _profile_arg, get_python_path */
     json_t *pr = gw3_call0(s, "import_project_root");
     if (gw3_is_raise(pr)) return pr;
     json_t *ia = gw3_call0(s, "import_profile_arg");
@@ -1172,22 +1172,22 @@ static json_t *gw3_launcher_settings(const char *home, const gw3_seams_t *s) {
     json_t *ig = gw3_call0(s, "import_get_python_path");
     if (gw3_is_raise(ig)) { json_free(pr); return ig; }
     json_free(ig);
-    /* hermes_home = str(home if home is not None else _hermes_home()) */
+    /* slermes_home = str(home if home is not None else _slermes_home()) */
     char *hh = NULL;
     if (home) {
         hh = gw3_path_norm(home);  /* str(Path(home)) */
     } else {
-        json_t *hhr = gw3_call0(s, "hermes_home");
+        json_t *hhr = gw3_call0(s, "slermes_home");
         if (gw3_is_raise(hhr)) { json_free(pr); return hhr; }
         hh = gw3_pystr(hhr);  /* str(None) == "None" */
         json_free(hhr);
     }
-    /* _preserve_hermes_home_path(get_python_path()) */
+    /* _preserve_slermes_home_path(get_python_path()) */
     json_t *gp = gw3_call0(s, "get_python_path");
     if (gw3_is_raise(gp)) { json_free(pr); free(hh); return gp; }
     json_t *a1 = gw3_args();
     gw3_aset_j(a1, "value", gp);
-    json_t *pp = gw3_call(s, "preserve_hermes_home_path", a1);
+    json_t *pp = gw3_call(s, "preserve_slermes_home_path", a1);
     json_free(a1); json_free(gp);
     if (gw3_is_raise(pp)) { json_free(pr); free(hh); return pp; }
     /* _stable_gateway_working_dir(PROJECT_ROOT, home) */
@@ -1197,9 +1197,9 @@ static json_t *gw3_launcher_settings(const char *home, const gw3_seams_t *s) {
     json_t *wd = gw3_call(s, "stable_gateway_working_dir", a2);
     json_free(a2);
     if (gw3_is_raise(wd)) { json_free(pr); free(hh); json_free(pp); return wd; }
-    /* _profile_arg(hermes_home) */
+    /* _profile_arg(slermes_home) */
     json_t *a3 = gw3_args();
-    gw3_aset_s(a3, "hermes_home", hh);
+    gw3_aset_s(a3, "slermes_home", hh);
     json_t *pa = gw3_call(s, "profile_arg", a3);
     json_free(a3);
     if (gw3_is_raise(pa)) { json_free(pr); free(hh); json_free(pp); json_free(wd); return pa; }
@@ -1212,7 +1212,7 @@ static json_t *gw3_launcher_settings(const char *home, const gw3_seams_t *s) {
     return out;
 }
 
-/* PoP: gw3_launcher_scripts @ hermes_cli/gateway_windows.py:_launcher_scripts */
+/* PoP: gw3_launcher_scripts @ slermes_cli/gateway_windows.py:_launcher_scripts */
 static json_t *gw3_launcher_scripts(const gw3_seams_t *s) {
     json_t *settings = gw3_launcher_settings(NULL, s);
     if (gw3_is_raise(settings)) return settings;
@@ -1228,7 +1228,7 @@ static json_t *gw3_launcher_scripts(const gw3_seams_t *s) {
 
 /* -- stdio probes -- */
 
-/* PoP: gw3_stdout_isatty @ hermes_cli/gateway_windows.py:_stdout_isatty */
+/* PoP: gw3_stdout_isatty @ slermes_cli/gateway_windows.py:_stdout_isatty */
 static json_t *gw3_stdout_isatty(const json_t *stdout_node, const gw3_seams_t *s) {
     if (gw3_is_null(stdout_node)) return json_bool(false);
     if (stdout_node->type == JSON_OBJECT && json_obj_get(stdout_node, "__stdout__")) {
@@ -1240,7 +1240,7 @@ static json_t *gw3_stdout_isatty(const json_t *stdout_node, const gw3_seams_t *s
     return e;
 }
 
-/* PoP: gw3_stdin_console_mode_ok @ hermes_cli/gateway_windows.py:_stdin_console_mode_ok */
+/* PoP: gw3_stdin_console_mode_ok @ slermes_cli/gateway_windows.py:_stdin_console_mode_ok */
 static json_t *gw3_stdin_console_mode_ok(const char *platform, const json_t *kernel32,
                                          const gw3_seams_t *s) {
     if (strcmp(platform, "win32")) return NULL;  /* None where the fact does not exist */
@@ -1282,10 +1282,10 @@ static char *gw3_resolve_str(const json_t *r) {
     return gw3_pystr(r);
 }
 
-/* PoP: gw3_refresh_dead_launcher @ hermes_cli/gateway_windows.py:refresh_dead_launcher */
+/* PoP: gw3_refresh_dead_launcher @ slermes_cli/gateway_windows.py:refresh_dead_launcher */
 static json_t *gw3_refresh_dead_launcher(const char *home, const char *task_name,
                                          const gw3_seams_t *s) {
-    /* from hermes_cli.gateway_runtime_service_identity import
+    /* from slermes_cli.gateway_runtime_service_identity import
      * _vbs_identity, launcher_text, read_definition -- BEFORE the vbs build */
     json_t *i1 = gw3_call0(s, "import_vbs_identity");
     if (gw3_is_raise(i1)) return i1;
@@ -1496,7 +1496,7 @@ static json_t *gw3_refresh_dead_launcher(const char *home, const char *task_name
     return json_bool(rewritten);
 }
 
-/* PoP: gw3_launcher_script_drift @ hermes_cli/gateway_windows.py:launcher_script_drift */
+/* PoP: gw3_launcher_script_drift @ slermes_cli/gateway_windows.py:launcher_script_drift */
 static json_t *gw3_launcher_script_drift(const gw3_seams_t *s) {
     json_t *aw = gw3_call0(s, "assert_windows");
     if (gw3_is_raise(aw)) return aw;
@@ -1544,7 +1544,7 @@ static json_t *gw3_launcher_script_drift(const gw3_seams_t *s) {
 
 /* -- deep status probes -- */
 
-/* PoP: gw3_probe @ hermes_cli/gateway_windows.py:_probe */
+/* PoP: gw3_probe @ slermes_cli/gateway_windows.py:_probe */
 static json_t *gw3_probe(double index, bool ok, const char *message, const gw3_seams_t *s) {
     char *text = gw3_xsf("  [%.0f] %s  %s", index, ok ? "PASS" : "FAIL", message);
     json_t *a = gw3_args();
@@ -1557,7 +1557,7 @@ static json_t *gw3_probe(double index, bool ok, const char *message, const gw3_s
     return NULL;  /* print statement discards its result */
 }
 
-/* PoP: gw3_probe_missing @ hermes_cli/gateway_windows.py:_probe_missing */
+/* PoP: gw3_probe_missing @ slermes_cli/gateway_windows.py:_probe_missing */
 static json_t *gw3_probe_missing(double index, const char *path, const char *label,
                                  const gw3_seams_t *s) {
     char *pn = gw3_path_norm(path ? path : "");
@@ -1575,7 +1575,7 @@ static json_t *gw3_probe_missing(double index, const char *path, const char *lab
     return json_bool(true);
 }
 
-/* PoP: gw3_probe_pid_file @ hermes_cli/gateway_windows.py:_probe_pid_file */
+/* PoP: gw3_probe_pid_file @ slermes_cli/gateway_windows.py:_probe_pid_file */
 static json_t *gw3_probe_pid_file(const char *pid_path, const gw3_seams_t *s) {
     char *path = gw3_path_norm(pid_path);
     json_t *missing = gw3_probe_missing(1, path, "PID file", s);
@@ -1645,7 +1645,7 @@ caught:
     return NULL;
 }
 
-/* PoP: gw3_probe_lock_file @ hermes_cli/gateway_windows.py:_probe_lock_file */
+/* PoP: gw3_probe_lock_file @ slermes_cli/gateway_windows.py:_probe_lock_file */
 static json_t *gw3_probe_lock_file(const char *lock_path, const gw3_seams_t *s) {
     char *path = gw3_path_norm(lock_path);
     json_t *missing = gw3_probe_missing(2, path, "Lock file", s);
@@ -1695,7 +1695,7 @@ caught:
     return NULL;
 }
 
-/* PoP: gw3_probe_running_pid @ hermes_cli/gateway_windows.py:_probe_running_pid */
+/* PoP: gw3_probe_running_pid @ slermes_cli/gateway_windows.py:_probe_running_pid */
 static json_t *gw3_probe_running_pid(const gw3_seams_t *s) {
     json_t *exc = NULL;
     json_t *imp = gw3_call0(s, "import_get_running_pid");
@@ -1740,7 +1740,7 @@ caught:
     return NULL;
 }
 
-/* PoP: gw3_probe_pid_exists @ hermes_cli/gateway_windows.py:_probe_pid_exists */
+/* PoP: gw3_probe_pid_exists @ slermes_cli/gateway_windows.py:_probe_pid_exists */
 static json_t *gw3_probe_pid_exists(const json_t *candidate_pid, const gw3_seams_t *s) {
     if (gw3_is_null(candidate_pid)) {
         json_t *pr = gw3_probe(4, false, "No candidate PID to verify", s);
@@ -1792,7 +1792,7 @@ caught:
     return NULL;
 }
 
-/* PoP: gw3_probe_state_file @ hermes_cli/gateway_windows.py:_probe_state_file */
+/* PoP: gw3_probe_state_file @ slermes_cli/gateway_windows.py:_probe_state_file */
 static json_t *gw3_probe_state_file(const char *state_path, const gw3_seams_t *s) {
     char *path = gw3_path_norm(state_path);
     json_t *missing = gw3_probe_missing(5, path, "gateway_state.json", s);
@@ -1893,7 +1893,7 @@ caught:
     return NULL;
 }
 
-/* PoP: gw3_probe_exit_diag @ hermes_cli/gateway_windows.py:_probe_exit_diag */
+/* PoP: gw3_probe_exit_diag @ slermes_cli/gateway_windows.py:_probe_exit_diag */
 static json_t *gw3_probe_exit_diag(const char *diag_path, const gw3_seams_t *s) {
     char *path = gw3_path_norm(diag_path);
     json_t *missing = gw3_probe_missing(6, path, "exit-diag log", s);

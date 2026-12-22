@@ -1,6 +1,6 @@
 /*
  * hosted_room_peer_deadline.c -- real C11 port of the deadline state machine of
- * upstream Hermes tui_gateway/hosted_room_peer_deadline.py.
+ * upstream Slermes tui_gateway/hosted_room_peer_deadline.py.
  *
  * PoP: w20_hostedroom_dfc5ca_budget_remaining @ tui_gateway/hosted_room_peer_deadline.py:_Budget.remaining
  * PoP: w20_hostedroom_dfc5ca_budget_track @ tui_gateway/hosted_room_peer_deadline.py:_Budget.track
@@ -12,7 +12,7 @@
  * may outlive the caller's budget, so the budget is the only thing that can
  * refuse a request once it has started.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_hostedroom_dfc5ca.h"
 
 #include <math.h>

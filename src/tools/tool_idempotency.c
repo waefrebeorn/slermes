@@ -3,7 +3,7 @@
  * See tool_idempotency.h for the contract.
  */
 #include "tool_idempotency.h"
-#include "hermes_json.h"   /* json_parse / json_get_str / json_free / json_serialize */
+#include "slermes_json.h"   /* json_parse / json_get_str / json_free / json_serialize */
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>        /* snprintf, fopen */

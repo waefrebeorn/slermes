@@ -89,7 +89,7 @@
  * #includes "agent/transports/openai_transport_flow.c". SHA-256 is implemented
  * inline (no libcrypto dependency).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -1071,8 +1071,8 @@ static json_t *oai_normalize_tool_call(oai_ctx *ctx, const json_t *slf, const js
     char *final_name = NULL;
     if (oai_is_none(alias_map)) {
         /* static reverse: only the xAI alias folds back to tool_search */
-        final_name = oai_dup_span(oai_str_eq(nm, "hermes_tool_search") ? "tool_search" : nm,
-                                  strlen(oai_str_eq(nm, "hermes_tool_search") ? "tool_search" : nm));
+        final_name = oai_dup_span(oai_str_eq(nm, "slermes_tool_search") ? "tool_search" : nm,
+                                  strlen(oai_str_eq(nm, "slermes_tool_search") ? "tool_search" : nm));
     } else {
         json_t *mapped_name = oai_is_obj(alias_map) ? json_obj_get(alias_map, nm) : NULL;
         const char *fn = (mapped_name && oai_is_str(mapped_name)) ? mapped_name->str_val : nm;

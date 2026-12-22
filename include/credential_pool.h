@@ -1,5 +1,5 @@
 /*
- * credential_pool.h — Credential pool for Hermes C (P82).
+ * credential_pool.h — Credential pool for Slermes C (P82).
  *
  * Manages multiple API keys per provider with round-robin rotation,
  * rate-limit tracking, consecutive-failure escalation, and quota
@@ -10,7 +10,7 @@
 #ifndef CREDENTIAL_POOL_H
 #define CREDENTIAL_POOL_H
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <time.h>
 
 #ifdef __cplusplus
@@ -181,7 +181,7 @@ void credential_pool_persist_entries(const credential_pool_t *pool);
  * `env:*` entries are re-hydrated from the environment on every load; a process
  * that merely lacks the env var must NOT delete the on-disk entry for every other
  * process (that destructive read is bug #9331). Pruning an env source is only
- * allowed when explicitly enabled (e.g. an `hermes auth` action confirmed gone). */
+ * allowed when explicitly enabled (e.g. an `slermes auth` action confirmed gone). */
 void credential_pool_set_prune_env_sources(bool enable);
 bool credential_pool_get_prune_env_sources(void);
 

@@ -5,7 +5,7 @@
  * Public C API for the port of gateway/session_config.py (gate w8_sessionconf_6d4604).
  * All exported symbols are sessionconf_-prefixed to avoid collisions.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: sessionconf_mcp_revision @ gateway/session_config.py:mcp_revision
  * `source` is policy.config() when a policy is present, else cfg. Returns the

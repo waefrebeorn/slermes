@@ -1,5 +1,5 @@
 /*
- * entry.c — C home for upstream Hermes tui_gateway/entry.py.
+ * entry.c — C home for upstream Slermes tui_gateway/entry.py.
  *
  * PoP: w6_entry_fb4871_shutdown_grace @ tui_gateway/entry.py:_shutdown_grace_seconds
  * PoP: w6_entry_fb4871_grace_default @ tui_gateway/entry.py:_DEFAULT_SHUTDOWN_GRACE_S

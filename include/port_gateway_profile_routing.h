@@ -1,7 +1,7 @@
 #ifndef PORT_GATEWAY_PROFILE_ROUTING_H
 #define PORT_GATEWAY_PROFILE_ROUTING_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Pure discriminator helpers of Python: gateway/profile_routing.py.
  * The route parse/match and the WhatsApp alias expansion are runtime/coupled

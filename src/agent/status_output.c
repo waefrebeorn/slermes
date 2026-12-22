@@ -1,5 +1,5 @@
 /*
- * status_output.c — C port of the pure gating decisions in upstream Hermes
+ * status_output.c — C port of the pure gating decisions in upstream Slermes
  * agent/status_output.py (StatusOutputMixin).
  *
  * PoP: statusout_should_emit_quiet_tool_messages @ agent/status_output.py:StatusOutputMixin._should_emit_quiet_tool_messages

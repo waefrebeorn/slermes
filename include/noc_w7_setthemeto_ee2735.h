@@ -1,7 +1,7 @@
 /* Public C API for the tools/set_theme_tool.py parity port. */
 #ifndef NOC_W7_SETTEMETO_EE2735_H
 #define NOC_W7_SETTEMETO_EE2735_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Both return an already-decoded JSON value (the live Python returns
  * json.dumps(...) strings; the oracle json.loads() those strings). */

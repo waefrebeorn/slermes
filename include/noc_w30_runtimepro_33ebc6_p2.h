@@ -1,6 +1,6 @@
 /*
  * noc_w30_runtimepro_33ebc6_p2.h — C surface for upstream
- * hermes_cli/runtime_provider_custom.py, gate w30_runtimepro_33ebc6_p2.
+ * slermes_cli/runtime_provider_custom.py, gate w30_runtimepro_33ebc6_p2.
  *
  * Identity recovery for a bare ``custom`` pick (base URL -> ``custom:<name>``,
  * model id -> entry, session/canonical healing) plus the runtime-derivation
@@ -15,7 +15,7 @@
 #define NOC_W30_RUNTIMEPRO_33EBC6_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

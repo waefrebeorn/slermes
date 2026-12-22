@@ -4,7 +4,7 @@
  */
 
 #include "port_side_question_request.h"
-#include "hermes_strutil.h"
+#include "slermes_strutil.h"
 
 #include <stdio.h>
 #include <stdlib.h>

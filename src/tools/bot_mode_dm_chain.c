@@ -1,9 +1,9 @@
 /*
- * bot_mode_dm_chain.c — C home for upstream Hermes tools/bot_mode_dm_chain.py.
+ * bot_mode_dm_chain.c — C home for upstream Slermes tools/bot_mode_dm_chain.py.
  * PoP: w10_botmodedm_ebba71_definitely_not_sent @ tools/bot_mode_dm_chain.py:_definitely_not_sent
  * PoP: w10_botmodedm_ebba71_peer_key @ tools/bot_mode_dm_chain.py:_peer_key
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

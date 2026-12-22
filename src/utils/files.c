@@ -1,5 +1,5 @@
 /*
- * files.c — C home for upstream Hermes utils/files.py (gate w5_files_19ae74).
+ * files.c — C home for upstream Slermes utils/files.py (gate w5_files_19ae74).
  *
  * PoP: w5_files_19ae74_yaml11_ambiguous          @ utils/files.py:_rt_value
  * PoP: w5_files_19ae74_contended_replace_error   @ utils/files.py:_is_contended_windows_replace_error

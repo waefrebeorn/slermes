@@ -1,7 +1,7 @@
 #ifndef NOC_W11_REDPART_5D0D92_H
 #define NOC_W11_REDPART_5D0D92_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 port of agent/redact_partial_keys.py:_redact_partial_private_keys.
  * Takes a borrowed json_t *args (with a "text" string) and returns a NEW

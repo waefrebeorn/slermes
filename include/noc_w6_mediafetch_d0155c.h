@@ -2,7 +2,7 @@
 #define NOC_W6_MEDIAFETCH_D0155C_H
 #include <stddef.h>
 
-/* C home for upstream Hermes gateway/media_fetch.py (gate w6_mediafetch_d0155c).
+/* C home for upstream Slermes gateway/media_fetch.py (gate w6_mediafetch_d0155c).
  * The fetch itself is environment I/O; the pre-flight path screen is pure. */
 
 /* PoP: w6_mediafetch_remote_path_is_denied @ gateway/media_fetch.py:remote_path_is_denied

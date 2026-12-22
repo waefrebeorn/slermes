@@ -2,13 +2,13 @@
 #define AGENT_ESTOP_H
 
 /* Port of agent/estop.py — global emergency stop (resumable pause for
- * new work only). Sentinel file under HERMES_HOME/ESTOP.
+ * new work only). Sentinel file under SLERMES_HOME/ESTOP.
  *
  * Faithful to the Python: fail-SAFE on stat errors (engaged), a corrupt/empty
  * sentinel body still counts as engaged, the pause is authoritative while
  * metadata (reason/engaged_at) is best-effort. */
 
-/* Path of the ESTOP sentinel under the active HERMES_HOME (caller frees). */
+/* Path of the ESTOP sentinel under the active SLERMES_HOME (caller frees). */
 char *estop_sentinel_path(void);
 
 /* One stat: is the global emergency stop engaged? Fail-SAFE. */

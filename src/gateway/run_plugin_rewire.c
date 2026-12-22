@@ -1,12 +1,12 @@
 /*
- * run_plugin_rewire.c — C home for upstream Hermes gateway/run_plugin_rewire.py.
+ * run_plugin_rewire.c — C home for upstream Slermes gateway/run_plugin_rewire.py.
  *
  * PoP: w11_runplugin_285a53_count @ gateway/run_plugin_rewire.py:_count_adapters
  * PoP: w11_runplugin_285a53_rewire_count @ gateway/run_plugin_rewire.py:GatewayPluginRewireMixin._rewire_plugin_handlers
  */
 #include "noc_w11_runplugin_285a53.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

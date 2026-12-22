@@ -25,10 +25,10 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "port_config_py_helpers.h"
 #include "cron_jobs.h"
-#include "hermes_core_types.h"  /* HERMES_PATH_MAX */
+#include "slermes_core_types.h"  /* SLERMES_PATH_MAX */
 #include "port_utils_ports.h"
 
 /* Reuse the agent-side ISO-8601 UTC timestamp helper (agent/shell_hooks.c,
@@ -142,13 +142,13 @@ static void atomic_write_counter_impl(const char *path, long value) {
     if (value < 0) value = 0;
     char *cd = cronjobs_cron_dir();
     if (!cd) return;
-    char dirbuf[HERMES_PATH_MAX];
+    char dirbuf[SLERMES_PATH_MAX];
     snprintf(dirbuf, sizeof dirbuf, "%s", cd);
     free(cd);
     /* ensure cron dir exists */
     struct stat st;
     if (stat(dirbuf, &st) != 0) { mkdir(dirbuf, 0755); }
-    char tmppath[HERMES_PATH_MAX * 2 + 32];
+    char tmppath[SLERMES_PATH_MAX * 2 + 32];
     snprintf(tmppath, sizeof tmppath, "%s/.count_%ld_XXXXXX", dirbuf, (long)getpid());
     int fd = mkstemp(tmppath);
     if (fd < 0) return;
@@ -172,7 +172,7 @@ void atomic_write_counter(const char *path, long value) {
 void record_catch_up_occurrence(void) {
     char *cd = cronjobs_cron_dir();
     if (!cd) return;
-    char path[HERMES_PATH_MAX];
+    char path[SLERMES_PATH_MAX];
     snprintf(path, sizeof path, "%s/catch_up_occurrences", cd);
     long value = 0;
     FILE *f = fopen(path, "r");
@@ -189,7 +189,7 @@ void record_catch_up_occurrence(void) {
 long get_catch_up_occurrence_count(void) {
     char *cd = cronjobs_cron_dir();
     if (!cd) return 0;
-    char path[HERMES_PATH_MAX];
+    char path[SLERMES_PATH_MAX];
     snprintf(path, sizeof path, "%s/catch_up_occurrences", cd);
     long value = 0;
     FILE *f = fopen(path, "r");
@@ -343,14 +343,14 @@ double completed_oneshot_retention_days(void) {
 /* PoP: sweep_completed_oneshots @ cron/jobs.py:_sweep_completed_oneshots */
 /* ISO8601 -> epoch with offset handling (mirrors _parse_aware for the
  * sweep: naive read as system-local). Returns 0 ok / -1 unparseable. */
-static int cfg_iso_to_epoch(const char *s, long long hermes_off, long long *out_epoch) {
+static int cfg_iso_to_epoch(const char *s, long long slermes_off, long long *out_epoch) {
     if (!s || !*s) return -1;
     int Y, Mo, D;
     const char *p = s;
     if (sscanf(p, "%4d-%2d-%2d", &Y, &Mo, &D) != 3) return -1;
     p += 10;
     int H = 0, Mi = 0, Se = 0;
-    long long off = hermes_off;
+    long long off = slermes_off;
     if (*p == 'T' || *p == 't' || *p == ' ') {
         p++;
         const char *q = p;
@@ -398,7 +398,7 @@ static int cfg_iso_to_epoch(const char *s, long long hermes_off, long long *out_
 /* PoP: sweep_completed_oneshots_core @ cron/jobs.py:_sweep_completed_oneshots
  * In-place prune of completed one-shots older than retention. */
 bool sweep_completed_oneshots_core(json_t *raw_jobs, long long now_epoch,
-                                   double retention_days, long long hermes_off,
+                                   double retention_days, long long slermes_off,
                                    json_t *removed_ids) {
     if (!raw_jobs || raw_jobs->type != JSON_ARRAY) return false;
     if (retention_days <= 0) return false;
@@ -415,7 +415,7 @@ bool sweep_completed_oneshots_core(json_t *raw_jobs, long long now_epoch,
         json_t *lr = json_object_get(rj, "last_run_at");
         if (!lr || lr->type != JSON_STRING || !lr->str_val || !lr->str_val[0]) continue;
         long long lr_epoch = 0;
-        if (cfg_iso_to_epoch(lr->str_val, hermes_off, &lr_epoch) != 0) continue;
+        if (cfg_iso_to_epoch(lr->str_val, slermes_off, &lr_epoch) != 0) continue;
         if (!((double)lr_epoch < cutoff)) continue;
         json_t *rid = json_object_get(rj, "id");
         json_array_remove(raw_jobs, i);
@@ -447,20 +447,20 @@ bool sweep_completed_oneshots(json_t *raw_jobs, const char *now_iso,
     double retention = completed_oneshot_retention_days();
     if (retention <= 0) return false;
     long long now_epoch = 0;
-    long long hermes_off = 0;
+    long long slermes_off = 0;
     {
         time_t now = time(NULL);
         struct tm lt;
         localtime_r(&now, &lt);
 #ifdef _WIN32
-        hermes_off = SLERMES_TM_GMTOFF(&lt);
+        slermes_off = SLERMES_TM_GMTOFF(&lt);
 #else
-        hermes_off = lt.tm_gmtoff;
+        slermes_off = lt.tm_gmtoff;
 #endif
         now_epoch = (long long)now;
     }
     (void)now_iso;
-    return sweep_completed_oneshots_core(raw_jobs, now_epoch, retention, hermes_off, removed_ids);
+    return sweep_completed_oneshots_core(raw_jobs, now_epoch, retention, slermes_off, removed_ids);
 }
 
 /* convert "YYYY-MM-DDTHH:MM:SS+ZZ:ZZ" -> epoch (UTC). Returns -1 on parse fail. */

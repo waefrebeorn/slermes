@@ -1,7 +1,7 @@
 #ifndef NOC_W10_REPLAYEDRE_D3AE9B_H
 #define NOC_W10_REPLAYEDRE_D3AE9B_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of agent/replayed_reasoning.py.  Every symbol is prefixed
  * w10_replayedre_d3ae9b_.  Each function takes one borrowed json_t *args

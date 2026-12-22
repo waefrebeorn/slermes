@@ -1,9 +1,9 @@
 /*
- * chat_completion_stream_monitor.c — real C port of upstream Hermes agent/chat_completion_stream_monitor.py constant tables.
+ * chat_completion_stream_monitor.c — real C port of upstream Slermes agent/chat_completion_stream_monitor.py constant tables.
  * PoP: cn_f3e135e7d4_constants @ agent/chat_completion_stream_monitor.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_f3e135e7d4.h"
 
 json_t *cn_f3e135e7d4_constants(void) {

@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: monev_now_ns @ agent/monitoring/events.py:_now_ns */
 long long monev_now_ns(void) {

@@ -1,6 +1,6 @@
-#include "hermes_agent.h"
+#include "slermes_agent.h"
 /*
- * browser_registry.c — Browser Provider Registry for Hermes C.
+ * browser_registry.c — Browser Provider Registry for Slermes C.
  *
  * MS02: Port of Python agent/browser_registry.py (192 LOC).
  * Central map of registered cloud browser providers.
@@ -259,7 +259,7 @@ bool browser_registry_restore_registration(const char *name,
 }
 
 /* PoP: snapshot_registration @ agent/browser_registry.py:snapshot_registration */
-json_t *hermes_agent_browser_registry_snapshot_registration(const char *name, const char *scope) {
+json_t *slermes_agent_browser_registry_snapshot_registration(const char *name, const char *scope) {
     /* Python: with _lock: target = _providers if scope is None else _scoped_providers.get(scope, {}); return target.get(name.strip()) */
     (void)name;
     (void)scope;

@@ -1,5 +1,5 @@
 /*
- * parked_route_refusal.c — C port of upstream Hermes gateway/parked_route_refusal.py.
+ * parked_route_refusal.c — C port of upstream Slermes gateway/parked_route_refusal.py.
  *
  * PoP: w16_parkedrout_cc3fed_refused_info @ gateway/parked_route_refusal.py:ParkedRouteRefused
  * PoP: w16_parkedrout_cc3fed_profile_refusal @ gateway/parked_route_refusal.py:ParkedProfileRefusal
@@ -11,7 +11,7 @@
  */
 #include "noc_w16_parkedrout_cc3fed.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

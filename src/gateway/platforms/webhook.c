@@ -1,18 +1,18 @@
 /*
  * webhook.c — Gateway platform adapter.
- * Port of Python gateway/platforms/webhook.py, hermes_cli/webhook.py.
+ * Port of Python gateway/platforms/webhook.py, slermes_cli/webhook.py.
  */
 
 #include "libcrypto/crypto.h"
 #include "hive.h"
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_gateway_webhook.h"
-#include "hermes_gateway_core.h"
-#include "hermes_gateway_whatsapp.h"
-#include "hermes_gateway_sms.h"
-#include "hermes_db.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_gateway_webhook.h"
+#include "slermes_gateway_core.h"
+#include "slermes_gateway_whatsapp.h"
+#include "slermes_gateway_sms.h"
+#include "slermes_db.h"
 #include <unistd.h>
 #include <errno.h>
 #include <sys/socket.h>
@@ -694,7 +694,7 @@ static void handle_webhook_request(int client_fd) {
     if (strcmp(method, "GET") == 0 && strcmp(path, "/health") == 0) {
         char *r = build_http_response(200, "OK",
                                        "application/json",
-                                       "{\"status\":\"ok\",\"service\":\"hermes-webhook\"}");
+                                       "{\"status\":\"ok\",\"service\":\"slermes-webhook\"}");
         if (r) { safe_write(client_fd, r, strlen(r)); free(r); }
         close(client_fd);
         return;
@@ -1001,15 +1001,15 @@ void webhook_server_run(int port) {
  *  Real JSON API (json_t), crypto HMAC-SHA256, base64 (Svix), templating.
  * ================================================================ */
 
-#include "hermes_gateway_telegram.h"
-#include "hermes_gateway_discord.h"
-#include "hermes_gateway_slack.h"
-#include "hermes_gateway_matrix.h"
-#include "hermes_gateway_mattermost.h"
-#include "hermes_gateway_feishu.h"
-#include "hermes_gateway_whatsapp.h"
-#include "hermes_gateway_email.h"
-#include "hermes_gateway_sms.h"
+#include "slermes_gateway_telegram.h"
+#include "slermes_gateway_discord.h"
+#include "slermes_gateway_slack.h"
+#include "slermes_gateway_matrix.h"
+#include "slermes_gateway_mattermost.h"
+#include "slermes_gateway_feishu.h"
+#include "slermes_gateway_whatsapp.h"
+#include "slermes_gateway_email.h"
+#include "slermes_gateway_sms.h"
 #include <sys/stat.h>
 #include "libbase64/base64.h"
 
@@ -1143,7 +1143,7 @@ static void wh_prune_delivery_info(double now) {
 
 /* PoP: wh_reload_dynamic_routes @ plugins/platforms/feishu/adapter.py:_reload_dynamic_routes */
 static void wh_reload_dynamic_routes(void) {
-    const char *home = getenv("SLERMES_HOME"); if (!home) home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME"); if (!home) home = getenv("SLERMES_HOME");
     if (!home) return;
     char path[2048];
     snprintf(path, sizeof(path), "%s/webhook_subscriptions.json", home);

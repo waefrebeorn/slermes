@@ -1,4 +1,4 @@
-/* port_config_nested.h -- dict-navigation helpers from hermes_cli/config.py.
+/* port_config_nested.h -- dict-navigation helpers from slermes_cli/config.py.
  *
  * These operate on libjson's json_t DOM. Python dicts map to JSON_OBJECT and
  * Python lists to JSON_ARRAY, which is exactly the shape config.yaml parses to.

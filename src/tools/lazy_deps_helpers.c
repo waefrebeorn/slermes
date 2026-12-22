@@ -115,7 +115,7 @@ typedef struct {
 /* PoP: lazy_deps_install_specs @ tools/lazy_deps.py:install_specs */
 char *lazy_deps_install_specs(const char *specs_json, const char *timeout_str) {
     /* Python: install_specs validates specs (_spec_is_safe), checks policy
-     * (_allow_lazy_installs + HERMES_DISABLE_LAZY_INSTALLS + target),
+     * (_allow_lazy_installs + SLERMES_DISABLE_LAZY_INSTALLS + target),
      * then runs _venv_pip_install. C has no subprocess pip install — we
      * validate specs and return the display command, reporting the
      * environment constraint as the reason.
@@ -156,10 +156,10 @@ char *lazy_deps_install_specs(const char *specs_json, const char *timeout_str) {
         tok = strtok_r(NULL, "\t", &saveptr);
     }
 
-    /* Check policy: _allow_lazy_installs + HERMES_DISABLE_LAZY_INSTALLS.
+    /* Check policy: _allow_lazy_installs + SLERMES_DISABLE_LAZY_INSTALLS.
      * In C11, security.allow_lazy_installs maps to the env var
-     * HERMES_ALLOW_LAZY_INSTALLS (default true). */
-    const char *allow = getenv("HERMES_ALLOW_LAZY_INSTALLS");
+     * SLERMES_ALLOW_LAZY_INSTALLS (default true). */
+    const char *allow = getenv("SLERMES_ALLOW_LAZY_INSTALLS");
     int allowed = (!allow || (strcasecmp(allow, "false") != 0 && strcasecmp(allow, "0") != 0));
     if (!allowed) {
         printf("{\"ok\":false,\"blocked\":true,\"reason\":\"runtime installs disabled (security.allow_lazy_installs=false)\",\"command\":\"%s\"}\n", cmd_buf);

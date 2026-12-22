@@ -1,5 +1,5 @@
 /*
- * __init__.c — C port of upstream Hermes pm/__init__.py (lazy facade).
+ * __init__.c — C port of upstream Slermes pm/__init__.py (lazy facade).
  *
  * PoP: w5init_all  @ pm/__init__.py:__all__
  * PoP: w5init_home @ pm/__init__.py:_HOME.get

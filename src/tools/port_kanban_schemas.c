@@ -31,8 +31,8 @@ json_t *kts_prop(const char *type_, const char *description)
 
 #define KTS_DESC_BOARD \
     "Kanban board slug to target. When omitted, the call resolves the " \
-    "active board the usual way: HERMES_KANBAN_DB env \xe2\x86\x92 " \
-    "HERMES_KANBAN_BOARD env \xe2\x86\x92 the 'current' symlink under the kanban " \
+    "active board the usual way: SLERMES_KANBAN_DB env \xe2\x86\x92 " \
+    "SLERMES_KANBAN_BOARD env \xe2\x86\x92 the 'current' symlink under the kanban " \
     "home \xe2\x86\x92 'default'. Pass an explicit slug only when the caller (e.g. " \
     "a Telegram routing layer) needs to override the env-pinned active " \
     "board for this one call."

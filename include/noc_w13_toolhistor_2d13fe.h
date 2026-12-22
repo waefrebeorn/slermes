@@ -1,7 +1,7 @@
 #ifndef NOC_W13_TOOLHISTOR_2D13FE_H
 #define NOC_W13_TOOLHISTOR_2D13FE_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of agent/tool_history_as_text.py (gate w13_toolhistor_2d13fe). */
 

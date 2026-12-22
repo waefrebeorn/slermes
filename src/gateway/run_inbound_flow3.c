@@ -60,7 +60,7 @@
  *   State attribute misses raise AttributeError with the BARE key (StateNS).
  * - EphemeralReply is a str subclass: construction is silent, the value
  *   travels as the plain text string (null text -> "None", str(None)).
- * - _hermes_home reads state.hermes_home silently (default ""); the three
+ * - _slermes_home reads state.slermes_home silently (default ""); the three
  *   Path operations of _hm_write_update_response are path.* seams.
  * - scoped_runtime_main is a sync CM: construction seam + __enter__/__exit__
  *   seams; __exit__ receives {"exc": null|raise-projection} and a TRUTHY
@@ -92,7 +92,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -847,14 +847,14 @@ static json_t *ri3_hm_report_ignored_dm(ri3_ctx_t *c, json_t *args) {
     json_t *uname = json_obj_get(src, "user_name");
     const char *un = ri3_truthy(uname) ? ri3_str(uname) : NULL;
 
-    /* display_hermes_home() evaluates as an argument BEFORE the hint call */
-    json_t *home = ri3_call(c, "display_hermes_home", json_object());
+    /* display_slermes_home() evaluates as an argument BEFORE the hint call */
+    json_t *home = ri3_call(c, "display_slermes_home", json_object());
     RI3_CHK(home);
     json_t *hargs = json_object();
     json_set_hdr(hargs, "platform", platform);
     json_set(hargs, "user_id", uid ? json_copy(uid) : json_null());
     json_set_hdr(hargs, "user_name", un ? un : "");
-    json_set(hargs, "hermes_home", home);
+    json_set(hargs, "slermes_home", home);
     json_t *hint = ri3_call(c, "unauthorized_owner_hint", hargs);
     RI3_CHK(hint);
     /* logger.warning silent */
@@ -889,7 +889,7 @@ static json_t *ri3_hm_report_ignored_dm(ri3_ctx_t *c, json_t *args) {
 
 /* PoP: ri3_hm_write_update_response @ gateway/run_inbound.py:_hm_write_update_response */
 static json_t *ri3_hm_write_update_response(ri3_ctx_t *c, json_t *args) {
-    const char *home = json_get_str(c->state, "hermes_home", "");
+    const char *home = json_get_str(c->state, "slermes_home", "");
     json_t *text = json_obj_get(args, "response_text");
     char *resp = ri3_home_join(home, ".update_response");
     /* Path(".update_response").with_suffix(".tmp"): a leading-dot name has
@@ -1175,7 +1175,7 @@ clarify_resolved_done:
 static json_t *ri3_hm_evict_idle_stale_agent(ri3_ctx_t *c, json_t *args) {
     const char *key = json_get_str(args, "key", "");
 
-    json_t *fargs = ri3_args_str("name", "HERMES_AGENT_TIMEOUT");
+    json_t *fargs = ri3_args_str("name", "SLERMES_AGENT_TIMEOUT");
     json_set(fargs, "default", json_number(1800));
     json_t *raw_to = ri3_call(c, "_float_env", fargs);
     RI3_CHK(raw_to);

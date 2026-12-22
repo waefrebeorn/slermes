@@ -1,5 +1,5 @@
 /*
- * browser_vault_preview.c - C home for upstream Hermes tools/browser_vault_preview.py.
+ * browser_vault_preview.c - C home for upstream Slermes tools/browser_vault_preview.py.
  * PoP: w15_browservau_9b911b_request @ tools/browser_vault_preview.py:_request
  * PoP: w15_browservau_9b911b_unavailable @ tools/browser_vault_preview.py:_unavailable
  *
@@ -7,7 +7,7 @@
  * string-or-dict parse, the strict `answer.get("success") is True` gate, and the
  * fixed unavailable envelope. IPC, ContextVar pinning and redaction stay in Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,7 +15,7 @@
 
 static const char *const UNAVAILABLE =
     "The in-app browser page could not complete the secure vault operation. Keep this chat and its "
-    "login page open in an updated Hermes Desktop, then retry.";
+    "login page open in an updated Slermes Desktop, then retry.";
 
 static json_t *unavailable_obj(void) {
     json_t *r = json_object();

@@ -1,6 +1,6 @@
 /*
  * web_server_flow2.c — FLOW port of the REMAINING UNCLAIMED surface of
- * hermes_cli/web_server.py (LIVE authority). Self-contained: libjson only. All
+ * slermes_cli/web_server.py (LIVE authority). Self-contained: libjson only. All
  * functions static ws2_*; the harness (#include "cli/web_server_flow2.c") wires
  * the universal seam to scripted results and records the ordered trace.
  *
@@ -542,7 +542,7 @@ static bool ws2_is_loopback_host(const char *host) {
 #define WS2_TUNNEL_WS_PING_INTERVAL_S 60.0
 #define WS2_TUNNEL_WS_PING_TIMEOUT_S 600.0
 /* ── _ws_ping_setting (closure in _build_uvicorn_server) ── */
-/* PoP: ws2_ws_ping_setting @ hermes_cli/web_server.py:_ws_ping_setting */
+/* PoP: ws2_ws_ping_setting @ slermes_cli/web_server.py:_ws_ping_setting */
 static json_t *ws2_ws_ping_setting(const ws2_seams_t *s, const json_t *dash_cfg,
                                    const char *key, const json_t *defval) {
     (void)s;
@@ -568,7 +568,7 @@ static json_t *ws2_ws_ping_setting(const ws2_seams_t *s, const json_t *dash_cfg,
 }
 
 /* ── profile_gate lambda (L120): not _gateway_owns_cron(name, home) ── */
-/* PoP: ws2_cron_profile_gate @ hermes_cli/web_server.py:profile_gate */
+/* PoP: ws2_cron_profile_gate @ slermes_cli/web_server.py:profile_gate */
 static json_t *ws2_cron_profile_gate(const ws2_seams_t *s, const char *name,
                                      const char *home) {
     json_t *a = json_object();
@@ -595,7 +595,7 @@ static json_t *ws2_cron_profile_gate(const ws2_seams_t *s, const char *name,
 }
 
 /* ── _owned (closure in _start_desktop_cron_ticker) ── */
-/* PoP: ws2_cron_owned @ hermes_cli/web_server.py:_owned */
+/* PoP: ws2_cron_owned @ slermes_cli/web_server.py:_owned */
 static json_t *ws2_cron_owned(const ws2_seams_t *s, const char *own_name,
                               const char *own_home) {
     /* try: return _gateway_owns_cron(own_name, own_home)
@@ -616,7 +616,7 @@ static json_t *ws2_cron_owned(const ws2_seams_t *s, const char *own_name,
 }
 
 /* ── profile_homes lambda (L132): list(profiles_to_serve(multiplex=True)) ── */
-/* PoP: ws2_cron_profile_homes @ hermes_cli/web_server.py:profile_homes */
+/* PoP: ws2_cron_profile_homes @ slermes_cli/web_server.py:profile_homes */
 static json_t *ws2_cron_profile_homes(const ws2_seams_t *s) {
     json_t *a = json_object();
     json_set(a, "multiplex", json_bool(true));
@@ -632,7 +632,7 @@ static json_t *ws2_cron_profile_homes(const ws2_seams_t *s) {
 }
 
 /* ── profile_homes_fallback lambda (L153): [(own_name, own_home)] ── */
-/* PoP: ws2_cron_own_home_fallback @ hermes_cli/web_server.py:profile_homes_fallback */
+/* PoP: ws2_cron_own_home_fallback @ slermes_cli/web_server.py:profile_homes_fallback */
 static json_t *ws2_cron_own_home_fallback(const char *own_name, const char *own_home) {
     json_t *pair = json_array();
     json_append(pair, json_string(own_name ? own_name : ""));
@@ -643,7 +643,7 @@ static json_t *ws2_cron_own_home_fallback(const char *own_name, const char *own_
 }
 
 /* ── _reap_desktop_serves (closure in _on_server_started) ── */
-/* PoP: ws2_reap_desktop_serves @ hermes_cli/web_server.py:_reap_desktop_serves */
+/* PoP: ws2_reap_desktop_serves @ slermes_cli/web_server.py:_reap_desktop_serves */
 static json_t *ws2_reap_desktop_serves(const ws2_seams_t *s) {
     json_t *ir = ws2_call0(s, "import_reap_orphaned_desktop_local_serves");
     if (ws2_is_raise(ir)) return ir;
@@ -655,7 +655,7 @@ static json_t *ws2_reap_desktop_serves(const ws2_seams_t *s) {
 }
 
 /* ── _reap_mcp_helpers (closure in _on_server_started) ── */
-/* PoP: ws2_reap_mcp_helpers @ hermes_cli/web_server.py:_reap_mcp_helpers */
+/* PoP: ws2_reap_mcp_helpers @ slermes_cli/web_server.py:_reap_mcp_helpers */
 static json_t *ws2_reap_mcp_helpers(const ws2_seams_t *s) {
     json_t *ir = ws2_call0(s, "import_reap_orphaned_mcp_helpers");
     if (ws2_is_raise(ir)) return ir;
@@ -667,11 +667,11 @@ static json_t *ws2_reap_mcp_helpers(const ws2_seams_t *s) {
 }
 
 /* ── _register_identity (closure in _on_server_started) ── */
-/* PoP: ws2_register_identity @ hermes_cli/web_server.py:_register_identity */
+/* PoP: ws2_register_identity @ slermes_cli/web_server.py:_register_identity */
 static json_t *ws2_register_identity(const ws2_seams_t *s, bool headless,
                                      const char *host, const json_t *actual_port,
                                      const char *initial_profile, bool isolated) {
-    /* from hermes_cli.process_identity import attach_self_to_kill_on_close_job, register_self */
+    /* from slermes_cli.process_identity import attach_self_to_kill_on_close_job, register_self */
     json_t *i1 = ws2_call0(s, "import_attach_self_to_kill_on_close_job");
     if (ws2_is_raise(i1)) return i1;
     json_free(i1);
@@ -700,7 +700,7 @@ static json_t *ws2_register_identity(const ws2_seams_t *s, bool headless,
 }
 
 /* ── _install_noise_filter (closure in _on_server_started) ── */
-/* PoP: ws2_install_noise_filter @ hermes_cli/web_server.py:_install_noise_filter */
+/* PoP: ws2_install_noise_filter @ slermes_cli/web_server.py:_install_noise_filter */
 static json_t *ws2_install_noise_filter(const ws2_seams_t *s) {
     json_t *ir = ws2_call0(s, "import_install_loop_noise_filter");
     if (ws2_is_raise(ir)) return ir;
@@ -718,7 +718,7 @@ static json_t *ws2_install_noise_filter(const ws2_seams_t *s) {
 }
 
 /* ── _loop_heartbeat (closure in _on_server_started) ── */
-/* PoP: ws2_loop_heartbeat @ hermes_cli/web_server.py:_loop_heartbeat */
+/* PoP: ws2_loop_heartbeat @ slermes_cli/web_server.py:_loop_heartbeat */
 static json_t *ws2_loop_heartbeat(const ws2_seams_t *s, const json_t *loop,
                                   const json_t *expected, const json_t *interval,
                                   const json_t *threshold) {
@@ -751,7 +751,7 @@ static json_t *ws2_loop_heartbeat(const ws2_seams_t *s, const json_t *loop,
 }
 
 /* ── publish_rendezvous_step lambda (L1294): _publish_host_rendezvous(host, port) ── */
-/* PoP: ws2_publish_rendezvous_step @ hermes_cli/web_server.py:publish_rendezvous_step */
+/* PoP: ws2_publish_rendezvous_step @ slermes_cli/web_server.py:publish_rendezvous_step */
 static json_t *ws2_publish_rendezvous_step(const ws2_seams_t *s, const char *host,
                                            const json_t *actual_port) {
     json_t *a = json_object();
@@ -763,7 +763,7 @@ static json_t *ws2_publish_rendezvous_step(const ws2_seams_t *s, const char *hos
     return r;   /* lambda returns the call result */
 }
 /* ── _build_uvicorn_server ── */
-/* PoP: ws2_build_uvicorn_server @ hermes_cli/web_server.py:_build_uvicorn_server */
+/* PoP: ws2_build_uvicorn_server @ slermes_cli/web_server.py:_build_uvicorn_server */
 static json_t *ws2_build_uvicorn_server(const ws2_seams_t *s, json_t *appstate,
                                         const char *host, double port,
                                         bool ssh_isolated) {
@@ -936,7 +936,7 @@ static json_t *ws2_grace(const ws2_seams_t *s, const json_t *dig) {
 }
 
 /* ── _on_server_started ── */
-/* PoP: ws2_on_server_started @ hermes_cli/web_server.py:_on_server_started */
+/* PoP: ws2_on_server_started @ slermes_cli/web_server.py:_on_server_started */
 static json_t *ws2_on_server_started(const ws2_seams_t *s, json_t *appstate,
                                      const json_t *server, const char *host,
                                      double port, bool headless, bool isolated,
@@ -1069,21 +1069,21 @@ static json_t *ws2_on_server_started(const ws2_seams_t *s, json_t *appstate,
     /* sentinel lines */
     if (headless) {
         json_t *a = json_object();
-        json_set(a, "text", ws2_jstrf("HERMES_BACKEND_READY port=%s", ports));
+        json_set(a, "text", ws2_jstrf("SLERMES_BACKEND_READY port=%s", ports));
         json_t *r = ws2_fire(s, "write_machine_sentinel_line", a);
         if (ws2_is_raise(r)) { ret = r; goto cleanup; }
         json_free(r);
     }
     {
         json_t *a = json_object();
-        json_set(a, "text", ws2_jstrf("HERMES_DASHBOARD_READY port=%s", ports));
+        json_set(a, "text", ws2_jstrf("SLERMES_DASHBOARD_READY port=%s", ports));
         json_t *r = ws2_fire(s, "write_machine_sentinel_line", a);
         if (ws2_is_raise(r)) { ret = r; goto cleanup; }
         json_free(r);
     }
     /* print */
     if (headless) {
-        char *txt = ws2_xsf("  Hermes backend listening on %s:%s", host ? host : "", ports);
+        char *txt = ws2_xsf("  Slermes backend listening on %s:%s", host ? host : "", ports);
         json_t *a = json_object();
         json_set(a, "text", json_string(txt));
         json_set(a, "flush", json_bool(true));
@@ -1101,7 +1101,7 @@ static json_t *ws2_on_server_started(const ws2_seams_t *s, json_t *appstate,
         if (ws2_is_raise(fuh)) { ret = fuh; goto cleanup; }
         char *fuhs = ws2_jstr(fuh) ? strdup(ws2_jstr(fuh)) : ws2_num_str(fuh);
         json_free(fuh);
-        char *txt = ws2_xsf("  Hermes Web UI \xe2\x86\x92 http://%s:%s", fuhs, ports);
+        char *txt = ws2_xsf("  Slermes Web UI \xe2\x86\x92 http://%s:%s", fuhs, ports);
         free(fuhs);
         json_t *a = json_object();
         json_set(a, "text", json_string(txt));
@@ -1183,7 +1183,7 @@ cleanup:
     return ret;
 }
 /* ── _serve (async closure in _start_server_runtime) ── */
-/* PoP: ws2_serve @ hermes_cli/web_server.py:_serve */
+/* PoP: ws2_serve @ slermes_cli/web_server.py:_serve */
 static json_t *ws2_serve(const ws2_seams_t *s, const json_t *config, json_t *server,
                          json_t *appstate, const char *host, double port,
                          bool headless, bool isolated, bool open_browser,
@@ -1266,7 +1266,7 @@ cleanup:
 }
 
 /* ── _start_server_runtime ── */
-/* PoP: ws2_start_server_runtime @ hermes_cli/web_server.py:_start_server_runtime */
+/* PoP: ws2_start_server_runtime @ slermes_cli/web_server.py:_start_server_runtime */
 static json_t *ws2_start_server_runtime(const ws2_seams_t *s, json_t *appstate,
                                         const char *host, double port,
                                         bool open_browser, bool allow_public,
@@ -1278,7 +1278,7 @@ static json_t *ws2_start_server_runtime(const ws2_seams_t *s, json_t *appstate,
     (void)open_browser; (void)headless; (void)start_mcp; (void)ssh_lock_path;
     /* those ride into the seamed _run_serve / composed _serve via the harness */
 
-    /* from hermes_cli.update_proxy_env import restore_user_proxy_env */
+    /* from slermes_cli.update_proxy_env import restore_user_proxy_env */
     json_t *i0 = ws2_call0(s, "import_restore_user_proxy_env");
     if (ws2_is_raise(i0)) { ret = i0; goto cleanup; }
     json_free(i0);
@@ -1304,7 +1304,7 @@ static json_t *ws2_start_server_runtime(const ws2_seams_t *s, json_t *appstate,
         if (ws2_is_raise(r)) { ret = r; goto cleanup; }
         json_free(r);
     }
-    /* from hermes_cli.resource_limits import apply_nofile_soft_limit */
+    /* from slermes_cli.resource_limits import apply_nofile_soft_limit */
     json_t *i1 = ws2_call0(s, "import_apply_nofile_soft_limit");
     if (ws2_is_raise(i1)) { ret = i1; goto cleanup; }
     json_free(i1);

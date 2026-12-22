@@ -1,5 +1,5 @@
 /*
- * plugin_security_guidance.c — Security pattern scanning plugin for Hermes C.
+ * plugin_security_guidance.c — Security pattern scanning plugin for Slermes C.
  * PL16: Ports Python plugins/security-guidance (25 regex/substring rules).
  *
  * Scans file-write tool results for known-dangerous patterns:
@@ -18,8 +18,8 @@
 /* PoP: security guidance plugin */
 
 #include "plugin.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

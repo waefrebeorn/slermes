@@ -28,7 +28,7 @@
  *   resp.release                     release() on a response
  *   _extra_or_secret                 _extra_or_secret(configured, key, name, None)
  *   discord.AllowedMentions          discord.AllowedMentions(everyone=..., ...)
- *   read_raw_config                  hermes_cli.config.read_raw_config()
+ *   read_raw_config                  slermes_cli.config.read_raw_config()
  *   logger.debug                     logger.debug(fmt, key, exc)
  *   _load_discord_int_config         self._load_discord_int_config(key, default, minimum=...)
  *   _approval_mention_content        self._approval_mention_content()
@@ -67,7 +67,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -852,6 +852,6 @@ static json_t *da7_stamp_auto_thread_name(da7_ctx_t *ctx, const json_t *args) {
     json_t *name = json_obj_get(args, "thread_name");
     if (!thread || thread->type != JSON_OBJECT) return thread ? json_copy(thread) : json_null();
     json_t *t = json_copy(thread);
-    json_set(t, "_hermes_auto_thread_initial_name", name ? json_copy(name) : json_null());
+    json_set(t, "_slermes_auto_thread_initial_name", name ? json_copy(name) : json_null());
     return t;
 }

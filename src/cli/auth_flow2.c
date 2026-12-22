@@ -1,20 +1,20 @@
 /*
  * auth_flow2.c — FLOW port of the STILL-UNCLAIMED remainder of
- * hermes_cli/auth.py (LIVE authority). Self-contained: libjson only. Every
+ * slermes_cli/auth.py (LIVE authority). Self-contained: libjson only. Every
  * function is static au2_*; the harness (#include "cli/auth_flow2.c") wires
  * the universal seam to scripted results and records the ordered trace.
  *
  * The authoritative gap set is live_parity_scan.json's
- * modules["hermes_cli/auth.py"].gaps (12 REAL_GAP entries). A CRLF-aware PoP
+ * modules["slermes_cli/auth.py"].gaps (12 REAL_GAP entries). A CRLF-aware PoP
  * grep of src/ at authoring time showed 9 of those 12 already claimed
  * (_usable_declared_secret, _nonempty_str, _token_pairs_by_id,
  * _merge_pool_row_generation, _entry_ids, _suppressed_source_list,
  * get_auth_status, login_command, logout_command). Only the three below were
  * UNCLAIMED and are claimed here — nothing else in auth.py is re-ported:
  *
- *   PoP: au2_primary_failure_wording  @ hermes_cli/auth.py:primary_failure_wording
- *   PoP: au2_is_terminal_refresh_error @ hermes_cli/auth.py:is_terminal_refresh_error
- *   PoP: au2_resolve_nous_access_token @ hermes_cli/auth.py:_resolve_nous_access_token
+ *   PoP: au2_primary_failure_wording  @ slermes_cli/auth.py:primary_failure_wording
+ *   PoP: au2_is_terminal_refresh_error @ slermes_cli/auth.py:is_terminal_refresh_error
+ *   PoP: au2_resolve_nous_access_token @ slermes_cli/auth.py:_resolve_nous_access_token
  *
  * Claimed siblings are NOT re-ported: is_rate_limited_auth_error (auth.c) is
  * transcribed inline as a pure leaf (no PoP re-claim); every effectful
@@ -237,7 +237,7 @@ static bool au2_is_rate_limited(const json_t *error) {
     return code && !strcmp(code, "codex_rate_limited");
 }
 
-/* PoP: au2_primary_failure_wording @ hermes_cli/auth.py:primary_failure_wording */
+/* PoP: au2_primary_failure_wording @ slermes_cli/auth.py:primary_failure_wording */
 static json_t *au2_primary_failure_wording(const json_t *error) {
     json_t *out = json_array();
     if (au2_is_rate_limited(error)) {
@@ -255,7 +255,7 @@ static json_t *au2_primary_failure_wording(const json_t *error) {
 /* Method OAuthProviderFlow.is_terminal_refresh_error(self, exc):
  * isinstance(exc, AuthError) and exc.provider == self.provider_id
  * and exc.code in self.terminal_refresh_codes and bool(exc.relogin_required) */
-/* PoP: au2_is_terminal_refresh_error @ hermes_cli/auth.py:is_terminal_refresh_error */
+/* PoP: au2_is_terminal_refresh_error @ slermes_cli/auth.py:is_terminal_refresh_error */
 static json_t *au2_is_terminal_refresh_error(const json_t *self, const json_t *exc) {
     bool ok = false;
     do {
@@ -319,7 +319,7 @@ static json_t *au2_nous_err(const char *msg, const char *code) {
     return au2_raise_spec("AuthError", msg);
 }
 
-/* PoP: au2_resolve_nous_access_token @ hermes_cli/auth.py:_resolve_nous_access_token */
+/* PoP: au2_resolve_nous_access_token @ slermes_cli/auth.py:_resolve_nous_access_token */
 static json_t *au2_resolve_nous_access_token(const au2_seams_t *s, const json_t *in) {
     const json_t *tmo = json_obj_get(in, "timeout_seconds");
     double timeout_seconds = tmo && tmo->type == JSON_NUMBER ? tmo->num_val : 15.0;
@@ -332,7 +332,7 @@ static json_t *au2_resolve_nous_access_token(const au2_seams_t *s, const json_t 
     const char *cmstack[8];
     int cmn = 0;
     json_t *ret = NULL;
-    const json_t *cache_key = NULL;   /* borrowed from hermes_home_key seam result */
+    const json_t *cache_key = NULL;   /* borrowed from slermes_home_key seam result */
     json_t *cache_key_owned = NULL;
     /* txn-block scratch, hoisted so `done:` can be reached from the cache-read
      * section without jumping into the scope of an uninitialised local. */
@@ -341,7 +341,7 @@ static json_t *au2_resolve_nous_access_token(const au2_seams_t *s, const json_t 
 
     /* ── cache read: with LOCK: cached = CACHE.get(key) ── */
     if (memoable) {
-        cache_key_owned = au2_seam(s, "hermes_home_key", json_object());
+        cache_key_owned = au2_seam(s, "slermes_home_key", json_object());
         if (au2_is_raise(cache_key_owned)) { ret = cache_key_owned; cache_key_owned = NULL; goto done; }
         cache_key = cache_key_owned;
         json_t *en = au2_enter(s, "cache_lock", json_object());
@@ -400,7 +400,7 @@ static json_t *au2_resolve_nous_access_token(const au2_seams_t *s, const json_t 
         cmstack[cmn++] = "txn";
 
         if (!au2_jtruth(state)) {
-            ret = au2_nous_err("Hermes is not logged into Nous Portal.", "nous_auth_missing");
+            ret = au2_nous_err("Slermes is not logged into Nous Portal.", "nous_auth_missing");
             goto done;
         }
 
@@ -414,7 +414,7 @@ static json_t *au2_resolve_nous_access_token(const au2_seams_t *s, const json_t 
 
         /* client_id = str(state.get("client_id") or DEFAULT_NOUS_CLIENT_ID) */
         const char *cid = json_get_str(state, "client_id", NULL);
-        const char *client_id = (cid && cid[0]) ? cid : "hermes-cli";
+        const char *client_id = (cid && cid[0]) ? cid : "slermes-cli";
 
         /* verify = _resolve_verify(insecure=, ca_bundle=, auth_state=state) */
         json_t *a3 = json_object();
@@ -439,7 +439,7 @@ static json_t *au2_resolve_nous_access_token(const au2_seams_t *s, const json_t 
             json_free(en2);
             cmstack[cmn++] = "shared_lock";
 
-            /* from hermes_cli.anon_auth import held_connectors_token,
+            /* from slermes_cli.anon_auth import held_connectors_token,
              * is_guest_state, refresh_guest_state */
             json_t *imp = au2_seam(s, "import_anon_auth", json_object());
             if (au2_is_raise(imp)) { ret = imp; goto done; }

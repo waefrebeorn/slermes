@@ -20,7 +20,7 @@ void removal_result_add_hint(removal_result_t *r, const char *msg);
 void removal_result_init(removal_result_t *r);
 removal_result_t remove_claude_code(const char *provider, const char *source);
 removal_result_t remove_custom_config(const char *provider, const char *source);
-removal_result_t remove_hermes_pkce(const char *provider, const char *source);
+removal_result_t remove_slermes_pkce(const char *provider, const char *source);
 removal_result_t remove_qwen_cli(const char *provider, const char *source);
 
 #endif /* CREDENTIAL_REMOVE_H */

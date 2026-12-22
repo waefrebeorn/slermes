@@ -1,5 +1,5 @@
 /*
- * auxiliary_wire.c — C port of upstream Hermes agent/auxiliary_wire.py.
+ * auxiliary_wire.c — C port of upstream Slermes agent/auxiliary_wire.py.
  * PoP: auxwire_relay_chat_metadata @ agent/auxiliary_wire.py:relay_chat_metadata
  * PoP: auxwire_prepare_chat_messages @ agent/auxiliary_wire.py:prepare_chat_messages
  *

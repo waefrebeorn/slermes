@@ -1,5 +1,5 @@
 /*
- * __init__.c — C home for upstream Hermes tui_gateway/__init__.py.
+ * __init__.c — C home for upstream Slermes tui_gateway/__init__.py.
  * PoP: w7_init_ec1211_public_names @ tui_gateway/__init__.py:<module public surface>
  * PoP: w7_init_ec1211_has_attr @ tui_gateway/__init__.py:hasattr(module, name)
  * PoP: w7_init_ec1211_module_doc @ tui_gateway/__init__.py:__doc__

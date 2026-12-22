@@ -1,5 +1,5 @@
 /*
- * auth.c — C home for upstream Hermes acp_adapter/auth.py.
+ * auth.c — C home for upstream Slermes acp_adapter/auth.py.
  *
  * PoP: w5_auth_845ce1_terminal_setup_auth_method_id
  *      @ acp_adapter/auth.py:TERMINAL_SETUP_AUTH_METHOD_ID
@@ -11,7 +11,7 @@
  * Exported symbols are w5_auth_845ce1_ prefixed.
  */
 #include "noc_w5_auth_845ce1.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -19,7 +19,7 @@
 #include <string.h>
 
 const char *w5_auth_845ce1_terminal_setup_auth_method_id(void) {
-    return "hermes-setup";
+    return "slermes-setup";
 }
 
 static const char *auth_get_str(const json_t *obj, const char *key) {

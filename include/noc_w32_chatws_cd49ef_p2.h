@@ -1,6 +1,6 @@
 /*
  * noc_w32_chatws_cd49ef_p2.h - C surface for upstream
- * hermes_cli/web_routers/chat_ws.py, part 2 (gate w32_chatws_cd49ef_p2).
+ * slermes_cli/web_routers/chat_ws.py, part 2 (gate w32_chatws_cd49ef_p2).
  *
  * The sidecar half of the chat websocket: the /api/ws, /api/pub and
  * /api/events pre-accept gate, the lazily created event-channel state, the
@@ -14,7 +14,7 @@
 #define NOC_W32_CHATWS_CD49EF_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

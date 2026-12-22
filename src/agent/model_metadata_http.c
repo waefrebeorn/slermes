@@ -1,5 +1,5 @@
 /*
- * model_metadata_http.c - C home for upstream Hermes agent/model_metadata_http.py.
+ * model_metadata_http.c - C home for upstream Slermes agent/model_metadata_http.py.
  * PoP: w11_modelmetad_06ab9b_resolve_verify @ agent/model_metadata_http.py:resolve_verify
  * PoP: w11_modelmetad_06ab9b_total_deadline_s @ agent/model_metadata_http.py:TOTAL_DEADLINE_S
  * PoP: w11_modelmetad_06ab9b_scope_headers @ agent/model_metadata_http.py:stream.scope_credentials
@@ -9,7 +9,7 @@
  *   safe cross-origin headers = {"accept", "user-agent"}
  *   always-private headers = {"authorization", "cookie", "proxy-authorization"}
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,7 +30,7 @@ json_t *w11_modelmetad_06ab9b_resolve_verify(const char *base_url, json_t *setti
     json_set(o,"base_url", json_string(base_url ? base_url : ""));
     return o;
 }
-/* url_origin() from hermes_cli/urllib_security.py, reduced to (scheme, host, port).
+/* url_origin() from slermes_cli/urllib_security.py, reduced to (scheme, host, port).
  * port -1 represents Python None (absent and no scheme default). */
 static void w11mh_origin(const char *url, char *scheme, size_t sc, char *host, size_t hc, int *port) {
     scheme[0]=0; host[0]=0; *port=-1;

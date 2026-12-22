@@ -37,8 +37,8 @@
  * AG26: Port of Python agent/shell_hooks.py:reset_for_tests()
  * AG26: Port of Python agent/shell_hooks.py:run_once()
  */
-#include "hermes_hooks.h"
-#include "hermes_json.h"
+#include "slermes_hooks.h"
+#include "slermes_json.h"
 #include "port_config_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -57,7 +57,7 @@
 #define SHELL_HOOK_MAX_ENTRIES    64
 #define SHELL_HOOK_DEFAULT_TIMEOUT 60
 #define SHELL_HOOK_MAX_TIMEOUT     300
-#define SHELL_HOOK_ALLOWLIST_PATH  ".hermes/shell-hooks-allowlist.json"
+#define SHELL_HOOK_ALLOWLIST_PATH  ".slermes/shell-hooks-allowlist.json"
 
 /* ── Internal types ─────────────────────────────────────────────── */
 
@@ -198,7 +198,7 @@ static const char *block_message(const char *primary, const char *secondary) {
 }
 
 /**
- * Build the allowlist path from hermes_home.
+ * Build the allowlist path from slermes_home.
  */
 /* Port of Python agent/shell_hooks.py:allowlist_path(). */
 /**
@@ -206,7 +206,7 @@ static const char *block_message(const char *primary, const char *secondary) {
  * Port of Python shell_hooks.py allowlist_path().
  */
 void allowlist_path(char *buf, size_t sz) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = ".";
     snprintf(buf, sz, "%s/%s", home, SHELL_HOOK_ALLOWLIST_PATH + 1);
@@ -377,7 +377,7 @@ static char *shell_hook_callback(const char *event, const char *payload,
     }
 
     if (stdin_payload)
-        snprintf(full_cmd, cmdlen, "%s << 'HERMES_HOOK_EOF'\n%s\nHERMES_HOOK_EOF",
+        snprintf(full_cmd, cmdlen, "%s << 'SLERMES_HOOK_EOF'\n%s\nSLERMES_HOOK_EOF",
                  spec->command, stdin_payload);
     else
         snprintf(full_cmd, cmdlen, "%s", spec->command);
@@ -826,12 +826,12 @@ char *command_script_path(const char *command) {
 }
 
 /* Port of Python agent/shell_hooks.py:_resolve_effective_accept().
- * Combine --accept-hooks arg, HERMES_ACCEPT_HOOKS env var,
+ * Combine --accept-hooks arg, SLERMES_ACCEPT_HOOKS env var,
  * and hooks_auto_accept config into a single boolean. */
 bool resolve_effective_accept(bool accept_hooks_arg, const json_t *cli_config) {
     if (accept_hooks_arg) return true;
 
-    const char *env = getenv("HERMES_ACCEPT_HOOKS");
+    const char *env = getenv("SLERMES_ACCEPT_HOOKS");
     if (env && *env) {
         /* Strip and lowercase */
         while (*env == ' ' || *env == '\t') env++;
@@ -885,7 +885,7 @@ bool prompt_and_record(const char *event, const char *command, bool accept_hooks
     /* Check if stdin is a terminal */
     if (!isatty(fileno(stdin))) return false;
 
-    printf("\n⚠ Hermes is about to register a shell hook that will run a\n"
+    printf("\n⚠ Slermes is about to register a shell hook that will run a\n"
            "  command on your behalf.\n\n"
            "    Event:   %s\n"
            "    Command: %s\n\n"

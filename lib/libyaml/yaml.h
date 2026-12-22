@@ -11,7 +11,7 @@
  *   - Comments (#...)
  * Replaces Python's pyyaml/ruamel.yaml.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  *
  * Usage:
  *   yaml_doc_t *doc = yaml_parse_file("config.yaml", &err);

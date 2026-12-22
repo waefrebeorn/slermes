@@ -1,7 +1,7 @@
 #ifndef NOC_W21_GATEWAYENV_2A9AE5_H
 #define NOC_W21_GATEWAYENV_2A9AE5_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

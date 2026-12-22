@@ -6,7 +6,7 @@
  * These tools act on the desktop renderer, not on files: upstream each one validates its arguments,
  * then asks the renderer over the gateway bridge and reports what the *renderer* applied. A C
  * process that is not the desktop app has no renderer to ask, and upstream returns exactly that
- * failure ("only available in the Hermes desktop app") rather than pretending. That is what these
+ * failure ("only available in the Slermes desktop app") rather than pretending. That is what these
  * handlers do: the same validation (an unknown accent, mode, layout or pane is rejected here, with
  * the same lists) and the same honest error when nothing can answer. When the theme request *does*
  * carry an answer, the ported bridge logic in src/gateway/local_desktop_ui.c applies it.
@@ -14,17 +14,17 @@
  * Registering them is what makes the contract visible to a model: an unregistered tool reads as
  * "unknown tool", which hides the real cause from the user.
  */
-#include "hermes_json.h"
-#include "hermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_core_types.h"
 #include "registry.h"
 
 #include <sqlite3.h>
 #include <limits.h>
 
-/* src/persistence/sqlite/_state/hermes_state_msgs.c -- the session store's message row helpers. */
-void hermes_state_set_message_reaction(sqlite3 *conn, const char *session_id,
+/* src/persistence/sqlite/_state/slermes_state_msgs.c -- the session store's message row helpers. */
+void slermes_state_set_message_reaction(sqlite3 *conn, const char *session_id,
                                        long long row_id, const char *reaction);
-char *hermes_state_get_message_role(sqlite3 *conn, const char *session_id, long long row_id);
+char *slermes_state_get_message_role(sqlite3 *conn, const char *session_id, long long row_id);
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -131,7 +131,7 @@ static char *handle_set_theme(const char *args_json, const char *task_id) {
     json_t *res = w10_localdeskt_b6c610_theme(req);
     json_free(req);
     json_free(args);
-    return res ? json_text(res) : err_json("No Hermes Desktop window answered the theme request.");
+    return res ? json_text(res) : err_json("No Slermes Desktop window answered the theme request.");
 }
 
 /* PoP: focus_pane_tool @ tools/focus_pane_tool.py:focus_pane_tool */
@@ -145,7 +145,7 @@ static char *handle_focus_pane(const char *args_json, const char *task_id) {
         return err_json("pane must be one of: chat, files, terminal, review, sessions.");
     }
     json_free(args);
-    return err_json("Pane focus is only available in the Hermes desktop app.");
+    return err_json("Pane focus is only available in the Slermes desktop app.");
 }
 
 /* PoP: read_terminal_tool @ tools/read_terminal_tool.py:read_terminal_tool */
@@ -159,7 +159,7 @@ static char *handle_read_terminal(const char *args_json, const char *task_id) {
     if (count && count->type != JSON_NUMBER) bad_type = true;
     json_free(args);
     if (bad_type) return err_json("start_line and count must be integers.");
-    return err_json("read_terminal is only available in the Hermes desktop app.");
+    return err_json("read_terminal is only available in the Slermes desktop app.");
 }
 
 
@@ -192,7 +192,7 @@ static char *handle_show_tip(const char *args_json, const char *task_id) {
         json_free(args); return err_json("side must be one of: top, right, bottom, left.");
     }
     json_free(args);
-    return err_json("tip is only available in the Hermes desktop app.");
+    return err_json("tip is only available in the Slermes desktop app.");
 }
 
 /* PoP: tour_tool @ tools/tour_tool.py:tour_tool */
@@ -242,14 +242,14 @@ static char *handle_gui_tour(const char *args_json, const char *task_id) {
     }
     json_free(args);
     if (strcmp(action, "targets") == 0)
-        return err_json("tour is only available in the Hermes desktop app.");
-    return err_json("tour is only available in the Hermes desktop app.");
+        return err_json("tour is only available in the Slermes desktop app.");
+    return err_json("tour is only available in the Slermes desktop app.");
 }
 
 /* PoP: read_window_below_tool @ tools/read_window_tool.py:read_window_below_tool */
 static char *handle_read_window_below(const char *args_json, const char *task_id) {
     (void)args_json; (void)task_id;
-    return err_json("read_window_below is only available in the Hermes desktop app.");
+    return err_json("read_window_below is only available in the Slermes desktop app.");
 }
 
 /* Bare domains become https:// URLs; an existing path is passed through as a file target. */
@@ -300,7 +300,7 @@ static char *handle_desktop_preview(const char *args_json, const char *task_id) 
         }
     }
     json_free(args);
-    return err_json("desktop_preview is only available in the Hermes desktop app.");
+    return err_json("desktop_preview is only available in the Slermes desktop app.");
 }
 
 
@@ -324,7 +324,7 @@ static char *handle_annotate_preview(const char *args_json, const char *task_id)
         return err_json("add needs a ref from drive_preview action='elements' (e.g. 'btn-sign-in') or a CSS selector.");
     }
     json_free(args);
-    return err_json("annotate_preview is only available in the Hermes desktop app.");
+    return err_json("annotate_preview is only available in the Slermes desktop app.");
 }
 
 /* PoP: drive_preview_tool @ tools/drive_preview_tool.py:drive_preview_tool */
@@ -369,7 +369,7 @@ static char *handle_drive_preview(const char *args_json, const char *task_id) {
         json_free(args); return err_json("amount and max must be integers.");
     }
     json_free(args);
-    return err_json("drive_preview is only available in the Hermes desktop app.");
+    return err_json("drive_preview is only available in the Slermes desktop app.");
 }
 
 
@@ -385,15 +385,15 @@ static char *handle_react_to_message(const char *args_json, const char *task_id)
     const json_t *row_arg = args ? json_obj_get(args, "message_row_id") : NULL;
     const json_t *back_arg = args ? json_obj_get(args, "messages_back") : NULL;
 
-    const char *session_key = getenv("HERMES_SESSION_ID");
-    if (!session_key || !*session_key) session_key = getenv("HERMES_SESSION_KEY");
+    const char *session_key = getenv("SLERMES_SESSION_ID");
+    if (!session_key || !*session_key) session_key = getenv("SLERMES_SESSION_KEY");
     if (!session_key || !*session_key) {
         json_free(args);
         return err_json("No session is attached to this turn, so there is no message to react to.");
     }
 
     char home[PATH_MAX], dbpath[PATH_MAX + 32];
-    hermes_get_home(home, sizeof home);
+    slermes_get_home(home, sizeof home);
     snprintf(dbpath, sizeof dbpath, "%s/state.db", home);
 
     sqlite3 *conn = NULL;
@@ -430,7 +430,7 @@ static char *handle_react_to_message(const char *args_json, const char *task_id)
     }
 
     /* A row outside this session must not be reacted to. */
-    char *role = hermes_state_get_message_role(conn, session_key, row_id);
+    char *role = slermes_state_get_message_role(conn, session_key, row_id);
     if (!role) {
         sqlite3_close(conn);
         json_free(args);
@@ -441,7 +441,7 @@ static char *handle_react_to_message(const char *args_json, const char *task_id)
     free(role);
 
     /* An empty emoji retracts the reaction. */
-    hermes_state_set_message_reaction(conn, session_key, row_id, (emoji && *emoji) ? emoji : NULL);
+    slermes_state_set_message_reaction(conn, session_key, row_id, (emoji && *emoji) ? emoji : NULL);
     sqlite3_close(conn);
 
     json_t *out = json_object();
@@ -508,14 +508,14 @@ static char *handle_manage_catalog(const char *args_json, const char *task_id) {
         }
     }
     json_free(args);
-    return err_json("manage_catalog is available only in the Hermes desktop app, where the approval card "
-                    "can be drawn. Tell the user to install from a terminal instead: `hermes plugins "
-                    "install <id>` for a plugin, `hermes skills install <id>` for a skill.");
+    return err_json("manage_catalog is available only in the Slermes desktop app, where the approval card "
+                    "can be drawn. Tell the user to install from a terminal instead: `slermes plugins "
+                    "install <id>` for a plugin, `slermes skills install <id>` for a skill.");
 }
 
 void registry_init_desktop_ui(void) {
     registry_register("set_theme",
-        "Set the Hermes desktop app's accent colour, light/dark mode and layout, or show a picker card. "
+        "Set the Slermes desktop app's accent colour, light/dark mode and layout, or show a picker card. "
         "The renderer applies the values and answers with what it applied.",
         "{\"type\":\"object\",\"properties\":{"
           "\"accent\":{\"type\":\"string\",\"description\":\"Swatch id (mono, green, cyan, nous, violet, pink, red, orange), 'theme', or #rrggbb.\"},"
@@ -531,7 +531,7 @@ void registry_init_desktop_ui(void) {
           "\"required\":[\"pane\"]}",
         handle_focus_pane);
     registry_register("show_tip",
-        "Point at something in the Hermes desktop GUI and say one line about it. Fire-and-forget: a tip is not a question.",
+        "Point at something in the Slermes desktop GUI and say one line about it. Fire-and-forget: a tip is not a question.",
         "{\"type\":\"object\",\"properties\":{"
           "\"text\":{\"type\":\"string\",\"description\":\"The one line the bubble says.\"},"
           "\"selector\":{\"type\":\"string\",\"description\":\"data-tour handle or CSS selector to point at.\"},"
@@ -553,7 +553,7 @@ void registry_init_desktop_ui(void) {
           "\"required\":[\"action\"]}",
         handle_gui_tour);
     registry_register("read_window_below",
-        "Identify the app window behind the Hermes desktop window (what the user is in). Metadata only; never captures pixels.",
+        "Identify the app window behind the Slermes desktop window (what the user is in). Metadata only; never captures pixels.",
         "{\"type\":\"object\",\"properties\":{},\"required\":[]}",
         handle_read_window_below);
     registry_register("desktop_preview",
@@ -595,7 +595,7 @@ void registry_init_desktop_ui(void) {
           "\"required\":[\"emoji\"]}",
         handle_react_to_message);
     registry_register("manage_catalog",
-        "Find and install Hermes catalog plugins and hub skills for the user. 'search' lists matches and changes nothing; 'install' shows the user an approval card.",
+        "Find and install Slermes catalog plugins and hub skills for the user. 'search' lists matches and changes nothing; 'install' shows the user an approval card.",
         "{\"type\":\"object\",\"properties\":{"
           "\"action\":{\"type\":\"string\",\"enum\":[\"search\",\"install\"]},"
           "\"kind\":{\"type\":\"string\",\"enum\":[\"plugin\",\"skill\"]},"

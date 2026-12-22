@@ -1,5 +1,5 @@
 /*
- * skills_index_delta.c — C home for upstream Hermes agent/skills_index_delta.py.
+ * skills_index_delta.c — C home for upstream Slermes agent/skills_index_delta.py.
  *
  * Faithful C11 ports of the pure skills-index codecs: index-row name parsing,
  * <available_skills> block extraction (DOTALL regex behaviour hand-coded), the

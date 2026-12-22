@@ -13,7 +13,7 @@
  * Key functions ported:
  *   gateway dispatch, tool backend selection helpers
  */
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* ── Fixture-shaped managed-gateway ports (batch 44) ───────────────── */
 

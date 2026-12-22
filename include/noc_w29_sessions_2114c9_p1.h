@@ -10,7 +10,7 @@
 #ifndef NOC_W29_SESSIONS_2114C9_P1_H
 #define NOC_W29_SESSIONS_2114C9_P1_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

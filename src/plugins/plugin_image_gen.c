@@ -17,7 +17,7 @@
 
 #define _GNU_SOURCE
 #include "plugin.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,9 +29,9 @@
  * Static buffer: use the result immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -573,9 +573,9 @@ int plugin_init(void) {
     if (!home) home = getenv("HOME");
     if (home) {
         snprintf(g_state_path, sizeof(g_state_path),
-                 "%s/.hermes/plugins/image-gen/state.json", home);
+                 "%s/.slermes/plugins/image-gen/state.json", home);
     } else {
-        snprintf(g_state_path, sizeof(g_state_path), "%s/plugins/image-gen/state.json", home_fallback_dir(".hermes"));
+        snprintf(g_state_path, sizeof(g_state_path), "%s/plugins/image-gen/state.json", home_fallback_dir(".slermes"));
     }
 
     /* Try to read API key from env */

@@ -1,5 +1,5 @@
-#ifndef HERMES_GOALS_PURE_H
-#define HERMES_GOALS_PURE_H
+#ifndef SLERMES_GOALS_PURE_H
+#define SLERMES_GOALS_PURE_H
 
 #include <stddef.h>
 
@@ -29,4 +29,4 @@ int  goals_gate_from_json(goals_gate_t *g, const char *json_str);
 }
 #endif
 
-#endif /* HERMES_GOALS_PURE_H */
+#endif /* SLERMES_GOALS_PURE_H */

@@ -1,10 +1,10 @@
 /*
- * model_cost_guard.h — C11 port of hermes_cli/model_cost_guard.py.
+ * model_cost_guard.h — C11 port of slermes_cli/model_cost_guard.py.
  *
  * Expensive-model confirmation helpers for model selection surfaces.
  */
-#ifndef HERMES_CLI_MODEL_COST_GUARD_H
-#define HERMES_CLI_MODEL_COST_GUARD_H
+#ifndef SLERMES_CLI_MODEL_COST_GUARD_H
+#define SLERMES_CLI_MODEL_COST_GUARD_H
 
 #include <stddef.h>
 #include <json.h>
@@ -19,11 +19,11 @@ int model_cost_guard_pricing_from_model_info(const json_t *model_info,
                                              double *in_out, double *out_out,
                                              char *source, size_t source_sz);
 
-/* PoP: _known_models_dev_provider @ hermes_cli/model_cost_guard.py:_known_models_dev_provider */
+/* PoP: _known_models_dev_provider @ slermes_cli/model_cost_guard.py:_known_models_dev_provider */
 /* PROVIDER_TO_MODELS_DEV lookup after strip().lower(); NULL when unmapped. */
 const char *model_cost_guard_known_models_dev_provider(const char *provider);
 
-/* PoP: _can_trust_model_info_pricing @ hermes_cli/model_cost_guard.py:_can_trust_model_info_pricing */
+/* PoP: _can_trust_model_info_pricing @ slermes_cli/model_cost_guard.py:_can_trust_model_info_pricing */
 int model_cost_guard_can_trust_model_info_pricing(const char *provider,
                                                   const json_t *model_info);
 
@@ -59,7 +59,7 @@ typedef struct {
     char *message;
 } ExpensiveModelWarning;
 
-/* PoP: expensive_model_warning @ hermes_cli/model_cost_guard.py:expensive_model_warning */
+/* PoP: expensive_model_warning @ slermes_cli/model_cost_guard.py:expensive_model_warning */
 ExpensiveModelWarning *expensive_model_warning(
     const char *model_name, const char *provider, const char *base_url,
     const char *api_key, const json_t *model_info,
@@ -67,4 +67,4 @@ ExpensiveModelWarning *expensive_model_warning(
 
 void expensive_model_warning_free(ExpensiveModelWarning *w);
 
-#endif /* HERMES_CLI_MODEL_COST_GUARD_H */
+#endif /* SLERMES_CLI_MODEL_COST_GUARD_H */

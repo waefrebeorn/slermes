@@ -1,9 +1,9 @@
 #ifndef NOC_W18_GATEWAYHOS_F57858_H
 #define NOC_W18_GATEWAYHOS_F57858_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Faithful C11 port of hermes_cli/gateway_host_record.py
+/* Faithful C11 port of slermes_cli/gateway_host_record.py
  * (gate w18_gatewayhos_f57858). The late-imported gateway helpers are injected
  * through the `sim` seam so the C code mirrors the live try/except boundary:
  *   "ok_true"    helper returns True / invalidate succeeds

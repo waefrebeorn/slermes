@@ -1,5 +1,5 @@
 /*
- * browser_use_shot.c - C home for upstream Hermes tools/browser_use_shot.py.
+ * browser_use_shot.c - C home for upstream Slermes tools/browser_use_shot.py.
  *
  * PoP: w9_browseruse_e47d68_harness_command @ tools/browser_use_shot.py:harness_command
  * PoP: w9_browseruse_e47d68_activation @ tools/browser_use_shot.py:_activation_check
@@ -7,7 +7,7 @@
  * PoP: w9_browseruse_e47d68_constants @ tools/browser_use_shot.py:<module constants>
  */
 #include "noc_w9_browseruse_e47d68.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -57,7 +57,7 @@ struct json_t *w9_browseruse_e47d68_harness_command(const struct json_t *cmd, co
     if (launcher) {
         snprintf(launcher, cap,
             "import importlib.util, runpy\n"
-            "spec = importlib.util.spec_from_file_location('hermes_browser_use_shot', %s)\n"
+            "spec = importlib.util.spec_from_file_location('slermes_browser_use_shot', %s)\n"
             "shot = importlib.util.module_from_spec(spec); spec.loader.exec_module(shot)\n"
             "import browser_harness.helpers\n"
             "shot.install(browser_harness.helpers, activate=%s)\n"

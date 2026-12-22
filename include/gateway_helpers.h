@@ -71,7 +71,7 @@ char *redact_phone(const char *phone);
 
 /* Redact secrets/user-facing credentials before text leaves the gateway.
  * Faithful port of Python gateway/run.py _redact_gateway_user_facing_secrets().
- * Tirith (hermes_redact) first, then the _GATEWAY_SECRET_PATTERNS pass.
+ * Tirith (slermes_redact) first, then the _GATEWAY_SECRET_PATTERNS pass.
  * Caller frees. */
 char *gateway_redact_user_facing_secrets(const char *text);
 
@@ -115,12 +115,12 @@ typedef struct {
     int     count;
     int     max_tracked;    /* default 500 */
     char    platform[64];   /* platform name, for state file path */
-    char    state_dir[512]; /* hermes_home directory */
+    char    state_dir[512]; /* slermes_home directory */
 } thread_tracker_t;
 
 /* Initialize a thread participation tracker.
  * platform: platform name (e.g. "discord", "matrix").
- * state_dir: hermes_home path for the JSON state file. */
+ * state_dir: slermes_home path for the JSON state file. */
 void thread_tracker_init(thread_tracker_t *t, const char *platform,
                          const char *state_dir);
 
@@ -155,7 +155,7 @@ char *normalize_whatsapp_identifier(const char *value);
 
 /* Resolve WhatsApp phone/LID aliases via bridge session mapping files.
  * Returns a malloc'd JSON array (caller must json_free). */
-#include "hermes_json.h"
+#include "slermes_json.h"
 json_node_t *expand_whatsapp_aliases(const char *identifier);
 
 /* Return a stable WhatsApp sender identity across phone-JID/LID variants.
@@ -190,7 +190,7 @@ void set_session_vars(const char *platform, const char *chat_id,
 /* Clear all session context environment variables. */
 void clear_session_vars(void);
 
-/* Read a session context variable by its HERMES_SESSION_* name.
+/* Read a session context variable by its SLERMES_SESSION_* name.
  * Returns malloc'd string (caller must free). */
 char *get_session_env(const char *name, const char *default_value);
 

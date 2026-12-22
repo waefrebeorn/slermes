@@ -1,5 +1,5 @@
 /*
- * scheduler_worktree_maintenance.c — C11 port of upstream Hermes
+ * scheduler_worktree_maintenance.c — C11 port of upstream Slermes
  *                                     cron/scheduler_worktree_maintenance.py
  *                                     (gate w25_schedulerw_4f882f).
  *

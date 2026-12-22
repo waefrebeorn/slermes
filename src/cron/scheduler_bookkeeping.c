@@ -1,5 +1,5 @@
 /*
- * scheduler_bookkeeping.c — C home for upstream Hermes cron/scheduler_bookkeeping.py.
+ * scheduler_bookkeeping.c — C home for upstream Slermes cron/scheduler_bookkeeping.py.
  * PoP: w13_schedulerb_e4b4e1_classify @ cron/scheduler_bookkeeping.py:_classify_delivery_outcome
  * PoP: w13_schedulerb_e4b4e1_fail_empty @ cron/scheduler_bookkeeping.py:fail_empty_response
  *
@@ -7,7 +7,7 @@
  * delivery-outcome classifier and the empty-response soft-failure guard.  Store,
  * ledger and journal side effects of finish_completed_run stay in Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

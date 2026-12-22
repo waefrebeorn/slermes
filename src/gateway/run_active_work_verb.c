@@ -1,5 +1,5 @@
 /*
- * run_active_work_verb.c — C port of upstream Hermes gateway/run_active_work_verb.py.
+ * run_active_work_verb.c — C port of upstream Slermes gateway/run_active_work_verb.py.
  *
  * PoP: w16_runactive_34c07d_profile_units @ gateway/run_active_work_verb.py:_profile_units
  *
@@ -9,7 +9,7 @@
  */
 #include "noc_w16_runactive_34c07d.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

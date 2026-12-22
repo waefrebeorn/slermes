@@ -11,9 +11,9 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "api_server_adapter.h"
-#include "hermes_gateway_webhook.h"
-#include "hermes_json.h"
-#include "hermes_gateway_runner.h"
+#include "slermes_gateway_webhook.h"
+#include "slermes_json.h"
+#include "slermes_gateway_runner.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -37,13 +37,13 @@ extern const char *msw_resolve_effective_model(const char *session,
                                                const char *global_cfg);
 extern void approval_unregister_gateway_notify(void);
 extern int async_delegation_active_count(void);
-extern void hermes_state_update_session_runtime_lock(hermes_state_db_t *db,
+extern void slermes_state_update_session_runtime_lock(slermes_state_db_t *db,
                                                      const char *session_id,
                                                      const char *provider,
                                                      const char *model,
                                                      const char *lock_key);
 extern char *slermes_redact_force(const char *input);
-extern const char *get_hermes_home(void);
+extern const char *get_slermes_home(void);
 extern int bcb_browser_control_enabled(const json_t *config);
 extern int bcb_browser_control_developer_mode(const json_t *config);
 extern char **bcb_filter_browser_control_capabilities(const json_t *value,
@@ -95,8 +95,8 @@ static const apisg_kv_t APIsg_MEDIA_MIME[] = {
     {NULL, NULL}};
 
 #define APIsg_BROWSER_CONTROL_PROTOCOL_VERSION 1
-#define APIsg_BROWSER_CONTROL_WS_PROTOCOL "hermes-browser-control-v1"
-#define APIsg_BROWSER_CONTROL_TICKET_PROTOCOL_PREFIX "hermes-browser-control-ticket."
+#define APIsg_BROWSER_CONTROL_WS_PROTOCOL "slermes-browser-control-v1"
+#define APIsg_BROWSER_CONTROL_TICKET_PROTOCOL_PREFIX "slermes-browser-control-ticket."
 
 /* api_server.py: _CRON_AVAILABLE — the C tree always links libcron. */
 static const int APIsg_CRON_AVAILABLE = 1;
@@ -174,11 +174,11 @@ bool apisg_prefix_names_served_profile(const char *profile) {
      * The gateway serves one home; a /p/<x>/ prefix names it only when the
      * x profile directory resolves to that same served home. */
     if (!profile || !*profile) return false;
-    const char *home = getenv("HERMES_HOME");
-    const char *native = get_hermes_home();
+    const char *home = getenv("SLERMES_HOME");
+    const char *native = get_slermes_home();
     if (!native || !*native) native = home ? home : "";
     if (!native || !*native) return false;
-    /* Single-profile gateway: HERMES_HOME unset or equal to the native root
+    /* Single-profile gateway: SLERMES_HOME unset or equal to the native root
      * serves the default profile, so no explicit /p/<x>/ prefix names it
      * unless <native>/profiles/<x> IS the served home (profile mode). */
     if (!home || !*home || strcmp(home, native) == 0) {
@@ -331,7 +331,7 @@ json_t *apisg_resolve_request_runtime_agent_kwargs(const char *provider,
         runtime = gw_resolve_runtime_provider(provider, target_model);
     json_t *out = json_object();
     long max_tokens = -1; /* None until resolved */
-    const char *env_max = getenv("HERMES_MAX_TOKENS");
+    const char *env_max = getenv("SLERMES_MAX_TOKENS");
     if (env_max && *env_max) {
         char *end = NULL;
         long v = strtol(env_max, &end, 10);
@@ -1081,7 +1081,7 @@ int apisg_interrupt_active_runs(api_server_adapter_t *adapter, const char *reaso
 char *apisg_resolve_model_name(const char *explicit_name) {
     /* explicit override > active profile name > "the upstream". */
     char profile_name[128] = "";
-    const char *profile = getenv("HERMES_PROFILE");
+    const char *profile = getenv("SLERMES_PROFILE");
     if (profile && *profile && strcmp(profile, "default") != 0 &&
         strcmp(profile, "custom") != 0)
         snprintf(profile_name, sizeof(profile_name), "%s", profile);
@@ -1159,7 +1159,7 @@ json_t *apisg_http_route_table(void) {
 /* api_server.py:_open_and_cache_session_db — see note below. */
 /* PoP: apisg_open_and_cache_session_db @ gateway/platforms/api_server.py:_open_and_cache_session_db */
 /* does NOT write into the adapter's single-db override slot. */
-hermes_state_db_t *apisg_open_and_cache_session_db(api_server_adapter_t *adapter,
+slermes_state_db_t *apisg_open_and_cache_session_db(api_server_adapter_t *adapter,
                                                    const char *home) {
     if (!adapter || !home) return NULL;
     pthread_mutex_lock(&adapter->session_db_cache_lock);
@@ -1167,14 +1167,14 @@ hermes_state_db_t *apisg_open_and_cache_session_db(api_server_adapter_t *adapter
         pthread_mutex_unlock(&adapter->session_db_cache_lock);
         return NULL;
     }
-    hermes_state_db_t *db = NULL;
+    slermes_state_db_t *db = NULL;
     for (int i = 0; i < adapter->session_db_count; i++) {
         if (strcmp(adapter->session_dbs[i].home, home) == 0) { db = adapter->session_dbs[i].db; break; }
     }
     if (!db && adapter->session_db_count < APIS_MAX_CACHED_DBS) {
         char path[1024];
         snprintf(path, sizeof(path), "%s/state.db", home);
-        db = hermes_state_db_open(path);
+        db = slermes_state_db_open(path);
         if (db) {
             int i = adapter->session_db_count++;
             snprintf(adapter->session_dbs[i].home, sizeof(adapter->session_dbs[i].home),
@@ -1188,11 +1188,11 @@ hermes_state_db_t *apisg_open_and_cache_session_db(api_server_adapter_t *adapter
 
 /* PoP: apisg_close_cached_session_dbs @ gateway/platforms/api_server.py:_close_cached_session_dbs */
 void apisg_close_cached_session_dbs(api_server_adapter_t *adapter) {
-    extern __attribute__((weak)) void hermes_state_db_close(hermes_state_db_t *db);
+    extern __attribute__((weak)) void slermes_state_db_close(slermes_state_db_t *db);
     pthread_mutex_lock(&adapter->session_db_cache_lock);
     adapter->session_db_cache_closed = true;
     int n = adapter->session_db_count;
-    hermes_state_db_t *cached[APIS_MAX_CACHED_DBS];
+    slermes_state_db_t *cached[APIS_MAX_CACHED_DBS];
     for (int i = 0; i < n; i++) cached[i] = adapter->session_dbs[i].db;
     adapter->session_db_count = 0;
     memset(adapter->session_dbs, 0, sizeof(adapter->session_dbs));
@@ -1200,17 +1200,17 @@ void apisg_close_cached_session_dbs(api_server_adapter_t *adapter) {
     /* The explicitly-wired override handle is owned by its setter — skip it. */
     for (int i = 0; i < n; i++) {
         if (cached[i] && cached[i] != adapter->session_db_override &&
-            hermes_state_db_close)
-            hermes_state_db_close(cached[i]);
+            slermes_state_db_close)
+            slermes_state_db_close(cached[i]);
     }
 }
 
 /* PoP: apisg_ensure_session_db @ gateway/platforms/api_server.py:_ensure_session_db */
-hermes_state_db_t *apisg_ensure_session_db(api_server_adapter_t *adapter) {
+slermes_state_db_t *apisg_ensure_session_db(api_server_adapter_t *adapter) {
     /* Explicit override (tests / manual wiring) wins. */
     if (adapter->session_db_override)
         return adapter->session_db_override;
-    const char *home = get_hermes_home();
+    const char *home = get_slermes_home();
     if (!home || !*home) {
         fprintf(stderr, "[api_server] SessionDB unavailable for API server\n");
         return NULL;
@@ -1221,15 +1221,15 @@ hermes_state_db_t *apisg_ensure_session_db(api_server_adapter_t *adapter) {
 /* api_server.py:_ensure_session_db_async — see note below. */
 /* PoP: apisg_ensure_session_db_async @ gateway/platforms/api_server.py:_ensure_session_db_async */
 /* cache/single-flight gate applies synchronously. */
-hermes_state_db_t *apisg_ensure_session_db_async(api_server_adapter_t *adapter) {
+slermes_state_db_t *apisg_ensure_session_db_async(api_server_adapter_t *adapter) {
     if (adapter->session_db_override)
         return adapter->session_db_override;
-    const char *home = get_hermes_home();
+    const char *home = get_slermes_home();
     if (!home || !*home) return NULL;
     pthread_mutex_lock(&adapter->session_db_cache_lock);
     for (int i = 0; i < adapter->session_db_count; i++) {
         if (strcmp(adapter->session_dbs[i].home, home) == 0) {
-            hermes_state_db_t *cached = adapter->session_dbs[i].db;
+            slermes_state_db_t *cached = adapter->session_dbs[i].db;
             pthread_mutex_unlock(&adapter->session_db_cache_lock);
             return cached;
         }
@@ -1541,12 +1541,12 @@ bool apisg_persist_session_runtime_lock(api_server_adapter_t *adapter,
         free(model); free(provider);
         return false;
     }
-    hermes_state_db_t *db = apisg_ensure_session_db(adapter);
+    slermes_state_db_t *db = apisg_ensure_session_db(adapter);
     if (!db) { free(model); free(provider); return false; }
     const json_t *mo = json_obj_get(runtime_request, "model_options");
     const char *rs = json_get_str(runtime_request, "route_source", "");
     char *lock_key = json_serialize(mo && json_is_object(mo) ? mo : json_object());
-    hermes_state_update_session_runtime_lock(db, session_id,
+    slermes_state_update_session_runtime_lock(db, session_id,
                                              (provider && *provider) ? provider : NULL,
                                              (model && *model) ? model : NULL,
                                              lock_key ? lock_key : "{}");
@@ -1713,11 +1713,11 @@ char *apisg_normalize_session_source(const char *value) {
     char text[128];
     apisg_strip_lower(value, text, sizeof(text));
     static const char *const allowed[] = {
-        "api_server", "hermes_browser", "browser", "cli", "telegram",
+        "api_server", "slermes_browser", "browser", "cli", "telegram",
         "discord", "slack", "desktop", "dashboard"};
     for (size_t i = 0; i < sizeof(allowed) / sizeof(allowed[0]); i++) {
         if (strcmp(text, allowed[i]) == 0) {
-            if (strcmp(text, "browser") == 0) return strdup("hermes_browser");
+            if (strcmp(text, "browser") == 0) return strdup("slermes_browser");
             return strdup(text);
         }
     }
@@ -1898,7 +1898,7 @@ bca_store_t *apisg_artifact_store_for(api_server_adapter_t *adapter,
     }
     /* Profile-scoped controlled root so artifacts never escape the profile
      * boundary; stores are cached BY RESOLVED PROFILE. */
-    const char *home = get_hermes_home();
+    const char *home = get_slermes_home();
     char root[1200];
     int n = snprintf(root, sizeof(root), "%s/artifacts/browser-control", home ? home : ".");
     if (n <= 0 || (size_t)n >= sizeof(root)) {
@@ -2018,7 +2018,7 @@ int apisg_handle_browser_control_register(api_server_adapter_t *adapter, int cli
         json_free(payload);
         return 400;
     }
-    hermes_state_db_t *db = apisg_ensure_session_db_async(adapter);
+    slermes_state_db_t *db = apisg_ensure_session_db_async(adapter);
     if (!db) {
         json_t *err = apisg_openai_error("Session database unavailable.", NULL, NULL,
                                          "session_db_unavailable");
@@ -2030,7 +2030,7 @@ int apisg_handle_browser_control_register(api_server_adapter_t *adapter, int cli
     }
     json_t *session = NULL;
     {
-        char *raw = hermes_state_get_session(db, session_id);
+        char *raw = slermes_state_get_session(db, session_id);
         if (raw) {
             session = json_parse(raw, NULL);
             free(raw);
@@ -2048,7 +2048,7 @@ int apisg_handle_browser_control_register(api_server_adapter_t *adapter, int cli
     }
     json_free(session);
 
-    const char *profile = getenv("HERMES_PROFILE");
+    const char *profile = getenv("SLERMES_PROFILE");
     if (!profile || !*profile) profile = "default";
     size_t caps_n = 0;
     char **caps = bcb_filter_browser_control_capabilities(
@@ -2256,7 +2256,7 @@ int apisg_handle_artifact_upload(api_server_adapter_t *adapter, int client_fd,
         free(s); json_free(err);
         return 403;
     }
-    const char *profile = getenv("HERMES_PROFILE");
+    const char *profile = getenv("SLERMES_PROFILE");
     if (!profile || !*profile) profile = "default";
     char *principal = apisg_derive_browser_control_principal(adapter, profile);
     bca_rate_limiter_t *limiter = apisg_artifact_limiter(adapter);
@@ -2361,7 +2361,7 @@ int apisg_handle_artifact_download(api_server_adapter_t *adapter, int client_fd,
         free(s); json_free(err);
         return 403;
     }
-    const char *profile = getenv("HERMES_PROFILE");
+    const char *profile = getenv("SLERMES_PROFILE");
     if (!profile || !*profile) profile = "default";
     char *principal = apisg_derive_browser_control_principal(adapter, profile);
     bca_rate_limiter_t *limiter = apisg_artifact_limiter(adapter);
@@ -2490,14 +2490,14 @@ json_t *apisg_read_json_body(const char *raw_body, int *err_status) {
 /* PoP: apisg_get_existing_session_or_404 @ gateway/platforms/api_server.py:_get_existing_session_or_404 */
 json_t *apisg_get_existing_session_or_404(api_server_adapter_t *adapter,
                                           const char *session_id, int *err_status) {
-    hermes_state_db_t *db = apisg_ensure_session_db_async(adapter);
+    slermes_state_db_t *db = apisg_ensure_session_db_async(adapter);
     if (!db) {
         if (err_status) *err_status = 503;
         return NULL;
     }
     json_t *session = NULL;
     {
-        char *raw = hermes_state_get_session(db, session_id);
+        char *raw = slermes_state_get_session(db, session_id);
         if (raw) {
             session = json_parse(raw, NULL);
             free(raw);
@@ -2514,11 +2514,11 @@ json_t *apisg_get_existing_session_or_404(api_server_adapter_t *adapter,
 /* PoP: apisg_conversation_history_for_session @ gateway/platforms/api_server.py:_conversation_history_for_session */
 json_t *apisg_conversation_history_for_session(api_server_adapter_t *adapter,
                                                const char *session_id) {
-    hermes_state_db_t *db = apisg_ensure_session_db_async(adapter);
+    slermes_state_db_t *db = apisg_ensure_session_db_async(adapter);
     if (!db) return json_array();
     json_t *history = NULL;
     {
-        char *raw = hermes_state_get_messages_as_conversation(db, session_id, true);
+        char *raw = slermes_state_get_messages_as_conversation(db, session_id, true);
         if (raw) {
             history = json_parse(raw, NULL);
             free(raw);
@@ -2650,10 +2650,10 @@ int apisg_write_sse_chat_completion(api_server_adapter_t *adapter, int client_fd
     size_t hlen = strlen(head);
     if (session_id && *session_id)
         hlen += (size_t)snprintf(head + hlen, sizeof(head) - hlen,
-                                 "X-Hermes-Session-Id: %s\r\n", session_id);
+                                 "X-Slermes-Session-Id: %s\r\n", session_id);
     if (gateway_session_key && *gateway_session_key)
         hlen += (size_t)snprintf(head + hlen, sizeof(head) - hlen,
-                                 "X-Hermes-Session-Key: %s\r\n", gateway_session_key);
+                                 "X-Slermes-Session-Key: %s\r\n", gateway_session_key);
     snprintf(head + hlen, sizeof(head) - hlen, "\r\n");
     apisg_write_fd(client_fd, head, strlen(head));
 
@@ -2725,7 +2725,7 @@ int apisg_write_sse_chat_completion(api_server_adapter_t *adapter, int client_fd
         const char *event_name = NULL;
         const char *payload_text = delta_item;
         if (strncmp(delta_item, "__tool_progress__\t", 18) == 0) {
-            event_name = "hermes.tool.progress";
+            event_name = "slermes.tool.progress";
             payload_text = delta_item + 18;
         }
         json_t *chunk = json_object();
@@ -2794,7 +2794,7 @@ json_t *apisg_set_run_status(api_server_adapter_t *adapter, const char *run_id,
     }
     pthread_mutex_unlock(&adapter->run_lock);
     json_t *out = json_object();
-    json_set(out, "object", json_string("hermes.run"));
+    json_set(out, "object", json_string("slermes.run"));
     json_set(out, "run_id", json_string(run_id));
     json_set(out, "status", json_string(status));
     json_set(out, "updated_at", json_number(now));
@@ -3211,7 +3211,7 @@ int apisg_handle_steer_run(api_server_adapter_t *adapter, int client_fd,
         json_free(ev);
     }
     json_t *resp = json_object();
-    json_set(resp, "object", json_string("hermes.run.steer"));
+    json_set(resp, "object", json_string("slermes.run.steer"));
     json_set(resp, "run_id", json_string(run_id));
     json_set(resp, "accepted", json_bool(true));
     char *s = json_serialize(resp);
@@ -3300,7 +3300,7 @@ int apisg_handle_session_model_lock(api_server_adapter_t *adapter, int client_fd
         json_get_str(runtime_request, "route_source", "raw_request"), "accepted");
     json_free(runtime_in);
     json_t *resp = json_object();
-    json_set(resp, "object", json_string("hermes.session.model_lock"));
+    json_set(resp, "object", json_string("slermes.session.model_lock"));
     json_set(resp, "session_id", json_string(session_id));
     json_set(resp, "runtime", runtime);
     char *s = json_serialize(resp);
@@ -3517,10 +3517,10 @@ int apisg_write_sse_responses(
                                    "X-Accel-Buffering: no\r\n");
     if (session_id && *session_id)
         hlen += (size_t)snprintf(head + hlen, sizeof(head) - hlen,
-                                 "X-Hermes-Session-Id: %s\r\n", session_id);
+                                 "X-Slermes-Session-Id: %s\r\n", session_id);
     if (gateway_session_key && *gateway_session_key)
         hlen += (size_t)snprintf(head + hlen, sizeof(head) - hlen,
-                                 "X-Hermes-Session-Key: %s\r\n", gateway_session_key);
+                                 "X-Slermes-Session-Key: %s\r\n", gateway_session_key);
     snprintf(head + hlen, sizeof(head) - hlen, "\r\n");
     apisg_write_fd(client_fd, head, strlen(head));
 
@@ -3944,7 +3944,7 @@ static int as79_bool_field(const json_t *fx, const char *key) {
     return v && v->type == JSON_BOOL && v->bool_val;
 }
 
-/* PoP: as79_approval_choices_json @ hermes_cli/api_server.py:_approval_event_choices
+/* PoP: as79_approval_choices_json @ slermes_cli/api_server.py:_approval_event_choices
  * fx = {smart_denied:bool, allow_session:bool, allow_permanent:bool} */
 char *as79_approval_choices_json(const json_t *fx) {
     int smart_denied = as79_bool_field(fx, "smart_denied");

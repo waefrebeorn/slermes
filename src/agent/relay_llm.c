@@ -29,7 +29,7 @@
 #include <string.h>
 #include <ctype.h>
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 
 /* ── module constants ─────────────────────────────────────────────────── */
 
@@ -460,7 +460,7 @@ json_t *relay_llm_codec_round_trip_request_body(const json_t *backend_codec,
         return baseline;
     }
     free(codec);
-    hermes_log(LOG_WARNING, "relay_llm",
+    slermes_log(LOG_WARNING, "relay_llm",
                "NeMo Relay request codec baseline unavailable in the C port; ignoring request rewrites");
     return NULL;
 }
@@ -514,13 +514,13 @@ bool relay_llm_logical_parent(relay_runtime_t *runtime,
     relay_handle_t handle = relay_turn_get_logical_call(turn, request_id);
     if (!handle) {
         /* scope.push(LOGICAL_LLM_SCOPE, Function, handle=parent, input={},
-         * metadata={schema, instance, hermes.call_role}) inside the session. */
+         * metadata={schema, instance, slermes.call_role}) inside the session. */
         relay_backend_t be;
         if (!relay_runtime_backend_snapshot(&be) || !be.scope_push) return false;
         const char *call_role = metadata ? json_get_str(metadata, "call_role", "primary") : "primary";
         char meta[1024];
         snprintf(meta, sizeof meta,
-                 "{\"%s\":\"%s\",\"%s\":\"%s\",\"hermes.call_role\":\"%s\"}",
+                 "{\"%s\":\"%s\",\"%s\":\"%s\",\"slermes.call_role\":\"%s\"}",
                  RELAY_RUNTIME_SCHEMA_KEY, RELAY_RUNTIME_SCHEMA_VERSION,
                  RELAY_RUNTIME_INSTANCE_KEY, relay_runtime_id(runtime),
                  call_role ? call_role : "primary");
@@ -595,8 +595,8 @@ void relay_llm_complete_logical(relay_turn_t *turn,
         !arg.ok) {
         /* Python logs a warning and retains the handle for turn finalization;
          * the provider result is authoritative. */
-        hermes_log(LOG_WARNING, "relay_llm",
-                   "Hermes Relay logical LLM finalization failed; retaining handle");
+        slermes_log(LOG_WARNING, "relay_llm",
+                   "Slermes Relay logical LLM finalization failed; retaining handle");
         return;
     }
     if (relay_turn_get_logical_call(turn, request_id) == handle)
@@ -623,7 +623,7 @@ bool relay_llm_recover_successful_callback(json_t **raw_response,
     if (callback_error_kind) return false;        /* callback_error is not None */
     if (!json_obj_get(*raw_response, "value")) return false;
 
-    hermes_log(LOG_WARNING, "relay_llm",
+    slermes_log(LOG_WARNING, "relay_llm",
                "NeMo Relay LLM post-processing failed after provider success; returning the provider response");
     if (!defer_logical_completion)
         relay_llm_complete_logical(logical_turn, logical_handle,
@@ -772,7 +772,7 @@ static json_t *rl_execute_impl(const json_t *request_json,
                 cb_kind, "callback failed")) {
             /* Python raises the callback error. C surfaces it as NULL with a
              * log; the caller's own callback owns the failure state. */
-            hermes_log(LOG_WARNING, "relay_llm",
+            slermes_log(LOG_WARNING, "relay_llm",
                        "Relay wrapped callback error: %s", cb_kind);
             free(exec_arg.out_result);
             free(relay_request_json); free(meta_str); free(codec_name);

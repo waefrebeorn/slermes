@@ -4,7 +4,7 @@
  * PoP: w6_buildcompil_8eb661_linux_defaults @ pm/build_compilers.py:_linux_defaults
  * PoP: w6_buildcompil_8eb661_pinned_build_defaults @ pm/build_compilers.py:pinned_build_defaults
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>

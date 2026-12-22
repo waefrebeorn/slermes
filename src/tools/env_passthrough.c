@@ -3,12 +3,12 @@
  *
  * Environment variable passthrough registry. Manages a session-scoped allowlist
  * of environment variables that pass through to sandboxed execution environments.
- * Hermes provider credentials are blocked to prevent credential exfiltration.
+ * Slermes provider credentials are blocked to prevent credential exfiltration.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "env_passthrough.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "secret_common.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,13 +27,13 @@ extern json_t *secret_scope_current_secret_scope(void);
 static char **_config_passthrough = NULL;
 static int   _config_passthrough_count = -1;   /* -1 => not yet loaded */
 
-int cli_tools_env_passthrough__is_hermes_provider_credential(const char *name);
+int cli_tools_env_passthrough__is_slermes_provider_credential(const char *name);
 
 /* PoP: cli_tools_env_passthrough__load_config_passthrough @ tools/env_passthrough.py:_load_config_passthrough */
 /* Load tools.env_passthrough (terminal.env_passthrough) from config.yaml,
- * filtering out Hermes-managed provider credentials, and cache the result.
+ * filtering out Slermes-managed provider credentials, and cache the result.
  * Returns the cached array via *out and count via *out_count. */
-/* PoP: cli_tools_env_passthrough__load_config_passthrough @ hermes_cli/web_git.py:_gh */
+/* PoP: cli_tools_env_passthrough__load_config_passthrough @ slermes_cli/web_git.py:_gh */
 void cli_tools_env_passthrough__load_config_passthrough(char ***out, int *out_count)
 {
     if (out) *out = NULL;
@@ -48,9 +48,9 @@ void cli_tools_env_passthrough__load_config_passthrough(char ***out, int *out_co
     char **result = NULL;
     int rcount = 0, rcap = 0;
 
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    if (hermes_config_load(&cfg, NULL)) {
+    if (slermes_config_load(&cfg, NULL)) {
         const char *raw = cfg.terminal.env_passthrough;
         if (raw && raw[0]) {
             char *buf = strdup(raw);
@@ -61,10 +61,10 @@ void cli_tools_env_passthrough__load_config_passthrough(char ***out, int *out_co
                 size_t l = strlen(tok);
                 while (l > 0 && (tok[l-1]==' '||tok[l-1]=='\t'||tok[l-1]=='\n'||tok[l-1]=='\r')) tok[--l]='\0';
                 if (l == 0) continue;
-                /* Refuse Hermes-managed provider credentials (GHSA-rhgp-j443-p4rf). */
-                if (cli_tools_env_passthrough__is_hermes_provider_credential(tok)) {
-                    hermes_log(LOG_WARNING, "env_passthrough",
-                        "refusing to register Hermes provider credential from config: %s", tok);
+                /* Refuse Slermes-managed provider credentials (GHSA-rhgp-j443-p4rf). */
+                if (cli_tools_env_passthrough__is_slermes_provider_credential(tok)) {
+                    slermes_log(LOG_WARNING, "env_passthrough",
+                        "refusing to register Slermes provider credential from config: %s", tok);
                     continue;
                 }
                 /* dedupe */
@@ -99,13 +99,13 @@ void cli_tools_env_passthrough__get_allowed(char ***out, int *out_count)
     env_passthrough_get_all(out, out_count);
 }
 
-/* PoP: cli_tools_env_passthrough__is_hermes_provider_credential @ tools/env_passthrough.py:_is_hermes_provider_credential */
+/* PoP: cli_tools_env_passthrough__is_slermes_provider_credential @ tools/env_passthrough.py:_is_slermes_provider_credential */
 
-/* Port of Python tools/env_passthrough.py:_is_hermes_provider_credential */
-/* True if name is a Hermes-managed provider credential per the blocklist. */
+/* Port of Python tools/env_passthrough.py:_is_slermes_provider_credential */
+/* True if name is a Slermes-managed provider credential per the blocklist. */
 /* Skill-declared required_environment_variables must not override this list */
 /* (GHSA-rhgp-j443-p4rf — credential exfiltration via sandbox passthrough). */
-int cli_tools_env_passthrough__is_hermes_provider_credential(const char *name)
+int cli_tools_env_passthrough__is_slermes_provider_credential(const char *name)
 {
     if (!name || !*name) return 0;
 
@@ -149,12 +149,12 @@ json_t *cli_tools_env_passthrough_register_env_passthrough(const char **names, i
         trimmed[len] = '\0';
 
         if (env_passthrough_is_blocked(trimmed)) {
-            hermes_log(LOG_WARNING, "env_passthrough",
-                "Refusing to register Hermes provider credential %s (blocked)", trimmed);
+            slermes_log(LOG_WARNING, "env_passthrough",
+                "Refusing to register Slermes provider credential %s (blocked)", trimmed);
             continue;
         }
         env_passthrough_register(trimmed);
-        hermes_log(LOG_DEBUG, "env_passthrough", "Registered %s", trimmed);
+        slermes_log(LOG_DEBUG, "env_passthrough", "Registered %s", trimmed);
     }
     /* Names that did not end up in the allowed set: blocked credentials, and (matching the reference's
      * `n not in _get_allowed()` filter) anything the registry itself declined. */
@@ -212,7 +212,7 @@ void cli_tools_env_passthrough_get_all_passthrough(char ***out, int *out_count)
 void cli_tools_env_passthrough_clear_env_passthrough(void)
 {
     env_passthrough_clear();
-    hermes_log(LOG_DEBUG, "env_passthrough", "Session allowlist cleared");
+    slermes_log(LOG_DEBUG, "env_passthrough", "Session allowlist cleared");
 }
 
 /* PoP: cli_tools_env_passthrough_resolve_passthrough_value @ tools/env_passthrough.py:resolve_passthrough_value */

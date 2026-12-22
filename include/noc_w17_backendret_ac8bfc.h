@@ -1,9 +1,9 @@
 #ifndef NOC_W17_BACKENDRET_AC8BFC_H
 #define NOC_W17_BACKENDRET_AC8BFC_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Faithful C11 port of hermes_cli/backend_retirement.py (gate w17_backendret_ac8bfc).
+/* Faithful C11 port of slermes_cli/backend_retirement.py (gate w17_backendret_ac8bfc).
  * RetirementFence's private state is injected as explicit arguments so each
  * method can be exercised deterministically (no threads, no wall clock, no
  * random tokens) by the differential oracle. */

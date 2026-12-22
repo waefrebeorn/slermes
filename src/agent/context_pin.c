@@ -1,5 +1,5 @@
 /*
- * context_pin.c — C home for upstream Hermes agent/context_pin.py.
+ * context_pin.c — C home for upstream Slermes agent/context_pin.py.
  * PoP: w6_contextpin_633375_is_context_pinned @ agent/context_pin.py:is_context_pinned
  * PoP: w6_contextpin_633375_context_pin_suffix @ agent/context_pin.py:context_pin_suffix
  * PoP: w6_contextpin_633375_context_window_marker @ agent/context_pin.py:context_window_marker
@@ -7,7 +7,7 @@
  */
 #include "noc_w6_contextpin_633375.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

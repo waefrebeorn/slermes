@@ -2,9 +2,9 @@
  * tool_output.c — Configurable tool-output truncation limits.
  * Port of Python tools/tool_output_limits.py.
  *
- * Reads from HERMES_TOOL_OUTPUT_* env vars. Falls back to hardcoded defaults.
+ * Reads from SLERMES_TOOL_OUTPUT_* env vars. Falls back to hardcoded defaults.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "tool_output.h"
@@ -40,11 +40,11 @@ static int read_env_int(const char *name, int default_val) {
 
 static void tool_output_ensure_cache(void) {
     if (g_cache_initialized) return;
-    g_cached_max_bytes = read_env_int("HERMES_TOOL_OUTPUT_MAX_BYTES",
+    g_cached_max_bytes = read_env_int("SLERMES_TOOL_OUTPUT_MAX_BYTES",
                                        TOOL_OUTPUT_DEFAULT_MAX_BYTES);
-    g_cached_max_lines = read_env_int("HERMES_TOOL_OUTPUT_MAX_LINES",
+    g_cached_max_lines = read_env_int("SLERMES_TOOL_OUTPUT_MAX_LINES",
                                        TOOL_OUTPUT_DEFAULT_MAX_LINES);
-    g_cached_max_line_length = read_env_int("HERMES_TOOL_OUTPUT_MAX_LINE_LENGTH",
+    g_cached_max_line_length = read_env_int("SLERMES_TOOL_OUTPUT_MAX_LINE_LENGTH",
                                              TOOL_OUTPUT_DEFAULT_MAX_LINE_LENGTH);
     g_cache_initialized = true;
 }

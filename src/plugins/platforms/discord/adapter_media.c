@@ -1,5 +1,5 @@
 /*
- * adapter_media.c - real C11 port of the pure media helpers in upstream Hermes
+ * adapter_media.c - real C11 port of the pure media helpers in upstream Slermes
  *   plugins/platforms/discord/adapter_media.py.
  * The async send paths (aiohttp, discord.py, ffmpeg) stay in Python; what is ported is the
  * Ogg/Opus duration reader, the attachment-cap policy and the oversized-upload preflight.
@@ -9,7 +9,7 @@
  * PoP: w19_adaptermed_c40d0e_oversized @ plugins/platforms/discord/adapter_media.py:_reject_oversized_upload
  * PoP: w19_adaptermed_c40d0e_reply_count @ plugins/platforms/discord/adapter_media.py:reply_message_count
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_adaptermed_c40d0e.h"
 #include <stdio.h>
 #include <stdlib.h>

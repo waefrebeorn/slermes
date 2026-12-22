@@ -7,11 +7,11 @@
 
 const int ONB_MAX_PICKS = 4;
 const int ONB_MAX_LABEL = 32;
-const char *const ONB_FIXED_ID = "hermes";
+const char *const ONB_FIXED_ID = "slermes";
 
 const onboarding_task_t ONB_TASKS[] = {
-    { "hermes",
-      "Explain how Hermes works",
+    { "slermes",
+      "Explain how Slermes works",
       ONB_GATE_NEVER, "",
       {
         "slermes-agent",
@@ -19,9 +19,9 @@ const onboarding_task_t ONB_TASKS[] = {
         "p5js",
         NULL
     },
-      "build a living page that shows how Hermes works, from the real docs and this install",
+      "build a living page that shows how Slermes works, from the real docs and this install",
       {
-        "Read https://hermes-agent.nousresearch.com/docs/llms.txt once with web_extract. Open a page only to check a fact you show.",
+        "Read https://slermes-agent.nousresearch.com/docs/llms.txt once with web_extract. Open a page only to check a fact you show.",
         "Read this install: the model, how many skills are installed, the connected apps, and what this chat did (tools called, skills loaded, their name and picks).",
         "Within a minute, open it in the preview pane with the title, those facts and three screen headings. Then fill one screen at a time.",
         "Screen 1, the agent loop: a pulse runs model, tool, result, back to the model, labelled with the tools this chat called.",
@@ -29,7 +29,7 @@ const onboarding_task_t ONB_TASKS[] = {
         "Screen 3, out in the world: cron jobs, connectors and messaging, one example each built on their apps.",
         NULL
     },
-      "One HTML file in ~/hermes-first-task/, three screens that each fill the pane with one animated graphic; open in the preview pane.",
+      "One HTML file in ~/slermes-first-task/, three screens that each fill the pane with one animated graphic; open in the preview pane.",
       "Every name and number comes from the docs or this install. A few short lines per screen.",
       "All three screens move and show real facts, and you said where the file is." },
     { "games",
@@ -79,12 +79,12 @@ const onboarding_task_t ONB_TASKS[] = {
         "Drive the open Blender with its mcp__blender__* tools. Never run Blender from the terminal.",
         "If Blender is not connected (no tools, or get_objects_summary fails), this is a first run: open https://www.blender.org/lab/mcp-server/ in the preview pane and walk them through it in a short list: Blender 5.1 or newer open; drag the page's Drag and Drop into Blender button into Blender twice (the first adds the Blender Lab repository, the second installs the add-on); allow Online access; start the MCP bridge on port 9876. Check again each time they say done.",
         "Offer three scene ideas in one clarify: two that fit them, one that shows off this machine.",
-        "First capture their Blender window with get_screenshot_of_window_as_image, copy the image it saved over preview.png and open that in the preview pane, so they watch Hermes work. Then build it in a new scene named Hermes, in camera view, in four calls they can watch: ground and camera, main objects, materials and light, framing. After each, capture the window over preview.png again; the pane reloads it.",
+        "First capture their Blender window with get_screenshot_of_window_as_image, copy the image it saved over preview.png and open that in the preview pane, so they watch Slermes work. Then build it in a new scene named Slermes, in camera view, in four calls they can watch: ground and camera, main objects, materials and light, framing. After each, capture the window over preview.png again; the pane reloads it.",
         "Render one 1280x720 EEVEE still with render_viewport_to_path, copy the filepath it returns to render.png and open it in the pane. Look at it before you call it done: lit, not black, framed. Fix and re-render once at most.",
         "Save only the new scene with bpy.data.libraries.write as scene.blend, and the code as scene.py.",
         NULL
     },
-      "scene.blend, scene.py, preview.png and render.png in ~/hermes-first-task/; the render open in the preview pane.",
+      "scene.blend, scene.py, preview.png and render.png in ~/slermes-first-task/; the render open in the preview pane.",
       "Made in their open Blender, never headless, never a placeholder.",
       "The final still is shown and you named the files. Next-step idea: a turntable video or a GPU Cycles render." },
     { "brief",
@@ -102,7 +102,7 @@ const onboarding_task_t ONB_TASKS[] = {
         "Offer a morning cron job that sends the brief. Schedule it only on yes.",
         NULL
     },
-      "One designed HTML page in ~/hermes-first-task/, open in the preview pane.",
+      "One designed HTML page in ~/slermes-first-task/, open in the preview pane.",
       "Every item comes from a connected app and says which one. Nothing invented.",
       "The brief is shown and the morning job is set up or declined." },
     { "week",
@@ -121,7 +121,7 @@ const onboarding_task_t ONB_TASKS[] = {
         "End with a short plan for next week built from the open loops.",
         NULL
     },
-      "One designed HTML page in ~/hermes-first-task/, open in the preview pane.",
+      "One designed HTML page in ~/slermes-first-task/, open in the preview pane.",
       "Every item comes from a connected app and says which one. Nothing invented.",
       "The page is shown with all five parts filled from real data." },
     { "mac",
@@ -158,7 +158,7 @@ const onboarding_task_t ONB_TASKS[] = {
         "Show the index page.",
         NULL
     },
-      "Four Markdown pages in ~/hermes-first-task/wiki/, unless they ask for their notes folder.",
+      "Four Markdown pages in ~/slermes-first-task/wiki/, unless they ask for their notes folder.",
       "Only what their notes say. Every link resolves.",
       "The four pages exist, the links work and the index is shown." },
     { "explain",
@@ -178,7 +178,7 @@ const onboarding_task_t ONB_TASKS[] = {
         "Research it with citations (load arxiv for a technical topic), then write short sections around the figure. End on the most surprising thing you found.",
         NULL
     },
-      "One HTML file in ~/hermes-first-task/, open in the preview pane, sources at the end.",
+      "One HTML file in ~/slermes-first-task/, open in the preview pane, sources at the end.",
       "Every claim and every number in the figure is cited. Under 400 words of text.",
       "The figure responds to input and every source is listed." },
     { "youtube",
@@ -198,7 +198,7 @@ const onboarding_task_t ONB_TASKS[] = {
         "Show a first version early, then lay the ideas out visually, with one figure where it helps.",
         NULL
     },
-      "One self-contained HTML file in ~/hermes-first-task/, open in the preview pane; each timestamp links to that moment in the video.",
+      "One self-contained HTML file in ~/slermes-first-task/, open in the preview pane; each timestamp links to that moment in the video.",
       "Designed with claude-design. Quotes are exact words from the transcript.",
       "The page is shown and every idea has its timestamp and quote." },
     { "watch",
@@ -236,7 +236,7 @@ const onboarding_task_t ONB_TASKS[] = {
         "Offer one variation.",
         NULL
     },
-      "One self-contained HTML file in ~/hermes-first-task/, open in the preview pane.",
+      "One self-contained HTML file in ~/slermes-first-task/, open in the preview pane.",
       "Designed with the skills. Real content they gave you, never filler text.",
       "The page is shown and a variation is offered." },
     { "repo",
@@ -256,7 +256,7 @@ const onboarding_task_t ONB_TASKS[] = {
         "Draw the architecture page: the modules, how they connect, where to start reading.",
         NULL
     },
-      "One self-contained HTML file in ~/hermes-first-task/, open in the preview pane.",
+      "One self-contained HTML file in ~/slermes-first-task/, open in the preview pane.",
       "Only modules that are really in the repo, named by their paths.",
       "The page is shown and every box on it maps to a real path." },
     { NULL, NULL, ONB_GATE_NEVER, NULL, { NULL }, NULL, { NULL }, NULL, NULL, NULL }

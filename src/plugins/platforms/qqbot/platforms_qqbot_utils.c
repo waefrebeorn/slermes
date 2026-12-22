@@ -2,7 +2,7 @@
  * port_gateway_platforms_qqbot_utils.c — C port of gateway/platforms/qqbot/utils.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "slermes_identity.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,12 +17,12 @@
 
 /* Port of Python plugins/platforms/qqbot/utils.py:build_user_agent */
 /* Build a descriptive User-Agent string.
- * Format: QQBotAdapter/<qqbot_version> (Python/<py_version>; <os>; Hermes/<hermes_version>)
+ * Format: QQBotAdapter/<qqbot_version> (Python/<py_version>; <os>; Slermes/<slermes_version>)
  * In C, we use the C version string instead of Python version. */
 char *cli_gateway_platforms_qqbot_utils_build_user_agent(void)
 {
-    const char *hermes_version = SLERMES_VERSION;
-    if (!hermes_version) hermes_version = "dev";
+    const char *slermes_version = SLERMES_VERSION;
+    if (!slermes_version) slermes_version = "dev";
 
     /* Detect OS — simplified for C */
     const char *os_name = "linux";
@@ -36,13 +36,13 @@ char *cli_gateway_platforms_qqbot_utils_build_user_agent(void)
     os_name = "unknown";
 #endif
 
-    /* Build: "QQBotAdapter/1.0.0 (C/<hermes_version>; linux; Hermes/0.15.1)" */
-    size_t len = 128 + strlen(QQBOT_VERSION) + strlen(os_name) + strlen(hermes_version);
+    /* Build: "QQBotAdapter/1.0.0 (C/<slermes_version>; linux; Slermes/0.15.1)" */
+    size_t len = 128 + strlen(QQBOT_VERSION) + strlen(os_name) + strlen(slermes_version);
     char *result = (char *)malloc(len);
     if (result) {
         snprintf(result, len,
-                 "QQBotAdapter/%s (C/%s; %s; Hermes/%s)",
-                 QQBOT_VERSION, hermes_version, os_name, hermes_version);
+                 "QQBotAdapter/%s (C/%s; %s; Slermes/%s)",
+                 QQBOT_VERSION, slermes_version, os_name, slermes_version);
     }
     return result ? result : strdup("QQBotAdapter/1.0.0 (unknown)");
 }

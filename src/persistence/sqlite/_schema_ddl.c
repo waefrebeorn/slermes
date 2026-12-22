@@ -1,5 +1,5 @@
 /*
- * _schema_ddl.c — C home for upstream Hermes persistence/sqlite/_schema_ddl.py.
+ * _schema_ddl.c — C home for upstream Slermes persistence/sqlite/_schema_ddl.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: persistence_sqlite__schema_ddl_pending @ persistence/sqlite/_schema_ddl.py:<module>

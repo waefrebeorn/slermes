@@ -1,5 +1,5 @@
 /*
- * provider.c -- real C11 port of the pure half of upstream Hermes
+ * provider.c -- real C11 port of the pure half of upstream Slermes
  *   plugins/browser/browser_use/provider.py (dual-auth config resolution,
  *   request shaping, the managed idempotency-key map and the create_session
  *   record).
@@ -18,7 +18,7 @@
  * plugins/browser/_common.py CloudBrowserProvider and need a live HTTP client,
  * so the caller hands in the scripted response instead.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_provider_2f6167.h"
 
@@ -140,8 +140,8 @@ static json_t *pr6167_config_or_none(const json_t *seams) {
 
 static char *pr6167_selection_error(const char *selection_name, const char *failure) {
     const char *head = "browser is configured to use ";
-    const char *mid = " (set via hermes tools), but ";
-    const char *tail = ". Run 'hermes tools' to change it.";
+    const char *mid = " (set via slermes tools), but ";
+    const char *tail = ". Run 'slermes tools' to change it.";
     size_t len = strlen(head) + strlen(selection_name) + strlen(mid) + strlen(failure) +
                   strlen(tail) + 1;
     char *out = (char *)malloc(len);
@@ -355,9 +355,9 @@ json_t *w20_provider_2f6167_create_session(const json_t *seams, const char *task
     record = json_object();
     {
         size_t n = strlen(task_id ? task_id : "");
-        char *prefix = (char *)malloc(strlen("hermes__") + n + 1);
+        char *prefix = (char *)malloc(strlen("slermes__") + n + 1);
         if (prefix) {
-            snprintf(prefix, strlen("hermes__") + n + 1, "hermes_%s_", task_id ? task_id : "");
+            snprintf(prefix, strlen("slermes__") + n + 1, "slermes_%s_", task_id ? task_id : "");
             json_set(record, "session_name_prefix", json_string(prefix));
             free(prefix);
         }

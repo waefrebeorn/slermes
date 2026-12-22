@@ -1,5 +1,5 @@
 /*
- * session_model.c - real C11 port of upstream Hermes
+ * session_model.c - real C11 port of upstream Slermes
  *   gateway/platforms/session_model.py pure helper(s).
  * PoP: w19_sessionmod_09f8f1_display_base_url @ gateway/platforms/session_model.py:_display_base_url
  * PoP: w19_sessionmod_09f8f1_resolve_settings @ gateway/platforms/session_model.py:_resolve_session_model_settings

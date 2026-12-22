@@ -11,7 +11,7 @@
  * The injected booleans stand in for the results of pm.registry.walk and the
  * filesystem checks; the ordering of guards mirrors the Python source exactly.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <string.h>
 

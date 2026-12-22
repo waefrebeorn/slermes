@@ -1,5 +1,5 @@
 /*
- * telegram_network.c — C11 port of the pure decision core of upstream Hermes
+ * telegram_network.c — C11 port of the pure decision core of upstream Slermes
  * plugins/platforms/telegram/telegram_network.py (gates
  * w33_telegramne_429779_p1 and w33_telegramne_429779_p2).
  *
@@ -25,7 +25,7 @@
  * PoP: w33_telegramne_429779_walk_failed            @ plugins/platforms/telegram/telegram_network.py:_warn_walk_failed
  *
  * Ported here is the value->value core: the SO_KEEPALIVE option set, the
- * HERMES_TELEGRAM_HTTP_* sizing, the platform keepalive count, the Bot API URL
+ * SLERMES_TELEGRAM_HTTP_* sizing, the platform keepalive count, the Bot API URL
  * normaliser and NO_PROXY host list, the classic-key-exchange predicate, the
  * IPv4 fallback sanity filter/cap and its env parser, the retryable-connect
  * classification, the sticky path walk order and its connect-budget split, the
@@ -46,7 +46,7 @@
  * Limits, time.monotonic (elapsed seconds) and the live SSL contexts /
  * httpx.Proxy identity checks (booleans).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w33_telegramne_429779_p1.h"
 #include "noc_w33_telegramne_429779_p2.h"
@@ -476,7 +476,7 @@ json_t *w33_telegramne_429779_env_number(const json_t *in) {
     return out;
 }
 
-/* One HERMES_TELEGRAM_HTTP_* read: cast(env) when it parses, else the default. */
+/* One SLERMES_TELEGRAM_HTTP_* read: cast(env) when it parses, else the default. */
 static double tn_env_value(const json_t *env, const char *key, double def, int as_int) {
     const json_t *v = env ? json_obj_get(env, key) : NULL;
     char *trimmed = tn_trim_dup(v && v->type == JSON_STRING ? v->str_val : "");
@@ -501,15 +501,15 @@ json_t *w33_telegramne_429779_ptb_request_kwargs(const json_t *in) {
     json_t *out = json_object();
 
     json_set(out, "connection_pool_size",
-             json_number(tn_env_value(env, "HERMES_TELEGRAM_HTTP_POOL_SIZE", 512.0, 1)));
+             json_number(tn_env_value(env, "SLERMES_TELEGRAM_HTTP_POOL_SIZE", 512.0, 1)));
     json_set(out, "pool_timeout",
-             json_number(tn_env_value(env, "HERMES_TELEGRAM_HTTP_POOL_TIMEOUT", 8.0, 0)));
+             json_number(tn_env_value(env, "SLERMES_TELEGRAM_HTTP_POOL_TIMEOUT", 8.0, 0)));
     json_set(out, "connect_timeout",
-             json_number(tn_env_value(env, "HERMES_TELEGRAM_HTTP_CONNECT_TIMEOUT", 10.0, 0)));
+             json_number(tn_env_value(env, "SLERMES_TELEGRAM_HTTP_CONNECT_TIMEOUT", 10.0, 0)));
     json_set(out, "read_timeout",
-             json_number(tn_env_value(env, "HERMES_TELEGRAM_HTTP_READ_TIMEOUT", 20.0, 0)));
+             json_number(tn_env_value(env, "SLERMES_TELEGRAM_HTTP_READ_TIMEOUT", 20.0, 0)));
     json_set(out, "write_timeout",
-             json_number(tn_env_value(env, "HERMES_TELEGRAM_HTTP_WRITE_TIMEOUT", 20.0, 0)));
+             json_number(tn_env_value(env, "SLERMES_TELEGRAM_HTTP_WRITE_TIMEOUT", 20.0, 0)));
     json_set(out, "media_write_timeout", json_number(60.0));
     return out;
 }
@@ -1035,7 +1035,7 @@ json_t *w33_telegramne_429779_pool_plan(const json_t *in) {
 
     json_set(out, "kwargs", w33_telegramne_429779_ptb_request_kwargs(in));
     json_set(out, "ips", tn_vec_json(&ips));
-    pool_size = (long long)tn_env_value(tn_obj(in, "env"), "HERMES_TELEGRAM_HTTP_POOL_SIZE", 512.0, 1);
+    pool_size = (long long)tn_env_value(tn_obj(in, "env"), "SLERMES_TELEGRAM_HTTP_POOL_SIZE", 512.0, 1);
     pool_max = (double)pool_size;
 
     if (have_base) {

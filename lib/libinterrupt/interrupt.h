@@ -5,8 +5,8 @@
  * agent session has been interrupted. Thread-safe via pthreads mutex.
  */
 
-#ifndef HERMES_INTERRUPT_H
-#define HERMES_INTERRUPT_H
+#ifndef SLERMES_INTERRUPT_H
+#define SLERMES_INTERRUPT_H
 
 #include <stdbool.h>
 
@@ -42,4 +42,4 @@ int interrupt_count(void);
 }
 #endif
 
-#endif /* HERMES_INTERRUPT_H */
+#endif /* SLERMES_INTERRUPT_H */

@@ -1,6 +1,6 @@
 /*
  * noc_w28_climodelsw_0eb324_p2.h - C surface for upstream
- * hermes_cli/cli_model_switch_mixin.py (gate w28_climodelsw_0eb324_p2).
+ * slermes_cli/cli_model_switch_mixin.py (gate w28_climodelsw_0eb324_p2).
  *
  * The /model picker's pure decision core: the reasoning-effort rows, whether
  * a picked model offers an effort step, the fuzzy row filter, the viewport
@@ -15,7 +15,7 @@
 #define NOC_W28_CLIMODELSW_0EB324_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

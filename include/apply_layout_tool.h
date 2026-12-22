@@ -1,7 +1,7 @@
 /*
  * apply_layout_tool.h — Port of tools/apply_layout_tool.py.
  *
- * Apply a layout preset in the Hermes desktop GUI (desktop_ui toolset).
+ * Apply a layout preset in the Slermes desktop GUI (desktop_ui toolset).
  * Python emits "layout.apply" through the shared desktop_ui bridge; the C
  * port routes the same event through an injectable emit callback so hosts
  * wire the real bridge and oracles drive a fake one. The renderer resolves
@@ -35,7 +35,7 @@ char *apply_layout_schema(void);
 
 /* PoP: _TIMEOUT_NOTE @ tools/apply_layout_tool.py — exposed for hosts. */
 #define APPLY_LAYOUT_TIMEOUT_NOTE \
-    "Layout apply is only available in the Hermes desktop app."
+    "Layout apply is only available in the Slermes desktop app."
 
 #ifdef __cplusplus
 }

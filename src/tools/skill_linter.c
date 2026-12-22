@@ -6,7 +6,7 @@
  */
 
 #include "skill_linter.h"
-#include "hermes_regex.h"
+#include "slermes_regex.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -154,7 +154,7 @@ static bool frontmatter_has_key(const char *content, const char *key)
 }
 
 /* Check if sub_key exists as an indented child of parent_key's block.
- * E.g. does "hermes:" appear under the "metadata:" block? */
+ * E.g. does "slermes:" appear under the "metadata:" block? */
 static bool frontmatter_has_subkey(const char *content, const char *parent_key,
                                    const char *sub_key)
 {
@@ -374,8 +374,8 @@ static size_t check_description(const char *desc, lint_finding_t *out,
 /* PoP: check_metadata_block @ tools/skill_linter.py:_check_metadata_block */
 static size_t check_metadata_block(const char *version, const char *author,
                                    const char *license_s, bool has_metadata,
-                                   bool has_hermes_meta,
-                                   const char *hermes_tags,
+                                   bool has_slermes_meta,
+                                   const char *slermes_tags,
                                    lint_finding_t *out, size_t n, size_t cap)
 {
     if (!version || !*version)
@@ -387,13 +387,13 @@ static size_t check_metadata_block(const char *version, const char *author,
     if (!license_s || !*license_s)
         n = append_finding(out, n, cap, SL_LINT_WARNING, "missing-metadata",
                           "frontmatter is missing 'license'; every peer skill has it.");
-    if (!has_metadata || !has_hermes_meta) {
+    if (!has_metadata || !has_slermes_meta) {
         n = append_finding(out, n, cap, SL_LINT_WARNING, "missing-metadata",
-            "frontmatter is missing metadata.hermes.{tags, related_skills}.");
+            "frontmatter is missing metadata.slermes.{tags, related_skills}.");
     }
-    if (has_hermes_meta && hermes_tags && !*hermes_tags)
+    if (has_slermes_meta && slermes_tags && !*slermes_tags)
         n = append_finding(out, n, cap, SL_LINT_WARNING, "missing-metadata",
-            "metadata.hermes.tags is missing.");
+            "metadata.slermes.tags is missing.");
     return n;
 }
 
@@ -404,13 +404,13 @@ static size_t check_author_caps(const char *author, lint_finding_t *out,
     if (!author || !*author) return n;
     char lower[256];
     lowercpy(author, lower, sizeof(lower));
-    if (strcmp(lower, "hermes") == 0 ||
+    if (strcmp(lower, "slermes") == 0 ||
         strcmp(lower, "agent") == 0 ||
-        strcmp(lower, "hermes agent") == 0) {
-        if (strcmp(author, "Hermes Agent") != 0) {
+        strcmp(lower, "slermes agent") == 0) {
+        if (strcmp(author, "Slermes Agent") != 0) {
             char msg[LINTER_MAX_MSG];
             snprintf(msg, LINTER_MAX_MSG,
-                "author '%s' should be 'Hermes Agent' (proper caps) "
+                "author '%s' should be 'Slermes Agent' (proper caps) "
                 "or a real contributor name.", author);
             n = append_finding(out, n, cap, SL_LINT_WARNING, "author-caps", msg);
         }
@@ -687,9 +687,9 @@ size_t lint_content(const char *content, const char *skill_dir,
 {
     size_t n = 0;
     char name[256], desc[1024], author[256], version[128], license_s[128],
-         platforms[512], meta_hermes[256], tags[512];
+         platforms[512], meta_slermes[256], tags[512];
     name[0] = desc[0] = author[0] = version[0] = license_s[0] =
-        platforms[0] = meta_hermes[0] = tags[0] = '\0';
+        platforms[0] = meta_slermes[0] = tags[0] = '\0';
 
     frontmatter_field(content, "name", name, sizeof(name));
     frontmatter_field(content, "description", desc, sizeof(desc));
@@ -698,8 +698,8 @@ size_t lint_content(const char *content, const char *skill_dir,
     frontmatter_field(content, "license", license_s, sizeof(license_s));
     frontmatter_field(content, "platforms", platforms, sizeof(platforms));
     bool has_metadata = frontmatter_has_key(content, "metadata");
-    bool has_hermes_meta = frontmatter_has_subkey(content, "metadata", "hermes");
-    /* metadata.hermes.tags — simple: look for "tags:" inside metadata block */
+    bool has_slermes_meta = frontmatter_has_subkey(content, "metadata", "slermes");
+    /* metadata.slermes.tags — simple: look for "tags:" inside metadata block */
     frontmatter_field(content, "tags", tags, sizeof(tags));
 
     const char *body = content;
@@ -719,7 +719,7 @@ size_t lint_content(const char *content, const char *skill_dir,
         author[0] ? author : NULL,
         license_s[0] ? license_s : NULL,
         has_metadata,
-        has_hermes_meta,
+        has_slermes_meta,
         tags,
         out, n, cap);
     n = check_author_caps(author, out, n, cap);

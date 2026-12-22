@@ -11,8 +11,8 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
-/* Opaque GatewayRunner handle (defined in hermes_gateway_runner.h). */
+#include "slermes_json.h"
+/* Opaque GatewayRunner handle (defined in slermes_gateway_runner.h). */
 typedef struct GatewayRunner GatewayRunner;
 
 #ifdef __cplusplus

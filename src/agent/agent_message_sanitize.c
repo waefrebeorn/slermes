@@ -10,14 +10,14 @@
  *   3. Secret redaction                   (slermes_redact)
  */
 
-#include "hermes_core_types.h"
-#include "hermes_think_scrubber.h"
+#include "slermes_core_types.h"
+#include "slermes_think_scrubber.h"
 #include <string.h>
 #include <ctype.h>
 #include <stdlib.h>
 
 #include "slermes_redact.h"
-#include "hermes_sanitize.h"
+#include "slermes_sanitize.h"
 
 /* ================================================================
  *  Think Block Stripping (non-streaming)
@@ -489,7 +489,7 @@ char *strip_think_blocks(const char *text) {
 }
 
 /* ================================================================
- *  Public API: hermes_message_sanitize
+ *  Public API: slermes_message_sanitize
  * ================================================================ */
 
 /* Sanitize a single assistant message:
@@ -500,7 +500,7 @@ char *strip_think_blocks(const char *text) {
  * Returns true on success (always succeeds, even if no changes needed).
  * Returns false only if allocation fails for ALL fields.
  */
-bool hermes_message_sanitize(message_t *msg) {
+bool slermes_message_sanitize(message_t *msg) {
     if (!msg) return false;
     bool any_ok = false;
 

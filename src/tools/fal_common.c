@@ -2,7 +2,7 @@
  * port_tools_fal_common.c — C port of tools/fal_common.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libhttp/http.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,7 +16,7 @@
  * exists for API parity only and correctly does nothing. */
 void *cli_tools_fal_common_import_fal_client(void)
 {
-    hermes_log(LOG_DEBUG, "port", "fal_common: import_fal_client (no Python SDK in C runtime)");
+    slermes_log(LOG_DEBUG, "port", "fal_common: import_fal_client (no Python SDK in C runtime)");
     return NULL;
 }
 
@@ -27,7 +27,7 @@ void *cli_tools_fal_common_import_fal_client(void)
 char *cli_tools_fal_common__normalize_fal_queue_url_format(const char *queue_run_origin)
 {
     if (!queue_run_origin || !queue_run_origin[0]) {
-        hermes_log(LOG_WARNING, "port",
+        slermes_log(LOG_WARNING, "port",
                    "fal_common: empty queue_run_origin");
         return NULL;
     }
@@ -45,7 +45,7 @@ char *cli_tools_fal_common__normalize_fal_queue_url_format(const char *queue_run
     while (len > 0 && p[len - 1] == '/') len--;
 
     if (len == 0) {
-        hermes_log(LOG_WARNING, "port",
+        slermes_log(LOG_WARNING, "port",
                    "fal_common: queue_run_origin is all whitespace/slashes");
         return NULL;
     }
@@ -134,7 +134,7 @@ char *cli_tools_fal_common_submit(const char *application, const char *arguments
     }
     free(url_format);
 
-    hermes_log(LOG_DEBUG, "port",
+    slermes_log(LOG_DEBUG, "port",
                "fal_common: POST job application=%s path=%s hint=%s",
                application, path ? path : "", hint ? hint : "");
 

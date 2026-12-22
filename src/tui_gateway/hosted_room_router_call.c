@@ -1,6 +1,6 @@
 /*
  * tui_gateway/hosted_room_router_call.c -- real C11 port of the pure inputs and
- * the claim gate of upstream Hermes tui_gateway/hosted_room_router_call.py.
+ * the claim gate of upstream Slermes tui_gateway/hosted_room_router_call.py.
  *
  * PoP: w20_hostedroom_8052fe_member_roster @ tui_gateway/hosted_room_router_call.py:_member_roster
  * PoP: w20_hostedroom_8052fe_recent_messages @ tui_gateway/hosted_room_router_call.py:_recent_messages
@@ -12,7 +12,7 @@
  * rows stay upstream; RouterCalls.start's state machine is driven here with the
  * claim answer and the two failure paths handed in as data.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_hostedroom_8052fe.h"
 

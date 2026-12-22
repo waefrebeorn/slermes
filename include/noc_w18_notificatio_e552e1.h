@@ -1,7 +1,7 @@
 #ifndef NOC_W18_NOTIFICATIO_E552E1_H
 #define NOC_W18_NOTIFICATIO_E552E1_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

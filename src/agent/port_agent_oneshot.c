@@ -2,7 +2,7 @@
  * port_agent_oneshot.c — C port of agent/oneshot.py (pure-leaf helpers).
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

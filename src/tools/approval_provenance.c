@@ -1,5 +1,5 @@
 /*
- * approval_provenance.c — C home for upstream Hermes tools/approval_provenance.py.
+ * approval_provenance.c — C home for upstream Slermes tools/approval_provenance.py.
  * PoP: w12_approvalpr_bfd8ef_preapproved_result @ tools/approval_provenance.py:preapproved_result
  * PoP: w12_approvalpr_bfd8ef_allowlisted_result @ tools/approval_provenance.py:allowlisted_result
  * PoP: w12_approvalpr_bfd8ef_preapproval_note @ tools/approval_provenance.py:preapproval_note
@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w12_approvalpr_bfd8ef.h"
 
 /* --- tiny growable string buffer --- */

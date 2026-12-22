@@ -1,8 +1,8 @@
-/* noc_w12_plugincata_a970ad.h — public C API port of hermes_cli/plugin_catalog.py */
+/* noc_w12_plugincata_a970ad.h — public C API port of slermes_cli/plugin_catalog.py */
 #ifndef NOC_W12_PLUGINCATA_A970AD_H
 #define NOC_W12_PLUGINCATA_A970AD_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

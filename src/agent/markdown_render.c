@@ -20,7 +20,7 @@
 
 /* PoP: Markdown rendering (C infrastructure) */
 
-#include "hermes_markdown.h"
+#include "slermes_markdown.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -242,7 +242,7 @@ static void render_inline(sbuf_t *out, const char *line) {
  *  Main render
  * ────────────────────────────────────────────── */
 
-char *hermes_markdown_render(const char *md, int term_width) {
+char *slermes_markdown_render(const char *md, int term_width) {
     if (!md) return NULL;
     (void)term_width; /* Not used yet — could wrap long lines */
 
@@ -378,7 +378,7 @@ char *hermes_markdown_render(const char *md, int term_width) {
  *  Strip markdown (plain text)
  * ────────────────────────────────────────────── */
 
-char *hermes_markdown_strip(const char *md) {
+char *slermes_markdown_strip(const char *md) {
     if (!md) return NULL;
 
     sbuf_t *out = sbuf_new();

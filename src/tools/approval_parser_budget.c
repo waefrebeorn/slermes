@@ -1,5 +1,5 @@
 /*
- * approval_parser_budget.c - C home for upstream Hermes tools/approval_parser_budget.py.
+ * approval_parser_budget.c - C home for upstream Slermes tools/approval_parser_budget.py.
  * PoP: w16_approvalpa_cd9d4d_substitution_depth @ tools/approval_parser_budget.py:substitution_depth
  * PoP: w16_approvalpa_cd9d4d_scan_shell @ tools/approval_parser_budget.py:_scan_shell
  * PoP: w16_approvalpa_cd9d4d_dollar_paren_end @ tools/approval_parser_budget.py:_scan_dollar_paren_end
@@ -10,7 +10,7 @@
  * Python: every exported helper here is the budget=active() is None path. Input is UTF-8;
  * offsets are byte offsets, so callers should keep fixtures ASCII for Python index parity.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

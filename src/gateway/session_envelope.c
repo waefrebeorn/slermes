@@ -5,7 +5,7 @@
  * PoP: w10_sessionenv_1ffefb_media_clause @ gateway/session_envelope.py:_media_clause
  * PoP: w10_sessionenv_1ffefb_native_metadata @ gateway/session_envelope.py:_native_metadata
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w10_sessionenv_1ffefb.h"
 #include <stdlib.h>
 #include <string.h>

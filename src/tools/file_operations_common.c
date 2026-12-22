@@ -83,9 +83,9 @@ static char *foc_strip_osc(const char *s) {
     return out;
 }
 
-/* Remove __HERMES_FENCE_<alnum>__ markers with optional quote/BEL wrappers. */
+/* Remove __SLERMES_FENCE_<alnum>__ markers with optional quote/BEL wrappers. */
 static char *foc_strip_fence_markers(const char *s) {
-    static const char MARK[] = "__HERMES_FENCE_";
+    static const char MARK[] = "__SLERMES_FENCE_";
     size_t n = strlen(s), o = 0, i = 0;
     char *out = (char *)malloc(n + 1);
     if (!out) return foc_dup("");
@@ -142,7 +142,7 @@ char *fileopscommon_strip_terminal_fence_leaks(const char *text) {
         const char *end = strchr(line, '\n');
         size_t len = end ? (size_t)(end - line) + 1 : strlen(line);
         char *piece = foc_dup_n(line, len);
-        int had = strstr(piece, "__HERMES_FENCE_") != NULL || strstr(piece, "\x1b]") != NULL;
+        int had = strstr(piece, "__SLERMES_FENCE_") != NULL || strstr(piece, "\x1b]") != NULL;
         char *a = foc_strip_osc(piece);
         char *b = foc_strip_fence_markers(a);
         size_t k, w;

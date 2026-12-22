@@ -166,7 +166,7 @@ static void coff_defs(const char *path) {
 
 static int skip_dir(const char *n) {
     static const char *bad[] = { "tests", "build", "node_modules", ".git", ".ccache",
-        ".hermes", ".testbin", "__pycache__", 0 };
+        ".slermes", ".testbin", "__pycache__", 0 };
     for (int i = 0; bad[i]; i++) if (strcmp(n, bad[i]) == 0) return 1;
     return 0;
 }

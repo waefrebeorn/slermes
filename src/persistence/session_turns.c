@@ -18,7 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 static const char *const ST_NON_TEXT[] = {"image", "image_url", "input_image", "audio", "input_audio"};
 static const char *const ST_TEXT_KEYS[] = {"text", "content", "input_text", "output_text", "summary_text"};

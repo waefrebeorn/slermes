@@ -1,13 +1,13 @@
 /*
- * stream_diag.c — Stream diagnostics for Hermes C.
+ * stream_diag.c — Stream diagnostics for Slermes C.
  * AG22: Per-attempt counters, exception chains, retry logging,
  *       emit_stream_drop.
  *
  * Mirrors Python's agent/stream_diag.py.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,26 +41,26 @@ void stream_diag_capture_response(stream_diag_t *diag) {
 /* ================================================================
  *  Flatten error chain (AG22: flatten_exception_chain)
  *  C doesn't have Python's __cause__/__context__ chain, but we can
- *  format the hermes_error_t into a compact string.
+ *  format the slermes_error_t into a compact string.
  *  Returns a malloc'd string (caller must free).
  * ================================================================ */
 
 /* Port of Python agent/stream_diag.py:flatten_exception_chain(). */
-char *flatten_error_chain(const hermes_error_t *err) {
+char *flatten_error_chain(const slermes_error_t *err) {
     if (!err) return strdup("unknown");
 
     const char *code_str;
     switch (err->code) {
-        case HERMES_OK:            code_str = "OK"; break;
-        case HERMES_ERR_VALUE:     code_str = "ValueError"; break;
-        case HERMES_ERR_TYPE:      code_str = "TypeError"; break;
-        case HERMES_ERR_RUNTIME:   code_str = "RuntimeError"; break;
-        case HERMES_ERR_IO:        code_str = "OSError"; break;
-        case HERMES_ERR_TIMEOUT:   code_str = "TimeoutError"; break;
-        case HERMES_ERR_CONNECTION: code_str = "ConnectionError"; break;
-        case HERMES_ERR_AUTH:      code_str = "AuthError"; break;
-        case HERMES_ERR_RATE_LIMITED: code_str = "RateLimitError"; break;
-        case HERMES_ERR_STREAM:    code_str = "StreamError"; break;
+        case SLERMES_OK:            code_str = "OK"; break;
+        case SLERMES_ERR_VALUE:     code_str = "ValueError"; break;
+        case SLERMES_ERR_TYPE:      code_str = "TypeError"; break;
+        case SLERMES_ERR_RUNTIME:   code_str = "RuntimeError"; break;
+        case SLERMES_ERR_IO:        code_str = "OSError"; break;
+        case SLERMES_ERR_TIMEOUT:   code_str = "TimeoutError"; break;
+        case SLERMES_ERR_CONNECTION: code_str = "ConnectionError"; break;
+        case SLERMES_ERR_AUTH:      code_str = "AuthError"; break;
+        case SLERMES_ERR_RATE_LIMITED: code_str = "RateLimitError"; break;
+        case SLERMES_ERR_STREAM:    code_str = "StreamError"; break;
         default:                   code_str = "Error"; break;
     }
 
@@ -92,7 +92,7 @@ char *flatten_error_chain(const hermes_error_t *err) {
 void log_stream_retry(
     const char *provider,
     const char *base_url,
-    const hermes_error_t *error,
+    const slermes_error_t *error,
     int attempt,
     int max_attempts,
     bool mid_tool_call,
@@ -136,7 +136,7 @@ void log_stream_retry(
     else
         snprintf(ttfb_str, sizeof(ttfb_str), "-");
 
-    hermes_log(LOG_WARNING, "stream_diag",
+    slermes_log(LOG_WARNING, "stream_diag",
         "Stream %s on attempt %d/%d — retrying. "
         "provider=%s base_url=%s "
         "error_type=%s chain=%s "
@@ -165,7 +165,7 @@ void log_stream_retry(
 void emit_stream_drop(
     const char *provider,
     const char *base_url,
-    const hermes_error_t *error,
+    const slermes_error_t *error,
     int attempt,
     int max_attempts,
     bool mid_tool_call,
@@ -179,7 +179,7 @@ void emit_stream_drop(
 
     /* User-visible status line */
     const char *err_name = "unknown";
-    if (error->code != HERMES_OK) {
+    if (error->code != SLERMES_OK) {
         char *chain = flatten_error_chain(error);
         /* Extract just the error type name (before '(') */
         char *paren = strchr(chain, '(');

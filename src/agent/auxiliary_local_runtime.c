@@ -1,5 +1,5 @@
 /*
- * auxiliary_local_runtime.c — C port of upstream Hermes agent/auxiliary_local_runtime.py.
+ * auxiliary_local_runtime.c — C port of upstream Slermes agent/auxiliary_local_runtime.py.
  * PoP: auxlocal_bare_llamacpp_endpoint @ agent/auxiliary_local_runtime.py:bare_llamacpp_endpoint
  *
  * The alias guard, truthiness chain and tuple construction are faithful. Live

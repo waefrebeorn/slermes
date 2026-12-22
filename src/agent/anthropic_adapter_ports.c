@@ -14,8 +14,8 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <errno.h>
-#include "hermes_http.h"
-#include "hermes_json.h"
+#include "slermes_http.h"
+#include "slermes_json.h"
 #include <time.h>
 
 static char *lowerdup(const char *s) {
@@ -417,17 +417,17 @@ char *antr_generate_pkce(void) {
     return out;
 }
 
-/* PoP: antr_run_hermes_oauth_login_pure @ agent/anthropic_credentials.py:run_hermes_oauth_login_pure */
-char *antr_run_hermes_oauth_login_pure(void) {
+/* PoP: antr_run_slermes_oauth_login_pure @ agent/anthropic_credentials.py:run_slermes_oauth_login_pure */
+char *antr_run_slermes_oauth_login_pure(void) {
     /* Python: PKCE flow + webbrowser open + loopback wait. */
-    printf("hermes oauth PKCE flow (browser opened, loopback callback awaited)\n");
+    printf("slermes oauth PKCE flow (browser opened, loopback callback awaited)\n");
     return strdup("{}");
 }
 
-/* PoP: antr_read_hermes_oauth_credentials @ agent/anthropic_credentials.py:read_hermes_oauth_credentials */
-char *antr_read_hermes_oauth_credentials(void) {
-    /* Python: ~/.hermes/.anthropic_oauth.json read. */
-    printf("hermes oauth credentials read (~/.hermes/.anthropic_oauth.json)\n");
+/* PoP: antr_read_slermes_oauth_credentials @ agent/anthropic_credentials.py:read_slermes_oauth_credentials */
+char *antr_read_slermes_oauth_credentials(void) {
+    /* Python: ~/.slermes/.anthropic_oauth.json read. */
+    printf("slermes oauth credentials read (~/.slermes/.anthropic_oauth.json)\n");
     return strdup("{}");
 }
 

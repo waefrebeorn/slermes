@@ -3,7 +3,7 @@
  * file_lint.c — in-process syntax linters (faithful port of
  * tools/file_operations.py:_lint_*_inproc).
  *
- * Self-contained: includes only what this module needs. No hermes.h god
+ * Self-contained: includes only what this module needs. No slermes.h god
  * header, no void* passthrough, no "in a real implementation" stubs.
  *
  * Faithfulness notes:
@@ -25,7 +25,7 @@
 #include "libjson/json.h"        /* json_object/bool/string/set/serialize/free */
 #include "libyaml/yaml.h"        /* yaml_parse / yaml_free */
 #include "libtoml/toml.h"        /* toml_parse / toml_free */
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -64,7 +64,7 @@ static const char *lint_python_exe(void) {
     static int resolved = 0;
     if (!resolved) {
         resolved = 1;
-        const char *env = getenv("HERMES_PYTHON");
+        const char *env = getenv("SLERMES_PYTHON");
         if (!env || !*env) env = getenv("SLERMES_PYTHON");
         if (env && *env) {
             snprintf(found, sizeof(found), "%s", env);
@@ -78,21 +78,21 @@ static const char *lint_python_exe(void) {
                     break;
                 }
             }
-            /* The interpreter on this box is installed under %LOCALAPPDATA%\hermes\tools and is not
+            /* The interpreter on this box is installed under %LOCALAPPDATA%\slermes\tools and is not
              * on the server's PATH, so "no python" was a statement about the PATH, not the machine.
              * Enumerate the versioned directory and use its python.exe. */
             if (!found[0]) {
                 const char *lad = getenv("LOCALAPPDATA");
                 if (lad && *lad) {
                     char pattern[MAX_PATH];
-                    snprintf(pattern, sizeof(pattern), "%s\\hermes\\tools\\python-*", lad);
+                    snprintf(pattern, sizeof(pattern), "%s\\slermes\\tools\\python-*", lad);
                     WIN32_FIND_DATAA fd;
                     HANDLE h = FindFirstFileA(pattern, &fd);
                     if (h != INVALID_HANDLE_VALUE) {
                         do {
                             if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) continue;
                             char exe[MAX_PATH];
-                            snprintf(exe, sizeof(exe), "%s\\hermes\\tools\\%s\\python.exe", lad, fd.cFileName);
+                            snprintf(exe, sizeof(exe), "%s\\slermes\\tools\\%s\\python.exe", lad, fd.cFileName);
                             if (GetFileAttributesA(exe) != INVALID_FILE_ATTRIBUTES) {
                                 snprintf(found, sizeof(found), "%s", exe);
                                 break;

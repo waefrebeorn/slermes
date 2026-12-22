@@ -1,6 +1,6 @@
 /*
  * security_packages.c — faithful C11 port of the pure URL builders in
- * upstream Hermes pm/security_packages.py (gate w7_securitypac_7eac2a).
+ * upstream Slermes pm/security_packages.py (gate w7_securitypac_7eac2a).
  *
  * PoP: w7_securitypac_7eac2a_secpack_bws_fetch_url @ pm/security_packages.py:Bws.fetch_url
  * PoP: w7_securitypac_7eac2a_secpack_iron_fetch_url @ pm/security_packages.py:IronProxy.fetch_url
@@ -9,7 +9,7 @@
  * Only the deterministic string logic is ported: network/filesystem/GPG work
  * (stage/verify_provenance) is intentionally out of scope for a data oracle.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <string.h>
 

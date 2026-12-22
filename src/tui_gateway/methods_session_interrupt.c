@@ -1,5 +1,5 @@
 /*
- * methods_session_interrupt.c — C home for upstream Hermes tui_gateway/methods_session_interrupt.py.
+ * methods_session_interrupt.c — C home for upstream Slermes tui_gateway/methods_session_interrupt.py.
  * Gate w26_methodsses_f994df.
  *
  * PoP: w26_methodsses_f994df_correction @ tui_gateway/methods_session_interrupt.py:_correction_method("session.steer"/"session.redirect")

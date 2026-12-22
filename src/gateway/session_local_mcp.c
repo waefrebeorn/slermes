@@ -1,12 +1,12 @@
 /*
- * session_local_mcp.c — C home for upstream Hermes gateway/session_local_mcp.py.
+ * session_local_mcp.c — C home for upstream Slermes gateway/session_local_mcp.py.
  *
  * PoP: w12_sessionloc_cc8104_session_scope @ gateway/session_local_mcp.py:session_scope
  * PoP: w12_sessionloc_cc8104_frozen_toolset @ gateway/session_local_mcp.py:_frozen_toolset
  */
 #include "noc_w12_sessionloc_cc8104.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdint.h>
 #include <stdio.h>

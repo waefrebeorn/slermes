@@ -36,7 +36,7 @@
  *  - Claimed siblings are seams: current_session_profile,
  *    ensure_terminal_env_bridged, resolve_container_alias, qualify_task_key,
  *    resolve_task_overrides, redact_terminal_error_text, error_json,
- *    start_cleanup_thread. Foreign leaves are seams: get_hermes_home_override,
+ *    start_cleanup_thread. Foreign leaves are seams: get_slermes_home_override,
  *    profile_name_for_home, is_routed_home, home_profile_name,
  *    profile_container_key, coerce_ssh_remote_cwd, is_container_backend,
  *    is_unusable_container_cwd, is_mounted_host_cwd, translate_mounted_host_path,
@@ -556,7 +556,7 @@ static json_t *tt2_yield_kwargs(const char *command, const json_t *ctx, const tt
 
 /* PoP: tt2_container_profile @ tools/terminal_tool.py:_container_profile */
 static json_t *tt2_container_profile(const tt2_seams_t *s) {
-    json_t *override = tt2_call(s, "get_hermes_home_override", tt2_args());
+    json_t *override = tt2_call(s, "get_slermes_home_override", tt2_args());
     if (tt2_raised(override)) return override;
     json_t *session = tt2_call(s, "current_session_profile", tt2_args());
     if (tt2_raised(session)) { json_free(override); return session; }
@@ -681,7 +681,7 @@ static json_t *tt2_session_scope(const tt2_seams_t *s) {
 
 /* PoP: tt2_routed_home_task_key @ tools/terminal_tool.py:_routed_home_task_key */
 static json_t *tt2_routed_home_task_key(bool profile_scoped, const tt2_seams_t *s) {
-    json_t *override = tt2_call(s, "get_hermes_home_override", tt2_args());
+    json_t *override = tt2_call(s, "get_slermes_home_override", tt2_args());
     if (tt2_raised(override)) return override;
     if (!tt2_truth(override)) { json_free(override); return NULL; }
     json_t *a1 = tt2_args();

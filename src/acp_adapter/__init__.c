@@ -1,5 +1,5 @@
 /*
- * __init__.c -- faithful C11 port of upstream Hermes acp_adapter/__init__.py.
+ * __init__.c -- faithful C11 port of upstream Slermes acp_adapter/__init__.py.
  *
  * PoP: w7_init_79d453_doc          @ acp_adapter/__init__.py:__doc__
  * PoP: w7_init_79d453_public_names @ acp_adapter/__init__.py:<module>

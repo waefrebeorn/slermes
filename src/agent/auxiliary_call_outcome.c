@@ -1,5 +1,5 @@
 /*
- * auxiliary_call_outcome.c — C home for upstream Hermes agent/auxiliary_call_outcome.py.
+ * auxiliary_call_outcome.c — C home for upstream Slermes agent/auxiliary_call_outcome.py.
  *
  * PoP: w15_auxiliaryc_f6bead_embedded_provider_error @ agent/auxiliary_call_outcome.py:embedded_provider_error
  * PoP: w15_auxiliaryc_f6bead_is_cancellation @ agent/auxiliary_call_outcome.py:is_cancellation
@@ -10,7 +10,7 @@
  * the C side can reproduce the module's own branches exactly.
  */
 #include "noc_w15_auxiliaryc_f6bead.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <string.h>

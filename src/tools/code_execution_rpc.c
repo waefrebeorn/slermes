@@ -1,5 +1,5 @@
 /*
- * code_execution_rpc.c — C port of upstream Hermes tools/code_execution_rpc.py.
+ * code_execution_rpc.c — C port of upstream Slermes tools/code_execution_rpc.py.
  *
  * PoP: w11_codeexecut_b29647_private_dirs_cmd @ tools/code_execution_rpc.py:_private_dirs_cmd
  * PoP: w11_codeexecut_b29647_rpc_token_ok @ tools/code_execution_rpc.py:_rpc_token_ok
@@ -12,7 +12,7 @@
  */
 #include "noc_w11_codeexecut_b29647.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

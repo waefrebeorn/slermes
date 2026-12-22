@@ -1,5 +1,5 @@
 /*
- * delegate_tool_toolsets.c - C home for upstream Hermes tools/delegate_tool_toolsets.py.
+ * delegate_tool_toolsets.c - C home for upstream Slermes tools/delegate_tool_toolsets.py.
  *
  * PoP: w16_delegateto_7a3a62_is_mcp_toolset_name @ tools/delegate_tool_toolsets.py:_is_mcp_toolset_name
  * PoP: w16_delegateto_7a3a62_blocked_toolsets_for_role @ tools/delegate_tool_toolsets.py:_blocked_toolsets_for_role

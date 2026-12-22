@@ -1,7 +1,7 @@
 #ifndef NOC_W6_PLUGINEVICT_1966C8_H
 #define NOC_W6_PLUGINEVICT_1966C8_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

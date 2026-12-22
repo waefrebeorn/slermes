@@ -40,7 +40,7 @@ static bool args_is_json_object(const char *args) {
     return ok;
 }
 
-/* Hermes _parse_tool_arguments error shape. */
+/* Slermes _parse_tool_arguments error shape. */
 static void set_malformed_error(tool_call_t *tc, const char *message) {
     tc->malformed = true;
     int n = snprintf(tc->arguments, sizeof(tc->arguments),
@@ -49,7 +49,7 @@ static void set_malformed_error(tool_call_t *tc, const char *message) {
     if ((size_t)n >= sizeof(tc->arguments)) tc->arguments[sizeof(tc->arguments) - 1] = '\0';
 }
 
-/* Deterministic, stable id when the model omits one (Hermes
+/* Deterministic, stable id when the model omits one (Slermes
  * _deterministic_call_id: derived from name + args + position so the
  * same call yields the same id across retries). */
 void tool_recognizer_ensure_id(tool_call_t *tc, int index) {
@@ -102,7 +102,7 @@ bool tool_recognizer_unwrap_tool_search(tool_call_t *tc, bool enforce_scope) {
     }
 
     /* Scope gate: the underlying tool must be registered (granted to this
-     * session). Mirrors Hermes _tool_search_scoped_names check. */
+     * session). Mirrors Slermes _tool_search_scoped_names check. */
     if (enforce_scope && !registry_find(underlying)) {
         json_free(node);
         int n = snprintf(tc->arguments, sizeof(tc->arguments),
@@ -117,7 +117,7 @@ bool tool_recognizer_unwrap_tool_search(tool_call_t *tc, bool enforce_scope) {
     /* Peel open: replace name + arguments with the underlying call. The
      * original tool_call entry is intentionally overwritten so every
      * downstream stage (guardrails, hooks, dispatch) observes the REAL tool,
-     * exactly as Hermes does for the live transcript/tool_call_id. */
+     * exactly as Slermes does for the live transcript/tool_call_id. */
     snprintf(tc->name, sizeof(tc->name), "%s", underlying);
     if (underlying_args) {
         snprintf(tc->arguments, sizeof(tc->arguments), "%s", underlying_args);

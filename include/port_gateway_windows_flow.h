@@ -1,6 +1,6 @@
 /*
  * port_gateway_windows_flow.h — Windows gateway service FLOW cores of
- * hermes_cli/gateway_windows.py (LIVE authority).
+ * slermes_cli/gateway_windows.py (LIVE authority).
  *
  * Ports the DECISION sequences of the Scheduled-Task / Startup-folder service
  * backend: start-or-report routing, the UAC elevation offer, autostart
@@ -81,7 +81,7 @@ bool gww_caught(const json_t *r, const char *cls);
  *   scheduled_task_drift        scheduled_task_drift(task_name) -> [str]
  *   install_scheduled_task      _install_scheduled_task(name,script) -> {ok,detail}
  *   get_running_pid             gateway.status.get_running_pid(path,cleanup_stale)
- *   find_gateway_pids           hermes_cli.gateway.find_gateway_pids(all_profiles)
+ *   find_gateway_pids           slermes_cli.gateway.find_gateway_pids(all_profiles)
  *   pid_filter                  pid_filter(pids) -> [int]
  *   import_start_time           import gateway.status.get_process_start_time
  *                               ({"__raise__":"ImportError"} models the except branch)
@@ -91,58 +91,58 @@ bool gww_caught(const json_t *r, const char *cls);
 /* ── Flow ports ── */
 
 /* _start_or_report_running(running_pids=None): spawn unless one runs. */
-/* PoP: gww_start_or_report_running @ hermes_cli/gateway_windows.py:_start_or_report_running */
+/* PoP: gww_start_or_report_running @ slermes_cli/gateway_windows.py:_start_or_report_running */
 void gww_start_or_report_running(const json_t *running_pids, const gww_seams_t *s);
 
 /* _offer_elevated_install(headline, force, start_now, start_on_login) -> bool */
-/* PoP: gww_offer_elevated_install @ hermes_cli/gateway_windows.py:_offer_elevated_install */
+/* PoP: gww_offer_elevated_install @ slermes_cli/gateway_windows.py:_offer_elevated_install */
 bool gww_offer_elevated_install(const char *headline, bool force, bool start_now,
                                 bool start_on_login, const gww_seams_t *s);
 
 /* reconcile_autostart_launchers() -> {done:[str], warnings:[str]} */
-/* PoP: gww_reconcile_autostart_launchers @ hermes_cli/gateway_windows.py:reconcile_autostart_launchers */
+/* PoP: gww_reconcile_autostart_launchers @ slermes_cli/gateway_windows.py:reconcile_autostart_launchers */
 json_t *gww_reconcile_autostart_launchers(const gww_seams_t *s);
 
 /* redundant_autostart_entries() -> [path str] */
-/* PoP: gww_redundant_autostart_entries @ hermes_cli/gateway_windows.py:redundant_autostart_entries */
+/* PoP: gww_redundant_autostart_entries @ slermes_cli/gateway_windows.py:redundant_autostart_entries */
 json_t *gww_redundant_autostart_entries(const gww_seams_t *s);
 
 /* _remove_startup_entries() -> {done:[str], warnings:[str]} */
-/* PoP: gww_remove_startup_entries @ hermes_cli/gateway_windows.py:_remove_startup_entries */
+/* PoP: gww_remove_startup_entries @ slermes_cli/gateway_windows.py:_remove_startup_entries */
 json_t *gww_remove_startup_entries(const gww_seams_t *s);
 
 /* attested_death_generation(current_pids, home) -> generation str|null */
-/* PoP: gww_attested_death_generation @ hermes_cli/gateway_windows.py:attested_death_generation */
+/* PoP: gww_attested_death_generation @ slermes_cli/gateway_windows.py:attested_death_generation */
 char *gww_attested_death_generation(const json_t *current_pids, const char *home,
                                     const gww_seams_t *s);
 
 /* _attested_dead(attested, current_pids, data, home) -> bool */
-/* PoP: gww_attested_dead @ hermes_cli/gateway_windows.py:_attested_dead */
+/* PoP: gww_attested_dead @ slermes_cli/gateway_windows.py:_attested_dead */
 bool gww_attested_dead(const json_t *attested, const json_t *current_pids,
                        const json_t *data, const char *home, const gww_seams_t *s);
 
 /* _attested_pid_exited_cleanly(pid, create_time, home) -> bool.
  * create_time_present distinguishes None from a numeric create time. */
-/* PoP: gww_attested_pid_exited_cleanly @ hermes_cli/gateway_windows.py:_attested_pid_exited_cleanly */
+/* PoP: gww_attested_pid_exited_cleanly @ slermes_cli/gateway_windows.py:_attested_pid_exited_cleanly */
 bool gww_attested_pid_exited_cleanly(int pid, bool create_time_present, double create_time,
                                      const char *home, const gww_seams_t *s);
 
 /* _consume_start_attestation(generation, home): clear iff generation matches. */
-/* PoP: gww_consume_start_attestation @ hermes_cli/gateway_windows.py:_consume_start_attestation */
+/* PoP: gww_consume_start_attestation @ slermes_cli/gateway_windows.py:_consume_start_attestation */
 void gww_consume_start_attestation(const char *generation, const char *home,
                                    const gww_seams_t *s);
 
 /* reconcile_scheduled_task(task_name) -> bool */
-/* PoP: gww_reconcile_scheduled_task @ hermes_cli/gateway_windows.py:reconcile_scheduled_task */
+/* PoP: gww_reconcile_scheduled_task @ slermes_cli/gateway_windows.py:reconcile_scheduled_task */
 bool gww_reconcile_scheduled_task(const char *task_name, const gww_seams_t *s);
 
 /* _live_gateway_pids(all_profiles, home, pid_filter_present) -> [int] */
-/* PoP: gww_live_gateway_pids @ hermes_cli/gateway_windows.py:_live_gateway_pids */
+/* PoP: gww_live_gateway_pids @ slermes_cli/gateway_windows.py:_live_gateway_pids */
 json_t *gww_live_gateway_pids(bool all_profiles, const char *home,
                               bool pid_filter_present, const gww_seams_t *s);
 
 /* _gateway_pid_identities(pids) -> {pid str: start_time|null} */
-/* PoP: gww_gateway_pid_identities @ hermes_cli/gateway_windows.py:_gateway_pid_identities */
+/* PoP: gww_gateway_pid_identities @ slermes_cli/gateway_windows.py:_gateway_pid_identities */
 json_t *gww_gateway_pid_identities(const json_t *pids, const gww_seams_t *s);
 
 /* ── Pure internal helpers (real ports of unclaimed leaves; no PoP claim) ── */

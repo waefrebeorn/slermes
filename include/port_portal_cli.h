@@ -1,5 +1,5 @@
 /*
- * port_portal_cli.h -- pure helper ported from hermes_cli/portal_cli.py.
+ * port_portal_cli.h -- pure helper ported from slermes_cli/portal_cli.py.
  *
  * The argparse dispatch and webbrowser calls stay in Python.
  */

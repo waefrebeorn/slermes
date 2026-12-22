@@ -17,7 +17,7 @@ struct json_t *w8_provenance_7265b6_build(const struct json_t *sessions,
                                           const char *previous);
 
 /* PoP: w8_provenance_7265b6_meta @ acp_adapter/provenance.py:session_provenance_meta
- * Wraps build() into {"hermes": {"sessionProvenance": ...}} or returns null. */
+ * Wraps build() into {"slermes": {"sessionProvenance": ...}} or returns null. */
 struct json_t *w8_provenance_7265b6_meta(const struct json_t *sessions,
                                          const char *acp_id,
                                          const char *current_id,

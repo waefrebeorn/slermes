@@ -27,7 +27,7 @@ char *skills_sync_fs_dir_hash(const char *directory);
 char *skills_sync_fs_safe_rel_install_path(const char *path, const char *base);
 
 /* Relative destination of `skill_dir` under `bundled_dir`, mapped into
- * $HERMES_HOME/skills/<rel>. Returns malloc'd string or NULL.
+ * $SLERMES_HOME/skills/<rel>. Returns malloc'd string or NULL.
  * Mirrors tools/skills_sync.py:_compute_relative_dest. */
 char *skills_sync_fs_compute_relative_dest(const char *skill_dir,
                                                  const char *bundled_dir);

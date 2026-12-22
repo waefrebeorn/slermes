@@ -1,5 +1,5 @@
 /*
- * methods_complete.c - C home for upstream Hermes tui_gateway/methods_complete.py.
+ * methods_complete.c - C home for upstream Slermes tui_gateway/methods_complete.py.
  * PoP: w16_methodscom_d1b360_item @ tui_gateway/methods_complete.py:_item
  * PoP: w16_methodscom_d1b360_at_hints @ tui_gateway/methods_complete.py:_AT_DIRECTIVE_HINTS
  * PoP: w16_methodscom_d1b360_builtin_prefixes @ tui_gateway/methods_complete.py:_BUILTIN_AT_PREFIXES
@@ -8,7 +8,7 @@
  * completion tables. The registered RPC handlers own live server/DB state and
  * stay with the live Python owner.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w16_methodscom_d1b360.h"

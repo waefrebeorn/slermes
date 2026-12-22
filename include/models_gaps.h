@@ -1,8 +1,8 @@
 /*
- * models_gaps.h — final REAL_GAP closure batch for hermes_cli/models.py.
+ * models_gaps.h — final REAL_GAP closure batch for slermes_cli/models.py.
  *
  * Every function here carries a single-line PoP annotation on its definition
- * in src/hermes_cli/models_gaps.c so the parity scanner credits it.
+ * in src/slermes_cli/models_gaps.c so the parity scanner credits it.
  * Conventions follow port_models_net.h / port_models_pure.h:
  *   - JSON via libjson json_t
  *   - network via injectable http_fetch_fn (NULL -> models_live_http_fetch)

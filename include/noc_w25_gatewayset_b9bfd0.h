@@ -1,6 +1,6 @@
 /*
  * noc_w25_gatewayset_b9bfd0.h - C surface for upstream
- * hermes_cli/gateway_setting_commands.py (gate w25_gatewayset_b9bfd0).
+ * slermes_cli/gateway_setting_commands.py (gate w25_gatewayset_b9bfd0).
  *
  * The pure decision core of the classic CLI's per-session setting commands on
  * the shared gateway.  The connection, the socket and the gateway's own
@@ -13,7 +13,7 @@
 #define NOC_W25_GATEWAYSET_B9BFD0_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

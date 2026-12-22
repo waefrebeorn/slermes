@@ -3,8 +3,8 @@
  * alternative was a static copy that no harness could reach, which is how this function sat behind a GAP sentinel
  * while a (wrong) implementation was already in the adapter.
  */
-#ifndef HERMES_CONTENT_PAYLOAD_H
-#define HERMES_CONTENT_PAYLOAD_H
+#ifndef SLERMES_CONTENT_PAYLOAD_H
+#define SLERMES_CONTENT_PAYLOAD_H
 #include <stdbool.h>
 
 bool apicp_content_has_visible_payload(const char *content);

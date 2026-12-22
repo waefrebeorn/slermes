@@ -1,12 +1,12 @@
 /*
  * noc_w17_pluginscmd_645b9b.h -- public C API for the pure selection logic of
- * hermes_cli/plugins_cmd_toggle.py (wave17 gate w17_pluginscmd_645b9b).
+ * slermes_cli/plugins_cmd_toggle.py (wave17 gate w17_pluginscmd_645b9b).
  */
 #ifndef NOC_W17_PLUGINSCMD_645B9B_H
 #define NOC_W17_PLUGINSCMD_645B9B_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

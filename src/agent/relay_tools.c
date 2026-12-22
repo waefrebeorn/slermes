@@ -1,7 +1,7 @@
 /*
  * port_relay_tools.c — C port of agent/relay_tools.py
  *
- * Core NeMo Relay adapter for Hermes tool execution: execute() runs one
+ * Core NeMo Relay adapter for Slermes tool execution: execute() runs one
  * tool call through Relay and returns its final arguments; _jsonable /
  * _json_equal / _run_awaitable are the JSON bridge helpers.
  */
@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: relay_tools_jsonable @ agent/relay_tools.py:_jsonable */
 char *relay_tools_jsonable(const char *arg) {

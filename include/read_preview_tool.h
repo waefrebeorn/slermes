@@ -15,13 +15,13 @@
  *                                  char **out, char **err);
  *     - returns 0: *out = raw answer (malloc'd, caller frees)
  *     - returns -1: bridge raised; *err = exception text (malloc'd)
- *   A NULL callback means "not running inside the Hermes desktop app".
+ *   A NULL callback means "not running inside the Slermes desktop app".
  */
 
-#ifndef HERMES_READ_PREVIEW_TOOL_H
-#define HERMES_READ_PREVIEW_TOOL_H
+#ifndef SLERMES_READ_PREVIEW_TOOL_H
+#define SLERMES_READ_PREVIEW_TOOL_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
 #ifdef __cplusplus
@@ -56,4 +56,4 @@ bool read_preview_tool_register(void);
 }
 #endif
 
-#endif /* HERMES_READ_PREVIEW_TOOL_H */
+#endif /* SLERMES_READ_PREVIEW_TOOL_H */

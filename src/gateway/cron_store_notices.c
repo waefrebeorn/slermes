@@ -1,5 +1,5 @@
 /*
- * cron_store_notices.c — C home for upstream Hermes gateway/cron_store_notices.py.
+ * cron_store_notices.c — C home for upstream Slermes gateway/cron_store_notices.py.
  * PoP: w13_cronstore_1b947c_notice_facts @ gateway/cron_store_notices.py:install_cron_store_notices
  *
  * The loop-only state machine that decides which degraded-store transition is
@@ -7,7 +7,7 @@
  * dropped/cancelled.  Delivery itself (profile scope, i18n, home-channel send)
  * stays in Python; its result is a recorded action seam.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

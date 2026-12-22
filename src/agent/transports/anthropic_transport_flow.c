@@ -61,7 +61,7 @@
  *     seam results are deep-copied per call (json_copy) so in-place mutation never aliases
  *     the fixture.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>

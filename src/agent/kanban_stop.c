@@ -2,9 +2,9 @@
  * kanban_stop.c — canonical C11 port of agent/kanban_stop.py.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -113,7 +113,7 @@ int agent_kanban_stop_build_kanban_stop_nudge(const char *arg) {
     int terminal_called = t3 && t3[1] == '1';
     int state = t4 && t4[1] == '1';
     if (!enabled || attempts || max_reached || terminal_called || !state) { printf("\n"); return 0; }
-    printf("[System: You are a Hermes kanban worker. A plain-text reply is NOT a terminal state for the board.\nCall `kanban_complete` / `kanban_block` immediately.]\n");
+    printf("[System: You are a Slermes kanban worker. A plain-text reply is NOT a terminal state for the board.\nCall `kanban_complete` / `kanban_block` immediately.]\n");
     return 0;
 }
 
@@ -265,7 +265,7 @@ char *ks_build_nudge_json(const json_t *fx) {
     }
     const char *tid = tid_raw[0] ? tid_raw : "this task";
     const char *head =
-        "[System: You are a Hermes kanban worker. A plain-text reply is NOT a "
+        "[System: You are a Slermes kanban worker. A plain-text reply is NOT a "
         "terminal state for the board.\n\n";
     const char *mid1 = " has not been handed off: this session made no terminal board "
         "call (`kanban_complete` / `kanban_request_review` / `kanban_block`). Ending now "

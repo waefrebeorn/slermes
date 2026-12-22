@@ -1,5 +1,5 @@
 /*
- * port_update_cmd.h -- pure helpers ported from hermes_cli/update_cmd.py.
+ * port_update_cmd.h -- pure helpers ported from slermes_cli/update_cmd.py.
  *
  * The git/pip execution half stays in Python. Most of update_cmd.py's defs are
  * `stop_for_relaunch()` shims and are deliberately NOT ported.

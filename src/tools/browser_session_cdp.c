@@ -1,12 +1,12 @@
 /*
- * browser_session_cdp.c — C home for upstream Hermes tools/browser_session_cdp.py.
+ * browser_session_cdp.c — C home for upstream Slermes tools/browser_session_cdp.py.
  * PoP: w12_browserses_e75381_resolve_cdp_override @ tools/browser_session_cdp.py:resolve_cdp_override
  */
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w12_browserses_e75381.h"
 
 static char *w12_strip(const char *s) {

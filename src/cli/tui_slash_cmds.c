@@ -6,9 +6,9 @@
  * matching tui_draw_* view. No file-scope state of its own.
  */
 #include "tui_slash_cmds.h"
-#include "hermes_cli.h"
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
+#include "slermes_cli.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
 #include <curses.h>
 #include <string.h>
 #include <stdlib.h>
@@ -27,7 +27,7 @@
 #include <locale.h>
 #include "budget_tracker.h"
 #include "provider_metadata.h"
-#include "hermes_plugin.h"
+#include "slermes_plugin.h"
 #include "plugin.h"
 #include "tui_eventpub.h"
 #include "tui_slash_worker.h"
@@ -51,7 +51,7 @@
 
 /* Handle plugin hub input */
 
-/* Port of Python hermes_cli/main.py:cmd_plugins(). */
+/* Port of Python slermes_cli/main.py:cmd_plugins(). */
 /* Activate plugin hub */ bool cmd_plugins(const char *line, int argc, char **argv, void *state) {
     (void)line; (void)argc; (void)argv; (void)state;
     tui_plugin_hub_init();
@@ -86,7 +86,7 @@
     return true;
 }
 
-/* Port of Python hermes_cli/main.py:cmd_config(). */ bool cmd_config(const char *line, int argc, char **argv, void *state) {
+/* Port of Python slermes_cli/main.py:cmd_config(). */ bool cmd_config(const char *line, int argc, char **argv, void *state) {
     (void)line; (void)argc; (void)argv; (void)state;
     tui_fullscreen_config_edit();
     return true;
@@ -143,7 +143,7 @@
     return true;
 }
 
-/* Port of Python hermes_cli/main.py:cmd_model(). */ bool cmd_model(const char *line, int argc, char **argv, void *state) {
+/* Port of Python slermes_cli/main.py:cmd_model(). */ bool cmd_model(const char *line, int argc, char **argv, void *state) {
     (void)line; (void)state;
     if (argc < 2) {
         /* No args: open model picker overlay */
@@ -233,21 +233,21 @@
     return true;
 }
 
-/* Port of Python hermes_cli/main.py:cmd_logs(). */ bool cmd_logs(const char *line, int argc, char **argv, void *state) {
+/* Port of Python slermes_cli/main.py:cmd_logs(). */ bool cmd_logs(const char *line, int argc, char **argv, void *state) {
     (void)line; (void)argc; (void)argv; (void)state;
     tui.modal_mode = MODE_LOG_VIEW;
     tui_draw_log_viewer();
     return true;
 }
 
-/* Port of Python hermes_cli/main.py:cmd_cron(). */ bool cmd_cron(const char *line, int argc, char **argv, void *state) {
+/* Port of Python slermes_cli/main.py:cmd_cron(). */ bool cmd_cron(const char *line, int argc, char **argv, void *state) {
     (void)line; (void)argc; (void)argv; (void)state;
     tui.modal_mode = MODE_CRON_VIEW;
     tui_draw_cron_viewer();
     return true;
 }
 
-/* Port of Python hermes_cli/main.py:cmd_gateway(). */ bool cmd_gateway(const char *line, int argc, char **argv, void *state) {
+/* Port of Python slermes_cli/main.py:cmd_gateway(). */ bool cmd_gateway(const char *line, int argc, char **argv, void *state) {
     (void)line; (void)argc; (void)argv; (void)state;
     tui.modal_mode = MODE_GATEWAY_STATUS;
     tui_draw_gateway_status();

@@ -2,8 +2,8 @@
  * feishu_comment_rules.c — G04: Feishu comment access-control rules.
  *
  * 3-tier rule resolution: exact doc > wildcard "*" > top-level > code defaults.
- * Config: HERMES_HOME/feishu_comment_rules.json (mtime-cached, hot-reload).
- * Pairing store: HERMES_HOME/feishu_comment_pairing.json.
+ * Config: SLERMES_HOME/feishu_comment_rules.json (mtime-cached, hot-reload).
+ * Pairing store: SLERMES_HOME/feishu_comment_pairing.json.
  *
  * Port of Python gateway/platforms/feishu_comment_rules.py (429 LOC).
  *
@@ -26,9 +26,9 @@
  *   _run_comment_agent → agent dispatch (run_comment_agent)
  */
 
-#include "hermes_core_types.h"
-#include "hermes_feishu_rules.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_feishu_rules.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -42,9 +42,9 @@
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -53,21 +53,21 @@ static const char *home_fallback_dir(const char *dotdir) {
  *  Internal helpers
  * ================================================================ */
 
-/** Get HERMES_HOME directory path. */
-/* PoP: rules_hermes_home @ hermes_cli/webhook.py:_hermes_home */
-static const char *rules_hermes_home(void) {
+/** Get SLERMES_HOME directory path. */
+/* PoP: rules_slermes_home @ slermes_cli/webhook.py:_slermes_home */
+static const char *rules_slermes_home(void) {
     static char buf[1024];
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (home && home[0]) {
         snprintf(buf, sizeof(buf), "%s", home);
         return buf;
     }
     home = getenv("HOME");
     if (home && home[0]) {
-        snprintf(buf, sizeof(buf), "%s/.hermes", home);
+        snprintf(buf, sizeof(buf), "%s/.slermes", home);
         return buf;
     }
-    return home_fallback_dir(".hermes");
+    return home_fallback_dir(".slermes");
 }
 
 /* ── Paths ─────────────────────────────────────────────── */
@@ -76,7 +76,7 @@ static const char *rules_hermes_home(void) {
 #define PAIRING_FILENAME "feishu_comment_pairing.json"
 
 static void rules_file_path(char *buf, size_t bufsz, const char *filename) {
-    snprintf(buf, bufsz, "%s/%s", rules_hermes_home(), filename);
+    snprintf(buf, bufsz, "%s/%s", rules_slermes_home(), filename);
 }
 
 /* ── Mtime-cached file loading ─────────────────────────── */
@@ -509,7 +509,7 @@ static bool save_pairing_json(json_t *data) {
 
     /* Ensure directory exists */
     char dir[1024];
-    snprintf(dir, sizeof(dir), "%s", rules_hermes_home());
+    snprintf(dir, sizeof(dir), "%s", rules_slermes_home());
     struct stat st;
     if (stat(dir, &st) != 0) {
         mkdir(dir, 0700);

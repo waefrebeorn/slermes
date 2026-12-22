@@ -15,7 +15,7 @@ struct json_t *w10_sessionide_e2126e_parse_authenticated_subject(const char *sub
 struct json_t *w10_sessionide_e2126e_authenticated_subject(const struct json_t *identity);
 /* PoP: w10_sessionide_e2126e_is_authenticated_identity @ gateway/session_identity.py:is_authenticated_identity
  * INTERNAL_USER_ID / INTERNAL_PROVIDER are the literal 'server-internal' constants
- * imported from hermes_cli.dashboard_auth.ws_tickets. Returns a JSON bool. */
+ * imported from slermes_cli.dashboard_auth.ws_tickets. Returns a JSON bool. */
 struct json_t *w10_sessionide_e2126e_is_authenticated_identity(const struct json_t *identity);
 #ifdef __cplusplus
 }

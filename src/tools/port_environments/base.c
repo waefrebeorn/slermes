@@ -1,8 +1,8 @@
 #ifndef SRC_TOOLS_PORT_ENVIRONMENTS_BASE_C
 #define SRC_TOOLS_PORT_ENVIRONMENTS_BASE_C
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 #include "../process_registry.h"
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +17,7 @@
 void env_poll(void* ctx)
 {
     if (!ctx) {
-        hermes_log(LOG_WARNING, "port", "env_poll: null context");
+        slermes_log(LOG_WARNING, "port", "env_poll: null context");
         return;
     }
     ProcessSession *session = (ProcessSession *)ctx;
@@ -30,20 +30,20 @@ void env_poll(void* ctx)
             /* Process exited */
             session->running = false;
             session->exit_code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
-            hermes_log(LOG_INFO, "port",
+            slermes_log(LOG_INFO, "port",
                 "env_poll: process %d exited with code %d",
                 session->pid, session->exit_code);
         } else if (ret == 0) {
             /* Still running — try to read any available output */
             /* The output collection is handled by the background reader thread
              * in process_registry.c, so we just update the timestamp here. */
-            hermes_log(LOG_DEBUG, "port",
+            slermes_log(LOG_DEBUG, "port",
                 "env_poll: process %d still running", session->pid);
         } else {
             /* Error — process may have been killed externally */
             session->running = false;
             session->exit_code = -1;
-            hermes_log(LOG_WARNING, "port",
+            slermes_log(LOG_WARNING, "port",
                 "env_poll: waitpid error for pid %d", session->pid);
         }
     }
@@ -55,19 +55,19 @@ void env_poll(void* ctx)
 void env_kill(void* ctx)
 {
     if (!ctx) {
-        hermes_log(LOG_WARNING, "port", "env_kill: null context");
+        slermes_log(LOG_WARNING, "port", "env_kill: null context");
         return;
     }
     ProcessSession *session = (ProcessSession *)ctx;
 
     if (!session->running || session->pid <= 0) {
-        hermes_log(LOG_DEBUG, "port",
+        slermes_log(LOG_DEBUG, "port",
             "env_kill: process not running (pid=%d)", session->pid);
         return;
     }
 
     /* Send SIGTERM first for graceful shutdown */
-    hermes_log(LOG_INFO, "port",
+    slermes_log(LOG_INFO, "port",
         "env_kill: sending SIGTERM to pid %d", session->pid);
     kill(session->pid, SIGTERM);
 
@@ -78,7 +78,7 @@ void env_kill(void* ctx)
         if (ret == session->pid) {
             session->running = false;
             session->exit_code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
-            hermes_log(LOG_INFO, "port",
+            slermes_log(LOG_INFO, "port",
                 "env_kill: process %d exited after SIGTERM", session->pid);
             return;
         }
@@ -91,7 +91,7 @@ void env_kill(void* ctx)
     }
 
     /* Still running — send SIGKILL */
-    hermes_log(LOG_WARNING, "port",
+    slermes_log(LOG_WARNING, "port",
         "env_kill: SIGTERM didn't work, sending SIGKILL to pid %d", session->pid);
     kill(session->pid, SIGKILL);
 

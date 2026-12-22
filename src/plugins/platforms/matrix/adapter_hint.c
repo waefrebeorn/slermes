@@ -1,9 +1,9 @@
 /*
- * adapter_hint.c — real C port of upstream Hermes plugins/platforms/matrix/adapter_hint.py constant tables.
+ * adapter_hint.c — real C port of upstream Slermes plugins/platforms/matrix/adapter_hint.py constant tables.
  * PoP: cn_291bf91deb_constants @ plugins/platforms/matrix/adapter_hint.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_291bf91deb.h"
 
 json_t *cn_291bf91deb_constants(void) {

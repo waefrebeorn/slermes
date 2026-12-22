@@ -41,9 +41,9 @@
  * #includes "agent/agent_runtime_helpers_flow2.c". arh_/arhf_ prefixes are taken
  * by the claimed ports; this port uses arh2_.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
-#include "hermes_credential_pool_model_cooldowns.h"
+#include "slermes_credential_pool_model_cooldowns.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

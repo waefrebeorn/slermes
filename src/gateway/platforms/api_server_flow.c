@@ -391,9 +391,9 @@ char *apisf_make_request_fingerprint(const json_t *body, const json_t *keys) {
 /* PoP: apisf_session_headers @ gateway/platforms/api_server.py:_session_headers */
 json_t *apisf_session_headers(const char *session_id, const char *gateway_session_key) {
     json_t *h = json_object();
-    json_set(h, "X-Hermes-Session-Id", json_string(session_id ? session_id : ""));
+    json_set(h, "X-Slermes-Session-Id", json_string(session_id ? session_id : ""));
     if (gateway_session_key && gateway_session_key[0])
-        json_set(h, "X-Hermes-Session-Key", json_string(gateway_session_key));
+        json_set(h, "X-Slermes-Session-Key", json_string(gateway_session_key));
     return h;
 }
 
@@ -713,15 +713,15 @@ json_t *apisf_parse_session_key_header(const json_t *request, const char *api_ke
                                        const apisf_seams_t *s, char **key_out) {
     if (key_out) *key_out = NULL;
     const json_t *headers = req_headers(request);
-    char *raw = py_strip(json_get_str(headers, "X-Hermes-Session-Key", ""));
+    char *raw = py_strip(json_get_str(headers, "X-Slermes-Session-Key", ""));
     if (!raw || !raw[0]) { free(raw); return NULL; }
     if (!api_key || !api_key[0]) {
         free(raw);
         s->log(s->ctx, "warning",
-               "X-Hermes-Session-Key rejected: no API key configured. "
+               "X-Slermes-Session-Key rejected: no API key configured. "
                "Set API_SERVER_KEY to enable long-term memory scoping.");
         return apisf_error_response(
-            "X-Hermes-Session-Key requires API key authentication. "
+            "X-Slermes-Session-Key requires API key authentication. "
             "Configure API_SERVER_KEY to enable this feature.", 403,
             "invalid_request_error", NULL, NULL, NULL, s);
     }

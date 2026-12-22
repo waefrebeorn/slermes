@@ -1,5 +1,5 @@
 /*
- * cua_backend_input.c - real C11 port of the input side of upstream Hermes
+ * cua_backend_input.c - real C11 port of the input side of upstream Slermes
  * tools/computer_use/cua_backend_input.py (_InputMixin: pointer / keyboard / value-setter
  * actions against the sticky target). The transport (_action), the session capability probes
  * and bring_to_front are injected through the request, so every decision rung is native C.

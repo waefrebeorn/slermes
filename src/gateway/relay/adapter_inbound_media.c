@@ -1,5 +1,5 @@
 /*
- * adapter_inbound_media.c -- C11 port of upstream Hermes
+ * adapter_inbound_media.c -- C11 port of upstream Slermes
  *   gateway/relay/adapter_inbound_media.py
  *
  * PoP: w21_adapterinb_940828_localize @ gateway/relay/adapter_inbound_media.py:localize_inbound_media
@@ -11,7 +11,7 @@
  * four parallel lists, the relay-URL drop with no client, and the legacy
  * unflagged normalization to [].
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_adapterinb_940828.h"
 

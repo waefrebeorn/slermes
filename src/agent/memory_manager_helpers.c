@@ -21,7 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Forward decls. */
 static int mm_istag_at(const char *s, const char *tag, size_t *consumed, int *is_closing);

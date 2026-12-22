@@ -12,7 +12,7 @@
  * `split_reply_anchor`'s adapter is the seam: its attribute and its DM-topic
  * predicate are injected, so the short-circuit order is testable.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_telegramsp_8c7e95.h"
 
 #include <stdio.h>

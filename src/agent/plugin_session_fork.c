@@ -1,5 +1,5 @@
 /*
- * plugin_session_fork.c — C home for upstream Hermes agent/plugin_session_fork.py.
+ * plugin_session_fork.c — C home for upstream Slermes agent/plugin_session_fork.py.
  *
  * Faithful C11 ports of the module's pure numeric helpers.  Python's int/bool
  * distinction is honoured (bool is NOT an int), ints may arrive as JSON numbers

@@ -1,5 +1,5 @@
 /*
- * scheduler_delivery_origin.c — C port of upstream Hermes cron/scheduler_delivery_origin.py.
+ * scheduler_delivery_origin.c — C port of upstream Slermes cron/scheduler_delivery_origin.py.
  *
  * PoP: w18_schedulerd_934af8_stamp @ cron/scheduler_delivery_origin.py:stamp_origin_discriminators
  *

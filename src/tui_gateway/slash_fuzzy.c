@@ -7,7 +7,7 @@
  * PoP: w10_slashfuzzy_f16515_score_slash_completion_item @ tui_gateway/slash_fuzzy.py:score_slash_completion_item
  * PoP: w10_slashfuzzy_f16515_fuzzy_rank_slash_items @ tui_gateway/slash_fuzzy.py:fuzzy_rank_slash_items
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w10_slashfuzzy_f16515.h"
 #include <ctype.h>
 #include <math.h>

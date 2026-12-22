@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* PoP: w12_statusbar_132f96_branch_label @ hermes_cli/status_bar_git.py:current_git_branch
+/* PoP: w12_statusbar_132f96_branch_label @ slermes_cli/status_bar_git.py:current_git_branch
  * The HEAD -> status-bar label rule from current_git_branch(): trim, then
  * `ref:` -> branch name (refs/heads/ stripped, otherwise the last path
  * segment); a detached HEAD renders as its first 8 codepoints + U+2026.

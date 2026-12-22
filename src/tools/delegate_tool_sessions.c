@@ -1,5 +1,5 @@
 /*
- * delegate_tool_sessions.c - C home for upstream Hermes tools/delegate_tool_sessions.py.
+ * delegate_tool_sessions.c - C home for upstream Slermes tools/delegate_tool_sessions.py.
  * PoP: w16_delegateto_87a492_stored_child_session @ tools/delegate_tool_sessions.py:stored_child_session
  *
  * The store is injected as JSON (`candidates` + `rows`): `subagent_session_ids` becomes the
@@ -7,7 +7,7 @@
  * (_lineage_reader / owns / _continues / _delegated_from) are mirrored, including path-cycle
  * detection and verdict memoisation.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

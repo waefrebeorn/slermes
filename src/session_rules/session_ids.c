@@ -1,5 +1,5 @@
 /*
- * session_ids.c — C home for upstream Hermes session_rules/session_ids.py.
+ * session_ids.c — C home for upstream Slermes session_rules/session_ids.py.
  *
  * PoP: w12_sessionids_83c40f_is_known_session_id @ session_rules/session_ids.py:is_known_session_id
  *

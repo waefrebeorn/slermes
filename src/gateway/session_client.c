@@ -1,12 +1,12 @@
 /*
- * session_client.c — C port of upstream Hermes gateway/session_client.py
+ * session_client.c — C port of upstream Slermes gateway/session_client.py
  * (gate w8_sessionclie_c302cf).
  *
  * PoP: sessionclie_client_problem @ gateway/session_client.py:client_problem
  * PoP: sessionclie_policy_client @ gateway/session_client.py:policy_client
  */
 #include "noc_w8_sessionclie_c302cf.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

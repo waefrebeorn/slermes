@@ -12,7 +12,7 @@
  *   _hm_rescue_orphaned_fifo, _hm_authority_admission, _hm_admit_to_fifo,
  *   _handle_message.
  *
- * NOTE: the task brief named hermes_cli/gateway_inbound.py; that module does
+ * NOTE: the task brief named slermes_cli/gateway_inbound.py; that module does
  * not exist in the quarry — the defining module is gateway/run_inbound.py
  * (PoP annotations credit the real definer).
  *
@@ -67,7 +67,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>

@@ -1,4 +1,4 @@
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
@@ -21,7 +21,7 @@ static int jstr_eq(const json_t *node, const char *s);
  * job CRUD surface, run bookkeeping (mark/claim/advance), due-job computation,
  * per-run output with retention, and curator skill-ref rewriting.
  *
- * Upstream boundary: the Python module anchors on get_hermes_home() (the
+ * Upstream boundary: the Python module anchors on get_slermes_home() (the
  * active profile home). Slermes is single-home, so we anchor on slermes_home()
  * exactly as the sibling cron ports (port_lifecycle_guard.c) do. The
  * croniter-backed "cron" schedule kind is served by lib/libcron (a real C
@@ -38,8 +38,8 @@ static int jstr_eq(const json_t *node, const char *s);
 #include "cron_jobs_fields.h"
 #include "cron_jobs_axes.h"
 #include "cron_jobs_time.h"
-#include "hermes_strutil.h"
-#include "hermes_fs.h"
+#include "slermes_strutil.h"
+#include "slermes_fs.h"
 #include "slermes_home.h"
 #include "datetime.h"
 #include "cron.h"
@@ -123,7 +123,7 @@ json_t *cronjobs_normalize_job_record(const json_t *job) {
         else label = "cron job";
         /* first 50 chars, then strip; empty → "cron job" */
         char buf[64];
-        hermes_strlcpy(buf, label ? label : "", 50);
+        slermes_strlcpy(buf, label ? label : "", 50);
         buf[50] = '\0';
         char *nm = str_strip_dup(buf);
         free(script);
@@ -254,7 +254,7 @@ static time_t pcj_timegm2(const struct tm *tmv) {
 }
 
 extern json_t *cronjobs_create_job_core(const json_t *params, const char *jobs_path,
-                                        long long now_epoch, long long hermes_off,
+                                        long long now_epoch, long long slermes_off,
                                         const char *fixed_id,
                                         const char *main_provider, const char *main_model,
                                         const char **err_kind);
@@ -813,7 +813,7 @@ json_t *cronjobs_get_due_jobs(void) {
 
     time_t now = time(NULL);
     struct tm nl; localtime_r(&now, &nl);
-    int now_off = (int)hermes_tm_gmtoff(&nl);
+    int now_off = (int)slermes_tm_gmtoff(&nl);
 
     json_t *due = json_array();
     bool needs_save = false;

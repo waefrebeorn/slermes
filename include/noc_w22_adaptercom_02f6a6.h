@@ -1,7 +1,7 @@
 #ifndef NOC_W22_ADAPTERCOM_02F6A6_H
 #define NOC_W22_ADAPTERCOM_02F6A6_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

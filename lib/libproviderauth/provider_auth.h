@@ -1,16 +1,16 @@
 /*
  * libproviderauth.h — Provider authentication registry (faithful port of
- * Python hermes_cli.auth.PROVIDER_REGISTRY, keyed by the same 45 aliased
+ * Python slermes_cli.auth.PROVIDER_REGISTRY, keyed by the same 45 aliased
  * provider names (regenerated 2026-07-31; `vertex` added, matching LIVE Python).
  *
  * This is a SELF-CONTAINED lookup table: it has no dependency on the
  * instance-oriented provider_metadata.c registry (which knows only ~26
  * distinct provider families and carries no auth_type) nor on the heavy
- * libdb/hermes.h chain. The table below is regenerated from the LIVE Python
+ * libdb/slermes.h chain. The table below is regenerated from the LIVE Python
  * PROVIDER_REGISTRY via tests/sta_oracle_provider_pool_setup.py, so the
  * oracle diffs the C table against LIVE Python and catches any drift.
  *
- * The registry answers one question used by hermes_cli/setup.py:
+ * The registry answers one question used by slermes_cli/setup.py:
  *   _supports_same_provider_pool_setup(provider)  ->
  *       provider in {api_key, oauth_device_code}
  * plus "custom" -> False, "openrouter" -> True special cases.
@@ -53,7 +53,7 @@ typedef enum {
 provider_auth_type_t provider_auth_lookup(const char *provider);
 
 /*
- * Faithful port of hermes_cli/setup.py:_supports_same_provider_pool_setup().
+ * Faithful port of slermes_cli/setup.py:_supports_same_provider_pool_setup().
  * "custom" -> false; "openrouter" -> true; otherwise the provider's auth_type
  * must be API_KEY or OAUTH_DEVICE_CODE. Unknown providers -> false.
  *

@@ -10,7 +10,7 @@
  * mirrored exactly. maybe_switch takes resolved facts instead of mutating a
  * live agent (see below).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of classify_upstream(response). `provider` and `rid` are the response's
  * `.provider` and `.id` (json string or null). Returns json string

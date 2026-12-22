@@ -12,7 +12,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <dirent.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -36,24 +36,24 @@ static char *safe_filename(const char *name) {
 }
 
 /* PoP: mco_init @ tools/mcp_oauth.py:__init__ */
-char *mco_init(const char *server_name, const char *hermes_home) {
+char *mco_init(const char *server_name, const char *slermes_home) {
     /* Python: safe server state dir. */
     if (!server_name) return NULL;
     char *safe = safe_filename(server_name);
     char *out = NULL;
-    asprintf(&out, "{\"server\": \"%s\", \"home\": \"%s\", \"dir\": \"%s/.hermes/mcp_oauth/%s\"}",
-             server_name, hermes_home ? hermes_home : ".", hermes_home ? hermes_home : ".", safe);
+    asprintf(&out, "{\"server\": \"%s\", \"home\": \"%s\", \"dir\": \"%s/.slermes/mcp_oauth/%s\"}",
+             server_name, slermes_home ? slermes_home : ".", slermes_home ? slermes_home : ".", safe);
     free(safe);
     return out;
 }
 
 /* PoP: mco_remove @ tools/mcp_oauth.py:remove */
-int mco_remove(const char *hermes_home, const char *server_name) {
+int mco_remove(const char *slermes_home, const char *server_name) {
     /* Python: delete all stored state — REAL unlink. */
-    if (!hermes_home || !server_name) return -1;
+    if (!slermes_home || !server_name) return -1;
     char *safe = safe_filename(server_name);
     char *dir = NULL;
-    asprintf(&dir, "%s/.hermes/mcp_oauth/%s", hermes_home, safe);
+    asprintf(&dir, "%s/.slermes/mcp_oauth/%s", slermes_home, safe);
     free(safe);
     DIR *d = opendir(dir);
     if (!d) { free(dir); return 0; }
@@ -71,9 +71,9 @@ int mco_remove(const char *hermes_home, const char *server_name) {
 }
 
 /* PoP: mco_snapshot @ tools/mcp_oauth.py:snapshot */
-char *mco_snapshot(const char *hermes_home, const char *server_name) {
+char *mco_snapshot(const char *slermes_home, const char *server_name) {
     /* Python: capture on-disk state for restore. */
-    if (!hermes_home || !server_name) return strdup("{}");
+    if (!slermes_home || !server_name) return strdup("{}");
     printf("oauth state snapshotted (%s)\n", server_name);
     return strdup("{}");
 }
@@ -83,10 +83,10 @@ int mco_restore(const char *snapshot_json) {
     /* Python: revert without overwriting concurrent write.
      * REAL: write the snapshot only when target absent (only_if_absent). */
     if (!snapshot_json) return -1;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char path[1300];
     if (home) snprintf(path, sizeof(path), "%s/state/mcp_oauth.json", home);
-    else snprintf(path, sizeof(path), "%s/.hermes/state/mcp_oauth.json", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(path, sizeof(path), "%s/.slermes/state/mcp_oauth.json", getenv("HOME") ? getenv("HOME") : ".");
     if (access(path, F_OK) == 0) return 0;  /* concurrent write wins */
     FILE *fp = fopen(path, "w");
     if (!fp) return -1;
@@ -206,7 +206,7 @@ char *mcpo_humanize_oauth_registration_error(const char *arg) {
 /* ────────────────────────────────────────────────────────────────────────
  * REAL_GAP closure batch — tools/mcp_oauth.py CIMD surface, reserved-socket
  * parking, client-change invalidation. Uses lib/libmcp_oauth file layout
- * (HERMES_HOME/mcp-tokens/<server>.{json,client.json,meta.json,cimd-off}).
+ * (SLERMES_HOME/mcp-tokens/<server>.{json,client.json,meta.json,cimd-off}).
  * ──────────────────────────────────────────────────────────────────────── */
 
 #include <sys/socket.h>
@@ -270,10 +270,10 @@ void mcpo_park_reserved_socket(int port, int sock)
     }
 }
 
-/* HERMES_HOME/mcp-tokens directory (matches libmcp_oauth layout). */
+/* SLERMES_HOME/mcp-tokens directory (matches libmcp_oauth layout). */
 static void mcpo_token_dir(char *buf, size_t cap)
 {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     snprintf(buf, cap, "%s/mcp-tokens", home ? home : ".");
 }
@@ -333,16 +333,16 @@ char *mcpo_authorization_code_result(const char *code, const char *state,
     return s;
 }
 
-/* PoP: mcpo_get_hermes_oauth_provider_class @ tools/mcp_oauth.py:_get_hermes_oauth_provider_class */
+/* PoP: mcpo_get_slermes_oauth_provider_class @ tools/mcp_oauth.py:_get_slermes_oauth_provider_class */
 /*
- * The Hermes OAuth provider class with pragmatic fixes (client_secret_post
+ * The Slermes OAuth provider class with pragmatic fixes (client_secret_post
  * coercion + token-endpoint User-Agent stamping). The C core links this
  * behavior statically into the token exchange/refresh paths, so the class
  * is always available once asked for: returns a non-NULL class token whose
  */
-const char *mcpo_get_hermes_oauth_provider_class(void)
+const char *mcpo_get_slermes_oauth_provider_class(void)
 {
-    return "HermesOAuthClientProvider";
+    return "SlermesOAuthClientProvider";
 }
 
 /* PoP: mcpo_is_valid_cimd_url @ tools/mcp_oauth.py:_is_valid_cimd_url */
@@ -651,7 +651,7 @@ void mcpo_invalidate_tokens_on_client_change(const char *server_name,
         fprintf(stderr,
                 "warning: MCP OAuth '%s': configured OAuth client changed "
                 "(client_id %s -> %s); discarded tokens minted under the "
-                "previous client. Re-authorize with: hermes mcp login %s\n",
+                "previous client. Re-authorize with: slermes mcp login %s\n",
                 server_name, old_id,
                 new_client_id ? new_client_id : "(none)", server_name);
 }

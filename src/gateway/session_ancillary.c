@@ -1,5 +1,5 @@
 /*
- * session_ancillary.c — C port of upstream Hermes gateway/session_ancillary.py.
+ * session_ancillary.c — C port of upstream Slermes gateway/session_ancillary.py.
  *
  * PoP: w12_sessionanc_9a64bb_subagent_row @ gateway/session_ancillary.py:subagent_row
  * PoP: w12_sessionanc_9a64bb_reachable_upload_home @ gateway/session_ancillary.py:_reachable_upload_home
@@ -7,7 +7,7 @@
  * Pure read-side projections: no event lock, no staging I/O, no process registry.
  */
 #include "noc_w12_sessionanc_9a64bb.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

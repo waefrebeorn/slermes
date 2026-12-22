@@ -1,5 +1,5 @@
 /*
- * approval_notify_lease.c — C home for upstream Hermes tools/approval_notify_lease.py.
+ * approval_notify_lease.c — C home for upstream Slermes tools/approval_notify_lease.py.
  *
  * PoP: w15_approvalno_b886ee_current @ tools/approval_notify_lease.py:current
  * PoP: w15_approvalno_b886ee_deliverable @ tools/approval_notify_lease.py:NotifyLease.deliverable
@@ -11,7 +11,7 @@
  * the live module's decisions on that state.
  */
 #include "noc_w15_approvalno_b886ee.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

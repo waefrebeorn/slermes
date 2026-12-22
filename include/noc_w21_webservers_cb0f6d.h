@@ -1,25 +1,25 @@
 #ifndef NOC_W21_WEBSERVERS_CB0F6D_H
 #define NOC_W21_WEBSERVERS_CB0F6D_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/web_server_static_assets.py (gate w21_webservers_cb0f6d).
+/* Port of slermes_cli/web_server_static_assets.py (gate w21_webservers_cb0f6d).
  *
  * Which request paths are files rather than client-side routes, and where the
  * brand fonts are read from when the served dist has no `fonts/` directory.
  */
 
-/* PoP: w21_webservers_cb0f6d_is_static_asset_path @ hermes_cli/web_server_static_assets.py:is_static_asset_path
+/* PoP: w21_webservers_cb0f6d_is_static_asset_path @ slermes_cli/web_server_static_assets.py:is_static_asset_path
  * `full_path in STATIC_ASSET_FILES or full_path.startswith(STATIC_ASSET_PREFIXES)`
  * with STATIC_ASSET_FILES = {apple-touch-icon.png, favicon.ico} and the prefixes
  * assets/, ds-assets/, fonts/, fonts-terminal/. NULL reads as "" (a miss). */
 int w21_webservers_cb0f6d_is_static_asset_path(const char *full_path);
 
-/* PoP: w21_webservers_cb0f6d_public_font_file @ hermes_cli/web_server_static_assets.py:public_font_file
+/* PoP: w21_webservers_cb0f6d_public_font_file @ slermes_cli/web_server_static_assets.py:public_font_file
  * `public_font_file(dist, dashboard_dist, full_path)` over three roots, in that
  * order: the served dist, the packaged dashboard dist, then the source
  * checkout's `web/public` (the config seam `_WEB_PUBLIC`, passed in by the

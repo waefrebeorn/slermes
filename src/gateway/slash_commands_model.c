@@ -1,5 +1,5 @@
 /*
- * slash_commands_model.c — C port of upstream Hermes gateway/slash_commands_model.py.
+ * slash_commands_model.c — C port of upstream Slermes gateway/slash_commands_model.py.
  *
  * PoP: w16_slashcomma_e06e76_fast_selections_table @ gateway/slash_commands_model.py:_FAST_SELECTIONS
  * PoP: w16_slashcomma_e06e76_fast_selection @ gateway/slash_commands_model.py:_FAST_SELECTIONS.get

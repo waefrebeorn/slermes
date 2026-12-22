@@ -1,7 +1,7 @@
 /* noc_w19_telegramhe_c40f34.h - public C API for plugins/platforms/telegram/telegram_held_inbound.py. */
 #ifndef NOC_W19_TELEGRAMHE_C40F34_H
 #define NOC_W19_TELEGRAMHE_C40F34_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

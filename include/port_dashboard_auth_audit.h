@@ -1,7 +1,7 @@
 #ifndef PORT_DASHBOARD_AUTH_AUDIT_H
 #define PORT_DASHBOARD_AUTH_AUDIT_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* _bounded_value(value, max_len, marker): recursively copy a JSON-shaped value,
  * truncating every string longer than max_len to (max_len - strlen(marker))

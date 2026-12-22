@@ -19,7 +19,7 @@
  * raised exception). Seam results are caller-owned; io->trace/io->state are
  * harness-owned. lg2_call copies args into the trace; the caller frees args.
  *
- * Self-contained: libjson only (hermes_json.h) + libc + libm. No filesystem,
+ * Self-contained: libjson only (slermes_json.h) + libc + libm. No filesystem,
  * no libyaml. Full builtin exception hierarchy transcribed for raise matching.
  *
  * Representation contract (shared with tests/oracle_learning_graph_flow2.py):
@@ -44,7 +44,7 @@
 #include <ctype.h>
 #include <math.h>
 #include <stdint.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #define LG2_LEAD_IN 0.06
 

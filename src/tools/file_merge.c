@@ -1,12 +1,12 @@
 /*
- * file_merge.c — File merge tool for Hermes C.
+ * file_merge.c — File merge tool for Slermes C.
  * Merges two file versions using configurable strategies.
  *
  * Port of Python file merge tool functionality.
  */
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

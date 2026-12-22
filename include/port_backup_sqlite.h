@@ -1,9 +1,9 @@
 #ifndef PORT_BACKUP_SQLITE_H
 #define PORT_BACKUP_SQLITE_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Port of Python: hermes_cli/backup_sqlite.py
+/* Port of Python: slermes_cli/backup_sqlite.py
  *
  * WAL-safe SQLite snapshots for the state DB: a consistent copy via the
  * sqlite3 backup API, an owner-only staging file, a quick_check gate, an

@@ -16,7 +16,7 @@
 #ifndef NOC_W21_ADAPTEROPU_D51886_H
 #define NOC_W21_ADAPTEROPU_D51886_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

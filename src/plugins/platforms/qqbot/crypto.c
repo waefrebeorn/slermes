@@ -13,7 +13,7 @@
  * Python slices do, opens it with AES-GCM through OpenSSL EVP (the same
  * primitive `cryptography`'s AESGCM wraps) and decodes strict UTF-8.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_crypto_2e84d7.h"
 
 #include <openssl/evp.h>

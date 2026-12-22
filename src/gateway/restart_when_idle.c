@@ -1,11 +1,11 @@
 /*
- * restart_when_idle.c — C home for upstream Hermes gateway/restart_when_idle.py.
+ * restart_when_idle.c — C home for upstream Slermes gateway/restart_when_idle.py.
  *
  * PoP: w11_restartwhe_158280_log_view @ gateway/restart_when_idle.py:_log_view
  */
 #include "noc_w11_restartwhe_158280.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

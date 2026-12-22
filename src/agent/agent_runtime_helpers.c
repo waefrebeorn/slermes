@@ -19,11 +19,11 @@
  * agent_message_sanitize.c (which has access to strip_think_blocks).
  */
 
-#include "hermes_core_types.h"
-#include "hermes_http.h"
-#include "hermes_logger.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_http.h"
+#include "slermes_logger.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include "port_config_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -117,7 +117,7 @@ bool restore_primary_runtime(agent_state_t *agent)
     agent->llm.fallback_model[0] = '\0';
     agent->llm.fallback_providers[0] = '\0';
     agent->llm.max_retries = 0;
-    hermes_log(LOG_INFO, "runtime",
+    slermes_log(LOG_INFO, "runtime",
                "Primary runtime restored for new turn: %s (%s)",
                agent->llm.model, agent->llm.provider);
     return true;

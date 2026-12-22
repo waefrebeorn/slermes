@@ -3,14 +3,14 @@
  * Pure I/O + hashing + JSON.  Self-contained.
  */
 
-#ifndef HERMES_MCP_SCHEMA_CACHE_H
-#define HERMES_MCP_SCHEMA_CACHE_H
+#ifndef SLERMES_MCP_SCHEMA_CACHE_H
+#define SLERMES_MCP_SCHEMA_CACHE_H
 
 #include <stddef.h>
 #include <stdbool.h>
 #include <json.h>
 
-/* _cache_path → cache/mcp_schema_cache.json under get_hermes_home().
+/* _cache_path → cache/mcp_schema_cache.json under get_slermes_home().
  * Caller frees the returned path. */
 char *mcp_cache_path(void);
 
@@ -43,4 +43,4 @@ void mcp_clear_cache_entry(const char *server_name);
 json_t *mcp_tools_from_cache_entry(const json_t *entry);
 json_t *mcp_utility_tools_from_cache_entry(const json_t *entry);
 
-#endif /* HERMES_MCP_SCHEMA_CACHE_H */
+#endif /* SLERMES_MCP_SCHEMA_CACHE_H */

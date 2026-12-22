@@ -1,7 +1,7 @@
 #ifndef NOC_W16_DELEGATETO_7A3A62_H
 #define NOC_W16_DELEGATETO_7A3A62_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -14,12 +14,12 @@
 
 #include "libcrypto/crypto.h"
 #include <math.h>
-#include "hermes_auth.h"
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_url_safety.h"
+#include "slermes_auth.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_url_safety.h"
 #include "provider.h"
 #include "provider_profile.h"
 #include <stdio.h>
@@ -30,7 +30,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include "port_utils_ports.h"
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* ================================================================
  *  Model-aware helpers
@@ -74,7 +74,7 @@ static bool model_contains_any(const char *model, const char **patterns) {
 static bool supports_adaptive_thinking(const char *model) {
     if (!model) return false;
     bool result = model_contains_any(model, ADAPTIVE_SUBSTRINGS);
-    hermes_log(LOG_DEBUG, "anthropic", "supports_adaptive_thinking(%s) = %d", model, result);
+    slermes_log(LOG_DEBUG, "anthropic", "supports_adaptive_thinking(%s) = %d", model, result);
     return result;
 }
 
@@ -84,7 +84,7 @@ static bool supports_adaptive_thinking(const char *model) {
 static bool supports_xhigh_effort(const char *model) {
     if (!model) return false;
     bool result = model_contains_any(model, XHIGH_EFFORT_SUBSTRINGS);
-    hermes_log(LOG_DEBUG, "anthropic", "supports_xhigh_effort(%s) = %d", model, result);
+    slermes_log(LOG_DEBUG, "anthropic", "supports_xhigh_effort(%s) = %d", model, result);
     return result;
 }
 
@@ -94,7 +94,7 @@ static bool supports_xhigh_effort(const char *model) {
 static bool forbids_sampling_params(const char *model) {
     if (!model) return false;
     bool result = model_contains_any(model, NO_SAMPLING_SUBSTRINGS);
-    hermes_log(LOG_DEBUG, "anthropic", "forbids_sampling_params(%s) = %d", model, result);
+    slermes_log(LOG_DEBUG, "anthropic", "forbids_sampling_params(%s) = %d", model, result);
     return result;
 }
 
@@ -104,7 +104,7 @@ static bool forbids_sampling_params(const char *model) {
 static bool supports_fast_mode(const char *model) {
     if (!model) return false;
     bool result = model_contains_any(model, FAST_MODE_SUBSTRINGS);
-    hermes_log(LOG_DEBUG, "anthropic", "supports_fast_mode(%s) = %d", model, result);
+    slermes_log(LOG_DEBUG, "anthropic", "supports_fast_mode(%s) = %d", model, result);
     return result;
 }
 
@@ -316,7 +316,7 @@ static char *anthropic_build_request_body(const provider_t *p,
     }
     if (p->config.stop_count > 0) {
         json_t *stop_arr = json_array();
-        for (int i = 0; i < p->config.stop_count && i < HERMES_STOP_SEQUENCES_MAX; i++)
+        for (int i = 0; i < p->config.stop_count && i < SLERMES_STOP_SEQUENCES_MAX; i++)
             if (p->config.stop_sequences[i][0])
                 json_append(stop_arr, json_string(p->config.stop_sequences[i]));
         if (json_len(stop_arr) > 0) json_set(root, "stop_sequences", stop_arr);
@@ -362,7 +362,7 @@ static char *anthropic_build_request_body(const provider_t *p,
             /* Claude 4.6+ uses adaptive thinking with output_config.effort */
             json_t *thinking = json_object();
             json_set(thinking, "type", json_string("adaptive"));
-            /* display: "summarized" keeps reasoning blocks populated for Hermes CLI */
+            /* display: "summarized" keeps reasoning blocks populated for Slermes CLI */
             json_set(thinking, "display", json_string("summarized"));
             json_set(root, "thinking", thinking);
 
@@ -1372,17 +1372,17 @@ bool is_claude_code_token_valid(json_t *creds) {
     return now_ms < (expires_at - 60000.0);
 }
 
-/* Port of Python anthropic_adapter.py:read_hermes_oauth_credentials().
- * Read Hermes-managed OAuth credentials from ~/.hermes/.anthropic_oauth.json.
+/* Port of Python anthropic_adapter.py:read_slermes_oauth_credentials().
+ * Read Slermes-managed OAuth credentials from ~/.slermes/.anthropic_oauth.json.
  * Returns a parsed JSON object (caller must json_free), or NULL if not found.
  */
-json_t *read_hermes_oauth_credentials(void) {
-    const char *home = getenv("HERMES_HOME");
+json_t *read_slermes_oauth_credentials(void) {
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return NULL;
 
     char path[1024];
-    int n = snprintf(path, sizeof(path), "%s/.hermes/.anthropic_oauth.json", home);
+    int n = snprintf(path, sizeof(path), "%s/.slermes/.anthropic_oauth.json", home);
     if (n <= 0 || n >= (int)sizeof(path)) return NULL;
 
     /* Parse JSON directly from file */
@@ -3088,11 +3088,11 @@ char *anthropic_refresh_oauth_token(json_t *creds) {
  * Returns json_copy of the input for JSON types, or json_string for other types. */
 json_t *anthropic_to_plain_data(const json_t *value) {
     if (!value) {
-        hermes_log(LOG_DEBUG, "anthropic", "to_plain_data: NULL input");
+        slermes_log(LOG_DEBUG, "anthropic", "to_plain_data: NULL input");
         return json_null();
     }
     json_t *copy = json_copy((json_t *)value);
-    hermes_log(LOG_DEBUG, "anthropic", "to_plain_data: copied JSON value");
+    slermes_log(LOG_DEBUG, "anthropic", "to_plain_data: copied JSON value");
     return copy;
 }
 
@@ -3102,7 +3102,7 @@ json_t *anthropic_to_plain_data(const json_t *value) {
  * returns a version-identifying string constant. */
 const char *anthropic_get_sdk(void) {
     static const char *sdk = "anthropic-c-provider/" SLERMES_VERSION;
-    hermes_log(LOG_DEBUG, "anthropic", "get_sdk = %s", sdk);
+    slermes_log(LOG_DEBUG, "anthropic", "get_sdk = %s", sdk);
     return sdk;
 }
 
@@ -3455,8 +3455,8 @@ char *anthropic_run_oauth_setup(void) {
     return NULL;
 }
 
-/* Port of Python anthropic_adapter.py:run_hermes_oauth_login_pure().
- * Run Hermes-native OAuth PKCE flow with browser interaction.
+/* Port of Python anthropic_adapter.py:run_slermes_oauth_login_pure().
+ * Run Slermes-native OAuth PKCE flow with browser interaction.
  * Generates PKCE, prints auth URL, opens browser, reads code from stdin,
  * exchanges authorization code for token via HTTP POST.
  * Returns json_t* dict with access_token/refresh_token/expires_at_ms, or NULL.
@@ -3502,7 +3502,7 @@ json_t *anthropic_run_oauth_login(void) {
         client_id, redirect_uri, scopes, challenge, oauth_state);
 
     printf("\n");
-    printf("Authorize Hermes with your Claude Pro/Max subscription.\n");
+    printf("Authorize Slermes with your Claude Pro/Max subscription.\n");
     printf("\n");
     printf("╭─ Claude Pro/Max Authorization ────────────────────╮\n");
     printf("│                                                   │\n");

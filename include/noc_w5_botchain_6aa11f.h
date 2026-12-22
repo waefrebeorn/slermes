@@ -9,7 +9,7 @@
  * the normalized body itself (an injective identity over the ask domain),
  * which preserves the exact duplicate-detection decision of the live code.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of _hops(author): the envelope's positive int hops, else 0.
  * Returns a json number (caller frees). */

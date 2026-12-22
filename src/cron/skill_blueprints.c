@@ -1,11 +1,11 @@
-/* skill_blueprints.c — C home for upstream Hermes cron/skill_blueprints.py.
+/* skill_blueprints.c — C home for upstream Slermes cron/skill_blueprints.py.
  *
  * PoP: w7_skillbluepr_blueprint_to_job_spec @ cron/skill_blueprints.py:blueprint_to_job_spec
  * A blueprint is an ordinary skill; this bridge builds the create_job kwargs exactly as
  * the Python dataclass-to-dict projection does (frontmatter/YAML and cron I/O stay out).
  */
 #include "noc_w7_skillbluepr_859fa5.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <string.h>
 

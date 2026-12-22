@@ -12,7 +12,7 @@
 #ifndef NOC_W21_TELEGRAMME_52D000_H
 #define NOC_W21_TELEGRAMME_52D000_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

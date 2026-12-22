@@ -18,7 +18,7 @@
 #include "libpath/path.h"
 #include "slermes_py_helpers.h"
 #include "lsp_common.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>

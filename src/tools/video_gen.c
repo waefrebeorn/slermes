@@ -1,5 +1,5 @@
 /*
- * video_gen.c — Video generation tool for Hermes C.
+ * video_gen.c — Video generation tool for Slermes C.
  * Uses FAL.ai REST API for text-to-video, image-to-video, and video editing.
  * Reads FAL_API_KEY from config/env via libfalcommon (shared with image_gen).
  *
@@ -7,10 +7,10 @@
  * tool that dispatches to FAL.ai video endpoints.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include "fal_common.h"
 #include "xai_http.h"
 #include "video_gen_registry.h"
@@ -19,7 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* ================================================================
  *  FAL.ai Video API Constants
@@ -439,11 +439,11 @@ static char *xai_video_generate(const char *prompt, const char *aspect_ratio,
  * ================================================================ */
 
 /** Generate a cache/videos/ filename with timestamp + random suffix — Port of Python _videos_cache_dir() */
-static char *video_gen_make_cache_path(const char *hermes_home,
+static char *video_gen_make_cache_path(const char *slermes_home,
                                         const char *prefix,
                                         const char *extension) {
     char dir[4096];
-    int n = snprintf(dir, sizeof(dir), "%s/cache/videos", hermes_home);
+    int n = snprintf(dir, sizeof(dir), "%s/cache/videos", slermes_home);
     if (n < 0 || (size_t)n >= sizeof(dir)) return NULL;
 
     /* mkdir -p */
@@ -472,14 +472,14 @@ static char *video_gen_make_cache_path(const char *hermes_home,
     return path;
 }
 
-/* Return $HERMES_HOME/cache/videos/, creating parents as needed.
+/* Return $SLERMES_HOME/cache/videos/, creating parents as needed.
  * Port of Python agent/video_gen_provider.py:_videos_cache_dir().
  * Caller frees the returned malloc'd string. */
 /* PoP: video_gen_cache_dir @ agent/video_gen_provider.py:_videos_cache_dir */
 char *video_gen_cache_dir(void)
 {
     char cache[4096];
-    hermes_cache_dir(cache, sizeof(cache));
+    slermes_cache_dir(cache, sizeof(cache));
     /* strip trailing '/' if present for clean join */
     size_t cl = strlen(cache);
     if (cl > 0 && cache[cl - 1] == '/') cache[cl - 1] = '\0';
@@ -498,12 +498,12 @@ char *video_gen_cache_dir(void)
  * Port of Python agent/video_gen_provider.py:save_b64_video(). */
 char *video_gen_save_b64_video(const char *b64_data, const char *prefix,
                                 const char *extension) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char fallback[1024];
     if (!home || !*home) {
         const char *h = getenv("HOME");
         if (!h) return NULL;
-        snprintf(fallback, sizeof(fallback), "%s/.hermes", h);
+        snprintf(fallback, sizeof(fallback), "%s/.slermes", h);
         home = fallback;
     }
 
@@ -536,12 +536,12 @@ char *video_gen_save_bytes_video(const unsigned char *data, size_t data_len,
                                   const char *prefix, const char *extension) {
     if (!data || data_len == 0) return NULL;
 
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char fallback[1024];
     if (!home || !*home) {
         const char *h = getenv("HOME");
         if (!h) return NULL;
-        snprintf(fallback, sizeof(fallback), "%s/.hermes", h);
+        snprintf(fallback, sizeof(fallback), "%s/.slermes", h);
         home = fallback;
     }
 

@@ -5,7 +5,7 @@
  * process. Encapsulates FIFO/socket connect, message framing, buffering,
  * reconnection, and state change notifications.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 
@@ -15,7 +15,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "hermes_posix_compat.h"
+#include "slermes_posix_compat.h"
 #include <string.h>
 #include <stdarg.h>
 #include <unistd.h>

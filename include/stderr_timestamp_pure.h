@@ -1,5 +1,5 @@
-#ifndef HERMES_STDERR_TIMESTAMP_PURE_H
-#define HERMES_STDERR_TIMESTAMP_PURE_H
+#ifndef SLERMES_STDERR_TIMESTAMP_PURE_H
+#define SLERMES_STDERR_TIMESTAMP_PURE_H
 
 #include <stddef.h>
 
@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* Pure, deterministic helpers ported from hermes_cli/stderr_timestamp.py.
+/* Pure, deterministic helpers ported from slermes_cli/stderr_timestamp.py.
  * argv helpers take a NULL-terminated argv array (argc entries). */
 
 /* "%Y-%m-%d %H:%M:%S,mmm" (uses clock_gettime; not oracle-compared). */
@@ -38,4 +38,4 @@ void stderr_ts_prepare_child_command(char **argv, int argc,
 }
 #endif
 
-#endif /* HERMES_STDERR_TIMESTAMP_PURE_H */
+#endif /* SLERMES_STDERR_TIMESTAMP_PURE_H */

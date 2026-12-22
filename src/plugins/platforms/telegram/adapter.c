@@ -45,7 +45,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w27_adapter_a96ad6_p1.h"
 #include "noc_w27_adapter_a96ad6_p2.h"
 #include "noc_w27_adapter_a96ad6_p3.h"

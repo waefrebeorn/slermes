@@ -1,5 +1,5 @@
 /*
- * discord.c — Discord Bot API platform adapter for Hermes C.
+ * discord.c — Discord Bot API platform adapter for Slermes C.
  * REST-only polling (no WebSocket). Supports multiple channels,
  * slash commands, threads, interactions, and embeds.
  *
@@ -10,11 +10,11 @@
 
 /* PoP: Discord gateway platform (port of gateway/platforms/discord) */
 
-#include "hermes_core_types.h"
-#include "hermes_gateway_discord.h"
+#include "slermes_core_types.h"
+#include "slermes_gateway_discord.h"
 #include <pthread.h>
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -573,7 +573,7 @@ bool discord_show_modal(http_client_t *http,
     json_object_set(body, "type", json_new_number(DISCORD_CB_MODAL));
     json_node_t *data = json_new_object();
     json_object_set(data, "custom_id", json_new_string(custom_id ? custom_id : "modal"));
-    json_object_set(data, "title", json_new_string(title ? title : "Hermes"));
+    json_object_set(data, "title", json_new_string(title ? title : "Slermes"));
     if (components)
         json_object_set(data, "components", json_copy(components));
     else

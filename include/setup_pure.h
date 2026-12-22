@@ -1,4 +1,4 @@
-/* setup_pure.h — C11 port of small pure helpers from hermes_cli/setup.py.
+/* setup_pure.h — C11 port of small pure helpers from slermes_cli/setup.py.
  *
  * Every function carries its exact PoP comment so the parity scanner credits it.
  */
@@ -29,7 +29,7 @@ bool stp_is_noninteractive(void);
 /* _is_valid_telegram_bot_token -----------------------------------------  */
 bool stp_is_valid_telegram_bot_token(const char *token);
 
-/* _profile_name_from_hermes_home ---------------------------------------  */
-char *stp_profile_name_from_hermes_home(const char *hermes_home_path);
+/* _profile_name_from_slermes_home ---------------------------------------  */
+char *stp_profile_name_from_slermes_home(const char *slermes_home_path);
 
 #endif /* SLERMES_SETUP_PURE_H */

@@ -16,7 +16,7 @@
 #define W24_CLIENT_64E0A3_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -29,11 +29,11 @@ json_t *w24_client_64e0a3_parse_body(const json_t *req);
 /* req: {value} (the Retry-After header text) -> float or null. */
 json_t *w24_client_64e0a3_retry_after(const json_t *req);
 
-/* req: {env} (the value of HERMES_CONFIG_REMOTE_URL; null/absent = unset) ->
+/* req: {env} (the value of SLERMES_CONFIG_REMOTE_URL; null/absent = unset) ->
  * the stripped origin without a trailing slash. */
 json_t *w24_client_64e0a3_base_url(const json_t *req);
 
-/* req: {env} (HERMES_CONFIG_INSTANCE_ID) -> the stripped instance id. */
+/* req: {env} (SLERMES_CONFIG_INSTANCE_ID) -> the stripped instance id. */
 json_t *w24_client_64e0a3_instance_id(const json_t *req);
 
 /* req: {status, body} -> str(body["error"]) or "http_<status>". */

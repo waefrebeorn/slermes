@@ -1,7 +1,7 @@
 /* port_billing_usage.c — faithful C11 port of agent/billing_usage.py
  *
  * Pure-logic dollar usage model for the billing/subscription surfaces.
- * Reuses: account_usage_fmt_usd() (include/hermes_account_usage.h),
+ * Reuses: account_usage_fmt_usd() (include/slermes_account_usage.h),
  *          libjson (json_t, json_get_*, json_dumps).
  * No IO/network: build_usage_model() and _dev_fixture_usage_model() are NOT
  * ported (they fetch account-info over the network) — they remain honest
@@ -12,8 +12,8 @@
 #define _XOPEN_SOURCE 700   /* strptime() (glibc X/Open extension) */
 
 #include "billing_usage.h"
-#include "hermes_account_usage.h"   /* account_usage_fmt_usd (reuse _fmt_usd) */
-#include "hermes_json.h"             /* libjson */
+#include "slermes_account_usage.h"   /* account_usage_fmt_usd (reuse _fmt_usd) */
+#include "slermes_json.h"             /* libjson */
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>

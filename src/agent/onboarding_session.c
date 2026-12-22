@@ -1,5 +1,5 @@
 /*
- * onboarding_session.c — C home for upstream Hermes agent/onboarding_session.py.
+ * onboarding_session.c — C home for upstream Slermes agent/onboarding_session.py.
  *
  * PoP: w10_onboarding_ec6652_builds_onboarding @ agent/onboarding_session.py:builds_onboarding
  * PoP: w10_onboarding_ec6652_keeps_toolsets @ agent/onboarding_session.py:keeps_toolsets
@@ -12,7 +12,7 @@
  * need live session/DB collaborators and stay in Python.
  */
 #include "noc_w10_onboarding_ec6652.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

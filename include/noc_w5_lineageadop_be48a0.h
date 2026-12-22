@@ -1,7 +1,7 @@
 #ifndef NOC_W5_LINEAGEADOP_BE48A0_H
 #define NOC_W5_LINEAGEADOP_BE48A0_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of the pure dict-shaping leaves of lineage_adoption.py.
  * All exports are lineageadop_-prefixed. Returned json_t* are caller-owned. */

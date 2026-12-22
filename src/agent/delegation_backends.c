@@ -1,10 +1,10 @@
 /*
- * delegation_backends.c - C home for upstream Hermes agent/delegation_backends.py.
+ * delegation_backends.c - C home for upstream Slermes agent/delegation_backends.py.
  * PoP: w11_delegation_74fc9b_route_keys @ agent/delegation_backends.py:_route_keys
  * PoP: w11_delegation_74fc9b_delegate_def @ agent/delegation_backends.py:_delegate_def
  * PoP: w11_delegation_74fc9b_pinned_backend @ agent/delegation_backends.py:pinned_backend
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

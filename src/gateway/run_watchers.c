@@ -1,12 +1,12 @@
 /*
- * run_watchers.c — faithful C11 port of upstream Hermes gateway/run_watchers.py.
+ * run_watchers.c — faithful C11 port of upstream Slermes gateway/run_watchers.py.
  *
  * PoP: w7_runwatchers_db91ce_interruptible_sleep_ticks @ gateway/run_watchers.py:_interruptible_sleep
  * PoP: w7_runwatchers_db91ce_prune_due @ gateway/run_watchers.py:GatewaySessionWatchersMixin._session_housekeeping
  * PoP: w7_runwatchers_db91ce_stall_timeout @ gateway/run_watchers.py:GatewaySessionWatchersMixin._session_stall_timeout_seconds
  * PoP: w7_runwatchers_db91ce_drain_releases @ gateway/run_watchers.py:drain_pending_cache_releases
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w7_runwatchers_db91ce.h"
 #include <ctype.h>
 #include <errno.h>
@@ -15,7 +15,7 @@
 
 /* _SESSION_STORE_PRUNE_INTERVAL = 3600.0 (once per hour). */
 #define RW_SESSION_STORE_PRUNE_INTERVAL 3600.0
-/* _float_env default for HERMES_SESSION_STALL_TIMEOUT. */
+/* _float_env default for SLERMES_SESSION_STALL_TIMEOUT. */
 #define RW_STALL_TIMEOUT_DEFAULT 300.0
 
 int w7_runwatchers_db91ce_interruptible_sleep_ticks(int seconds, int running_ticks) {

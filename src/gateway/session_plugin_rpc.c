@@ -1,5 +1,5 @@
 /*
- * session_plugin_rpc.c — C port of upstream Hermes gateway/session_plugin_rpc.py.
+ * session_plugin_rpc.c — C port of upstream Slermes gateway/session_plugin_rpc.py.
  *
  * PoP: w13_sessionplu_8636a9_resolve_plugin_rpc @ gateway/session_plugin_rpc.py:resolve_plugin_rpc
  * PoP: w13_sessionplu_8636a9_live_key @ gateway/session_plugin_rpc.py:_live
@@ -9,7 +9,7 @@
  * lookup (which survives conversation compression) are ported exactly.
  */
 #include "noc_w13_sessionplu_8636a9.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 #define PLUGIN_EVENT_PREFIX "plugin."

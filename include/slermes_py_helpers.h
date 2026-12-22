@@ -14,7 +14,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "hermes_json.h" /* json_t and helpers (json_object_size) */
+#include "slermes_json.h" /* json_t and helpers (json_object_size) */
 
 #ifdef __cplusplus
 extern "C" {

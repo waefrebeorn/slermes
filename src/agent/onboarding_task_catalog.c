@@ -1,6 +1,6 @@
 /* onboarding_task_catalog.c -- eligibility and the seam builders over the generated task table. */
 #include "onboarding_task_catalog.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdbool.h>
 #include <string.h>

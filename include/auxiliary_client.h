@@ -6,10 +6,10 @@
  * Functions marked N/A are Python-specific (SDK wrappers, async, config I/O).
  */
 
-#ifndef HERMES_AUXILIARY_CLIENT_H
-#define HERMES_AUXILIARY_CLIENT_H
+#ifndef SLERMES_AUXILIARY_CLIENT_H
+#define SLERMES_AUXILIARY_CLIENT_H
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -25,10 +25,10 @@ extern "C" {
 #define AUX_ANTHROPIC_DEFAULT_BASE_URL "https://api.anthropic.com"
 #define AUX_CODEX_BASE_URL          "https://chatgpt.com/backend-api/codex"
 #define AUX_DEFAULT_TIMEOUT         30
-#define AUX_OR_REFERER              "https://hermes-agent.nousresearch.com"
+#define AUX_OR_REFERER              "https://slermes-agent.nousresearch.com"
 #define AUX_OR_TITLE                "Slermes Agent"
 #define AUX_OR_CATEGORIES           "productivity,cli-agent"
-#define AUX_NVIDIA_ORIGIN           "HermesAgent"
+#define AUX_NVIDIA_ORIGIN           "SlermesAgent"
 
 /* Truthy env values */
 #define AUX_TRUTHY_ENV_VALUES       "1,true,yes,on"
@@ -332,12 +332,12 @@ const char *auxiliary_task_label(const char *task_name);
  * Resolve an auxiliary task config into an llm_config_t.
  * Port of Python auxiliary_client.py's provider resolution chain.
  *
- * @param cfg         Global hermes config.
+ * @param cfg         Global slermes config.
  * @param task_cfg    Specific auxiliary task config.
  * @param out         [out] Populated llm_config_t.
  * @return true on success.
  */
-bool auxiliary_resolve_llm_config(const hermes_config_t *cfg,
+bool auxiliary_resolve_llm_config(const slermes_config_t *cfg,
                                    const auxiliary_task_config_t *task_cfg,
                                    llm_config_t *out);
 
@@ -345,12 +345,12 @@ bool auxiliary_resolve_llm_config(const hermes_config_t *cfg,
  * Convenience: resolve auxiliary task by name string.
  * Looks up cfg->auxiliary.<name> and calls auxiliary_resolve_llm_config.
  *
- * @param cfg       Global hermes config.
+ * @param cfg       Global slermes config.
  * @param task_name Task name, e.g. "compression", "vision".
  * @param out       [out] Populated llm_config_t.
  * @return true on success.
  */
-bool resolve_task(const hermes_config_t *cfg,
+bool resolve_task(const slermes_config_t *cfg,
                              const char *task_name,
                              llm_config_t *out);
 
@@ -366,4 +366,4 @@ bool aux_interrupt_protected(void);
 }
 #endif
 
-#endif /* HERMES_AUXILIARY_CLIENT_H */
+#endif /* SLERMES_AUXILIARY_CLIENT_H */

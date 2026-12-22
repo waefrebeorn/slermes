@@ -1,7 +1,7 @@
 /* Slermes C11 port of gateway/platforms/_http_client_limits.py — implementation.
  * PoP: exact port. Semantic source of truth = gateway/platforms/_http_client_limits.py. */
 #include "http_client_limits.h"
-#include "hermes_gateway_webhook.h"
+#include "slermes_gateway_webhook.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -50,9 +50,9 @@ static int http_env_int(const char *name, int dflt) {
 http_client_limits_t platform_httpx_limits(void) {
     http_client_limits_t out;
     out.httpx_available = true;  /* C runtime always has the equivalent; see header */
-    out.keepalive_expiry = http_env_float("HERMES_GATEWAY_HTTPX_KEEPALIVE_EXPIRY",
+    out.keepalive_expiry = http_env_float("SLERMES_GATEWAY_HTTPX_KEEPALIVE_EXPIRY",
                                          HTTP_CLIENT_LIMITS_DEFAULT_KEEPALIVE_EXPIRY_S);
-    out.max_keepalive = http_env_int("HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE",
+    out.max_keepalive = http_env_int("SLERMES_GATEWAY_HTTPX_MAX_KEEPALIVE",
                                      HTTP_CLIENT_LIMITS_DEFAULT_MAX_KEEPALIVE);
     return out;
 }

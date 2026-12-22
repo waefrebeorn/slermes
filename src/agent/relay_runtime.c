@@ -1,4 +1,4 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 /*
  * port_agent_relay_runtime.c — C11 port of agent/relay_runtime.py.
@@ -20,7 +20,7 @@
 #include "port_agent_relay_runtime.h"
 
 #include "omap.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "uuid.h"
 
 #include <pthread.h>
@@ -532,12 +532,12 @@ bool relay_runtime_run_in_session(relay_runtime_t *rt, relay_session_t *session,
 
     pthread_mutex_lock(&session->lock);
     if (session->closing && !allow_closing) {
-        /* Python: RuntimeError("Hermes Relay session is closing") */
+        /* Python: RuntimeError("Slermes Relay session is closing") */
         pthread_mutex_unlock(&session->lock);
         return false;
     }
     if (!session->context_ready || session->handle == NULL) {
-        /* Python: RuntimeError("Hermes Relay session context is unavailable") */
+        /* Python: RuntimeError("Slermes Relay session context is unavailable") */
         pthread_mutex_unlock(&session->lock);
         return false;
     }
@@ -773,8 +773,8 @@ void relay_runtime_close_session(relay_runtime_t *rt, const char *session_id)
     pthread_mutex_unlock(&rt->sessions_lock);
 
     if (failures[0])
-        hermes_log(LOG_WARNING, "relay_runtime",
-                   "Hermes Relay session %s closed with errors: %s", session_id, failures);
+        slermes_log(LOG_WARNING, "relay_runtime",
+                   "Slermes Relay session %s closed with errors: %s", session_id, failures);
 }
 
 /* PoP: relay_runtime_shutdown @ agent/relay_runtime.py:shutdown */
@@ -825,7 +825,7 @@ bool relay_noop_managed_execution_enabled(void) { return false; }
 static int s_relay_noop_shutdown_count = 0;
 void relay_noop_shutdown(void) {
     s_relay_noop_shutdown_count++;
-    hermes_log(1, "relay", "noop shutdown (no resources to release)");
+    slermes_log(1, "relay", "noop shutdown (no resources to release)");
 }
 
 /* ── RelayHost (tagged union of the two host kinds) ───────────────────── */
@@ -1580,8 +1580,8 @@ static pthread_mutex_t g_profile_key_lock  = PTHREAD_MUTEX_INITIALIZER;
 /* PoP: relay_current_profile_key @ agent/relay_runtime.py:current_profile_key */
 const char *relay_current_profile_key(void)
 {
-    /* get_hermes_home().expanduser() — HERMES_HOME, else ~/.hermes. */
-    const char *env = getenv("HERMES_HOME");
+    /* get_slermes_home().expanduser() — SLERMES_HOME, else ~/.slermes. */
+    const char *env = getenv("SLERMES_HOME");
     char raw[PATH_MAX];
     if (env && *env) {
         if (env[0] == '~' && (env[1] == '/' || env[1] == '\0')) {
@@ -1592,7 +1592,7 @@ const char *relay_current_profile_key(void)
         }
     } else {
         const char *home = getenv("HOME");
-        snprintf(raw, sizeof raw, "%s/.hermes", home ? home : "");
+        snprintf(raw, sizeof raw, "%s/.slermes", home ? home : "");
     }
 
     pthread_mutex_lock(&g_profile_key_lock);
@@ -1692,7 +1692,7 @@ bool relay_emit_mark(const char *name, const char *session_id,
     if (!runtime) return false;
     bool ok = relay_runtime_emit_mark(runtime, name, session_id, data_json, metadata_json);
     if (!ok)
-        hermes_log(LOG_WARNING, "relay_runtime", "Hermes Relay mark failed: %s",
+        slermes_log(LOG_WARNING, "relay_runtime", "Slermes Relay mark failed: %s",
                    rr_or_empty(name));
     return ok;
 }
@@ -1716,8 +1716,8 @@ relay_session_t *relay_ensure_session(const char *session_id)
     if (!runtime) return NULL;
     relay_session_t *session = relay_runtime_ensure_session(runtime, session_id, NULL, NULL);
     if (!session)
-        hermes_log(LOG_WARNING, "relay_runtime",
-                   "Hermes Relay session initialization failed");
+        slermes_log(LOG_WARNING, "relay_runtime",
+                   "Slermes Relay session initialization failed");
     return session;
 }
 
@@ -2053,15 +2053,15 @@ void relay_segments_config(bool *out_on_compaction, long *out_max_turns)
         long max_turns = 0;
         /* gateway.run._load_gateway_config().get("gateway", {}).get(
          *     "telemetry", {}).get("session_segments", {}) — late import in
-         * Python; C resolves $HERMES_HOME/config.yaml directly. Config
+         * Python; C resolves $SLERMES_HOME/config.yaml directly. Config
          * absence must not crash (Python's except Exception: pass). */
-        const char *env = getenv("HERMES_HOME");
+        const char *env = getenv("SLERMES_HOME");
         char path[PATH_MAX];
         if (env && *env && env[0] != '~')
             snprintf(path, sizeof path, "%s/config.yaml", env);
         else {
             const char *home = getenv("HOME");
-            snprintf(path, sizeof path, "%s/.hermes/config.yaml",
+            snprintf(path, sizeof path, "%s/.slermes/config.yaml",
                      home ? home : "");
         }
         yaml_doc_t *doc = yaml_parse_file(path, NULL);
@@ -2103,7 +2103,7 @@ bool relay_runtime_begin_operation(relay_runtime_t *rt)
         return false;
     pthread_mutex_lock(&rt->sessions_lock);
     if (rt->closing) {
-        /* RuntimeError("Hermes Relay runtime is shutting down") */
+        /* RuntimeError("Slermes Relay runtime is shutting down") */
         pthread_mutex_unlock(&rt->sessions_lock);
         return false;
     }
@@ -2203,27 +2203,27 @@ bool relay_plugin_configuration_clear_active(void)
     bool have = rr_backend(&be);
     if (have && be.subscribers_flush) {
         if (!be.subscribers_flush(be.ctx)) {
-            hermes_log(LOG_WARNING, "relay_runtime",
-                       "Hermes Relay plugin subscriber flush failed");
+            slermes_log(LOG_WARNING, "relay_runtime",
+                       "Slermes Relay plugin subscriber flush failed");
             return false;
         }
     } else if (have && !be.subscribers_flush) {
-        hermes_log(LOG_WARNING, "relay_runtime",
-                   "Hermes Relay plugin subscriber flush failed");
+        slermes_log(LOG_WARNING, "relay_runtime",
+                   "Slermes Relay plugin subscriber flush failed");
         return false;
     }
     if (have) {
         if (g_rrpc.activation) {
             if (!be.activation_close) {
-                hermes_log(LOG_WARNING, "relay_runtime",
-                           "Hermes Relay plugin configuration cleanup failed");
+                slermes_log(LOG_WARNING, "relay_runtime",
+                           "Slermes Relay plugin configuration cleanup failed");
                 return false;   /* no close method == RuntimeError branch */
             }
             be.activation_close(be.ctx, g_rrpc.activation);
         } else if (be.plugin_clear) {
             if (!be.plugin_clear(be.ctx)) {
-                hermes_log(LOG_WARNING, "relay_runtime",
-                           "Hermes Relay plugin configuration cleanup failed");
+                slermes_log(LOG_WARNING, "relay_runtime",
+                           "Slermes Relay plugin configuration cleanup failed");
                 return false;
             }
         }
@@ -2257,8 +2257,8 @@ int relay_plugin_configuration_acquire(const char *owner_id)
         return (int)g_rrpc.state;
     }
     if (g_rrpc.active && !relay_plugin_configuration_clear_active()) {
-        hermes_log(LOG_WARNING, "relay_runtime",
-                   "Hermes Relay plugin cleanup is still pending; refusing to "
+        slermes_log(LOG_WARNING, "relay_runtime",
+                   "Slermes Relay plugin cleanup is still pending; refusing to "
                    "replace the process-global configuration");
         int st = relay_plugin_configuration_remember(owner_id, (int)RRPC_FAILED);
         pthread_mutex_unlock(&g_rrpc.lock);
@@ -2267,8 +2267,8 @@ int relay_plugin_configuration_acquire(const char *owner_id)
     relay_backend_t be;
     if (rr_backend(&be)) {
         if (!be.plugin_report) {
-            hermes_log(LOG_WARNING, "relay_runtime",
-                       "Hermes could not determine whether a process-global "
+            slermes_log(LOG_WARNING, "relay_runtime",
+                       "Slermes could not determine whether a process-global "
                        "Relay plugin configuration is already active; "
                        "refusing to replace it");
             int st = relay_plugin_configuration_remember(owner_id, (int)RRPC_FAILED);
@@ -2277,10 +2277,10 @@ int relay_plugin_configuration_acquire(const char *owner_id)
         }
         void *report = be.plugin_report(be.ctx);
         if (report) {
-            hermes_log(LOG_WARNING, "relay_runtime",
+            slermes_log(LOG_WARNING, "relay_runtime",
                        "A process-global Relay plugin configuration is already "
-                       "active outside Hermes native ownership; leaving it "
-                       "unchanged and disabling Hermes-managed Relay middleware "
+                       "active outside Slermes native ownership; leaving it "
+                       "unchanged and disabling Slermes-managed Relay middleware "
                        "for this process");
         }
         g_rrpc.activation = report;
@@ -2373,7 +2373,7 @@ relay_plugin_inputs_t *relay_configured_plugin_inputs(bool *out_error)
 {
     if (out_error)
         *out_error = false;
-    const char *configured_env = getenv("HERMES_NEMO_RELAY_PLUGINS_TOML");
+    const char *configured_env = getenv("SLERMES_NEMO_RELAY_PLUGINS_TOML");
     char configured[PATH_MAX];
     configured[0] = '\0';
     if (configured_env) {
@@ -2425,7 +2425,7 @@ relay_plugin_inputs_t *relay_configured_plugin_inputs(bool *out_error)
                 if (i + 1 < n_legacy)
                     strncat(joined, ", ", sizeof joined - strlen(joined) - 1);
             }
-            hermes_log(LOG_WARNING, "relay_runtime",
+            slermes_log(LOG_WARNING, "relay_runtime",
                        "Legacy NeMo Relay exporter variables are set but no "
                        "%s was provided. %s no longer activate Relay "
                        "exporters; migrate the exporter configuration to a "
@@ -2449,8 +2449,8 @@ relay_plugin_inputs_t *relay_configured_plugin_inputs(bool *out_error)
     if (!fp) {
         if (out_error)
             *out_error = true;
-        hermes_log(LOG_WARNING, "relay_runtime",
-                   "Hermes Relay plugin configuration could not be loaded from "
+        slermes_log(LOG_WARNING, "relay_runtime",
+                   "Slermes Relay plugin configuration could not be loaded from "
                    "%s; continuing without Relay plugins", configured);
         return NULL;
     }
@@ -2473,8 +2473,8 @@ relay_plugin_inputs_t *relay_configured_plugin_inputs(bool *out_error)
     if (!doc) {
         if (out_error)
             *out_error = true;
-        hermes_log(LOG_WARNING, "relay_runtime",
-                   "Hermes Relay plugin configuration could not be loaded from "
+        slermes_log(LOG_WARNING, "relay_runtime",
+                   "Slermes Relay plugin configuration could not be loaded from "
                    "%s; continuing without Relay plugins", configured);
         return NULL;
     }
@@ -2483,7 +2483,7 @@ relay_plugin_inputs_t *relay_configured_plugin_inputs(bool *out_error)
         toml_free(doc);
         if (out_error)
             *out_error = true;
-        hermes_log(LOG_WARNING, "relay_runtime",
+        slermes_log(LOG_WARNING, "relay_runtime",
                    "[[dynamic_plugins]] records are unsupported; use Relay "
                    "[[plugins.dynamic]] records");
         return NULL;
@@ -2601,7 +2601,7 @@ void relay_runtime_rotate_session_scope(relay_runtime_t *rt,
     if (rr_backend(&be)) {
         char meta[256];
         snprintf(meta, sizeof meta,
-                 "{\"%s\":\"%s\",\"%s\":\"%s\",\"hermes.session.segment_reason\":\"%s\"}",
+                 "{\"%s\":\"%s\",\"%s\":\"%s\",\"slermes.session.segment_reason\":\"%s\"}",
                  RELAY_RUNTIME_SCHEMA_KEY, RELAY_RUNTIME_SCHEMA_VERSION,
                  RELAY_RUNTIME_INSTANCE_KEY, rt->runtime_id ? rt->runtime_id : "",
                  reason ? reason : "");
@@ -2615,8 +2615,8 @@ void relay_runtime_rotate_session_scope(relay_runtime_t *rt,
     }
     pthread_mutex_unlock(&session->lock);
     if (!ok)
-        hermes_log(LOG_WARNING, "relay_runtime",
-                   "Hermes Relay segment close failed (session=%s segment=%ld); "
+        slermes_log(LOG_WARNING, "relay_runtime",
+                   "Slermes Relay segment close failed (session=%s segment=%ld); "
                    "abandoning the old segment span",
                    session->session_id ? session->session_id : "",
                    closed_segment);
@@ -2643,11 +2643,11 @@ bool relay_runtime_run_in_session_untracked(relay_runtime_t *rt,
     pthread_mutex_lock(&session->lock);
     if (session->closing && !allow_closing) {
         pthread_mutex_unlock(&session->lock);
-        return false;   /* RuntimeError("Hermes Relay session is closing") */
+        return false;   /* RuntimeError("Slermes Relay session is closing") */
     }
     if (!session->context_ready || session->handle == NULL) {
         pthread_mutex_unlock(&session->lock);
-        return false;   /* RuntimeError("Hermes Relay session context is unavailable") */
+        return false;   /* RuntimeError("Slermes Relay session context is unavailable") */
     }
     pthread_mutex_unlock(&session->lock);
 
@@ -2776,7 +2776,7 @@ void relay_runtime_finish_shutdown(relay_runtime_t *rt)
     if (rt->plugin_configuration_registered) {
         if (rt->plugin_configuration_state == RRPC_ACTIVE)
             relay_runtime_release_managed_execution(
-                rt, "hermes.relay.plugins.execution");
+                rt, "slermes.relay.plugins.execution");
         relay_plugin_configuration_release(rt->runtime_id);
         rt->plugin_configuration_registered = false;
     }

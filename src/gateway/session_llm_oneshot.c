@@ -1,11 +1,11 @@
 /*
- * session_llm_oneshot.c — real C11 port of upstream Hermes gateway/session_llm_oneshot.py.
+ * session_llm_oneshot.c — real C11 port of upstream Slermes gateway/session_llm_oneshot.py.
  * PoP: w14_sessionllm_2068e9_validate @ gateway/session_llm_oneshot.py:_validate
  * Seam-scoped: only the deterministic parameter validation is ported. The
  * thread pool, authority, transport and model-call surfaces are excluded; the
  * PROMPT_TEMPLATES registry is injected by the caller as a fixture seam.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w14_sessionllm_2068e9.h"
 #include <stdio.h>

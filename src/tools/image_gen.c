@@ -1,15 +1,15 @@
 /*
- * image_gen.c — Image generation tool for Hermes C.
+ * image_gen.c — Image generation tool for Slermes C.
  * Uses FAL.ai REST API: POST to fal-ai/flux-pro with prompt.
  * Reads FAL_API_KEY from config/env via libfalcommon.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include "fal_common.h"
-#include "hermes_tool_config.h"
+#include "slermes_tool_config.h"
 #include "base64.h"
 #include "image_gen_registry.h"
 #include <stdio.h>
@@ -549,12 +549,12 @@ char *image_generate_handler(const char *args_json, const char *task_id) {
  * ================================================================ */
 
 /** Generate a cache/images/ filename with timestamp + random suffix — Port of Python _images_cache_dir() */
-static char *image_gen_make_cache_path(const char *hermes_home,
+static char *image_gen_make_cache_path(const char *slermes_home,
                                         const char *prefix,
                                         const char *extension) {
-    /* Build dir: ~/.hermes/cache/images/ */
+    /* Build dir: ~/.slermes/cache/images/ */
     char dir[4096];
-    int n = snprintf(dir, sizeof(dir), "%s/cache/images", hermes_home);
+    int n = snprintf(dir, sizeof(dir), "%s/cache/images", slermes_home);
     if (n < 0 || (size_t)n >= sizeof(dir)) return NULL;
 
     /* mkdir -p */
@@ -587,12 +587,12 @@ static char *image_gen_make_cache_path(const char *hermes_home,
  * Port of Python agent/image_gen_provider.py:save_b64_image(). */
 char *image_gen_save_b64_image(const char *b64_data, const char *prefix,
                                 const char *extension) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char fallback[1024];
     if (!home || !*home) {
         const char *h = getenv("HOME");
         if (!h) return NULL;
-        snprintf(fallback, sizeof(fallback), "%s/.hermes", h);
+        snprintf(fallback, sizeof(fallback), "%s/.slermes", h);
         home = fallback;
     }
 
@@ -655,12 +655,12 @@ static const char *image_gen_url_to_ext(const char *url) {
  * Port of Python agent/image_gen_provider.py:save_url_image(). */
 char *image_gen_save_url_image(const char *url, const char *prefix,
                                 double timeout_sec, int max_bytes) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char fallback[1024];
     if (!home || !*home) {
         const char *h = getenv("HOME");
         if (!h) return NULL;
-        snprintf(fallback, sizeof(fallback), "%s/.hermes", h);
+        snprintf(fallback, sizeof(fallback), "%s/.slermes", h);
         home = fallback;
     }
 

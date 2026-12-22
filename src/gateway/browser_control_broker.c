@@ -12,8 +12,8 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "browser_control_broker.h"
-#include "hermes_yaml.h"
-#include "hermes_crypto.h"
+#include "slermes_yaml.h"
+#include "slermes_crypto.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -142,8 +142,8 @@ int bcb_browser_control_protocol_supported(const json_t *value)
 static json_t *bcb_read_live_config(void)
 {
     char home[1024];
-    extern void hermes_get_home(char *, size_t);
-    hermes_get_home(home, sizeof(home));
+    extern void slermes_get_home(char *, size_t);
+    slermes_get_home(home, sizeof(home));
     char path[1200];
     snprintf(path, sizeof(path), "%s/config.yaml", home);
     yaml_doc_t *doc = yaml_parse_file(path, NULL);
@@ -403,7 +403,7 @@ const bcb_artifact_store_vtab_t *bcb_broker_artifact_store_for_scope(
 /* Tickets                                                             */
 /* ------------------------------------------------------------------ */
 
-/* PoP: mint_ticket @hermes_cli/dashboard_auth/ws_tickets.py:mint_ticket */
+/* PoP: mint_ticket @slermes_cli/dashboard_auth/ws_tickets.py:mint_ticket */
 bcb_ticket_t *bcb_broker_mint_ticket(bcb_broker_t *broker,
                                      const bcb_scope_t *scope)
 {
@@ -476,7 +476,7 @@ bcb_ticket_t *bcb_broker_mint_ticket(bcb_broker_t *broker,
     return ticket;
 }
 
-/* PoP: consume_ticket @hermes_cli/dashboard_auth/ws_tickets.py:consume_ticket */
+/* PoP: consume_ticket @slermes_cli/dashboard_auth/ws_tickets.py:consume_ticket */
 bcb_error_t bcb_broker_consume_ticket(bcb_broker_t *broker, const char *value,
                                       bcb_scope_t *out_scope)
 {

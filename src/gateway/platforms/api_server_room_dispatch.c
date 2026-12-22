@@ -1,6 +1,6 @@
 /*
  * api_server_room_dispatch.c -- real C11 port of the validation and decision
- * surface of upstream Hermes gateway/platforms/api_server_room_dispatch.py.
+ * surface of upstream Slermes gateway/platforms/api_server_room_dispatch.py.
  *
  * PoP: w21_apiserverr_694120_dispatch_error @ gateway/platforms/api_server_room_dispatch.py:_room_dispatch_error
  * PoP: w21_apiserverr_694120_normalize @ gateway/platforms/api_server_room_dispatch.py:_normalize_room_dispatch
@@ -8,7 +8,7 @@
  * `_ensure_hosted_member_session` (an authority write behind asyncio.to_thread)
  * and the aiohttp/web plumbing stay upstream; this module decides the request.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_apiserverr_694120.h"
 

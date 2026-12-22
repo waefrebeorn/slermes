@@ -11,8 +11,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_insights.h"
-#include "hermes_json.h"
+#include "slermes_insights.h"
+#include "slermes_json.h"
 #include "usage_pricing.h"
 
 static char *lowerdup(const char *s) {
@@ -797,7 +797,7 @@ char *ins_format_terminal(const char *report_json) {
     ins_lines L = {0};
     ins_line_pushf(&L, "%s", "");
     ins_line_pushf(&L, "  ╔══════════════════════════════════════════════════════════╗");
-    ins_line_pushf(&L, "  ║                    📊 Hermes Insights                    ║");
+    ins_line_pushf(&L, "  ║                    📊 Slermes Insights                    ║");
     ins_line_pushf(&L, "  ║%*s %s %*s║", left_pad, "", period_label, right_pad, "");
     ins_line_pushf(&L, "  ╚══════════════════════════════════════════════════════════╝");
     ins_line_pushf(&L, "%s", "");
@@ -1099,7 +1099,7 @@ char *ins_format_terminal(const char *report_json) {
 /* PoP: ins_format_gateway @ agent/insights.py:format_gateway */
 /* Python:
  *   if report["empty"]: "No sessions found in the last {days} days."
- *   lines = ["📊 **Hermes Insights** — Last {days} days\n", sessions, tokens]
+ *   lines = ["📊 **Slermes Insights** — Last {days} days\n", sessions, tokens]
  *   + active time when total_hours > 0
  *   + "" ; cost bucket line ; models (first 5) ; platforms (only when > 1)
  *   + tools (first 8, "{:.1f}%") ; skills (first 5, ", last used {_day}")
@@ -1127,7 +1127,7 @@ char *ins_format_gateway(const char *report_json) {
     if (!o || o->type != JSON_OBJECT) { json_free(rep); return strdup(""); }
     ins_sbuf b = {0};
     char g1[40], g2[40], g3[40];
-    ins_sb_printf(&b, "📊 **Hermes Insights** — Last %lld days\n", days);
+    ins_sb_printf(&b, "📊 **Slermes Insights** — Last %lld days\n", days);
     ins_sb_printf(&b, "\n**Sessions:** %lld | **Messages:** %s | **Tool calls:** %s",
                   (long long)ins_jint(o, "total_sessions"),
                   ins_grouped(ins_jint(o, "total_messages"), g1, sizeof g1),

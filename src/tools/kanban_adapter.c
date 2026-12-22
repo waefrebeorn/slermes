@@ -17,13 +17,13 @@
  *
  * Minimal includes. No god header.
  *
- * PoP: faithful port. Semantic source of truth = hermes_cli/kanban_db.py
+ * PoP: faithful port. Semantic source of truth = slermes_cli/kanban_db.py
  *      (via the engine) + the prior file-based handlers (behavior preserved).
  */
 
 #include "kanban_db.h"
-#include "hermes_kanban.h"
-#include "hermes_json.h"
+#include "slermes_kanban.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

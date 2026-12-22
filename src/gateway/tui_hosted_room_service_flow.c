@@ -51,7 +51,7 @@
  *   _APPROVABLE_STATUSES = ("running", "indeterminate", "deferred")
  *   _RETRYABLE_STATUSES  = ("indeterminate", "deferred")
  *   _HOSTED_ROOM_TERMINAL_GRACE_SECONDS = 30.0
- *   host ceilling default HERMES_AGENT_TIMEOUT = 1800.0 (in-function literal)
+ *   host ceilling default SLERMES_AGENT_TIMEOUT = 1800.0 (in-function literal)
  *   gateway.hosted_rooms.MAX_LOG_LIMIT = 500
  *
  * Fixture domains (documented exclusions):
@@ -402,7 +402,7 @@ static json_t *thrs_grant_revoke_is_terminal(const json_t *exco) {
 /* PoP: thrs_hosted_room_turn_timeout_seconds @ tui_gateway/hosted_room_service.py:_hosted_room_turn_timeout_seconds */
 static json_t *thrs_hosted_room_turn_timeout_seconds(const thrs_seams_t *s) {
     json_t *a = json_object();
-    json_set(a, "key", json_string("HERMES_AGENT_TIMEOUT"));
+    json_set(a, "key", json_string("SLERMES_AGENT_TIMEOUT"));
     json_set(a, "default", json_string("1800"));
     json_t *v = thrs_call(s, "os.getenv", a);
     json_free(a);

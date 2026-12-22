@@ -22,7 +22,7 @@
  */
 
 #include "file_pagination_ops.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

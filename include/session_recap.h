@@ -1,5 +1,5 @@
-#ifndef HERMES_SESSION_RECAP_H
-#define HERMES_SESSION_RECAP_H
+#ifndef SLERMES_SESSION_RECAP_H
+#define SLERMES_SESSION_RECAP_H
 
 #include "json.h"
 
@@ -22,4 +22,4 @@ char *session_build_recap(const json_t *messages, const char *session_title, con
 }
 #endif
 
-#endif /* HERMES_SESSION_RECAP_H */
+#endif /* SLERMES_SESSION_RECAP_H */

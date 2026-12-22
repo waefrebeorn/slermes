@@ -1,13 +1,13 @@
 /*
- * image_gen_registry.c — Image Generation Provider Registry for Hermes C.
+ * image_gen_registry.c — Image Generation Provider Registry for Slermes C.
  * Port of Python agent/image_gen_registry.py (145 lines).
  *
  * Thread-safe provider registry for image generation backends.
  * Mirrors video_gen_registry.c in structure and fallback logic.
  */
 #include "image_gen_registry.h"
-#include "hermes_core_types.h"
-#include "hermes_tool_config.h"
+#include "slermes_core_types.h"
+#include "slermes_tool_config.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

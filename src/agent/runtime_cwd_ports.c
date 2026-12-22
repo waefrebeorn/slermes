@@ -21,7 +21,7 @@ static char *lowerdup(const char *s) {
 
 /* PoP: rcw_set_session_cwd @ agent/runtime_cwd.py:set_session_cwd */
 /* Real engine: set_session_cwd / clear_session_cwd / resolve_context_cwd
- * live in src/agent/prompt_builder.c (declared in hermes_system_prompt.h). */
+ * live in src/agent/prompt_builder.c (declared in slermes_system_prompt.h). */
 extern void set_session_cwd(const char *cwd);
 extern void clear_session_cwd(void);
 extern const char *resolve_context_cwd(void);

@@ -20,8 +20,8 @@
  * _reserved_sockets, loaded_issuer, _server_name, ...).
  *
  * Seam name -> live call (args are informational; the trace records names only):
- *   mkdir_under_hermes_home  hermes_constants.mkdir_under_hermes_home(parent)
- *   secure_parent_dir        hermes_constants.secure_parent_dir(lock_path)
+ *   mkdir_under_slermes_home  slermes_constants.mkdir_under_slermes_home(parent)
+ *   secure_parent_dir        slermes_constants.secure_parent_dir(lock_path)
  *   os.open                  os.open(lock_path, O_RDWR|O_CREAT, 0o600) -> fd
  *   os.close                 os.close(fd)
  *   time.monotonic           time.monotonic() -> float
@@ -78,12 +78,12 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── live module constants (byte-pinned to tools/mcp_oauth.py) ─────────── */
 #define MO_REFRESH_FENCE_TIMEOUT_SECONDS 60.0
 #define MO_MAX_RESERVED_SOCKETS 8
-#define MO_USER_SKIPPED_SENTINEL "__hermes_user_skipped__"
+#define MO_USER_SKIPPED_SENTINEL "__slermes_user_skipped__"
 static const int MO_CIMD_PORTS[] = {27890, 27891, 27892, 27893, 27894};
 static const char *MO_SDK_CLASS_NAMES[] = {
     "OAuthClientProvider", "OAuthClientInformationFull", "OAuthClientMetadata",
@@ -642,7 +642,7 @@ json_t *mof_acquire_refresh_fence(mof_io_t *io, const char *path, double timeout
 
     /* try: mkdir / secure_parent_dir / os.open — except OSError -> unavailable.
      * BaseException/other propagates WITHOUT close (fd not opened yet). */
-    json_t *r = seam(io, "mkdir_under_hermes_home", NULL);
+    json_t *r = seam(io, "mkdir_under_slermes_home", NULL);
     if (mof_raised(r)) {
         json_free(lp);
         if (mof_exc_is(r, "OSError")) return mof_fence_unavail(r, lname);
@@ -1133,14 +1133,14 @@ json_t *mof_rebase_expires_in(mof_io_t *io, json_t *data) {
 /* ── _fixup_loaded_tokens: pop issuer bookkeeping, then rebase ─────────── */
 /* PoP: mof_fixup_loaded_tokens @ tools/mcp_oauth.py:_fixup_loaded_tokens */
 json_t *mof_fixup_loaded_tokens(mof_io_t *io, json_t *data) {
-    json_t *iss = mof_get(data, "hermes_issuer");
+    json_t *iss = mof_get(data, "slermes_issuer");
     json_t *iss_copy = iss ? json_copy(iss) : json_null();
-    json_obj_del(data, "hermes_issuer");
+    json_obj_del(data, "slermes_issuer");
     mof_state_set(io, "loaded_issuer", iss_copy);  /* pop absent -> None */
     return mof_rebase_expires_in(io, data);
 }
 
-/* ── stamp_issuer: backfill hermes_issuer onto a pre-binding token file ── */
+/* ── stamp_issuer: backfill slermes_issuer onto a pre-binding token file ── */
 /* PoP: mof_stamp_issuer @ tools/mcp_oauth.py:stamp_issuer */
 json_t *mof_stamp_issuer(mof_io_t *io, const char *issuer) {
     json_t *p1 = seam(io, "storage._tokens_path", NULL);
@@ -1155,8 +1155,8 @@ json_t *mof_stamp_issuer(mof_io_t *io, const char *issuer) {
         json_free(data);
         return mof_raise("AttributeError", msg);
     }
-    if (mof_truthy(mof_get(data, "hermes_issuer"))) { json_free(data); return json_null(); }
-    json_set(data, "hermes_issuer", json_string(issuer));  /* str(issuer) */
+    if (mof_truthy(mof_get(data, "slermes_issuer"))) { json_free(data); return json_null(); }
+    json_set(data, "slermes_issuer", json_string(issuer));  /* str(issuer) */
     /* try: _write_json(self._tokens_path(), data) — path call is INSIDE try */
     json_t *p2 = seam(io, "storage._tokens_path", NULL);
     if (mof_raised(p2)) {
@@ -1194,7 +1194,7 @@ json_t *mof_strip_refresh_token(mof_io_t *io) {
     }
     if (!mof_truthy(mof_get(data, "refresh_token"))) { json_free(data); return json_null(); }
     json_obj_del(data, "refresh_token");
-    json_obj_del(data, "hermes_issuer");
+    json_obj_del(data, "slermes_issuer");
     mof_state_set(io, "loaded_issuer", json_null());
     json_t *p2 = seam(io, "storage._tokens_path", NULL);
     if (mof_raised(p2)) {
@@ -1414,7 +1414,7 @@ json_t *mof_callback_outcome(mof_io_t *io, const json_t *result, const char *cim
                 "OAuth callback timed out \xe2\x80\x94 no authorization code received. "
                 "Ensure you completed the browser authorization flow."
                 " If the browser showed an invalid-client error instead of an approval prompt, "
-                "the authorization server rejected Hermes' Client ID Metadata Document (%s); "
+                "the authorization server rejected Slermes' Client ID Metadata Document (%s); "
                 "set ``cimd: false`` under that server's ``oauth:`` block in config.yaml to "
                 "authorize via dynamic client registration instead.",
                 cimd_url);

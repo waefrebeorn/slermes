@@ -1,5 +1,5 @@
 /*
- * urls.c — C port of upstream Hermes utils/urls.py.
+ * urls.c — C port of upstream Slermes utils/urls.py.
  *
  * PoP: w5urls_hostname     @ utils/urls.py:base_url_hostname
  * PoP: w5urls_path         @ utils/urls.py:base_url_path

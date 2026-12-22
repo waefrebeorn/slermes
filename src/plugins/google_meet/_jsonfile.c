@@ -1,9 +1,9 @@
 /*
- * _jsonfile.c — C port of upstream Hermes plugins/google_meet/_jsonfile.py.
+ * _jsonfile.c — C port of upstream Slermes plugins/google_meet/_jsonfile.py.
  * PoP: gmeetjson_read_json @ plugins/google_meet/_jsonfile.py:read_json
  */
 #include "noc_gmeetjson.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

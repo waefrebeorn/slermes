@@ -1,7 +1,7 @@
 /* Public C API for the tools/mcp_tool_scope.py parity port. */
 #ifndef NOC_W7_MCPTOOLSCO_6BF440_H
 #define NOC_W7_MCPTOOLSCO_6BF440_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* A ServerKey is encoded as a JSON string (bare name) or a 2-item
  * JSON array [scope, name] (scoped key). */

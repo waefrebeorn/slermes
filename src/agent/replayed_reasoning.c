@@ -1,5 +1,5 @@
 /*
- * replayed_reasoning.c — C home for upstream Hermes agent/replayed_reasoning.py.
+ * replayed_reasoning.c — C home for upstream Slermes agent/replayed_reasoning.py.
  *
  * Faithful C11 ports of the replayed encrypted-reasoning pricing helpers.
  * The provider-stamped token count (agent.message_metadata.stamped_reasoning_tokens)

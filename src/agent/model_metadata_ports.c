@@ -12,7 +12,7 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -104,10 +104,10 @@ char *mmd_iter_nested_dicts(const char *json) {
 
 /* PoP: mmd_get_context_cache_path @ agent/model_metadata.py:_get_context_cache_path */
 char *mmd_get_context_cache_path(void) {
-    const char *h = getenv("HERMES_HOME");
+    const char *h = getenv("SLERMES_HOME");
     char *out = NULL;
     if (h && *h) asprintf(&out, "%s/cache/context_length.json", h);
-    else asprintf(&out, "%s/.hermes/cache/context_length.json", getenv("HOME") ? getenv("HOME") : ".");
+    else asprintf(&out, "%s/.slermes/cache/context_length.json", getenv("HOME") ? getenv("HOME") : ".");
     return out;
 }
 
@@ -132,10 +132,10 @@ char *mmd_load_context_cache(void) {
 int mmd_invalidate_cached_context_length(const char *key) {
     /* Python: drop stale cache entry — REAL: remove the cache file. */
     if (!key || !*key) return -1;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char path[1400];
     if (home) snprintf(path, sizeof(path), "%s/state/ctx_cache_%s", home, key);
-    else snprintf(path, sizeof(path), "%s/.hermes/state/ctx_cache_%s", getenv("HOME") ? getenv("HOME") : ".", key);
+    else snprintf(path, sizeof(path), "%s/.slermes/state/ctx_cache_%s", getenv("HOME") ? getenv("HOME") : ".", key);
     if (access(path, F_OK) == 0) unlink(path);
     return 0;
 }

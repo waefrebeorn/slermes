@@ -3,7 +3,7 @@
  *
  * Public handler surface consumed by the command dispatcher (commands.c,
  * cli_cmd_session.c). Faithful extraction from the god header so callers
- * no longer include hermes.h transitively.
+ * no longer include slermes.h transitively.
  */
 
 #ifndef SESSION_SEARCH_H

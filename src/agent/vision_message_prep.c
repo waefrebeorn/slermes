@@ -9,7 +9,7 @@
  * PoP: w11_visionmess_0cd4b2_anthropic_preserve_dots @ agent/vision_message_prep.py:VisionMessagePrepMixin._anthropic_preserve_dots
  * PoP: w11_visionmess_0cd4b2_is_qwen_portal @ agent/vision_message_prep.py:VisionMessagePrepMixin._is_qwen_portal
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w11_visionmess_0cd4b2.h"
 #include <ctype.h>

@@ -187,7 +187,7 @@ watercup-gates: watercup-index
 	@$(PYTHON) tests/watercup/fix_all_gates.py
 
 # Rebase/PoP commit path: after pulling fresh Python from upstream
-# (git checkout upstream/main -- agent tools gateway cli.py hermes_cli cron),
+# (git checkout upstream/main -- agent tools gateway cli.py slermes_cli cron),
 # reset the drift baseline so future `make parity` reports drift vs the new
 # upstream. Without this, upstream additions show as permanent NEW_GAP.
 parity-baseline:

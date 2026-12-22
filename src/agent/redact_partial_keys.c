@@ -1,5 +1,5 @@
 /*
- * redact_partial_keys.c — C home for upstream Hermes agent/redact_partial_keys.py.
+ * redact_partial_keys.c — C home for upstream Slermes agent/redact_partial_keys.py.
  *
  * Faithful line-walking C11 port of the base64-body mask next to a lone armor
  * line.  The three Python regexes are hand-implemented exactly:

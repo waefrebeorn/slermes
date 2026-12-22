@@ -68,7 +68,7 @@ void registry_init_yuanbao_tools(void);
 
 /* Registration is idempotent: registry_register() ignores a name that already exists, so calling
  * this from more than one entry point (CLI, gateway, cron) cannot duplicate tools. */
-void hermes_tools_register_all(void)
+void slermes_tools_register_all(void)
 {
     static bool done = false;
     if (done) return;

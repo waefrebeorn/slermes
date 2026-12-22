@@ -1,9 +1,9 @@
 /*
- * provider.c — real C port of upstream Hermes plugins/web/brave_free/provider.py constant tables.
+ * provider.c — real C port of upstream Slermes plugins/web/brave_free/provider.py constant tables.
  * PoP: cn_62ae795a05_constants @ plugins/web/brave_free/provider.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_62ae795a05.h"
 
 json_t *cn_62ae795a05_constants(void) {

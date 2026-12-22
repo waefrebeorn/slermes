@@ -1,37 +1,37 @@
 /*
  * backup_flow3.c -- C11 FLOW port of the STILL-UNCLAIMED remainder of
- * hermes_cli/backup.py beyond backup_flow2 (CRLF-aware PoP grep at authoring
+ * slermes_cli/backup.py beyond backup_flow2 (CRLF-aware PoP grep at authoring
  * time: backup.c / backup_gaps.c / backup_flow2.c already claim 44 functions;
  * the 26 below carry NO PoP marker in src/ and are therefore unclaimed).
  *
  * All cores are `static bk3_*`, driven by tests/t_port_backup_flow3.c.
- * PoP annotations (defining module hermes_cli/backup.py):
- *   PoP: is_non_regular_path @ hermes_cli/backup.py:_is_non_regular_path
- *   PoP: is_link_path @ hermes_cli/backup.py:_is_link_path
- *   PoP: snapshot_db @ hermes_cli/backup.py:_snapshot_db
- *   PoP: discard_failed_zip_members @ hermes_cli/backup.py:_discard_failed_zip_members
- *   PoP: zip_sqlite_snapshot @ hermes_cli/backup.py:_zip_sqlite_snapshot
- *   PoP: write_zip_entries @ hermes_cli/backup.py:_write_zip_entries
- *   PoP: resolve_backup_output_path @ hermes_cli/backup.py:_resolve_backup_output_path
- *   PoP: collect_external_entries @ hermes_cli/backup.py:_collect_external_entries
- *   PoP: run_import @ hermes_cli/backup.py:run_import
- *   PoP: import_members @ hermes_cli/backup.py:_import_members
- *   PoP: import_external_member @ hermes_cli/backup.py:_import_external_member
- *   PoP: import_members_exclusive @ hermes_cli/backup.py:_import_members_exclusive
- *   PoP: revive_gateway_after_import @ hermes_cli/backup.py:_revive_gateway_after_import
- *   PoP: newest_first @ hermes_cli/backup.py:_newest_first
- *   PoP: prune_oldest @ hermes_cli/backup.py:_prune_oldest
- *   PoP: create_prefixed_full_backup @ hermes_cli/backup.py:_create_prefixed_full_backup
- *   PoP: too_large @ hermes_cli/backup.py:_too_large
- *   PoP: is_trusted_root_auth_alias @ hermes_cli/backup.py:_is_trusted_root_auth_alias
- *   PoP: quick_snapshot_dir @ hermes_cli/backup.py:quick_snapshot_dir
- *   PoP: restore_quick_snapshot_exclusive @ hermes_cli/backup.py:_restore_quick_snapshot_exclusive
- *   PoP: entry_paths @ hermes_cli/backup.py:_entry_paths
- *   PoP: restore_config_model_settings_if_rewritten @ hermes_cli/backup.py:restore_config_model_settings_if_rewritten
- *   PoP: db_failure @ hermes_cli/backup.py:_db_failure
- *   PoP: capped_errors @ hermes_cli/backup.py:_capped_errors
- *   PoP: publish_path @ hermes_cli/backup.py:_publish_path
- *   PoP: progress @ hermes_cli/backup.py:_progress
+ * PoP annotations (defining module slermes_cli/backup.py):
+ *   PoP: is_non_regular_path @ slermes_cli/backup.py:_is_non_regular_path
+ *   PoP: is_link_path @ slermes_cli/backup.py:_is_link_path
+ *   PoP: snapshot_db @ slermes_cli/backup.py:_snapshot_db
+ *   PoP: discard_failed_zip_members @ slermes_cli/backup.py:_discard_failed_zip_members
+ *   PoP: zip_sqlite_snapshot @ slermes_cli/backup.py:_zip_sqlite_snapshot
+ *   PoP: write_zip_entries @ slermes_cli/backup.py:_write_zip_entries
+ *   PoP: resolve_backup_output_path @ slermes_cli/backup.py:_resolve_backup_output_path
+ *   PoP: collect_external_entries @ slermes_cli/backup.py:_collect_external_entries
+ *   PoP: run_import @ slermes_cli/backup.py:run_import
+ *   PoP: import_members @ slermes_cli/backup.py:_import_members
+ *   PoP: import_external_member @ slermes_cli/backup.py:_import_external_member
+ *   PoP: import_members_exclusive @ slermes_cli/backup.py:_import_members_exclusive
+ *   PoP: revive_gateway_after_import @ slermes_cli/backup.py:_revive_gateway_after_import
+ *   PoP: newest_first @ slermes_cli/backup.py:_newest_first
+ *   PoP: prune_oldest @ slermes_cli/backup.py:_prune_oldest
+ *   PoP: create_prefixed_full_backup @ slermes_cli/backup.py:_create_prefixed_full_backup
+ *   PoP: too_large @ slermes_cli/backup.py:_too_large
+ *   PoP: is_trusted_root_auth_alias @ slermes_cli/backup.py:_is_trusted_root_auth_alias
+ *   PoP: quick_snapshot_dir @ slermes_cli/backup.py:quick_snapshot_dir
+ *   PoP: restore_quick_snapshot_exclusive @ slermes_cli/backup.py:_restore_quick_snapshot_exclusive
+ *   PoP: entry_paths @ slermes_cli/backup.py:_entry_paths
+ *   PoP: restore_config_model_settings_if_rewritten @ slermes_cli/backup.py:restore_config_model_settings_if_rewritten
+ *   PoP: db_failure @ slermes_cli/backup.py:_db_failure
+ *   PoP: capped_errors @ slermes_cli/backup.py:_capped_errors
+ *   PoP: publish_path @ slermes_cli/backup.py:_publish_path
+ *   PoP: progress @ slermes_cli/backup.py:_progress
  *
  * Universal seam: every effectful collaborator is a named seam; a
  * {"__raise__":cls,"msg":m} object is a raised exception; a MISSING script
@@ -207,7 +207,7 @@ static const char *const BK3_SECRET_NAMES[] = { "config.yaml", ".env", "auth.jso
 #define BK3_FILE_ATTRIBUTE_REPARSE_POINT 0x400
 
 /* ══════════════ 1. _is_non_regular_path ══════════════ */
-/* PoP: is_non_regular_path @ hermes_cli/backup.py:_is_non_regular_path */
+/* PoP: is_non_regular_path @ slermes_cli/backup.py:_is_non_regular_path */
 static json_t *bk3_is_non_regular_path(const bk3_seams_t *s, const json_t *inp) {
     json_t *a = json_object(); bk3_aset_s(a, "path", bk3_jstr(json_obj_get(inp, "path")) ?: "");
     json_t *info = bk3_seam(s, "lstat", a); json_free(a);
@@ -221,7 +221,7 @@ static json_t *bk3_is_non_regular_path(const bk3_seams_t *s, const json_t *inp) 
 }
 
 /* ══════════════ 2. _is_link_path ══════════════ */
-/* PoP: is_link_path @ hermes_cli/backup.py:_is_link_path */
+/* PoP: is_link_path @ slermes_cli/backup.py:_is_link_path */
 static json_t *bk3_is_link_path(const bk3_seams_t *s, const json_t *inp) {
     json_t *a = json_object(); bk3_aset_s(a, "path", bk3_jstr(json_obj_get(inp, "path")) ?: "");
     json_t *info = bk3_seam(s, "lstat", a); json_free(a);
@@ -238,7 +238,7 @@ static json_t *bk3_is_link_path(const bk3_seams_t *s, const json_t *inp) {
 }
 
 /* ══════════════ 3. _snapshot_db ══════════════ */
-/* PoP: snapshot_db @ hermes_cli/backup.py:_snapshot_db */
+/* PoP: snapshot_db @ slermes_cli/backup.py:_snapshot_db */
 static json_t *bk3_snapshot_db(const bk3_seams_t *s, const json_t *inp) {
     const char *src = bk3_jstr(json_obj_get(inp, "src")) ?: "";
     const char *dst = bk3_jstr(json_obj_get(inp, "dst")) ?: "";
@@ -264,7 +264,7 @@ static json_t *bk3_snapshot_db(const bk3_seams_t *s, const json_t *inp) {
 }
 
 /* ══════════════ 4. _discard_failed_zip_members ══════════════ */
-/* PoP: discard_failed_zip_members @ hermes_cli/backup.py:_discard_failed_zip_members */
+/* PoP: discard_failed_zip_members @ slermes_cli/backup.py:_discard_failed_zip_members */
 static json_t *bk3_discard_failed_zip_members(const bk3_seams_t *s, const json_t *inp) {
     const char *zf = bk3_jstr(json_obj_get(inp, "zf")) ?: "";
     double fl = json_get_num(inp, "filelist_len", 0);
@@ -291,7 +291,7 @@ static json_t *bk3_discard_failed_zip_members(const bk3_seams_t *s, const json_t
 }
 
 /* ══════════════ 5. _zip_sqlite_snapshot ══════════════ */
-/* PoP: zip_sqlite_snapshot @ hermes_cli/backup.py:_zip_sqlite_snapshot */
+/* PoP: zip_sqlite_snapshot @ slermes_cli/backup.py:_zip_sqlite_snapshot */
 static json_t *bk3_zip_sqlite_snapshot(const bk3_seams_t *s, const json_t *inp) {
     const char *out = bk3_jstr(json_obj_get(inp, "out_path")) ?: "";
     const char *rel = bk3_jstr(json_obj_get(inp, "rel_path")) ?: "";
@@ -320,7 +320,7 @@ static json_t *bk3_zip_sqlite_snapshot(const bk3_seams_t *s, const json_t *inp) 
 }
 
 /* ══════════════ 6. _write_zip_entries ══════════════ */
-/* PoP: write_zip_entries @ hermes_cli/backup.py:_write_zip_entries */
+/* PoP: write_zip_entries @ slermes_cli/backup.py:_write_zip_entries */
 static json_t *bk3_write_zip_entries(const bk3_seams_t *s, const json_t *inp) {
     const json_t *files = json_obj_get(inp, "files");
     double total = 0.0;
@@ -382,7 +382,7 @@ static json_t *bk3_write_zip_entries(const bk3_seams_t *s, const json_t *inp) {
 }
 
 /* ══════════════ 7. _resolve_backup_output_path ══════════════ */
-/* PoP: resolve_backup_output_path @ hermes_cli/backup.py:_resolve_backup_output_path */
+/* PoP: resolve_backup_output_path @ slermes_cli/backup.py:_resolve_backup_output_path */
 static json_t *bk3_resolve_backup_output_path(const bk3_seams_t *s, const json_t *inp) {
     const char *output = bk3_jstr(json_obj_get(inp, "output"));
     const char *default_name = bk3_jstr(json_obj_get(inp, "default_name")) ?: "backup.zip";
@@ -436,7 +436,7 @@ static json_t *bk3_resolve_backup_output_path(const bk3_seams_t *s, const json_t
 }
 
 /* ══════════════ 8. _collect_external_entries ══════════════ */
-/* PoP: collect_external_entries @ hermes_cli/backup.py:_collect_external_entries */
+/* PoP: collect_external_entries @ slermes_cli/backup.py:_collect_external_entries */
 static json_t *bk3_collect_external_entries(const bk3_seams_t *s, const json_t *inp) {
     (void)inp;
     json_t *home = bk3_seam(s, "home_resolve", json_object());
@@ -476,7 +476,7 @@ static json_t *bk3_collect_external_entries(const bk3_seams_t *s, const json_t *
 }
 
 /* ══════════════ 14/15. newest_first + prune_oldest ══════════════ */
-/* PoP: newest_first @ hermes_cli/backup.py:_newest_first */
+/* PoP: newest_first @ slermes_cli/backup.py:_newest_first */
 static json_t *bk3_newest_first(const bk3_seams_t *s, const json_t *inp) {
     const char *root = bk3_jstr(json_obj_get(inp, "root")) ?: "";
     json_t *a = json_object(); bk3_aset_s(a, "path", root);
@@ -502,7 +502,7 @@ static json_t *bk3_newest_first(const bk3_seams_t *s, const json_t *inp) {
     }
     return names;
 }
-/* PoP: prune_oldest @ hermes_cli/backup.py:_prune_oldest */
+/* PoP: prune_oldest @ slermes_cli/backup.py:_prune_oldest */
 static json_t *bk3_prune_oldest(const bk3_seams_t *s, const json_t *inp) {
     const json_t *names = json_obj_get(inp, "names");
     double keep = json_get_num(inp, "keep", 0);
@@ -526,7 +526,7 @@ static json_t *bk3_prune_oldest(const bk3_seams_t *s, const json_t *inp) {
 }
 
 /* ══════════════ 9. run_import (clean FLOW core: preflight) ══════════════ */
-/* PoP: run_import @ hermes_cli/backup.py:run_import */
+/* PoP: run_import @ slermes_cli/backup.py:run_import */
 static json_t *bk3_run_import(const bk3_seams_t *s, const json_t *inp) {
     const char *zp = bk3_jstr(json_obj_get(inp, "zipfile")) ?: "";
     json_t *a = json_object(); bk3_aset_s(a, "what", "`slermes import`");
@@ -581,9 +581,9 @@ static json_t *bk3_run_import(const bk3_seams_t *s, const json_t *inp) {
 }
 
 /* ══════════════ 10. _import_members (reserve decision) ══════════════ */
-/* PoP: import_members @ hermes_cli/backup.py:_import_members */
+/* PoP: import_members @ slermes_cli/backup.py:_import_members */
 static json_t *bk3_import_members(const bk3_seams_t *s, const json_t *inp) {
-    const char *root = bk3_jstr(json_obj_get(inp, "hermes_root")) ?: "";
+    const char *root = bk3_jstr(json_obj_get(inp, "slermes_root")) ?: "";
     const json_t *members = json_obj_get(inp, "members");
     json_t *a = json_object(); bk3_aset_s(a, "path", root);
     json_t *rr = bk3_seam(s, "resolve_root", a); json_free(a);
@@ -614,7 +614,7 @@ static json_t *bk3_import_members(const bk3_seams_t *s, const json_t *inp) {
 }
 
 /* ══════════════ 11. _import_external_member ══════════════ */
-/* PoP: import_external_member @ hermes_cli/backup.py:_import_external_member */
+/* PoP: import_external_member @ slermes_cli/backup.py:_import_external_member */
 static json_t *bk3_import_external_member(const bk3_seams_t *s, const json_t *inp) {
     const char *member = bk3_jstr(json_obj_get(inp, "member")) ?: "";
     const char *home = bk3_jstr(json_obj_get(inp, "home_dir")) ?: "";
@@ -659,9 +659,9 @@ static json_t *bk3_import_external_member(const bk3_seams_t *s, const json_t *in
 }
 
 /* ══════════════ 12. _import_members_exclusive (empty FLOW core) ══════════════ */
-/* PoP: import_members_exclusive @ hermes_cli/backup.py:_import_members_exclusive */
+/* PoP: import_members_exclusive @ slermes_cli/backup.py:_import_members_exclusive */
 static json_t *bk3_import_members_exclusive(const bk3_seams_t *s, const json_t *inp) {
-    const char *root = bk3_jstr(json_obj_get(inp, "hermes_root")) ?: "";
+    const char *root = bk3_jstr(json_obj_get(inp, "slermes_root")) ?: "";
     json_t *a = json_object(); bk3_aset_s(a, "path", root);
     json_t *hr = bk3_seam(s, "home_resolve", a); json_free(a);
     if (bk3_is_raise(hr)) return hr; json_free(hr);
@@ -694,9 +694,9 @@ static json_t *bk3_import_members_exclusive(const bk3_seams_t *s, const json_t *
 }
 
 /* ══════════════ 13. _revive_gateway_after_import ══════════════ */
-/* PoP: revive_gateway_after_import @ hermes_cli/backup.py:_revive_gateway_after_import */
+/* PoP: revive_gateway_after_import @ slermes_cli/backup.py:_revive_gateway_after_import */
 static json_t *bk3_revive_gateway_after_import(const bk3_seams_t *s, const json_t *inp) {
-    const char *root = bk3_jstr(json_obj_get(inp, "hermes_root")) ?: "";
+    const char *root = bk3_jstr(json_obj_get(inp, "slermes_root")) ?: "";
     json_t *a = json_object();
     json_t *native = bk3_seam(s, "native_default", a); json_free(a);
     if (bk3_is_raise(native)) return native;
@@ -747,9 +747,9 @@ static json_t *bk3_revive_gateway_after_import(const bk3_seams_t *s, const json_
 }
 
 /* ══════════════ 16. _create_prefixed_full_backup ══════════════ */
-/* PoP: create_prefixed_full_backup @ hermes_cli/backup.py:_create_prefixed_full_backup */
+/* PoP: create_prefixed_full_backup @ slermes_cli/backup.py:_create_prefixed_full_backup */
 static json_t *bk3_create_prefixed_full_backup(const bk3_seams_t *s, const json_t *inp) {
-    const char *home = bk3_jstr(json_obj_get(inp, "hermes_home")) ?: "";
+    const char *home = bk3_jstr(json_obj_get(inp, "slermes_home")) ?: "";
     json_t *a = json_object(); bk3_aset_s(a, "path", home);
     json_t *dir = bk3_seam(s, "is_dir", a); json_free(a);
     if (bk3_is_raise(dir)) return dir;
@@ -787,7 +787,7 @@ static json_t *bk3_create_prefixed_full_backup(const bk3_seams_t *s, const json_
 }
 
 /* ══════════════ 17. _too_large ══════════════ */
-/* PoP: too_large @ hermes_cli/backup.py:_too_large */
+/* PoP: too_large @ slermes_cli/backup.py:_too_large */
 static json_t *bk3_too_large(const bk3_seams_t *s, const json_t *inp) {
     const json_t *mx = json_obj_get(inp, "max_file_size");
     if (bk3_is_null(mx)) return json_bool(false);
@@ -812,7 +812,7 @@ static json_t *bk3_too_large(const bk3_seams_t *s, const json_t *inp) {
 }
 
 /* ══════════════ 18. _is_trusted_root_auth_alias ══════════════ */
-/* PoP: is_trusted_root_auth_alias @ hermes_cli/backup.py:_is_trusted_root_auth_alias */
+/* PoP: is_trusted_root_auth_alias @ slermes_cli/backup.py:_is_trusted_root_auth_alias */
 static json_t *bk3_is_trusted_root_auth_alias(const bk3_seams_t *s, const json_t *inp) {
     const char *path = bk3_jstr(json_obj_get(inp, "path")) ?: "";
     const char *home = bk3_jstr(json_obj_get(inp, "home")) ?: "";
@@ -849,10 +849,10 @@ static json_t *bk3_is_trusted_root_auth_alias(const bk3_seams_t *s, const json_t
 }
 
 /* ══════════════ 19. quick_snapshot_dir ══════════════ */
-/* PoP: quick_snapshot_dir @ hermes_cli/backup.py:quick_snapshot_dir */
+/* PoP: quick_snapshot_dir @ slermes_cli/backup.py:quick_snapshot_dir */
 static json_t *bk3_quick_snapshot_dir(const bk3_seams_t *s, const json_t *inp) {
     const char *sid = bk3_jstr(json_obj_get(inp, "snapshot_id")) ?: "";
-    json_t *a = json_object(); bk3_aset_s(a, "home", bk3_jstr(json_obj_get(inp, "hermes_home")) ?: "");
+    json_t *a = json_object(); bk3_aset_s(a, "home", bk3_jstr(json_obj_get(inp, "slermes_home")) ?: "");
     json_t *root = bk3_seam(s, "snapshot_root", a); json_free(a);
     if (bk3_is_raise(root)) return root;
     if (bk3_is_null(root)) { json_free(root); return json_null(); }
@@ -893,7 +893,7 @@ static json_t *bk3_quick_snapshot_dir(const bk3_seams_t *s, const json_t *inp) {
 }
 
 /* ══════════════ 20. _restore_quick_snapshot_exclusive (snap None core) ══════════════ */
-/* PoP: restore_quick_snapshot_exclusive @ hermes_cli/backup.py:_restore_quick_snapshot_exclusive */
+/* PoP: restore_quick_snapshot_exclusive @ slermes_cli/backup.py:_restore_quick_snapshot_exclusive */
 static json_t *bk3_restore_quick_snapshot_exclusive(const bk3_seams_t *s, const json_t *inp) {
     json_t *a = json_object();
     bk3_aset_s(a, "snapshot_id", bk3_jstr(json_obj_get(inp, "snapshot_id")) ?: "");
@@ -908,7 +908,7 @@ static json_t *bk3_restore_quick_snapshot_exclusive(const bk3_seams_t *s, const 
 }
 
 /* ══════════════ 21. _entry_paths ══════════════ */
-/* PoP: entry_paths @ hermes_cli/backup.py:_entry_paths */
+/* PoP: entry_paths @ slermes_cli/backup.py:_entry_paths */
 static json_t *bk3_entry_paths(const bk3_seams_t *s, const json_t *inp) {
     const char *rel = bk3_jstr(json_obj_get(inp, "rel")) ?: "";
     json_t *a = json_object(); bk3_aset_s(a, "rel", rel);
@@ -935,7 +935,7 @@ static json_t *bk3_entry_paths(const bk3_seams_t *s, const json_t *inp) {
 }
 
 /* ══════════════ 22. restore_config_model_settings_if_rewritten ══════════════ */
-/* PoP: restore_config_model_settings_if_rewritten @ hermes_cli/backup.py:restore_config_model_settings_if_rewritten */
+/* PoP: restore_config_model_settings_if_rewritten @ slermes_cli/backup.py:restore_config_model_settings_if_rewritten */
 static json_t *bk3_restore_config_model_settings_if_rewritten(const bk3_seams_t *s, const json_t *inp) {
     const char *sid = bk3_jstr(json_obj_get(inp, "snapshot_id")) ?: "";
     if (!sid[0]) return json_null();
@@ -1012,7 +1012,7 @@ static json_t *bk3_restore_config_model_settings_if_rewritten(const bk3_seams_t 
 }
 
 /* ══════════════ 23. _db_failure ══════════════ */
-/* PoP: db_failure @ hermes_cli/backup.py:_db_failure */
+/* PoP: db_failure @ slermes_cli/backup.py:_db_failure */
 static json_t *bk3_db_failure(const bk3_seams_t *s, const json_t *inp) {
     const char *rel = bk3_jstr(json_obj_get(inp, "rel_path")) ?: "";
     json_t *a = json_object(); bk3_aset_s(a, "fmt", "Full-zip backup aborted: SQLite snapshot failed for %s");
@@ -1023,7 +1023,7 @@ static json_t *bk3_db_failure(const bk3_seams_t *s, const json_t *inp) {
 }
 
 /* ══════════════ 24. _capped_errors ══════════════ */
-/* PoP: capped_errors @ hermes_cli/backup.py:_capped_errors */
+/* PoP: capped_errors @ slermes_cli/backup.py:_capped_errors */
 static json_t *bk3_capped_errors(const bk3_seams_t *s, const json_t *inp) {
     (void)s;
     const json_t *errs = json_obj_get(inp, "errors");
@@ -1047,7 +1047,7 @@ static json_t *bk3_capped_errors(const bk3_seams_t *s, const json_t *inp) {
 }
 
 /* ══════════════ 25. _publish_path ══════════════ */
-/* PoP: publish_path @ hermes_cli/backup.py:_publish_path */
+/* PoP: publish_path @ slermes_cli/backup.py:_publish_path */
 static json_t *bk3_publish_path(const bk3_seams_t *s, const json_t *inp) {
     (void)s;
     const json_t *errs = json_obj_get(inp, "errors");
@@ -1061,7 +1061,7 @@ static json_t *bk3_publish_path(const bk3_seams_t *s, const json_t *inp) {
 }
 
 /* ══════════════ 26. _progress ══════════════ */
-/* PoP: progress @ hermes_cli/backup.py:_progress */
+/* PoP: progress @ slermes_cli/backup.py:_progress */
 static json_t *bk3_progress(const bk3_seams_t *s, const json_t *inp) {
     double i = json_get_num(inp, "i", 0);
     double fc = json_get_num(inp, "file_count", 0);

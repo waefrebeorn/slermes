@@ -1,5 +1,5 @@
 /*
- * methods_bot_relay.c — C home for upstream Hermes tui_gateway/methods_bot_relay.py.
+ * methods_bot_relay.c — C home for upstream Slermes tui_gateway/methods_bot_relay.py.
  *
  * PoP: w18_methodsbot_bc579b_reply @ tui_gateway/methods_bot_relay.py:_ (bot_relay.reply)
  *

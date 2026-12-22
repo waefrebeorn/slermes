@@ -19,12 +19,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
-#include "../lib/libregex/hermes_regex.h"
+#include "slermes_json.h"
+#include "../lib/libregex/slermes_regex.h"
 
 /* chat_completion_helpers.py's inline pattern:
  *   re.search(r"(?:HTTP_STATUS/)?\b([1-5]\d\d)\b", value, re.IGNORECASE)
- * REGEX_ICASE is the wrapper's flag 1 (see hermes_regex.c: flags & 1). */
+ * REGEX_ICASE is the wrapper's flag 1 (see slermes_regex.c: flags & 1). */
 #define CCH_ICASE 1
 
 /* ===========================================================================

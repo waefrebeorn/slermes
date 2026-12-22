@@ -1,5 +1,5 @@
 /*
- * managed_worker.c — C port of upstream Hermes agent/managed_worker.py.
+ * managed_worker.c — C port of upstream Slermes agent/managed_worker.py.
  *
  * PoP: w7_managedwork_1ac730_scalar @ agent/managed_worker.py:_scalar
  * PoP: w7_managedwork_1ac730_structured @ agent/managed_worker.py:_structured
@@ -9,7 +9,7 @@
  * PoP: w7_managedwork_1ac730_outbox_dir @ agent/managed_worker.py:outbox_dir
  * PoP: w7_managedwork_1ac730_activity_frame_interval @ agent/managed_worker.py:activity_frame_interval
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w7_managedwork_1ac730.h"
 #include <math.h>
 #include <stdlib.h>

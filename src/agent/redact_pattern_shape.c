@@ -1,5 +1,5 @@
 /*
- * redact_pattern_shape.c — C port of upstream Hermes agent/redact_pattern_shape.py.
+ * redact_pattern_shape.c — C port of upstream Slermes agent/redact_pattern_shape.py.
  *
  * PoP: w13_redactpatt_316808_skip_char_class @ agent/redact_pattern_shape.py:_skip_char_class
  * PoP: w13_redactpatt_316808_unbounded_quantifier_follows @ agent/redact_pattern_shape.py:_unbounded_quantifier_follows
@@ -8,7 +8,7 @@
  * Pure string scans over a regex pattern string; no regex engine needed.
  */
 #include "noc_w13_redactpatt_316808.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <string.h>
 

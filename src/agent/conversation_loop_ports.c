@@ -12,9 +12,9 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include "json.h"
-#include "hermes_agent.h"
-#include "hermes_gateway_types.h"
-#include "hermes_system_prompt.h"
+#include "slermes_agent.h"
+#include "slermes_gateway_types.h"
+#include "slermes_system_prompt.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;

@@ -72,7 +72,7 @@
 #include <string.h>
 #include <stdint.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w27_adapter_97bbcb_p1.h"
 #include "noc_w27_adapter_97bbcb_p2.h"
 #include "noc_w27_adapter_97bbcb_p3.h"

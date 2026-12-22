@@ -1,6 +1,6 @@
 /*
  * gateway_agent_cli_flow.c — gateway agent-bridge FLOW cores + leaves of
- * hermes_cli/gateway_agent.py (LIVE authority: GatewayAgent + module helpers).
+ * slermes_cli/gateway_agent.py (LIVE authority: GatewayAgent + module helpers).
  *
  * Self-contained C11, libjson-only. Ports the DECISION sequences of the
  * gateway-backed AIAgent stand-in that the sibling port_gateway_agent_flow.c
@@ -198,7 +198,7 @@ static const char *COUNTER_PAIRS[][2] = {
 #define COUNTER_N (sizeof(COUNTER_PAIRS) / sizeof(COUNTER_PAIRS[0]))
 
 /* ── review_summary_line (module leaf) ── */
-/* PoP: gac_review_summary_line @ hermes_cli/gateway_agent.py:review_summary_line */
+/* PoP: gac_review_summary_line @ slermes_cli/gateway_agent.py:review_summary_line */
 static char *gac_review_summary_line(const json_t *payload) {
     if (!is_obj(payload)) return NULL;
     const json_t *text = json_obj_get(payload, "text");
@@ -211,7 +211,7 @@ static char *gac_review_summary_line(const json_t *payload) {
 }
 
 /* ── _summarize_api_error ── */
-/* PoP: gac_summarize_api_error @ hermes_cli/gateway_agent.py:_summarize_api_error */
+/* PoP: gac_summarize_api_error @ slermes_cli/gateway_agent.py:_summarize_api_error */
 static char *gac_summarize_api_error(const json_t *exc) {
     const char *msg = json_get_str(exc, "msg", "");
     size_t n = strlen(msg);
@@ -223,7 +223,7 @@ static char *gac_summarize_api_error(const json_t *exc) {
 }
 
 /* ── _rate_limit_state (module flow; ctor seams) ── */
-/* PoP: gac_rate_limit_state @ hermes_cli/gateway_agent.py:_rate_limit_state */
+/* PoP: gac_rate_limit_state @ slermes_cli/gateway_agent.py:_rate_limit_state */
 static json_t *gac_rate_limit_state(const json_t *data, const gac_seams_t *s) {
     if (!is_obj(data)) return NULL;
     static const char *BUCKETS[] = {"requests_min", "requests_hour", "tokens_min", "tokens_hour"};
@@ -262,7 +262,7 @@ static json_t *gac_rate_limit_state(const json_t *data, const gac_seams_t *s) {
 }
 
 /* ── _moa_handler (the closure body; kind is the factory arg) ── */
-/* PoP: gac_moa_handler @ hermes_cli/gateway_agent.py:_moa_handler */
+/* PoP: gac_moa_handler @ slermes_cli/gateway_agent.py:_moa_handler */
 static void gac_moa_handler(const char *kind, const json_t *payload, bool cb_present,
                             const gac_seams_t *s) {
     if (!cb_present) return;  /* agent.tool_progress_callback is None */
@@ -296,7 +296,7 @@ static void gac_moa_handler(const char *kind, const json_t *payload, bool cb_pre
 }
 
 /* ── _apply_info ── */
-/* PoP: gac_apply_info @ hermes_cli/gateway_agent.py:_apply_info */
+/* PoP: gac_apply_info @ slermes_cli/gateway_agent.py:_apply_info */
 static void gac_apply_info(json_t *st, const json_t *info) {
     if (!jtruth(info)) return;  /* info or {} */
     const json_t *m = json_obj_get(info, "model");
@@ -312,7 +312,7 @@ static void gac_apply_info(json_t *st, const json_t *info) {
 }
 
 /* ── tools (property) ── */
-/* PoP: gac_tools @ hermes_cli/gateway_agent.py:tools */
+/* PoP: gac_tools @ slermes_cli/gateway_agent.py:tools */
 static json_t *gac_tools(json_t *st) {
     const json_t *info = state_info(st);
     const json_t *groups = info ? json_obj_get(info, "tools") : NULL;
@@ -335,7 +335,7 @@ static json_t *gac_tools(json_t *st) {
 }
 
 /* ── valid_tool_names (property; composes tools REAL) ── */
-/* PoP: gac_valid_tool_names @ hermes_cli/gateway_agent.py:valid_tool_names */
+/* PoP: gac_valid_tool_names @ slermes_cli/gateway_agent.py:valid_tool_names */
 static json_t *gac_valid_tool_names(json_t *st) {
     json_t *tools = gac_tools(st);
     /* set of names -> sorted unique array (normalized on both sides) */
@@ -366,7 +366,7 @@ static json_t *gac_valid_tool_names(json_t *st) {
 }
 
 /* ── apply_session_usage ── */
-/* PoP: gac_apply_session_usage @ hermes_cli/gateway_agent.py:apply_session_usage */
+/* PoP: gac_apply_session_usage @ slermes_cli/gateway_agent.py:apply_session_usage */
 static void gac_apply_session_usage(json_t *st, const json_t *usage, const gac_seams_t *s) {
     if (!is_obj(usage)) return;
     for (size_t i = 0; i < COUNTER_N; i++) {
@@ -426,11 +426,11 @@ static void gac_apply_session_usage(json_t *st, const json_t *usage, const gac_s
         json_set(st, "_rate_limit_state", r ? r : json_null());
     }
     /* speaks, warm_until = usage_warm_until(usage)
-     *     if speaks: self.prompt_cache_warm_until = warm_until     (hermes_cli/gateway_agent.py:533-535)
+     *     if speaks: self.prompt_cache_warm_until = warm_until     (slermes_cli/gateway_agent.py:533-535)
      * The port omitted this entirely, so the viewer never learned when the prompt cache goes cold: a complete usage dict
      * without an end means "unknown now" and must REPLACE an older end, while a dict that says nothing leaves it alone.
      * WARM_UNTIL_SOURCES = {"api_calls", "calls", "prompt_cache_warm_until", "cache_warm_until"}
-     * (hermes_cli/gateway_connection.py:89). */
+     * (slermes_cli/gateway_connection.py:89). */
     {
         static const char *WARM[] = {"api_calls", "calls", "prompt_cache_warm_until", "cache_warm_until"};
         bool speaks = false;
@@ -450,7 +450,7 @@ static void gac_apply_session_usage(json_t *st, const json_t *usage, const gac_s
 }
 
 /* ── _reset_session_figures ── */
-/* PoP: gac_reset_session_figures @ hermes_cli/gateway_agent.py:_reset_session_figures */
+/* PoP: gac_reset_session_figures @ slermes_cli/gateway_agent.py:_reset_session_figures */
 static void gac_reset_session_figures(json_t *st) {
     for (size_t i = 0; i < COUNTER_N; i++) json_set(st, COUNTER_PAIRS[i][0], json_number(0));
     json_t *comp = json_obj_get(st, "context_compressor");
@@ -468,7 +468,7 @@ static void gac_reset_session_figures(json_t *st) {
 }
 
 /* ── reset_session_state ── */
-/* PoP: gac_reset_session_state @ hermes_cli/gateway_agent.py:reset_session_state */
+/* PoP: gac_reset_session_state @ slermes_cli/gateway_agent.py:reset_session_state */
 static void gac_reset_session_state(json_t *st, const gac_seams_t *s) {
     json_t *a = args0();
     json_t *r = gac_call(s, "_reset_session_figures", a);
@@ -496,7 +496,7 @@ static void gac_reset_session_state(json_t *st, const gac_seams_t *s) {
 }
 
 /* ── interrupt ── */
-/* PoP: gac_interrupt @ hermes_cli/gateway_agent.py:interrupt */
+/* PoP: gac_interrupt @ slermes_cli/gateway_agent.py:interrupt */
 static void gac_interrupt(json_t *st, const char *message, const gac_seams_t *s) {
     (void)message;  /* message stays CLI-side */
     json_set(st, "_interrupt_requested", json_bool(true));
@@ -531,7 +531,7 @@ static void gac_interrupt(json_t *st, const char *message, const gac_seams_t *s)
 }
 
 /* ── hard_interrupt ── */
-/* PoP: gac_hard_interrupt @ hermes_cli/gateway_agent.py:hard_interrupt */
+/* PoP: gac_hard_interrupt @ slermes_cli/gateway_agent.py:hard_interrupt */
 static void gac_hard_interrupt(json_t *st, const char *message, const gac_seams_t *s) {
     json_t *a = args0();
     aset_s(a, "message", message);
@@ -542,7 +542,7 @@ static void gac_hard_interrupt(json_t *st, const char *message, const gac_seams_
 }
 
 /* ── steer ── */
-/* PoP: gac_steer @ hermes_cli/gateway_agent.py:steer */
+/* PoP: gac_steer @ slermes_cli/gateway_agent.py:steer */
 static json_t *gac_steer(json_t *st, const char *text, const gac_seams_t *s) {
     (void)st;
     json_t *a = args0();
@@ -555,7 +555,7 @@ static json_t *gac_steer(json_t *st, const char *text, const gac_seams_t *s) {
 }
 
 /* ── redirect ── */
-/* PoP: gac_redirect @ hermes_cli/gateway_agent.py:redirect */
+/* PoP: gac_redirect @ slermes_cli/gateway_agent.py:redirect */
 static json_t *gac_redirect(json_t *st, const char *text, const gac_seams_t *s) {
     json_t *a = args0();
     aset_s(a, "verb", "redirect");
@@ -568,7 +568,7 @@ static json_t *gac_redirect(json_t *st, const char *text, const gac_seams_t *s) 
 }
 
 /* ── _expired ── */
-/* PoP: gac_expired @ hermes_cli/gateway_agent.py:_expired */
+/* PoP: gac_expired @ slermes_cli/gateway_agent.py:_expired */
 static bool gac_expired(json_t *st, const gac_seams_t *s) {
     const json_t *sent = json_obj_get(st, "_interrupt_sent_at");
     if (!jpresent(sent)) return false;
@@ -630,7 +630,7 @@ static char *gac_clean_text_part(const char *text) {
     free(buf);
     return stripped;
 }
-/* PoP: gac_stage_content_parts @ hermes_cli/gateway_agent.py:_stage_content_parts */
+/* PoP: gac_stage_content_parts @ slermes_cli/gateway_agent.py:_stage_content_parts */
 static json_t *gac_stage_content_parts(json_t *st, const json_t *parts, const gac_seams_t *s) {
     json_t *texts = json_array();
     json_t *attachments = json_array();
@@ -697,7 +697,7 @@ static json_t *gac_stage_content_parts(json_t *st, const json_t *parts, const ga
 }
 
 /* ── _lost_turn_notice ── */
-/* PoP: gac_lost_turn_notice @ hermes_cli/gateway_agent.py:_lost_turn_notice */
+/* PoP: gac_lost_turn_notice @ slermes_cli/gateway_agent.py:_lost_turn_notice */
 static char *gac_lost_turn_notice(json_t *st, const gac_seams_t *s) {
     json_t *state = self_state(st);
     const json_t *pending = state ? json_obj_get(state, "pending") : NULL;
@@ -732,7 +732,7 @@ static char *gac_lost_turn_notice(json_t *st, const gac_seams_t *s) {
 }
 
 /* ── _user_row ── */
-/* PoP: gac_user_row @ hermes_cli/gateway_agent.py:_user_row */
+/* PoP: gac_user_row @ slermes_cli/gateway_agent.py:_user_row */
 static json_t *gac_user_row(json_t *st, const json_t *user_message) {
     const json_t *staged = json_obj_get(st, "_pending_cli_user_message");
     if (is_obj(staged)) return json_copy(staged);
@@ -743,7 +743,7 @@ static json_t *gac_user_row(json_t *st, const json_t *user_message) {
 }
 
 /* ── _failed (composes _user_row REAL) ── */
-/* PoP: gac_failed @ hermes_cli/gateway_agent.py:_failed */
+/* PoP: gac_failed @ slermes_cli/gateway_agent.py:_failed */
 static json_t *gac_failed(json_t *st, const json_t *history, const json_t *user_message,
                           const char *error, const char *failure_reason, bool retryable) {
     json_t *out = result_defaults();
@@ -763,7 +763,7 @@ static json_t *gac_failed(json_t *st, const json_t *history, const json_t *user_
 }
 
 /* ── _unadmitted (composes _failed REAL; seams _give_back_turn_route) ── */
-/* PoP: gac_unadmitted @ hermes_cli/gateway_agent.py:_unadmitted */
+/* PoP: gac_unadmitted @ slermes_cli/gateway_agent.py:_unadmitted */
 static json_t *gac_unadmitted(json_t *st, const json_t *history, const json_t *user_message,
                               const char *error, const gac_seams_t *s) {
     json_t *a = args0();
@@ -778,7 +778,7 @@ static json_t *gac_unadmitted(json_t *st, const json_t *history, const json_t *u
 }
 
 /* ── _emit_print ── */
-/* PoP: gac_emit_print @ hermes_cli/gateway_agent.py:_emit_print */
+/* PoP: gac_emit_print @ slermes_cli/gateway_agent.py:_emit_print */
 static void gac_emit_print(json_t *st, const char *text, const gac_seams_t *s) {
     if (json_get_bool(st, "suppress_status_output", false)) return;
     const json_t *pf = json_obj_get(st, "_print_fn");
@@ -791,7 +791,7 @@ static void gac_emit_print(json_t *st, const char *text, const gac_seams_t *s) {
 }
 
 /* ── _on_print (composes _emit_print REAL) ── */
-/* PoP: gac_on_print @ hermes_cli/gateway_agent.py:_on_print */
+/* PoP: gac_on_print @ slermes_cli/gateway_agent.py:_on_print */
 static void gac_on_print(json_t *st, const json_t *payload, const gac_seams_t *s) {
     const json_t *text = is_obj(payload) ? json_obj_get(payload, "text") : NULL;
     const char *t = jtruth(text) ? jstr(text) : "";
@@ -799,7 +799,7 @@ static void gac_on_print(json_t *st, const json_t *payload, const gac_seams_t *s
 }
 
 /* ── _on_review_summary (composes review_summary_line + _emit_print REAL) ── */
-/* PoP: gac_on_review_summary @ hermes_cli/gateway_agent.py:_on_review_summary */
+/* PoP: gac_on_review_summary @ slermes_cli/gateway_agent.py:_on_review_summary */
 static void gac_on_review_summary(json_t *st, const json_t *payload, const gac_seams_t *s) {
     char *line = gac_review_summary_line(payload);
     if (line && line[0]) gac_emit_print(st, line, s);
@@ -807,7 +807,7 @@ static void gac_on_review_summary(json_t *st, const json_t *payload, const gac_s
 }
 
 /* ── _owns (turn identity modeled by id) ── */
-/* PoP: gac_owns @ hermes_cli/gateway_agent.py:_owns */
+/* PoP: gac_owns @ slermes_cli/gateway_agent.py:_owns */
 static bool gac_owns(json_t *st, const json_t *turn) {
     const char *turn_id = json_get_str(turn, "id", "");
     const char *cur = jstr(json_obj_get(st, "_turn"));

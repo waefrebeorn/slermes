@@ -7,8 +7,8 @@
 #include <pthread.h>
 #include <time.h>
 #include <sqlite3.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── gateway/hosted_rooms.py: room + link + grant cluster ── */
 
@@ -48,7 +48,7 @@ void migrate_remote_run_schema(sqlite3 *conn) {
 /* PoP: local_authority_gateway_id @ gateway/hosted_rooms.py:local_authority_gateway_id */
 const char *local_authority_gateway_id(void) {
     static char id[256];
-    const char *install = getenv("HERMES_INSTALL_ID");
+    const char *install = getenv("SLERMES_INSTALL_ID");
     if (!install || !*install) install = "legacy";
     snprintf(id, sizeof(id), "install:%s", install);
     return id;

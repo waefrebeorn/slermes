@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* C home for upstream Hermes tools/tts_command_provider.py (gate w14_ttscommand_bd97e2).
+/* C home for upstream Slermes tools/tts_command_provider.py (gate w14_ttscommand_bd97e2).
  * All results are freshly allocated json_t values freed by the caller.
  * `os_name` is passed explicitly ("posix"/"nt") because the oracle runs on Windows
  * where os.name == "nt"; fixtures pin the branch instead of reading the host OS. */

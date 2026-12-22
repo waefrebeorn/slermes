@@ -67,7 +67,7 @@ double ww_sensitivity(const json_t *cfg);
 int ww_confirmation_frames(const json_t *cfg);
 
 /* PoP: wake_phrase @ tools/wake_word.py:wake_phrase */
-/* str(_get(cfg,"phrase")) or "hey hermes". malloc'd string. */
+/* str(_get(cfg,"phrase")) or "hey slermes". malloc'd string. */
 char *ww_wake_phrase(const json_t *cfg);
 
 /* PoP: wake_surface_enabled @ tools/wake_word.py:wake_surface_enabled */
@@ -96,7 +96,7 @@ char *ww_device_label(const json_t *details);
 bool ww_looks_like_path(const char *value);
 
 /* PoP: _bundled_wakeword_path @ tools/wake_word.py:_bundled_wakeword_path */
-/* "tools_dir/wakewords/hey_hermes.<ext>" where ext is "tflite" when
+/* "tools_dir/wakewords/hey_slermes.<ext>" where ext is "tflite" when
  * framework is "tflite" (case-insensitive, stripped), else "onnx".
  * tools_dir is the directory of the calling binary/tool. malloc'd. */
 char *ww_bundled_wakeword_path(const char *tools_dir, const char *framework);
@@ -315,9 +315,9 @@ char *ww_ensure_sherpa_model(const char *root);
 #define WW_SILENCE_PEAK              10
 #define WW_SILENCE_ALERT_SECONDS     10
 #define WW_DEFAULT_PROVIDER          "openwakeword"
-#define WW_DEFAULT_PHRASE            "hey hermes"
+#define WW_DEFAULT_PHRASE            "hey slermes"
 #define WW_DEFAULT_SENSITIVITY       0.6
-#define WW_BUNDLED_MODEL_NAME        "hey_hermes"
+#define WW_BUNDLED_MODEL_NAME        "hey_slermes"
 
 #ifdef __cplusplus
 }

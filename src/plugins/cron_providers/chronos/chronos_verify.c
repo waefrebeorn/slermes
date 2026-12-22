@@ -11,8 +11,8 @@
  * mode (direct per-job cron-key) can swap in later with no handler change.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,7 +60,7 @@ json_t *chronos_verify_nas_fire_token(const char *token, char *reason,
     if (!g_verify_hook) {
         /* one free: this branch used to call free(work) on both sides of the log call */
         snprintf(reason, reason_sz, "no fire verifier configured");
-        hermes_log(LOG_ERROR, "cron.chronos.verify",
+        slermes_log(LOG_ERROR, "cron.chronos.verify",
                    "fire rejected: no verifier configured");
         free(work);
         return NULL;
@@ -77,7 +77,7 @@ json_t *chronos_verify_nas_fire_token(const char *token, char *reason,
     const char *pv = (purpose && json_is_string(purpose))
                      ? json_string_value(purpose) : NULL;
     if (!pv || strcmp(pv, chronos_fire_purpose()) != 0) {
-        hermes_log(LOG_ERROR, "cron.chronos.verify",
+        slermes_log(LOG_ERROR, "cron.chronos.verify",
                    "fire rejected: wrong purpose");
         json_free(claims);
         snprintf(reason, reason_sz, "wrong purpose");

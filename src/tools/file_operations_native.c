@@ -1,5 +1,5 @@
 /*
- * file_operations_native.c - C home for upstream Hermes tools/file_operations_native.py.
+ * file_operations_native.c - C home for upstream Slermes tools/file_operations_native.py.
  *
  * PoP: w16_fileoperat_7d3fcc_probe @ tools/file_operations_native.py:probe
  * PoP: w16_fileoperat_7d3fcc_sha256_of @ tools/file_operations_native.py:sha256_of

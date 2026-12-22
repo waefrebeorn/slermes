@@ -8,7 +8,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <regex.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #define VERIFY_HOOKS_DEFAULT_MAX_VERIFY_NUDGES 3
 static const char *VERIFY_HOOKS_CODING_VERIFY_GUIDANCE =
     "[Coding] Before you run tests/linters or call this done: if this is "

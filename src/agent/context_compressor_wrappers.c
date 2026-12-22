@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: ctxc_u_begin_compression_telemetry @ agent/context_compressor_telemetry.py:_begin_compression_telemetry */
 int ctxc_u_begin_compression_telemetry(const char *arg) {

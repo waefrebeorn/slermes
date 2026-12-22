@@ -1,12 +1,12 @@
 /*
- * constants.c — C port of upstream Hermes cron/constants.py.
+ * constants.c — C port of upstream Slermes cron/constants.py.
  * PoP: cronconst_is_recurring @ cron/constants.py:is_recurring
  * PoP: cronconst_fire_claim_ttl @ cron/constants.py:FIRE_CLAIM_TTL_SECONDS
  * PoP: cronconst_fire_claim_skew @ cron/constants.py:FIRE_CLAIM_SKEW_SECONDS
  * PoP: cronconst_inactivity_headroom @ cron/constants.py:CLAIM_TTL_INACTIVITY_HEADROOM
  */
 #include "noc_cronconst.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 static int falsy(const json_t *v) {

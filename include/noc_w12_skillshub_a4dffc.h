@@ -1,7 +1,7 @@
 #ifndef NOC_W12_SKILLSHUB_A4DFFC_H
 #define NOC_W12_SKILLSHUB_A4DFFC_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of tools/skills_hub_skillssh.py (gate w12_skillshub_a4dffc). */
 

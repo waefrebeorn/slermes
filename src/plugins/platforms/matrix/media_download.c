@@ -1,6 +1,6 @@
 /*
  * media_download.c -- real C11 port of the size-capped inbound ``mxc://`` body
- * reader of upstream Hermes plugins/platforms/matrix/media_download.py.
+ * reader of upstream Slermes plugins/platforms/matrix/media_download.py.
  *
  * PoP: w21_mediadownl_8ef7a9_read_body_capped @ plugins/platforms/matrix/media_download.py:read_body_capped
  * PoP: w21_mediadownl_8ef7a9_chunk_size @ plugins/platforms/matrix/media_download.py:_CHUNK_SIZE
@@ -10,7 +10,7 @@
  * it stays upstream.  The size discipline itself -- declared Content-Length
  * first, then the running total as chunks stream in -- is ported verbatim.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_mediadownl_8ef7a9.h"
 
 #include <limits.h>

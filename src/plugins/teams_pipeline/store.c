@@ -1,10 +1,10 @@
 /*
- * store.c -- real C11 port of the durable state decisions of upstream Hermes
+ * store.c -- real C11 port of the durable state decisions of upstream Slermes
  *   plugins/teams_pipeline/store.py.
  *
  * TeamsPipelineStore is a JSON document behind an RLock: reads deepcopy a bucket,
  * writes merge a record, stamp timestamps and atomically replace the file. The
- * lock, the NamedTemporaryFile replace and get_hermes_home() path resolution are
+ * lock, the NamedTemporaryFile replace and get_slermes_home() path resolution are
  * plumbing; what lands *in* the document is decided by the pure functions ported
  * here -- the load normalisation, the upsert merge, the notification receipt key
  * (a sha256 over Python's canonical json) and the receipt de-duplication.
@@ -14,7 +14,7 @@
  * PoP: w20_store_ef85f3_upsert @ plugins/teams_pipeline/store.py:TeamsPipelineStore._upsert
  * PoP: w20_store_ef85f3_record_receipt @ plugins/teams_pipeline/store.py:TeamsPipelineStore.record_notification_receipt
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_store_ef85f3.h"
 

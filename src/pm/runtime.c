@@ -1,5 +1,5 @@
 /*
- * runtime.c — C port of upstream Hermes pm/runtime.py.
+ * runtime.c — C port of upstream Slermes pm/runtime.py.
  *
  * PoP: w5runtime_validate_result @ pm/runtime.py:_validate
  * PoP: w5runtime_command_args    @ pm/runtime.py:runtime_command

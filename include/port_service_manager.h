@@ -1,5 +1,5 @@
 /*
- * port_service_manager.h -- pure helpers ported from hermes_cli/service_manager.py.
+ * port_service_manager.h -- pure helpers ported from slermes_cli/service_manager.py.
  *
  * The module's subprocess / unit-file / chown half stays in Python; only the
  * profile-name contract and the service-name mapping are here.

@@ -37,7 +37,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── dynamic string ─────────────────────────────────────────────────────── */
 typedef struct { char *s; size_t len, cap; } fm2_ds;

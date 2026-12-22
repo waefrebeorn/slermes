@@ -1,6 +1,6 @@
 /*
  * noc_w26_gatewayrun_558360.h - C surface for upstream
- * hermes_cli/gateway_runtime_start.py (gate w26_gatewayrun_558360).
+ * slermes_cli/gateway_runtime_start.py (gate w26_gatewayrun_558360).
  *
  * The detached-gateway launch primitive: which supervisor markers a spawned
  * daemon must not inherit (they would make it identify as supervised and race
@@ -13,7 +13,7 @@
 #define NOC_W26_GATEWAYRUN_558360_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

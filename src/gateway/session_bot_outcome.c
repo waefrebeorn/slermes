@@ -1,5 +1,5 @@
 /*
- * session_bot_outcome.c - C port of upstream Hermes gateway/session_bot_outcome.py
+ * session_bot_outcome.c - C port of upstream Slermes gateway/session_bot_outcome.py
  *
  * PoP: w14_sessionbot_859d7d_owner_stopped @ gateway/session_bot_outcome.py:owner_stopped
  * PoP: w14_sessionbot_859d7d_reply_attempt @ gateway/session_bot_outcome.py:_reply_attempt
@@ -10,7 +10,7 @@
  */
 #include "noc_w14_sessionbot_859d7d.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

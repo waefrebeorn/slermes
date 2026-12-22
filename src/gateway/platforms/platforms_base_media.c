@@ -10,7 +10,7 @@
 
 #define _GNU_SOURCE
 #include <stdio.h>
-#include "hermes_gateway_core.h"
+#include "slermes_gateway_core.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -22,24 +22,24 @@
 #include <limits.h>
 #include <dirent.h>
 
-#include "hermes_file_safety.h"
-#include "hermes_util_str.h"
-extern void hermes_user_home(char *buf, size_t sz);
+#include "slermes_file_safety.h"
+#include "slermes_util_str.h"
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* Declared in src/gateway/platforms/base.h / defined in base_ext2.c. */
 char *validate_media_delivery_path(const char *path);
 
-/* Resolve HERMES_ROOT: $HERMES_ROOT, else same as HERMES_HOME. */
-static void hermes_root_dir(char *out, size_t sz)
+/* Resolve SLERMES_ROOT: $SLERMES_ROOT, else same as SLERMES_HOME. */
+static void slermes_root_dir(char *out, size_t sz)
 {
-    const char *env = getenv("HERMES_ROOT");
+    const char *env = getenv("SLERMES_ROOT");
     if (env && *env) {
         snprintf(out, sz, "%s", env);
         return;
     }
-    hermes_home_dir(out, sz);
+    slermes_home_dir(out, sz);
 }
 
 /* Expand a leading ~/ into the user's home directory. Returns a malloc'd
@@ -80,13 +80,13 @@ static bool legacy_path_has_content(const char *path)
     return has_content;
 }
 
-/* Resolve a Hermes subdirectory with backward compatibility.
- * Faithful to hermes_constants.get_hermes_dir(new_subpath, old_name). */
-static void hermes_dir(const char *new_subpath, const char *old_name,
+/* Resolve a Slermes subdirectory with backward compatibility.
+ * Faithful to slermes_constants.get_slermes_dir(new_subpath, old_name). */
+static void slermes_dir(const char *new_subpath, const char *old_name,
                        char *out, size_t sz)
 {
     char home[PATH_MAX];
-    hermes_home_dir(home, sizeof(home));
+    slermes_home_dir(home, sizeof(home));
 
     char old_path[PATH_MAX];
     snprintf(old_path, sizeof(old_path), "%s/%s", home, old_name);
@@ -171,14 +171,14 @@ char *base_platform_log_safe_path(const char *path)
  *  _resolve_cache_dir
  *  Faithful to: def _resolve_cache_dir(constant_name, new_subpath, old_name)
  *  Note: the import-time monkeypatch comparison is a test seam that has no
- *  C equivalent; we resolve fresh via hermes_dir(), honoring the legacy
+ *  C equivalent; we resolve fresh via slermes_dir(), honoring the legacy
  *  cache layout exactly as the non-monkeypatched path does.
  * ================================================================ */
 /* PoP: base_platform_resolve_cache_dir @ gateway/platforms/base.py:_resolve_cache_dir */
 void base_platform_resolve_cache_dir(const char *new_subpath, const char *old_name,
                                      char *out, size_t sz)
 {
-    hermes_dir(new_subpath, old_name, out, sz);
+    slermes_dir(new_subpath, old_name, out, sz);
 }
 
 /* ================================================================
@@ -225,7 +225,7 @@ char *base_platform_get_document_cache_dir(void)
 /* ================================================================
  *  _media_delivery_denied_paths
  *  Faithful to: returns the absolute denylist (system prefixes,
- *  $HOME credential subpaths, and per-file/dir Hermes credential stores).
+ *  $HOME credential subpaths, and per-file/dir Slermes credential stores).
  *  Caller frees the returned array and each element.
  * ================================================================ */
 
@@ -251,12 +251,12 @@ static const char * const ROOT_CREDENTIAL_DIRS[] = {
 /* PoP: base_platform_media_delivery_denied_paths @ gateway/platforms/base.py:_media_delivery_denied_paths */
 char **base_platform_media_delivery_denied_paths(int *count_out)
 {
-    char home[PATH_MAX], hermes_home[PATH_MAX], hermes_root[PATH_MAX];
+    char home[PATH_MAX], slermes_home[PATH_MAX], slermes_root[PATH_MAX];
     char *h = expand_user("~");
     snprintf(home, sizeof(home), "%s", h ? h : "/root");
     free(h);
-    hermes_home_dir(hermes_home, sizeof(hermes_home));
-    hermes_root_dir(hermes_root, sizeof(hermes_root));
+    slermes_home_dir(slermes_home, sizeof(slermes_home));
+    slermes_root_dir(slermes_root, sizeof(slermes_root));
 
     /* Count */
     int n = 0;
@@ -279,7 +279,7 @@ char **base_platform_media_delivery_denied_paths(int *count_out)
         arr[k++] = p;
     }
     for (int r = 0; r < 2; r++) {
-        const char *root = (r == 0) ? hermes_home : hermes_root;
+        const char *root = (r == 0) ? slermes_home : slermes_root;
         for (int i = 0; ROOT_CREDENTIAL_FILES[i]; i++) {
             size_t need = strlen(root) + 1 + strlen(ROOT_CREDENTIAL_FILES[i]) + 1;
             char *p = malloc(need);
@@ -324,7 +324,7 @@ bool base_platform_path_is_within(const char *path, const char *root)
 
 /* ================================================================
  *  _profile_cache_roots
- *  Faithful to: enumerate <HERMES_ROOT>/profiles/<name>/cache/{subdirs}.
+ *  Faithful to: enumerate <SLERMES_ROOT>/profiles/<name>/cache/{subdirs}.
  *  Returns malloc'd NULL-terminated array; caller frees via
  *  base_platform_profile_cache_roots_free.
  * ================================================================ */
@@ -336,7 +336,7 @@ static const char * const CACHE_SUBDIRS[] = {
 char **base_platform_profile_cache_roots(int *count_out)
 {
     char root[PATH_MAX];
-    hermes_root_dir(root, sizeof(root));
+    slermes_root_dir(root, sizeof(root));
     char profiles_dir[PATH_MAX];
     snprintf(profiles_dir, sizeof(profiles_dir), "%s/profiles", root);
 
@@ -402,9 +402,9 @@ void base_platform_profile_cache_roots_free(char **arr)
 /* PoP: base_platform_media_delivery_allowed_roots @ gateway/platforms/base.py:_media_delivery_allowed_roots */
 char **base_platform_media_delivery_allowed_roots(int *count_out)
 {
-    char hermes_home[PATH_MAX], hermes_root[PATH_MAX];
-    hermes_home_dir(hermes_home, sizeof(hermes_home));
-    hermes_root_dir(hermes_root, sizeof(hermes_root));
+    char slermes_home[PATH_MAX], slermes_root[PATH_MAX];
+    slermes_home_dir(slermes_home, sizeof(slermes_home));
+    slermes_root_dir(slermes_root, sizeof(slermes_root));
 
     /* Static safe roots (mirror MEDIA_DELIVERY_SAFE_ROOTS). */
     char *static_roots[20];
@@ -424,13 +424,13 @@ char **base_platform_media_delivery_allowed_roots(int *count_out)
         "document_cache","browser_screenshots",NULL};
     for (int i = 0; legacy[i]; i++) {
         char p[PATH_MAX];
-        snprintf(p, sizeof(p), "%s/%s", hermes_home, legacy[i]);
+        snprintf(p, sizeof(p), "%s/%s", slermes_home, legacy[i]);
         static_roots[ns++] = strdup(p);
     }
     const char *canon[10] = {"images","audio","videos","documents","screenshots",NULL};
     for (int i = 0; canon[i]; i++) {
         char p[PATH_MAX];
-        snprintf(p, sizeof(p), "%s/cache/%s", hermes_home, canon[i]);
+        snprintf(p, sizeof(p), "%s/cache/%s", slermes_home, canon[i]);
         static_roots[ns++] = strdup(p);
     }
 
@@ -439,7 +439,7 @@ char **base_platform_media_delivery_allowed_roots(int *count_out)
 
     /* Count env-allow entries. */
     int env_count = 0;
-    const char *allow = getenv("HERMES_MEDIA_ALLOW_DIRS");
+    const char *allow = getenv("SLERMES_MEDIA_ALLOW_DIRS");
     if (allow && *allow) {
         /* split on ':' then ',' */
         char *buf = strdup(allow);
@@ -734,7 +734,7 @@ char *base_platform_truncate_preview(const char *text, int budget, const char *s
  *  build_auto_tts_output_path
  *  Faithful to: unique temp output path for gateway auto-TTS.
  *  Platforms in OPUS_VOICE_PLATFORMS (tools/tts_tool.py) get .ogg,
- *  everything else .mp3. Path: $TMPDIR/hermes_voice/tts_reply_<12hex>.<ext>
+ *  everything else .mp3. Path: $TMPDIR/slermes_voice/tts_reply_<12hex>.<ext>
  * ================================================================ */
 
 /* PoP: base_platform_build_auto_tts_output_path @ gateway/platforms/base.py:build_auto_tts_output_path */
@@ -766,7 +766,7 @@ char *base_platform_build_auto_tts_output_path(const char *platform_name)
     const char *tmpdir = getenv("TMPDIR");
     if (!tmpdir || !*tmpdir) tmpdir = slermes_tmp_fallback();
     char dir[1024];
-    snprintf(dir, sizeof(dir), "%s/hermes_voice", tmpdir);
+    snprintf(dir, sizeof(dir), "%s/slermes_voice", tmpdir);
     mkdir(dir, 0755);
     char *out = malloc(strlen(dir) + 32);
     if (!out) return NULL;

@@ -1,5 +1,5 @@
 /*
- * agent_factory.c — C port of upstream Hermes tui_gateway/agent_factory.py.
+ * agent_factory.c — C port of upstream Slermes tui_gateway/agent_factory.py.
  *
  * PoP: w13_agentfacto_542e88_parse_model_config @ tui_gateway/agent_factory.py:_parse_model_config
  * PoP: w13_agentfacto_542e88_row_follows_profile @ tui_gateway/agent_factory.py:_row_follows_profile
@@ -10,7 +10,7 @@
  * the oracle from tui_gateway/server.py's definition.
  */
 #include "noc_w13_agentfacto_542e88.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

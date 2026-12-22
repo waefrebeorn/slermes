@@ -1,5 +1,5 @@
 /*
- * approval_grep_spans.c — C home for upstream Hermes tools/approval_grep_spans.py.
+ * approval_grep_spans.c — C home for upstream Slermes tools/approval_grep_spans.py.
  *
  * PoP: w12_approvalgr_415c58_quoted_grep_pattern_spans    @ tools/approval_grep_spans.py:_quoted_grep_pattern_spans
  * PoP: w12_approvalgr_415c58_grep_safe_detection_variant  @ tools/approval_grep_spans.py:_grep_safe_detection_variant
@@ -11,7 +11,7 @@
  */
 #include "noc_w12_approvalgr_415c58.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

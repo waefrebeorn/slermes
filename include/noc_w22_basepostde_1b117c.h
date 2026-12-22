@@ -1,7 +1,7 @@
 #ifndef NOC_W22_BASEPOSTDE_1B117C_H
 #define NOC_W22_BASEPOSTDE_1B117C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -16,7 +16,7 @@ extern "C" {
  */
 
 /* PoP: w22_basepostde_1b117c_turn_run_generation @ gateway/platforms/base_post_delivery.py:turn_run_generation
- * `getattr(event, "_hermes_run_generation", None)`, kept only when
+ * `getattr(event, "_slermes_run_generation", None)`, kept only when
  * `isinstance(generation, int) and not isinstance(generation, bool)`.
  * `event` is the attribute map of the turn's event object; answer is the
  * generation as a number, or null for None. */

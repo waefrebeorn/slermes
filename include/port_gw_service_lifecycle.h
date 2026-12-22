@@ -1,8 +1,8 @@
 /*
  * port_gw_service_lifecycle.h — service-lifecycle FLOW cores + high-value leaves
- * of hermes_cli/gateway.py (the gateway CLI / service lifecycle).
+ * of slermes_cli/gateway.py (the gateway CLI / service lifecycle).
  *
- * Ports the DECISION sequences of `hermes gateway install/uninstall/start/stop/
+ * Ports the DECISION sequences of `slermes gateway install/uninstall/start/stop/
  * restart/status`: the backend-selection ladder (systemd / launchd / windows /
  * none), the installed-service-kind probe, the s6 dispatch fallthroughs, the
  * host-multiplexer ownership checks, the no-backend error/exit-code table, the
@@ -29,7 +29,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -82,23 +82,23 @@ const char *gwsl_exc_kind_name(gwsl_exc_kind_t k);
  *   supports_systemd      -> supports_systemd_services()
  *   is_macos              -> is_macos()
  *   is_windows            -> is_windows()
- *   is_wsl                -> hermes_constants.is_wsl()
- *   is_container          -> hermes_constants.is_container()
- *   is_termux             -> hermes_constants.is_termux()
+ *   is_wsl                -> slermes_constants.is_wsl()
+ *   is_container          -> slermes_constants.is_container()
+ *   is_termux             -> slermes_constants.is_termux()
  *   is_apt_termux         -> _is_apt_termux_install()
  *   is_supervised         -> tools.process_registry._is_supervised_gateway_process()
- *   detect_service_mgr    -> hermes_cli.service_manager.detect_service_manager() (malloc'd)
+ *   detect_service_mgr    -> slermes_cli.service_manager.detect_service_manager() (malloc'd)
  *   systemd_unit_installed-> _systemd_unit_installed()
  *   launchd_plist_exists  -> get_launchd_plist_path().exists()
  *   service_name          -> get_service_name() (borrowed)
  *   scope_label           -> _service_scope_label(system) (borrowed)
  *   current_profile_name  -> _current_profile_name() (borrowed)
- *   get_hermes_home       -> hermes_cli.config.get_hermes_home() (borrowed)
- *   active_profile_name   -> hermes_cli.profiles.get_active_profile_name() (borrowed/NULL)
- *   profile_is_standalone -> hermes_cli.profiles.profile_is_standalone(home)
+ *   get_slermes_home       -> slermes_cli.config.get_slermes_home() (borrowed)
+ *   active_profile_name   -> slermes_cli.profiles.get_active_profile_name() (borrowed/NULL)
+ *   profile_is_standalone -> slermes_cli.profiles.profile_is_standalone(home)
  *   standalone_notice     -> gateway_multiplex_mode.STANDALONE_DEPRECATION_NOTICE (borrowed)
- *   routing_home          -> hermes_constants.get_routing_process_hermes_home() (borrowed)
- *   named_profile_home    -> hermes_constants.named_profile_home(home) (borrowed/NULL)
+ *   routing_home          -> slermes_constants.get_routing_process_slermes_home() (borrowed)
+ *   named_profile_home    -> slermes_constants.named_profile_home(home) (borrowed/NULL)
  *   service_mgmt_blocked  -> (computed in-core from is_termux/is_apt_termux; NOT a seam)
  *   gw_windows_call       -> _gw_windows().<method>(**kwargs) (ret descriptor; *exc)
  *   systemd_call          -> globals()["systemd_"+verb](**{system}) (*exc)
@@ -106,8 +106,8 @@ const char *gwsl_exc_kind_name(gwsl_exc_kind_t k);
  *   launchd_call          -> globals()["launchd_"+verb]() (*exc)
  *   launchd_install       -> launchd_install(force, start_now=, force_unit_path=) (*exc)
  *   launchd_status        -> launchd_status(deep) (*exc)
- *   is_managed            -> hermes_cli.config.is_managed()
- *   managed_error         -> hermes_cli.config.managed_error(action)
+ *   is_managed            -> slermes_cli.config.is_managed()
+ *   managed_error         -> slermes_cli.config.managed_error(action)
  *   refuses_container     -> refuses_container_user_scope_install(system)
  *   record_service_choice -> gateway_setup_service.record_service_choice(action)
  *   install_systemd_cli   -> _install_systemd_from_cli(args, force=, system=, run_as_user=) (*exc)
@@ -157,7 +157,7 @@ const char *gwsl_exc_kind_name(gwsl_exc_kind_t k);
  *   read_unit_props       -> _read_systemd_unit_properties(system=) (NEW object)
  *   unit_read_text        -> unit_path.read_text(encoding="utf-8-sig") (malloc'd; *raised on OSError)
  *   print                 -> builtins print(*args) (pre-formatted text)
- *   print_error           -> hermes_cli.setup.print_error(text)
+ *   print_error           -> slermes_cli.setup.print_error(text)
  */
 typedef struct gwsl_seams {
     void *ctx;
@@ -170,8 +170,8 @@ typedef struct gwsl_seams {
     bool (*is_apt_termux)(void *ctx);
     bool (*is_supervised)(void *ctx);
     char *(*detect_service_mgr)(void *ctx);
-    /* hermes_cli/gateway.py:5102 -- `hermes gateway install --if-missing` hands off to
-     * hermes_cli/gateway_setup_service.install_after_setup(args): setup's one consent question.
+    /* slermes_cli/gateway.py:5102 -- `slermes gateway install --if-missing` hands off to
+     * slermes_cli/gateway_setup_service.install_after_setup(args): setup's one consent question.
      * True = the user spelled out an install, continue; False = already installed / declined /
      * guidance printed, and _cmd_install returns without installing (F25). */
     bool (*install_after_setup)(void *ctx, const json_t *args);
@@ -180,7 +180,7 @@ typedef struct gwsl_seams {
     const char *(*service_name)(void *ctx);
     const char *(*scope_label)(void *ctx, bool system);
     const char *(*current_profile_name)(void *ctx);
-    const char *(*get_hermes_home)(void *ctx);
+    const char *(*get_slermes_home)(void *ctx);
     const char *(*active_profile_name)(void *ctx);
     bool (*profile_is_standalone)(void *ctx, const char *home);
     const char *(*standalone_notice)(void *ctx);
@@ -262,81 +262,81 @@ typedef struct gwsl_seams {
 
 /* "systemd" / "launchd" / "windows" (static strings) or NULL. windows=false
  * never probes is_windows. */
-/* PoP: gwsl_service_backend @ hermes_cli/gateway.py:_service_backend */
+/* PoP: gwsl_service_backend @ slermes_cli/gateway.py:_service_backend */
 const char *gwsl_service_backend(bool windows, const gwsl_seams_t *s);
 
 /* Installed-kind ladder with an injected windows thunk. thunk may be NULL
  * (treated as false). Returns static string or NULL. */
-/* PoP: gwsl_installed_service_kind_for @ hermes_cli/gateway.py:_installed_service_kind_for */
+/* PoP: gwsl_installed_service_kind_for @ slermes_cli/gateway.py:_installed_service_kind_for */
 const char *gwsl_installed_service_kind_for(const gwsl_seams_t *s,
                                             bool (*windows_thunk)(void *thunk_ctx),
                                             void *thunk_ctx);
 
 /* _installed_service_kind(): kind_for(lambda: is_windows() and _gw_windows().is_installed()). */
-/* PoP: gwsl_installed_service_kind @ hermes_cli/gateway.py:_installed_service_kind */
+/* PoP: gwsl_installed_service_kind @ slermes_cli/gateway.py:_installed_service_kind */
 const char *gwsl_installed_service_kind(const gwsl_seams_t *s);
 
 /* Dispatch verb on backend. system_tristate: 0=false, 1=true, -1=None.
  * Uncaught backend exception propagates via *exc. */
-/* PoP: gwsl_service_call @ hermes_cli/gateway.py:_service_call */
+/* PoP: gwsl_service_call @ slermes_cli/gateway.py:_service_call */
 void gwsl_service_call(const char *backend, const char *verb, int system_tristate,
                        const gwsl_seams_t *s, gwsl_exc_t *exc);
 
 /* Stop the installed service; true if one was stopped. Uncaught exception via *exc. */
-/* PoP: gwsl_stop_installed_service @ hermes_cli/gateway.py:_stop_installed_service */
+/* PoP: gwsl_stop_installed_service @ slermes_cli/gateway.py:_stop_installed_service */
 bool gwsl_stop_installed_service(bool system, const gwsl_seams_t *s, gwsl_exc_t *exc);
 
 /* Profile name when home is <default>/profiles/<name> with a service-safe name,
  * else NULL. malloc'd result (caller frees). Paths are host-native strings. */
-/* PoP: gwsl_profile_name_from_home @ hermes_cli/gateway.py:_profile_name_from_home */
+/* PoP: gwsl_profile_name_from_home @ slermes_cli/gateway.py:_profile_name_from_home */
 char *gwsl_profile_name_from_home(const char *home, const char *default_root);
 
 /* Environment="NAME=..." value from a unit file text (read via seam), with
  * systemd quoting undone; NULL when absent/unreadable. malloc'd (caller frees). */
-/* PoP: gwsl_unit_environment_value @ hermes_cli/gateway.py:_unit_environment_value */
+/* PoP: gwsl_unit_environment_value @ slermes_cli/gateway.py:_unit_environment_value */
 char *gwsl_unit_environment_value(const char *unit_path, const char *name, const gwsl_seams_t *s);
 
 /* int(value) when it parses and is > 0, else -1 (None). value is a JSON scalar. */
-/* PoP: gwsl_positive_pid @ hermes_cli/gateway.py:_positive_pid */
+/* PoP: gwsl_positive_pid @ slermes_cli/gateway.py:_positive_pid */
 long gwsl_positive_pid(const json_t *value);
 
 /* ── No-backend error/exit table ─────────────────────────────────────────── */
 
 /* Print the (subcommand, reason) message lines and exit with its code (None ->
  * plain return). *key_error=true when the pair is absent (live KeyError). */
-/* PoP: gwsl_no_backend_exit @ hermes_cli/gateway.py:_no_backend_exit */
+/* PoP: gwsl_no_backend_exit @ slermes_cli/gateway.py:_no_backend_exit */
 gwsl_verdict_t gwsl_no_backend_exit(const char *subcommand, const char *reason,
                                     const gwsl_seams_t *s, bool *key_error);
 
 /* Fallthrough reason ladder: WSL (only when wsl) -> container (s6 hint only
  * when s6) -> unsupported, then no_backend_exit. */
-/* PoP: gwsl_handle_no_backend_flow @ hermes_cli/gateway.py:_handle_no_backend */
+/* PoP: gwsl_handle_no_backend_flow @ slermes_cli/gateway.py:_handle_no_backend */
 gwsl_verdict_t gwsl_handle_no_backend_flow(const char *subcommand, bool wsl, bool s6,
                                            const gwsl_seams_t *s, bool *key_error);
 
 /* ── Graceful systemd restart observation ────────────────────────────────── */
 
 /* "start" / "restart" (static) or NULL when systemd owns the relaunch. */
-/* PoP: gwsl_systemd_graceful_restart_action_flow @ hermes_cli/gateway.py:_systemd_graceful_restart_action */
+/* PoP: gwsl_systemd_graceful_restart_action_flow @ slermes_cli/gateway.py:_systemd_graceful_restart_action */
 const char *gwsl_systemd_graceful_restart_action_flow(bool system, int pid, const gwsl_seams_t *s);
 
 /* ── Command flows ───────────────────────────────────────────────────────── */
 
-/* PoP: gwsl_cmd_install_flow @ hermes_cli/gateway.py:_cmd_install */
+/* PoP: gwsl_cmd_install_flow @ slermes_cli/gateway.py:_cmd_install */
 gwsl_verdict_t gwsl_cmd_install_flow(const json_t *args, const gwsl_seams_t *s, gwsl_exc_t *exc);
-/* PoP: gwsl_cmd_uninstall_flow @ hermes_cli/gateway.py:_cmd_uninstall */
+/* PoP: gwsl_cmd_uninstall_flow @ slermes_cli/gateway.py:_cmd_uninstall */
 gwsl_verdict_t gwsl_cmd_uninstall_flow(const json_t *args, const gwsl_seams_t *s, gwsl_exc_t *exc);
-/* PoP: gwsl_cmd_start_flow @ hermes_cli/gateway.py:_cmd_start */
+/* PoP: gwsl_cmd_start_flow @ slermes_cli/gateway.py:_cmd_start */
 gwsl_verdict_t gwsl_cmd_start_flow(const json_t *args, const gwsl_seams_t *s, gwsl_exc_t *exc);
-/* PoP: gwsl_cmd_stop_flow @ hermes_cli/gateway.py:_cmd_stop */
+/* PoP: gwsl_cmd_stop_flow @ slermes_cli/gateway.py:_cmd_stop */
 gwsl_verdict_t gwsl_cmd_stop_flow(const json_t *args, const gwsl_seams_t *s, gwsl_exc_t *exc);
-/* PoP: gwsl_cmd_restart_flow @ hermes_cli/gateway.py:_cmd_restart */
+/* PoP: gwsl_cmd_restart_flow @ slermes_cli/gateway.py:_cmd_restart */
 gwsl_verdict_t gwsl_cmd_restart_flow(const json_t *args, const gwsl_seams_t *s, gwsl_exc_t *exc);
-/* PoP: gwsl_cmd_status_flow @ hermes_cli/gateway.py:_cmd_status */
+/* PoP: gwsl_cmd_status_flow @ slermes_cli/gateway.py:_cmd_status */
 gwsl_verdict_t gwsl_cmd_status_flow(const json_t *args, const gwsl_seams_t *s, gwsl_exc_t *exc);
-/* PoP: gwsl_restart_all_flow @ hermes_cli/gateway.py:_restart_all */
+/* PoP: gwsl_restart_all_flow @ slermes_cli/gateway.py:_restart_all */
 gwsl_verdict_t gwsl_restart_all_flow(bool system, bool detach, const gwsl_seams_t *s, gwsl_exc_t *exc);
-/* PoP: gwsl_restart_all_as_host_flow @ hermes_cli/gateway.py:_restart_all_as_host */
+/* PoP: gwsl_restart_all_as_host_flow @ slermes_cli/gateway.py:_restart_all_as_host */
 gwsl_verdict_t gwsl_restart_all_as_host_flow(const json_t *owner, bool system, bool detach,
                                              const gwsl_seams_t *s, gwsl_exc_t *exc);
 

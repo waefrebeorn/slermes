@@ -1,7 +1,7 @@
 #ifndef NOC_W7_SURFACESWIT_4B9E48_H
 #define NOC_W7_SURFACESWIT_4B9E48_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

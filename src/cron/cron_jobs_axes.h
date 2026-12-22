@@ -8,7 +8,7 @@
 
 #include <stddef.h>
 #include <stdbool.h>
-#include "hermes_json.h"   /* json_t */
+#include "slermes_json.h"   /* json_t */
 
 char * inference_axes_key(const json_t *job);
 char * machine_id(void);

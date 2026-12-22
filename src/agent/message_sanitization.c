@@ -1,23 +1,23 @@
 #include <string.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 /*
  * message_sanitization.c — Port of Python agent/message_sanitization.py
  *
  * Python API → C implementation mapping:
- *   sanitize_message()      → hermes_message_sanitize() in agent_message_sanitize.c (hermes_agent.h:284)
+ *   sanitize_message()      → slermes_message_sanitize() in agent_message_sanitize.c (slermes_agent.h:284)
  *   sanitize_surrogates()   → sanitize_surrogates() in sanitize.c
  *   sanitize_tool_calls()   → sanitize_tool_call_arguments() in chat_completion_helpers.c
- *   sanitize_message_sequence() → repair_message_sequence() in hermes_agent.h:258
+ *   sanitize_message_sequence() → repair_message_sequence() in slermes_agent.h:258
  *
  * Message sanitization pipeline: surrogate fix, think-block stripping,
  * secret redaction — ported in agent_message_sanitize.c + sanitize.c.
  */
 
-#include "hermes_agent.h"   /* hermes_message_sanitize(), repair_message_sequence() */
+#include "slermes_agent.h"   /* slermes_message_sanitize(), repair_message_sequence() */
 
 /* PoP: tool_result_id_variants @ agent/message_sanitization.py:tool_result_id_variants */
-json_t *hermes_agent_message_sanitization_tool_result_id_variants(const char *tool_call_id) {
+json_t *slermes_agent_message_sanitization_tool_result_id_variants(const char *tool_call_id) {
     /* Python: return _expand_tool_id_variants((tool_call_id,)) */
     (void)tool_call_id;
     return json_new_array();
@@ -3078,9 +3078,9 @@ char *cc111_find_model_entry_json(const json_t *fx) {
     return out;
 }
 
-/* PoP: cc111_to_hermes_ids_json @ _models_dev_to_hermes_ids
- * fx = {mdev_id:str, provider_map:{hermes:mdev}, profiles:{name:mdev}} */
-char *cc111_to_hermes_ids_json(const json_t *fx) {
+/* PoP: cc111_to_slermes_ids_json @ _models_dev_to_slermes_ids
+ * fx = {mdev_id:str, provider_map:{slermes:mdev}, profiles:{name:mdev}} */
+char *cc111_to_slermes_ids_json(const json_t *fx) {
     const json_t *mv = json_obj_get(fx, "mdev_id");
     const char *mdev_id = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
     json_t *arr = json_array();
@@ -3600,7 +3600,7 @@ char *cc113_override_for_json(const json_t *fx) {
 /* ---- batch114: provider section + override context ---- */
 
 /* PoP: cc114_provider_section_json @ _provider_override_section
- * fx = {provider:any, overrides:{...}, mdev_id:str|null, hermes_ids:[...]} (seams) */
+ * fx = {provider:any, overrides:{...}, mdev_id:str|null, slermes_ids:[...]} (seams) */
 char *cc114_provider_section_json(const json_t *fx) {
     const json_t *overrides = json_obj_get(fx, "overrides");
     const json_t *pv = json_obj_get(fx, "provider");
@@ -3622,9 +3622,9 @@ char *cc114_provider_section_json(const json_t *fx) {
                 if (sec && sec->type == JSON_OBJECT) result = sec;
             }
         }
-        /* candidates 2..: _models_dev_to_hermes_ids(provider_key) */
+        /* candidates 2..: _models_dev_to_slermes_ids(provider_key) */
         if (!result) {
-            const json_t *ids = json_obj_get(fx, "hermes_ids");
+            const json_t *ids = json_obj_get(fx, "slermes_ids");
             if (ids && ids->type == JSON_ARRAY) {
                 for (size_t i = 0; i < ids->c.count; i++) {
                     const json_t *iv = ids->c.items[i];
@@ -4951,7 +4951,7 @@ char *cc121_is_relay_wrapped_json(const json_t *fx) {
 }
 
 /* PoP: cc121_current_profile_key_json @ current_profile_key
- * fx = {home:str, is_absolute:bool, resolved:str, cache:{...}} (get_hermes_home/resolve seams)
+ * fx = {home:str, is_absolute:bool, resolved:str, cache:{...}} (get_slermes_home/resolve seams)
  * -> "<key>|<sorted cache after>" */
 char *cc121_current_profile_key_json(const json_t *fx) {
     const char *home = cc121_str_field(fx, "home");
@@ -7911,9 +7911,9 @@ char *cc142_ollama_ctx_error_json(const json_t *fx) {
     char *out = (char *)malloc(strlen(modelbuf) + 1024);
     if (!out) return strdup("None");
     sprintf(out,
-        "Ollama loaded `%s` with only %s tokens of runtime context, but Hermes needs at least 64,000 tokens for reliable tool use.\n\n"
+        "Ollama loaded `%s` with only %s tokens of runtime context, but Slermes needs at least 64,000 tokens for reliable tool use.\n\n"
         "Increase the Ollama context for this model and restart/reload the model before trying again. "
-        "A known-good starting point is 65,536 tokens. In Hermes config, set "
+        "A known-good starting point is 65,536 tokens. In Slermes config, set "
         "`model.ollama_num_ctx: 65536` (and `model.context_length: 65536` if you also override the "
         "displayed model context). If you manage the model through an Ollama Modelfile, set "
         "`PARAMETER num_ctx 65536` there instead.",
@@ -8889,7 +8889,7 @@ char *cc147_billing_or_entitlement_json(const json_t *fx) {
                 "If https://claude.ai/settings/usage still shows quota remaining, this is probably NOT a billing problem: on a Claude subscription (OAuth) token Anthropic returns this same message when its content filter rejects part of the request \xe2\x80\x94 typically a phrase in the system prompt.",
                 "If usage really is exhausted: wait for the billing cycle to reset, or add extra usage at https://claude.ai/settings/usage",
                 (char *)switch_line,
-                "Retry with a fresh credential state: `hermes auth reset anthropic`. Until that cooldown clears, this error can be replayed from cache without contacting the API."};
+                "Retry with a fresh credential state: `slermes auth reset anthropic`. Until that cooldown clears, this error can be replayed from cache without contacting the API."};
             result = cc147_join_lines(lines, 5);
             free(l1);
         } else {
@@ -10556,7 +10556,7 @@ char *cc157_telemetry_json(const json_t *fx) {
         json_set(payload, "method", json_string("none"));
     }
     cc157_setdefault(payload, "event", json_string("compression_attempt"));
-    cc157_setdefault(payload, "route", json_string("hermes"));
+    cc157_setdefault(payload, "route", json_string("slermes"));
     if (!json_obj_get(payload, "attempt_id")) json_set(payload, "attempt_id", json_copy(seed_id));
     const json_t *seed_sid = (seed && seed->type == JSON_OBJECT) ? json_obj_get(seed, "session_id") : NULL;
     if (!json_obj_get(payload, "session_id")) json_set(payload, "session_id", json_copy(seed_sid));
@@ -11286,7 +11286,7 @@ char *cc164_feasibility_json(const json_t *fx) {
             sprintf(out, "notice|\xe2\x9a\xa0 Configured auxiliary compression provider '%s' is unavailable, so older messages in long chats will be cut without a summary. Sign in to that provider again, or change auxiliary.compression in your config.", cfg_provider);
             return out;
         }
-        return strdup("notice|\xe2\x9a\xa0 No auxiliary LLM provider configured: Hermes has no helper model for summarising long chats, so older messages will be cut without a summary. Run `hermes setup` to add one.");
+        return strdup("notice|\xe2\x9a\xa0 No auxiliary LLM provider configured: Slermes has no helper model for summarising long chats, so older messages will be cut without a summary. Run `slermes setup` to add one.");
     }
     const json_t *aux_model_v = json_obj_get(fx, "aux_model");
     if (!cc164_truthy(aux_model_v) && cc164_bool_field(fx, "fb_client")) aux_model_v = json_obj_get(fx, "fb_model");
@@ -12039,14 +12039,14 @@ char *cc168_matches_environment_json(const json_t *fx) {
 }
 
 /* PoP: cc168_extract_conditions_json @ extract_skill_conditions
- * fx = {hermes:{...}} (_hermes_metadata seam) -> sorted dict render */
+ * fx = {slermes:{...}} (_slermes_metadata seam) -> sorted dict render */
 char *cc168_extract_conditions_json(const json_t *fx) {
     static const char *const keys[5] = {
         "fallback_for_toolsets", "requires_toolsets", "fallback_for_tools", "requires_tools", "session_platforms"};
-    const json_t *hermes = json_obj_get(fx, "hermes");
+    const json_t *slermes = json_obj_get(fx, "slermes");
     json_t *out_obj = json_object();
     for (int i = 0; i < 5; i++) {
-        const json_t *v = (hermes && hermes->type == JSON_OBJECT) ? json_obj_get(hermes, keys[i]) : NULL;
+        const json_t *v = (slermes && slermes->type == JSON_OBJECT) ? json_obj_get(slermes, keys[i]) : NULL;
         json_set(out_obj, keys[i], v ? json_copy(v) : json_array());
     }
     char *out = cc168_render_any(out_obj);
@@ -12055,10 +12055,10 @@ char *cc168_extract_conditions_json(const json_t *fx) {
 }
 
 /* PoP: cc168_extract_config_vars_json @ extract_skill_config_vars
- * fx = {hermes:{...}} (_hermes_metadata seam) -> array render (insertion order) */
+ * fx = {slermes:{...}} (_slermes_metadata seam) -> array render (insertion order) */
 char *cc168_extract_config_vars_json(const json_t *fx) {
-    const json_t *hermes = json_obj_get(fx, "hermes");
-    const json_t *raw = (hermes && hermes->type == JSON_OBJECT) ? json_obj_get(hermes, "config") : NULL;
+    const json_t *slermes = json_obj_get(fx, "slermes");
+    const json_t *raw = (slermes && slermes->type == JSON_OBJECT) ? json_obj_get(slermes, "config") : NULL;
     json_t *result = json_array();
     json_t *single = NULL;
     const json_t *items = raw;
@@ -12774,7 +12774,7 @@ static const char *cc172_str_or_empty(const json_t *v) {
 
 /* PoP: cc172_display_create_dir_json @ display_skill_create_dir
  * fx = {create_dir:str|null, home_display:str, home_str:str, rel:str|null}
- * (get_skill_create_dir/display_hermes_home/Path.home seams) */
+ * (get_skill_create_dir/display_slermes_home/Path.home seams) */
 char *cc172_display_create_dir_json(const json_t *fx) {
     const json_t *cd = json_obj_get(fx, "create_dir");
     if (!cd || cd->type == JSON_NULL) {
@@ -13126,8 +13126,8 @@ char *cc174_discover_vars_json(const json_t *fx) {
                 if (pok && pok->type == JSON_BOOL && !pok->bool_val) continue;
                 /* extract_skill_config_vars(fm) mirrored */
                 const json_t *metadata = json_obj_get(fm, "metadata");
-                const json_t *hermes = (metadata && metadata->type == JSON_OBJECT) ? json_obj_get(metadata, "hermes") : NULL;
-                const json_t *raw = (hermes && hermes->type == JSON_OBJECT) ? json_obj_get(hermes, "config") : NULL;
+                const json_t *slermes = (metadata && metadata->type == JSON_OBJECT) ? json_obj_get(metadata, "slermes") : NULL;
+                const json_t *raw = (slermes && slermes->type == JSON_OBJECT) ? json_obj_get(slermes, "config") : NULL;
                 json_t *single = NULL;
                 const json_t *items = raw;
                 if (raw && raw->type == JSON_OBJECT) {
@@ -13428,17 +13428,17 @@ char *cc176_relay_metadata_json(const json_t *fx) {
     } else {
         result = json_object();
     }
-    if (!json_obj_get(result, "hermes.provider")) {
+    if (!json_obj_get(result, "slermes.provider")) {
         char buf[8192];
         const json_t *pv = json_obj_get(fx, "provider_name");
         /* setdefault stores the raw value */
-        if (pv && pv->type == JSON_STRING) json_set(result, "hermes.provider", json_copy(pv));
+        if (pv && pv->type == JSON_STRING) json_set(result, "slermes.provider", json_copy(pv));
         else {
             cc176_py_str(buf, sizeof buf, pv);
             /* non-str provider would stay raw; fixtures use strings */
-            json_set(result, "hermes.provider", json_string(buf));
+            json_set(result, "slermes.provider", json_string(buf));
             if (pv && pv->type != JSON_STRING && pv->type != JSON_NULL) {
-                json_set(result, "hermes.provider", json_copy(pv));
+                json_set(result, "slermes.provider", json_copy(pv));
             }
         }
     }
@@ -15134,7 +15134,7 @@ char *cc185_hud_note_json(const json_t *fx) {
     int has_bn = cc185_in_str_array(valid, "browser_navigate") || cc185_in_str_array(deferred, "browser_navigate");
     char note[8192];
     note[0] = 0;
-    const char *s1 = "[Note: this message came from HUD mode — a small floating Hermes window sitting over whatever the user is actually working in, so an unqualified \"this\" or \"here\" usually means the app behind the HUD rather than anything inside Hermes. read_window_below identifies that app.";
+    const char *s1 = "[Note: this message came from HUD mode — a small floating Slermes window sitting over whatever the user is actually working in, so an unqualified \"this\" or \"here\" usually means the app behind the HUD rather than anything inside Slermes. read_window_below identifies that app.";
     const char *s2 = "They move the HUD from app to app mid-conversation, so one you identified on an earlier turn is still a live target: a reference that does not fit the window below may name one from a turn or two ago, and a single message can span both.";
     const char *s3 = "Prefer carrying the work out in that same app — computer_use takes its name in `app` — over pulling the task into a surface of your own.";
     const char *s4 = "When the app underneath is a browser, that means driving the user's browser rather than opening yours with browser_navigate.";
@@ -15807,7 +15807,7 @@ char *cc189_config_listen_json(const json_t *fx) {
 }
 
 /* PoP: cc189_proxy_state_dir_json @ _proxy_state_dir
- * fx = {home:str} (get_hermes_home seam; Path join rendered windows-style) */
+ * fx = {home:str} (get_slermes_home seam; Path join rendered windows-style) */
 char *cc189_proxy_state_dir_json(const json_t *fx) {
     const char *home = cc189_str_or_empty(json_obj_get(fx, "home"));
     char buf[8192];
@@ -16584,7 +16584,7 @@ static void cc196_sha256_hex(const unsigned char *data, size_t len, char out[65]
  * (os.urandom seam; sha256 mirrored) */
 char *cc196_mint_token_json(const json_t *fx) {
     const json_t *pv = json_obj_get(fx, "prefix");
-    const char *prefix = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "hermes-proxy";
+    const char *prefix = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "slermes-proxy";
     const char *rh = cc196_str_or_empty(json_obj_get(fx, "random_hex"));
     unsigned char raw[4096];
     size_t rlen = 0;
@@ -18149,7 +18149,7 @@ char *cc207_sidecar_path_json(const json_t *fx) {
     const char *slash = strrchr(p, '\\');
     const char *fslash = strrchr(p, '/');
     const char *sep = slash && (!fslash || slash > fslash) ? slash : fslash;
-    const char *suffix = ".hermes-spent-rotations.json";
+    const char *suffix = ".slermes-spent-rotations.json";
     char *out;
     if (sep) {
         size_t pre = (size_t)(sep - p + 1);
@@ -18410,7 +18410,7 @@ char *cc208_append_sidecar_json(const json_t *fx) {
     return r;
 }
 
-/* PoP: cc208_root_oauth_file_json @ _root_hermes_oauth_file
+/* PoP: cc208_root_oauth_file_json @ _root_slermes_oauth_file
  * fx = {root:str, home:str, raises:bool} (default-root/home seams) */
 char *cc208_root_oauth_file_json(const json_t *fx) {
     if (cc208_bool_field(fx, "raises")) return strdup("None");
@@ -18431,7 +18431,7 @@ char *cc208_root_oauth_file_json(const json_t *fx) {
     return strdup("FILE:.anthropic_oauth.json");
 }
 
-/* PoP: cc208_get_oauth_file_json @ _get_hermes_oauth_file fx={home:str} */
+/* PoP: cc208_get_oauth_file_json @ _get_slermes_oauth_file fx={home:str} */
 char *cc208_get_oauth_file_json(const json_t *fx) {
     char *home = cc208_win_dup(cc208_str_or_empty(json_obj_get(fx, "home")));
     size_t hl = strlen(home);
@@ -18633,7 +18633,7 @@ static char *cc210_replace_z(const char *s) {
 }
 
 /* PoP: cc210_allowlist_path_json @ allowlist_path
- * fx = {home:str, filename:str} (get_hermes_home/ALLOWLIST_FILENAME seams) */
+ * fx = {home:str, filename:str} (get_slermes_home/ALLOWLIST_FILENAME seams) */
 char *cc210_allowlist_path_json(const json_t *fx) {
     char *home = cc210_win_dup(cc210_str_or_empty(json_obj_get(fx, "home")));
     const char *name = cc210_str_or_empty(json_obj_get(fx, "filename"));
@@ -19880,7 +19880,7 @@ static json_t *cc219_entries(const json_t *data, const char *key, const char *co
 
 /* PoP: cc219_parse_summary_json @ _parse_structured_summary
  * fx = {llm_final:any, yaml_data:any, yaml_raises:bool}
- * (fence regex + hermes_yaml.safe_load seams) */
+ * (fence regex + slermes_yaml.safe_load seams) */
 char *cc219_parse_summary_json(const json_t *fx) {
     json_t *empty = json_object();
     json_set(empty, "consolidations", json_array());
@@ -20445,8 +20445,8 @@ char *cc221_render_report_json(const json_t *fx) {
     }
     free(final_stripped);
     json_array_append(lines, json_string("## Recovery\n"));
-    json_array_append(lines, json_string("- Restore an archived skill: `hermes curator restore <name>`"));
-    json_array_append(lines, json_string("- All archives live under `~/.hermes/skills/.archive/` and are recoverable by `mv`"));
+    json_array_append(lines, json_string("- Restore an archived skill: `slermes curator restore <name>`"));
+    json_array_append(lines, json_string("- All archives live under `~/.slermes/skills/.archive/` and are recoverable by `mv`"));
     json_array_append(lines, json_string("- See `run.json` in this directory for the full machine-readable record."));
     json_array_append(lines, json_string(""));
     char *out = (char *)malloc(1024 * 1024);
@@ -21955,7 +21955,7 @@ char *cc228_warn_once_json(const json_t *fx) {
     if (!cc228_in_str_array(warned, provider)) {
         json_array_append(after, json_string(provider));
         json_t *w = json_array();
-        json_array_append(w, json_string("Ingested %s from environment into the %s credential pool — this enables %s spend. Remove the key or run hermes auth remove %s <n> to suppress."));
+        json_array_append(w, json_string("Ingested %s from environment into the %s credential pool — this enables %s spend. Remove the key or run slermes auth remove %s <n> to suppress."));
         json_array_append(w, json_string(env_var));
         json_array_append(w, json_string(provider));
         json_array_append(w, json_string(strcmp(provider, "openrouter") == 0 ? "OpenRouter" : provider));
@@ -21988,11 +21988,11 @@ char *cc228_warn_once_json(const json_t *fx) {
 
 /* PoP: cc228_singleton_target_json @ _singleton_target_for_entry
  * fx = {source:str, entry_id:str, borrowed_ids:[str], root_path:str|null, root_raises:bool}
- * (_root_hermes_oauth_file seam) */
+ * (_root_slermes_oauth_file seam) */
 char *cc228_singleton_target_json(const json_t *fx) {
     const char *source = cc228_str_or_empty(json_obj_get(fx, "source"));
     const char *entry_id = cc228_str_or_empty(json_obj_get(fx, "entry_id"));
-    if (strcmp(source, "hermes_pkce") != 0) return strdup("None");
+    if (strcmp(source, "slermes_pkce") != 0) return strdup("None");
     if (!cc228_in_str_array(json_obj_get(fx, "borrowed_ids"), entry_id)) return strdup("None");
     if (cc228_bool_field(fx, "root_raises")) return strdup("None");
     const json_t *rp = json_obj_get(fx, "root_path");
@@ -22379,7 +22379,7 @@ char *cc231_available_json(const json_t *fx) {
                         char age_buf[64];
                         snprintf(age_buf, sizeof age_buf, "%.1f", age_h);
                         json_t *w = json_array();
-                        json_array_append(w, json_string("credential pool: pruning DEAD manual entry %s (reason=%s, age=%sh) — re-add via `hermes auth add %s`"));
+                        json_array_append(w, json_string("credential pool: pruning DEAD manual entry %s (reason=%s, age=%sh) — re-add via `slermes auth add %s`"));
                         json_array_append(w, json_string(label));
                         json_array_append(w, json_string(reason));
                         json_array_append(w, json_string(age_buf));
@@ -24125,7 +24125,7 @@ char *cc241_thread_metadata_json(const json_t *fx) {
     if (cc241_truthy(prof_v)) cc241_py_str(pbuf, sizeof pbuf, prof_v);
     else pbuf[0] = 0;
     char *pst = cc241_strip_dup(pbuf);
-    if (pst[0]) json_set(meta, "hermes_profile", json_string(pst));
+    if (pst[0]) json_set(meta, "slermes_profile", json_string(pst));
     free(pst);
     char *r = cc241_render_any(meta);
     json_free(meta);
@@ -24322,7 +24322,7 @@ char *cc242_thread_event_json(const json_t *fx) {
     if (cc242_truthy(prof_v)) cc242_py_str(pbuf, sizeof pbuf, prof_v);
     else pbuf[0] = 0;
     char *pst = cc242_strip_dup(pbuf);
-    if (pst[0]) json_set(meta, "hermes_profile", json_string(pst));
+    if (pst[0]) json_set(meta, "slermes_profile", json_string(pst));
     free(pst);
     char *r = cc242_render_any(meta);
     /* cc242 uses its own render helper alias */
@@ -24416,7 +24416,7 @@ char *cc243_build_tts_path_json(const json_t *fx) {
     const char *uuid12 = cc243_str_or_empty(json_obj_get(fx, "uuid12"));
     char *out = (char *)malloc(strlen(tmp) + strlen(uuid12) + 48);
     if (!out) return strdup("");
-    sprintf(out, "%s\\hermes_voice\\tts_reply_%.12s.%s", tmp, uuid12, ext);
+    sprintf(out, "%s\\slermes_voice\\tts_reply_%.12s.%s", tmp, uuid12, ext);
     return out;
 }
 
@@ -24494,7 +24494,7 @@ char *cc243_session_key_profile_json(const json_t *fx) {
     return strdup("None");
 }
 
-/* ---- batch244: hermes_cli main platform/tui/url/workspace ---- */
+/* ---- batch244: slermes_cli main platform/tui/url/workspace ---- */
 
 static int cc244_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -24574,7 +24574,7 @@ char *cc244_is_termux_json(const json_t *fx) {
 
 /* PoP: cc244_is_tui_launch_json @ _is_tui_chat_launch
  * fx = {args:{...}, env_tui:str|null, resolve_tui:bool}
- * (HERMES_TUI env/_resolve_use_tui seams) */
+ * (SLERMES_TUI env/_resolve_use_tui seams) */
 char *cc244_is_tui_launch_json(const json_t *fx) {
     const json_t *a = json_obj_get(fx, "args");
     int tui = a ? cc244_truthy(json_obj_get(a, "tui")) : 0;
@@ -24634,7 +24634,7 @@ char *cc244_workspace_key_json(const json_t *fx) {
     return strdup(buf);
 }
 
-/* ---- batch245: hermes_cli main retired/pytest/packed-ref ---- */
+/* ---- batch245: slermes_cli main retired/pytest/packed-ref ---- */
 
 static int cc245_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -24775,7 +24775,7 @@ char *cc245_read_packed_ref_json(const json_t *fx) {
     return strdup("None");
 }
 
-/* ---- batch246: hermes_cli main git fingerprint ---- */
+/* ---- batch246: slermes_cli main git fingerprint ---- */
 
 static int cc246_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -24917,7 +24917,7 @@ char *cc246_termux_fp_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch247: hermes_cli main deferred/termux-sync ---- */
+/* ---- batch247: slermes_cli main deferred/termux-sync ---- */
 
 static int cc247_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -24998,7 +24998,7 @@ char *cc247_mark_synced_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch248: hermes_cli gateway drain timeouts ---- */
+/* ---- batch248: slermes_cli gateway drain timeouts ---- */
 
 static int cc248_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -25153,12 +25153,12 @@ static char *cc248_render_float(double d) {
 
 /* PoP: cc248_cron_timeout_json @ _get_cron_drain_timeout */
 char *cc248_cron_timeout_json(const json_t *fx) {
-    return cc248_render_float(cc248_agent_timeout(fx, "HERMES_CRON_DRAIN_TIMEOUT", "cron_drain_timeout", 0));
+    return cc248_render_float(cc248_agent_timeout(fx, "SLERMES_CRON_DRAIN_TIMEOUT", "cron_drain_timeout", 0));
 }
 
 /* PoP: cc248_restart_drain_json @ _get_restart_drain_timeout */
 char *cc248_restart_drain_json(const json_t *fx) {
-    const json_t *env_raw = cc248_env_get(fx, "HERMES_RESTART_DRAIN_TIMEOUT");
+    const json_t *env_raw = cc248_env_get(fx, "SLERMES_RESTART_DRAIN_TIMEOUT");
     char buf[8192];
     buf[0] = 0;
     if (env_raw && env_raw->type != JSON_NULL) cc248_py_str(buf, sizeof buf, env_raw);
@@ -25190,8 +25190,8 @@ char *cc248_exit_budget_json(const json_t *fx) {
         drain = strtod(r, NULL);
         free(r);
     }
-    double after = cc248_agent_timeout(fx, "HERMES_RESTART_AFTER_TURN_TIMEOUT", "restart_after_turn_timeout", 1);
-    double cron = cc248_agent_timeout(fx, "HERMES_CRON_DRAIN_TIMEOUT", "cron_drain_timeout", 0);
+    double after = cc248_agent_timeout(fx, "SLERMES_RESTART_AFTER_TURN_TIMEOUT", "restart_after_turn_timeout", 1);
+    double cron = cc248_agent_timeout(fx, "SLERMES_CRON_DRAIN_TIMEOUT", "cron_drain_timeout", 0);
     if (!(drain < 1.0 / 0.0) || !(after < 1.0 / 0.0) || !(cron < 1.0 / 0.0)) {
         /* any non-finite (drain/cron via _seconds check in resolve): mirror via isnan/inf test */
         double vals[3];
@@ -25225,7 +25225,7 @@ char *cc248_legacy_paths_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch249: hermes_cli gateway snapshot/path/runtime ---- */
+/* ---- batch249: slermes_cli gateway snapshot/path/runtime ---- */
 
 static int cc249_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -25312,7 +25312,7 @@ char *cc249_str_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch251: hermes_cli gateway service-user/home/labels ---- */
+/* ---- batch251: slermes_cli gateway service-user/home/labels ---- */
 
 static int cc251_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -25368,11 +25368,11 @@ char *cc251_default_user_json(const json_t *fx) {
     return strdup("None");
 }
 
-/* PoP: cc251_home_for_target_json @ _hermes_home_for_target_user
- * fx = {target_home_dir:str, env_hermes_home:str|null, home_dir:str, get_hermes_home_str:str}
- * (environ/Path.home/get_hermes_home seams) */
+/* PoP: cc251_home_for_target_json @ _slermes_home_for_target_user
+ * fx = {target_home_dir:str, env_slermes_home:str|null, home_dir:str, get_slermes_home_str:str}
+ * (environ/Path.home/get_slermes_home seams) */
 char *cc251_home_for_target_json(const json_t *fx) {
-    const json_t *eh = json_obj_get(fx, "env_hermes_home");
+    const json_t *eh = json_obj_get(fx, "env_slermes_home");
     const char *raw = (eh && eh->type == JSON_STRING && eh->str_val) ? eh->str_val : "";
     char *raw_st = cc251_strip_dup(raw);
     char current[8192];
@@ -25380,15 +25380,15 @@ char *cc251_home_for_target_json(const json_t *fx) {
         /* Path(raw).expanduser(): fixtures carry no leading ~ */
         snprintf(current, sizeof current, "%s", raw_st);
     } else {
-        snprintf(current, sizeof current, "%s", cc251_str_or_empty(json_obj_get(fx, "get_hermes_home_str")));
+        snprintf(current, sizeof current, "%s", cc251_str_or_empty(json_obj_get(fx, "get_slermes_home_str")));
     }
     free(raw_st);
     for (size_t i = 0; current[i]; i++) if (current[i] == '/') current[i] = '\\';
     char cur_default[8192];
-    snprintf(cur_default, sizeof cur_default, "%s\\.hermes", cc251_str_or_empty(json_obj_get(fx, "home_dir")));
+    snprintf(cur_default, sizeof cur_default, "%s\\.slermes", cc251_str_or_empty(json_obj_get(fx, "home_dir")));
     for (size_t i = 0; cur_default[i]; i++) if (cur_default[i] == '/') cur_default[i] = '\\';
     char target_default[8192];
-    snprintf(target_default, sizeof target_default, "%s\\.hermes", cc251_str_or_empty(json_obj_get(fx, "target_home_dir")));
+    snprintf(target_default, sizeof target_default, "%s\\.slermes", cc251_str_or_empty(json_obj_get(fx, "target_home_dir")));
     for (size_t i = 0; target_default[i]; i++) if (target_default[i] == '/') target_default[i] = '\\';
     size_t clen = strlen(cur_default);
     int under = strncmp(current, cur_default, clen) == 0 &&
@@ -25418,7 +25418,7 @@ char *cc251_launchd_labels_json(const json_t *fx) {
         if (!p || p->type != JSON_OBJECT) continue;
         const char *name = cc251_str_or_empty(json_obj_get(p, "name"));
         if (cc251_truthy(json_obj_get(p, "is_default"))) {
-            json_array_append(root_labels, json_string("ai.hermes.gateway"));
+            json_array_append(root_labels, json_string("ai.slermes.gateway"));
         } else {
             /* PROFILE_ID_RE ^[a-z0-9][a-z0-9_-]{0,63}$ (re.match anchors start; $ end) */
             size_t len = strlen(name);
@@ -25430,7 +25430,7 @@ char *cc251_launchd_labels_json(const json_t *fx) {
             }
             if (ok) {
                 char buf[256];
-                snprintf(buf, sizeof buf, "ai.hermes.gateway-%s", name);
+                snprintf(buf, sizeof buf, "ai.slermes.gateway-%s", name);
                 json_array_append(profile_labels, json_string(buf));
             }
         }
@@ -25597,7 +25597,7 @@ char *cc253_resolve_profile_json(const json_t *fx) {
     if (!raw_st[0]) { free(raw_st); return strdup("None"); }
     free(raw_st);
     const char *profile = cc253_str_or_empty(json_obj_get(fx, "normalized"));
-    int alias = strcmp(profile, "hermes") == 0;
+    int alias = strcmp(profile, "slermes") == 0;
     if (!cc253_bool_field(fx, "multiplex")) {
         int handle_free = !cc253_bool_field(fx, "handle_raises") && cc253_bool_field(fx, "handle_free");
         int served = cc253_bool_field(fx, "names_served") ||
@@ -25870,9 +25870,9 @@ char *cc255_parse_key_header_json(const json_t *fx) {
     if (raw[0]) {
         if (!cc255_truthy(json_obj_get(fx, "api_key"))) {
             json_t *lg = json_array();
-            json_array_append(lg, json_string("X-Hermes-Session-Key rejected: no API key configured. Set API_SERVER_KEY to enable long-term memory scoping."));
+            json_array_append(lg, json_string("X-Slermes-Session-Key rejected: no API key configured. Set API_SERVER_KEY to enable long-term memory scoping."));
             json_array_append(logs, lg);
-            resp = strdup("ERR:403:X-Hermes-Session-Key requires API key authentication. Configure API_SERVER_KEY to enable this feature.");
+            resp = strdup("ERR:403:X-Slermes-Session-Key requires API key authentication. Configure API_SERVER_KEY to enable this feature.");
         } else if (strchr(raw, '\r') || strchr(raw, '\n')) {
             resp = strdup("INV:Invalid session key");
         } else if (strlen(raw) > 256) {
@@ -25894,7 +25894,7 @@ char *cc255_parse_key_header_json(const json_t *fx) {
 
 /* PoP: cc255_response_store_json @ _current_response_store
  * fx = {home_str:str, cached_home:str, in_cache:bool, cached_marker:str}
- * (get_hermes_home/ResponseStore/drain_gate seams)
+ * (get_slermes_home/ResponseStore/drain_gate seams)
  * -> "<store marker>|<db_path or cached>" */
 char *cc255_response_store_json(const json_t *fx) {
     const char *home = cc255_str_or_empty(json_obj_get(fx, "home_str"));
@@ -28408,15 +28408,15 @@ char *cc272_sqlite_lines_json(const json_t *fx) {
     const char *ver = cc272_str_or_empty(json_obj_get(fx, "sqlite_version"));
     char *buf = (char *)malloc(strlen(ver) + 256);
     if (!buf) { json_free(lines); return strdup("[]"); }
-    sprintf(buf, "\xe2\x9a\xa0 Update partially complete \xe2\x80\x94 your Python's SQLite (%s) has a known corruption bug. Hermes works, but sessions could be damaged.", ver);
+    sprintf(buf, "\xe2\x9a\xa0 Update partially complete \xe2\x80\x94 your Python's SQLite (%s) has a known corruption bug. Slermes works, but sessions could be damaged.", ver);
     json_array_append(lines, json_string(buf));
     free(buf);
     const char *one = cc272_bool_field(fx, "is_windows")
-        ? "iex (irm https://hermes-agent.nousresearch.com/install.ps1)"
-        : "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash";
+        ? "iex (irm https://slermes-agent.nousresearch.com/install.ps1)"
+        : "curl -fsSL https://slermes-agent.nousresearch.com/install.sh | bash";
     buf = (char *)malloc(strlen(one) + 128);
     if (!buf) { json_free(lines); return strdup("[]"); }
-    sprintf(buf, "  Fix: run the installer again (%s) which installs a safe Python, then run `hermes doctor` to confirm.", one);
+    sprintf(buf, "  Fix: run the installer again (%s) which installs a safe Python, then run `slermes doctor` to confirm.", one);
     json_array_append(lines, json_string(buf));
     free(buf);
     char *r = cc272_render_any(lines);
@@ -28746,8 +28746,8 @@ char *cc274_fts_notice_json(const json_t *fx) {
         json_array_append(prints, json_string(""));
         if (interrupted) {
             json_array_append(prints, json_string("\xe2\x97\x86 Session database optimization incomplete"));
-            json_array_append(prints, json_string("  A previous `hermes sessions optimize-storage` run was interrupted. Search still works; re-run the command to resume and finish reclaiming disk:"));
-            json_array_append(prints, json_string("    hermes sessions optimize-storage"));
+            json_array_append(prints, json_string("  A previous `slermes sessions optimize-storage` run was interrupted. Search still works; re-run the command to resume and finish reclaiming disk:"));
+            json_array_append(prints, json_string("    slermes sessions optimize-storage"));
             char *r = cc274_render_any(prints);
             json_free(prints);
             return r;
@@ -28771,7 +28771,7 @@ char *cc274_fts_notice_json(const json_t *fx) {
             }
             json_array_append(prints, json_string("  Your search index is on the compact layout from an earlier optimization, but a later release changed it. Running the command again rebuilds it in the current layout."));
         }
-        json_array_append(prints, json_string("  Run when convenient:  hermes sessions optimize-storage"));
+        json_array_append(prints, json_string("  Run when convenient:  slermes sessions optimize-storage"));
         json_array_append(prints, json_string("  It runs in the foreground with a progress bar, is safe to interrupt/re-run, and never changes your conversations."));
         char *r = cc274_render_any(prints);
         json_free(prints);
@@ -28867,9 +28867,9 @@ char *cc275_curator_first_json(const json_t *fx) {
             json_array_append(prints, json_string(buf));
             free(buf);
         }
-        json_array_append(prints, json_string("  Preview now:  hermes curator run --dry-run"));
-        json_array_append(prints, json_string("  Pause it:     hermes curator pause"));
-        json_array_append(prints, json_string("  Docs:         https://hermes-agent.nousresearch.com/docs/user-guide/features/curator"));
+        json_array_append(prints, json_string("  Preview now:  slermes curator run --dry-run"));
+        json_array_append(prints, json_string("  Pause it:     slermes curator pause"));
+        json_array_append(prints, json_string("  Docs:         https://slermes-agent.nousresearch.com/docs/user-guide/features/curator"));
     }
     char *r = cc275_render_any(prints);
     json_free(prints);
@@ -28922,7 +28922,7 @@ char *cc275_curator_recent_json(const json_t *fx) {
                 if (!eol) break;
                 p = eol + 1;
             }
-            json_array_append(prints, json_string("  (This message shows once per curator run. View anytime: hermes curator status)"));
+            json_array_append(prints, json_string("  (This message shows once per curator run. View anytime: slermes curator status)"));
         }
         if (!cc275_bool_field(fx, "save_raises")) {
             json_t *st = json_object();
@@ -29022,16 +29022,16 @@ char *cc276_verified_completion_json(const json_t *fx) {
             const char *ver = cc276_str_or_empty(json_obj_get(fx, "sqlite_version"));
             char *buf = (char *)malloc(strlen(ver) + 256);
             if (buf) {
-                sprintf(buf, "\xe2\x9a\xa0 Update partially complete \xe2\x80\x94 your Python's SQLite (%s) has a known corruption bug. Hermes works, but sessions could be damaged.", ver);
+                sprintf(buf, "\xe2\x9a\xa0 Update partially complete \xe2\x80\x94 your Python's SQLite (%s) has a known corruption bug. Slermes works, but sessions could be damaged.", ver);
                 json_array_append(prints, json_string(buf));
                 free(buf);
             }
             const char *one = cc276_bool_field(fx, "is_windows")
-                ? "iex (irm https://hermes-agent.nousresearch.com/install.ps1)"
-                : "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash";
+                ? "iex (irm https://slermes-agent.nousresearch.com/install.ps1)"
+                : "curl -fsSL https://slermes-agent.nousresearch.com/install.sh | bash";
             buf = (char *)malloc(strlen(one) + 128);
             if (buf) {
-                sprintf(buf, "  Fix: run the installer again (%s) which installs a safe Python, then run `hermes doctor` to confirm.", one);
+                sprintf(buf, "  Fix: run the installer again (%s) which installs a safe Python, then run `slermes doctor` to confirm.", one);
                 json_array_append(prints, json_string(buf));
                 free(buf);
             }
@@ -29089,7 +29089,7 @@ char *cc276_read_project_version_json(const json_t *fx) {
     return strdup("None");
 }
 
-/* ---- batch278: hermes_cli gateway unit-environment ---- */
+/* ---- batch278: slermes_cli gateway unit-environment ---- */
 
 static const char *cc278_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -29184,18 +29184,18 @@ char *cc278_unit_env_value_json(const json_t *fx) {
     return strdup("None");
 }
 
-/* PoP: cc278_pinned_by_unit_json @ _hermes_home_pinned_by_unit fx={unit_text:str|null} */
+/* PoP: cc278_pinned_by_unit_json @ _slermes_home_pinned_by_unit fx={unit_text:str|null} */
 char *cc278_pinned_by_unit_json(const json_t *fx) {
     json_t *wrap = json_object();
     const json_t *tv = json_obj_get(fx, "unit_text");
     json_set(wrap, "unit_text", json_copy(tv ? tv : json_null()));
-    json_set(wrap, "name", json_string("HERMES_HOME"));
+    json_set(wrap, "name", json_string("SLERMES_HOME"));
     char *r = cc278_unit_env_value_json(wrap);
     json_free(wrap);
     return r;
 }
 
-/* PoP: cc278_home_from_unit_file_json @ _hermes_home_from_systemd_unit_file
+/* PoP: cc278_home_from_unit_file_json @ _slermes_home_from_systemd_unit_file
  * fx = {unit_text:str|null, system:bool} (unit-path seam) */
 char *cc278_home_from_unit_file_json(const json_t *fx) {
     return cc278_pinned_by_unit_json(fx);
@@ -29216,7 +29216,7 @@ char *cc278_get_unit_path_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch279: hermes_cli gateway kv/pid/sync/show ---- */
+/* ---- batch279: slermes_cli gateway kv/pid/sync/show ---- */
 
 static int cc279_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -29305,9 +29305,9 @@ char *cc279_positive_pid_json(const json_t *fx) {
     return strdup(buf);
 }
 
-/* PoP: cc279_sync_home_json @ _sync_hermes_home_from_systemd_unit
+/* PoP: cc279_sync_home_json @ _sync_slermes_home_from_systemd_unit
  * fx = {system:bool, unit_home:str|null, env_line:str, env_current:str|null}
- * (unit-file/systemctl-show seams) -> env HERMES_HOME after or "<unset>" */
+ * (unit-file/systemctl-show seams) -> env SLERMES_HOME after or "<unset>" */
 char *cc279_sync_home_json(const json_t *fx) {
     if (!cc279_bool_field(fx, "system")) {
         const json_t *ec = json_obj_get(fx, "env_current");
@@ -29334,7 +29334,7 @@ char *cc279_sync_home_json(const json_t *fx) {
             size_t toklen = (size_t)(sp - p);
             const char *eq = NULL;
             for (size_t i = 0; i < toklen; i++) if (p[i] == '=') { eq = p + i; break; }
-            if (eq && (size_t)(eq - p) == 11 && strncmp(p, "HERMES_HOME", 11) == 0) {
+            if (eq && (size_t)(eq - p) == 11 && strncmp(p, "SLERMES_HOME", 11) == 0) {
                 char *val = cc279_strip_dup(eq + 1);
                 /* val may contain trailing spaces already trimmed by strip of token slice */
                 size_t vlen = strlen(val);
@@ -29430,7 +29430,7 @@ char *cc279_systemctl_show_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch280: hermes_cli gateway runtime-dir/socket-ready ---- */
+/* ---- batch280: slermes_cli gateway runtime-dir/socket-ready ---- */
 
 static int cc280_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -29505,7 +29505,7 @@ char *cc280_unit_properties_json(const json_t *fx) {
     return cc280_render_any(res);
 }
 
-/* ---- batch281: hermes_cli gateway ensure-env/wait-dbus ---- */
+/* ---- batch281: slermes_cli gateway ensure-env/wait-dbus ---- */
 
 static int cc281_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -29600,7 +29600,7 @@ char *cc281_wait_dbus_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch283: hermes_cli gateway scope/cmd/watchdog/name ---- */
+/* ---- batch283: slermes_cli gateway scope/cmd/watchdog/name ---- */
 
 static int cc283_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -29723,13 +29723,13 @@ char *cc283_service_name_json(const json_t *fx) {
     if (suffix[0]) {
         out = (char *)malloc(strlen(suffix) + 24);
         if (!out) return strdup("");
-        sprintf(out, "hermes-gateway-%s", suffix);
+        sprintf(out, "slermes-gateway-%s", suffix);
         return out;
     }
-    return strdup("hermes-gateway");
+    return strdup("slermes-gateway");
 }
 
-/* ---- batch284: hermes_cli gateway remap/stable/readuser/plist ---- */
+/* ---- batch284: slermes_cli gateway remap/stable/readuser/plist ---- */
 
 static int cc284_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -29774,7 +29774,7 @@ char *cc284_remap_path_json(const json_t *fx) {
 
 /* PoP: cc284_stable_workdir_json @ _stable_service_working_dir
  * fx = {home:str|null, home_is_dir:bool, project_root:str}
- * (get_hermes_home seam; resolve == win-rendered home for fixture dirs) */
+ * (get_slermes_home seam; resolve == win-rendered home for fixture dirs) */
 char *cc284_stable_workdir_json(const json_t *fx) {
     const json_t *hv = json_obj_get(fx, "home");
     const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : NULL;
@@ -29833,14 +29833,14 @@ char *cc284_launchd_plist_path_json(const json_t *fx) {
     char *out = (char *)malloc(strlen(home_buf) + strlen(suffix) + 64);
     if (!out) return strdup("");
     if (cc284_truthy_str(suffix)) {
-        sprintf(out, "%s\\Library\\LaunchAgents\\ai.hermes.gateway-%s.plist", home_buf, suffix);
+        sprintf(out, "%s\\Library\\LaunchAgents\\ai.slermes.gateway-%s.plist", home_buf, suffix);
     } else {
-        sprintf(out, "%s\\Library\\LaunchAgents\\ai.hermes.gateway.plist", home_buf);
+        sprintf(out, "%s\\Library\\LaunchAgents\\ai.slermes.gateway.plist", home_buf);
     }
     return out;
 }
 
-/* ---- batch285: hermes_cli cli_commands_mixin focus/timestamps ---- */
+/* ---- batch285: slermes_cli cli_commands_mixin focus/timestamps ---- */
 
 static int cc285_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -29936,7 +29936,7 @@ char *cc285_timestamps_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch286: hermes_cli cli_commands_mixin footer/approvals ---- */
+/* ---- batch286: slermes_cli cli_commands_mixin footer/approvals ---- */
 
 static int cc286_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -30062,7 +30062,7 @@ char *cc286_approvals_cmd_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch287: hermes_cli cli_commands_mixin indicator/fast ---- */
+/* ---- batch287: slermes_cli cli_commands_mixin indicator/fast ---- */
 
 static int cc287_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -30294,7 +30294,7 @@ char *cc287_fast_cmd_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch288: hermes_cli cli_commands_mixin busy ---- */
+/* ---- batch288: slermes_cli cli_commands_mixin busy ---- */
 
 static const char *cc288_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -30381,7 +30381,7 @@ char *cc288_busy_cmd_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch289: hermes_cli cli_commands_mixin focus ---- */
+/* ---- batch289: slermes_cli cli_commands_mixin focus ---- */
 
 static int cc289_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -30522,7 +30522,7 @@ char *cc289_focus_cmd_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch290: hermes_cli cli_commands_mixin suggestions/blueprint ---- */
+/* ---- batch290: slermes_cli cli_commands_mixin suggestions/blueprint ---- */
 
 static int cc290_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -30636,7 +30636,7 @@ char *cc290_blueprint_cmd_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch291: hermes_cli cli_commands_mixin curator/kanban ---- */
+/* ---- batch291: slermes_cli cli_commands_mixin curator/kanban ---- */
 
 static int cc291_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -30738,7 +30738,7 @@ char *cc291_kanban_cmd_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch292: hermes_cli cli_commands_mixin skills/memory ---- */
+/* ---- batch292: slermes_cli cli_commands_mixin skills/memory ---- */
 
 static int cc292_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -30855,7 +30855,7 @@ char *cc292_memory_cmd_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch293: hermes_cli cli_commands_mixin learn/plan ---- */
+/* ---- batch293: slermes_cli cli_commands_mixin learn/plan ---- */
 
 static int cc293_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -30925,7 +30925,7 @@ char *cc293_plan_cmd_json(const json_t *fx) {
     return cc293_queue_render(fx, "/plan", "plan.planning", suffix);
 }
 
-/* ---- batch294: hermes_cli cli_commands_mixin init ---- */
+/* ---- batch294: slermes_cli cli_commands_mixin init ---- */
 
 static int cc294_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -30976,7 +30976,7 @@ char *cc294_init_cmd_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch295: hermes_cli cli_commands_mixin background ---- */
+/* ---- batch295: slermes_cli cli_commands_mixin background ---- */
 
 static int cc295_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -31049,7 +31049,7 @@ char *cc295_background_cmd_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch296: hermes_cli cli_commands_mixin btw ---- */
+/* ---- batch296: slermes_cli cli_commands_mixin btw ---- */
 
 static int cc296_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -31121,7 +31121,7 @@ char *cc296_btw_cmd_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch297: hermes_cli cli_commands_mixin export/diff ---- */
+/* ---- batch297: slermes_cli cli_commands_mixin export/diff ---- */
 
 static int cc297_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -31331,7 +31331,7 @@ char *cc297_diff_cmd_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch298: hermes_cli cli_commands_mixin import ---- */
+/* ---- batch298: slermes_cli cli_commands_mixin import ---- */
 
 static int cc298_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -31422,7 +31422,7 @@ char *cc298_import_cmd_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch299: hermes_cli cli_commands_mixin resume ---- */
+/* ---- batch299: slermes_cli cli_commands_mixin resume ---- */
 
 static int cc299_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -31516,7 +31516,7 @@ char *cc299_resume_cmd_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch300: hermes_cli cli_commands_mixin branch ---- */
+/* ---- batch300: slermes_cli cli_commands_mixin branch ---- */
 
 static int cc300_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -31568,7 +31568,7 @@ char *cc300_branch_cmd_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch301: hermes_cli cli_commands_mixin cron ---- */
+/* ---- batch301: slermes_cli cli_commands_mixin cron ---- */
 
 static const char *cc301_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -31604,7 +31604,7 @@ char *cc301_cron_cmd_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch302: hermes_cli cli_commands_mixin pet/browser ---- */
+/* ---- batch302: slermes_cli cli_commands_mixin pet/browser ---- */
 
 static int cc302_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -31649,7 +31649,7 @@ char *cc302_pet_cmd_json(const json_t *fx) {
 }
 
 
-/* ---- batch303: hermes_cli cli_commands_mixin goal ---- */
+/* ---- batch303: slermes_cli cli_commands_mixin goal ---- */
 
 static int cc303_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -31715,7 +31715,7 @@ char *cc303_goal_cmd_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch304: hermes_cli cli_commands_mixin voice/wake ---- */
+/* ---- batch304: slermes_cli cli_commands_mixin voice/wake ---- */
 
 static int cc304_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -31797,7 +31797,7 @@ char *cc304_wake_cmd_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch305: hermes_cli cli_commands_mixin update ---- */
+/* ---- batch305: slermes_cli cli_commands_mixin update ---- */
 
 static int cc305_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -31829,7 +31829,7 @@ char *cc305_update_cmd_json(const json_t *fx) {
     return strdup("<proceed>|");
 }
 
-/* ---- batch306: hermes_cli cli_commands_mixin hatch ---- */
+/* ---- batch306: slermes_cli cli_commands_mixin hatch ---- */
 
 static int cc306_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -31884,7 +31884,7 @@ char *cc306_hatch_cmd_empty_json(const json_t *fx) {
     return cr;
 }
 
-/* ---- batch307: hermes_cli plugins pure helpers ---- */
+/* ---- batch307: slermes_cli plugins pure helpers ---- */
 
 static int cc307_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -31932,7 +31932,7 @@ char *cc307_env_enabled_json(const json_t *fx) {
 }
 
 /* PoP: cc307_plugin_home_key_json @ _plugin_home_key
- * fx = {home:str, key:str} (get_hermes_home/hermes_home_key seams)
+ * fx = {home:str, key:str} (get_slermes_home/slermes_home_key seams)
  * -> "<key>|<absolute home arg>" */
 char *cc307_plugin_home_key_json(const json_t *fx) {
     char home_buf[8192];
@@ -31989,7 +31989,7 @@ char *cc307_hook_timeout_json(const json_t *fx) {
 }
 
 /* PoP: cc307_toolset_keys_path_json @ _plugin_toolset_keys_cache_path
- * fx = {home:str} (get_hermes_home seam) -> win path str */
+ * fx = {home:str} (get_slermes_home seam) -> win path str */
 char *cc307_toolset_keys_path_json(const json_t *fx) {
     char home_buf[8192];
     cc307_win(home_buf, sizeof home_buf, cc307_str_or_empty(json_obj_get(fx, "home")));
@@ -32001,7 +32001,7 @@ char *cc307_toolset_keys_path_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch308: hermes_cli plugins bundled dir ---- */
+/* ---- batch308: slermes_cli plugins bundled dir ---- */
 
 static const char *cc308_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -32107,14 +32107,14 @@ char *cc309_lock_dir_json(const json_t *fx) {
         cc309_win_trim(xb, sizeof xb, xdg);
         char *out = (char *)malloc(strlen(xb) + 32);
         if (!out) return strdup("");
-        sprintf(out, "%s\\hermes\\gateway-locks", xb);
+        sprintf(out, "%s\\slermes\\gateway-locks", xb);
         return out;
     }
     char hb[8192];
     cc309_win_trim(hb, sizeof hb, cc309_str_or_empty(json_obj_get(fx, "home_dir")));
     char *out = (char *)malloc(strlen(hb) + 48);
     if (!out) return strdup("");
-    sprintf(out, "%s\\.local\\state\\hermes\\gateway-locks", hb);
+    sprintf(out, "%s\\.local\\state\\slermes\\gateway-locks", hb);
     return out;
 }
 
@@ -32419,14 +32419,14 @@ static void cc312_normcase(char *out, size_t cap, const char *s) {
     out[n] = 0;
 }
 
-/* PoP: cc312_canonical_home_json @ _canonical_hermes_home fx={path:str} */
+/* PoP: cc312_canonical_home_json @ _canonical_slermes_home fx={path:str} */
 char *cc312_canonical_home_json(const json_t *fx) {
     char buf[8192];
     cc312_win_trim(buf, sizeof buf, cc312_str_or_empty(json_obj_get(fx, "path")));
     return strdup(buf);
 }
 
-/* PoP: cc312_same_home_json @ _same_hermes_home fx={left:str, right:str} */
+/* PoP: cc312_same_home_json @ _same_slermes_home fx={left:str, right:str} */
 char *cc312_same_home_json(const json_t *fx) {
     char lb[8192], rb[8192], lc[8192], rc[8192];
     cc312_win_trim(lb, sizeof lb, cc312_str_or_empty(json_obj_get(fx, "left")));
@@ -32524,11 +32524,11 @@ char *cc313_code_identity_json(const json_t *fx) {
 }
 
 /* PoP: cc313_pid_record_belongs_json @ _pid_record_belongs_to_current_profile
- * fx = {record:any, same_home:bool} (_same_hermes_home seam) */
+ * fx = {record:any, same_home:bool} (_same_slermes_home seam) */
 char *cc313_pid_record_belongs_json(const json_t *fx) {
     const json_t *rec = json_obj_get(fx, "record");
     if (!rec || rec->type != JSON_OBJECT) return strdup("False");
-    const json_t *rh = json_obj_get(rec, "hermes_home");
+    const json_t *rh = json_obj_get(rec, "slermes_home");
     if (!cc313_truthy(rh)) return strdup("True");
     return strdup(cc313_bool_field(fx, "same_home") ? "True" : "False");
 }
@@ -32640,7 +32640,7 @@ char *cc314_normalize_result_json(const json_t *fx) {
 }
 
 /* PoP: cc314_current_scope_key_json @ ToolRegistry.current_scope_key
- * fx = {key:str} (hermes_home_key seam) */
+ * fx = {key:str} (slermes_home_key seam) */
 char *cc314_current_scope_key_json(const json_t *fx) {
     return strdup(cc314_str_or_empty(json_obj_get(fx, "key")));
 }
@@ -32680,7 +32680,7 @@ char *cc315_plugin_namespace_json(const json_t *fx) {
            our >= takes last on ties - fixtures avoid ties */
         return strdup(best);
     }
-    if (strncmp(mod_ns, "hermes_plugins.", 15) == 0) {
+    if (strncmp(mod_ns, "slermes_plugins.", 15) == 0) {
         const char *dot = strchr(mod_ns + 15, '.');
         if (!dot) return strdup(mod_ns);
         char *out = (char *)malloc((size_t)(dot - mod_ns) + 1);
@@ -32996,7 +32996,7 @@ char *cc318_reverse_alias_json(const json_t *fx) {
     return r;
 }
 
-/* ---- batch319: hermes_cli models free/tools/api-mode ---- */
+/* ---- batch319: slermes_cli models free/tools/api-mode ---- */
 
 static int cc319_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -33084,7 +33084,7 @@ char *cc319_opencode_api_mode_json(const json_t *fx) {
     return strdup("chat_completions");
 }
 
-/* ---- batch320: hermes_cli models keys/catalog/path ---- */
+/* ---- batch320: slermes_cli models keys/catalog/path ---- */
 
 static const char *cc320_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -33210,7 +33210,7 @@ char *cc320_nous_disk_path_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch321: hermes_cli models cache-path/match/portal ---- */
+/* ---- batch321: slermes_cli models cache-path/match/portal ---- */
 
 static int cc321_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -33293,7 +33293,7 @@ char *cc321_resolve_portal_url_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch322: hermes_cli models clamp/extract ---- */
+/* ---- batch322: slermes_cli models clamp/extract ---- */
 
 static const char *cc322_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -33386,7 +33386,7 @@ char *cc322_extract_model_name_json(const json_t *fx) {
     return strdup(stripped);
 }
 
-/* ---- batch323: hermes_cli gateway_windows pure helpers ---- */
+/* ---- batch323: slermes_cli gateway_windows pure helpers ---- */
 
 static const char *cc323_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -33504,7 +33504,7 @@ char *cc323_install_choice_json(const json_t *fx) {
     return strdup("None");
 }
 
-/* ---- batch324: hermes_cli gateway_windows access/profile/assert ---- */
+/* ---- batch324: slermes_cli gateway_windows access/profile/assert ---- */
 
 static const char *cc324_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -33567,7 +33567,7 @@ char *cc324_assert_windows_json(const json_t *fx) {
     return strdup("ERROR:RuntimeError");
 }
 
-/* ---- batch325: hermes_cli gateway_windows sanitize/startup/home ---- */
+/* ---- batch325: slermes_cli gateway_windows sanitize/startup/home ---- */
 
 static const char *cc325_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -33627,7 +33627,7 @@ char *cc325_startup_dir_json(const json_t *fx) {
     return strdup(buf);
 }
 
-/* ---- batch326: hermes_cli gateway_windows preserve path ---- */
+/* ---- batch326: slermes_cli gateway_windows preserve path ---- */
 
 static const char *cc326_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -33651,8 +33651,8 @@ static void cc326_normcase(char *out, size_t cap, const char *s) {
     out[n] = 0;
 }
 
-/* PoP: cc326_preserve_path_json @ _preserve_hermes_home_path
- * fx = {path:str, home:str} (_hermes_home seam; resolved==input for fixtures) */
+/* PoP: cc326_preserve_path_json @ _preserve_slermes_home_path
+ * fx = {path:str, home:str} (_slermes_home seam; resolved==input for fixtures) */
 char *cc326_preserve_path_json(const json_t *fx) {
     char home_buf[8192], cand_buf[8192];
     cc326_win_trim(home_buf, sizeof home_buf, cc326_str_or_empty(json_obj_get(fx, "home")));
@@ -33674,7 +33674,7 @@ char *cc326_preserve_path_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch327: hermes_cli gateway_windows stable workdir ---- */
+/* ---- batch327: slermes_cli gateway_windows stable workdir ---- */
 
 static int cc327_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -35801,7 +35801,7 @@ char *cc359_update_response_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch360: hermes_cli main argv/npm ---- */
+/* ---- batch360: slermes_cli main argv/npm ---- */
 
 static const char *cc360_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -35822,10 +35822,10 @@ char *cc360_argv_gateway_json(const json_t *fx) {
 }
 
 
-/* ---- batch361: hermes_cli main incomplete-marker ---- */
+/* ---- batch361: slermes_cli main incomplete-marker ---- */
 
 
-/* ---- batch362: hermes_cli main pe/wants-tui ---- */
+/* ---- batch362: slermes_cli main pe/wants-tui ---- */
 
 static int cc362_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -35865,7 +35865,7 @@ char *cc362_wants_tui_json(const json_t *fx) {
     return strdup(strcmp(cc362_str_or_empty(json_obj_get(fx, "config_iface")), "tui") == 0 ? "True" : "False");
 }
 
-/* ---- batch363: hermes_cli gateway pure ---- */
+/* ---- batch363: slermes_cli gateway pure ---- */
 
 static int cc363_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -36000,7 +36000,7 @@ char *cc363_wsl_paths_json(const json_t *fx) {
     return r;
 }
 
-/* ---- batch364: hermes_cli gateway drain/scope ---- */
+/* ---- batch364: slermes_cli gateway drain/scope ---- */
 
 static int cc364_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -36078,7 +36078,7 @@ char *cc364_normalize_plist_json(const json_t *fx) {
     return strdup(cc364_str_or_empty(json_obj_get(fx, "normalized")));
 }
 
-/* ---- batch365: hermes_cli gateway target-user ---- */
+/* ---- batch365: slermes_cli gateway target-user ---- */
 
 static const char *cc365_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -36122,7 +36122,7 @@ static int cc365_relative(const char *child, const char *parent, char *rel_out, 
     return 0;
 }
 
-/* PoP: cc365_home_for_user_json @ _hermes_home_for_target_user
+/* PoP: cc365_home_for_user_json @ _slermes_home_for_target_user
  * fx = {env_home:str|null, fallback_home:str, current_home:str,
  *       target_home:str} (env/home seams) */
 char *cc365_home_for_user_json(const json_t *fx) {
@@ -36130,9 +36130,9 @@ char *cc365_home_for_user_json(const json_t *fx) {
     cc365_strip(env_buf, sizeof env_buf, cc365_str_or_empty(json_obj_get(fx, "env_home")));
     const char *cur = env_buf[0] ? env_buf : cc365_str_or_empty(json_obj_get(fx, "fallback_home"));
     char cur_default[2048];
-    snprintf(cur_default, sizeof cur_default, "%s/.hermes", cc365_str_or_empty(json_obj_get(fx, "current_home")));
+    snprintf(cur_default, sizeof cur_default, "%s/.slermes", cc365_str_or_empty(json_obj_get(fx, "current_home")));
     char target_default[2048];
-    snprintf(target_default, sizeof target_default, "%s/.hermes", cc365_str_or_empty(json_obj_get(fx, "target_home")));
+    snprintf(target_default, sizeof target_default, "%s/.slermes", cc365_str_or_empty(json_obj_get(fx, "target_home")));
     char rel[2048];
     if (cc365_relative(cur, cur_default, rel, sizeof rel)) {
         return cc365_join(target_default, rel);
@@ -36218,9 +36218,9 @@ char *cc366_openai_error_json(const json_t *fx) {
     return r;
 }
 
-/* PoP: cc366_hermes_version_json @ _hermes_version
+/* PoP: cc366_slermes_version_json @ _slermes_version
  * fx = {version:str} (version-info seam) */
-char *cc366_hermes_version_json(const json_t *fx) {
+char *cc366_slermes_version_json(const json_t *fx) {
     return strdup(cc366_str_or_empty(json_obj_get(fx, "version")));
 }
 
@@ -36291,7 +36291,7 @@ char *cc367_is_summary_json(const json_t *fx) {
     return strdup((v && v->type == JSON_BOOL && v->bool_val) ? "True" : "False");
 }
 
-/* ---- batch368: hermes_cli kanban paths ---- */
+/* ---- batch368: slermes_cli kanban paths ---- */
 
 static const char *cc368_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -36445,7 +36445,7 @@ char *cc370_utf16_len_json(const json_t *fx) {
 }
 
 
-/* ---- batch371: hermes_cli plugins block/portable ---- */
+/* ---- batch371: slermes_cli plugins block/portable ---- */
 
 static int cc371_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -36498,7 +36498,7 @@ char *cc371_resolve_block_json(const json_t *fx) {
     return strdup("None");
 }
 
-/* ---- batch372: hermes_cli update pure ---- */
+/* ---- batch372: slermes_cli update pure ---- */
 
 static int cc372_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -36678,7 +36678,7 @@ char *cc373_token_count_json(const json_t *fx) {
     return out;
 }
 
-/* PoP: cc373_split_model_json @ _split_model_config_default (via hermes_cli.config)
+/* PoP: cc373_split_model_json @ _split_model_config_default (via slermes_cli.config)
  * fx = {raw:any} */
 char *cc373_split_model_json(const json_t *fx) {
     const json_t *raw = json_obj_get(fx, "raw");
@@ -36743,7 +36743,7 @@ char *cc373_should_seed_json(const json_t *fx) {
     return strdup(r ? "True" : "False");
 }
 
-/* ---- batch374: hermes_cli gateway_windows pure ---- */
+/* ---- batch374: slermes_cli gateway_windows pure ---- */
 
 static const char *cc374_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -36858,7 +36858,7 @@ char *cc374_install_choice_json(const json_t *fx) {
     return strdup("None");
 }
 
-/* ---- batch375: hermes_cli gateway_windows startup ---- */
+/* ---- batch375: slermes_cli gateway_windows startup ---- */
 
 static const char *cc375_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -37024,7 +37024,7 @@ char *cc376_tool_error_json(const json_t *fx) {
     return out;
 }
 
-/* ---- batch377: hermes_cli auth paths ---- */
+/* ---- batch377: slermes_cli auth paths ---- */
 
 static int cc377_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -37059,7 +37059,7 @@ char *cc377_auth_file_path_json(const json_t *fx) {
         if (!out) { free(path); return strdup(""); }
         snprintf(out, cap,
                  "RAISED:Refusing to touch real user auth store during test run: %s. "
-                 "Set HERMES_HOME to a tmp_path in your test fixture, or run "
+                 "Set SLERMES_HOME to a tmp_path in your test fixture, or run "
                  "via scripts/run_tests.sh for hermetic CI-parity env.", path);
         free(path);
         return out;
@@ -37107,7 +37107,7 @@ char *cc377_nous_shared_path_json(const json_t *fx) {
             if (out) {
                 snprintf(out, cap,
                          "RAISED:Refusing to touch real user shared Nous auth store during test run: "
-                         "%s. Set HERMES_SHARED_AUTH_DIR to a tmp_path in your test fixture.", path);
+                         "%s. Set SLERMES_SHARED_AUTH_DIR to a tmp_path in your test fixture.", path);
             }
             free(real_full);
             free(path);
@@ -37176,13 +37176,13 @@ char *cc378_fallback_phrase_json(const json_t *fx) {
         if (!out) return strdup("");
         snprintf(out, cap,
                  "This job is pinned to its own provider/model, so it does not fall back to "
-                 "`fallback_providers`; `hermes cron edit %s --unpin` lets it follow the "
+                 "`fallback_providers`; `slermes cron edit %s --unpin` lets it follow the "
                  "main model and its fallback chain.", jid);
         return out;
     }
     if (cc378_bool_field(fx, "cfg_raises")) return strdup("No backup provider succeeded either.");
     if (cc378_bool_field(fx, "chain_nonempty")) return strdup("No backup provider succeeded either.");
-    return strdup("No backup provider is configured \xe2\x80\x94 add one with `hermes fallback add`, "
+    return strdup("No backup provider is configured \xe2\x80\x94 add one with `slermes fallback add`, "
                   "or set a cron-wide default via `cron.model` + `cron.model_provider` in config.yaml.");
 }
 
@@ -37259,7 +37259,7 @@ char *cc379_derive_busy_json(const json_t *fx) {
     return strdup(parsed > 0 ? "True" : "False");
 }
 
-/* ---- batch380: hermes_cli profiles validators ---- */
+/* ---- batch380: slermes_cli profiles validators ---- */
 
 static const char *cc380_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -37304,7 +37304,7 @@ char *cc380_validate_profile_json(const json_t *fx) {
         size_t cap = strlen(rep) + strlen(rule) + strlen(sug) + 96;
         char *out = (char *)malloc(cap);
         if (!out) return strdup("");
-        snprintf(out, cap, "RAISED:%s is not a valid profile name. %s (for example: %s). Then run `hermes profile create %s`.",
+        snprintf(out, cap, "RAISED:%s is not a valid profile name. %s (for example: %s). Then run `slermes profile create %s`.",
                  rep, rule, sug, sug);
         return out;
     }
@@ -37317,7 +37317,7 @@ char *cc380_validate_profile_json(const json_t *fx) {
                 if (!out) return strdup("");
                 snprintf(out, cap,
                          "RAISED:Profile name %s is reserved \xe2\x80\x94 it collides with either "
-                         "the Hermes installation itself or a common system binary.  "
+                         "the Slermes installation itself or a common system binary.  "
                          "Pick a different name.", rep);
                 return out;
             }
@@ -37379,7 +37379,7 @@ char *cc380_validate_alias_json(const json_t *fx) {
     return strdup("ok");
 }
 
-/* ---- batch381: hermes_cli profiles paths ---- */
+/* ---- batch381: slermes_cli profiles paths ---- */
 
 static const char *cc381_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -37421,7 +37421,7 @@ char *cc381_active_profile_path_json(const json_t *fx) {
     return cc381_join(cc381_str_or_empty(json_obj_get(fx, "default_home")), "active_profile");
 }
 
-/* PoP: cc381_default_home_json @ _get_default_hermes_home
+/* PoP: cc381_default_home_json @ _get_default_slermes_home
  * fx = {root:str, raises:bool} (root seam) */
 char *cc381_default_home_json(const json_t *fx) {
     if (cc381_bool_field(fx, "raises")) return strdup("RAISED:x");
@@ -37651,7 +37651,7 @@ char *cc384_normalize_source_json(const json_t *fx) {
     return r;
 }
 
-/* ---- batch385: hermes_cli config coerce ---- */
+/* ---- batch385: slermes_cli config coerce ---- */
 
 static const char *cc385_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -37811,7 +37811,7 @@ char *cc386_supports_checkpoint_json(const json_t *fx) {
     return strdup(r ? "True" : "False");
 }
 
-/* ---- batch387: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch387: slermes_cli cli_commands_mixin pure ---- */
 
 static int cc387_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -37925,7 +37925,7 @@ char *cc388_wake_phrase_json(const json_t *fx) {
     if (cfg && cfg->type == JSON_OBJECT) {
         phrase = cc388_str_or_empty(json_obj_get(cfg, "phrase"));
     }
-    return strdup(phrase && phrase[0] ? phrase : "hey hermes");
+    return strdup(phrase && phrase[0] ? phrase : "hey slermes");
 }
 
 /* PoP: cc388_capture_mode_json @ resolve_capture_mode
@@ -37964,7 +37964,7 @@ char *cc388_capture_mode_json(const json_t *fx) {
     return strdup(r ? "client" : "local");
 }
 
-/* ---- batch389: hermes_cli kanban pure ---- */
+/* ---- batch389: slermes_cli kanban pure ---- */
 
 static const char *cc389_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -38158,7 +38158,7 @@ char *cc390_override_allowed_json(const json_t *fx) {
     return strdup(found && allowed ? "True" : "False");
 }
 
-/* ---- batch391: hermes_cli gateway_windows pure ---- */
+/* ---- batch391: slermes_cli gateway_windows pure ---- */
 
 static int cc391_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -38276,7 +38276,7 @@ char *cc391_schtasks_encoding_json(const json_t *fx) {
     return strdup(pref && pref[0] ? pref : "utf-8");
 }
 
-/* ---- batch392: hermes_cli update_cmd pure ---- */
+/* ---- batch392: slermes_cli update_cmd pure ---- */
 
 static const char *cc392_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -38455,8 +38455,8 @@ char *cc393_resolve_prefill_file_json(const json_t *fx) {
     return strdup("");
 }
 
-/* PoP: cc393_load_prefill_json @ HermesCLI._load_prefill_messages
- * fx = {file_path:str, base_dir:str|null, hermes_home:str, is_absolute:bool,
+/* PoP: cc393_load_prefill_json @ SlermesCLI._load_prefill_messages
+ * fx = {file_path:str, base_dir:str|null, slermes_home:str, is_absolute:bool,
  *       exists:bool, data:any, raises:bool} (Path seams) */
 char *cc393_load_prefill_json(const json_t *fx) {
     const char *fp = cc393_str_or_empty(json_obj_get(fx, "file_path"));
@@ -38471,7 +38471,7 @@ char *cc393_load_prefill_json(const json_t *fx) {
     if (!absolute) {
         const json_t *bd = json_obj_get(fx, "base_dir");
         const char *root = (bd && bd->type == JSON_STRING) ? bd->str_val
-            : cc393_str_or_empty(json_obj_get(fx, "hermes_home"));
+            : cc393_str_or_empty(json_obj_get(fx, "slermes_home"));
         (void)root;
     }
     const json_t *ex = json_obj_get(fx, "exists");
@@ -38566,7 +38566,7 @@ char *cc394_supports_draft_json(const json_t *fx) {
     return strdup(cc394_bool_field(fx, "unfurl") ? "False" : "True");
 }
 
-/* ---- batch395: hermes_cli plugins pure ---- */
+/* ---- batch395: slermes_cli plugins pure ---- */
 
 static int cc395_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -38689,7 +38689,7 @@ char *cc396_format_exec_json(const json_t *fx) {
     return strdup("");
 }
 
-/* ---- batch397: hermes_cli kanban_db pure ---- */
+/* ---- batch397: slermes_cli kanban_db pure ---- */
 
 static const char *cc397_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -38862,11 +38862,11 @@ char *cc398_normalize_source_json(const json_t *fx) {
         buf[m++] = ch;
     }
     buf[m] = 0;
-    static const char *allowed[] = {"api_server", "hermes_browser", "browser", "cli",
+    static const char *allowed[] = {"api_server", "slermes_browser", "browser", "cli",
                                     "telegram", "discord", "slack", "desktop", "dashboard"};
     for (size_t i = 0; i < sizeof allowed / sizeof allowed[0]; i++) {
         if (strcmp(buf, allowed[i]) == 0) {
-            if (strcmp(buf, "browser") == 0) return strdup("hermes_browser");
+            if (strcmp(buf, "browser") == 0) return strdup("slermes_browser");
             return strdup(buf);
         }
     }
@@ -38898,7 +38898,7 @@ char *cc398_max_concurrent_json(const json_t *fx) {
     return strdup(buf);
 }
 
-/* ---- batch399: hermes_cli main pure ---- */
+/* ---- batch399: slermes_cli main pure ---- */
 
 static int cc399_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -38958,7 +38958,7 @@ char *cc399_fingerprint_json(const json_t *fx) {
     return strdup(out);
 }
 
-/* ---- batch400: hermes_cli gateway pure ---- */
+/* ---- batch400: slermes_cli gateway pure ---- */
 
 static int cc400_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -39079,7 +39079,7 @@ char *cc401_owner_label_json(const json_t *fx) {
     const char *profile = cc401_str_or_empty(json_obj_get(rec, "profile"));
     cc401_trim_into(buf, sizeof buf, profile);
     if (cc401_profile_ok(buf)) return strdup(buf);
-    const char *home = cc401_str_or_empty(json_obj_get(rec, "hermes_home"));
+    const char *home = cc401_str_or_empty(json_obj_get(rec, "slermes_home"));
     char hbuf[8192];
     cc401_trim_into(hbuf, sizeof hbuf, home);
     if (!hbuf[0]) return strdup("None");
@@ -39088,7 +39088,7 @@ char *cc401_owner_label_json(const json_t *fx) {
     return strdup(cc401_str_or_empty(lab));
 }
 
-/* ---- batch402: hermes_cli auth pure ---- */
+/* ---- batch402: slermes_cli auth pure ---- */
 
 static const char *cc402_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -39296,7 +39296,7 @@ char *cc403_failure_nudge_json(const json_t *fx) {
     char out[8192];
     snprintf(out, sizeof out,
              "\nThis job has failed %lld runs in a row \xe2\x80\x94 worth a review. "
-             "Fix its prompt/config, or pause it with `hermes cron pause %s` "
+             "Fix its prompt/config, or pause it with `slermes cron pause %s` "
              "(resume/remove also available) to stop the noise.", streak, ref);
     return strdup(out);
 }
@@ -39333,7 +39333,7 @@ char *cc403_job_interval_json(const json_t *fx) {
     return strdup("None");
 }
 
-/* ---- batch404: hermes_cli models pure ---- */
+/* ---- batch404: slermes_cli models pure ---- */
 
 static const char *cc404_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -39429,7 +39429,7 @@ char *cc404_pricing_key_json(const json_t *fx) {
     return strdup(cc404_str_or_empty(json_obj_get(fx, "key")));
 }
 
-/* ---- batch405: hermes_cli profiles pure ---- */
+/* ---- batch405: slermes_cli profiles pure ---- */
 
 static int cc405_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -39814,7 +39814,7 @@ char *cc408_surface_enabled_json(const json_t *fx) {
     return strdup(r ? "True" : "False");
 }
 
-/* ---- batch409: hermes_cli config pure ---- */
+/* ---- batch409: slermes_cli config pure ---- */
 
 static int cc409_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -40236,7 +40236,7 @@ char *cc412_inchannel_json(const json_t *fx) {
     return strdup(cc412_bool_field(fx, "scalar") ? "True" : "False");
 }
 
-/* ---- batch413: hermes_cli plugins manager pure ---- */
+/* ---- batch413: slermes_cli plugins manager pure ---- */
 
 static int cc413_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -40277,7 +40277,7 @@ char *cc413_has_portable_json(const json_t *fx) {
     return strdup(r ? "True" : "False");
 }
 
-/* ---- batch414: hermes_cli update_cmd prints ---- */
+/* ---- batch414: slermes_cli update_cmd prints ---- */
 
 static const char *cc414_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -40510,7 +40510,7 @@ char *cc416_namespace_of_module_json(const json_t *fx) {
         }
     }
     if (best) return strdup(best);
-    if (strncmp(mod, "hermes_plugins.", 15) == 0) {
+    if (strncmp(mod, "slermes_plugins.", 15) == 0) {
         /* first two dotted segments */
         const char *dot1 = strchr(mod, '.');
         if (dot1) {
@@ -40618,7 +40618,7 @@ char *cc417_mark_degraded_json(const json_t *fx) {
     return r;
 }
 
-/* ---- batch418: hermes_cli kanban_db pure ---- */
+/* ---- batch418: slermes_cli kanban_db pure ---- */
 
 static int cc418_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -40795,7 +40795,7 @@ char *cc419_run_scope_json(const json_t *fx) {
     return strdup(cc419_str_or_empty(json_obj_get(fx, "scope")));
 }
 
-/* ---- batch420: hermes_cli main pure ---- */
+/* ---- batch420: slermes_cli main pure ---- */
 
 static int cc420_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -40849,7 +40849,7 @@ char *cc420_background_mcp_json(const json_t *fx) {
     return strdup(r ? "True" : "False");
 }
 
-/* ---- batch421: hermes_cli gateway pure ---- */
+/* ---- batch421: slermes_cli gateway pure ---- */
 
 static int cc421_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -40974,7 +40974,7 @@ char *cc423_supports_status_text_json(const json_t *fx) {
     return strdup(cc423_bool_field(fx, "is_slack") ? "True" : "False");
 }
 
-/* ---- batch424: hermes_cli plugins pure ---- */
+/* ---- batch424: slermes_cli plugins pure ---- */
 
 static int cc424_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -41046,7 +41046,7 @@ char *cc424_has_agent_mcp_json(const json_t *fx) {
     return strdup(cc424_bool_field(fx, "result") ? "True" : "False");
 }
 
-/* ---- batch425: hermes_cli update_cmd pure ---- */
+/* ---- batch425: slermes_cli update_cmd pure ---- */
 
 static int cc425_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -41176,7 +41176,7 @@ char *cc426_worktree_is_dirty_json(const json_t *fx) {
     return strdup(any_untracked_nonlink ? "True" : "False");
 }
 
-/* ---- batch427: hermes_cli kanban_db pure ---- */
+/* ---- batch427: slermes_cli kanban_db pure ---- */
 
 static int cc427_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -41245,7 +41245,7 @@ char *cc427_fire_worker_spawned_json(const json_t *fx) {
     return strdup(out);
 }
 
-/* ---- batch428: hermes_cli gateway_windows pure ---- */
+/* ---- batch428: slermes_cli gateway_windows pure ---- */
 
 static const char *cc428_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -41372,7 +41372,7 @@ char *cc429_home_conflicts_json(const json_t *fx) {
     return strdup(cc429_bool_field(fx, "same") ? "False" : "True");
 }
 
-/* ---- batch430: hermes_cli auth pure ---- */
+/* ---- batch430: slermes_cli auth pure ---- */
 
 
 /* PoP: cc430_mark_active_if_unset_json @ mark_provider_active_if_unset
@@ -41390,7 +41390,7 @@ char *cc430_mark_active_if_unset_json(const json_t *fx) {
     return strdup((pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "");
 }
 
-/* ---- batch431: hermes_cli models pure ---- */
+/* ---- batch431: slermes_cli models pure ---- */
 
 static int cc431_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -41764,7 +41764,7 @@ char *cc437_with_hints_for_chat_json(const json_t *fx) {
     return cc437_render_any(sv);
 }
 
-/* ---- batch438: hermes_cli main pure ---- */
+/* ---- batch438: slermes_cli main pure ---- */
 
 static int cc438_bool_field(const json_t *fx, const char *key) {
     const json_t *v = json_obj_get(fx, key);
@@ -41872,7 +41872,7 @@ char *cc439_runtime_lock_error_json(const json_t *fx) {
     return strdup("None");
 }
 
-/* ---- batch440: hermes_cli update_cmd pure ---- */
+/* ---- batch440: slermes_cli update_cmd pure ---- */
 
 static const char *cc440_str_or_empty(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
@@ -41957,7 +41957,7 @@ char *cc440_write_incomplete_marker_json(const json_t *fx) {
     return strdup(cc440_str_or_empty(json_obj_get(fx, "hook")));
 }
 
-/* ---- batch441: hermes_cli main pure ---- */
+/* ---- batch441: slermes_cli main pure ---- */
 static int cc441_bool_field(const json_t *fx, const char *key) { const json_t *v=json_obj_get(fx,key); return v && v->type==JSON_BOOL && v->bool_val; }
 static const char *cc441_str_or_empty(const json_t *v) { return (v && v->type==JSON_STRING && v->str_val) ? v->str_val : ""; }
 /* PoP: cc441_set_chat_defaults_json @ _set_chat_arg_defaults fx={present:[str]} -> filled attrs joined */
@@ -41975,7 +41975,7 @@ char *cc441_set_chat_defaults_json(const json_t *fx) {
 /* PoP: cc441_require_tty_json @ _require_tty fx={isatty:bool} -> '' or EXIT1 */
 char *cc441_require_tty_json(const json_t *fx) { return strdup(cc441_bool_field(fx,"isatty") ? "" : "EXIT1"); }
 
-/* ---- batch442: hermes_cli gateway pure ---- */
+/* ---- batch442: slermes_cli gateway pure ---- */
 static int cc442_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc442_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc442_service_name_json @ get_service_name fx={suffix:str,base:str} */
@@ -41989,7 +41989,7 @@ char *cc442_supports_systemd_json(const json_t *fx){
 /* PoP: cc442_get_python_path_json @ get_python_path fx={resolved:str|null,sys_exe:str} */
 char *cc442_get_python_path_json(const json_t *fx){const json_t*v=json_obj_get(fx,"resolved");if(v&&v->type==JSON_STRING&&v->str_val&&v->str_val[0])return strdup(v->str_val);return strdup(cc442_s(json_obj_get(fx,"sys_exe")));}
 
-/* ---- batch443: hermes_cli kanban_db pure ---- */
+/* ---- batch443: slermes_cli kanban_db pure ---- */
 static const char *cc443_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 static char *cc443_render(const json_t *v){char*o=(char*)malloc(65536);if(!o)return strdup("None");size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
 /* PoP: cc443_known_assignees_json @ known_assignees fx={on_disk:[str],counts:{name:{}}} */
@@ -42019,13 +42019,13 @@ char *cc444_media_recency_json(const json_t *fx){
  if(n){char buf[256];if(n>=sizeof buf)n=sizeof buf-1;memcpy(buf,c,n);buf[n]=0;char*e=NULL;double v=strtod(buf,&e);if(e&&*e==0)val=v>0?v:0;/* _or_default: on exception returns default; float() may raise -> default */ if(!(e&&*e==0))val=def;}
  char out[64]; if(val==(double)(long long)val)snprintf(out,sizeof out,"%.1f",val);else snprintf(out,sizeof out,"%g",val); return strdup(out);}
 
-/* ---- batch445: hermes_cli plugins pure ---- */
+/* ---- batch445: slermes_cli plugins pure ---- */
 static int cc445_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc445_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc445_has_portable_mcp_json @ PluginManager.has_portable_mcp_servers fx={count:int} */
 char *cc445_has_portable_mcp_json(const json_t *fx){const json_t*v=json_obj_get(fx,"count");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(n?"True":"False");}
 
-/* ---- batch446: hermes_cli auth pure ---- */
+/* ---- batch446: slermes_cli auth pure ---- */
 static char *cc446_render(const json_t *v){char*o=(char*)malloc(65536);if(!o)return strdup("None");size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
 /* PoP: cc446_get_active_provider_json @ get_active_provider fx={active:str|null} */
 char *cc446_get_active_provider_json(const json_t *fx){const json_t*v=json_obj_get(fx,"active");if(v&&v->type==JSON_STRING&&v->str_val)return strdup(v->str_val);if(v&&v->type!=JSON_NULL)return cc446_render(v);return strdup("None");}
@@ -42051,7 +42051,7 @@ char *cc448_cache_style_json(const json_t *fx){const json_t*v=json_obj_get(fx,"p
 /* PoP: cc448_fmt_stash_age_json @ _fmt_stash_age fx={secs:int,just_now:str,ago_s:str,ago_m:str,ago_h:str} */
 char *cc448_fmt_stash_age_json(const json_t *fx){const json_t*v=json_obj_get(fx,"secs");long long s=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;if(s<10)return strdup(cc448_s(json_obj_get(fx,"just_now")));if(s<90)return strdup(cc448_s(json_obj_get(fx,"ago_s")));long long mins=s/60;return strdup(mins<60?cc448_s(json_obj_get(fx,"ago_m")):cc448_s(json_obj_get(fx,"ago_h")));}
 
-/* ---- batch449: hermes_cli gateway_windows pure ---- */
+/* ---- batch449: slermes_cli gateway_windows pure ---- */
 static const char *cc449_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc449_sanitize_filename_json @ _sanitize_filename fx={value:str} */
 char *cc449_sanitize_filename_json(const json_t *fx){const char*s=cc449_s(json_obj_get(fx,"value"));char*o=strdup(s);if(!o)return strdup("");for(char*p=o;*p;p++){unsigned char c=(unsigned char)*p;if(c=='<'||c=='>'||c==':'||c=='"'||c=='/'||c=='\\'||c=='|'||c=='?'||c=='*'||c<0x20)*p='_';}return o;}
@@ -42062,7 +42062,7 @@ char *cc449_resolve_task_user_json(const json_t *fx){
  const char *d=cc449_s(json_obj_get(fx,"domain")); if(!d[0])return strdup(u);
  char out[8192];snprintf(out,sizeof out,"%s\\%s",d,u);return strdup(out);}
 
-/* ---- batch450: hermes_cli models pure ---- */
+/* ---- batch450: slermes_cli models pure ---- */
 static int cc450_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc450_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc450_configured_ids_json @ _configured_provider_ids fx={providers:[str]|null,raises:bool} */
@@ -42097,7 +42097,7 @@ char *cc452_git_repo_root_json(const json_t *fx){if(cc452_b(fx,"raises"))return 
 /* PoP: cc452_repo_is_shallow_json @ _repo_is_shallow fx={out:str|null,raises:bool} */
 char *cc452_repo_is_shallow_json(const json_t *fx){if(cc452_b(fx,"raises"))return strdup("False");return strdup(strcmp(cc452_s(json_obj_get(fx,"out")),"true")==0?"True":"False");}
 
-/* ---- batch453: hermes_cli gateway_windows pure ---- */
+/* ---- batch453: slermes_cli gateway_windows pure ---- */
 static int cc453_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc453_is_admin_json @ _is_running_as_admin fx={elevated:bool} */
 char *cc453_is_admin_json(const json_t *fx){return strdup(cc453_b(fx,"elevated")?"True":"False");}
@@ -42117,7 +42117,7 @@ char *cc454_active_work_count_json(const json_t *fx){
  if(td&&td->type==JSON_ARRAY)for(size_t i=0;i<td->c.count;i++){const json_t*t=td->c.items[i];if(t&&t->type==JSON_BOOL&&!t->bool_val)total++;}
  char out[32];snprintf(out,sizeof out,"%lld",total);return strdup(out);}
 
-/* ---- batch455: hermes_cli gateway pure ---- */
+/* ---- batch455: slermes_cli gateway pure ---- */
 static int cc455_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc455_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc455_require_root_json @ _require_root_for_system_service fx={euid:int,action:str} */
@@ -42127,10 +42127,10 @@ char *cc455_systemd_operational_json(const json_t *fx){if(cc455_b(fx,"raises"))r
 /* PoP: cc455_running_under_supervisor_json @ _running_under_gateway_supervisor fx={result:bool} */
 char *cc455_running_under_supervisor_json(const json_t *fx){return strdup(cc455_b(fx,"result")?"True":"False");}
 
-/* ---- batch456: hermes_cli main pure ---- */
+/* ---- batch456: slermes_cli main pure ---- */
 static const char *cc456_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
-/* PoP: cc456_hermes_exe_shims_json @ _hermes_exe_shims fx={hook:str} */
-char *cc456_hermes_exe_shims_json(const json_t *fx){return strdup(cc456_s(json_obj_get(fx,"hook")));}
+/* PoP: cc456_slermes_exe_shims_json @ _slermes_exe_shims fx={hook:str} */
+char *cc456_slermes_exe_shims_json(const json_t *fx){return strdup(cc456_s(json_obj_get(fx,"hook")));}
 
 /* ---- batch457: cron scheduler pure ---- */
 static int cc457_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
@@ -42179,7 +42179,7 @@ static const char *cc459_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 /* PoP: cc459_apply_descriptor_json @ _apply_descriptor fx={max_len:int,dialect:str,inchannel:bool} */
 char *cc459_apply_descriptor_json(const json_t *fx){const json_t*v=json_obj_get(fx,"max_len");long long ml=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;const char*d=cc459_s(json_obj_get(fx,"dialect"));int cb=strcmp(d,"")&&strcmp(d,"plain");char out[256];snprintf(out,sizeof out,"%lld|%s|%s",ml,cb?"True":"False",cc459_b(fx,"inchannel")?"True":"False");return strdup(out);}
 
-/* ---- batch460: hermes_cli update_cmd pure ---- */
+/* ---- batch460: slermes_cli update_cmd pure ---- */
 static int cc460_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc460_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc460_fleet_marker_json @ _write_fleet_restart_pending_marker fx={runtimes_empty:bool,pytest_owns:bool,armed:bool} */
@@ -42194,7 +42194,7 @@ char *cc460_validate_syntax_json(const json_t *fx){
 /* PoP: cc461_text_debounce_store_json @ _text_debounce_store fx={lazy_result:str} */
 char *cc461_text_debounce_store_json(const json_t *fx){const json_t*v=json_obj_get(fx,"lazy_result");return strdup((v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"{}");}
 
-/* ---- batch462: hermes_cli plugins pure ---- */
+/* ---- batch462: slermes_cli plugins pure ---- */
 static int cc462_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc462_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc462_context_engine_json @ get_plugin_context_engine fx={engine:str|null} */
@@ -42209,7 +42209,7 @@ char *cc463_go_dormant_json(const json_t *fx){if(!cc463_b(fx,"has")||cc463_b(fx,
 /* PoP: cc463_max_len_for_chat_json @ max_message_length_for_chat fx={max_len:int} */
 char *cc463_max_len_for_chat_json(const json_t *fx){const json_t*v=json_obj_get(fx,"max_len");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;char out[32];snprintf(out,sizeof out,"%lld",n);return strdup(out);}
 
-/* ---- batch464: hermes_cli kanban_db pure ---- */
+/* ---- batch464: slermes_cli kanban_db pure ---- */
 static int cc464_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc464_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc464_goal_run_status_json @ goal_run_status fx={task_none:bool,task_status:str,current_run_id:int|null,expected_run_id:int|null,outcome:str|null,terminal:str|null,event_kind:str|null} */
@@ -42233,7 +42233,7 @@ char *cc464_goal_run_status_json(const json_t *fx){
 /* PoP: cc464_scoped_board_json @ scoped_current_board fx={slug:str} */
 char *cc464_scoped_board_json(const json_t *fx){return strdup(cc464_s(json_obj_get(fx,"slug")));}
 
-/* ---- batch465: hermes_cli main pure ---- */
+/* ---- batch465: slermes_cli main pure ---- */
 static int cc465_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc465_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc465_guard_noninteractive_json @ _guard_noninteractive_user_config fx={validated:bool,oneshot:str|null,query:str|null,valid:bool} */
@@ -42250,7 +42250,7 @@ static const char *cc466_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 /* PoP: cc466_drain_interrupt_json @ _drain_interrupt_queue_to_pending_input fx={moved:[str]} */
 char *cc466_drain_interrupt_json(const json_t *fx){const json_t*arr=json_obj_get(fx,"moved");char out[16384];snprintf(out,sizeof out,"[");if(arr&&arr->type==JSON_ARRAY)for(size_t i=0;i<arr->c.count;i++){if(i)strncat(out,", ",sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);strncat(out,cc466_s(arr->c.items[i]),sizeof out-strlen(out)-1);strncat(out,"'",sizeof out-strlen(out)-1);}strncat(out,"]",sizeof out-strlen(out)-1);return strdup(out);}
 
-/* ---- batch467: hermes_cli gateway pure ---- */
+/* ---- batch467: slermes_cli gateway pure ---- */
 static int cc467_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc467_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 static void cc467_win(char*s){for(char*p=s;*p;p++)if(*p=='/')*p='\\';}
@@ -42293,11 +42293,11 @@ char *cc469_build_runtime_record_json(const json_t *fx){
 /* PoP: cc469_read_lock_record_json @ _read_gateway_lock_record fx={record:any,lock_path:str|null,default_path:str} */
 char *cc469_read_lock_record_json(const json_t *fx){const json_t*v=json_obj_get(fx,"record");return cc469_render(v?v:json_null());}
 
-/* ---- batch470: hermes_cli gateway pure ---- */
+/* ---- batch470: slermes_cli gateway pure ---- */
 static const char *cc470_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc470_has_conflicting_units_json @ has_conflicting_systemd_units fx={scopes:[str]} */
 char *cc470_has_conflicting_units_json(const json_t *fx){const json_t*a=json_obj_get(fx,"scopes");size_t n=(a&&a->type==JSON_ARRAY)?a->c.count:0;return strdup(n>1?"True":"False");}
-/* PoP: cc470_has_legacy_units_json @ has_legacy_hermes_units fx={units:[str]} */
+/* PoP: cc470_has_legacy_units_json @ has_legacy_slermes_units fx={units:[str]} */
 char *cc470_has_legacy_units_json(const json_t *fx){const json_t*a=json_obj_get(fx,"units");size_t n=(a&&a->type==JSON_ARRAY)?a->c.count:0;return strdup(n?"True":"False");}
 /* PoP: cc470_is_pid_ancestor_json @ _is_pid_ancestor_of_current_process fx={target_pid:int,chain:[int]} */
 char *cc470_is_pid_ancestor_json(const json_t *fx){
@@ -42307,20 +42307,20 @@ char *cc470_is_pid_ancestor_json(const json_t *fx){
  if(ch&&ch->type==JSON_ARRAY)for(size_t i=0;i<ch->c.count;i++){const json_t*e=ch->c.items[i];if(e&&e->type==JSON_NUMBER&&(long long)e->num_val==tp)return strdup("True");}
  return strdup("False");}
 
-/* ---- batch471: hermes_cli main pure ---- */
+/* ---- batch471: slermes_cli main pure ---- */
 static int cc471_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc471_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc471_print_version_json @ _print_version_info fx={check:bool} */
 char *cc471_print_version_json(const json_t *fx){return strdup(cc471_b(fx,"check")?"True":"False");}
 /* PoP: cc471_advertise_env_json @ _advertise_agent_env fx={existing_ai:str|null} */
-char *cc471_advertise_env_json(const json_t *fx){const json_t*v=json_obj_get(fx,"existing_ai");const char*ai=(v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"hermes-agent";char out[8192];snprintf(out,sizeof out,"%s|true",ai);return strdup(out);}
+char *cc471_advertise_env_json(const json_t *fx){const json_t*v=json_obj_get(fx,"existing_ai");const char*ai=(v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"slermes-agent";char out[8192];snprintf(out,sizeof out,"%s|true",ai);return strdup(out);}
 
 /* ---- batch472: gateway base pure ---- */
 static int cc472_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc472_flush_debounce_now_json @ _flush_text_debounce_now fx={result:bool} */
 char *cc472_flush_debounce_now_json(const json_t *fx){return strdup(cc472_b(fx,"result")?"True":"False");}
 
-/* ---- batch473: hermes_cli gateway pure ---- */
+/* ---- batch473: slermes_cli gateway pure ---- */
 static int cc473_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc473_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc473_get_parent_pid_json @ _get_parent_pid fx={pid:int,ppid:int|null,psutil_kind:str,ps_stdout:str,ps_rc:int,is_windows:bool,has_ps:bool} */
@@ -42345,7 +42345,7 @@ char *cc473_get_parent_pid_json(const json_t *fx){
 /* PoP: cc473_console_attached_json @ _windows_console_window_attached fx={is_windows:bool,has_window:bool} */
 char *cc473_console_attached_json(const json_t *fx){if(!cc473_b(fx,"is_windows"))return strdup("None");return strdup(cc473_b(fx,"has_window")?"True":"False");}
 
-/* ---- batch474: hermes_cli main pure ---- */
+/* ---- batch474: slermes_cli main pure ---- */
 static int cc474_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc474_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc474_create_titled_json @ _create_titled_session fx={created:str|null,raises:bool} */
@@ -42357,7 +42357,7 @@ char *cc474_resolve_last_session_json(const json_t *fx){
  const json_t*a=json_obj_get(fx,"global_sessions");if(a&&a->type==JSON_ARRAY&&a->c.count>0&&cc474_s(a->c.items[0])[0])return strdup(cc474_s(a->c.items[0]));
  return strdup("None");}
 
-/* ---- batch475: hermes_cli gateway_windows pure ---- */
+/* ---- batch475: slermes_cli gateway_windows pure ---- */
 static const char *cc475_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc475_install_choice_json @ _install_choice_from_env fx={raw:str|null} */
 char *cc475_install_choice_json(const json_t *fx){
@@ -42369,7 +42369,7 @@ char *cc475_install_choice_json(const json_t *fx){
 /* PoP: cc475_should_fall_back_json @ _should_fall_back fx={code:int,pattern_hit:bool} */
 char *cc475_should_fall_back_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");long long c=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;int b1=v&&v->type==JSON_BOOL&&v->bool_val;const json_t*pv=json_obj_get(fx,"pattern_hit");int ph=pv&&pv->type==JSON_BOOL&&pv->bool_val;return strdup((c==124||ph)?"True":"False");}
 
-/* ---- batch476: hermes_cli models pure ---- */
+/* ---- batch476: slermes_cli models pure ---- */
 static int cc476_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc476_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 static char *cc476_render(const json_t *v){char*o=(char*)malloc(65536);if(!o)return strdup("{}");size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
@@ -42386,7 +42386,7 @@ char *cc476_get_model_config_dict_json(const json_t *fx){
  if(cc476_b(fx,"raises"))return strdup("{}");
  const json_t*v=json_obj_get(fx,"model_cfg");if(v&&v->type==JSON_OBJECT)return cc476_render(v);return strdup("{}");}
 
-/* ---- batch477: hermes_cli plugins pure ---- */
+/* ---- batch477: slermes_cli plugins pure ---- */
 static char *cc477_render(const json_t *v){char*o=(char*)malloc(65536);if(!o)return strdup("None");size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v);return o;}
 /* PoP: cc477_get_plugin_commands_json @ get_plugin_commands fx={commands:{}} */
 char *cc477_get_plugin_commands_json(const json_t *fx){const json_t*v=json_obj_get(fx,"commands");return cc477_render(v?v:json_null());}
@@ -42436,7 +42436,7 @@ char *cc479_tool_to_toolset_map_json(const json_t *fx){
  if(a&&a->type==JSON_ARRAY)for(size_t i=0;i<a->c.count;i++){const json_t*e=a->c.items[i];if(e&&e->type==JSON_ARRAY&&e->c.count>=2)json_set(m,cc479_s(e->c.items[0]),json_string(cc479_s(e->c.items[1])));}
  char*o=(char*)malloc(65536);if(!o)return strdup("");size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,m);json_free(m);return o;}
 
-/* ---- batch480: hermes_cli gateway pure ---- */
+/* ---- batch480: slermes_cli gateway pure ---- */
 static int cc480_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc480_wait_dbus_socket_json @ _wait_for_user_dbus_socket fx={poll_ok:bool,ensure_called:bool} */
 char *cc480_wait_dbus_socket_json(const json_t *fx){
@@ -42458,17 +42458,17 @@ char *cc481_usage_audit_path_json(const json_t *fx){
  char buf[16384];snprintf(buf,sizeof buf,"%s/cron/usage_audit.jsonl",cc481_s(json_obj_get(fx,"home")));
  for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
 
-/* ---- batch482: hermes_cli main pure ---- */
+/* ---- batch482: slermes_cli main pure ---- */
 static int cc482_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc482_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc482_record_fp_json @ _record_bytecode_fingerprint fx={fp:str|null,write_raises:bool} */
 char *cc482_record_fp_json(const json_t *fx){
  const char*fp=cc482_s(json_obj_get(fx,"fp"));if(!fp[0])return strdup("|False");
  char out[8192];snprintf(out,sizeof out,"%s|%s",fp,cc482_b(fx,"write_raises")?"False":"True");return strdup(out);}
-/* PoP: cc482_detect_concurrent_json @ _detect_concurrent_hermes_instances fx={hook_raises:bool} */
-char *cc482_detect_concurrent_json(const json_t *fx){return strdup(cc482_b(fx,"hook_raises")?"raised:RuntimeError:hook":"hooks:hermes_cli.dashboard_procs._detect_concurrent_hermes_instances");}
+/* PoP: cc482_detect_concurrent_json @ _detect_concurrent_slermes_instances fx={hook_raises:bool} */
+char *cc482_detect_concurrent_json(const json_t *fx){return strdup(cc482_b(fx,"hook_raises")?"raised:RuntimeError:hook":"hooks:slermes_cli.dashboard_procs._detect_concurrent_slermes_instances");}
 
-/* ---- batch483: hermes_cli gateway_windows pure ---- */
+/* ---- batch483: slermes_cli gateway_windows pure ---- */
 static int cc483_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc483_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc483_wait_absent_json @ _wait_for_gateway_absent fx={poll_result:bool} */
@@ -42493,7 +42493,7 @@ char *cc484_probe_bounds_json(const json_t *fx){
 char *cc484_refresh_guards_json(const json_t *fx){
  char out[64];snprintf(out,sizeof out,"%s|%s",cc484_b(fx,"cooldown_raises")?"raise":"ok",cc484_b(fx,"count_raises")?"raise":"ok");return strdup(out);}
 
-/* ---- batch485: hermes_cli auth pure ---- */
+/* ---- batch485: slermes_cli auth pure ---- */
 static int cc485_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc485_nous_status_json @ get_nous_auth_status fx={has_cache:bool,age:float,ttl:float,key_match:bool,computed:{},cached:{}} */
 char *cc485_nous_status_json(const json_t *fx){
@@ -42502,7 +42502,7 @@ char *cc485_nous_status_json(const json_t *fx){
  const json_t*v=json_obj_get(fx,hit?"cached":"computed");
  char*o=(char*)malloc(65536);if(!o)return strdup("");size_t p=0;o[0]=0;ms96_render_sorted(o,65536,&p,v?v:json_null());return o;}
 
-/* ---- batch486: hermes_cli update_cmd pure ---- */
+/* ---- batch486: slermes_cli update_cmd pure ---- */
 static int cc486_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc486_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc486_curator_notice_json @ _print_curator_first_run_notice fx={enabled:bool,last_run:str|null,hours:int,hours_raises:bool} */
@@ -42511,7 +42511,7 @@ char *cc486_curator_notice_json(const json_t *fx){
  const char*lr=cc486_s(json_obj_get(fx,"last_run"));if(lr[0])return strdup("");
  long long hours=168;if(cc486_b(fx,"hours_raises"))hours=168;else{const json_t*v=json_obj_get(fx,"hours");if(v&&v->type==JSON_NUMBER)hours=(long long)v->num_val;}
  long long days=hours/24;if(days<1)days=1;
- char out[16384];snprintf(out,sizeof out,"\nℹ Skill curator\n  Background skill maintenance is enabled. First pass is deferred ~%lldd after installation; only agent-created skills are in scope and nothing is ever auto-deleted (archive is recoverable).\n  Preview now:  hermes curator run --dry-run\n  Pause it:     hermes curator pause\n  Docs:         https://hermes-agent.nousresearch.com/docs/user-guide/features/curator\n",days);return strdup(out);}
+ char out[16384];snprintf(out,sizeof out,"\nℹ Skill curator\n  Background skill maintenance is enabled. First pass is deferred ~%lldd after installation; only agent-created skills are in scope and nothing is ever auto-deleted (archive is recoverable).\n  Preview now:  slermes curator run --dry-run\n  Pause it:     slermes curator pause\n  Docs:         https://slermes-agent.nousresearch.com/docs/user-guide/features/curator\n",days);return strdup(out);}
 /* PoP: cc486_log_only_write_json @ _log_only_write fx={text:str,has_log:bool,write_raises:bool} */
 char *cc486_log_only_write_json(const json_t *fx){
  const char*txt=cc486_s(json_obj_get(fx,"text"));if(!txt[0])return strdup("False");
@@ -42532,7 +42532,7 @@ char *cc488_descriptor_for_chat_json(const json_t *fx){
 /* PoP: cc488_max_len_for_chat_json @ max_message_length_for_chat fx={per_platform_max:int|null,scalar_max:int} */
 char *cc488_max_len_for_chat_json(const json_t *fx){return cc488_descriptor_for_chat_json(fx);}
 
-/* ---- batch489: hermes_cli kanban_db pure ---- */
+/* ---- batch489: slermes_cli kanban_db pure ---- */
 static int cc489_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc489_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc489_goal_run_status_json @ goal_run_status fx={task_none:bool,task_status:str,task_run:int|null,expected_run:int|null,outcome:str|null,outcome_row:bool,last_kind:str|null,terminal_status:str|null} */
@@ -42551,7 +42551,7 @@ char *cc489_goal_run_status_json(const json_t *fx){
   if(!strcmp(cc489_s(json_obj_get(fx,"last_kind")),"changes_requested"))return strdup("changes_requested");}
  return strdup(cc489_s(json_obj_get(fx,"task_status")));}
 
-/* ---- batch490: hermes_cli plugins pure ---- */
+/* ---- batch490: slermes_cli plugins pure ---- */
 static int cc490_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc490_ensure_discovered_json @ _ensure_plugins_discovered fx={force:bool,raises:bool} */
 char *cc490_ensure_discovered_json(const json_t *fx){
@@ -42562,11 +42562,11 @@ char *cc490_reset_managers_json(const json_t *fx){
  const json_t*v=json_obj_get(fx,"n");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;
  char out[64];snprintf(out,sizeof out,"%lld|cleared",n);return strdup(out);}
 
-/* ---- batch491: hermes_cli gateway pure ---- */
+/* ---- batch491: slermes_cli gateway pure ---- */
 static int cc491_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc491_has_conflicting_json @ has_conflicting_systemd_units fx={n_scopes:int} */
 char *cc491_has_conflicting_json(const json_t *fx){const json_t*v=json_obj_get(fx,"n_scopes");long long n=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(n>1?"True":"False");}
-/* PoP: cc491_has_legacy_json @ has_legacy_hermes_units fx={found:bool} */
+/* PoP: cc491_has_legacy_json @ has_legacy_slermes_units fx={found:bool} */
 char *cc491_has_legacy_json(const json_t *fx){return strdup(cc491_b(fx,"found")?"True":"False");}
 
 /* ---- batch492: cli pure ---- */
@@ -42577,7 +42577,7 @@ char *cc492_claim_active_json(const json_t *fx){
  if(cc492_b(fx,"has_lease")||cc492_b(fx,"acquire_raises"))return strdup("True");
  const char*m=cc492_s(json_obj_get(fx,"message"));if(m[0])return strdup("False");return strdup("True");}
 
-/* ---- batch493: hermes_cli gateway_windows pure ---- */
+/* ---- batch493: slermes_cli gateway_windows pure ---- */
 static int cc493_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc493_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc493_gateway_pids_json @ _gateway_pids fx={pids:[int]} */
@@ -42896,7 +42896,7 @@ char *cc514_check_version_json(const json_t *fx){
  const char*ver=cc514_s(json_obj_get(fx,"hsp_version"));char major[256];snprintf(major,sizeof major,"%s",ver);char*dot=strchr(major,46);if(dot)*dot=0;
  const char*wire=cc514_s(json_obj_get(fx,"wire"));
  if(!strcmp(major,wire))return strdup("ok");
- char out[16384];snprintf(out,sizeof out,"ERROR:SyncError:this server speaks sync version '%s', but this Hermes speaks %s — update Hermes to sync with it",ver,wire[0]?wire:"1");return strdup(out);}
+ char out[16384];snprintf(out,sizeof out,"ERROR:SyncError:this server speaks sync version '%s', but this Slermes speaks %s — update Slermes to sync with it",ver,wire[0]?wire:"1");return strdup(out);}
 
 /* ---- batch515: tools skills_sync_client pure ---- */
 static const char *cc515_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:NULL;}
@@ -43247,7 +43247,7 @@ static const char *cc543_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->
 char *cc543_cleanup_invalid_pid_json(const json_t *fx){
  if(!cc543_b(fx,"cleanup_stale"))return strdup("False|False");
  char out[32];snprintf(out,sizeof out,"%s|%s",cc543_b(fx,"cleared")?"True":"False",cc543_b(fx,"unlinked")?"True":"False");return strdup(out);}
-/* PoP: cc543_get_process_home_json @ _get_process_hermes_home fx={home:str} */
+/* PoP: cc543_get_process_home_json @ _get_process_slermes_home fx={home:str} */
 char *cc543_get_process_home_json(const json_t *fx){
  char buf[16384];snprintf(buf,sizeof buf,"%s",cc543_s(json_obj_get(fx,"home")));for(char*p=buf;*p;p++)if(*p==47)*p=92;return strdup(buf);}
 
@@ -43417,16 +43417,16 @@ char *cc563_take_over_holder_json(const json_t *fx){const json_t*v=json_obj_get(
 
 /* ---- batch563: gateway status pure ---- */
 static const char *cc563_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
-/* PoP: cc563_canonical_home_json @ _canonical_hermes_home fx={resolved:str} */
+/* PoP: cc563_canonical_home_json @ _canonical_slermes_home fx={resolved:str} */
 char *cc563_canonical_home_json(const json_t *fx){char buf[16384];snprintf(buf,sizeof buf,"%s",cc563_s(json_obj_get(fx,"resolved")));return strdup(buf);}
-/* PoP: cc563_same_home_json @ _same_hermes_home fx={lc:str,rc:str} */
+/* PoP: cc563_same_home_json @ _same_slermes_home fx={lc:str,rc:str} */
 char *cc563_same_home_json(const json_t *fx){char a[16384],b[16384];snprintf(a,sizeof a,"%s",cc563_s(json_obj_get(fx,"lc")));snprintf(b,sizeof b,"%s",cc563_s(json_obj_get(fx,"rc")));for(char*p=a;*p;p++){if(*p==92)*p=47;if(*p>64&&*p<91)*p+=32;}for(char*p=b;*p;p++){if(*p==92)*p=47;if(*p>64&&*p<91)*p+=32;}return strdup(!strcmp(a,b)?"True":"False");}
 
 /* ---- batch564: gateway status pure ---- */
 /* PoP: cc564_get_running_pid_json @ get_running_pid fx={pid:int|null} */
 char *cc564_get_running_pid_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");if(!v||v->type!=JSON_NUMBER)return strdup("None");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}
 
-/* ---- batch565: hermes_cli main pure ---- */
+/* ---- batch565: slermes_cli main pure ---- */
 static int cc565_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc565_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc565_pytest_owns_checkout_json @ _pytest_owns_live_checkout fx={in_env:bool,is_root:bool} */
@@ -43434,7 +43434,7 @@ char *cc565_pytest_owns_checkout_json(const json_t *fx){return strdup((cc565_b(f
 /* PoP: cc565_run_logged_subprocess_json @ _run_logged_subprocess fx={out:str,rc:int} */
 char *cc565_run_logged_subprocess_json(const json_t *fx){const json_t*rv=json_obj_get(fx,"rc");char buf[16384];snprintf(buf,sizeof buf,"%.0f|%s",(rv&&rv->type==JSON_NUMBER)?rv->num_val:0,cc565_s(json_obj_get(fx,"out")));return strdup(buf);}
 
-/* ---- batch566: hermes_cli main pure ---- */
+/* ---- batch566: slermes_cli main pure ---- */
 static int cc566_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc566_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc566_discard_stashed_json @ _discard_stashed_changes fx={selector:str|null,drop_rc:int} */
@@ -43443,16 +43443,16 @@ char *cc566_discard_stashed_json(const json_t *fx){
  const json_t*rv=json_obj_get(fx,"drop_rc");long long rc=(rv&&rv->type==JSON_NUMBER)?(long long)rv->num_val:0;
  return strdup(rc==0?"True":"False");}
 
-/* ---- batch567: hermes_cli main pure ---- */
+/* ---- batch567: slermes_cli main pure ---- */
 static int cc567_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc567_restore_stashed_json @ _restore_stashed_changes fx={baseline_none:bool} */
 char *cc567_restore_stashed_json(const json_t *fx){return strdup(cc567_b(fx,"baseline_none")?"False":"False");}
 /* PoP: cc567_stash_if_needed_json @ _stash_local_changes_if_needed fx={changes_none:bool} */
 char *cc567_stash_if_needed_json(const json_t *fx){return strdup(cc567_b(fx,"changes_none")?"None":"None");}
 
-/* ---- batch568: hermes_cli main pure ---- */
+/* ---- batch568: slermes_cli main pure ---- */
 
-/* ---- batch569: hermes_cli main pure ---- */
+/* ---- batch569: slermes_cli main pure ---- */
 static int cc569_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc569_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc569_pre_update_backup_json @ _run_pre_update_backup fx={mode:str} */
@@ -43462,77 +43462,77 @@ char *cc569_sync_upstream_json(const json_t *fx){
  if(!cc569_b(fx,"has_upstream"))return strdup("False");
  return strdup("False");}
 
-/* ---- batch570: hermes_cli main pure ---- */
+/* ---- batch570: slermes_cli main pure ---- */
 /* PoP: cc570_cold_start_gateway_json @ _cold_start_windows_gateway_after_update fx={is_windows:bool} */
 char *cc570_cold_start_gateway_json(const json_t *fx){const json_t*v=json_obj_get(fx,"is_windows");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"False":"True");}
 /* PoP: cc570_wait_gateway_exit_json @ _wait_for_windows_update_gateway_exit fx={pids:[int]} */
 char *cc570_wait_gateway_exit_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pids");if(!v||v->type!=JSON_ARRAY||v->c.count==0)return strdup("set()");return strdup("set()");}
 
-/* ---- batch571: hermes_cli main pure ---- */
+/* ---- batch571: slermes_cli main pure ---- */
 static int cc571_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 
-/* ---- batch572: hermes_cli kanban_db pure ---- */
+/* ---- batch572: slermes_cli kanban_db pure ---- */
 static int cc572_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc572_current_run_id_json @ _current_run_id fx={row_val:int|null} */
 char *cc572_current_run_id_json(const json_t *fx){const json_t*v=json_obj_get(fx,"row_val");if(!v||v->type!=JSON_NUMBER||v->num_val==0)return strdup("None");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}
 
-/* ---- batch573: hermes_cli kanban_db pure ---- */
+/* ---- batch573: slermes_cli kanban_db pure ---- */
 static const char *cc573_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 
-/* ---- batch574: hermes_cli kanban_db pure ---- */
+/* ---- batch574: slermes_cli kanban_db pure ---- */
 /* PoP: cc574_end_run_json @ _end_run fx={run_id:int|null} */
 char *cc574_end_run_json(const json_t *fx){const json_t*v=json_obj_get(fx,"run_id");if(!v||v->type!=JSON_NUMBER)return strdup("None");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}
 /* PoP: cc574_synthesize_ended_run_json @ _synthesize_ended_run fx={lastrowid:int} */
 char *cc574_synthesize_ended_run_json(const json_t *fx){const json_t*v=json_obj_get(fx,"lastrowid");char out[32];snprintf(out,sizeof out,"%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(out);}
 
-/* ---- batch575: hermes_cli kanban_db pure ---- */
+/* ---- batch575: slermes_cli kanban_db pure ---- */
 /* PoP: cc575_reclaim_dangling_run_json @ _reclaim_dangling_run fx={stale:int|null} */
 char *cc575_reclaim_dangling_run_json(const json_t *fx){const json_t*v=json_obj_get(fx,"stale");if(!v||v->type!=JSON_NUMBER)return strdup("done");char out[32];snprintf(out,sizeof out,"%.0f",v->num_val);return strdup(out);}
 
-/* ---- batch576: hermes_cli kanban_db pure ---- */
+/* ---- batch576: slermes_cli kanban_db pure ---- */
 static const char *cc576_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc576_child_ids_json @ child_ids fx={ids:[str]} */
 char *cc576_child_ids_json(const json_t *fx){const json_t*v=json_obj_get(fx,"ids");char buf[8192];int pos=0;pos+=snprintf(buf+pos,sizeof buf-pos,"[");if(v&&v->type==JSON_ARRAY){for(size_t i=0;i<v->c.count;i++){if(i)pos+=snprintf(buf+pos,sizeof buf-pos,", ");pos+=snprintf(buf+pos,sizeof buf-pos,"'%s'",cc576_s(v->c.items[i]));}}pos+=snprintf(buf+pos,sizeof buf-pos,"]");(void)pos;return strdup(buf);}
 
-/* ---- batch577: hermes_cli kanban_db pure ---- */
+/* ---- batch577: slermes_cli kanban_db pure ---- */
 
-/* ---- batch578: hermes_cli kanban_db pure ---- */
+/* ---- batch578: slermes_cli kanban_db pure ---- */
 /* PoP: cc578_list_runs_json @ list_runs fx={xor:bool} */
 char *cc578_list_runs_json(const json_t *fx){const json_t*v=json_obj_get(fx,"xor");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"raised:ValueError":"[]");}
 
-/* ---- batch579: hermes_cli kanban_db pure ---- */
+/* ---- batch579: slermes_cli kanban_db pure ---- */
 /* PoP: cc579_gc_events_json @ gc_events fx={rowcount:int} */
 char *cc579_gc_events_json(const json_t *fx){const json_t*v=json_obj_get(fx,"rowcount");char out[32];snprintf(out,sizeof out,"%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(out);}
 /* PoP: cc579_gc_worker_logs_json @ gc_worker_logs fx={exists:bool,count:int} */
 char *cc579_gc_worker_logs_json(const json_t *fx){const json_t*ev=json_obj_get(fx,"exists");int ex=(ev&&ev->type==JSON_BOOL&&ev->bool_val);if(!ex)return strdup("0");const json_t*v=json_obj_get(fx,"count");char out[32];snprintf(out,sizeof out,"%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(out);}
 
-/* ---- batch580: hermes_cli kanban_db pure ---- */
+/* ---- batch580: slermes_cli kanban_db pure ---- */
 /* PoP: cc580_heartbeat_claim_json @ heartbeat_claim fx={rowcount:int} */
 char *cc580_heartbeat_claim_json(const json_t *fx){const json_t*v=json_obj_get(fx,"rowcount");long long rc=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(rc==1?"True":"False");}
 /* PoP: cc580_set_model_override_json @ set_model_override fx={result:bool} */
 char *cc580_set_model_override_json(const json_t *fx){const json_t*v=json_obj_get(fx,"result");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"True":"False");}
 
-/* ---- batch581: hermes_cli kanban_db pure ---- */
+/* ---- batch581: slermes_cli kanban_db pure ---- */
 /* PoP: cc581_archive_task_json @ archive_task fx={has_row:bool} */
 char *cc581_archive_task_json(const json_t *fx){const json_t*v=json_obj_get(fx,"has_row");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"False":"False");}
 /* PoP: cc581_assign_task_json @ assign_task fx={has_row:bool} */
 char *cc581_assign_task_json(const json_t *fx){const json_t*v=json_obj_get(fx,"has_row");int isn=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(isn?"False":"False");}
 
-/* ---- batch582: hermes_cli kanban_db pure ---- */
+/* ---- batch582: slermes_cli kanban_db pure ---- */
 static const char *cc582_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc582_block_task_json @ block_task fx={kind:str} */
 char *cc582_block_task_json(const json_t *fx){const char*k=cc582_s(json_obj_get(fx,"kind"));if(k[0]&&strcmp(k,"needs_input")&&strcmp(k,"dependency")&&strcmp(k,"transient")&&strcmp(k,"attention"))return strdup("raised:ValueError");return strdup("False");}
 /* PoP: cc582_delete_task_json @ delete_task fx={rowcount:int} */
 char *cc582_delete_task_json(const json_t *fx){const json_t*v=json_obj_get(fx,"rowcount");long long rc=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(rc==1?"True":"False");}
 
-/* ---- batch583: hermes_cli kanban_db pure ---- */
+/* ---- batch583: slermes_cli kanban_db pure ---- */
 static int cc583_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc583_claim_task_json @ claim_task fx={parents_ok:bool} */
 char *cc583_claim_task_json(const json_t *fx){return strdup(cc583_b(fx,"parents_ok")?"Task":"None");}
 /* PoP: cc583_complete_task_json @ complete_task fx={parents_ok:bool} */
 char *cc583_complete_task_json(const json_t *fx){return strdup(cc583_b(fx,"parents_ok")?"True":"False");}
 
-/* ---- batch584: hermes_cli kanban_db pure ---- */
+/* ---- batch584: slermes_cli kanban_db pure ---- */
 static int cc584_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc584_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc584_claim_review_task_json @ claim_review_task fx={parents_ok:bool} */
@@ -43540,21 +43540,21 @@ char *cc584_claim_review_task_json(const json_t *fx){return strdup(cc584_b(fx,"p
 /* PoP: cc584_create_task_json @ create_task fx={title:str} */
 char *cc584_create_task_json(const json_t *fx){const char*t=cc584_s(json_obj_get(fx,"title"));int e=1;for(const char*p=t;*p;p++){if(*p>32){e=0;break;}}return strdup(e?"raised:ValueError":"t1");}
 
-/* ---- batch585: hermes_cli kanban_db pure ---- */
+/* ---- batch585: slermes_cli kanban_db pure ---- */
 
-/* ---- batch586: hermes_cli kanban_db pure ---- */
+/* ---- batch586: slermes_cli kanban_db pure ---- */
 static const char *cc586_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc586_add_comment_json @ add_comment fx={body:str} */
 char *cc586_add_comment_json(const json_t *fx){const char*b=cc586_s(json_obj_get(fx,"body"));int e=1;for(const char*p=b;*p;p++){if(*p>32){e=0;break;}}return strdup(e?"raised:ValueError":"0");}
 /* PoP: cc586_add_attachment_json @ add_attachment fx={filename:str} */
 char *cc586_add_attachment_json(const json_t *fx){const char*b=cc586_s(json_obj_get(fx,"filename"));int e=1;for(const char*p=b;*p;p++){if(*p>32){e=0;break;}}return strdup(e?"raised:ValueError":"0");}
 
-/* ---- batch587: hermes_cli kanban_db pure ---- */
+/* ---- batch587: slermes_cli kanban_db pure ---- */
 static const char *cc587_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc587_delete_archived_task_json @ delete_archived_task fx={status:str} */
 char *cc587_delete_archived_task_json(const json_t *fx){return strdup(strcmp(cc587_s(json_obj_get(fx,"status")),"archived")?"False":"False");}
 
-/* ---- batch588: hermes_cli kanban_db pure ---- */
+/* ---- batch588: slermes_cli kanban_db pure ---- */
 static int cc588_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc588_build_worker_context_json @ build_worker_context fx={has_task:bool} */
 char *cc588_build_worker_context_json(const json_t *fx){return strdup(cc588_b(fx,"has_task")?"":"raised:ValueError");}
@@ -43570,7 +43570,7 @@ char *cc589_http_route_table_json(const json_t *fx){const json_t*v=json_obj_get(
 /* ---- batch590: gateway api_server pure ---- */
 static const char *cc590_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc590_handle_health_json @ _handle_health fx={version:str} */
-char *cc590_handle_health_json(const json_t *fx){char buf[4096];snprintf(buf,sizeof buf,"{\"platform\": \"hermes-agent\", \"status\": \"ok\", \"version\": \"%s\"}",cc590_s(json_obj_get(fx,"version")));return strdup(buf);}
+char *cc590_handle_health_json(const json_t *fx){char buf[4096];snprintf(buf,sizeof buf,"{\"platform\": \"slermes-agent\", \"status\": \"ok\", \"version\": \"%s\"}",cc590_s(json_obj_get(fx,"version")));return strdup(buf);}
 /* PoP: cc590_handle_capabilities_json @ _handle_capabilities fx={model:str,api_key:str} */
 char *cc590_handle_capabilities_json(const json_t *fx){char buf[4096];snprintf(buf,sizeof buf,"%s|True",cc590_s(json_obj_get(fx,"model")));return strdup(buf);}
 
@@ -43625,26 +43625,26 @@ char *cc597_handle_cron_fire_json(const json_t *fx){const json_t*v=json_obj_get(
 /* PoP: cc597_handle_runs_json @ _handle_runs fx={result:str} */
 char *cc597_handle_runs_json(const json_t *fx){const json_t*v=json_obj_get(fx,"result");return strdup((v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"None");}
 
-/* ---- batch598: hermes_cli gateway pure ---- */
+/* ---- batch598: slermes_cli gateway pure ---- */
 static int cc598_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc598_path_exists_safe_json @ _path_exists_safe fx={exists:bool,raises:bool} */
 char *cc598_path_exists_safe_json(const json_t *fx){if(cc598_b(fx,"raises"))return strdup("False");return strdup(cc598_b(fx,"exists")?"True":"False");}
 /* PoP: cc598_is_pid_ancestor_json @ _is_pid_ancestor_of_current_process fx={target:int} */
 char *cc598_is_pid_ancestor_json(const json_t *fx){const json_t*v=json_obj_get(fx,"target");long long t=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(t<=0?"False":"False");}
 
-/* ---- batch599: hermes_cli gateway pure ---- */
+/* ---- batch599: slermes_cli gateway pure ---- */
 static int cc599_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc599_wait_for_pid_exit_json @ _wait_for_pid_exit fx={pid:int} */
 char *cc599_wait_for_pid_exit_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");long long t=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(t<=0?"True":"False");}
 
-/* ---- batch600: hermes_cli gateway pure ---- */
+/* ---- batch600: slermes_cli gateway pure ---- */
 static int cc600_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc600_launchd_registered_json @ _launchd_service_registered fx={rc:int} */
 char *cc600_launchd_registered_json(const json_t *fx){const json_t*v=json_obj_get(fx,"rc");long long rc=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:1;return strdup(rc==0?"True":"False");}
 /* PoP: cc600_guard_multiplexer_json @ _guard_named_profile_under_multiplexer fx={refused:bool} */
 char *cc600_guard_multiplexer_json(const json_t *fx){return strdup(cc600_b(fx,"refused")?"exit:78":"done");}
 
-/* ---- batch601: hermes_cli gateway pure ---- */
+/* ---- batch601: slermes_cli gateway pure ---- */
 static int cc601_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc601_locate_launchd_service_json @ _locate_launchd_gateway_service fx={loaded:bool,pid:int} */
 char *cc601_locate_launchd_service_json(const json_t *fx){
@@ -43653,81 +43653,81 @@ char *cc601_locate_launchd_service_json(const json_t *fx){
 /* PoP: cc601_probe_launchd_running_json @ _probe_launchd_service_running fx={exists:bool,supervising:bool} */
 char *cc601_probe_launchd_running_json(const json_t *fx){if(!cc601_b(fx,"exists"))return strdup("False");return strdup(cc601_b(fx,"supervising")?"True":"False");}
 
-/* ---- batch602: hermes_cli gateway pure ---- */
+/* ---- batch602: slermes_cli gateway pure ---- */
 static int cc602_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc602_probe_systemd_running_json @ _probe_systemd_service_running fx={system:bool,active:bool} */
 char *cc602_probe_systemd_running_json(const json_t *fx){char buf[64];snprintf(buf,sizeof buf,"(%s, %s)",cc602_b(fx,"system")?"True":"False",cc602_b(fx,"active")?"True":"False");return strdup(buf);}
 /* PoP: cc602_probe_loop_tick_socket_json @ _probe_loop_tick_socket fx={is_socket:bool} */
 char *cc602_probe_loop_tick_socket_json(const json_t *fx){return strdup(cc602_b(fx,"is_socket")?"True":"None");}
 
-/* ---- batch603: hermes_cli gateway pure ---- */
+/* ---- batch603: slermes_cli gateway pure ---- */
 /* PoP: cc603_probe_sustained_json @ _probe_loop_tick_socket_sustained fx={strikes:int} */
 char *cc603_probe_sustained_json(const json_t *fx){const json_t*v=json_obj_get(fx,"strikes");long long s=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(s<=0?"False":"None");}
 /* PoP: cc603_probe_tcp_json @ _probe_loop_tick_tcp fx={port:int} */
 char *cc603_probe_tcp_json(const json_t *fx){const json_t*v=json_obj_get(fx,"port");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup((p<=0||p>65535)?"None":"True");}
 
-/* ---- batch604: hermes_cli gateway pure ---- */
+/* ---- batch604: slermes_cli gateway pure ---- */
 /* PoP: cc604_probe_loop_liveness_json @ probe_gateway_loop_liveness fx={hb_pid:int} */
 char *cc604_probe_loop_liveness_json(const json_t *fx){const json_t*v=json_obj_get(fx,"hb_pid");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(p==4242?"alive":"unknown");}
 /* PoP: cc604_read_runtime_status_json @ _read_gateway_runtime_status fx={state:any,raises:bool} */
 char *cc604_read_runtime_status_json(const json_t *fx){const json_t*v=json_obj_get(fx,"state");if(!v||v->type!=JSON_OBJECT){char*buf=(char*)malloc(65536);if(!buf)return strdup("None");size_t p604=0;ms96_render_sorted(buf,65536,&p604,v);char*out=strdup(buf);free(buf);return out?out:strdup("None");}char*buf=(char*)malloc(65536);if(!buf)return strdup("None");size_t p604=0;ms96_render_sorted(buf,65536,&p604,v);char*out=strdup(buf);free(buf);return out?out:strdup("None");}
 
-/* ---- batch605: hermes_cli gateway pure ---- */
+/* ---- batch605: slermes_cli gateway pure ---- */
 static int cc605_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc605_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
-/* PoP: cc605_home_from_unit_file_json @ _hermes_home_from_systemd_unit_file fx={home:str|null} */
+/* PoP: cc605_home_from_unit_file_json @ _slermes_home_from_systemd_unit_file fx={home:str|null} */
 char *cc605_home_from_unit_file_json(const json_t *fx){const json_t*v=json_obj_get(fx,"home");if(!v||v->type!=JSON_STRING||!cc605_s(v)[0])return strdup("None");return strdup(cc605_s(v));}
 /* PoP: cc605_ensure_linger_json @ _ensure_linger_enabled fx={is_linux:bool,is_termux:bool} */
 char *cc605_ensure_linger_json(const json_t *fx){if(cc605_b(fx,"is_termux")||!cc605_b(fx,"is_linux"))return strdup("False");return strdup("False");}
 
-/* ---- batch606: hermes_cli gateway pure ---- */
+/* ---- batch606: slermes_cli gateway pure ---- */
 /* PoP: cc606_graceful_sigusr1_json @ _graceful_restart_via_sigusr1 fx={pid:int} */
 char *cc606_graceful_sigusr1_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(p<=0?"False":"False");}
 /* PoP: cc606_request_self_restart_json @ _request_gateway_self_restart fx={pid:int} */
 char *cc606_request_self_restart_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(p<=0?"False":"False");}
 
-/* ---- batch607: hermes_cli gateway pure ---- */
+/* ---- batch607: slermes_cli gateway pure ---- */
 /* PoP: cc607_spawn_restart_watcher_json @ _spawn_gateway_restart_watcher fx={pid:int} */
 char *cc607_spawn_restart_watcher_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(p<=0?"False":"False");}
 
-/* ---- batch608: hermes_cli gateway pure ---- */
+/* ---- batch608: slermes_cli gateway pure ---- */
 static const char *cc608_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc608_launch_detached_json @ launch_detached_gateway_restart_by_cmdline fx={pid:int} */
 char *cc608_launch_detached_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");long long p=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;return strdup(p>0?"True":"False");}
 /* PoP: cc608_dispatch_s6_json @ _dispatch_via_service_manager_if_s6 fx={mgr:str} */
 char *cc608_dispatch_s6_json(const json_t *fx){return strdup(strcmp(cc608_s(json_obj_get(fx,"mgr")),"s6")==0?"True":"False");}
 
-/* ---- batch609: hermes_cli gateway pure ---- */
+/* ---- batch609: slermes_cli gateway pure ---- */
 static int cc609_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc609_escalate_wedged_json @ _escalate_wedged_gateway fx={exited:bool} */
 char *cc609_escalate_wedged_json(const json_t *fx){return strdup(cc609_b(fx,"exited")?"True":"False");}
 /* PoP: cc609_stop_profile_gateway_json @ stop_profile_gateway fx={running:bool} */
 char *cc609_stop_profile_gateway_json(const json_t *fx){return strdup(cc609_b(fx,"running")?"False":"False");}
 
-/* ---- batch610: hermes_cli gateway pure ---- */
+/* ---- batch610: slermes_cli gateway pure ---- */
 static int cc610_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc610_guard_supervised_conflict_json @ _guard_supervised_gateway_conflict fx={force:bool} */
 char *cc610_guard_supervised_conflict_json(const json_t *fx){return strdup(cc610_b(fx,"force")?"done":"done");}
 
-/* ---- batch611: hermes_cli gateway pure ---- */
+/* ---- batch611: slermes_cli gateway pure ---- */
 
-/* ---- batch612: hermes_cli gateway pure ---- */
+/* ---- batch612: slermes_cli gateway pure ---- */
 /* PoP: cc612_preflight_systemd_json @ _preflight_user_systemd fx={ready:bool} */
 char *cc612_preflight_systemd_json(const json_t *fx){const json_t*v=json_obj_get(fx,"ready");int r=(v&&v->type==JSON_BOOL&&v->bool_val);return strdup(r?"done":"done");}
 
-/* ---- batch613: hermes_cli gateway pure ---- */
+/* ---- batch613: slermes_cli gateway pure ---- */
 static int cc613_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc613_require_service_installed_json @ _require_service_installed fx={exists:bool} */
 char *cc613_require_service_installed_json(const json_t *fx){return strdup(cc613_b(fx,"exists")?"done":"exit:1");}
 /* PoP: cc613_run_systemctl_json @ _run_systemctl fx={raise_fnf:bool} */
 char *cc613_run_systemctl_json(const json_t *fx){return strdup(cc613_b(fx,"raise_fnf")?"raised:SystemctlUnavailableError":"done");}
 
-/* ---- batch614: hermes_cli gateway pure ---- */
+/* ---- batch614: slermes_cli gateway pure ---- */
 static const char *cc614_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc614_user_dbus_socket_path_json @ _user_dbus_socket_path fx={runtime:str} */
 char *cc614_user_dbus_socket_path_json(const json_t *fx){const char*r=cc614_s(json_obj_get(fx,"runtime"));char buf[4096];snprintf(buf,sizeof buf,"%s%sbus",r,(r[0]&&r[strlen(r)-1]=='/')?"":"/");return strdup(buf);}
 
-/* ---- batch615: hermes_cli gateway pure ---- */
+/* ---- batch615: slermes_cli gateway pure ---- */
 static int cc615_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc615_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc615_user_private_socket_path_json @ _user_systemd_private_socket_path fx={runtime:str} */
@@ -43735,100 +43735,100 @@ char *cc615_user_private_socket_path_json(const json_t *fx){const char*r=cc615_s
 /* PoP: cc615_user_systemd_socket_ready_json @ _user_systemd_socket_ready fx={dbus:bool,priv:bool} */
 char *cc615_user_systemd_socket_ready_json(const json_t *fx){return strdup((cc615_b(fx,"dbus")||cc615_b(fx,"priv"))?"True":"False");}
 
-/* ---- batch616: hermes_cli gateway pure ---- */
+/* ---- batch616: slermes_cli gateway pure ---- */
 /* PoP: cc616_wait_for_gateway_exit_json @ _wait_for_gateway_exit fx={pid:int|null} */
 char *cc616_wait_for_gateway_exit_json(const json_t *fx){const json_t*v=json_obj_get(fx,"pid");if(!v||v->type!=JSON_NUMBER)return strdup("True");return strdup("True");}
 
-/* ---- batch617: hermes_cli gateway pure ---- */
+/* ---- batch617: slermes_cli gateway pure ---- */
 static const char *cc617_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc617_windows_breakaway_state_json @ _windows_gateway_breakaway_state fx={val:str} */
 char *cc617_windows_breakaway_state_json(const json_t *fx){const char*v=cc617_s(json_obj_get(fx,"val"));if(strcmp(v,"1")==0)return strdup("True");if(strcmp(v,"0")==0)return strdup("False");return strdup("None");}
 /* PoP: cc617_wsl_systemd_operational_json @ _wsl_systemd_operational fx={operational:bool} */
 char *cc617_wsl_systemd_operational_json(const json_t *fx){const json_t*v=json_obj_get(fx,"operational");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"True":"False");}
 
-/* ---- batch618: hermes_cli gateway pure ---- */
+/* ---- batch618: slermes_cli gateway pure ---- */
 static const char *cc618_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc618_windows_task_supervises_json @ _windows_scheduled_task_supervises fx={state:str} */
 char *cc618_windows_task_supervises_json(const json_t *fx){const char*s=cc618_s(json_obj_get(fx,"state"));int r=(strcmp(s,"Ready")==0||strcmp(s,"Queued")==0||strcmp(s,"Running")==0);return strdup(r?"True":"False");}
 /* PoP: cc618_windows_task_state_json @ _windows_scheduled_task_state fx={is_win:bool} */
 char *cc618_windows_task_state_json(const json_t *fx){const json_t*v=json_obj_get(fx,"is_win");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"None":"None");}
 
-/* ---- batch619: hermes_cli gateway pure ---- */
-/* PoP: cc619_sync_home_from_unit_json @ _sync_hermes_home_from_systemd_unit fx={system:bool} */
+/* ---- batch619: slermes_cli gateway pure ---- */
+/* PoP: cc619_sync_home_from_unit_json @ _sync_slermes_home_from_systemd_unit fx={system:bool} */
 char *cc619_sync_home_from_unit_json(const json_t *fx){const json_t*v=json_obj_get(fx,"system");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"done":"done");}
 /* PoP: cc619_reaper_supervisor_owned_json @ _reaper_candidate_is_supervisor_owned fx={is_win:bool} */
 char *cc619_reaper_supervisor_owned_json(const json_t *fx){const json_t*v=json_obj_get(fx,"is_win");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"False":"False");}
 
-/* ---- batch620: hermes_cli gateway pure ---- */
+/* ---- batch620: slermes_cli gateway pure ---- */
 static int cc620_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc620_reap_orphans_json @ _reap_unsupervised_gateway_orphans fx={supervised:bool} */
 char *cc620_reap_orphans_json(const json_t *fx){return strdup(cc620_b(fx,"supervised")?"False":"False");}
 /* PoP: cc620_wait_launchd_supervision_json @ wait_for_launchd_gateway_supervision fx={marker:bool} */
 char *cc620_wait_launchd_supervision_json(const json_t *fx){return strdup(cc620_b(fx,"marker")?"True":"False");}
 
-/* ---- batch621: hermes_cli gateway pure ---- */
+/* ---- batch621: slermes_cli gateway pure ---- */
 static int cc621_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc621_linger_status_json @ get_systemd_linger_status fx={is_termux:bool,is_linux:bool} */
 char *cc621_linger_status_json(const json_t *fx){if(cc621_b(fx,"is_termux"))return strdup("(None, 'not supported in Termux')");if(!cc621_b(fx,"is_linux"))return strdup("(None, 'not supported on this platform')");return strdup("(None, 'loginctl not found')");}
 /* PoP: cc621_unit_is_current_json @ systemd_unit_is_current fx={exists:bool} */
 char *cc621_unit_is_current_json(const json_t *fx){return strdup(cc621_b(fx,"exists")?"False":"False");}
 
-/* ---- batch622: hermes_cli gateway pure ---- */
+/* ---- batch622: slermes_cli gateway pure ---- */
 static int cc622_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 static const char *cc622_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc622_launchd_plist_path_json @ get_launchd_plist_path fx={home:str,suffix:str} */
 char *cc622_launchd_plist_path_json(const json_t *fx){
  const char*h=cc622_s(json_obj_get(fx,"home"));const char*s=cc622_s(json_obj_get(fx,"suffix"));
- char buf[4096];if(s[0])snprintf(buf,sizeof buf,"%s/Library/LaunchAgents/ai.hermes.gateway-%s.plist",h,s);else snprintf(buf,sizeof buf,"%s/Library/LaunchAgents/ai.hermes.gateway.plist",h);
+ char buf[4096];if(s[0])snprintf(buf,sizeof buf,"%s/Library/LaunchAgents/ai.slermes.gateway-%s.plist",h,s);else snprintf(buf,sizeof buf,"%s/Library/LaunchAgents/ai.slermes.gateway.plist",h);
  for(char*p=buf;*p;p++)if(*p=='/')*p='\\';return strdup(buf);}
 /* PoP: cc622_refresh_unit_if_needed_json @ refresh_systemd_unit_if_needed fx={exists:bool} */
 char *cc622_refresh_unit_if_needed_json(const json_t *fx){return strdup(cc622_b(fx,"exists")?"False":"False");}
 
-/* ---- batch623: hermes_cli gateway pure ---- */
+/* ---- batch623: slermes_cli gateway pure ---- */
 /* PoP: cc623_systemd_start_json @ systemd_start fx={code:int} */
 char *cc623_systemd_start_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc623_systemd_stop_json @ systemd_stop fx={code:int} */
 char *cc623_systemd_stop_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 
-/* ---- batch624: hermes_cli gateway pure ---- */
+/* ---- batch624: slermes_cli gateway pure ---- */
 /* PoP: cc624_systemd_restart_json @ systemd_restart fx={code:int} */
 char *cc624_systemd_restart_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc624_systemd_uninstall_json @ systemd_uninstall fx={code:int} */
 char *cc624_systemd_uninstall_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 
-/* ---- batch625: hermes_cli gateway pure ---- */
+/* ---- batch625: slermes_cli gateway pure ---- */
 static const char *cc625_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc625_install_from_setup_json @ install_linux_gateway_from_setup fx={scope:str} */
 char *cc625_install_from_setup_json(const json_t *fx){const char*s=cc625_s(json_obj_get(fx,"scope"));char buf[4096];snprintf(buf,sizeof buf,"(%s%s%s, False)",s[0]?"'":"",s,s[0]?"'":"");if(!s[0])return strdup("(None, False)");return strdup(buf);}
 /* PoP: cc625_systemd_install_json @ systemd_install fx={belongs:bool} */
 char *cc625_systemd_install_json(const json_t *fx){const json_t*v=json_obj_get(fx,"belongs");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"done":"exit:1");}
 
-/* ---- batch626: hermes_cli gateway pure ---- */
+/* ---- batch626: slermes_cli gateway pure ---- */
 static int cc626_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc626_gateway_setup_json @ gateway_setup fx={managed:bool} */
 char *cc626_gateway_setup_json(const json_t *fx){return strdup(cc626_b(fx,"managed")?"done":"done");}
 /* PoP: cc626_systemd_status_json @ systemd_status fx={exists:bool} */
 char *cc626_systemd_status_json(const json_t *fx){return strdup(cc626_b(fx,"exists")?"done":"done");}
 
-/* ---- batch627: hermes_cli gateway pure ---- */
+/* ---- batch627: slermes_cli gateway pure ---- */
 /* PoP: cc627_gateway_command_json @ gateway_command fx={code:int} */
 char *cc627_gateway_command_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc627_run_gateway_json @ run_gateway fx={code:int} */
 char *cc627_run_gateway_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 
-/* ---- batch628: hermes_cli gateway pure ---- */
+/* ---- batch628: slermes_cli gateway pure ---- */
 static const char *cc628_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc628_gateway_command_inner_json @ _gateway_command_inner fx={cmd:str} */
 char *cc628_gateway_command_inner_json(const json_t *fx){const char*s=cc628_s(json_obj_get(fx,"cmd"));return strdup(s[0]?"handled":"None");}
 /* PoP: cc628_spawn_detached_gateway_json @ _spawn_detached_gateway fx={fail_open:bool} */
 char *cc628_spawn_detached_gateway_json(const json_t *fx){const json_t*v=json_obj_get(fx,"fail_open");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"False":"False");}
 
-/* ---- batch629: hermes_cli gateway pure ---- */
+/* ---- batch629: slermes_cli gateway pure ---- */
 static int cc629_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc629_process_service_mismatch_json @ GatewayRuntimeSnapshot.has_process_service_mismatch fx={installed:bool,service_running:bool,pids:[int]} */
 char *cc629_process_service_mismatch_json(const json_t *fx){const json_t*p=json_obj_get(fx,"pids");int has=(p&&p->type==JSON_ARRAY);int running=cc629_b(fx,"service_running")||has;return strdup((cc629_b(fx,"installed")&&running&&!cc629_b(fx,"service_running"))?"True":"False");}
 
-/* ---- batch630: hermes_cli gateway pure ---- */
+/* ---- batch630: slermes_cli gateway pure ---- */
 static const char *cc630_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc630_generate_systemd_unit_json @ generate_systemd_unit fx={wd,home,start,cleanup,stop_mark:str,timeout:int} */
 char *cc630_generate_systemd_unit_json(const json_t *fx){
@@ -43837,35 +43837,35 @@ char *cc630_generate_systemd_unit_json(const json_t *fx){
  const json_t*tv=json_obj_get(fx,"timeout");long long to=(tv&&tv->type==JSON_NUMBER)?(long long)tv->num_val:0;
  char *buf=(char*)malloc(8192);if(!buf)return strdup("");
  snprintf(buf,8192,
- "[Unit]\nDescription=Hermes Agent Gateway - Messaging Platform Integration\nAfter=network-online.target\nWants=network-online.target\nStartLimitIntervalSec=0\n\n[Service]\nType=simple\nExecStart=%s\nWorkingDirectory=%s\nEnvironment=\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n\nEnvironment=\"HERMES_HOME=%s\"\nEnvironment=\"HERMES_SUPERVISED_CHILD=1\"\nRestart=always\nRestartSec=5\nRestartForceExitStatus=75\nSuccessExitStatus=75\nRestartPreventExitStatus=78\nKillMode=mixed\nKillSignal=SIGTERM\nExecReload=/bin/kill -USR1 $MAINPID\nExecStop=-%s\nExecStopPost=-%s\nTimeoutStopSec=%lld\nStandardOutput=journal\nStandardError=journal\n\n[Install]\nWantedBy=default.target\n",st,wd,home,sm,cl,to);
+ "[Unit]\nDescription=Slermes Agent Gateway - Messaging Platform Integration\nAfter=network-online.target\nWants=network-online.target\nStartLimitIntervalSec=0\n\n[Service]\nType=simple\nExecStart=%s\nWorkingDirectory=%s\nEnvironment=\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n\nEnvironment=\"SLERMES_HOME=%s\"\nEnvironment=\"SLERMES_SUPERVISED_CHILD=1\"\nRestart=always\nRestartSec=5\nRestartForceExitStatus=75\nSuccessExitStatus=75\nRestartPreventExitStatus=78\nKillMode=mixed\nKillSignal=SIGTERM\nExecReload=/bin/kill -USR1 $MAINPID\nExecStop=-%s\nExecStopPost=-%s\nTimeoutStopSec=%lld\nStandardOutput=journal\nStandardError=journal\n\n[Install]\nWantedBy=default.target\n",st,wd,home,sm,cl,to);
  return buf;}
 
-/* ---- batch631: hermes_cli main pure ---- */
+/* ---- batch631: slermes_cli main pure ---- */
 
-/* ---- batch632: hermes_cli main pure ---- */
+/* ---- batch632: slermes_cli main pure ---- */
 static const char *cc632_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc632_cmd_logs_json @ cmd_logs fx={log_name:str} */
 char *cc632_cmd_logs_json(const json_t *fx){const char*s=cc632_s(json_obj_get(fx,"log_name"));return strdup(strcmp(s,"list")==0?"done":"tail");}
 /* PoP: cc632_cmd_approvals_json @ cmd_approvals fx={status:int} */
 char *cc632_cmd_approvals_json(const json_t *fx){const json_t*v=json_obj_get(fx,"status");char buf[64];snprintf(buf,sizeof buf,"%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 
-/* ---- batch633: hermes_cli main pure ---- */
+/* ---- batch633: slermes_cli main pure ---- */
 /* PoP: cc633_cmd_dashboard_json @ cmd_dashboard fx={code:int} */
 char *cc633_cmd_dashboard_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 
-/* ---- batch634: hermes_cli main pure ---- */
+/* ---- batch634: slermes_cli main pure ---- */
 static const char *cc634_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc634_cmd_auth_json @ cmd_auth fx={marker:str} */
 char *cc634_cmd_auth_json(const json_t *fx){return strdup(cc634_s(json_obj_get(fx,"marker")));}
 
-/* ---- batch635: hermes_cli main pure ---- */
+/* ---- batch635: slermes_cli main pure ---- */
 static const char *cc635_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc635_cmd_cron_json @ cmd_cron fx={marker:str} */
 char *cc635_cmd_cron_json(const json_t *fx){return strdup(cc635_s(json_obj_get(fx,"marker")));}
 /* PoP: cc635_cmd_backup_json @ cmd_backup fx={marker:str} */
 char *cc635_cmd_backup_json(const json_t *fx){return strdup(cc635_s(json_obj_get(fx,"marker")));}
 
-/* ---- batch636: hermes_cli main pure ---- */
+/* ---- batch636: slermes_cli main pure ---- */
 static const char *cc636_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc636_cmd_debug_json @ cmd_debug fx={marker:str} */
 char *cc636_cmd_debug_json(const json_t *fx){return strdup(cc636_s(json_obj_get(fx,"marker")));}
@@ -43874,7 +43874,7 @@ char *cc636_cmd_doctor_json(const json_t *fx){return strdup(cc636_s(json_obj_get
 /* PoP: cc636_cmd_dump_json @ cmd_dump fx={marker:str} */
 char *cc636_cmd_dump_json(const json_t *fx){return strdup(cc636_s(json_obj_get(fx,"marker")));}
 
-/* ---- batch637: hermes_cli main pure ---- */
+/* ---- batch637: slermes_cli main pure ---- */
 static const char *cc637_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc637_cmd_status_json @ cmd_status fx={marker:str} */
 char *cc637_cmd_status_json(const json_t *fx){return strdup(cc637_s(json_obj_get(fx,"marker")));}
@@ -43883,7 +43883,7 @@ char *cc637_cmd_kanban_json(const json_t *fx){return strdup(cc637_s(json_obj_get
 /* PoP: cc637_cmd_mcp_json @ cmd_mcp fx={marker:str} */
 char *cc637_cmd_mcp_json(const json_t *fx){return strdup(cc637_s(json_obj_get(fx,"marker")));}
 
-/* ---- batch638: hermes_cli main pure ---- */
+/* ---- batch638: slermes_cli main pure ---- */
 static const char *cc638_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc638_cmd_plugins_json @ cmd_plugins fx={marker:str} */
 char *cc638_cmd_plugins_json(const json_t *fx){return strdup(cc638_s(json_obj_get(fx,"marker")));}
@@ -43892,7 +43892,7 @@ char *cc638_cmd_setup_json(const json_t *fx){return strdup(cc638_s(json_obj_get(
 /* PoP: cc638_cmd_skin_json @ cmd_skin fx={marker:str} */
 char *cc638_cmd_skin_json(const json_t *fx){return strdup(cc638_s(json_obj_get(fx,"marker")));}
 
-/* ---- batch639: hermes_cli main pure ---- */
+/* ---- batch639: slermes_cli main pure ---- */
 static const char *cc639_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc639_cmd_webhook_json @ cmd_webhook fx={marker:str} */
 char *cc639_cmd_webhook_json(const json_t *fx){return strdup(cc639_s(json_obj_get(fx,"marker")));}
@@ -43901,7 +43901,7 @@ char *cc639_cmd_gateway_json(const json_t *fx){return strdup(cc639_s(json_obj_ge
 /* PoP: cc639_cmd_uninstall_json @ cmd_uninstall fx={gui:bool} */
 char *cc639_cmd_uninstall_json(const json_t *fx){const json_t*v=json_obj_get(fx,"gui");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"{\"k\": 1}":"done");}
 
-/* ---- batch640: hermes_cli main pure ---- */
+/* ---- batch640: slermes_cli main pure ---- */
 static const char *cc640_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc640_is_termux_env_json @ _is_termux_startup_environment fx={env:{}} */
 char *cc640_is_termux_env_json(const json_t *fx){
@@ -43911,57 +43911,57 @@ char *cc640_is_termux_env_json(const json_t *fx){
  int r=(tv[0]!=0)||(strstr(pf,"com.termux/files/usr")!=NULL)||(strncmp(pf,"/data/data/com.termux/",22)==0);
  return strdup(r?"True":"False");}
 
-/* ---- batch641: hermes_cli main pure ---- */
+/* ---- batch641: slermes_cli main pure ---- */
 
-/* ---- batch642: hermes_cli main pure ---- */
+/* ---- batch642: slermes_cli main pure ---- */
 static int cc642_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc642_mark_termux_synced_json @ _mark_termux_bundled_skills_synced fx={termux:bool} */
 char *cc642_mark_termux_synced_json(const json_t *fx){return strdup(cc642_b(fx,"termux")?"done":"done");}
 /* PoP: cc642_sync_bundled_skills_json @ _sync_bundled_skills_for_startup fx={termux:bool,needed:bool} */
 char *cc642_sync_bundled_skills_json(const json_t *fx){return strdup((cc642_b(fx,"termux")&&!cc642_b(fx,"needed"))?"False":"True");}
 
-/* ---- batch643: hermes_cli main pure ---- */
+/* ---- batch643: slermes_cli main pure ---- */
 /* PoP: cc643_clear_bytecode_cache_json @ _clear_bytecode_cache fx={removed:int} */
 char *cc643_clear_bytecode_cache_json(const json_t *fx){const json_t*v=json_obj_get(fx,"removed");char buf[64];snprintf(buf,sizeof buf,"%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc643_suppress_mouse_residue_json @ _suppress_mouse_residue_early fx={optout:bool} */
 char *cc643_suppress_mouse_residue_json(const json_t *fx){const json_t*v=json_obj_get(fx,"optout");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"done":"done");}
 
-/* ---- batch644: hermes_cli main pure ---- */
+/* ---- batch644: slermes_cli main pure ---- */
 /* PoP: cc644_web_ui_build_needed_json @ _web_ui_build_needed fx={code:int} */
 char *cc644_web_ui_build_needed_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 
-/* ---- batch645: hermes_cli main pure ---- */
+/* ---- batch645: slermes_cli main pure ---- */
 /* PoP: cc645_run_with_idle_timeout_json @ _run_with_idle_timeout fx={code:int} */
 char *cc645_run_with_idle_timeout_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc645_prepare_agent_startup_json @ _prepare_agent_startup fx={bypass:bool} */
 char *cc645_prepare_agent_startup_json(const json_t *fx){const json_t*v=json_obj_get(fx,"bypass");return strdup((v&&v->type==JSON_BOOL&&v->bool_val)?"done":"done");}
 
-/* ---- batch646: hermes_cli main pure ---- */
+/* ---- batch646: slermes_cli main pure ---- */
 /* PoP: cc646_cmd_model_json @ cmd_model fx={code:int} */
 char *cc646_cmd_model_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 
-/* ---- batch647: hermes_cli main pure ---- */
+/* ---- batch647: slermes_cli main pure ---- */
 static int cc647_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc647_try_fast_chat_launch_json @ _try_fast_chat_launch fx={disable:bool} */
 char *cc647_try_fast_chat_launch_json(const json_t *fx){return strdup(cc647_b(fx,"disable")?"False":"False");}
 /* PoP: cc647_try_fast_serve_launch_json @ _try_fast_serve_launch fx={disable:bool} */
 char *cc647_try_fast_serve_launch_json(const json_t *fx){return strdup(cc647_b(fx,"disable")?"False":"False");}
 
-/* ---- batch648: hermes_cli main pure ---- */
+/* ---- batch648: slermes_cli main pure ---- */
 static int cc648_b(const json_t *fx,const char *k){const json_t*v=json_obj_get(fx,k);return v&&v->type==JSON_BOOL&&v->bool_val;}
 /* PoP: cc648_try_termux_fast_cli_json @ _try_termux_fast_cli_launch fx={termux:bool} */
 char *cc648_try_termux_fast_cli_json(const json_t *fx){return strdup(cc648_b(fx,"termux")?"False":"False");}
 /* PoP: cc648_try_termux_fast_tui_json @ _try_termux_fast_tui_launch fx={termux:bool} */
 char *cc648_try_termux_fast_tui_json(const json_t *fx){return strdup(cc648_b(fx,"termux")?"False":"False");}
 
-/* ---- batch649: hermes_cli main pure ---- */
+/* ---- batch649: slermes_cli main pure ---- */
 static const char *cc649_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc649_cmd_completion_json @ cmd_completion fx={script:str} */
 char *cc649_cmd_completion_json(const json_t *fx){return strdup(cc649_s(json_obj_get(fx,"script")));}
 /* PoP: cc649_cmd_console_json @ cmd_console fx={marker:str} */
 char *cc649_cmd_console_json(const json_t *fx){return strdup(cc649_s(json_obj_get(fx,"marker")));}
 
-/* ---- batch650: hermes_cli main pure ---- */
+/* ---- batch650: slermes_cli main pure ---- */
 static const char *cc650_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc650_cmd_hooks_json @ cmd_hooks fx={marker:str} */
 char *cc650_cmd_hooks_json(const json_t *fx){return strdup(cc650_s(json_obj_get(fx,"marker")));}
@@ -43970,7 +43970,7 @@ char *cc650_cmd_login_json(const json_t *fx){return strdup(cc650_s(json_obj_get(
 /* PoP: cc650_cmd_logout_json @ cmd_logout fx={marker:str} */
 char *cc650_cmd_logout_json(const json_t *fx){return strdup(cc650_s(json_obj_get(fx,"marker")));}
 
-/* ---- batch651: hermes_cli main pure ---- */
+/* ---- batch651: slermes_cli main pure ---- */
 static const char *cc651_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc651_cmd_pairing_json @ cmd_pairing fx={marker:str} */
 char *cc651_cmd_pairing_json(const json_t *fx){return strdup(cc651_s(json_obj_get(fx,"marker")));}
@@ -43979,13 +43979,13 @@ char *cc651_cmd_project_json(const json_t *fx){return strdup(cc651_s(json_obj_ge
 /* PoP: cc651_cmd_verify_json @ cmd_verify fx={code:int} */
 char *cc651_cmd_verify_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 
-/* ---- batch652: hermes_cli main pure ---- */
+/* ---- batch652: slermes_cli main pure ---- */
 /* PoP: cc652_cmd_proxy_json @ cmd_proxy fx={rc:int} */
 char *cc652_cmd_proxy_json(const json_t *fx){const json_t*v=json_obj_get(fx,"rc");long long rc=(v&&v->type==JSON_NUMBER)?(long long)v->num_val:0;char buf[64];if(rc!=0)snprintf(buf,sizeof buf,"exit:%lld",rc);else snprintf(buf,sizeof buf,"done");return strdup(buf);}
 /* PoP: cc652_cmd_chat_json @ cmd_chat fx={code:int} */
 char *cc652_cmd_chat_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 
-/* ---- batch653: hermes_cli main pure ---- */
+/* ---- batch653: slermes_cli main pure ---- */
 static const char *cc653_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
 /* PoP: cc653_module_getattr_json @ __getattr__ fx={name:str} */
 char *cc653_module_getattr_json(const json_t *fx){const char*n=cc653_s(json_obj_get(fx,"name"));char buf[512];snprintf(buf,sizeof buf,"raised:AttributeError:%s",n);return strdup(buf);}
@@ -43999,15 +43999,15 @@ char *cc653_norm_base_url_json(const json_t *fx){
  for(size_t i=0;i<len;i++)if(out[i]>='A'&&out[i]<='Z')out[i]=out[i]-'A'+'a';
  return out;}
 
-/* ---- batch654: hermes_cli main pure ---- */
+/* ---- batch654: slermes_cli main pure ---- */
 
-/* ---- batch655: hermes_cli main pure ---- */
+/* ---- batch655: slermes_cli main pure ---- */
 /* PoP: cc655_main_entry_json @ main fx={code:int} */
 char *cc655_main_entry_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 /* PoP: cc655_cmd_update_json @ cmd_update fx={code:int} */
 char *cc655_cmd_update_json(const json_t *fx){const json_t*v=json_obj_get(fx,"code");char buf[64];snprintf(buf,sizeof buf,"exit:%.0f",(v&&v->type==JSON_NUMBER)?v->num_val:0);return strdup(buf);}
 
-/* ---- batch656: hermes_cli main pure ---- */
+/* ---- batch656: slermes_cli main pure ---- */
 
 /* ---- batch657: gateway platforms base pure ---- */
 static const char *cc657_s(const json_t *v){return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:"";}
@@ -44260,49 +44260,49 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch748: gateway relay adapter pure ---- */
 
-/* ---- batch749: hermes_cli auth pure ---- */
+/* ---- batch749: slermes_cli auth pure ---- */
 
-/* ---- batch750: hermes_cli auth pure ---- */
+/* ---- batch750: slermes_cli auth pure ---- */
 
-/* ---- batch751: hermes_cli auth pure ---- */
+/* ---- batch751: slermes_cli auth pure ---- */
 
-/* ---- batch752: hermes_cli auth pure ---- */
+/* ---- batch752: slermes_cli auth pure ---- */
 
-/* ---- batch753: hermes_cli auth pure ---- */
+/* ---- batch753: slermes_cli auth pure ---- */
 
-/* ---- batch754: hermes_cli auth pure ---- */
+/* ---- batch754: slermes_cli auth pure ---- */
 
-/* ---- batch755: hermes_cli auth pure ---- */
+/* ---- batch755: slermes_cli auth pure ---- */
 
-/* ---- batch756: hermes_cli auth pure ---- */
+/* ---- batch756: slermes_cli auth pure ---- */
 
-/* ---- batch757: hermes_cli auth pure ---- */
+/* ---- batch757: slermes_cli auth pure ---- */
 
-/* ---- batch758: hermes_cli auth pure ---- */
+/* ---- batch758: slermes_cli auth pure ---- */
 
-/* ---- batch759: hermes_cli auth pure ---- */
+/* ---- batch759: slermes_cli auth pure ---- */
 
-/* ---- batch760: hermes_cli auth pure ---- */
+/* ---- batch760: slermes_cli auth pure ---- */
 
-/* ---- batch761: hermes_cli auth pure ---- */
+/* ---- batch761: slermes_cli auth pure ---- */
 
-/* ---- batch762: hermes_cli auth pure ---- */
+/* ---- batch762: slermes_cli auth pure ---- */
 
-/* ---- batch763: hermes_cli auth pure ---- */
+/* ---- batch763: slermes_cli auth pure ---- */
 
-/* ---- batch764: hermes_cli auth pure ---- */
+/* ---- batch764: slermes_cli auth pure ---- */
 
-/* ---- batch765: hermes_cli auth pure ---- */
+/* ---- batch765: slermes_cli auth pure ---- */
 
-/* ---- batch766: hermes_cli auth pure ---- */
+/* ---- batch766: slermes_cli auth pure ---- */
 
-/* ---- batch767: hermes_cli auth pure ---- */
+/* ---- batch767: slermes_cli auth pure ---- */
 
-/* ---- batch768: hermes_cli auth pure ---- */
+/* ---- batch768: slermes_cli auth pure ---- */
 
-/* ---- batch769: hermes_cli auth pure ---- */
+/* ---- batch769: slermes_cli auth pure ---- */
 
-/* ---- batch770: hermes_cli auth pure ---- */
+/* ---- batch770: slermes_cli auth pure ---- */
 
 /* ---- batch771: cli pure ---- */
 
@@ -44344,127 +44344,127 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch790: cli pure ---- */
 
-/* ---- batch791: hermes_cli update_cmd pure ---- */
+/* ---- batch791: slermes_cli update_cmd pure ---- */
 
-/* ---- batch792: hermes_cli update_cmd pure ---- */
+/* ---- batch792: slermes_cli update_cmd pure ---- */
 
-/* ---- batch793: hermes_cli update_cmd pure ---- */
+/* ---- batch793: slermes_cli update_cmd pure ---- */
 
-/* ---- batch794: hermes_cli update_cmd pure ---- */
+/* ---- batch794: slermes_cli update_cmd pure ---- */
 
-/* ---- batch795: hermes_cli update_cmd pure ---- */
+/* ---- batch795: slermes_cli update_cmd pure ---- */
 
-/* ---- batch796: hermes_cli update_cmd pure ---- */
+/* ---- batch796: slermes_cli update_cmd pure ---- */
 
-/* ---- batch797: hermes_cli update_cmd pure ---- */
+/* ---- batch797: slermes_cli update_cmd pure ---- */
 
-/* ---- batch798: hermes_cli update_cmd pure ---- */
+/* ---- batch798: slermes_cli update_cmd pure ---- */
 
-/* ---- batch799: hermes_cli update_cmd pure ---- */
+/* ---- batch799: slermes_cli update_cmd pure ---- */
 
-/* ---- batch800: hermes_cli update_cmd pure ---- */
+/* ---- batch800: slermes_cli update_cmd pure ---- */
 
-/* ---- batch801: hermes_cli update_cmd pure ---- */
+/* ---- batch801: slermes_cli update_cmd pure ---- */
 
-/* ---- batch802: hermes_cli update_cmd pure ---- */
+/* ---- batch802: slermes_cli update_cmd pure ---- */
 
-/* ---- batch803: hermes_cli update_cmd pure ---- */
+/* ---- batch803: slermes_cli update_cmd pure ---- */
 
-/* ---- batch804: hermes_cli update_cmd pure ---- */
+/* ---- batch804: slermes_cli update_cmd pure ---- */
 
-/* ---- batch805: hermes_cli update_cmd pure ---- */
+/* ---- batch805: slermes_cli update_cmd pure ---- */
 
-/* ---- batch806: hermes_cli update_cmd pure ---- */
+/* ---- batch806: slermes_cli update_cmd pure ---- */
 
-/* ---- batch807: hermes_cli update_cmd pure ---- */
+/* ---- batch807: slermes_cli update_cmd pure ---- */
 
-/* ---- batch808: hermes_cli update_cmd pure ---- */
+/* ---- batch808: slermes_cli update_cmd pure ---- */
 
-/* ---- batch809: hermes_cli update_cmd pure ---- */
+/* ---- batch809: slermes_cli update_cmd pure ---- */
 
-/* ---- batch810: hermes_cli update_cmd pure ---- */
+/* ---- batch810: slermes_cli update_cmd pure ---- */
 
-/* ---- batch811: hermes_cli models pure ---- */
+/* ---- batch811: slermes_cli models pure ---- */
 
-/* ---- batch812: hermes_cli models pure ---- */
+/* ---- batch812: slermes_cli models pure ---- */
 
-/* ---- batch813: hermes_cli models pure ---- */
+/* ---- batch813: slermes_cli models pure ---- */
 
-/* ---- batch814: hermes_cli models pure ---- */
+/* ---- batch814: slermes_cli models pure ---- */
 
-/* ---- batch815: hermes_cli models pure ---- */
+/* ---- batch815: slermes_cli models pure ---- */
 
-/* ---- batch816: hermes_cli models pure ---- */
+/* ---- batch816: slermes_cli models pure ---- */
 
-/* ---- batch817: hermes_cli models pure ---- */
+/* ---- batch817: slermes_cli models pure ---- */
 
-/* ---- batch818: hermes_cli models pure ---- */
+/* ---- batch818: slermes_cli models pure ---- */
 
-/* ---- batch819: hermes_cli models pure ---- */
+/* ---- batch819: slermes_cli models pure ---- */
 
-/* ---- batch820: hermes_cli models pure ---- */
+/* ---- batch820: slermes_cli models pure ---- */
 
-/* ---- batch821: hermes_cli models pure ---- */
+/* ---- batch821: slermes_cli models pure ---- */
 
-/* ---- batch822: hermes_cli models pure ---- */
+/* ---- batch822: slermes_cli models pure ---- */
 
-/* ---- batch823: hermes_cli models pure ---- */
+/* ---- batch823: slermes_cli models pure ---- */
 
-/* ---- batch824: hermes_cli models pure ---- */
+/* ---- batch824: slermes_cli models pure ---- */
 
-/* ---- batch825: hermes_cli models pure ---- */
+/* ---- batch825: slermes_cli models pure ---- */
 
-/* ---- batch826: hermes_cli models pure ---- */
+/* ---- batch826: slermes_cli models pure ---- */
 
-/* ---- batch827: hermes_cli models pure ---- */
+/* ---- batch827: slermes_cli models pure ---- */
 
-/* ---- batch828: hermes_cli plugins pure ---- */
+/* ---- batch828: slermes_cli plugins pure ---- */
 
-/* ---- batch829: hermes_cli plugins pure ---- */
+/* ---- batch829: slermes_cli plugins pure ---- */
 
-/* ---- batch830: hermes_cli plugins pure ---- */
+/* ---- batch830: slermes_cli plugins pure ---- */
 
-/* ---- batch831: hermes_cli plugins pure ---- */
+/* ---- batch831: slermes_cli plugins pure ---- */
 
-/* ---- batch832: hermes_cli plugins pure ---- */
+/* ---- batch832: slermes_cli plugins pure ---- */
 
-/* ---- batch833: hermes_cli plugins pure ---- */
+/* ---- batch833: slermes_cli plugins pure ---- */
 
-/* ---- batch834: hermes_cli plugins pure ---- */
+/* ---- batch834: slermes_cli plugins pure ---- */
 
-/* ---- batch835: hermes_cli plugins pure ---- */
+/* ---- batch835: slermes_cli plugins pure ---- */
 
-/* ---- batch836: hermes_cli plugins pure ---- */
+/* ---- batch836: slermes_cli plugins pure ---- */
 
-/* ---- batch837: hermes_cli plugins pure ---- */
+/* ---- batch837: slermes_cli plugins pure ---- */
 
-/* ---- batch838: hermes_cli plugins pure ---- */
+/* ---- batch838: slermes_cli plugins pure ---- */
 
-/* ---- batch839: hermes_cli plugins pure ---- */
+/* ---- batch839: slermes_cli plugins pure ---- */
 
-/* ---- batch840: hermes_cli plugins pure ---- */
+/* ---- batch840: slermes_cli plugins pure ---- */
 
-/* ---- batch841: hermes_cli plugins pure ---- */
+/* ---- batch841: slermes_cli plugins pure ---- */
 
-/* ---- batch842: hermes_cli plugins pure ---- */
+/* ---- batch842: slermes_cli plugins pure ---- */
 
-/* ---- batch843: hermes_cli plugins pure ---- */
+/* ---- batch843: slermes_cli plugins pure ---- */
 
-/* ---- batch844: hermes_cli plugins pure ---- */
+/* ---- batch844: slermes_cli plugins pure ---- */
 
-/* ---- batch845: hermes_cli plugins pure ---- */
+/* ---- batch845: slermes_cli plugins pure ---- */
 
-/* ---- batch846: hermes_cli plugins pure ---- */
+/* ---- batch846: slermes_cli plugins pure ---- */
 
-/* ---- batch847: hermes_cli plugins pure ---- */
+/* ---- batch847: slermes_cli plugins pure ---- */
 
-/* ---- batch848: hermes_cli plugins pure ---- */
+/* ---- batch848: slermes_cli plugins pure ---- */
 
-/* ---- batch849: hermes_cli plugins pure ---- */
+/* ---- batch849: slermes_cli plugins pure ---- */
 
-/* ---- batch850: hermes_cli plugins pure ---- */
+/* ---- batch850: slermes_cli plugins pure ---- */
 
-/* ---- batch851: hermes_cli plugins pure ---- */
+/* ---- batch851: slermes_cli plugins pure ---- */
 
 /* ---- batch852: agent auxiliary_client pure ---- */
 
@@ -44514,47 +44514,47 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch875: agent auxiliary_client pure ---- */
 
-/* ---- batch876: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch876: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch877: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch877: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch878: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch878: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch879: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch879: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch880: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch880: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch881: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch881: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch882: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch882: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch883: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch883: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch884: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch884: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch885: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch885: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch886: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch886: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch887: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch887: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch888: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch888: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch889: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch889: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch890: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch890: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch891: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch891: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch892: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch892: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch893: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch893: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch894: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch894: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch895: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch895: slermes_cli cli_commands_mixin pure ---- */
 
-/* ---- batch896: hermes_cli cli_commands_mixin pure ---- */
+/* ---- batch896: slermes_cli cli_commands_mixin pure ---- */
 
 /* ---- batch897: tools process_registry pure ---- */
 
@@ -44630,108 +44630,108 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch933: agent memory_manager pure ---- */
 
-/* ---- batch937: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch937: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch938: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch938: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch939: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch939: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch940: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch940: slermes_cli observability relay_shared_metrics pure ---- */
 
 /* ---- 
-/* ---- batch941: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch941: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch941: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch941: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch942: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch942: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch943: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch943: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch944: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch944: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch945: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch945: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch946: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch946: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch947: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch947: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch948: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch948: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch949: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch949: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch950: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch950: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch951: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch951: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch952: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch952: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch953: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch953: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch954: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch954: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch955: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch955: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch956: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch956: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch957: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch957: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch958: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch958: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch959: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch959: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch960: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch960: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch961: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch961: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch962: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch962: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch963: hermes_cli observability relay_shared_metrics pure ---- */
+/* ---- batch963: slermes_cli observability relay_shared_metrics pure ---- */
 
-/* ---- batch964: hermes_cli profiles pure ---- */
+/* ---- batch964: slermes_cli profiles pure ---- */
 
-/* ---- batch965: hermes_cli profiles pure ---- */
+/* ---- batch965: slermes_cli profiles pure ---- */
 
-/* ---- batch966: hermes_cli profiles pure ---- */
+/* ---- batch966: slermes_cli profiles pure ---- */
 
-/* ---- batch967: hermes_cli profiles pure ---- */
+/* ---- batch967: slermes_cli profiles pure ---- */
 
-/* ---- batch968: hermes_cli profiles pure ---- */
+/* ---- batch968: slermes_cli profiles pure ---- */
 
-/* ---- batch969: hermes_cli profiles pure ---- */
+/* ---- batch969: slermes_cli profiles pure ---- */
 
-/* ---- batch970: hermes_cli profiles pure ---- */
+/* ---- batch970: slermes_cli profiles pure ---- */
 
-/* ---- batch971: hermes_cli profiles pure ---- */
+/* ---- batch971: slermes_cli profiles pure ---- */
 
-/* ---- batch972: hermes_cli profiles pure ---- */
+/* ---- batch972: slermes_cli profiles pure ---- */
 
-/* ---- batch973: hermes_cli profiles pure ---- */
+/* ---- batch973: slermes_cli profiles pure ---- */
 
-/* ---- batch974: hermes_cli profiles pure ---- */
+/* ---- batch974: slermes_cli profiles pure ---- */
 
-/* ---- batch975: hermes_cli profiles pure ---- */
+/* ---- batch975: slermes_cli profiles pure ---- */
 
-/* ---- batch976: hermes_cli profiles pure ---- */
+/* ---- batch976: slermes_cli profiles pure ---- */
 
-/* ---- batch977: hermes_cli profiles pure ---- */
+/* ---- batch977: slermes_cli profiles pure ---- */
 
-/* ---- batch978: hermes_cli profiles pure ---- */
+/* ---- batch978: slermes_cli profiles pure ---- */
 
-/* ---- batch979: hermes_cli profiles pure ---- */
+/* ---- batch979: slermes_cli profiles pure ---- */
 
-/* ---- batch980: hermes_cli profiles pure ---- */
+/* ---- batch980: slermes_cli profiles pure ---- */
 
-/* ---- batch981: hermes_cli profiles pure ---- */
+/* ---- batch981: slermes_cli profiles pure ---- */
 
-/* ---- batch982: hermes_cli profiles pure ---- */
+/* ---- batch982: slermes_cli profiles pure ---- */
 
-/* ---- batch983: hermes_cli profiles pure ---- */
+/* ---- batch983: slermes_cli profiles pure ---- */
 
-/* ---- batch984: hermes_cli profiles pure ---- */
+/* ---- batch984: slermes_cli profiles pure ---- */
 
-/* ---- batch985: hermes_cli profiles pure ---- */
+/* ---- batch985: slermes_cli profiles pure ---- */
 
-/* ---- batch986: hermes_cli profiles pure ---- */
+/* ---- batch986: slermes_cli profiles pure ---- */
 
 /* ---- batch987: gateway run pure ---- */
 
@@ -44827,97 +44827,97 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch1034: gateway run pure ---- */
 
-/* ---- batch1035: hermes state pure ---- */
+/* ---- batch1035: slermes state pure ---- */
 
-/* ---- batch1036: hermes state pure ---- */
+/* ---- batch1036: slermes state pure ---- */
 
-/* ---- batch1037: hermes state pure ---- */
+/* ---- batch1037: slermes state pure ---- */
 
-/* ---- batch1038: hermes state pure ---- */
+/* ---- batch1038: slermes state pure ---- */
 
-/* ---- batch1039: hermes state pure ---- */
+/* ---- batch1039: slermes state pure ---- */
 
-/* ---- batch1040: hermes state pure ---- */
+/* ---- batch1040: slermes state pure ---- */
 
-/* ---- batch1041: hermes state pure ---- */
+/* ---- batch1041: slermes state pure ---- */
 
-/* ---- batch1042: hermes state pure ---- */
+/* ---- batch1042: slermes state pure ---- */
 
-/* ---- batch1043: hermes state pure ---- */
+/* ---- batch1043: slermes state pure ---- */
 
-/* ---- batch1044: hermes state pure ---- */
+/* ---- batch1044: slermes state pure ---- */
 
-/* ---- batch1045: hermes state pure ---- */
+/* ---- batch1045: slermes state pure ---- */
 
-/* ---- batch1046: hermes state pure ---- */
+/* ---- batch1046: slermes state pure ---- */
 
-/* ---- batch1047: hermes state pure ---- */
+/* ---- batch1047: slermes state pure ---- */
 
-/* ---- batch1048: hermes state pure ---- */
+/* ---- batch1048: slermes state pure ---- */
 
-/* ---- batch1049: hermes state pure ---- */
+/* ---- batch1049: slermes state pure ---- */
 
-/* ---- batch1050: hermes state pure ---- */
+/* ---- batch1050: slermes state pure ---- */
 
-/* ---- batch1051: hermes state pure ---- */
+/* ---- batch1051: slermes state pure ---- */
 
-/* ---- batch1052: hermes state pure ---- */
+/* ---- batch1052: slermes state pure ---- */
 
-/* ---- batch1053: hermes state pure ---- */
+/* ---- batch1053: slermes state pure ---- */
 
-/* ---- batch1054: hermes state pure ---- */
+/* ---- batch1054: slermes state pure ---- */
 
-/* ---- batch1055: hermes state pure ---- */
+/* ---- batch1055: slermes state pure ---- */
 
-/* ---- batch1056: hermes state pure ---- */
+/* ---- batch1056: slermes state pure ---- */
 
-/* ---- batch1057: hermes state pure ---- */
+/* ---- batch1057: slermes state pure ---- */
 
-/* ---- batch1058: hermes state pure ---- */
+/* ---- batch1058: slermes state pure ---- */
 
-/* ---- batch1059: hermes state pure ---- */
+/* ---- batch1059: slermes state pure ---- */
 
-/* ---- batch1060: hermes state pure ---- */
+/* ---- batch1060: slermes state pure ---- */
 
-/* ---- batch1061: hermes state pure ---- */
+/* ---- batch1061: slermes state pure ---- */
 
-/* ---- batch1062: hermes state pure ---- */
+/* ---- batch1062: slermes state pure ---- */
 
-/* ---- batch1063: hermes state pure ---- */
+/* ---- batch1063: slermes state pure ---- */
 
-/* ---- batch1064: hermes state pure ---- */
+/* ---- batch1064: slermes state pure ---- */
 
-/* ---- batch1065: hermes state pure ---- */
+/* ---- batch1065: slermes state pure ---- */
 
-/* ---- batch1066: hermes state pure ---- */
+/* ---- batch1066: slermes state pure ---- */
 
-/* ---- batch1067: hermes state pure ---- */
+/* ---- batch1067: slermes state pure ---- */
 
-/* ---- batch1068: hermes state pure ---- */
+/* ---- batch1068: slermes state pure ---- */
 
-/* ---- batch1069: hermes state pure ---- */
+/* ---- batch1069: slermes state pure ---- */
 
-/* ---- batch1070: hermes state pure ---- */
+/* ---- batch1070: slermes state pure ---- */
 
-/* ---- batch1071: hermes state pure ---- */
+/* ---- batch1071: slermes state pure ---- */
 
-/* ---- batch1072: hermes state pure ---- */
+/* ---- batch1072: slermes state pure ---- */
 
-/* ---- batch1073: hermes state pure ---- */
+/* ---- batch1073: slermes state pure ---- */
 
-/* ---- batch1074: hermes state pure ---- */
+/* ---- batch1074: slermes state pure ---- */
 
-/* ---- batch1075: hermes state pure ---- */
+/* ---- batch1075: slermes state pure ---- */
 
-/* ---- batch1076: hermes state pure ---- */
+/* ---- batch1076: slermes state pure ---- */
 
-/* ---- batch1077: hermes state pure ---- */
+/* ---- batch1077: slermes state pure ---- */
 
-/* ---- batch1078: hermes state pure ---- */
+/* ---- batch1078: slermes state pure ---- */
 
-/* ---- batch1079: hermes state pure ---- */
+/* ---- batch1079: slermes state pure ---- */
 
-/* ---- batch1080: hermes state pure ---- */
+/* ---- batch1080: slermes state pure ---- */
 
 /* ---- batch1082: yuanbao pure ---- */
 
@@ -45081,7 +45081,7 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch1162: web server pure ---- */
 
-/* ---- batch1163: hermes_cli/web_server.py pure ---- */
+/* ---- batch1163: slermes_cli/web_server.py pure ---- */
 
 /* ---- batch1164: web server pure ---- */
 
@@ -45137,21 +45137,21 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch1190: cli main pure ---- */
 
-/* ---- batch1191: hermes_cli/main.py pure ---- */
+/* ---- batch1191: slermes_cli/main.py pure ---- */
 
-/* ---- batch1192: hermes_cli/main.py pure ---- */
+/* ---- batch1192: slermes_cli/main.py pure ---- */
 
-/* ---- batch1193: hermes_cli/main.py pure ---- */
+/* ---- batch1193: slermes_cli/main.py pure ---- */
 
-/* ---- batch1194: hermes_cli/main.py pure ---- */
+/* ---- batch1194: slermes_cli/main.py pure ---- */
 
-/* ---- batch1195: hermes_cli/main.py pure ---- */
+/* ---- batch1195: slermes_cli/main.py pure ---- */
 
-/* ---- batch1196: hermes_cli/main.py pure ---- */
+/* ---- batch1196: slermes_cli/main.py pure ---- */
 
-/* ---- batch1197: hermes_cli/main.py pure ---- */
+/* ---- batch1197: slermes_cli/main.py pure ---- */
 
-/* ---- batch1198: hermes_cli/main.py pure ---- */
+/* ---- batch1198: slermes_cli/main.py pure ---- */
 
 /* ---- batch1199: cua backend pure ---- */
 
@@ -45429,11 +45429,11 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch1336: environments local pure ---- */
 
-/* ---- batch1337: hermes_cli/models.py pure ---- */
+/* ---- batch1337: slermes_cli/models.py pure ---- */
 
-/* ---- batch1338: hermes_cli/models.py pure ---- */
+/* ---- batch1338: slermes_cli/models.py pure ---- */
 
-/* ---- batch1339: hermes_cli/models.py pure ---- */
+/* ---- batch1339: slermes_cli/models.py pure ---- */
 
 /* ---- batch1340: environments local pure ---- */
 
@@ -45441,17 +45441,17 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch1342: environments local pure ---- */
 
-/* ---- batch1343: hermes_cli/plugins.py pure ---- */
+/* ---- batch1343: slermes_cli/plugins.py pure ---- */
 
-/* ---- batch1344: hermes_cli/plugins.py pure ---- */
+/* ---- batch1344: slermes_cli/plugins.py pure ---- */
 
-/* ---- batch1345: hermes_cli/plugins.py pure ---- */
+/* ---- batch1345: slermes_cli/plugins.py pure ---- */
 
-/* ---- batch1346: hermes_cli/plugins.py pure ---- */
+/* ---- batch1346: slermes_cli/plugins.py pure ---- */
 
-/* ---- batch1347: hermes_cli/plugins.py pure ---- */
+/* ---- batch1347: slermes_cli/plugins.py pure ---- */
 
-/* ---- batch1348: hermes_cli/plugins.py pure ---- */
+/* ---- batch1348: slermes_cli/plugins.py pure ---- */
 
 /* ---- batch1349: environments local pure ---- */
 
@@ -45467,13 +45467,13 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch1355: environments local pure ---- */
 
-/* ---- batch1356: hermes_cli/update_cmd.py pure ---- */
+/* ---- batch1356: slermes_cli/update_cmd.py pure ---- */
 
-/* ---- batch1357: hermes_cli/update_cmd.py pure ---- */
+/* ---- batch1357: slermes_cli/update_cmd.py pure ---- */
 
-/* ---- batch1358: hermes_cli/update_cmd.py pure ---- */
+/* ---- batch1358: slermes_cli/update_cmd.py pure ---- */
 
-/* ---- batch1359: hermes_cli/update_cmd.py pure ---- */
+/* ---- batch1359: slermes_cli/update_cmd.py pure ---- */
 
 /* ---- batch1360: environments local pure ---- */
 

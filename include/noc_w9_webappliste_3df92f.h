@@ -1,6 +1,6 @@
 #ifndef NOC_W9_WEBAPPLISTE_3DF92F_H
 #define NOC_W9_WEBAPPLISTE_3DF92F_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of gateway/webapp_listener.py — host / URL address helpers. */
 char   *w9_webappliste_3df92f_bare_host(const char *host);

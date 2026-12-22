@@ -1,5 +1,5 @@
 /*
- * auxiliary_rate_limit_backoff.c — C home for upstream Hermes agent/auxiliary_rate_limit_backoff.py.
+ * auxiliary_rate_limit_backoff.c — C home for upstream Slermes agent/auxiliary_rate_limit_backoff.py.
  * C11 behavior port of the same-credential rate-limit ladder's wait schedule
  * (gate w25_auxiliaryr_1beb43).
  *

@@ -12,7 +12,7 @@
 #define TAKEOVER_MARKER_FILENAME   ".gateway-takeover.json"
 #define PLANNED_STOP_MARKER_FILENAME ".gateway-planned-stop.json"
 #define LOCKS_DIRNAME              "gateway-locks"
-#include "hermes_gateway_core.h"
+#include "slermes_gateway_core.h"
 #include "slermes_home.h"
 #include "json.h"
 #include "hash.h"
@@ -30,9 +30,9 @@
 #include <sys/stat.h>
 #include <sys/file.h>   /* flock */
 #include <sys/types.h>
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 
 /* ── Path builders ───────────────────────────────────────────────────── */
@@ -86,21 +86,21 @@ char *get_planned_stop_marker_path(char *buf, size_t n) {
 
 
 /* Machine-local directory for token-scoped gateway locks. Mirrors
- * _get_lock_dir(): HERMES_GATEWAY_LOCK_DIR override, else
- * $XDG_STATE_HOME/hermes/gateway-locks, else ~/.local/state/hermes/... */
+ * _get_lock_dir(): SLERMES_GATEWAY_LOCK_DIR override, else
+ * $XDG_STATE_HOME/slermes/gateway-locks, else ~/.local/state/slermes/... */
 char *get_lock_dir(char *buf, size_t n) {
-    const char *override = getenv("HERMES_GATEWAY_LOCK_DIR");
+    const char *override = getenv("SLERMES_GATEWAY_LOCK_DIR");
     if (override && override[0]) {
         snprintf(buf, n, "%s", override);
         return buf;
     }
     const char *xdg = getenv("XDG_STATE_HOME");
     if (xdg && xdg[0]) {
-        snprintf(buf, n, "%s/hermes/%s", xdg, LOCKS_DIRNAME);
+        snprintf(buf, n, "%s/slermes/%s", xdg, LOCKS_DIRNAME);
     } else {
         const char *home = getenv("HOME");
         if (!home || !home[0]) home = slermes_home_fallback();
-        snprintf(buf, n, "%s/.local/state/hermes/%s", home, LOCKS_DIRNAME);
+        snprintf(buf, n, "%s/.local/state/slermes/%s", home, LOCKS_DIRNAME);
     }
     return buf;
 }

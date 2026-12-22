@@ -2,8 +2,8 @@
  * jiter_preload.c — canonical C11 port of agent/jiter_preload.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

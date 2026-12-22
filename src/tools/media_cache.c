@@ -1,6 +1,6 @@
 /*
- * media_cache.c — Local media file cache for Hermes C.
- * Saves images/audio/video bytes to ~/.hermes/cache/<type>/ with random
+ * media_cache.c — Local media file cache for Slermes C.
+ * Saves images/audio/video bytes to ~/.slermes/cache/<type>/ with random
  * filenames. Provides cleanup of expired files.
  *
  * Port of Python gateway/platforms/base.py cache functions
@@ -8,7 +8,7 @@
  *  should_send_media_as_audio, _looks_like_image).
  */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,9 +23,9 @@
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -34,10 +34,10 @@ static const char *home_fallback_dir(const char *dotdir) {
  *  Internal helpers
  * ================================================================ */
 
-/* Get the HERMES_HOME directory path (static buffer, not thread-safe). */
-static const char *get_hermes_home_dir(void) {
+/* Get the SLERMES_HOME directory path (static buffer, not thread-safe). */
+static const char *get_slermes_home_dir(void) {
     static char buf[1024];
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (home && home[0]) {
         snprintf(buf, sizeof(buf), "%s", home);
         return buf;
@@ -49,10 +49,10 @@ static const char *get_hermes_home_dir(void) {
     }
     home = getenv("HOME");
     if (home && home[0]) {
-        snprintf(buf, sizeof(buf), "%s/.hermes", home);
+        snprintf(buf, sizeof(buf), "%s/.slermes", home);
         return buf;
     }
-    return home_fallback_dir(".hermes");
+    return home_fallback_dir(".slermes");
 }
 
 /* Ensure a directory exists (mkdir -p equivalent for single level). */
@@ -140,14 +140,14 @@ char *media_cache_save(const char *type, const unsigned char *data, size_t data_
     if (is_image && !looks_like_image(data, data_len))
         return NULL;
 
-    /* Build cache directory path: HERMES_HOME/cache/<type>/ */
+    /* Build cache directory path: SLERMES_HOME/cache/<type>/ */
     char dir[1024];
-    snprintf(dir, sizeof(dir), "%s/cache/%s", get_hermes_home_dir(), type);
+    snprintf(dir, sizeof(dir), "%s/cache/%s", get_slermes_home_dir(), type);
     if (!ensure_dir(dir)) return NULL;
 
     /* Ensure parent "cache" directory exists too */
     char cache_dir[1024];
-    snprintf(cache_dir, sizeof(cache_dir), "%s/cache", get_hermes_home_dir());
+    snprintf(cache_dir, sizeof(cache_dir), "%s/cache", get_slermes_home_dir());
     ensure_dir(cache_dir);
     if (!ensure_dir(dir)) return NULL;
 
@@ -184,7 +184,7 @@ int media_cache_cleanup(const char *type, int max_age_hours) {
     if (!type || !*type || max_age_hours <= 0) return 0;
 
     char dir[1024];
-    snprintf(dir, sizeof(dir), "%s/cache/%s", get_hermes_home_dir(), type);
+    snprintf(dir, sizeof(dir), "%s/cache/%s", get_slermes_home_dir(), type);
 
     struct stat dir_stat;
     if (stat(dir, &dir_stat) != 0 || !S_ISDIR(dir_stat.st_mode))

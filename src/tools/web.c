@@ -1,5 +1,5 @@
 /*
- * web.c — Web tools for Hermes C.
+ * web.c — Web tools for Slermes C.
  * HTTP GET requests via libcurl or raw sockets.
  * Web search interface (uses http client).
  */
@@ -7,13 +7,13 @@
 
 /* PoP: web tools (port of tools/web_tools) */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_tool_config.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_tool_config.h"
 #include "base64.h"
-#include "hermes_url_safety.h"
+#include "slermes_url_safety.h"
 #include "html.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -1008,7 +1008,7 @@ static char *web_extract_delegate(const char *url, const char *extract_prompt, i
     struct stat st;
     if (stat(script_path, &st) != 0) {
         snprintf(script_path, sizeof(script_path),
-                 "%s/.hermes/scripts/web_extract_delegate.py", home);
+                 "%s/.slermes/scripts/web_extract_delegate.py", home);
     }
 
     /* Build JSON input for the delegate */

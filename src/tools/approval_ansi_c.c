@@ -1,5 +1,5 @@
 /*
- * approval_ansi_c.c — faithful C11 port of upstream Hermes tools/approval_ansi_c.py.
+ * approval_ansi_c.c — faithful C11 port of upstream Slermes tools/approval_ansi_c.py.
  * PoP: w8_approvalans_fc15b6_expand @ tools/approval_ansi_c.py:expand_ansi_c_quotes
  * PoP: w8_approvalans_fc15b6_span_end @ tools/approval_ansi_c.py:_ansi_c_span_end
  * PoP: w8_approvalans_fc15b6_is_shell_comment_start @ tools/approval_ansi_c.py:_is_shell_comment_start

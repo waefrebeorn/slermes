@@ -3,7 +3,7 @@
  *
  * Routing contract:
  * - Feature off ⇒ legacy, untouched; fallback() exactly once.
- * - No server-bound identity ⇒ legacy (generic Hermes callers keep their
+ * - No server-bound identity ⇒ legacy (generic Slermes callers keep their
  *   backend).
  * - Bound identity ⇒ authoritative extension lane: missing/ambiguous scope,
  *   disconnect, or capability mismatch fail closed.
@@ -58,11 +58,11 @@ int bcr_extension_controller_available(const char *action)
     if (!action) return 0;
     if (!bcb_browser_control_enabled(NULL))
         return 0;
-    const char *session_id = bcr_session_env("HERMES_SESSION_ID");
+    const char *session_id = bcr_session_env("SLERMES_SESSION_ID");
     const char *principal_id =
-        bcr_session_env("HERMES_BROWSER_CONTROL_PRINCIPAL");
+        bcr_session_env("SLERMES_BROWSER_CONTROL_PRINCIPAL");
     const char *family =
-        bcr_session_env("HERMES_BROWSER_CONTROL_TRANSPORT_FAMILY");
+        bcr_session_env("SLERMES_BROWSER_CONTROL_TRANSPORT_FAMILY");
     /* `or None`: blank env values read as missing */
     if (!session_id || !session_id[0] || !principal_id || !principal_id[0] ||
         !family || !family[0])
@@ -186,12 +186,12 @@ bcr_route_result_t bcr_routed_browser_handler(
         tool_call_id = resolved_call_id;
     }
     if (!session_id || !session_id[0])
-        session_id = bcr_session_env("HERMES_SESSION_ID");
+        session_id = bcr_session_env("SLERMES_SESSION_ID");
     if (!principal_id || !principal_id[0])
-        principal_id = bcr_session_env("HERMES_BROWSER_CONTROL_PRINCIPAL");
+        principal_id = bcr_session_env("SLERMES_BROWSER_CONTROL_PRINCIPAL");
     if (!transport_family || !transport_family[0])
         transport_family =
-            bcr_session_env("HERMES_BROWSER_CONTROL_TRANSPORT_FAMILY");
+            bcr_session_env("SLERMES_BROWSER_CONTROL_TRANSPORT_FAMILY");
 
     bcr_route_result_t rc = bcr_route_browser_tool(
         action, args_json, fallback, fallback_ctx, &bcr_broker, 1,

@@ -3,7 +3,7 @@
  *
  * Port of Python tools/environments/file_sync.py.
  * Core functions: collect files, build commands, transactional upload, and
- * a real sync_back (pull a remote .hermes/ tar, diff against pushed SHA-256
+ * a real sync_back (pull a remote .slermes/ tar, diff against pushed SHA-256
  * hashes, apply only changed, non-upload-only files).
  *
  * sync_back reuses the same shell `tar` transport the backends already use
@@ -27,29 +27,29 @@
 /* ── Internal helpers ────────────────────────────────────────────── */
 
 static pthread_once_t g_home_once = PTHREAD_ONCE_INIT;
-static char g_hermes_home[1024] = "";
+static char g_slermes_home[1024] = "";
 
 static void default_home(void) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (home && home[0])
-        snprintf(g_hermes_home, sizeof(g_hermes_home), "%s", home);
+        snprintf(g_slermes_home, sizeof(g_slermes_home), "%s", home);
     else {
         const char *user = getenv("HOME");
         if (user)
-            snprintf(g_hermes_home, sizeof(g_hermes_home), "%s/.hermes", user);
+            snprintf(g_slermes_home, sizeof(g_slermes_home), "%s/.slermes", user);
         else
-            snprintf(g_hermes_home, sizeof(g_hermes_home), "/root/.hermes");
+            snprintf(g_slermes_home, sizeof(g_slermes_home), "/root/.slermes");
     }
 }
 
 void file_sync_set_home(const char *home) {
     if (home)
-        snprintf(g_hermes_home, sizeof(g_hermes_home), "%s", home);
+        snprintf(g_slermes_home, sizeof(g_slermes_home), "%s", home);
 }
 
 static const char *get_home(void) {
     pthread_once(&g_home_once, default_home);
-    return g_hermes_home;
+    return g_slermes_home;
 }
 
 /* ── File list management ────────────────────────────────────────── */
@@ -106,7 +106,7 @@ static bool collect_dir(file_sync_list_t *list, const char *host_dir,
 
 /* ── Collect credential files ────────────────────────────────────── */
 
-static void collect_credentials(file_sync_list_t *list, const char *hermes_home,
+static void collect_credentials(file_sync_list_t *list, const char *slermes_home,
                                 const char *container_base) {
     const char *cred_dirs[] = {
         "credentials",
@@ -116,10 +116,10 @@ static void collect_credentials(file_sync_list_t *list, const char *hermes_home,
 
     char cred_path[1024];
     for (int i = 0; cred_dirs[i]; i++) {
-        (void)snprintf(cred_path, sizeof(cred_path), "%s/%s", hermes_home, cred_dirs[i]);
+        (void)snprintf(cred_path, sizeof(cred_path), "%s/%s", slermes_home, cred_dirs[i]);
         struct stat st;
         if (stat(cred_path, &st) == 0 && S_ISDIR(st.st_mode)) {
-            collect_dir(list, cred_path, container_base, hermes_home);
+            collect_dir(list, cred_path, container_base, slermes_home);
         }
     }
 
@@ -130,7 +130,7 @@ static void collect_credentials(file_sync_list_t *list, const char *hermes_home,
     };
     for (int i = 0; top_files[i]; i++) {
         char host_path[1024], remote_path[1024];
-        snprintf(host_path, sizeof(host_path), "%s/%s", hermes_home, top_files[i]);
+        snprintf(host_path, sizeof(host_path), "%s/%s", slermes_home, top_files[i]);
         struct stat st;
         if (stat(host_path, &st) == 0 && S_ISREG(st.st_mode)) {
             snprintf(remote_path, sizeof(remote_path), "%s/%s",
@@ -147,7 +147,7 @@ file_sync_list_t *file_sync_collect(const char *container_base) {
     if (!list) return NULL;
 
     const char *home = get_home();
-    const char *cb = container_base && container_base[0] ? container_base : "/root/.hermes";
+    const char *cb = container_base && container_base[0] ? container_base : "/root/.slermes";
 
     collect_credentials(list, home, cb);
 
@@ -590,9 +590,9 @@ int file_sync_manager_sync_transaction(file_sync_manager_t *m, int force) {
  * (the upload cycle's teardown pull). The Python version is a thin wrapper over
  * sync_back; the C version reuses the same implementation. */
 int file_sync_manager_sync_back_transaction(file_sync_manager_t *m,
-                                              const char *hermes_home) {
+                                              const char *slermes_home) {
     if (!m) return -1;
-    return file_sync_manager_sync_back(m, hermes_home);
+    return file_sync_manager_sync_back(m, slermes_home);
 }
 
 void file_sync_manager_add_upload_only(file_sync_manager_t *m,
@@ -740,11 +740,11 @@ static void mkdir_p(const char *path) {
 }
 
 int file_sync_manager_sync_back(file_sync_manager_t *m,
-                                 const char *hermes_home) {
+                                 const char *slermes_home) {
     if (!m || !m->download_fn) return -1;
     if (m->map_count == 0) return 0; /* nothing pushed yet; skip */
 
-    const char *home = hermes_home && hermes_home[0] ? hermes_home : get_home();
+    const char *home = slermes_home && slermes_home[0] ? slermes_home : get_home();
 
     /* Download tar into a temp file. */
     char tmpl[FILE_SYNC_PATH_MAX];

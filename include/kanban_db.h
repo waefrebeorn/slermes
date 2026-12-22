@@ -1,5 +1,5 @@
 /*
- * kanban_db.h — Slermes C11 engine for hermes_cli/kanban_db.py
+ * kanban_db.h — Slermes C11 engine for slermes_cli/kanban_db.py
  *
  * This is the SOLE shared header for the kanban_db port. It is deliberately
  * NOT a god header: it forward-declares the opaque model structs and exposes
@@ -15,11 +15,11 @@
  *     (kanban_db_path, kanban_home, board_dir, normalize_board_slug,
  *      board_exists, kanban_board_exists, to_epoch, relative_age,
  *      error_fingerprint, looks_like_path, is_windows_batch_shim, ...)
- *   - src/hermes_cli/sqlite_util.{c,h} (add_column_if_missing, write_txn)
+ *   - src/slermes_cli/sqlite_util.{c,h} (add_column_if_missing, write_txn)
  *   - lib/libdb/sqlite3.c (bundled SQLite)
- *   - lib/libjson via hermes_json.h (json_t shim)
+ *   - lib/libjson via slermes_json.h (json_t shim)
  *
- * PoP: exact port. Semantic source of truth = hermes_cli/kanban_db.py.
+ * PoP: exact port. Semantic source of truth = slermes_cli/kanban_db.py.
  */
 
 #ifndef SLERMES_KANBAN_DB_H
@@ -29,7 +29,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -85,7 +85,7 @@ void kdb_event_free(kanban_event_t *e);
  * ========================================================================= */
 
 /* Deterministic wall-clock helper. Returns epoch seconds. When the env var
- * HERMES_KANBAN_NOW is set to an integer, that value is returned for the life
+ * SLERMES_KANBAN_NOW is set to an integer, that value is returned for the life
  * of the process (used by the contract oracle so time-based stats compare
  * byte-for-byte). Otherwise returns the real time(NULL). */
 long kdb_now(void);
@@ -158,7 +158,7 @@ long        kdb_run_ended_at(const kanban_run_t *r);
 const char *kdb_comment_author(const kanban_comment_t *c);
 const char *kdb_comment_body(const kanban_comment_t *c);
 long        kdb_comment_created_at(const kanban_comment_t *c);
-/* PoP: kdb_comment_id @ hermes_cli/kanban_db.py:Comment.id */
+/* PoP: kdb_comment_id @ slermes_cli/kanban_db.py:Comment.id */
 long        kdb_comment_id(const kanban_comment_t *c);
 
 /* Attachment */
@@ -321,8 +321,8 @@ char **kdb_list_profiles_on_disk(void);
 void   kdb_strv_free(char **v);
 /* True when an sqlite error message denotes a lock/busy contention. */
 int  kdb_is_busy_error(const char *msg);
-/* Canonical absolute path for a resolved Hermes shim (expands ~, cwd). */
-char *kdb_absolute_hermes_path(const char *path);
+/* Canonical absolute path for a resolved Slermes shim (expands ~, cwd). */
+char *kdb_absolute_slermes_path(const char *path);
 /* Candidate executable names for an unqualified command (NULL-term, free w/ kdb_strv_free). */
 char **kdb_path_search_names(const char *command);
 /* Resolve a bare command from PATH, skipping empty/"." entries. Returns malloc'd path or NULL. */
@@ -578,7 +578,7 @@ void kdb_strv_free(char **list);
 char *kdb_scan_prose_for_phantom_ids(sqlite3 *conn, const char *text);
 
 /* True iff `path` is a STRICT descendant of a kanban-managed scratch root
- * (workspaces/, per-board workspaces/, or the HERMES_KANBAN_WORKSPACES_ROOT
+ * (workspaces/, per-board workspaces/, or the SLERMES_KANBAN_WORKSPACES_ROOT
  * override). Refuses paths equal to a root or outside managed storage. */
 int  kdb_is_managed_scratch_path(const char *path);
 
@@ -602,7 +602,7 @@ int  kdb_has_spawnable_review(sqlite3 *conn);
  * Worker / dispatcher surface  (kanban_workers.c)
  *
  * Faithful port of the worker lifecycle + dispatcher engine from
- * hermes_cli/kanban_db.py: zombie reaping, cross-process init flock,
+ * slermes_cli/kanban_db.py: zombie reaping, cross-process init flock,
  * single-writer dispatch flock, crashed/stale runtime enforcement,
  * respawn guard, fire-and-forget spawn, the dispatch tick, the long-lived
  * daemon, and the worker-context builder.
@@ -674,7 +674,7 @@ kdb_dispatch_result_t *kdb_dispatch_once(sqlite3 *conn,
                                           const char *default_assignee,
                                           int max_in_progress_per_profile);
 
-/* Fire-and-forget `hermes -p <profile> chat -q "work kanban task <id>"`.
+/* Fire-and-forget `slermes -p <profile> chat -q "work kanban task <id>"`.
  * Returns the spawned child PID (or -1 on failure). */
 long kdb_default_spawn(sqlite3 *conn, const char *task_id,
                         const char *workspace, const char *board);
@@ -800,6 +800,6 @@ long kdb_configured_max_in_progress(void);
 
 /* count_running_tasks_other_boards — total running tasks across every board
  * EXCEPT `board` (NULL = current board). Boards matched by resolved DB path,
- * so a HERMES_KANBAN_DB override that pins every board to one file yields 0.
+ * so a SLERMES_KANBAN_DB override that pins every board to one file yields 0.
  * Fails open per board. */
 int kdb_count_running_tasks_other_boards(const char *board);

@@ -1,6 +1,6 @@
 /*
  * noc_w28_files_ee43ed_p1.h - C surface for the PATH SCOPING & SANITISATION
- * partition of upstream hermes_cli/web_routers/files.py (gate
+ * partition of upstream slermes_cli/web_routers/files.py (gate
  * w28_files_ee43ed_p1).
  *
  * What a request path may NAME, before any byte moves: the credential
@@ -15,7 +15,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

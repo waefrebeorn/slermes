@@ -1,9 +1,9 @@
 #ifndef NOC_W16_CLIINLINE_FA1B6A_H
 #define NOC_W16_CLIINLINE_FA1B6A_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream hermes_cli/cli_inline_images.py.
+/* C home for upstream slermes_cli/cli_inline_images.py.
  * Scrollback-safe inline image row rendering. */
 
 /* _zero_width(seq) -> "\x01" + seq + "\x02" (as a JSON string) */

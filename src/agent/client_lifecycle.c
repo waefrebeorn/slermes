@@ -1,5 +1,5 @@
 /*
- * client_lifecycle.c — C port of upstream Hermes agent/client_lifecycle.py.
+ * client_lifecycle.c — C port of upstream Slermes agent/client_lifecycle.py.
  *
  * PoP: w8_clientlifec_20bd72_valid_credential_pair @ agent/client_lifecycle.py:_valid_credential_pair
  * PoP: w8_clientlifec_20bd72_reset_slot @ agent/client_lifecycle.py:_reset_slot
@@ -11,7 +11,7 @@
  * Collaborators (getattr sources, Mock detection) are injected from fixtures.
  */
 #include "noc_w8_clientlifec_20bd72.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,4 +1,4 @@
-/* port_auth.h -- pure helpers ported from hermes_cli/auth.py. */
+/* port_auth.h -- pure helpers ported from slermes_cli/auth.py. */
 #ifndef PORT_AUTH_H
 #define PORT_AUTH_H
 

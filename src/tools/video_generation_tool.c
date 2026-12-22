@@ -6,8 +6,8 @@
  * The tool itself is intentionally backend-agnostic and ships no in-tree provider.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -16,7 +16,7 @@
  * here. Return NULL honestly (callers handle "no provider" with a missing-
  * provider error). */
 void *cli_tools_video_generation_tool__resolve_active_provider(void) {
-    hermes_log(LOG_DEBUG, "video_gen", "_resolve_active_provider: provider registry not ported to C");
+    slermes_log(LOG_DEBUG, "video_gen", "_resolve_active_provider: provider registry not ported to C");
     return NULL;
 }
 
@@ -40,11 +40,11 @@ json_node_t* cli_tools_video_generation_tool__read_video_gen_section(void) {
      */
     json_node_t *section = json_new_object();
     if (!section) {
-        hermes_log(LOG_WARNING, "video_gen", "_read_video_gen_section: failed to create JSON object");
+        slermes_log(LOG_WARNING, "video_gen", "_read_video_gen_section: failed to create JSON object");
         return json_new_object();
     }
-    hermes_log(LOG_DEBUG, "video_gen", "_read_video_gen_section: reading video_gen config section");
-    /* Config is loaded by hermes_config_load; this function builds the JSON
+    slermes_log(LOG_DEBUG, "video_gen", "_read_video_gen_section: reading video_gen config section");
+    /* Config is loaded by slermes_config_load; this function builds the JSON
      * representation for the video_gen config section. */
     json_object_set(section, "provider", json_new_null());
     json_object_set(section, "model", json_new_null());
@@ -66,7 +66,7 @@ const char* cli_tools_video_generation_tool__read_configured_video_provider(char
         if (provider && strlen(provider) > 0 && strlen(provider) < bufsz) {
             strncpy(buf, provider, bufsz - 1);
             buf[bufsz - 1] = '\0';
-            hermes_log(LOG_DEBUG, "video_gen", "_read_configured_video_provider: %s", buf);
+            slermes_log(LOG_DEBUG, "video_gen", "_read_configured_video_provider: %s", buf);
         } else {
             provider = NULL;
         }
@@ -88,7 +88,7 @@ const char* cli_tools_video_generation_tool__read_configured_video_model(char *b
         if (model && strlen(model) > 0 && strlen(model) < bufsz) {
             strncpy(buf, model, bufsz - 1);
             buf[bufsz - 1] = '\0';
-            hermes_log(LOG_DEBUG, "video_gen", "_read_configured_video_model: %s", buf);
+            slermes_log(LOG_DEBUG, "video_gen", "_read_configured_video_model: %s", buf);
         } else {
             model = NULL;
         }
@@ -107,10 +107,10 @@ int cli_tools_video_generation_tool_check_video_generation_requirements(void) {
     const char *configured = cli_tools_video_generation_tool__read_configured_video_provider(
         provider_buf, sizeof(provider_buf));
     if (!configured || !configured[0]) {
-        hermes_log(LOG_DEBUG, "video_gen", "check_requirements: no provider configured");
+        slermes_log(LOG_DEBUG, "video_gen", "check_requirements: no provider configured");
         return 0;
     }
-    hermes_log(LOG_DEBUG, "video_gen", "check_requirements: provider=%s available=1", configured);
+    slermes_log(LOG_DEBUG, "video_gen", "check_requirements: provider=%s available=1", configured);
     return 1;
 }
 
@@ -129,18 +129,18 @@ json_node_t* cli_tools_video_generation_tool__missing_provider_error(const char 
         char msg[512];
         snprintf(msg, sizeof(msg),
             "video_gen.provider='%s' is set but no plugin registered that name. "
-            "Run `hermes plugins list` to see installed video gen backends, or "
-            "`hermes tools` → Video Generation to pick one.", configured);
+            "Run `slermes plugins list` to see installed video gen backends, or "
+            "`slermes tools` → Video Generation to pick one.", configured);
         json_object_set(err, "error", json_new_string(msg));
         json_object_set(err, "error_type", json_new_string("provider_not_registered"));
         json_object_set(err, "provider", json_new_string(configured));
-        hermes_log(LOG_WARNING, "video_gen", "_missing_provider_error: provider=%s not registered", configured);
+        slermes_log(LOG_WARNING, "video_gen", "_missing_provider_error: provider=%s not registered", configured);
     } else {
         json_object_set(err, "error",
-            json_new_string("No video generation backend is configured. Run `hermes tools` → Video Generation to enable one (xAI, FAL, or Google Veo)."));
+            json_new_string("No video generation backend is configured. Run `slermes tools` → Video Generation to enable one (xAI, FAL, or Google Veo)."));
         json_object_set(err, "error_type", json_new_string("no_provider_configured"));
         json_object_set(err, "provider", json_new_string(""));
-        hermes_log(LOG_WARNING, "video_gen", "_missing_provider_error: no provider configured");
+        slermes_log(LOG_WARNING, "video_gen", "_missing_provider_error: no provider configured");
     }
     json_object_set(err, "model", json_new_string(""));
     json_object_set(err, "prompt", json_new_string(""));
@@ -238,7 +238,7 @@ json_node_t* cli_tools_video_generation_tool__handle_video_generate(json_node_t 
         }
         return err;
     }
-    hermes_log(LOG_INFO, "video_gen", "_handle_video_generate: prompt=%.60s...", prompt);
+    slermes_log(LOG_INFO, "video_gen", "_handle_video_generate: prompt=%.60s...", prompt);
     /* Resolve the configured video-gen provider. In this C port the provider
      * registry is not implemented, so _resolve_active_provider returns NULL and
      * we report "no provider" honestly below. If a non-NULL provider were
@@ -301,7 +301,7 @@ json_node_t* cli_tools_video_generation_tool__format_model_caveats(json_node_t *
             "this model is text-to-video only - image_url is not supported"));
     }
     (void)backend_caps;
-    hermes_log(LOG_DEBUG, "video_gen", "_format_model_caveats: %d caveat(s)", json_array_count(caveats));
+    slermes_log(LOG_DEBUG, "video_gen", "_format_model_caveats: %d caveat(s)", json_array_count(caveats));
     return caveats;
 }
 
@@ -324,13 +324,13 @@ json_node_t* cli_tools_video_generation_tool__build_dynamic_video_schema(void) {
         json_object_set(schema, "description", json_new_string(generic_desc));
         json_object_set(schema, "warning", json_new_string(
             "No video backend is configured. Calls will return an error "
-            "until the user picks one via `hermes tools` -> Video Generation."));
-        hermes_log(LOG_DEBUG, "video_gen", "_build_dynamic_schema: no provider, using generic desc");
+            "until the user picks one via `slermes tools` -> Video Generation."));
+        slermes_log(LOG_DEBUG, "video_gen", "_build_dynamic_schema: no provider, using generic desc");
     } else {
         json_object_set(schema, "description", json_new_string(generic_desc));
         json_object_set(schema, "active_backend", json_new_string(configured));
         json_object_set(schema, "status", json_new_string("configured"));
-        hermes_log(LOG_DEBUG, "video_gen", "_build_dynamic_schema: backend=%s", configured);
+        slermes_log(LOG_DEBUG, "video_gen", "_build_dynamic_schema: backend=%s", configured);
     }
     return schema;
 }

@@ -8,7 +8,7 @@
  *
  */
 
-#include "hermes_delegation_context.h"
+#include "slermes_delegation_context.h"
 #include "kanban_db.h"
 
 #include <stdlib.h>
@@ -17,7 +17,7 @@
 #include <pthread.h>
 
 /* POSIX provides `environ`; declared here for callers that include only
- * hermes_delegation_context.h without pulling in <unistd.h>. */
+ * slermes_delegation_context.h without pulling in <unistd.h>. */
 extern char **environ;
 
 /* ------------------------------------------------------------------ */
@@ -120,10 +120,10 @@ bool explicit_board_intent_is_pinned(void)
 {
     if (is_delegated_child_context())
         return true;
-    const char *marker = getenv("HERMES_DELEGATED_CHILD_CONTEXT");
+    const char *marker = getenv("SLERMES_DELEGATED_CHILD_CONTEXT");
     if (marker && *marker)
         return true;
-    const char *task = getenv("HERMES_KANBAN_TASK");
+    const char *task = getenv("SLERMES_KANBAN_TASK");
     if (task) {
         while (*task == ' ' || *task == '\t' || *task == '\n' || *task == '\r')
             task++;
@@ -141,7 +141,7 @@ const char *owned_kanban_task(void)
     static char task[4096];
     task[0] = '\0';
     if (!delegation_context_is_dispatcher_owned_worker()) return task;
-    const char *v = getenv("HERMES_KANBAN_TASK");
+    const char *v = getenv("SLERMES_KANBAN_TASK");
     if (!v) return task;
     while (*v == ' ' || *v == '\t' || *v == '\n' || *v == '\r') v++;
     size_t n = strlen(v);
@@ -226,11 +226,11 @@ static char *dc_resolve(const char *p)
 bool kanban_path_is_fenced(const char *path)
 {
     if (is_delegated_child_context()) return true;
-    const char *marker = getenv("HERMES_DELEGATED_CHILD_CONTEXT");
+    const char *marker = getenv("SLERMES_DELEGATED_CHILD_CONTEXT");
     if (!marker || !*marker) return false;
     if (!strcmp(marker, "1")) return true;
     char *target = dc_resolve(path);
-    const char *pin = getenv("HERMES_KANBAN_DB");
+    const char *pin = getenv("SLERMES_KANBAN_DB");
     if (pin && *pin) {
         while (*pin == ' ' || *pin == '\t' || *pin == '\n' || *pin == '\r') pin++;
         if (*pin) {
@@ -254,7 +254,7 @@ bool kanban_path_is_fenced(const char *path)
 bool is_delegated_child_process_context(void)
 {
     if (is_delegated_child_context()) return true;
-    const char *m = getenv("HERMES_DELEGATED_CHILD_CONTEXT");
+    const char *m = getenv("SLERMES_DELEGATED_CHILD_CONTEXT");
     return (m && *m) ? true : false;
 }
 
@@ -264,13 +264,13 @@ char **scrub_kanban_env(char **env)
     if (!env) return NULL;
 
     static const char *KANBAN_KEYS[] = {
-        "HERMES_KANBAN_TASK",
-        "HERMES_KANBAN_RUN_ID",
-        "HERMES_KANBAN_WORKSPACE",
-        "HERMES_KANBAN_WORKSPACES_ROOT",
-        "HERMES_KANBAN_CLAIM_LOCK",
-        "HERMES_KANBAN_BOARD",
-        "HERMES_KANBAN_DB",
+        "SLERMES_KANBAN_TASK",
+        "SLERMES_KANBAN_RUN_ID",
+        "SLERMES_KANBAN_WORKSPACE",
+        "SLERMES_KANBAN_WORKSPACES_ROOT",
+        "SLERMES_KANBAN_CLAIM_LOCK",
+        "SLERMES_KANBAN_BOARD",
+        "SLERMES_KANBAN_DB",
         NULL
     };
 
@@ -300,7 +300,7 @@ char **scrub_kanban_env(char **env)
     }
 
     /* Add lineage marker */
-    dc_env_push(&ctx, "HERMES_DELEGATED_CHILD_CONTEXT=1");
+    dc_env_push(&ctx, "SLERMES_DELEGATED_CHILD_CONTEXT=1");
 
     /* NULL-terminate */
     if (ctx.count < ctx.cap) ctx.env[ctx.count] = NULL;
@@ -353,7 +353,7 @@ void delegation_context_exit_non_dispatcher_owned(void)
 }
 
 /* PoP: is_dispatcher_owned_worker_context @ agent/delegation_context.py
- * The single predicate every HERMES_KANBAN_* identity gate uses before
+ * The single predicate every SLERMES_KANBAN_* identity gate uses before
  * trusting those vars. False for delegate_task children and for cron jobs
  * fired in-process from a worker. */
 bool delegation_context_is_dispatcher_owned_worker(void)
@@ -363,7 +363,7 @@ bool delegation_context_is_dispatcher_owned_worker(void)
 }
 
 /* PoP: exit_non_dispatcher_owned_context @ agent/delegation_context.py:exit_non_dispatcher_owned_context */
-void hermes_agent_delegation_context_exit_non_dispatcher_owned_context(void *token) {
+void slermes_agent_delegation_context_exit_non_dispatcher_owned_context(void *token) {
     /* Python: _NON_DISPATCHER_OWNED_CONTEXT.reset(token) */
     (void)token;
 }

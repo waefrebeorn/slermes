@@ -1,7 +1,7 @@
 #ifndef NOC_W16_STATUSINLI_06DC54_H
 #define NOC_W16_STATUSINLI_06DC54_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C home for upstream gateway/status_inline_source.py.
  * Value-aware interpreter-argv walk for inline (-c) source detection. */

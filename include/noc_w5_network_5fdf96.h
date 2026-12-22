@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/* C home for upstream Hermes pm/network.py (gate w5_network_5fdf96).
+/* C home for upstream Slermes pm/network.py (gate w5_network_5fdf96).
  * Exception classification, CDN-firewall explanation, and Retry-After backoff
  * are ported; the retry loop / wait / real I/O stay in Python. An exception is
  * described by a small tagged struct instead of a live Python exception. */

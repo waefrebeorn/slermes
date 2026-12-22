@@ -1,6 +1,6 @@
 #ifndef NOC_W6_DISCORDTOOL_3EF112_H
 #define NOC_W6_DISCORDTOOL_3EF112_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

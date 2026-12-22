@@ -6,8 +6,8 @@
  * Also provides base64url (URL-safe variant) for JWT/URI contexts.
  */
 
-#ifndef HERMES_BASE64_H
-#define HERMES_BASE64_H
+#ifndef SLERMES_BASE64_H
+#define SLERMES_BASE64_H
 
 #include <stddef.h>
 #include <stdbool.h>
@@ -52,4 +52,4 @@ bool base64_is_valid(const char *encoded);
 }
 #endif
 
-#endif /* HERMES_BASE64_H */
+#endif /* SLERMES_BASE64_H */

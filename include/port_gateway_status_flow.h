@@ -58,7 +58,7 @@
  *   handle.close           handle.close()                  args{handle}
  *   profile_name_for_home  profile_name_for_home(profile_home) args{profile_home}
  *   profile_name_for_home_priv _profile_name_for_home(home) args{profile_home}
- *   same_hermes_home       _same_hermes_home(left,right)   args{left,right}
+ *   same_slermes_home       _same_slermes_home(left,right)   args{left,right}
  *   shared_listener_mirror_platforms shared_listener_mirror_platforms(runtime,profile) args{runtime?,profile}
  *   normalize_updated_at   normalize_updated_at(value)     args{value?}
  *   getpid                 os.getpid()                     args{}
@@ -69,9 +69,9 @@
  *   owner.serves           host_attach owner.serves(name)  args{name}
  *   host_gateway_topology  gateway.host_topology.host_gateway_topology() args{}
  *   topology.serves        topology.serves(name)           args{name}
- *   named_profile_served_by_running_multiplexer hermes_cli.gateway....(name) args{name}
- *   live_default_gateway_pid hermes_cli.gateway_multiplex_served.live_default_gateway_pid() args{}
- *   get_default_hermes_root hermes_constants.get_default_hermes_root() args{}
+ *   named_profile_served_by_running_multiplexer slermes_cli.gateway....(name) args{name}
+ *   live_default_gateway_pid slermes_cli.gateway_multiplex_served.live_default_gateway_pid() args{}
+ *   get_default_slermes_root slermes_constants.get_default_slermes_root() args{}
  *   get_runtime_status_writer _get_runtime_status_writer() args{}
  *   writer.submit          writer.submit(path,payload)     args{path,payload}
  *   emit_runtime_status_transition agent.monitoring.gateway_health.emit_runtime_status_transition(prev,payload) args{previous_payload,payload}

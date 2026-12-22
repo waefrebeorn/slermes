@@ -11,7 +11,7 @@
 /* PoP: ACP resources (port of acp_adapter) */
 
 #include "acp/resource.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,5 +1,5 @@
 /*
- * elicitation.c -- faithful C11 port of upstream Hermes acp_adapter/elicitation.py.
+ * elicitation.c -- faithful C11 port of upstream Slermes acp_adapter/elicitation.py.
  *
  * PoP: w9_elicitation_379c63_client_supports_form    @ acp_adapter/elicitation.py:client_supports_form_elicitation
  * PoP: w9_elicitation_379c63_build_clarify_elicitation @ acp_adapter/elicitation.py:build_clarify_elicitation

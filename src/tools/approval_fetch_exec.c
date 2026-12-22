@@ -1,5 +1,5 @@
 /*
- * approval_fetch_exec.c — C home for upstream Hermes tools/approval_fetch_exec.py.
+ * approval_fetch_exec.c — C home for upstream Slermes tools/approval_fetch_exec.py.
  *
  * PoP: w12_approvalfe_c05a66_base         @ tools/approval_fetch_exec.py:_base
  * PoP: w12_approvalfe_c05a66_fetch_targets @ tools/approval_fetch_exec.py:DownloadThenRunMatcher.search
@@ -10,7 +10,7 @@
  */
 #include "noc_w12_approvalfe_c05a66.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

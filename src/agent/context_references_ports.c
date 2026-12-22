@@ -6,7 +6,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 /* shlex.quote port (gated 20/20 against live python); unquoted paths are injection here */
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -140,7 +140,7 @@ char *crf_expand_folder_reference(const char *cwd, const char *target, const cha
             out = nb;
         }
         len += sprintf(out + len, "- %s%s\n", e->d_name,
-                       hermes_dirent_is_dir(path, e->d_name) ? "/" : "");
+                       slermes_dirent_is_dir(path, e->d_name) ? "/" : "");
     }
     closedir(d);
     free(path);
@@ -172,7 +172,7 @@ char *crf_expand_git_reference(const char *cwd, const char *target) {
 
 /* PoP: crf_ensure_reference_path_allowed @ agent/context_references.py:_ensure_reference_path_allowed */
 bool crf_ensure_reference_path_allowed(const char *path) {
-    /* Python: must not escape hermes home. */
+    /* Python: must not escape slermes home. */
     if (!path) return false;
     const char *home = getenv("HOME");
     if (!home) return true;
@@ -406,7 +406,7 @@ char *crf_agent_visible_path(const char *path)
      * the backend is local or translation is unavailable. */
     if (!path) return NULL;
     char buf[768];
-    /* container_base NULL → default /root/.hermes (matches credential_files) */
+    /* container_base NULL → default /root/.slermes (matches credential_files) */
     if (cli_tools_credential_files_to_agent_visible_cache_path(path, NULL, buf, sizeof(buf)))
         return strdup(buf);
     return strdup(path);

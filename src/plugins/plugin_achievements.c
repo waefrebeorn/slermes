@@ -2,7 +2,7 @@
  * plugin_achievements.c — Achievement tracking plugin (PLUGIN_ACHIEVEMENTS).
  *
  * Tracks session metrics and evaluates tiered achievements.
- * Uses JSON state file for persistence (~/.hermes/plugins/achievements/state.json).
+ * Uses JSON state file for persistence (~/.slermes/plugins/achievements/state.json).
  *
  * Build:
  *   gcc -O2 -fPIC -shared -I ../../include -I ../../lib/libplugin \
@@ -24,9 +24,9 @@
  * Static buffer: use the result immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -54,7 +54,7 @@ static const char *TIER_NAMES[] = {"Copper", "Silver", "Gold", "Diamond", "Olymp
 static const int TIER_THRESHOLDS[] = {200, 500, 1200, 3000, 8000};
 
 static achievement_def_t ACHIEVEMENTS[] = {
-    {"let_him_cook", "Let Him Cook", "Let Hermes run a serious autonomous tool chain.",
+    {"let_him_cook", "Let Him Cook", "Let Slermes run a serious autonomous tool chain.",
      "Agent Autonomy", "flame", 0, 5, {200, 500, 1200, 3000, 8000}, {"Copper","Silver","Gold","Diamond","Olympian"}},
     {"terminal_goblin", "Terminal Goblin", "Spend serious time in shell-land.",
      "Tool Mastery", "terminal", 0, 5, {750, 2000, 6000, 15000, 50000}, {"Copper","Silver","Gold","Diamond","Olympian"}},
@@ -72,8 +72,8 @@ static achievement_def_t ACHIEVEMENTS[] = {
      "Model Lore", "swap", 0, 5, {10000, 30000, 80000, 200000, 500000}, {"Copper","Silver","Gold","Diamond","Olympian"}},
     {"port_3000_taken", "Port 3000 Is Taken", "Discover dev-server port conflict patterns.",
      "Debugging Chaos", "plug", 1, 5, {15, 40, 100, 300, 1000}, {"Copper","Silver","Gold","Diamond","Olympian"}},
-    {"skillsmith", "Skillsmith", "Work with Hermes skills enough to leave fingerprints.",
-     "Hermes Native", "hammer_scroll", 0, 5, {5000, 15000, 40000, 100000, 250000}, {"Copper","Silver","Gold","Diamond","Olympian"}},
+    {"skillsmith", "Skillsmith", "Work with Slermes skills enough to leave fingerprints.",
+     "Slermes Native", "hammer_scroll", 0, 5, {5000, 15000, 40000, 100000, 250000}, {"Copper","Silver","Gold","Diamond","Olympian"}},
 };
 
 static int g_achievement_count = sizeof(ACHIEVEMENTS) / sizeof(ACHIEVEMENTS[0]);
@@ -416,9 +416,9 @@ int plugin_init(void) {
     if (!home) home = getenv("HOME");
     if (home) {
         snprintf(g_state_path, sizeof(g_state_path),
-                 "%s/.hermes/plugins/achievements/state.json", home);
+                 "%s/.slermes/plugins/achievements/state.json", home);
     } else {
-        snprintf(g_state_path, sizeof(g_state_path), "%s/plugins/achievements/state.json", home_fallback_dir(".hermes"));
+        snprintf(g_state_path, sizeof(g_state_path), "%s/plugins/achievements/state.json", home_fallback_dir(".slermes"));
     }
 
     load_state();

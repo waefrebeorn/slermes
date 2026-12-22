@@ -1,10 +1,10 @@
 /*
- * mcp_tool_handlers.c — C home for upstream Hermes tools/mcp_tool_handlers.py.
+ * mcp_tool_handlers.c — C home for upstream Slermes tools/mcp_tool_handlers.py.
  * PoP: w10_mcptoolha_1fdc12_trust_approval_key @ tools/mcp_tool_handlers.py:_trust_approval_key
  * PoP: w10_mcptoolha_1fdc12_result_is_error @ tools/mcp_tool_handlers.py:_result_is_error
  * PoP: w10_mcptoolha_1fdc12_json_type_stable_equal @ tools/mcp_tool_handlers.py:_json_type_stable_equal
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

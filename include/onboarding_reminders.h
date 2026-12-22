@@ -1,7 +1,7 @@
 #ifndef ONBOARDING_REMINDERS_H
 #define ONBOARDING_REMINDERS_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

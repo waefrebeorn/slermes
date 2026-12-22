@@ -1,4 +1,4 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 /* port_toolsets.c — faithful C11 port of toolsets.py.
  * Static TOOLSETS table + recursive composition resolution.
@@ -13,8 +13,8 @@
 extern char **registry_get_tool_names_for_toolset(const char *toolset, size_t *out_n);
 extern char **registry_get_registered_toolset_names(size_t *out_n);
 
-/* PoP: TS @ toolsets.py:_HERMES_CORE_TOOLS */
-static const char *const HERMES_CORE_TOOLS[] = {
+/* PoP: TS @ toolsets.py:_SLERMES_CORE_TOOLS */
+static const char *const SLERMES_CORE_TOOLS[] = {
     "web_search", "web_extract",
     "terminal", "process_manage",
     "read_file", "write_file", "patch", "search_files",
@@ -139,7 +139,7 @@ static const toolset_def_t STATIC_TOOLSETS[] = {
          "todo", "memory",
          "session_search", "clarify",
          "execute_code", "delegate_task"), TS_NONE, true },
-    { "hermes-acp", "Editor integration",
+    { "slermes-acp", "Editor integration",
       TS("web_search", "web_extract",
          "terminal", "process",
          "read_file", "write_file", "patch", "search_files",
@@ -152,7 +152,7 @@ static const toolset_def_t STATIC_TOOLSETS[] = {
          "todo", "memory",
          "session_search",
          "execute_code", "delegate_task"), TS_NONE, false },
-    { "hermes-api-server", "OpenAI-compatible API server",
+    { "slermes-api-server", "OpenAI-compatible API server",
       TS("web_search", "web_extract",
          "terminal", "process",
          "read_file", "write_file", "patch", "search_files",
@@ -168,36 +168,36 @@ static const toolset_def_t STATIC_TOOLSETS[] = {
          "cronjob",
          "ha_list_entities", "ha_get_state", "ha_list_services",
          "ha_call_service"), TS_NONE, false },
-    /* CORE-BUNDLE marker: entries below use HERMES_CORE_TOOLS at init */
-    { "hermes-cli", "Full interactive CLI toolset", NULL, TS_NONE, false },
-    { "hermes-cron", "Default cron toolset", NULL, TS_NONE, false },
-    { "hermes-telegram", "Telegram bot toolset", NULL, TS_NONE, false },
-    { "hermes-whatsapp", "WhatsApp bot toolset", NULL, TS_NONE, false },
-    { "hermes-slack", "Slack bot toolset", NULL, TS_NONE, false },
-    { "hermes-signal", "Signal bot toolset", NULL, TS_NONE, false },
-    { "hermes-bluebubbles", "BlueBubbles iMessage bot toolset", NULL, TS_NONE, false },
-    { "hermes-homeassistant", "Home Assistant bot toolset", NULL, TS_NONE, false },
-    { "hermes-email", "Email bot toolset", NULL, TS_NONE, false },
-    { "hermes-mattermost", "Mattermost bot toolset", NULL, TS_NONE, false },
-    { "hermes-matrix", "Matrix bot toolset", NULL, TS_NONE, false },
-    { "hermes-dingtalk", "DingTalk bot toolset", NULL, TS_NONE, false },
-    { "hermes-weixin", "Weixin bot toolset", NULL, TS_NONE, false },
-    { "hermes-qqbot", "QQBot toolset", NULL, TS_NONE, false },
-    { "hermes-wecom", "WeCom bot toolset", NULL, TS_NONE, false },
-    { "hermes-wecom-callback", "WeCom callback toolset", NULL, TS_NONE, false },
-    { "hermes-sms", "SMS bot toolset", NULL, TS_NONE, false },
-    { "hermes-discord", "Discord bot toolset", NULL /* core + extras */, TS_NONE, false },
-    { "hermes-feishu", "Feishu/Lark bot toolset", NULL, TS_NONE, false },
-    { "hermes-yuanbao", "Yuanbao Bot toolset", NULL, TS_NONE, false },
-    { "hermes-webhook", "Webhook toolset", WEBHOOK_SAFE_TOOLS, TS_NONE, false },
-    { "hermes-gateway", "Gateway toolset - union of all messaging platform tools",
+    /* CORE-BUNDLE marker: entries below use SLERMES_CORE_TOOLS at init */
+    { "slermes-cli", "Full interactive CLI toolset", NULL, TS_NONE, false },
+    { "slermes-cron", "Default cron toolset", NULL, TS_NONE, false },
+    { "slermes-telegram", "Telegram bot toolset", NULL, TS_NONE, false },
+    { "slermes-whatsapp", "WhatsApp bot toolset", NULL, TS_NONE, false },
+    { "slermes-slack", "Slack bot toolset", NULL, TS_NONE, false },
+    { "slermes-signal", "Signal bot toolset", NULL, TS_NONE, false },
+    { "slermes-bluebubbles", "BlueBubbles iMessage bot toolset", NULL, TS_NONE, false },
+    { "slermes-homeassistant", "Home Assistant bot toolset", NULL, TS_NONE, false },
+    { "slermes-email", "Email bot toolset", NULL, TS_NONE, false },
+    { "slermes-mattermost", "Mattermost bot toolset", NULL, TS_NONE, false },
+    { "slermes-matrix", "Matrix bot toolset", NULL, TS_NONE, false },
+    { "slermes-dingtalk", "DingTalk bot toolset", NULL, TS_NONE, false },
+    { "slermes-weixin", "Weixin bot toolset", NULL, TS_NONE, false },
+    { "slermes-qqbot", "QQBot toolset", NULL, TS_NONE, false },
+    { "slermes-wecom", "WeCom bot toolset", NULL, TS_NONE, false },
+    { "slermes-wecom-callback", "WeCom callback toolset", NULL, TS_NONE, false },
+    { "slermes-sms", "SMS bot toolset", NULL, TS_NONE, false },
+    { "slermes-discord", "Discord bot toolset", NULL /* core + extras */, TS_NONE, false },
+    { "slermes-feishu", "Feishu/Lark bot toolset", NULL, TS_NONE, false },
+    { "slermes-yuanbao", "Yuanbao Bot toolset", NULL, TS_NONE, false },
+    { "slermes-webhook", "Webhook toolset", WEBHOOK_SAFE_TOOLS, TS_NONE, false },
+    { "slermes-gateway", "Gateway toolset - union of all messaging platform tools",
       TS_NONE,
-      TS("hermes-telegram", "hermes-discord", "hermes-whatsapp", "hermes-slack",
-         "hermes-signal", "hermes-bluebubbles", "hermes-homeassistant",
-         "hermes-email", "hermes-sms", "hermes-mattermost", "hermes-matrix",
-         "hermes-dingtalk", "hermes-feishu", "hermes-wecom",
-         "hermes-wecom-callback", "hermes-weixin", "hermes-qqbot",
-         "hermes-webhook", "hermes-yuanbao"), false },
+      TS("slermes-telegram", "slermes-discord", "slermes-whatsapp", "slermes-slack",
+         "slermes-signal", "slermes-bluebubbles", "slermes-homeassistant",
+         "slermes-email", "slermes-sms", "slermes-mattermost", "slermes-matrix",
+         "slermes-dingtalk", "slermes-feishu", "slermes-wecom",
+         "slermes-wecom-callback", "slermes-weixin", "slermes-qqbot",
+         "slermes-webhook", "slermes-yuanbao"), false },
 };
 #define N_STATIC (sizeof(STATIC_TOOLSETS) / sizeof(STATIC_TOOLSETS[0]))
 
@@ -212,15 +212,15 @@ static const char *const YUANBAO_EXTRAS[] = {
     "yb_search_sticker", "yb_send_sticker", NULL };
 
 static const char *const *bundle_extras(const char *name) {
-    if (strcmp(name, "hermes-discord") == 0) return DISCORD_EXTRAS;
-    if (strcmp(name, "hermes-feishu") == 0) return FEISHU_EXTRAS;
-    if (strcmp(name, "hermes-yuanbao") == 0) return YUANBAO_EXTRAS;
+    if (strcmp(name, "slermes-discord") == 0) return DISCORD_EXTRAS;
+    if (strcmp(name, "slermes-feishu") == 0) return FEISHU_EXTRAS;
+    if (strcmp(name, "slermes-yuanbao") == 0) return YUANBAO_EXTRAS;
     return NULL;
 }
 
-/* Bundles whose tools == _HERMES_CORE_TOOLS (+ extras). */
+/* Bundles whose tools == _SLERMES_CORE_TOOLS (+ extras). */
 static bool is_core_bundle(const toolset_def_t *d) {
-    return d->tools == NULL || d->tools == HERMES_CORE_TOOLS;
+    return d->tools == NULL || d->tools == SLERMES_CORE_TOOLS;
 }
 
 /* ── Custom toolsets (create_custom_toolset) ─────────────────────────── */
@@ -253,7 +253,7 @@ void toolsets_create_custom(const char *name, const char *description,
     g_custom = c; /* like Python dict assignment: newest wins on lookup */
 }
 
-const char *const *toolsets_core_tools(void) { return HERMES_CORE_TOOLS; }
+const char *const *toolsets_core_tools(void) { return SLERMES_CORE_TOOLS; }
 
 /* PoP: toolsets_get_static @ toolsets.py:get_toolset */
 const toolset_def_t *toolsets_get_static(const char *name) {
@@ -349,13 +349,13 @@ static void resolve_into(const char *name, visited_t *vs, strset_t *acc,
             char **rt = registry_get_tool_names_for_toolset(name, &rn);
             for (size_t i = 0; i < rn; i++) { ss_add(acc, rt[i]); free(rt[i]); }
             free(rt);
-            /* plugin platform hermes-<name>: core + registered extras */
-            if (rn == 0 && strncmp(name, "hermes-", 7) == 0) {
+            /* plugin platform slermes-<name>: core + registered extras */
+            if (rn == 0 && strncmp(name, "slermes-", 7) == 0) {
                 size_t pn = 0;
                 char **pt = registry_get_tool_names_for_toolset(name + 7, &pn);
                 if (pn > 0) {
-                    for (size_t i = 0; HERMES_CORE_TOOLS[i]; i++)
-                        ss_add(acc, HERMES_CORE_TOOLS[i]);
+                    for (size_t i = 0; SLERMES_CORE_TOOLS[i]; i++)
+                        ss_add(acc, SLERMES_CORE_TOOLS[i]);
                     for (size_t i = 0; i < pn; i++) { ss_add(acc, pt[i]); free(pt[i]); }
                 }
                 free(pt);
@@ -365,14 +365,14 @@ static void resolve_into(const char *name, visited_t *vs, strset_t *acc,
     }
 
     /* direct tools */
-    if (is_core_bundle(d) && strncmp(d->name, "hermes-", 7) == 0 &&
-        strcmp(d->name, "hermes-webhook") != 0 &&
-        strcmp(d->name, "hermes-gateway") != 0 &&
-        strcmp(d->name, "hermes-acp") != 0 &&
-        strcmp(d->name, "hermes-api-server") != 0 &&
+    if (is_core_bundle(d) && strncmp(d->name, "slermes-", 7) == 0 &&
+        strcmp(d->name, "slermes-webhook") != 0 &&
+        strcmp(d->name, "slermes-gateway") != 0 &&
+        strcmp(d->name, "slermes-acp") != 0 &&
+        strcmp(d->name, "slermes-api-server") != 0 &&
         d->tools == NULL) {
-        for (size_t i = 0; HERMES_CORE_TOOLS[i]; i++)
-            ss_add(acc, HERMES_CORE_TOOLS[i]);
+        for (size_t i = 0; SLERMES_CORE_TOOLS[i]; i++)
+            ss_add(acc, SLERMES_CORE_TOOLS[i]);
         const char *const *ex = bundle_extras(d->name);
         if (ex) for (size_t i = 0; ex[i]; i++) ss_add(acc, ex[i]);
     } else if (d->tools) {
@@ -437,8 +437,8 @@ char **toolsets_bundle_non_core_tools(const char *toolset_name, size_t *out_n) {
         char **rt = toolsets_resolve(toolset_name, true, &rn);
         for (size_t i = 0; i < rn; i++) {
             bool core = false;
-            for (size_t j = 0; HERMES_CORE_TOOLS[j]; j++)
-                if (strcmp(rt[i], HERMES_CORE_TOOLS[j]) == 0) { core = true; break; }
+            for (size_t j = 0; SLERMES_CORE_TOOLS[j]; j++)
+                if (strcmp(rt[i], SLERMES_CORE_TOOLS[j]) == 0) { core = true; break; }
             if (!core) ss_add(&acc, rt[i]);
         }
         toolsets_free_list(rt, rn);
@@ -451,8 +451,8 @@ char **toolsets_bundle_non_core_tools(const char *toolset_name, size_t *out_n) {
     } else if (d->tools) {
         for (size_t i = 0; d->tools[i]; i++) {
             bool core = false;
-            for (size_t j = 0; HERMES_CORE_TOOLS[j]; j++)
-                if (strcmp(d->tools[i], HERMES_CORE_TOOLS[j]) == 0) { core = true; break; }
+            for (size_t j = 0; SLERMES_CORE_TOOLS[j]; j++)
+                if (strcmp(d->tools[i], SLERMES_CORE_TOOLS[j]) == 0) { core = true; break; }
             if (!core) ss_add(&acc, d->tools[i]);
         }
     }
@@ -467,8 +467,8 @@ char **toolsets_bundle_non_core_tools(const char *toolset_name, size_t *out_n) {
             } else if (inc->tools) {
                 for (size_t j = 0; inc->tools[j]; j++) {
                     bool core = false;
-                    for (size_t k = 0; HERMES_CORE_TOOLS[k]; k++)
-                        if (strcmp(inc->tools[j], HERMES_CORE_TOOLS[k]) == 0) { core = true; break; }
+                    for (size_t k = 0; SLERMES_CORE_TOOLS[k]; k++)
+                        if (strcmp(inc->tools[j], SLERMES_CORE_TOOLS[k]) == 0) { core = true; break; }
                     if (!core) ss_add(&acc, inc->tools[j]);
                 }
             }
@@ -488,7 +488,7 @@ void toolsets_free_list(char **list, size_t n) {
 
 /* PoP: ts48_validate_toolset_json @ toolsets.py:validate_toolset */
 /* fx = {"name": str, "in_toolsets": bool, "in_retired": bool, "in_plugin": bool,
- *       "in_aliases": bool, "hermes_found": bool} */
+ *       "in_aliases": bool, "slermes_found": bool} */
 bool ts48_validate_toolset_json(const json_t *fx) {
     const char *name = "";
     if (fx && fx->type == JSON_OBJECT) {
@@ -501,8 +501,8 @@ bool ts48_validate_toolset_json(const json_t *fx) {
         const json_t *v = json_obj_get(fx, bools[i]);
         if (v && v->type == JSON_BOOL && v->bool_val) return true;
     }
-    if (strncmp(name, "hermes-", 7) == 0) {
-        const json_t *v = json_obj_get(fx, "hermes_found");
+    if (strncmp(name, "slermes-", 7) == 0) {
+        const json_t *v = json_obj_get(fx, "slermes_found");
         if (v && v->type == JSON_BOOL && v->bool_val) return true;
     }
     return false;

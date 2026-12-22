@@ -12,7 +12,7 @@
  * string + the threat-pattern tables; the opaque context holds those tables.
  *
  * Every public fn has a /* PoP: c @ tools/cronjob_tools.py:_py *\/ annotation
- * in the .c. All serialization goes through the project's json_t (hermes_json).
+ * in the .c. All serialization goes through the project's json_t (slermes_json).
  */
 
 typedef struct json_t json_t;

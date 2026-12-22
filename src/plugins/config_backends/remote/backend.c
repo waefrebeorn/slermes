@@ -53,7 +53,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w29_backend_010a82_p1.h"
 #include "noc_w29_backend_010a82_p2.h"
 #include "noc_w29_backend_010a82_p3.h"
@@ -1195,11 +1195,11 @@ json_t *w29_backend_010a82_capabilities(void) {
     static const char *const protected_names[] = {
         "GATEWAY_RELAY_IDP_CLIENT_ID", "GATEWAY_RELAY_IDP_CLIENT_SECRET",
         "GATEWAY_RELAY_IDP_SCOPE", "GATEWAY_RELAY_IDP_TOKEN_URL",
-        "HERMES_CONFIG_BACKEND", "HERMES_CONFIG_INSTANCE_ID", "HERMES_CONFIG_REMOTE_URL",
-        "HERMES_PORTAL_BASE_URL", "HERMES_SHARED_AUTH_DIR", "NOUS_PORTAL_BASE_URL",
+        "SLERMES_CONFIG_BACKEND", "SLERMES_CONFIG_INSTANCE_ID", "SLERMES_CONFIG_REMOTE_URL",
+        "SLERMES_PORTAL_BASE_URL", "SLERMES_SHARED_AUTH_DIR", "NOUS_PORTAL_BASE_URL",
     };
     static const char *const deployment_names[] = {
-        "HERMES_CONFIG_BACKEND", "HERMES_CONFIG_INSTANCE_ID", "HERMES_CONFIG_REMOTE_URL",
+        "SLERMES_CONFIG_BACKEND", "SLERMES_CONFIG_INSTANCE_ID", "SLERMES_CONFIG_REMOTE_URL",
     };
     json_t *o = json_object();
     json_t *prot = json_array();

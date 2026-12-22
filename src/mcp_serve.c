@@ -1,9 +1,9 @@
 /*
- * mcp_serve.c — MCP serve: expose Hermes tools as an MCP server.
+ * mcp_serve.c — MCP serve: expose Slermes tools as an MCP server.
  *
  * C11-C13: Runs an HTTP server that serves the MCP JSON-RPC protocol,
  * allowing external clients (Claude Desktop, VS Code, etc.) to discover
- * and call Hermes C tools.
+ * and call Slermes C tools.
  *
  * Protocol:
  *   POST /mcp  {"jsonrpc":"2.0","id":"1","method":"tools/list","params":{}}
@@ -15,11 +15,11 @@
 
 
 /* PoP:
- * Port of Python hermes_cli/mcp_startup.py (MCP server init). MCP server serve (port of mcp_client) */
+ * Port of Python slermes_cli/mcp_startup.py (MCP server init). MCP server serve (port of mcp_client) */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -241,7 +241,7 @@ static char *mcp_serve_handle_request(const char *body) {
         json_t *caps = json_object();
         json_set(caps, "tools", json_object()); /* {} = supported */
         json_t *server_info = json_object();
-        json_set(server_info, "name", json_string("hermes-c-mcp"));
+        json_set(server_info, "name", json_string("slermes-c-mcp"));
         json_set(server_info, "version", json_string("0.1.0"));
         result = json_object();
         json_set(result, "protocolVersion", json_string("2025-03-26"));
@@ -364,7 +364,7 @@ static void handle_mcp_request(int client_fd) {
     if (strcmp(method, "GET") == 0 && strcmp(path, "/health") == 0) {
         send_http_response(client_fd, 200, "OK",
                            "application/json",
-                           "{\"status\":\"ok\",\"server\":\"hermes-c-mcp\"}");
+                           "{\"status\":\"ok\",\"server\":\"slermes-c-mcp\"}");
         MCP_SOCK_CLOSE(client_fd);
         return;
     }

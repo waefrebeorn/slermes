@@ -1,5 +1,5 @@
 /*
- * plugin_utils.c — C port of upstream Hermes plugins/plugin_utils.py.
+ * plugin_utils.c — C port of upstream Slermes plugins/plugin_utils.py.
  *
  * PoP: w7_pluginutils_c0e546_all @ plugins/plugin_utils.py:__all__
  * PoP: w7_pluginutils_c0e546_singleton_slot_ops @ plugins/plugin_utils.py:SingletonSlot.get/peek/reset
@@ -10,7 +10,7 @@
  * factory call counter that persists across reset().
  */
 #include "noc_w7_pluginutils_c0e546.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 struct json_t *w7_pluginutils_c0e546_all(void) {

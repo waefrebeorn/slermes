@@ -1,6 +1,6 @@
 /*
- * config_backend_flow.c — hermes_cli/config_backend.py FLOW cores + leaves (C11 port).
- * LIVE authority: the upstream/hermes_cli/config_backend.py
+ * config_backend_flow.c — slermes_cli/config_backend.py FLOW cores + leaves (C11 port).
+ * LIVE authority: the upstream/slermes_cli/config_backend.py
  *
  * Self-contained, libjson-only. Ports the DECISION sequences of the config-backend
  * selection/routing wrappers (read/version/write/probe/destination flows), the
@@ -29,7 +29,7 @@
  * are stateless apart from the contextvar managers, which thread an injected
  * "cv" state object (working copy) and observe it through cm_body / cm_after seams.
  *
- * CLAIMED siblings (ported elsewhere in src/hermes_cli/config_migration_flow.c)
+ * CLAIMED siblings (ported elsewhere in src/slermes_cli/config_migration_flow.c)
  * are SEAMED here, never re-ported: _route, get_config_backend, _backend_for,
  * _bootstrap, _ensure_bootstrap_env, read_config_doc, write_config_keys,
  * version_token, config_cache_version_or_none, FileBackend.write_path. The
@@ -64,8 +64,8 @@
  *   path_exists               Path.exists()                       args{path} ret bool
  *   worker_config_snapshot    agent.safe_worker_policy.worker_config_snapshot() args{} ret snapshot|null
  *   racy_content_digest       utils.racy_content_digest(path,version) args{path,version} ret digest|raise
- *   get_managed_system        hermes_constants.get_managed_system() args{} ret str|null
- *   container_or_chmod_skipped hermes_constants._container_or_chmod_skipped() args{} ret bool
+ *   get_managed_system        slermes_constants.get_managed_system() args{} ret str|null
+ *   container_or_chmod_skipped slermes_constants._container_or_chmod_skipped() args{} ret bool
  *   os_chmod                  os.chmod(path,mode)                 args{path,mode} ret null|raise
  *   cm_body                   contextvar manager body observation args{refused,pinned} ret null
  *   cm_after                  contextvar manager post-reset observation args{refused,pinned} ret null
@@ -249,7 +249,7 @@ static json_t *cb_via_route(const cb_seams_t *s, const char *config_path,
 
 /* ═══════════════════════ FileBackend leaves ═══════════════════════ */
 
-/* PoP: cb_file_config_path @ hermes_cli/config_backend.py:config_path */
+/* PoP: cb_file_config_path @ slermes_cli/config_backend.py:config_path */
 json_t *cb_file_config_path(const char *home) {
     char *p = cb_config_path(home);
     json_t *r = json_string(p);
@@ -257,7 +257,7 @@ json_t *cb_file_config_path(const char *home) {
     return r;
 }
 
-/* PoP: cb_file_version_path @ hermes_cli/config_backend.py:version_path */
+/* PoP: cb_file_version_path @ slermes_cli/config_backend.py:version_path */
 json_t *cb_file_version_path(const cb_seams_t *s, const char *path) {
     char *posix = cb_path_posix(path);
     json_t *args = json_object();
@@ -270,7 +270,7 @@ json_t *cb_file_version_path(const cb_seams_t *s, const char *path) {
     return cb_call(s, "file_signature", fargs);
 }
 
-/* PoP: cb_file_read_path @ hermes_cli/config_backend.py:read_path */
+/* PoP: cb_file_read_path @ slermes_cli/config_backend.py:read_path */
 json_t *cb_file_read_path(const cb_seams_t *s, const char *path) {
     char *posix = cb_path_posix(path);
     json_t *args = json_object();
@@ -285,7 +285,7 @@ json_t *cb_file_read_path(const cb_seams_t *s, const char *path) {
     return cb_call(s, "fast_safe_load", largs);
 }
 
-/* PoP: cb_file_read_path_readonly @ hermes_cli/config_backend.py:read_path_readonly */
+/* PoP: cb_file_read_path_readonly @ slermes_cli/config_backend.py:read_path_readonly */
 json_t *cb_file_read_path_readonly(const cb_seams_t *s, const char *path) {
     char *posix = cb_path_posix(path);
     json_t *args = json_object();
@@ -294,7 +294,7 @@ json_t *cb_file_read_path_readonly(const cb_seams_t *s, const char *path) {
     return cb_call(s, "load_yaml_file_readonly", args);
 }
 
-/* PoP: cb_file_read_user_doc @ hermes_cli/config_backend.py:read_user_doc */
+/* PoP: cb_file_read_user_doc @ slermes_cli/config_backend.py:read_user_doc */
 json_t *cb_file_read_user_doc(const cb_seams_t *s, const char *home) {
     char *p = cb_config_path(home);
     json_t *r = cb_file_read_path(s, p);
@@ -302,7 +302,7 @@ json_t *cb_file_read_user_doc(const cb_seams_t *s, const char *home) {
     return r;
 }
 
-/* PoP: cb_file_read_user_doc_readonly @ hermes_cli/config_backend.py:read_user_doc_readonly */
+/* PoP: cb_file_read_user_doc_readonly @ slermes_cli/config_backend.py:read_user_doc_readonly */
 json_t *cb_file_read_user_doc_readonly(const cb_seams_t *s, const char *home) {
     char *p = cb_config_path(home);
     json_t *r = cb_file_read_path_readonly(s, p);
@@ -310,7 +310,7 @@ json_t *cb_file_read_user_doc_readonly(const cb_seams_t *s, const char *home) {
     return r;
 }
 
-/* PoP: cb_file_version @ hermes_cli/config_backend.py:version */
+/* PoP: cb_file_version @ slermes_cli/config_backend.py:version */
 json_t *cb_file_version(const cb_seams_t *s, const char *home) {
     char *p = cb_config_path(home);
     json_t *r = cb_file_version_path(s, p);
@@ -318,7 +318,7 @@ json_t *cb_file_version(const cb_seams_t *s, const char *home) {
     return r;
 }
 
-/* PoP: cb_file_cache_version @ hermes_cli/config_backend.py:cache_version */
+/* PoP: cb_file_cache_version @ slermes_cli/config_backend.py:cache_version */
 json_t *cb_file_cache_version(const cb_seams_t *s, const char *home, const json_t *version) {
     json_t *snap = cb_call(s, "worker_config_snapshot", cb_args0());
     if (cb_is_raise(snap)) return snap;
@@ -342,7 +342,7 @@ json_t *cb_file_cache_version(const cb_seams_t *s, const char *home, const json_
     return out;
 }
 
-/* PoP: cb_file_exists @ hermes_cli/config_backend.py:exists */
+/* PoP: cb_file_exists @ slermes_cli/config_backend.py:exists */
 json_t *cb_file_exists(const cb_seams_t *s, const char *home) {
     char *p = cb_config_path(home);
     json_t *args = json_object();
@@ -351,7 +351,7 @@ json_t *cb_file_exists(const cb_seams_t *s, const char *home) {
     return cb_call(s, "path_exists", args);
 }
 
-/* PoP: cb_file_probe_readable @ hermes_cli/config_backend.py:probe_readable */
+/* PoP: cb_file_probe_readable @ slermes_cli/config_backend.py:probe_readable */
 json_t *cb_file_probe_readable(const cb_seams_t *s, const char *home) {
     char *p = cb_config_path(home);
     json_t *args = json_object();
@@ -369,7 +369,7 @@ json_t *cb_file_probe_readable(const cb_seams_t *s, const char *home) {
     return NULL;  /* probe_readable returns None */
 }
 
-/* PoP: cb_file_write_changes @ hermes_cli/config_backend.py:write_changes */
+/* PoP: cb_file_write_changes @ slermes_cli/config_backend.py:write_changes */
 json_t *cb_file_write_changes(const cb_seams_t *s, const char *home, const json_t *changes) {
     char *p = cb_config_path(home);
     json_t *args = json_object();
@@ -384,7 +384,7 @@ json_t *cb_file_write_changes(const cb_seams_t *s, const char *home, const json_
     return NULL;
 }
 
-/* PoP: cb_file_locked @ hermes_cli/config_backend.py:locked */
+/* PoP: cb_file_locked @ slermes_cli/config_backend.py:locked */
 json_t *cb_file_locked(const char *home, const char *dotted) {
     (void)home; (void)dotted;
     return NULL;  /* a local file has no levels */
@@ -393,38 +393,38 @@ json_t *cb_file_locked(const char *home, const char *dotted) {
 /* duplicate trivial concrete; single PoP claim lives on cb_supports_file_tooling_flow */
 json_t *cb_file_supports_file_tooling(void) { return json_bool(true); }
 
-/* PoP: cb_file_honors_managed_config @ hermes_cli/config_backend.py:honors_managed_config */
+/* PoP: cb_file_honors_managed_config @ slermes_cli/config_backend.py:honors_managed_config */
 json_t *cb_file_honors_managed_config(void) { return json_bool(true); }
 
-/* PoP: cb_file_boot @ hermes_cli/config_backend.py:boot */
+/* PoP: cb_file_boot @ slermes_cli/config_backend.py:boot */
 json_t *cb_file_boot(const char *home) { (void)home; return NULL; }
 
-/* PoP: cb_file_protected_env_names @ hermes_cli/config_backend.py:protected_env_names */
+/* PoP: cb_file_protected_env_names @ slermes_cli/config_backend.py:protected_env_names */
 json_t *cb_file_protected_env_names(void) { return json_array(); }
 
-/* PoP: cb_file_deployment_env_names @ hermes_cli/config_backend.py:deployment_env_names */
+/* PoP: cb_file_deployment_env_names @ slermes_cli/config_backend.py:deployment_env_names */
 json_t *cb_file_deployment_env_names(void) { return json_array(); }
 
-/* PoP: cb_file_bootstrap_env_names @ hermes_cli/config_backend.py:bootstrap_env_names */
+/* PoP: cb_file_bootstrap_env_names @ slermes_cli/config_backend.py:bootstrap_env_names */
 json_t *cb_file_bootstrap_env_names(void) { return json_array(); }
 
-/* PoP: cb_file_preserve_read_base @ hermes_cli/config_backend.py:preserve_read_base */
+/* PoP: cb_file_preserve_read_base @ slermes_cli/config_backend.py:preserve_read_base */
 json_t *cb_file_preserve_read_base(void) {
     json_t *o = json_object();
     cb_set_str(o, "__cm__", "nullcontext");
     return o;
 }
 
-/* PoP: cb_file_doctor_warnings @ hermes_cli/config_backend.py:doctor_warnings */
+/* PoP: cb_file_doctor_warnings @ slermes_cli/config_backend.py:doctor_warnings */
 json_t *cb_file_doctor_warnings(const char *home) { (void)home; return json_array(); }
 
-/* PoP: cb_file_apply_in_memory @ hermes_cli/config_backend.py:apply_in_memory */
+/* PoP: cb_file_apply_in_memory @ slermes_cli/config_backend.py:apply_in_memory */
 json_t *cb_file_apply_in_memory(const char *home, const json_t *doc) {
     (void)home; (void)doc;
     return cb_raise("NotImplementedError", "the file backend persists migrations to config.yaml");
 }
 
-/* PoP: cb_file_describe @ hermes_cli/config_backend.py:describe */
+/* PoP: cb_file_describe @ slermes_cli/config_backend.py:describe */
 json_t *cb_file_describe(const char *home) {
     char *p = cb_config_path(home);
     json_t *r = json_string(p);
@@ -432,7 +432,7 @@ json_t *cb_file_describe(const char *home) {
     return r;
 }
 
-/* PoP: cb_file_destination @ hermes_cli/config_backend.py:destination */
+/* PoP: cb_file_destination @ slermes_cli/config_backend.py:destination */
 json_t *cb_file_destination(const char *home) {
     char *p = cb_config_path(home);
     json_t *r = json_string(p);
@@ -442,7 +442,7 @@ json_t *cb_file_destination(const char *home) {
 
 /* ═══════════════════════ _ExplicitFile leaf ═══════════════════════ */
 
-/* PoP: cb_explicit_config_path @ hermes_cli/config_backend.py:config_path */
+/* PoP: cb_explicit_config_path @ slermes_cli/config_backend.py:config_path */
 json_t *cb_explicit_config_path(const char *path, const char *home) {
     (void)home;  /* _ExplicitFile.config_path ignores home, returns self._path */
     char *p = cb_path_posix(path);
@@ -453,7 +453,7 @@ json_t *cb_explicit_config_path(const char *path, const char *home) {
 
 /* ═══════════════════════ module-level FLOW cores ═══════════════════════ */
 
-/* PoP: cb_drop_other_access @ hermes_cli/config_backend.py:drop_other_access */
+/* PoP: cb_drop_other_access @ slermes_cli/config_backend.py:drop_other_access */
 json_t *cb_drop_other_access(const cb_seams_t *s, const char *path) {
     json_t *managed = cb_call(s, "get_managed_system", cb_args0());
     if (cb_is_raise(managed)) return managed;
@@ -500,7 +500,7 @@ json_t *cb_drop_other_access(const cb_seams_t *s, const char *path) {
     return NULL;
 }
 
-/* PoP: cb_bootstrap_names @ hermes_cli/config_backend.py:_bootstrap_names */
+/* PoP: cb_bootstrap_names @ slermes_cli/config_backend.py:_bootstrap_names */
 json_t *cb_bootstrap_names(const cb_seams_t *s, const char *kind) {
     json_t *args = json_object();
     cb_set_str(args, "kind", kind);
@@ -513,7 +513,7 @@ json_t *cb_bootstrap_names(const cb_seams_t *s, const char *kind) {
     return cb_call(s, "backend_bootstrap_env_names", cb_args0());
 }
 
-/* PoP: cb_bootstrap_deployment @ hermes_cli/config_backend.py:bootstrap_deployment */
+/* PoP: cb_bootstrap_deployment @ slermes_cli/config_backend.py:bootstrap_deployment */
 json_t *cb_bootstrap_deployment(const cb_seams_t *s, const char *home, const char *project_env,
                                int home_elsewhere_set, int home_elsewhere) {
     json_t *args = json_object();
@@ -532,7 +532,7 @@ json_t *cb_bootstrap_deployment(const cb_seams_t *s, const char *home, const cha
     return NULL;
 }
 
-/* PoP: cb_local_file_layer @ hermes_cli/config_backend.py:local_file_layer */
+/* PoP: cb_local_file_layer @ slermes_cli/config_backend.py:local_file_layer */
 json_t *cb_local_file_layer(const char *config_path) {
     char *posix = cb_path_posix(config_path);
     char *parent = cb_path_parent(posix);
@@ -546,17 +546,17 @@ json_t *cb_local_file_layer(const char *config_path) {
     return out;
 }
 
-/* PoP: cb_read_config_doc_readonly @ hermes_cli/config_backend.py:read_config_doc_readonly */
+/* PoP: cb_read_config_doc_readonly @ slermes_cli/config_backend.py:read_config_doc_readonly */
 json_t *cb_read_config_doc_readonly(const cb_seams_t *s, const char *config_path) {
     return cb_via_route(s, config_path, "backend_read_user_doc_readonly");
 }
 
-/* PoP: cb_config_version @ hermes_cli/config_backend.py:config_version */
+/* PoP: cb_config_version @ slermes_cli/config_backend.py:config_version */
 json_t *cb_config_version(const cb_seams_t *s, const char *config_path) {
     return cb_via_route(s, config_path, "backend_version");
 }
 
-/* PoP: cb_config_cache_version @ hermes_cli/config_backend.py:config_cache_version */
+/* PoP: cb_config_cache_version @ slermes_cli/config_backend.py:config_cache_version */
 json_t *cb_config_cache_version(const cb_seams_t *s, const char *config_path) {
     json_t *ver = cb_config_version(s, config_path);  /* the one stat; errors stay config_version's */
     if (cb_is_raise(ver)) return ver;
@@ -573,7 +573,7 @@ json_t *cb_config_cache_version(const cb_seams_t *s, const char *config_path) {
     return cb_call(s, "backend_cache_version", bargs);
 }
 
-/* PoP: cb_config_version_or_none @ hermes_cli/config_backend.py:config_version_or_none */
+/* PoP: cb_config_version_or_none @ slermes_cli/config_backend.py:config_version_or_none */
 json_t *cb_config_version_or_none(const cb_seams_t *s, const char *config_path) {
     json_t *r = cb_config_version(s, config_path);
     if (cb_is_raise(r)) {
@@ -583,7 +583,7 @@ json_t *cb_config_version_or_none(const cb_seams_t *s, const char *config_path) 
     return r;
 }
 
-/* PoP: cb_probe_config_readable @ hermes_cli/config_backend.py:probe_config_readable */
+/* PoP: cb_probe_config_readable @ slermes_cli/config_backend.py:probe_config_readable */
 json_t *cb_probe_config_readable(const cb_seams_t *s, const char *config_path) {
     json_t *r = cb_via_route(s, config_path, "backend_probe_readable");
     if (cb_is_raise(r)) return r;
@@ -591,12 +591,12 @@ json_t *cb_probe_config_readable(const cb_seams_t *s, const char *config_path) {
     return NULL;
 }
 
-/* PoP: cb_config_exists @ hermes_cli/config_backend.py:config_exists */
+/* PoP: cb_config_exists @ slermes_cli/config_backend.py:config_exists */
 json_t *cb_config_exists(const cb_seams_t *s, const char *config_path) {
     return cb_via_route(s, config_path, "backend_exists");
 }
 
-/* PoP: cb_write_config_document @ hermes_cli/config_backend.py:write_config_document */
+/* PoP: cb_write_config_document @ slermes_cli/config_backend.py:write_config_document */
 json_t *cb_write_config_document(const cb_seams_t *s, const char *config_path,
                                  const json_t *document, const json_t *extra) {
     json_t *args = json_object();
@@ -615,12 +615,12 @@ json_t *cb_write_config_document(const cb_seams_t *s, const char *config_path,
     return NULL;
 }
 
-/* PoP: cb_config_destination @ hermes_cli/config_backend.py:config_destination */
+/* PoP: cb_config_destination @ slermes_cli/config_backend.py:config_destination */
 json_t *cb_config_destination(const cb_seams_t *s, const char *config_path) {
     return cb_via_route(s, config_path, "backend_destination");
 }
 
-/* PoP: cb_write_config_key @ hermes_cli/config_backend.py:write_config_key */
+/* PoP: cb_write_config_key @ slermes_cli/config_backend.py:write_config_key */
 json_t *cb_write_config_key(const cb_seams_t *s, const char *config_path,
                             const char *key_path, const json_t *value) {
     json_t *updates = json_object();
@@ -634,7 +634,7 @@ json_t *cb_write_config_key(const cb_seams_t *s, const char *config_path,
     return NULL;
 }
 
-/* PoP: cb_keeping_read_base @ hermes_cli/config_backend.py:keeping_read_base */
+/* PoP: cb_keeping_read_base @ slermes_cli/config_backend.py:keeping_read_base */
 json_t *cb_keeping_read_base(const cb_seams_t *s, const char *config_path) {
     json_t *desc = cb_call(s, "get_config_backend", cb_args0());
     if (cb_is_raise(desc)) return desc;
@@ -647,7 +647,7 @@ json_t *cb_keeping_read_base(const cb_seams_t *s, const char *config_path) {
     return cb_call(s, "read_config_doc", rargs);  /* read() == read_config_doc(config_path) */
 }
 
-/* PoP: cb_write_changes_flow @ hermes_cli/config_backend.py:write_changes */
+/* PoP: cb_write_changes_flow @ slermes_cli/config_backend.py:write_changes */
 json_t *cb_write_changes_flow(const cb_seams_t *s, const char *config_path, const json_t *changes) {
     json_t *sets = json_obj_get(changes, "set");
     json_t *rargs = json_object();
@@ -674,7 +674,7 @@ json_t *cb_write_changes_flow(const cb_seams_t *s, const char *config_path, cons
     return NULL;
 }
 
-/* PoP: cb_deployment_env_names_flow @ hermes_cli/config_backend.py:deployment_env_names */
+/* PoP: cb_deployment_env_names_flow @ slermes_cli/config_backend.py:deployment_env_names */
 json_t *cb_deployment_env_names_flow(const cb_seams_t *s) {
     json_t *desc = cb_call(s, "get_config_backend", cb_args0());
     if (cb_is_raise(desc)) return desc;
@@ -682,7 +682,7 @@ json_t *cb_deployment_env_names_flow(const cb_seams_t *s) {
     return cb_call(s, "backend_deployment_env_names", cb_args0());
 }
 
-/* PoP: cb_supports_file_tooling_flow @ hermes_cli/config_backend.py:supports_file_tooling */
+/* PoP: cb_supports_file_tooling_flow @ slermes_cli/config_backend.py:supports_file_tooling */
 json_t *cb_supports_file_tooling_flow(const cb_seams_t *s) {
     json_t *desc = cb_call(s, "get_config_backend", cb_args0());
     if (cb_is_raise(desc)) return desc;
@@ -690,7 +690,7 @@ json_t *cb_supports_file_tooling_flow(const cb_seams_t *s) {
     return cb_call(s, "backend_supports_file_tooling", cb_args0());
 }
 
-/* PoP: cb_require_file_tooling @ hermes_cli/config_backend.py:require_file_tooling */
+/* PoP: cb_require_file_tooling @ slermes_cli/config_backend.py:require_file_tooling */
 json_t *cb_require_file_tooling(const cb_seams_t *s, const char *what) {
     json_t *r = cb_supports_file_tooling_flow(s);
     if (cb_is_raise(r)) return r;
@@ -737,7 +737,7 @@ static json_t *cv_observe(const cb_seams_t *s, const char *ev, const json_t *cv)
     return NULL;
 }
 
-/* PoP: cb_refusing_locked_omissions @ hermes_cli/config_backend.py:refusing_locked_omissions */
+/* PoP: cb_refusing_locked_omissions @ slermes_cli/config_backend.py:refusing_locked_omissions */
 json_t *cb_refusing_locked_omissions(const cb_seams_t *s, const json_t *prefixes, json_t *cv) {
     json_t *old = cv_get(cv, "refuse");
     cv_set(cv, "refuse", cv_concat(old, prefixes));
@@ -750,7 +750,7 @@ json_t *cb_refusing_locked_omissions(const cb_seams_t *s, const json_t *prefixes
     return NULL;
 }
 
-/* PoP: cb_pinning_keys @ hermes_cli/config_backend.py:pinning_keys */
+/* PoP: cb_pinning_keys @ slermes_cli/config_backend.py:pinning_keys */
 json_t *cb_pinning_keys(const cb_seams_t *s, const json_t *keys, json_t *cv) {
     json_t *old = cv_get(cv, "pinned");
     cv_set(cv, "pinned", cv_concat(old, keys));
@@ -762,12 +762,12 @@ json_t *cb_pinning_keys(const cb_seams_t *s, const json_t *keys, json_t *cv) {
     return NULL;
 }
 
-/* PoP: cb_refused_locked_omission_prefixes @ hermes_cli/config_backend.py:refused_locked_omission_prefixes */
+/* PoP: cb_refused_locked_omission_prefixes @ slermes_cli/config_backend.py:refused_locked_omission_prefixes */
 json_t *cb_refused_locked_omission_prefixes(const json_t *cv) {
     return cv_get(cv, "refuse");
 }
 
-/* PoP: cb_pinned_keys @ hermes_cli/config_backend.py:pinned_keys */
+/* PoP: cb_pinned_keys @ slermes_cli/config_backend.py:pinned_keys */
 json_t *cb_pinned_keys(const json_t *cv) {
     return cv_get(cv, "pinned");
 }

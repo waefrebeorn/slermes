@@ -1,6 +1,6 @@
 /*
- * commands_flow.c — command-surface FLOW cores + leaves of the Hermes CLI
- * slash-command registry cluster (LIVE authority: hermes_cli/commands.py +
+ * commands_flow.c — command-surface FLOW cores + leaves of the Slermes CLI
+ * slash-command registry cluster (LIVE authority: slermes_cli/commands.py +
  * its derivation siblings commands_platforms.py / commands_completion.py /
  * slash_exec.py / cli_unknown_command.py).
  *
@@ -78,7 +78,7 @@
  *   get_skill_bundles        agent.skill_bundles.get_skill_bundles()
  *   _skills_dir              tools.skills_tool._skills_dir() -> path str
  *   path_resolve             Path(p).resolve() -> path str
- *   run_command              hermes_cli.prune_advisor.run_command(args)
+ *   run_command              slermes_cli.prune_advisor.run_command(args)
  *   os_listdir               os.listdir(path) -> [str]
  *   os_isdir                 os.path.isdir(path) -> bool
  *   text_for                 _dir_completions text_for(full_path) callback
@@ -563,10 +563,10 @@ static void cf_park_import_halt(const char *mod) {
     free(m);
 }
 
-/* ══ hermes_cli/commands.py ══ */
+/* ══ slermes_cli/commands.py ══ */
 
 /* ── _localized: t(key) with default when the catalog returns the key ── */
-/* PoP: cf_localized @ hermes_cli/commands.py:_localized */
+/* PoP: cf_localized @ slermes_cli/commands.py:_localized */
 static json_t *cf_localized(const char *key, const char *def, const cf_seams_t *s) {
     json_t *a = args0();
     aset_s(a, "key", key);
@@ -581,7 +581,7 @@ static json_t *cf_localized(const char *key, const char *def, const cf_seams_t *
 }
 
 /* ── category_label: _CATEGORY_SLUGS lookup + localized label ── */
-/* PoP: cf_category_label @ hermes_cli/commands.py:category_label */
+/* PoP: cf_category_label @ slermes_cli/commands.py:category_label */
 static json_t *cf_category_label(const char *category, const cf_seams_t *s) {
     static const struct { const char *cat, *slug; } T[] = {
         {"Session", "session"}, {"Configuration", "configuration"}, {"Info", "info"},
@@ -603,7 +603,7 @@ static json_t *cf_category_label(const char *category, const cf_seams_t *s) {
 }
 
 /* ── CommandDef.describe: localized slash.<name>.description ── */
-/* PoP: cf_describe @ hermes_cli/commands.py:describe */
+/* PoP: cf_describe @ slermes_cli/commands.py:describe */
 static json_t *cf_describe(const json_t *cmd, const cf_seams_t *s) {
     const char *name = json_get_str(cmd, "name", "");
     const char *desc = json_get_str(cmd, "description", "");
@@ -614,7 +614,7 @@ static json_t *cf_describe(const json_t *cmd, const cf_seams_t *s) {
 }
 
 /* ── desktop_surface_registry: /name + aliases -> desktop or None ── */
-/* PoP: cf_desktop_surface_registry @ hermes_cli/commands.py:desktop_surface_registry */
+/* PoP: cf_desktop_surface_registry @ slermes_cli/commands.py:desktop_surface_registry */
 static json_t *cf_desktop_surface_registry(const json_t *registry) {
     json_t *out = json_object();
     if (!is_arr(registry)) return out;
@@ -640,7 +640,7 @@ static json_t *cf_desktop_surface_registry(const json_t *registry) {
 }
 
 /* ── build_commands_by_category: grouped localized descriptions ── */
-/* PoP: cf_build_commands_by_category @ hermes_cli/commands.py:build_commands_by_category */
+/* PoP: cf_build_commands_by_category @ slermes_cli/commands.py:build_commands_by_category */
 static json_t *cf_build_commands_by_category(const json_t *registry, const cf_seams_t *s) {
     json_t *grouped = json_object();
     if (!is_arr(registry)) {
@@ -710,7 +710,7 @@ static json_t *cf_build_commands_by_category(const json_t *registry, const cf_se
 }
 
 /* ── build_commands: flat merge of the per-category tables ── */
-/* PoP: cf_build_commands @ hermes_cli/commands.py:build_commands */
+/* PoP: cf_build_commands @ slermes_cli/commands.py:build_commands */
 static json_t *cf_build_commands(const json_t *registry, const cf_seams_t *s) {
     json_t *by = cf_build_commands_by_category(registry, s);
     if (cf_pending) { json_free(by); return NULL; }
@@ -728,7 +728,7 @@ static json_t *cf_build_commands(const json_t *registry, const cf_seams_t *s) {
 }
 
 /* ── _is_gateway_available: cli_only gate + config-gate overrides ── */
-/* PoP: cf_is_gateway_available @ hermes_cli/commands.py:_is_gateway_available */
+/* PoP: cf_is_gateway_available @ slermes_cli/commands.py:_is_gateway_available */
 static bool cf_is_gateway_available(const json_t *cmd, const json_t *overrides,
                                     const cf_seams_t *s) {
     if (!jtruth(json_obj_get(cmd, "cli_only"))) return true;
@@ -747,14 +747,14 @@ static bool cf_is_gateway_available(const json_t *cmd, const json_t *overrides,
 }
 
 /* ── module __getattr__ (PEP 562): lazy COMMANDS / COMMANDS_BY_CATEGORY ── */
-/* PoP: cf_module_getattr @ hermes_cli/commands.py:__getattr__ */
+/* PoP: cf_module_getattr @ slermes_cli/commands.py:__getattr__ */
 static json_t *cf_module_getattr(const char *name, const cf_seams_t *s) {
     const char *seam = NULL;
     if (name && !strcmp(name, "COMMANDS")) seam = "build_commands";
     else if (name && !strcmp(name, "COMMANDS_BY_CATEGORY")) seam = "build_commands_by_category";
     if (!seam) {
         char *rn = cf_repr_str(name);
-        char *m = xsf("module 'hermes_cli.commands' has no attribute %s", rn);
+        char *m = xsf("module 'slermes_cli.commands' has no attribute %s", rn);
         cf_park_new("AttributeError", m);
         free(rn); free(m);
         return NULL;
@@ -764,10 +764,10 @@ static json_t *cf_module_getattr(const char *name, const cf_seams_t *s) {
     return r;
 }
 
-/* ══ hermes_cli/commands_platforms.py ══ */
+/* ══ slermes_cli/commands_platforms.py ══ */
 
 /* ── _gateway_available_commands: registry filtered by the config gates ── */
-/* PoP: cf_gateway_available_commands @ hermes_cli/commands_platforms.py:_gateway_available_commands */
+/* PoP: cf_gateway_available_commands @ slermes_cli/commands_platforms.py:_gateway_available_commands */
 static json_t *cf_gateway_available_commands(const json_t *registry, const cf_seams_t *s) {
     json_t *ov = cf_call(s, "_resolve_config_gates", args0());
     if (CF_RAISED(ov)) { cf_park(ov); return NULL; }
@@ -788,7 +788,7 @@ static json_t *cf_gateway_available_commands(const json_t *registry, const cf_se
 }
 
 /* ── _normalize_telegram_desc: fold the five Unicode dashes to '-' ── */
-/* PoP: cf_normalize_telegram_desc @ hermes_cli/commands_platforms.py:_normalize_telegram_desc */
+/* PoP: cf_normalize_telegram_desc @ slermes_cli/commands_platforms.py:_normalize_telegram_desc */
 static char *cf_normalize_telegram_desc(const char *desc) {
     if (!desc) return strdup("");
     size_t n = strlen(desc);
@@ -813,7 +813,7 @@ static char *cf_normalize_telegram_desc(const char *desc) {
 }
 
 /* ── _truncate_desc: clamp to limit codepoints with a '...' tail ── */
-/* PoP: cf_truncate_desc @ hermes_cli/commands_platforms.py:_truncate_desc */
+/* PoP: cf_truncate_desc @ slermes_cli/commands_platforms.py:_truncate_desc */
 static char *cf_truncate_desc(const char *desc, double limit_d) {
     if (!desc) desc = "";
     long long limit = (long long)limit_d;
@@ -826,7 +826,7 @@ static char *cf_truncate_desc(const char *desc, double limit_d) {
 }
 
 /* ── _sanitized_rank: deduped sanitized name -> first-occurrence rank ── */
-/* PoP: cf_sanitized_rank @ hermes_cli/commands_platforms.py:_sanitized_rank */
+/* PoP: cf_sanitized_rank @ slermes_cli/commands_platforms.py:_sanitized_rank */
 static json_t *cf_sanitized_rank(const json_t *raw_names, const cf_seams_t *s) {
     json_t *rank = json_object();
     if (!is_arr(raw_names)) {
@@ -854,7 +854,7 @@ static json_t *cf_sanitized_rank(const json_t *raw_names, const cf_seams_t *s) {
 }
 
 /* ── _iter_gateway_skills: eligible gateway skill commands (generator) ── */
-/* PoP: cf_iter_gateway_skills @ hermes_cli/commands_platforms.py:_iter_gateway_skills */
+/* PoP: cf_iter_gateway_skills @ slermes_cli/commands_platforms.py:_iter_gateway_skills */
 static json_t *cf_iter_gateway_skills(const json_t *inp, const cf_seams_t *s) {
     const char *platform = json_get_str(inp, "platform", "");
     char *skills_dir = NULL, *hub = NULL, *sp = NULL, *par = NULL;
@@ -986,7 +986,7 @@ fail:
 }
 
 /* ── _gateway_bundles: sorted bundle items, warning fallback ── */
-/* PoP: cf_gateway_bundles @ hermes_cli/commands_platforms.py:_gateway_bundles */
+/* PoP: cf_gateway_bundles @ slermes_cli/commands_platforms.py:_gateway_bundles */
 static json_t *cf_gateway_bundles(const cf_seams_t *s) {
     json_t *r = cf_call(s, "get_skill_bundles", args0());
     bool warn = false;
@@ -1020,10 +1020,10 @@ static json_t *cf_gateway_bundles(const cf_seams_t *s) {
     return out;
 }
 
-/* ══ hermes_cli/commands_completion.py ══ */
+/* ══ slermes_cli/commands_completion.py ══ */
 
 /* ── _completion: Completion replacing the word under the cursor ── */
-/* PoP: cf_completion @ hermes_cli/commands_completion.py:_completion */
+/* PoP: cf_completion @ slermes_cli/commands_completion.py:_completion */
 static json_t *cf_completion(const char *text, const char *word, const char *display,
                              const json_t *meta) {
     json_t *c = json_object();
@@ -1035,7 +1035,7 @@ static json_t *cf_completion(const char *text, const char *word, const char *dis
 }
 
 /* ── _prefix_completions: case-folded prefix filter over (name, meta) rows ── */
-/* PoP: cf_prefix_completions @ hermes_cli/commands_completion.py:_prefix_completions */
+/* PoP: cf_prefix_completions @ slermes_cli/commands_completion.py:_prefix_completions */
 static json_t *cf_prefix_completions(const json_t *rows, const char *partial, bool skip_exact) {
     json_t *out = json_array();
     if (!is_arr(rows)) {
@@ -1077,7 +1077,7 @@ static json_t *cf_prefix_completions(const json_t *rows, const char *partial, bo
 }
 
 /* ── _split_args: (completed_words, partial); trailing space = fresh word ── */
-/* PoP: cf_split_args @ hermes_cli/commands_completion.py:_split_args */
+/* PoP: cf_split_args @ slermes_cli/commands_completion.py:_split_args */
 static json_t *cf_split_args(const char *sub_text) {
     if (!sub_text) sub_text = "";
     json_t *parts = cf_split(sub_text);
@@ -1097,7 +1097,7 @@ static json_t *cf_split_args(const char *sub_text) {
 }
 
 /* ── _dir_completions: directory-listing completions (generator) ── */
-/* PoP: cf_dir_completions @ hermes_cli/commands_completion.py:_dir_completions */
+/* PoP: cf_dir_completions @ slermes_cli/commands_completion.py:_dir_completions */
 static json_t *cf_dir_completions(const json_t *inp, const cf_seams_t *s) {
     const char *expanded = json_get_str(inp, "expanded", "");
     const char *word = json_get_str(inp, "word", "");
@@ -1201,7 +1201,7 @@ fail:
 }
 
 /* ── SlashCommandCompleter._call_provider: provider() or {} with guard ── */
-/* PoP: cf_call_provider @ hermes_cli/commands_completion.py:_call_provider */
+/* PoP: cf_call_provider @ slermes_cli/commands_completion.py:_call_provider */
 static json_t *cf_call_provider(bool provider_present, const cf_seams_t *s) {
     json_t *r = NULL;
     if (provider_present) {
@@ -1216,13 +1216,13 @@ static json_t *cf_call_provider(bool provider_present, const cf_seams_t *s) {
     return json_object();
 }
 
-/* ══ hermes_cli/slash_exec.py ══ */
+/* ══ slermes_cli/slash_exec.py ══ */
 
 /* ── _exec_autoprune: CommandReply(run_command(ctx.args)) ── */
-/* PoP: cf_exec_autoprune @ hermes_cli/slash_exec.py:_exec_autoprune */
+/* PoP: cf_exec_autoprune @ slermes_cli/slash_exec.py:_exec_autoprune */
 static json_t *cf_exec_autoprune(const json_t *ctx, const json_t *inp, const cf_seams_t *s) {
-    if (cf_import_gated(inp, "hermes_cli.prune_advisor")) {
-        cf_park_import_halt("hermes_cli.prune_advisor");
+    if (cf_import_gated(inp, "slermes_cli.prune_advisor")) {
+        cf_park_import_halt("slermes_cli.prune_advisor");
         return NULL;
     }
     const char *args = json_get_str(ctx, "args", "");
@@ -1239,7 +1239,7 @@ static json_t *cf_exec_autoprune(const json_t *ctx, const json_t *inp, const cf_
 }
 
 /* ── _skill_commands: registered skill commands or {} ── */
-/* PoP: cf_skill_commands @ hermes_cli/slash_exec.py:_skill_commands */
+/* PoP: cf_skill_commands @ slermes_cli/slash_exec.py:_skill_commands */
 static json_t *cf_skill_commands(const json_t *inp, const cf_seams_t *s) {
     /* the from-import sits INSIDE the try: a gated import is swallowed */
     if (cf_import_gated(inp, "agent.skill_commands")) return json_object();
@@ -1254,10 +1254,10 @@ static json_t *cf_skill_commands(const json_t *inp, const cf_seams_t *s) {
     return json_object();
 }
 
-/* ══ hermes_cli/cli_unknown_command.py ══ */
+/* ══ slermes_cli/cli_unknown_command.py ══ */
 
 /* ── unknown_command_lines: (lead, pointer) with a fuzzy near-miss hint ── */
-/* PoP: cf_unknown_command_lines @ hermes_cli/cli_unknown_command.py:unknown_command_lines */
+/* PoP: cf_unknown_command_lines @ slermes_cli/cli_unknown_command.py:unknown_command_lines */
 static json_t *cf_unknown_command_lines(const char *typed, const json_t *known,
                                         const cf_seams_t *s) {
     if (!typed) typed = "";

@@ -1,9 +1,9 @@
 /*
- * gateway_env.c — real C port of upstream Hermes plugins/platforms/whatsapp_cloud/gateway_env.py constant tables.
+ * gateway_env.c — real C port of upstream Slermes plugins/platforms/whatsapp_cloud/gateway_env.py constant tables.
  * PoP: cn_0feb49f5fa_constants @ plugins/platforms/whatsapp_cloud/gateway_env.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_0feb49f5fa.h"
 
 json_t *cn_0feb49f5fa_constants(void) {

@@ -1,7 +1,7 @@
 /*
  * codex_app_server_session.c — Session adapter for codex app-server runtime.
  *
- * Owns one Codex thread per Hermes session. Drives turn/start, consumes
+ * Owns one Codex thread per Slermes session. Drives turn/start, consumes
  * streaming notifications via CodexEventProjector, handles server-initiated
  * approval requests (apply_patch, exec command), translates cancellation,
  * and returns a clean turn result that the agent loop can splice into
@@ -19,8 +19,8 @@
 /* strcasestr and friends are GNU extensions — musl (alpine) needs
  * _GNU_SOURCE to declare them; glibc exposes them by default. */
 #define _GNU_SOURCE
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "codex_app_server_session.h"
 #include "slermes_redact.h"
 
@@ -360,7 +360,7 @@ char *codex_session_ensure_started(codex_session_t *s) {
     }
 
     /* Initialize handshake */
-    int rc = codex_client_initialize(s->client, "hermes", "Hermes Agent", SLERMES_VERSION, 15.0);
+    int rc = codex_client_initialize(s->client, "slermes", "Slermes Agent", SLERMES_VERSION, 15.0);
     if (rc != 0) {
         return NULL;
     }
@@ -542,7 +542,7 @@ static void handle_server_request(codex_session_t *s, const char *req_json) {
 
     } else if (strcmp(method, "mcpServer/elicitation/request") == 0) {
         const char *server_name = json_get_str(params, "serverName", "");
-        if (strcmp(server_name, "hermes-tools") == 0) {
+        if (strcmp(server_name, "slermes-tools") == 0) {
             codex_client_respond(s->client, id_int,
                 "{\"action\":\"accept\",\"content\":null,\"_meta\":null}");
         } else {
@@ -1174,12 +1174,12 @@ bool codex_xai_prefers_native_web_search(void)
     /* Fail-closed to native — preserves the #48108 incomplete-hang fix.
      * In C, we don't have the Python web_search_registry import.
      * The faithful port: check config for web.search_backend == "xai". */
-    const char *backend = getenv("HERMES_WEB_SEARCH_BACKEND");
+    const char *backend = getenv("SLERMES_WEB_SEARCH_BACKEND");
     if (backend && strcasecmp(backend, "xai") == 0)
         return true;
 
     /* Also check web.backend config key via getenv */
-    backend = getenv("HERMES_WEB_BACKEND");
+    backend = getenv("SLERMES_WEB_BACKEND");
     if (backend && strcasecmp(backend, "xai") == 0)
         return true;
 

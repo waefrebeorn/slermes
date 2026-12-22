@@ -12,8 +12,8 @@ struct json_t *w10_agentinit_2749c4_writer_interface(const struct json_t *persis
  * writer_interface(agent.persistence, agent._session_db); NULL for None. */
 struct json_t *w10_agentinit_2749c4_agent_interface(const struct json_t *agent);
 /* PoP: w10_agentinit_2749c4_stand_in_interface @ agent/agent_init_session.py:stand_in_interface
- * registered/is_session_db are explicit seams for `hermes_state` in sys.modules and the
- * isinstance(session_db, hermes_state._SessionDB) check. NULL for None. */
+ * registered/is_session_db are explicit seams for `slermes_state` in sys.modules and the
+ * isinstance(session_db, slermes_state._SessionDB) check. NULL for None. */
 struct json_t *w10_agentinit_2749c4_stand_in_interface(const struct json_t *session_db,
                                                         int registered, int is_session_db);
 /* PoP: w10_agentinit_2749c4_publish_session_id @ agent/agent_init_session.py:_publish_session_id

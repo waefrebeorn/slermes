@@ -1,7 +1,7 @@
 /* noc_w19_voicemixer_6e87f2.h - public C API for plugins/platforms/discord/voice_mixer.py. */
 #ifndef NOC_W19_VOICEMIXER_6E87F2_H
 #define NOC_W19_VOICEMIXER_6E87F2_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stddef.h>
 #ifdef __cplusplus
 extern "C" {

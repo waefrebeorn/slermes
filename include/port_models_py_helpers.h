@@ -1,6 +1,6 @@
 /*
  * port_models_py_helpers.h — Faithful C11 ports of the module-level pure
- * helpers from Python hermes_cli/models.py that are still REAL_GAPs in the
+ * helpers from Python slermes_cli/models.py that are still REAL_GAPs in the
  * parity battleground.
  *
  * Every function carries its exact PoP comment so the scanner credits it.
@@ -31,7 +31,7 @@ int models_live_http_fetch(const char *url, const char *headers_json,
                            char **out_body, size_t *out_len, void *ctx);
 
 /* ============================================================
- * hermes_cli/models.py — pure helpers
+ * slermes_cli/models.py — pure helpers
  * ============================================================ */
 
 /* compute_sale_discount(prompt, completion, original) -> (pct, was_prompt, was_completion)

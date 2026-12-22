@@ -1,10 +1,10 @@
 #ifndef NOC_WSSTOKEN_H
 #define NOC_WSSTOKEN_H
 
-/* C port of hermes_cli/web_server_session_token.py. All exports wsstoken_-prefixed.
+/* C port of slermes_cli/web_server_session_token.py. All exports wsstoken_-prefixed.
  *
  * Environment and random-token generation are seam-injected from the fixture:
- *   env_value  = value of HERMES_DASHBOARD_SESSION_TOKEN ("" == unset/empty)
+ *   env_value  = value of SLERMES_DASHBOARD_SESSION_TOKEN ("" == unset/empty)
  *   minted     = the fresh token a no-env call would mint
  *   file_error = non-NULL => Path.read_text raised OSError(this message)
  *   file_content = what Path.read_text(encoding="utf-8-sig") returned

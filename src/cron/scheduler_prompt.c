@@ -22,7 +22,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "cron_jobs.h"                     /* cronjobs_output_dir */
 #include "port_cronjob_tools.h"            /* cronjob_validate_cron_base_url */
 #include "slermes_home.h"
@@ -454,7 +454,7 @@ char *scheduler_build_job_prompt(const json_t *job,
     char skipped_csv[2048] = "";
     bool any_parts = false;
 
-    const char *hermes_home = slermes_home();
+    const char *home_dir = slermes_home();
     const char *job_id = json_get_str((json_t *)job, "id", "");
 
     for (size_t i = 0; i < n_skills; i++) {
@@ -505,7 +505,7 @@ char *scheduler_build_job_prompt(const json_t *job,
         }
 
         /* Bump usage so the curator sees the skill as used. */
-        if (hermes_home) skill_usage_bump_use(hermes_home, lookup);
+        if (home_dir) skill_usage_bump_use(home_dir, lookup);
 
         char *cdup = strdup(content);
         strip_inplace2(cdup);

@@ -1,5 +1,5 @@
 /*
- * session_info_reads.c — C port of upstream Hermes gateway/session_info_reads.py.
+ * session_info_reads.c — C port of upstream Slermes gateway/session_info_reads.py.
  *
  * PoP: w13_sessioninf_c15e44_owner_lines @ gateway/session_info_reads.py:owner_lines
  * PoP: w13_sessioninf_c15e44_run_info_read @ gateway/session_info_reads.py:run_info_read
@@ -8,7 +8,7 @@
  * this port reproduces the live module's join/strip and read dispatch.
  */
 #include "noc_w13_sessioninf_c15e44.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

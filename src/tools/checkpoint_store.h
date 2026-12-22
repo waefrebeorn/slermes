@@ -10,7 +10,7 @@
 #include <stdbool.h>
 #include "checkpoint_manager.h"
 
-#define CHECKPOINT_DIR ".hermes_checkpoints"
+#define CHECKPOINT_DIR ".slermes_checkpoints"
 
 void _index_path(const char *base, const char *dir_hash, char *out_path, size_t out_len);
 void project_hash(const char *working_dir, char *out_hash, size_t out_len);

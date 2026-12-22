@@ -28,12 +28,12 @@
  * JSON string array) and is echoed as out.state.scaffolds. Fixture domains
  * avoid non-ASCII whitespace. Full builtin exception hierarchy is carried
  * (TF4_EXC_TABLE). Static helpers use the tf4_ prefix to survive
- * -include hermes_win32.h.
+ * -include slermes_win32.h.
  */
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdbool.h>
 #include <stdio.h>

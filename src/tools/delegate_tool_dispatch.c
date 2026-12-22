@@ -1,5 +1,5 @@
 /*
- * delegate_tool_dispatch.c - C home for upstream Hermes tools/delegate_tool_dispatch.py.
+ * delegate_tool_dispatch.c - C home for upstream Slermes tools/delegate_tool_dispatch.py.
  * PoP: w16_delegateto_2d04d4_resolve_wake @ tools/delegate_tool_dispatch.py:_resolve_async_wake_sid
  * PoP: w16_delegateto_2d04d4_batch_progress @ tools/delegate_tool_dispatch.py:_batch_progress_token
  * PoP: w16_delegateto_2d04d4_sync_note @ tools/delegate_tool_dispatch.py:_SYNC_FALLBACK_NOTES
@@ -7,7 +7,7 @@
  * Session facts (finite mode, env flags, async support) and child summaries are injected via
  * explicit seams instead of process globals. Pool/runner orchestration stays in Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -72,7 +72,7 @@ struct json_t *w16_delegateto_2d04d4_sync_note(const char *reason) {
     if (!strcmp(reason, "no_async"))
         return json_string("Background delegation is not available in this session — it cannot "
             "receive a detached subagent result after the turn ends (a finite chat using -Q, "
-            "--oneshot, or non-TTY stdio, `hermes -z`, a /bg background task, a cron job, a "
+            "--oneshot, or non-TTY stdio, `slermes -z`, a /bg background task, a cron job, a "
             "Kanban worker, or a stateless HTTP endpoint). The subagent(s) ran SYNCHRONOUSLY "
             "and the result is included above.");
     if (!strcmp(reason, "at_capacity"))

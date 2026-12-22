@@ -8,7 +8,7 @@
  * session_kanban.py drives but tmk SEAMS: the in-place turn-recovery engine
  * (agent/kanban_turn_recovery.py — recover_failed_kanban_turns is called by
  * _run_task_turns, worker_claim_is_live by _bound_claim_is_live) and the
- * worker exit policy (hermes_cli/turn_exit.py — turn_exit_code /
+ * worker exit policy (slermes_cli/turn_exit.py — turn_exit_code /
  * credential_failure_flags are called by _run_worker_turns /
  * record_start_failure). Those are the REAL defining modules; every PoP below
  * credits them (the scanner only credits the defining module). This mirrors
@@ -21,7 +21,7 @@
  *     recovery_delay_seconds, _turn_exit_is_terminal, should_recover_turn,
  *     _kanban_db_path, _now, worker_claim_is_live, _truncate,
  *     build_recovery_nudge, _emit_recovery_skipped, recover_failed_kanban_turns.
- *   hermes_cli/turn_exit.py: turn_exit_code, credential_failure_flags.
+ *   slermes_cli/turn_exit.py: turn_exit_code, credential_failure_flags.
  *
  * Every live external call enters through ONE universal seam:
  * sk2_call(ctx, name, args). The harness wires it to a recording stub fed the
@@ -71,7 +71,7 @@
  *                            or {fmt,exc_info:true}
  *   log.debug                logger.debug(fmt, exc_info=True) on a swallowed
  *                            emit failure
- *   is_rate_limited_auth_error  hermes_cli.auth.is_rate_limited_auth_error(exc)
+ *   is_rate_limited_auth_error  slermes_cli.auth.is_rate_limited_auth_error(exc)
  *                            [exc projects to its fixture node descriptor]
  *
  * Representation contract (shared with tests/oracle_session_kanban_flow2.py):
@@ -113,7 +113,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -230,7 +230,7 @@ static bool sk2_is_false(const json_t *v) {
  * Multiple inheritance is a parent LIST. An unknown scripted kind defaults to
  * Exception — exactly the oracle make_exc fallback type(kind, (Exception,)).
  * BaseException-only kinds never reach Exception. AuthError(RuntimeError) is
- * the hermes_cli.auth_constants class credential_failure_flags isinstance-
+ * the slermes_cli.auth_constants class credential_failure_flags isinstance-
  * checks. */
 typedef struct sk2_exc_parent {
     const char *kind;
@@ -542,7 +542,7 @@ static json_t *sk2_log_args(const char *fmt, const json_t *positional, bool exc_
     return a;
 }
 
-/* ── module constants (hermes_cli/turn_exit.py + kanban_turn_recovery.py) ── */
+/* ── module constants (slermes_cli/turn_exit.py + kanban_turn_recovery.py) ── */
 static const char *SK2_TRANSIENT[] = {
     "rate_limit", "upstream_rate_limit", "billing", "overloaded", "server_error", "timeout",
 };
@@ -559,7 +559,7 @@ static const double SK2_RECOVERY_DELAYS[] = { 15.0, 45.0, 90.0 };
 /* PoP: sk2_kanban_task_id @ agent/kanban_turn_recovery.py:kanban_task_id */
 static json_t *sk2_kanban_task_id(sk2_ctx_t *ctx, const json_t *args) {
     (void)args;
-    const json_t *e = sk2_env_get(ctx, "HERMES_KANBAN_TASK");
+    const json_t *e = sk2_env_get(ctx, "SLERMES_KANBAN_TASK");
     /* (os.environ.get(...) or "").strip() */
     json_t *base = sk2_truthy(e) ? json_copy(e) : json_string("");
     json_t *stripped = sk2_strip(base);
@@ -601,7 +601,7 @@ static json_t *sk2_kanban_turn_recovery_enabled(sk2_ctx_t *ctx, const json_t *ar
 /* PoP: sk2_max_recovery_attempts @ agent/kanban_turn_recovery.py:max_recovery_attempts */
 static json_t *sk2_max_recovery_attempts(sk2_ctx_t *ctx, const json_t *args) {
     (void)args;
-    const json_t *e = sk2_env_get(ctx, "HERMES_KANBAN_TURN_RECOVERY");
+    const json_t *e = sk2_env_get(ctx, "SLERMES_KANBAN_TURN_RECOVERY");
     json_t *base = sk2_truthy(e) ? json_copy(e) : json_string("");
     json_t *stripped = sk2_strip(base);
     json_free(base);
@@ -705,7 +705,7 @@ static json_t *sk2_should_recover_turn(sk2_ctx_t *ctx, const json_t *args) {
 /* PoP: sk2_kanban_db_path @ agent/kanban_turn_recovery.py:_kanban_db_path */
 static json_t *sk2_kanban_db_path(sk2_ctx_t *ctx, const json_t *args) {
     (void)args;
-    const json_t *e = sk2_env_get(ctx, "HERMES_KANBAN_DB");
+    const json_t *e = sk2_env_get(ctx, "SLERMES_KANBAN_DB");
     json_t *base = sk2_truthy(e) ? json_copy(e) : json_string("");
     json_t *stripped = sk2_strip(base);
     json_free(base);
@@ -927,7 +927,7 @@ static json_t *sk2_worker_claim_is_live(sk2_ctx_t *ctx, const json_t *args) {
     char *rid_s;
     if (rid_arg && rid_arg->type != JSON_NULL) rid_s = sk2_pystr(rid_arg);
     else {
-        const json_t *e = sk2_env_get(ctx, "HERMES_KANBAN_RUN_ID");
+        const json_t *e = sk2_env_get(ctx, "SLERMES_KANBAN_RUN_ID");
         rid_s = sk2_truthy(e) ? sk2_pystr(e) : sk2_strdup("");
     }
     json_t *rid_node = json_string(rid_s); free(rid_s);
@@ -939,7 +939,7 @@ static json_t *sk2_worker_claim_is_live(sk2_ctx_t *ctx, const json_t *args) {
     char *lock_s;
     if (lock_arg && lock_arg->type != JSON_NULL) lock_s = sk2_pystr(lock_arg);
     else {
-        const json_t *e = sk2_env_get(ctx, "HERMES_KANBAN_CLAIM_LOCK");
+        const json_t *e = sk2_env_get(ctx, "SLERMES_KANBAN_CLAIM_LOCK");
         lock_s = sk2_truthy(e) ? sk2_pystr(e) : sk2_strdup("");
     }
     json_t *lock_node = json_string(lock_s); free(lock_s);
@@ -1242,9 +1242,9 @@ static json_t *sk2_recover_failed_kanban_turns(sk2_ctx_t *ctx, const json_t *arg
     }
 }
 
-/* ════════════════ hermes_cli/turn_exit.py ════════════════ */
+/* ════════════════ slermes_cli/turn_exit.py ════════════════ */
 
-/* PoP: sk2_turn_exit_code @ hermes_cli/turn_exit.py:turn_exit_code */
+/* PoP: sk2_turn_exit_code @ slermes_cli/turn_exit.py:turn_exit_code */
 static json_t *sk2_turn_exit_code(sk2_ctx_t *ctx, const json_t *args) {
     (void)ctx;
     if (!json_has(args, "kanban_worker"))
@@ -1288,7 +1288,7 @@ static json_t *sk2_turn_exit_code(sk2_ctx_t *ctx, const json_t *args) {
     return json_number(1);
 }
 
-/* PoP: sk2_credential_failure_flags @ hermes_cli/turn_exit.py:credential_failure_flags */
+/* PoP: sk2_credential_failure_flags @ slermes_cli/turn_exit.py:credential_failure_flags */
 static json_t *sk2_credential_failure_flags(sk2_ctx_t *ctx, const json_t *args) {
     const json_t *nodes = json_obj_get(args, "exc");
     if (!nodes || nodes->type == JSON_NULL) return json_object();   /* exc is None -> {} */

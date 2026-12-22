@@ -1,6 +1,6 @@
 /*
  * noc_w25_gatewaycli_8b715b.h - C surface for upstream
- * hermes_cli/gateway_cli_commands.py (gate w25_gatewaycli_8b715b).
+ * slermes_cli/gateway_cli_commands.py (gate w25_gatewaycli_8b715b).
  *
  * The decisions of the classic CLI commands whose state lives in the gateway:
  * how /diff's arguments are read (session mode, --stat), where /handoff parses
@@ -12,7 +12,7 @@
 #define NOC_W25_GATEWAYCLI_8B715B_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

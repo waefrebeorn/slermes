@@ -1,6 +1,6 @@
 /* json_yaml_bridge.c — REAL json_parse_yaml over libyaml.
  *
- * hermes_json.h historically defined json_parse_yaml(s) as a macro aliasing
+ * slermes_json.h historically defined json_parse_yaml(s) as a macro aliasing
  * json_parse(s, NULL) — feeding YAML text to the strict JSON parser, which
  * fails on any actual YAML (nested maps, unquoted scalars). That made every
  * config.yaml consumer that relied on json_parse_yaml silently fall back to

@@ -1,13 +1,13 @@
 #ifndef NOC_W21_AUTHDECLAR_1A88FD_H
 #define NOC_W21_AUTHDECLAR_1A88FD_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/auth_declared_providers.py (gate w21_authdeclar_1a88fd).
+/* Port of slermes_cli/auth_declared_providers.py (gate w21_authdeclar_1a88fd).
  *
  * Credential/base-URL resolution for API-key providers, including a declared
  * `providers.<id>` block that PROVIDER_REGISTRY has never heard of. Every live
@@ -22,7 +22,7 @@ extern "C" {
  * enabled/registry checks and the usable-secret test are all ported.
  */
 
-/* PoP: w21_authdeclar_1a88fd_default_api_key_base_url @ hermes_cli/auth_declared_providers.py:default_api_key_base_url
+/* PoP: w21_authdeclar_1a88fd_default_api_key_base_url @ slermes_cli/auth_declared_providers.py:default_api_key_base_url
  * `env_url.rstrip("/") if env_url else default` (the api_key is unused by the
  * live helper and is kept in the signature for parity). */
 json_t *w21_authdeclar_1a88fd_default_api_key_base_url(const char *api_key,
@@ -34,7 +34,7 @@ json_t *w21_authdeclar_1a88fd_default_api_key_base_url(const char *api_key,
  * the port is not a usable number. Answers {"scheme","host","port"}. */
 json_t *w21_authdeclar_1a88fd_origin(const char *base_url);
 
-/* PoP: w21_authdeclar_1a88fd_relay_probe_api_key @ hermes_cli/auth_declared_providers.py:relay_probe_api_key
+/* PoP: w21_authdeclar_1a88fd_relay_probe_api_key @ slermes_cli/auth_declared_providers.py:relay_probe_api_key
  * `api_key` when it may ride *relay*'s catalog probe, else "". A registry
  * provider's key always rides; a declared provider's key only when both URLs
  * share one origin (host compared case-insensitively, literal otherwise). */
@@ -44,7 +44,7 @@ json_t *w21_authdeclar_1a88fd_relay_probe_api_key(const char *provider_id,
                                                  const char *cred_base_url,
                                                  int known_provider);
 
-/* PoP: w21_authdeclar_1a88fd_resolve_declared @ hermes_cli/auth_declared_providers.py:resolve_declared_api_key_provider
+/* PoP: w21_authdeclar_1a88fd_resolve_declared @ slermes_cli/auth_declared_providers.py:resolve_declared_api_key_provider
  * Credentials for an enabled `providers.<id>` block.
  *   config          -- {"providers": {...}} as load_config() returns it
  *   env             -- {"<VAR>": "<value>"} for key_env / api_key_env
@@ -56,7 +56,7 @@ json_t *w21_authdeclar_1a88fd_resolve_declared(const char *provider_id,
                                               const json_t *env,
                                               const json_t *key_cmd_values);
 
-/* PoP: w21_authdeclar_1a88fd_custom_catalog @ hermes_cli/auth_declared_providers.py:custom_catalog_probe_api_key
+/* PoP: w21_authdeclar_1a88fd_custom_catalog @ slermes_cli/auth_declared_providers.py:custom_catalog_probe_api_key
  * Key for a bare `custom` catalog probe of base_url, else "" (keyless).
  *   case = {
  *     "model_cfg": {...},                       # model.* config

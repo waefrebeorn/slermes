@@ -1,10 +1,10 @@
 /*
  * gateway_multiplex_flow2.c — the UNCLAIMED remainder of the gateway
  * multiplex flow family (LIVE authority:
- * the upstream/hermes_cli/gateway_multiplex_served.py and
- * the upstream/hermes_cli/gateway_runtime_multiplex.py).
+ * the upstream/slermes_cli/gateway_multiplex_served.py and
+ * the upstream/slermes_cli/gateway_runtime_multiplex.py).
  *
- * TARGET NOTE: the task named hermes_cli/gateway_multiplex_mode.py's
+ * TARGET NOTE: the task named slermes_cli/gateway_multiplex_mode.py's
  * "remainder", but a CRLF-aware PoP census shows ALL 20 of that module's
  * top-level defs are already claimed AND genuinely ported by
  * src/cli/gateway_enroll_flow.c (ge2_flow_*). Its remainder is EMPTY. The
@@ -51,7 +51,7 @@
  *
  * Fixture domain (kept identical on both sides, documented exclusions):
  * - path params (home / default_root) are POSIX strings or null; a null home
- *   raises the Path(None) TypeError; root scripts (get_default_hermes_root)
+ *   raises the Path(None) TypeError; root scripts (get_default_slermes_root)
  *   are str|null only;
  * - str(p) comprehensions (served_profiles elements, error_message,
  *   ingress_url) take SCALAR elements only — str / int / bool / null. Floats
@@ -66,13 +66,13 @@
  * - profile / profile_name / indent are str|null; urls values are str.
  *
  * Seam name table (name -> live call; args key order is part of the trace):
- *   get_default_hermes_root      hermes_constants.get_default_hermes_root() {}
+ *   get_default_slermes_root      slermes_constants.get_default_slermes_root() {}
  *   live_gateway_pid_for_home    gateway.status.live_gateway_pid_for_home(root) {home}
  *   read_runtime_status          gateway.status.read_runtime_status(path) {state_path}
  *   shared_listener_mirror_platforms gateway.status.shared_listener_mirror_platforms(runtime,name) {runtime,name}
  *   rescan_gateway_profiles      gateway.control_socket.rescan_gateway_profiles(root,timeout=) {root,timeout}
- *   named_profile_home           hermes_constants.named_profile_home(home) {home}
- *   normalize_profile_name       hermes_cli.profiles.normalize_profile_name(name) {name}
+ *   named_profile_home           slermes_constants.named_profile_home(home) {home}
+ *   normalize_profile_name       slermes_cli.profiles.normalize_profile_name(name) {name}
  *   host_serves_named_profile    gateway_multiplex_mode.host_serves_named_profile(root,home) {default_home,home}  (CLAIMED sibling, seamed)
  *   logger_debug                 logger.debug(msg,*args,exc_info=True) {msg,args,exc_info}
  */
@@ -486,11 +486,11 @@ static json_t *gm2_str_list(const json_t *arr) {
     return out;
 }
 
-/* root = get_default_hermes_root(); returns a NEW rendered posix string in
+/* root = get_default_slermes_root(); returns a NEW rendered posix string in
  * *out (NULL when the seam returns None). Propagates a scripted raise. */
 static json_t *gm2_default_root_str(const gm2_seams_t *s, char **out) {
     *out = NULL;
-    json_t *r = gm2_scall(s, "get_default_hermes_root", gm2_args0());
+    json_t *r = gm2_scall(s, "get_default_slermes_root", gm2_args0());
     GM2_PROP(r);
     if (gm2_jpresent(r)) {
         gm2_path_t *p = gm2_path_parse(gm2_jstr(r) ? gm2_jstr(r) : "");
@@ -525,7 +525,7 @@ static json_t *gm2_runtime_get(const json_t *runtime, const char *key, json_t **
 
 /* ════════════════════════ ported functions ════════════════════════ */
 
-/* PoP: gm2_flow_live_default_gateway_pid @ hermes_cli/gateway_multiplex_served.py:live_default_gateway_pid */
+/* PoP: gm2_flow_live_default_gateway_pid @ slermes_cli/gateway_multiplex_served.py:live_default_gateway_pid */
 static json_t *gm2_flow_live_default_gateway_pid(const gm2_seams_t *s) {
     char *root = NULL;
     json_t *e = gm2_default_root_str(s, &root);
@@ -536,14 +536,14 @@ static json_t *gm2_flow_live_default_gateway_pid(const gm2_seams_t *s) {
     return gm2_scall(s, "live_gateway_pid_for_home", a);
 }
 
-/* PoP: gm2_flow_recorded_served_profiles @ hermes_cli/gateway_multiplex_served.py:recorded_served_profiles */
+/* PoP: gm2_flow_recorded_served_profiles @ slermes_cli/gateway_multiplex_served.py:recorded_served_profiles */
 static json_t *gm2_flow_recorded_served_profiles(const char *default_root, const gm2_seams_t *s) {
     json_t *pid = gm2_flow_live_default_gateway_pid(s);
     GM2_PROP(pid);
     bool live = gm2_jpresent(pid);
     json_free(pid);
     if (!live) return NULL;
-    /* (default_root or get_default_hermes_root()) / "gateway_state.json" */
+    /* (default_root or get_default_slermes_root()) / "gateway_state.json" */
     char *root = NULL;
     if (default_root && default_root[0]) {
         gm2_path_t *p = gm2_path_parse(default_root);
@@ -564,7 +564,7 @@ static json_t *gm2_flow_recorded_served_profiles(const char *default_root, const
     return ret;
 }
 
-/* PoP: gm2_flow_multiplexer_served_secondaries @ hermes_cli/gateway_multiplex_served.py:multiplexer_served_secondaries */
+/* PoP: gm2_flow_multiplexer_served_secondaries @ slermes_cli/gateway_multiplex_served.py:multiplexer_served_secondaries */
 static json_t *gm2_flow_multiplexer_served_secondaries(const gm2_seams_t *s) {
     json_t *rec = gm2_flow_recorded_served_profiles(NULL, s);
     GM2_PROP(rec);
@@ -581,7 +581,7 @@ static json_t *gm2_flow_multiplexer_served_secondaries(const gm2_seams_t *s) {
     return out;
 }
 
-/* PoP: gm2_flow_served_profile_unserved_platforms @ hermes_cli/gateway_multiplex_served.py:served_profile_unserved_platforms */
+/* PoP: gm2_flow_served_profile_unserved_platforms @ slermes_cli/gateway_multiplex_served.py:served_profile_unserved_platforms */
 static json_t *gm2_flow_served_profile_unserved_platforms(const char *profile, const gm2_seams_t *s) {
     if (!profile || !profile[0]) return json_object();   /* not profile */
     json_t *pid = gm2_flow_live_default_gateway_pid(s);
@@ -674,7 +674,7 @@ static void gm2_urls_set(json_t *urls, const char *name, const char *platform, c
     free(s);
 }
 
-/* PoP: gm2_flow_served_profile_ingress_urls @ hermes_cli/gateway_multiplex_served.py:served_profile_ingress_urls */
+/* PoP: gm2_flow_served_profile_ingress_urls @ slermes_cli/gateway_multiplex_served.py:served_profile_ingress_urls */
 static json_t *gm2_flow_served_profile_ingress_urls(const char *profile, const gm2_seams_t *s) {
     json_t *pid = gm2_flow_live_default_gateway_pid(s);
     GM2_PROP(pid);
@@ -748,7 +748,7 @@ static json_t *gm2_flow_served_profile_ingress_urls(const char *profile, const g
     return urls;
 }
 
-/* PoP: gm2_flow_format_ingress_url_lines @ hermes_cli/gateway_multiplex_served.py:format_ingress_url_lines */
+/* PoP: gm2_flow_format_ingress_url_lines @ slermes_cli/gateway_multiplex_served.py:format_ingress_url_lines */
 static json_t *gm2_flow_format_ingress_url_lines(const json_t *urls, const json_t *indent) {
     if (!gm2_is_obj(urls)) return gm2_raise_attr(gm2_py_type_name(urls), "items");
     char *ind = gm2_py_str(indent);   /* absent -> caller passes "  " default */
@@ -775,7 +775,7 @@ static json_t *gm2_flow_format_ingress_url_lines(const json_t *urls, const json_
     return out;
 }
 
-/* PoP: gm2_flow_notify_multiplexer_profiles_changed @ hermes_cli/gateway_multiplex_served.py:notify_multiplexer_profiles_changed */
+/* PoP: gm2_flow_notify_multiplexer_profiles_changed @ slermes_cli/gateway_multiplex_served.py:notify_multiplexer_profiles_changed */
 static json_t *gm2_flow_notify_multiplexer_profiles_changed(const char *profile_name,
                                                             const json_t *timeout,
                                                             const gm2_seams_t *s) {
@@ -831,7 +831,7 @@ static json_t *gm2_flow_notify_multiplexer_profiles_changed(const char *profile_
     return ret;
 }
 
-/* PoP: gm2_flow_multiplexer_root_for @ hermes_cli/gateway_runtime_multiplex.py:multiplexer_root_for */
+/* PoP: gm2_flow_multiplexer_root_for @ slermes_cli/gateway_runtime_multiplex.py:multiplexer_root_for */
 static json_t *gm2_flow_multiplexer_root_for(const char *home, const gm2_seams_t *s) {
     if (!home) return gm2_raise_path_none();   /* Path(None) */
     gm2_path_t *hp = gm2_path_parse(home);
@@ -858,7 +858,7 @@ static json_t *gm2_flow_multiplexer_root_for(const char *home, const gm2_seams_t
     return ret;
 }
 
-/* PoP: gm2_flow_implied_host_root @ hermes_cli/gateway_runtime_multiplex.py:implied_host_root */
+/* PoP: gm2_flow_implied_host_root @ slermes_cli/gateway_runtime_multiplex.py:implied_host_root */
 static json_t *gm2_flow_implied_host_root(const char *home, const gm2_seams_t *s) {
     json_t *root = gm2_flow_multiplexer_root_for(home, s);
     GM2_PROP(root);
@@ -879,7 +879,7 @@ static json_t *gm2_flow_implied_host_root(const char *home, const gm2_seams_t *s
     return root;
 }
 
-/* PoP: gm2_flow_multiplexer_serves_home @ hermes_cli/gateway_runtime_multiplex.py:multiplexer_serves_home */
+/* PoP: gm2_flow_multiplexer_serves_home @ slermes_cli/gateway_runtime_multiplex.py:multiplexer_serves_home */
 static json_t *gm2_flow_multiplexer_serves_home(const char *home, const gm2_seams_t *s) {
     json_t *root = gm2_flow_multiplexer_root_for(home, s);
     GM2_PROP(root);

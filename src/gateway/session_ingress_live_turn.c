@@ -1,5 +1,5 @@
 /*
- * session_ingress_live_turn.c — C11 port of upstream Hermes
+ * session_ingress_live_turn.c — C11 port of upstream Slermes
  * gateway/session_ingress_live_turn.py (gate w25_sessioning_b21dd5).
  *
  * PoP: w25_sessioning_b21dd5_may_answer @ gateway/session_ingress_live_turn.py:may_answer_live_turn

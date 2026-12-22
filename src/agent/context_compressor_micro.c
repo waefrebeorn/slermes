@@ -22,13 +22,13 @@
 #include <ctype.h>
 #include <math.h>
 #include <time.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
-#include "hermes_sanitize.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_sanitize.h"
 #include "port_context_compressor_micro.h"
 #include "context_compressor_pure.h"
 #include "context_compressor_constants.h"
-#include "hermes_state_db.h"
+#include "slermes_state_db.h"
 #include "provider_metadata.h"
 
 /* ── Micro-compaction tuning constants ──────────────────────────────── */
@@ -185,7 +185,7 @@ void cc_micro_compact_on_session_end(cc_micro_compact_state_t *st) {
 void cc_micro_compact_emit_init_summary_once(cc_micro_compact_state_t *st) {
     if (!st || !st->log_init_summary) return;
     st->log_init_summary = false;
-    hermes_log(LOG_INFO, "context_compressor",
+    slermes_log(LOG_INFO, "context_compressor",
         "Context compressor initialized: model=%s context_length=%ld "
         "threshold=%ld (%.0f%%) target_ratio=%.0f%% tail_budget=%ld "
         "provider=%s base_url=%s",
@@ -359,7 +359,7 @@ long cc_micro_compact_resolve_compact_cursor(cc_micro_compact_state_t *st,
                         free(recovered);
                         /* Mark the message so it becomes supersede/defrag-eligible. */
                         json_set(msg, "_micro_compact_marker", json_bool(true));
-                        hermes_log(LOG_INFO, "context_compressor",
+                        slermes_log(LOG_INFO, "context_compressor",
                             "Micro-compaction: recovered rolling summary from transcript (%zu chars)",
                             strlen(st->micro_compact_rolling_summary));
                     }
@@ -554,7 +554,7 @@ bool cc_micro_compact_defrag_rolling_summary(cc_micro_compact_state_t *st,
             free(rendered);
             json_obj_del(msg, "_db_persisted");
             st->flush_scan_cursor_invalidated = true;
-            hermes_log(LOG_INFO, "context_compressor",
+            slermes_log(LOG_INFO, "context_compressor",
                 "Micro-compaction defrag: rolling summary re-summarized (%zu -> %zu chars)",
                 strlen(old_summary), strlen(st->micro_compact_rolling_summary));
             break;
@@ -740,7 +740,7 @@ void cc_micro_compact_emit_telemetry(cc_micro_compact_state_t *st,
     if (threshold > 0 && tokens_after >= 0 && threshold > 0)
         occupancy = round((double)tokens_after / threshold * 100.0 * 10.0) / 10.0;
 
-    hermes_log(LOG_INFO, "context_compressor",
+    slermes_log(LOG_INFO, "context_compressor",
         "micro compaction telemetry: "
         "{\"event\":\"micro_compaction\",\"outcome\":\"%s\",\"messages_before\":%ld,"
         "\"messages_after\":%ld,\"tokens_before\":%ld,\"tokens_after\":%ld,"
@@ -840,7 +840,7 @@ json_t *cc_micro_compact_micro_compact(cc_micro_compact_state_t *st,
             st->micro_compact_last_failure_cursor = exchange_start;
         }
         if (st->micro_compact_consecutive_failures >= CC_MICRO_COMPACT_MAX_CONSECUTIVE_FAILURES) {
-            hermes_log(LOG_INFO, "context_compressor",
+            slermes_log(LOG_INFO, "context_compressor",
                 "Micro-compaction: skipping exchange at cursor %ld after %d consecutive failures",
                 exchange_start, st->micro_compact_consecutive_failures);
             st->micro_compact_cursor = exchange_end;

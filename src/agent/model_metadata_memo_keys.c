@@ -1,5 +1,5 @@
 /*
- * model_metadata_memo_keys.c — C port of upstream Hermes
+ * model_metadata_memo_keys.c — C port of upstream Slermes
  * agent/model_metadata_memo_keys.py (and the fingerprint it depends on from
  * agent/credential_persistence.py).
  *

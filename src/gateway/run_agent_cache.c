@@ -1,11 +1,11 @@
 /*
- * run_agent_cache.c — C home for upstream Hermes gateway/run_agent_cache.py.
+ * run_agent_cache.c — C home for upstream Slermes gateway/run_agent_cache.py.
  *
  * PoP: w9_runagentca_634fc9_first @ gateway/run_agent_cache.py:_first_agent
  * PoP: w9_runagentca_634fc9_tuple @ gateway/run_agent_cache.py:_tuple_agent
  * PoP: w9_runagentca_634fc9_config_sig @ gateway/run_agent_cache.py:GatewayAgentCacheMixin._agent_config_signature
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,5 +1,5 @@
 /*
- * terminal_tool_backends.c - C home for upstream Hermes tools/terminal_tool_backends.py.
+ * terminal_tool_backends.c - C home for upstream Slermes tools/terminal_tool_backends.py.
  *
  * PoP: w16_terminalto_f0d0d6_ssh_config @ tools/terminal_tool_backends.py:_ssh_config_from_config
  * PoP: w16_terminalto_f0d0d6_local_config @ tools/terminal_tool_backends.py:_local_config_from_config
@@ -163,7 +163,7 @@ json_t *w16_terminalto_f0d0d6_check_vercel(const json_t *config, int vercel_inst
     }
     if (!vercel_installed) {
         snprintf(reason, sizeof(reason), "%s",
-                 "vercel is required for the Vercel Sandbox terminal backend. Run hermes setup "
+                 "vercel is required for the Vercel Sandbox terminal backend. Run slermes setup "
                  "terminal and select Vercel Sandbox.");
         return verdict(0, reason);
     }
@@ -190,5 +190,5 @@ json_t *w16_terminalto_f0d0d6_ssh_pre(const json_t *config) {
     if (ok) return verdict(1, NULL);
     return verdict(0,
         "the SSH host and user are not configured (TERMINAL_SSH_HOST / TERMINAL_SSH_USER); "
-        "run `hermes setup terminal` to enter them or pick the 'local' backend");
+        "run `slermes setup terminal` to enter them or pick the 'local' backend");
 }

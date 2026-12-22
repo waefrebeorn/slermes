@@ -141,7 +141,7 @@ int cron_scheduler_provider_u_start_multiplex(const char *arg) {
 #include <pthread.h>
 #include "cron_scheduler_provider.h"
 #include "cron_jobs.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "port_config_py_helpers.h"
 #include "memory_status.h"
 
@@ -320,7 +320,7 @@ int fire_overdue_jobs(cron_scheduler_provider *provider, void *adapters,
             kind = json_node_get_string(json_object_get(sched, "kind"));
         if (kind && strcmp(kind, "once") == 0 &&
             overdue_seconds > (double)CRONJOBS_ONESHOT_GRACE_SECONDS) {
-            hermes_log(LOG_WARNING, "cron.scheduler_provider",
+            slermes_log(LOG_WARNING, "cron.scheduler_provider",
                        "Misfire catch-up: one-shot job %s (%s) was due %s "
                        "(%.0f min overdue) — outside the %ds one-shot grace "
                        "window, not firing.",
@@ -332,7 +332,7 @@ int fire_overdue_jobs(cron_scheduler_provider *provider, void *adapters,
             continue;
         }
 
-        hermes_log(LOG_WARNING, "cron.scheduler_provider",
+        slermes_log(LOG_WARNING, "cron.scheduler_provider",
                    "Misfire catch-up: job %s (%s) was due %s (%.0f min "
                    "overdue) and no external fire arrived — firing locally.",
                    job_id,
@@ -390,7 +390,7 @@ cron_scheduler_provider *scheduler_for_profile_mode(
     if (!multiplex_profiles || !provider || provider->is_builtin)
         return provider;
 
-    hermes_log(LOG_WARNING, "cron.scheduler_provider",
+    slermes_log(LOG_WARNING, "cron.scheduler_provider",
                "cron.provider '%s' does not support multiplex_profiles; "
                "using built-in ticker",
                provider->name ? provider->name : "?");

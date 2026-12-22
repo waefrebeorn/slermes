@@ -12,7 +12,7 @@
  * and output coercions, the closed pipe and the timeout) and the stop policy
  * are the ported behaviour.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_slashworke_cdc456.h"
 

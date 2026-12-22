@@ -116,7 +116,7 @@ bool gsu_flow_resume_owner_authorized(const char *session_key, const json_t *sou
 
 /* ── 4. _park_last_fatal_platform ── */
 #define PARK_FMT \
-    "%s is parked after a non-retryable error (fix it, then `hermes gateway restart`). " \
+    "%s is parked after a non-retryable error (fix it, then `slermes gateway restart`). " \
     "The gateway is DEGRADED — it serves local clients and cron with no " \
     "messaging platform. %s: %s"
 
@@ -150,12 +150,12 @@ bool gsu_flow_park_last_fatal_platform(json_t *st, const json_t *adapter,
 /* ── 5. _start_handle_no_connections ── */
 #define NOCONN_PARKED_REMAINING_FMT \
     "%d configured platform(s) failed to start and are parked (fix the reported error, " \
-    "then `hermes gateway restart`): %s. The gateway is DEGRADED — it serves " \
+    "then `slermes gateway restart`): %s. The gateway is DEGRADED — it serves " \
     "the remaining platform(s) with those unserved."
 #define NOCONN_CONFLICT_FMT "Gateway hit a non-retryable startup conflict: %s"
 #define NOCONN_PARKED_LOCAL_FMT \
     "%d configured platform(s) failed to start and are parked (fix the reported error, " \
-    "then `hermes gateway restart`): %s. The gateway is DEGRADED — it serves " \
+    "then `slermes gateway restart`): %s. The gateway is DEGRADED — it serves " \
     "local clients and cron %s."
 #define NOCONN_MIXED_FMT \
     "%d platform(s) fatally misconfigured and parked: %s. Staying alive so retryable " \

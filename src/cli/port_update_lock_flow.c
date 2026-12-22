@@ -1,4 +1,4 @@
-/* port_update_lock_flow.c — FLOW-core port of hermes_cli/update_lock.py.
+/* port_update_lock_flow.c — FLOW-core port of slermes_cli/update_lock.py.
  * See include/port_update_lock_flow.h for the seam table and the
  * representation contract. libjson-only; no real I/O inside the decision core.
  */
@@ -126,7 +126,7 @@ static bool bounded_int_scan(const char *text, unsigned long long limit, unsigne
     return true;
 }
 
-/* PoP: ulf_bounded_int @ hermes_cli/update_lock.py:_bounded_int */
+/* PoP: ulf_bounded_int @ slermes_cli/update_lock.py:_bounded_int */
 json_t *ulf_bounded_int(ulf_io_t *io, json_t *in) {
     (void)io;
     const char *text = json_get_str(in, "text", "");
@@ -176,7 +176,7 @@ static bool ct_value_fullmatch(const char *s, const char **end_out) {
     return true;
 }
 
-/* PoP: ulf_as_ct @ hermes_cli/update_lock.py:_as_ct */
+/* PoP: ulf_as_ct @ slermes_cli/update_lock.py:_as_ct */
 json_t *ulf_as_ct(ulf_io_t *io, json_t *in) {
     (void)io;
     json_t *rec = json_obj_get(in, "recorded");
@@ -257,7 +257,7 @@ done:
     return verdict;
 }
 
-/* PoP: ulf_incarnation @ hermes_cli/update_lock.py:_incarnation */
+/* PoP: ulf_incarnation @ slermes_cli/update_lock.py:_incarnation */
 json_t *ulf_incarnation(ulf_io_t *io, json_t *in) {
     long long pid = (long long)json_get_num(in, "pid", 0);
     json_t *rec = json_obj_get(in, "recorded");
@@ -280,7 +280,7 @@ static bool identity_live_flow(ulf_io_t *io, long long pid, double ct, bool has_
     return v == ULF_V_TRUE;
 }
 
-/* PoP: ulf_identity_live @ hermes_cli/update_lock.py:_identity_live */
+/* PoP: ulf_identity_live @ slermes_cli/update_lock.py:_identity_live */
 json_t *ulf_identity_live(ulf_io_t *io, json_t *in) {
     long long pid = (long long)json_get_num(in, "pid", 0);
     json_t *ctn = json_obj_get(in, "create_time");
@@ -686,7 +686,7 @@ static char *posix_parent(const char *p) {
     return out;
 }
 
-/* PoP: ulf_parse_marker @ hermes_cli/update_lock.py:_parse_marker */
+/* PoP: ulf_parse_marker @ slermes_cli/update_lock.py:_parse_marker */
 json_t *ulf_parse_marker(ulf_io_t *io, json_t *in) {
     size_t raw_len = 0;
     unsigned char *raw = input_bytes(in, &raw_len);
@@ -703,7 +703,7 @@ json_t *ulf_parse_marker(ulf_io_t *io, json_t *in) {
     return r;
 }
 
-/* PoP: ulf_judge_marker @ hermes_cli/update_lock.py:judge_marker */
+/* PoP: ulf_judge_marker @ slermes_cli/update_lock.py:judge_marker */
 json_t *ulf_judge_marker(ulf_io_t *io, json_t *in) {
     json_t *world = json_obj_get(in, "world");
     size_t raw_len = 0;
@@ -749,7 +749,7 @@ json_t *ulf_judge_marker(ulf_io_t *io, json_t *in) {
     return r;
 }
 
-/* PoP: ulf_release_decision @ hermes_cli/update_lock.py:_release_decision */
+/* PoP: ulf_release_decision @ slermes_cli/update_lock.py:_release_decision */
 json_t *ulf_release_decision(ulf_io_t *io, json_t *in) {
     json_t *world = json_obj_get(in, "world");
     size_t raw_len = 0;
@@ -815,7 +815,7 @@ fail:
     return err;
 }
 
-/* PoP: ulf_live_partners @ hermes_cli/update_lock.py:_live_partners */
+/* PoP: ulf_live_partners @ slermes_cli/update_lock.py:_live_partners */
 json_t *ulf_live_partners(ulf_io_t *io, json_t *in) {
     json_t *spec = json_obj_get(in, "marker");
     ulf_marker_t m;
@@ -872,7 +872,7 @@ static json_t *holder_unwritable(const char *path, const json_t *exc) {
     return h;
 }
 
-/* PoP: ulf_reclaim_dead @ hermes_cli/update_lock.py:_reclaim_dead */
+/* PoP: ulf_reclaim_dead @ slermes_cli/update_lock.py:_reclaim_dead */
 json_t *ulf_reclaim_dead(ulf_io_t *io, json_t *in) {
     const char *path = json_get_str(in, "path", "");
     json_t *install_root = json_obj_get(in, "install_root");
@@ -958,7 +958,7 @@ enum { CLAIM_CONTINUE = 0, CLAIM_RET_TRUE, CLAIM_RET_FALSE };
  * by the harness dispatcher (it owns the script entry), mirroring the
  * oracle's recording stub. */
 
-/* PoP: ulf_claim_marker @ hermes_cli/update_lock.py:UpdateLock._claim_marker */
+/* PoP: ulf_claim_marker @ slermes_cli/update_lock.py:UpdateLock._claim_marker */
 json_t *ulf_claim_marker(ulf_io_t *io, json_t *in) {
     json_t *self = json_obj_get(in, "self");
     json_t *claims = json_obj_get(in, "claims");

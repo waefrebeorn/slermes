@@ -79,7 +79,7 @@
  *   docker_media_import_fail   gateway.platforms.docker_media_paths (hand_back_unreadable_media)
  *
  * Seam name -> live call (args keys; ret):
- *   get_hermes_dir            hermes_constants.get_hermes_dir {subpath,old_name}; str
+ *   get_slermes_dir            slermes_constants.get_slermes_dir {subpath,old_name}; str
  *   secure_media_cache_dir    claimed sibling _secure_media_cache_dir {path}; null
  *   unlink_files_older_than   utils.unlink_files_older_than {path,pattern,max_age_seconds}; int
  *   host_feature_enabled      tools.hosted_tool_policy {feature}; truthy
@@ -549,7 +549,7 @@ static json_t *pb3__cache_dir_accessors(const char *kind) {
 }
 
 /* get_dir closure body:
- *   d = get_hermes_dir(new_subpath, old_name)
+ *   d = get_slermes_dir(new_subpath, old_name)
  *   current = globals().get(constant_name)        (input constant_value)
  *   default = _CACHE_DIR_IMPORT_DEFAULTS.get(constant_name)  (input import_defaults)
  *   if current is not None and default is not None and current != default:
@@ -565,7 +565,7 @@ static json_t *pb3_cache_dir_get_dir(const char *new_subpath, const char *old_na
     json_t *a = json_object();
     pb3_arg_str(a, "subpath", new_subpath);
     pb3_arg_str(a, "old_name", old_name);
-    json_t *r = pb3_call(s, "get_hermes_dir", a, exc);
+    json_t *r = pb3_call(s, "get_slermes_dir", a, exc);
     if (*exc) return NULL;
     char *raw_d = pb3_str_result(r);
     json_free(r);

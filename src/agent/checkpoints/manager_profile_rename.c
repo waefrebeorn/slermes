@@ -1,5 +1,5 @@
 /*
- * manager_profile_rename.c -- real C11 port of upstream Hermes
+ * manager_profile_rename.c -- real C11 port of upstream Slermes
  *   agent/checkpoints/manager_profile_rename.py.
  *
  * PoP: w21_managerpro_68c845_rebase_ledger_paths @ agent/checkpoints/manager_profile_rename.py:_rebase_ledger_paths
@@ -12,7 +12,7 @@
  * scans, skips, migrates or counts as an error. The git store, the project
  * metadata list and Path.is_dir() are filesystem seams supplied as `world`.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_managerpro_68c845.h"
 
 #include <ctype.h>

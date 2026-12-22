@@ -1,10 +1,10 @@
 /*
  * provider_auth.c — Provider authentication registry (faithful port of
- * Python hermes_cli.auth.PROVIDER_REGISTRY).
+ * Python slermes_cli.auth.PROVIDER_REGISTRY).
  *
  * Self-contained: no dependency on provider_metadata.c (which is
  * provider-family + capability oriented and carries no auth_type) or the
- * libdb/hermes.h chain. The table below was regenerated from the LIVE Python
+ * libdb/slermes.h chain. The table below was regenerated from the LIVE Python
  * PROVIDER_REGISTRY via tests/sta_oracle_provider_pool_setup.py and is
  * diff-checked against it, so any drift is caught by the oracle.
  *

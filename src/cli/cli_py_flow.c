@@ -4,14 +4,14 @@
  * cluster, the slash-text leaves (_looks_like_slash_command, _slash_args), the
  * skill-command cache leaves (_ensure_skill_commands, _session_skill_commands),
  * the -q seed gate (_should_seed_interactive), the two input-sentinel __str__
- * leaves (_VoiceInputMessage, _SeededQueryMessage), and the HermesCLI slash /
+ * leaves (_VoiceInputMessage, _SeededQueryMessage), and the SlermesCLI slash /
  * skill / quick-command dispatch cluster (_install_tool_callbacks,
  * _show_security_advisories, finalize_preloaded_skills, _slash_handler,
  * _process_unregistered_slash, _run_quick_command, _run_plugin_slash_command,
  * _queue_skill_message, _run_skill_bundle_command, _queue_loaded_skills,
  * _run_skill_slash_command, _expand_slash_prefix).
  *
- * NOTE on the module path: the task brief names "hermes_cli/cli.py", but the
+ * NOTE on the module path: the task brief names "slermes_cli/cli.py", but the
  * quarry has NO such file -- the CLI facade lives at the quarry ROOT (cli.py),
  * which is what every existing PoP claim ("@ cli.py:<fn>") and every watercup
  * gate (py_module "cli.py") credits. PoP lines here therefore name the REAL
@@ -120,7 +120,7 @@
  *   painted_columns               cli_render._painted_columns()
  *   suspend_body                  synthetic user code under _suspend_output_history
  *   get_interactive_skill_commands  agent.skill_commands.get_interactive_skill_commands()
- *   gateway_plugin_commands.skills  hermes_cli.gateway_plugin_commands.skills(cli)
+ *   gateway_plugin_commands.skills  slermes_cli.gateway_plugin_commands.skills(cli)
  *   stdin.isatty / stdout.isatty  sys.stdin.isatty() / sys.stdout.isatty()
  *   set_sudo_password_callback    tools.terminal_tool setter (cli lazy shim)
  *   set_approval_callback         tools.terminal_tool setter (cli lazy shim)
@@ -128,7 +128,7 @@
  *   set_unlock_prompt_callback    agent.vault_backends.unlock setter
  *   set_save_login_prompt_callback  agent.vault_backends.unlock setter
  *   set_code_prompt_callback      agent.vault_backends.unlock setter
- *   detect_compromised / startup_banner  hermes_cli.security_advisories
+ *   detect_compromised / startup_banner  slermes_cli.security_advisories
  *   print                         builtin print(*args, file=, flush=)
  *   preload_thread.join           self._preload_skills_thread.join(timeout=120)
  *   logger.warning                module logger.warning(fmt, *args)
@@ -141,22 +141,22 @@
  *   gateway_plugin_commands.run_skill / lookup / run / report_gone
  *   split_stacked_skill_commands / build_stacked_skill_invocation_message
  *                                 agent.skill_commands
- *   process_command               HermesCLI.process_command [CLAIMED]
- *   console_print                 HermesCLI._console_print [CLAIMED]
+ *   process_command               SlermesCLI.process_command [CLAIMED]
+ *   console_print                 SlermesCLI._console_print [CLAIMED]
  *   get_skill_bundles             cli.get_skill_bundles [CLAIMED]
  *   get_plugin_cmd_handler_names  cli._get_plugin_cmd_handler_names [CLAIMED]
  *   build_subprocess_env          tools.environments.local.build_subprocess_env()
- *   windows_hide_flags            hermes_cli._subprocess_compat.windows_hide_flags()
+ *   windows_hide_flags            slermes_cli._subprocess_compat.windows_hide_flags()
  *   subprocess.run                subprocess.run(cmd, shell=True, ...)
  *   redact_sensitive_text         agent.redact.redact_sensitive_text(text)
  *   rich_text_from_ansi           cli_render._rich_text_from_ansi(text)
- *   get_plugin_command_handler / resolve_plugin_command_result  hermes_cli.plugins
- *   invoke_plugin_command         hermes_cli.plugin_command_dispatch
- *   clarify_asker                 hermes_cli.plugin_choices.clarify_asker(callback)
- *   bind_asker.enter / bind_asker.exit  hermes_cli.plugin_choices.bind_asker CM
+ *   get_plugin_command_handler / resolve_plugin_command_result  slermes_cli.plugins
+ *   invoke_plugin_command         slermes_cli.plugin_command_dispatch
+ *   clarify_asker                 slermes_cli.plugin_choices.clarify_asker(callback)
+ *   bind_asker.enter / bind_asker.exit  slermes_cli.plugin_choices.bind_asker CM
  *   cprint                        cli_render._cprint(text)
- *   COMMANDS                      hermes_cli.commands.COMMANDS (const fetch)
- *   unknown_command_lines         hermes_cli.cli_unknown_command.unknown_command_lines
+ *   COMMANDS                      slermes_cli.commands.COMMANDS (const fetch)
+ *   unknown_command_lines         slermes_cli.cli_unknown_command.unknown_command_lines
  */
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
@@ -170,7 +170,7 @@
 #include <math.h>
 #include <errno.h>
 #include <stdint.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* -- universal seam plumbing -- */
 
@@ -980,7 +980,7 @@ json_t *cpy_seeded_query_message_str(const json_t *st) {
     }
     return json_copy(text);
 }
-/* -- HermesCLI startup / skill methods (self state travels in st) -- */
+/* -- SlermesCLI startup / skill methods (self state travels in st) -- */
 
 /* PoP: cpy_install_tool_callbacks @ cli.py:_install_tool_callbacks */
 json_t *cpy_install_tool_callbacks(cpy_io_t *io, json_t *st) {
@@ -1125,7 +1125,7 @@ json_t *cpy_finalize_preloaded_skills(cpy_io_t *io, json_t *st) {
         if (je) { free(fms); json_free(fm); return je; }
         json_t *la = json_object();
         json_set(la, "fmt", json_string(
-            "Skipping %s. Continuing with: %s. List available skills with `hermes skills list`."));
+            "Skipping %s. Continuing with: %s. List available skills with `slermes skills list`."));
         json_t *largs = json_array();
         json_append(largs, json_string(fms ? fms : ""));
         json_append(largs, json_string(lj ? lj : ""));

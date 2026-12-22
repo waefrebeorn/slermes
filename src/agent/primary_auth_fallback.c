@@ -11,7 +11,7 @@
  */
 #include "noc_w14_primaryaut_c69abc.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -110,7 +110,7 @@ const char *w14_primaryaut_c69abc_primary_auth_lead(const struct json_t *failure
     static char out[8192];
     snprintf(out, sizeof(out),
         "\xe2\x9a\xa0\xef\xb8\x8f %s needs you to sign in again: run `%s`. Its login failed "
-        "(%s), so Hermes switched to the backup provider (%s), and the backup %s. "
+        "(%s), so Slermes switched to the backup provider (%s), and the backup %s. "
         "Re-authenticating %s fixes this; topping up the backup only keeps the fallback running.",
         provider, relogin, why, backup_out, problem_buf, provider);
     return out;

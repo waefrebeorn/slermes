@@ -1,5 +1,5 @@
 /*
- * gateway_session_meta.c — C home for upstream Hermes acp_adapter/gateway_session_meta.py.
+ * gateway_session_meta.c — C home for upstream Slermes acp_adapter/gateway_session_meta.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: acp_adapter_gateway_session_meta_pending @ acp_adapter/gateway_session_meta.py:<module>

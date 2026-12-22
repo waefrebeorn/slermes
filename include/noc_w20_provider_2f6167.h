@@ -1,5 +1,5 @@
 /*
- * noc_w20_provider_2f6167.h -- public C API for the port of upstream Hermes
+ * noc_w20_provider_2f6167.h -- public C API for the port of upstream Slermes
  *   plugins/browser/browser_use/provider.py (gate w20_provider_2f6167).
  *
  * Ported: the dual-auth config resolution (_get_config_or_none + _get_config
@@ -13,7 +13,7 @@
 #ifndef NOC_W20_PROVIDER_2F6167_H
 #define NOC_W20_PROVIDER_2F6167_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

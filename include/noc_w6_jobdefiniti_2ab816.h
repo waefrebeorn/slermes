@@ -1,8 +1,8 @@
 #ifndef NOC_W6_JOBDEFINITI_2AB816_H
 #define NOC_W6_JOBDEFINITI_2AB816_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes cron/job_definition.py (gate w6_jobdefiniti_2ab816).
+/* C home for upstream Slermes cron/job_definition.py (gate w6_jobdefiniti_2ab816).
  * import_job_definitions is I/O (store lock + load/save); the authored-merge
  * policy itself is pure and is ported here. */
 

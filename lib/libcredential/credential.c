@@ -7,7 +7,7 @@
  * remote sandboxes (Docker, Modal, SSH). Also provides skills directory
  * mounts and cache directory mounts.
  *
- * Security: paths are validated against HERMES_HOME to prevent traversal
+ * Security: paths are validated against SLERMES_HOME to prevent traversal
  * attacks. Symlinks in skills dirs are stripped via sanitized temp copies.
  */
 
@@ -25,11 +25,11 @@
 
 /* ─── Internal helpers ───────────────────────────────────────────────── */
 
-/* Resolve HERMES_HOME. Returns pointer to static buffer. */
+/* Resolve SLERMES_HOME. Returns pointer to static buffer. */
 static const char *credential_get_home(void)
 {
     static char buf[CREDENTIAL_MAX_PATH];
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = "/tmp";
     snprintf(buf, sizeof(buf), "%s", home);
@@ -70,7 +70,7 @@ static bool within_dir(const char *resolved_path, const char *base_dir)
 }
 
 /* Port of Python tools/environments/file_sync.py:_resolve_host_path(). */
-/* Resolve a HERMES_HOME-relative path to absolute, with containment check.
+/* Resolve a SLERMES_HOME-relative path to absolute, with containment check.
  * Returns pointer to static buffer, or NULL if invalid. */
 static const char *resolve_host_path(const char *relative_path)
 {
@@ -80,7 +80,7 @@ static const char *resolve_host_path(const char *relative_path)
         return NULL;
 
     if (relative_path[0] == '/') {
-        /* Absolute paths rejected — must be relative to HERMES_HOME */
+        /* Absolute paths rejected — must be relative to SLERMES_HOME */
         return NULL;
     }
 
@@ -98,7 +98,7 @@ static const char *resolve_host_path(const char *relative_path)
         return NULL;
     }
 
-    /* Containment check: resolved path must be inside HERMES_HOME */
+    /* Containment check: resolved path must be inside SLERMES_HOME */
     if (!within_dir(resolved, home)) {
         return NULL;
     }
@@ -310,7 +310,7 @@ int credential_get_skills_mount(const char *container_base,
 
     const char *home = credential_get_home();
     char skills_dir[CREDENTIAL_MAX_PATH];
-    snprintf(skills_dir, sizeof(skills_dir), "%s/.hermes/skills", home);
+    snprintf(skills_dir, sizeof(skills_dir), "%s/.slermes/skills", home);
 
     if (!dir_exists(skills_dir))
         return 0;
@@ -326,7 +326,7 @@ int credential_get_skills_mount(const char *container_base,
         /* Create a symlink-safe copy */
         if (g_safe_tempdir[0] == '\0') {
             snprintf(g_safe_tempdir, sizeof(g_safe_tempdir),
-                     "/tmp/hermes-credential-skills-XXXXXX");
+                     "/tmp/slermes-credential-skills-XXXXXX");
             if (!mkdtemp(g_safe_tempdir)) {
                 return 0;
             }
@@ -405,7 +405,7 @@ int iter_skills_files(const char *container_base,
 
     const char *home = credential_get_home();
     char skills_dir[CREDENTIAL_MAX_PATH];
-    snprintf(skills_dir, sizeof(skills_dir), "%s/.hermes/skills", home);
+    snprintf(skills_dir, sizeof(skills_dir), "%s/.slermes/skills", home);
 
     if (!dir_exists(skills_dir))
         return 0;
@@ -442,7 +442,7 @@ static const char *get_cache_dir_path(const cache_dir_t *cd)
     (void)cd->old_name; /* placeholder for future backward compat */
 
     const char *home = credential_get_home();
-    snprintf(buf, sizeof(buf), "%s/.hermes/%s", home, cd->subpath);
+    snprintf(buf, sizeof(buf), "%s/.slermes/%s", home, cd->subpath);
     return buf;
 }
 

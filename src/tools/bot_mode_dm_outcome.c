@@ -1,5 +1,5 @@
 /*
- * bot_mode_dm_outcome.c — C home for upstream Hermes tools/bot_mode_dm_outcome.py.
+ * bot_mode_dm_outcome.c — C home for upstream Slermes tools/bot_mode_dm_outcome.py.
  * PoP: w12_botmodedm_efcb4f_outcome_line @ tools/bot_mode_dm_outcome.py:outcome_line
  * PoP: w12_botmodedm_efcb4f_combined_summary @ tools/bot_mode_dm_outcome.py:combined_summary
  */
@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w12_botmodedm_efcb4f.h"
 
 typedef struct { char *data; size_t len, cap; } w12_sb_t;

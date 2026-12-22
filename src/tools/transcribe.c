@@ -1,13 +1,13 @@
 /*
- * transcribe.c — Audio transcription tool for Hermes C.
+ * transcribe.c — Audio transcription tool for Slermes C.
  * Wraps lib/libtranscribe/ as a registered tool.
  * Port of Python tools/transcription_tools.py tool registration.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_transcription.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_transcription.h"
 #include "transcribe.h"
 #include <stdio.h>
 #include <stdlib.h>

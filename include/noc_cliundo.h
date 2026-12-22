@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: cliundo_undone_span @ hermes_cli/cli_undo_hint.py:_undone_span
+/* PoP: cliundo_undone_span @ slermes_cli/cli_undo_hint.py:_undone_span
  * before is the pre-undo history array; indices is the injected result of
  * _user_turn_indices (list of turn indices). turns_undone is a decimal string.
  * Returns JSON [target_stamp, kept_prefix] (a Python (ts, kept) tuple). */

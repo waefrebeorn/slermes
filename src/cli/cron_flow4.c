@@ -1,5 +1,5 @@
 /*
- * cron_flow4.c — C11 FLOW port of the hermes_cli/cron.py REMAINDER (fourth wave).
+ * cron_flow4.c — C11 FLOW port of the slermes_cli/cron.py REMAINDER (fourth wave).
  *
  * Ported live defs (all verified unclaimed by a CRLF-aware PoP grep):
  *   _builtin_gateway_liveness, cron_incidents, _ticker_age_is_fresh,
@@ -38,7 +38,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct cr4_seams {
     void *ctx;
@@ -234,14 +234,14 @@ static char *cr4_clip_error(const char *text) {
     return out;
 }
 
-/* PoP: cr4_ticker_age_is_fresh @ hermes_cli/cron.py:_ticker_age_is_fresh */
+/* PoP: cr4_ticker_age_is_fresh @ slermes_cli/cron.py:_ticker_age_is_fresh */
 static json_t *cr4_ticker_age_is_fresh(const json_t *age, double interval) {
     if (!age || age->type == JSON_NULL) return json_bool(false);
     double a = (age->type == JSON_NUMBER) ? age->num_val : 0.0;
     return json_bool(a <= interval * 3.0 + 20.0);
 }
 
-/* PoP: cr4_builtin_gateway_liveness @ hermes_cli/cron.py:_builtin_gateway_liveness */
+/* PoP: cr4_builtin_gateway_liveness @ slermes_cli/cron.py:_builtin_gateway_liveness */
 static json_t *cr4_builtin_gateway_liveness(const cr4_seams_t *s, double interval) {
     json_t *r = cr4_call(s, "active_provider_name", cr4_args());
     if (cr4_is_raise(r)) {
@@ -304,7 +304,7 @@ static json_t *cr4_builtin_gateway_liveness(const cr4_seams_t *s, double interva
     return json_bool(served || alive);
 }
 
-/* PoP: cr4_store_unwritable_report @ hermes_cli/cron.py:_store_unwritable_report */
+/* PoP: cr4_store_unwritable_report @ slermes_cli/cron.py:_store_unwritable_report */
 static json_t *cr4_store_unwritable_report(const cr4_seams_t *s) {
     json_t *store = cr4_call(s, "current_cron_store", cr4_args());
     if (cr4_is_raise(store)) return store;
@@ -317,7 +317,7 @@ static json_t *cr4_store_unwritable_report(const cr4_seams_t *s) {
     return r;
 }
 
-/* PoP: cr4_print_store_unwritable @ hermes_cli/cron.py:_print_store_unwritable */
+/* PoP: cr4_print_store_unwritable @ slermes_cli/cron.py:_print_store_unwritable */
 static json_t *cr4_print_store_unwritable(const json_t *rep, bool brief, const cr4_seams_t *s) {
     char buf[1536];
     const char *store = cr4_gets(rep, "store", "");
@@ -327,7 +327,7 @@ static json_t *cr4_print_store_unwritable(const json_t *rep, bool brief, const c
     if (brief) {
         snprintf(buf, sizeof(buf),
                  "\xe2\x9a\xa0 Cron store %s is NOT writable (%s) \xe2\x80\x94 scheduled jobs "
-                 "are being skipped; %s. See `hermes cron status`.", store, err, fix);
+                 "are being skipped; %s. See `slermes cron status`.", store, err, fix);
         return cr4_print_seam(s, buf);
     }
     json_t *r = cr4_print_seam(s,
@@ -342,7 +342,7 @@ static json_t *cr4_print_store_unwritable(const json_t *rep, bool brief, const c
     return cr4_print_seam(s, buf);
 }
 
-/* PoP: cr4_probe_then_list_jobs @ hermes_cli/cron.py:_probe_then_list_jobs */
+/* PoP: cr4_probe_then_list_jobs @ slermes_cli/cron.py:_probe_then_list_jobs */
 static json_t *cr4_probe_then_list_jobs(bool include_disabled, bool brief, const cr4_seams_t *s) {
     json_t *report = cr4_store_unwritable_report(s);
     if (cr4_is_raise(report)) return report;
@@ -375,7 +375,7 @@ static json_t *cr4_probe_then_list_jobs(bool include_disabled, bool brief, const
     return out;
 }
 
-/* PoP: cr4_incidents @ hermes_cli/cron.py:cron_incidents */
+/* PoP: cr4_incidents @ slermes_cli/cron.py:cron_incidents */
 static json_t *cr4_incidents(const json_t *args, const cr4_seams_t *s) {
     const char *action = cr4_gets(args, "incident_action", "list");
     json_t *r;
@@ -383,7 +383,7 @@ static json_t *cr4_incidents(const json_t *args, const cr4_seams_t *s) {
         const json_t *idv = json_obj_get(args, "incident_id");
         const char *id = (idv && idv->type == JSON_STRING) ? idv->str_val : "";
         if (!id[0]) {
-            r = cr4_print_seam(s, "\xe2\x9c\x97 Incident ID required: hermes cron incidents ack <incident_id>");
+            r = cr4_print_seam(s, "\xe2\x9c\x97 Incident ID required: slermes cron incidents ack <incident_id>");
             if (cr4_is_raise(r)) return r;
             json_free(r);
             return json_number(1);
@@ -467,14 +467,14 @@ static json_t *cr4_incidents(const json_t *args, const cr4_seams_t *s) {
     }
     json_free(incs);
     snprintf(buf, sizeof(buf),
-             "  %zu incident(s)  |  ack one with: hermes cron incidents ack <id>", n);
+             "  %zu incident(s)  |  ack one with: slermes cron incidents ack <id>", n);
     r = cr4_print_seam(s, buf);
     if (cr4_is_raise(r)) return r;
     json_free(r);
     return json_number(0);
 }
 
-/* PoP: cr4_doctor @ hermes_cli/cron.py:cron_doctor */
+/* PoP: cr4_doctor @ slermes_cli/cron.py:cron_doctor */
 static json_t *cr4_doctor(const cr4_seams_t *s) {
     json_t *a = json_object();
     json_set(a, "include_disabled", json_bool(false));
@@ -549,7 +549,7 @@ static json_t *cr4_doctor(const cr4_seams_t *s) {
     json_free(r);
     json_free(findings);
     json_free(jobs);
-    r = cr4_print_seam(s, "Review the findings above, then run `hermes cron doctor` again.");
+    r = cr4_print_seam(s, "Review the findings above, then run `slermes cron doctor` again.");
     if (cr4_is_raise(r)) return r;
     json_free(r);
     return json_number(1);

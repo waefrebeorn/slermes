@@ -14,7 +14,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "lsp_common.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>

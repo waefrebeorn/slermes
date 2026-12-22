@@ -9,7 +9,7 @@
 #ifndef GW_SERVER_INTERNALS_H
 #define GW_SERVER_INTERNALS_H
 
-#include "hermes_gateway.h"
+#include "slermes_gateway.h"
 
 /* shared macros (were file-scope in server.c) */
 #define GW_LOG_MAX_BYTES (10 * 1024 * 1024)  /* 10 MB before rotation */

@@ -24,7 +24,7 @@
 #include "provider_profile.h"
 #include "slermes_py_helpers.h"
 #include "slermes_identity.h"
-#include "hermes_portal_tags.h"
+#include "slermes_portal_tags.h"
 #include "port_models_pure.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,12 +34,12 @@
 
 /* get_conversation_context() is the ambient conversation id (Python ContextVar).
  * In C we map it through portal_tags' session machinery. The existing C
- * portal_tags exposes hermes_nous_portal_tags_json()/hermes_client_tag();
+ * portal_tags exposes slermes_nous_portal_tags_json()/slermes_client_tag();
  * the ambient sticky key is read from the runtime session id when set.
- * We use hermes_portal_tags_conversation_id() if available, else NULL. */
-static const char *hermes_get_conversation_context(void)
+ * We use slermes_portal_tags_conversation_id() if available, else NULL. */
+static const char *slermes_get_conversation_context(void)
 {
-    return hermes_get_conversation_context_id();
+    return slermes_get_conversation_context_id();
 }
 
 /* SLERMES_VERSION injected via -D. */
@@ -111,7 +111,7 @@ static char *pp_openrouter_extra_body(provider_profile_t *p, const char *ctx_jso
     const char *model = ctx_str(ctx_json, "model");
     const char *score_s = ctx_str(ctx_json, "openrouter_min_coding_score");
     json_t *body = json_object();
-    const char *sticky = hermes_get_conversation_context();
+    const char *sticky = slermes_get_conversation_context();
     const char *key = sticky ? sticky : sid;
     if (key) json_set(body, "session_id", json_string(key));
     if (prefs && prefs[0]) json_set(body, "provider", json_string(prefs));
@@ -171,7 +171,7 @@ static void pp_openrouter_kwargs(provider_profile_t *p, const char *ctx_json,
         }
     }
     /* x-grok-conv-id header for xAI Grok models */
-    const char *sid2 = hermes_get_conversation_context();
+    const char *sid2 = slermes_get_conversation_context();
     const char *gc = sid2 ? sid2 : ctx_str(ctx_json, "session_id");
     if (gc && model && (strncmp(model, "x-ai/grok-", 10) == 0 || strncmp(model, "xai/grok-", 9) == 0)) {
         json_t *hdr = json_object();
@@ -188,9 +188,9 @@ static char *pp_nous_extra_body(provider_profile_t *p, const char *ctx_json)
 {
     (void)p;
     json_t *body = json_object();
-    char *tags = hermes_nous_portal_tags_json();
+    char *tags = slermes_nous_portal_tags_json();
     if (tags) { json_t *a = json_parse(tags, NULL); if (a) json_set(body, "tags", a); free(tags); }
-    const char *sticky = hermes_get_conversation_context();
+    const char *sticky = slermes_get_conversation_context();
     const char *key = sticky ? sticky : ctx_str(ctx_json, "session_id");
     if (key) json_set(body, "session_id", json_string(key));
     const char *prefs = ctx_str(ctx_json, "provider_preferences");
@@ -569,7 +569,7 @@ static char *pp_custom_models(provider_profile_t *p, const char *api_key,
 
 /* ── gemini / vertex (thinking_config via chat_completions._build_gemini_thinking_config) */
 /* Faithful port of agent/transports/chat_completions.py:_build_gemini_thinking_config():
- * translate Hermes reasoning_config -> Gemini thinkingConfig. */
+ * translate Slermes reasoning_config -> Gemini thinkingConfig. */
 static char *gemini_build_thinking_config(const char *model, const char *reasoning_config_json)
 {
     if (!reasoning_config_json) return NULL;
@@ -848,9 +848,9 @@ void provider_profiles_register_builtin(void)
         p->aliases = STRVS("nous-portal", "nousresearch");
         p->env_vars = STRVS("NOUS_API_KEY");
         p->display_name = xstrdup_("Nous Research");
-        p->description = xstrdup_("Nous Research — Hermes model family");
+        p->description = xstrdup_("Nous Research — Slermes model family");
         p->signup_url = xstrdup_("https://nousresearch.com/");
-        p->fallback_models = STRVS("hermes-3-405b", "hermes-3-70b");
+        p->fallback_models = STRVS("slermes-3-405b", "slermes-3-70b");
         p->base_url = xstrdup_("https://inference-api.nousresearch.com/v1");
         p->auth_type = xstrdup_("oauth_device_code");
         p->build_extra_body = pp_nous_extra_body;
@@ -1133,7 +1133,7 @@ void provider_profiles_register_builtin(void)
         p->env_vars = STRVS("GMI_API_KEY", "GMI_BASE_URL");
         p->base_url = xstrdup_("https://api.gmi-serving.com/v1");
         p->auth_type = xstrdup_("api_key");
-        char ua[64]; snprintf(ua, sizeof(ua), "HermesAgent/%s", SLERMES_VERSION);
+        char ua[64]; snprintf(ua, sizeof(ua), "SlermesAgent/%s", SLERMES_VERSION);
         p->default_headers_json = xstrdup2(ua);
         p->default_aux_model = xstrdup_("google/gemini-3.1-flash-lite-preview");
         p->fallback_models = STRVS("zai-org/GLM-5.1-FP8","deepseek-ai/DeepSeek-V3.2","moonshotai/Kimi-K2.5","google/gemini-3.1-flash-lite-preview","anthropic/claude-sonnet-5","anthropic/claude-sonnet-4.6","openai/gpt-5.4");
@@ -1225,7 +1225,7 @@ void provider_profiles_register_builtin(void)
         p->env_vars = STRVS("XAI_API_KEY");
         p->base_url = xstrdup_("https://api.x.ai/v1");
         p->auth_type = xstrdup_("api_key");
-        char ua[64]; snprintf(ua, sizeof(ua), "Hermes-Agent/%s", SLERMES_VERSION);
+        char ua[64]; snprintf(ua, sizeof(ua), "Slermes-Agent/%s", SLERMES_VERSION);
         p->default_headers_json = xstrdup2(ua);
         reg(p);
     }

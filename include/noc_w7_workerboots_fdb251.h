@@ -1,10 +1,10 @@
 #ifndef NOC_W7_WORKERBOOTS_FDB251_H
 #define NOC_W7_WORKERBOOTS_FDB251_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
-/* C home for upstream Hermes cron/worker_bootstrap.py (gate w7_workerboots_fdb251).
- * WORKER_MARKER = "_HERMES_CRON_WORKER_BOOT" is mirrored as a literal below. */
+/* C home for upstream Slermes cron/worker_bootstrap.py (gate w7_workerboots_fdb251).
+ * WORKER_MARKER = "_SLERMES_CRON_WORKER_BOOT" is mirrored as a literal below. */
 
 /* PoP: w7_workerboots_worker_bootstrap_ex @ cron/worker_bootstrap.py:worker_bootstrap
  * Explicit env seam (Windows CRT setenv("",1) unsets; Python keeps "" as falsy):

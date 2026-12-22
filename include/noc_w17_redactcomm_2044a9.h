@@ -1,7 +1,7 @@
 #ifndef NOC_W17_REDACTCOMM_2044A9_H
 #define NOC_W17_REDACTCOMM_2044A9_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Replay of agent/redact_command_segments.py::_command_segments.
  *

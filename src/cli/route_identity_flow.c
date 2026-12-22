@@ -1,7 +1,7 @@
 /* ===========================================================================
  * route_identity_flow.c -- FLOW + leaf port of the UNCLAIMED route-identity
  * remainder:
- *   hermes_cli/route_identity.py  normalize_route_base_url,
+ *   slermes_cli/route_identity.py  normalize_route_base_url,
  *                               should_clear_context_pin,
  *                               should_clear_context_pin_async
  *   utils/urls.py                 _parse_base_url, _hostname_of,
@@ -9,7 +9,7 @@
  *                               base_url_origin, same_base_url_origin,
  *                               base_url_host_matches
  *
- * Scope note: hermes_cli/route_identity.py has exactly six top-level defs.
+ * Scope note: slermes_cli/route_identity.py has exactly six top-level defs.
  * Three (provider_owns_route, drop_stale_model_route,
  * drop_credentials_of_other_route) are CLAIMED by the sibling FLOW port
  * src/agent/fallback_cooldown_flow.c (fc_* entries) and are NOT re-ported
@@ -128,7 +128,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -792,7 +792,7 @@ static char *rid_oxford(const char *const *names, size_t k)
  * ENTRIES
  * =========================================================================== */
 
-/* PoP: rid_normalize_route_base_url @ hermes_cli/route_identity.py:normalize_route_base_url */
+/* PoP: rid_normalize_route_base_url @ slermes_cli/route_identity.py:normalize_route_base_url */
 json_t *rid_normalize_route_base_url(rid_io_t *io, const json_t *in, json_t *st)
 {
     (void)io; (void)st;
@@ -891,7 +891,7 @@ json_t *rid_normalize_route_base_url(rid_io_t *io, const json_t *in, json_t *st)
     return ret;
 }
 
-/* Product adapter: hermes_cli.route_identity.normalize_route_base_url as a
+/* Product adapter: slermes_cli.route_identity.normalize_route_base_url as a
  * malloc'd C string. Invalid input fails closed to "".
  */
 char *rid_normalize_route_base_url_cstr(const char *base_url)
@@ -906,7 +906,7 @@ char *rid_normalize_route_base_url_cstr(const char *base_url)
     return out;
 }
 
-/* PoP: rid_should_clear_context_pin @ hermes_cli/route_identity.py:should_clear_context_pin */
+/* PoP: rid_should_clear_context_pin @ slermes_cli/route_identity.py:should_clear_context_pin */
 json_t *rid_should_clear_context_pin(rid_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -977,7 +977,7 @@ int rid_should_clear_context_pin_cstr(const char *configured_model,
     return out;
 }
 
-/* PoP: rid_should_clear_context_pin_async @ hermes_cli/route_identity.py:should_clear_context_pin_async */
+/* PoP: rid_should_clear_context_pin_async @ slermes_cli/route_identity.py:should_clear_context_pin_async */
 json_t *rid_should_clear_context_pin_async(rid_io_t *io, const json_t *in, json_t *st)
 {
     static const char *const names[6] = {

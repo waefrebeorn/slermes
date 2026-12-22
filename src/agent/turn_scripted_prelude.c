@@ -1,5 +1,5 @@
 /*
- * turn_scripted_prelude.c — C port of upstream Hermes agent/turn_scripted_prelude.py.
+ * turn_scripted_prelude.c — C port of upstream Slermes agent/turn_scripted_prelude.py.
  *
  * PoP: w14_turnscript_3a854a_prelude_call_id @ agent/turn_scripted_prelude.py:prelude_call_id
  * PoP: w14_turnscript_3a854a_play_prelude @ agent/turn_scripted_prelude.py:play_prelude
@@ -10,7 +10,7 @@
  * play_prelude is the (action, result) decision around run_scripted_prelude.
  */
 #include "noc_w14_turnscript_3a854a.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

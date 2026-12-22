@@ -1,7 +1,7 @@
 /* noc_w19_event_eea6c7.h - public C API for gateway/platforms/event.py port. */
 #ifndef NOC_W19_EVENT_EEA6C7_H
 #define NOC_W19_EVENT_EEA6C7_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

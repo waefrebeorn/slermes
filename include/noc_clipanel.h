@@ -1,7 +1,7 @@
 #ifndef NOC_CLIPANEL_H
 #define NOC_CLIPANEL_H
 /*
- * Public C API for the port of hermes_cli/cli_panel.py (gate clipanel).
+ * Public C API for the port of slermes_cli/cli_panel.py (gate clipanel).
  * The Python _Panel is a fragment accumulator of (style, text) tuples; this
  * struct is its faithful C counterpart.  All symbols are module-prefixed.
  */

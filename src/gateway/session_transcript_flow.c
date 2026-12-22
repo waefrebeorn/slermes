@@ -68,7 +68,7 @@
  *    semantics: ", " / ": " separators, ensure_ascii, insertion key order,
  *    shortest-roundtrip float repr. Pure JSON values never hit the
  *    TypeError/ValueError -> str(value) fallback (kept for fidelity).
- *  - Path domain: get_hermes_home scripts a clean absolute "C:/..." home;
+ *  - Path domain: get_slermes_home scripts a clean absolute "C:/..." home;
  *    sessions_dir is its WindowsPath str() projection + "\\sessions"
  *    (backslashes, collapsed separators). "" home -> "sessions".
  *  - _migrate head identity (`pending[0] is msg`) is modeled by the
@@ -922,7 +922,7 @@ static json_t *stx_divert_transcript_after_db_replaced(stx_env *e,
         json_free(sp);
     }
     /* try: JSONL divert (imports stubbed; failures stay best-effort) */
-    json_t *home = stx_call(e, "get_hermes_home", json_object());
+    json_t *home = stx_call(e, "get_slermes_home", json_object());
     int rc = stx_exc_class(e, home);
     if (rc == 2) {
         json_free(home); json_free(sid_v); json_free(remaining);

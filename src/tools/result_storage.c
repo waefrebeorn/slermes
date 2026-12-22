@@ -4,7 +4,7 @@
  * Auto-truncates results exceeding max_result_size.
  */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -45,9 +45,9 @@ char *tool_result_store(const char *data, size_t size, size_t max_inline) {
     size_t max_size = (max_inline > 0) ? max_inline : (size_t)RESULT_INLINE_MAX;
 
     /* Check if result exceeds max configured size */
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     int max_result = 0;
-    if (hermes_config_load(&cfg, NULL)) {
+    if (slermes_config_load(&cfg, NULL)) {
         max_result = cfg.tools.max_result_size;
     }
     if (max_result <= 0) max_result = 50000;
@@ -69,7 +69,7 @@ char *tool_result_store(const char *data, size_t size, size_t max_inline) {
     }
 
     /* Large result — write to temp file */
-    char tmpdir[HERMES_PATH_MAX];
+    char tmpdir[SLERMES_PATH_MAX];
     const char *tmp_env = getenv("SLERMES_HOME");
     if (tmp_env)
         snprintf(tmpdir, sizeof(tmpdir), "%s/tmp", tmp_env);
@@ -78,7 +78,7 @@ char *tool_result_store(const char *data, size_t size, size_t max_inline) {
 
     mkdir(tmpdir, 0755);
 
-    char tmp_path[HERMES_PATH_MAX];
+    char tmp_path[SLERMES_PATH_MAX];
     snprintf(tmp_path, sizeof(tmp_path), "%s/result_%d_%ld.json",
              tmpdir, getpid(), (long)rand());
 
@@ -95,16 +95,16 @@ char *tool_result_store(const char *data, size_t size, size_t max_inline) {
     fclose(f);
 
     /* Return file reference */
-    char *ref = (char *)malloc(HERMES_PATH_MAX + 64);
+    char *ref = (char *)malloc(SLERMES_PATH_MAX + 64);
     if (!ref) return strdup("{\"error\":\"OOM\"}");
-    snprintf(ref, HERMES_PATH_MAX + 64,
+    snprintf(ref, SLERMES_PATH_MAX + 64,
              "{\"result_file\":\"%s\",\"size\":%zu}", tmp_path, data_len);
     return ref;
 }
 
 /* Clean up temp files older than N seconds */
 void tool_result_cleanup(int max_age_seconds) {
-    char tmpdir[HERMES_PATH_MAX];
+    char tmpdir[SLERMES_PATH_MAX];
     const char *tmp_env = getenv("SLERMES_HOME");
     if (tmp_env)
         snprintf(tmpdir, sizeof(tmpdir), "%s/tmp", tmp_env);
@@ -119,7 +119,7 @@ void tool_result_cleanup(int max_age_seconds) {
     while ((entry = readdir(dir)) != NULL) {
         if (strncmp(entry->d_name, "result_", 7) != 0) continue;
 
-        char fullpath[HERMES_PATH_MAX];
+        char fullpath[SLERMES_PATH_MAX];
         snprintf(fullpath, sizeof(fullpath), "%s/%s", tmpdir, entry->d_name);
 
         struct stat st;

@@ -19,7 +19,7 @@
 #ifndef PORT_LEARNING_GRAPH_RENDER_H
 #define PORT_LEARNING_GRAPH_RENDER_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,19 +1,19 @@
 #ifndef NOC_W18_UPDATEPAUS_C43DE1_H
 #define NOC_W18_UPDATEPAUS_C43DE1_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* C port of hermes_cli/update_pause_record.py pure token helpers.
- * PoP: w18_updatepaus_c43de1_without @ hermes_cli/update_pause_record.py:_without
- * PoP: w18_updatepaus_c43de1_has_work @ hermes_cli/update_pause_record.py:_has_work
- * PoP: w18_updatepaus_c43de1_relaunch_keys @ hermes_cli/update_pause_record.py:_relaunch_keys
+/* C port of slermes_cli/update_pause_record.py pure token helpers.
+ * PoP: w18_updatepaus_c43de1_without @ slermes_cli/update_pause_record.py:_without
+ * PoP: w18_updatepaus_c43de1_has_work @ slermes_cli/update_pause_record.py:_has_work
+ * PoP: w18_updatepaus_c43de1_relaunch_keys @ slermes_cli/update_pause_record.py:_relaunch_keys
  */
 
-/* RECORD_STEM = ".hermes-update-paused-gateways" mirrored from the Python source. */
+/* RECORD_STEM = ".slermes-update-paused-gateways" mirrored from the Python source. */
 extern const char *w18_updatepaus_c43de1_RECORD_STEM;
 
 /* _without(): copy of token with profiles/unmapped/posix_units entries whose

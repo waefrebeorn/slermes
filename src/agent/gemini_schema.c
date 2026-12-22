@@ -12,7 +12,7 @@
  */
 
 #include "gemini_schema.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 #include <stdlib.h>
 

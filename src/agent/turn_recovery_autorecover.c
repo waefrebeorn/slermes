@@ -18,7 +18,7 @@
  *
  * ASCII source: no non-ASCII bytes below.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_turnrecove_8c1d4a.h"
 

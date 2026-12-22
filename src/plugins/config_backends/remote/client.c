@@ -25,8 +25,8 @@
 
 /* Module-level literal constants mirrored from the Python source. */
 static const char *const CLI_DEFAULT_URL = "https://config-config.nousresearch.com";
-static const char *const CLI_URL_ENV = "HERMES_CONFIG_REMOTE_URL";
-static const char *const CLI_INSTANCE_ENV = "HERMES_CONFIG_INSTANCE_ID";
+static const char *const CLI_URL_ENV = "SLERMES_CONFIG_REMOTE_URL";
+static const char *const CLI_INSTANCE_ENV = "SLERMES_CONFIG_INSTANCE_ID";
 static const double CLI_HTTP_TIMEOUT_S = 15.0;
 
 static const json_t *cli_arg(const json_t *req, const char *key) {

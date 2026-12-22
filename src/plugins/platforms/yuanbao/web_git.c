@@ -1,5 +1,5 @@
 /*
- * port_web_git.c — Faithful C11 port of hermes_cli/web_git.py.
+ * port_web_git.c — Faithful C11 port of slermes_cli/web_git.py.
  *
  * See port_web_git.h. Every function mirrors the Python implementation:
  * it shells out to `git` (or `gh`) via popen and assembles the identical
@@ -11,7 +11,7 @@
 /* strcasestr and friends are GNU extensions — musl (alpine) needs
  * _GNU_SOURCE to declare them; glibc exposes them by default. */
 #define _GNU_SOURCE
-#include "hermes_cli/web_git.h"
+#include "slermes_cli/web_git.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,7 +24,7 @@
 #include <errno.h>
 
 #include "libpath/path.h"
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* ── timeouts / caps (mirror web_git.py) ──────────────────────────────── */
 #define GIT_TIMEOUT_MS 30000
@@ -47,7 +47,7 @@ static const char *TRUNK_BRANCHES[] = {"main", "master", NULL};
 static int web_git_run_impl(const char *exe, const char *cwd, char **out, size_t *out_len,
                             const char **args, size_t nargs);
 
-/* The executable is a PARAMETER: hermes_cli/update_cmd_git.py passes git_cmd as a list and runs
+/* The executable is a PARAMETER: slermes_cli/update_cmd_git.py passes git_cmd as a list and runs
  * git_cmd + args, so a caller-supplied git (a trampoline wrapper, a portable build, an absolute path)
  * must be honoured. Hardcoding "git" made uc_has_upstream_remote answer false whenever git was not on
  * PATH, even though the caller had handed it a working binary. */
@@ -78,8 +78,10 @@ static int web_git_run_impl(const char *exe, const char *cwd, char **out, size_t
     char exe_win[1024];
     snprintf(exe_win, sizeof exe_win, "%s", exe);
     for (char *q = exe_win; *q; q++) if (*q == '/') *q = '\\';
-    /* CreateProcess takes the working directory as a parameter, so no `cd &&` prefix; args are
-     * double-quoted because this string goes to CreateProcess, not to cmd.exe. */
+    /* CreateProcess takes the working directory as a parameter, so no `cd &&` prefix; args are
+
+     * double-quoted because this string goes to CreateProcess, not to cmd.exe. */
+
     int p = snprintf(cmd, cap, "\"%s\"", exe_win);
     for (size_t i = 0; i < nargs; i++) {
         const char *a = args[i];
@@ -1028,7 +1030,7 @@ json_t *web_git_worktree_add(const char *cwd, const char *existing_branch,
         free(h);
     }
     if (needs_root) {
-        const char *rc[] = {"-c", "user.email=hermes@localhost", "-c", "user.name=Hermes",
+        const char *rc[] = {"-c", "user.email=slermes@localhost", "-c", "user.name=Slermes",
                              "commit", "--allow-empty", "-m", "Initial commit"};
         char *e = git_ok(cwd, rc, 8); free(e);
     }
@@ -1062,7 +1064,7 @@ json_t *web_git_worktree_add(const char *cwd, const char *existing_branch,
     }
     char *slug = slugify(name && *name ? name : "work");
     char *b = sanitize_branch(branch ? branch : "");
-    if (!*b) { free(b); b = malloc(16); snprintf(b, 16, "hermes/%s", slug); }
+    if (!*b) { free(b); b = malloc(16); snprintf(b, 16, "slermes/%s", slug); }
     char *target = unique_dir(path_join(root, ".worktrees"));
     char *full = path_join(target, slug);
     const char *wa[8]; size_t n = 0;

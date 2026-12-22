@@ -1,5 +1,5 @@
 /*
- * conversation_compression_deadline.c — C11 port of upstream Hermes
+ * conversation_compression_deadline.c — C11 port of upstream Slermes
  * agent/conversation_compression_deadline.py (gate w25_conversati_616874).
  * STATUS: real behaviour port of the value core; the config file, the
  *         auxiliary client and the commit fence are the seam.

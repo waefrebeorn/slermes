@@ -1,9 +1,9 @@
 /*
- * delegation_provider.c — real C port of upstream Hermes agent/delegation_provider.py constant tables.
+ * delegation_provider.c — real C port of upstream Slermes agent/delegation_provider.py constant tables.
  * PoP: cn_19fc4acbec_constants @ agent/delegation_provider.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_19fc4acbec.h"
 
 json_t *cn_19fc4acbec_constants(void) {

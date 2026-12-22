@@ -1,10 +1,10 @@
 #ifndef NOC_W10_CLITUIMIX_9A2C8A_H
 #define NOC_W10_CLITUIMIX_9A2C8A_H
 
-/* PoP: w10_clituimix_9a2c8a_num_prefix @ hermes_cli/cli_tui_mixin.py:_num_prefix
- * PoP: w10_clituimix_9a2c8a_approval_choice_label @ hermes_cli/cli_tui_mixin.py:_approval_choice_label
- * PoP: w10_clituimix_9a2c8a_tn @ hermes_cli/cli_tui_mixin.py:_tn
- * PoP: w10_clituimix_9a2c8a_audio_bar @ hermes_cli/cli_tui_mixin.py:CLITuiMixin._audio_level_bar */
+/* PoP: w10_clituimix_9a2c8a_num_prefix @ slermes_cli/cli_tui_mixin.py:_num_prefix
+ * PoP: w10_clituimix_9a2c8a_approval_choice_label @ slermes_cli/cli_tui_mixin.py:_approval_choice_label
+ * PoP: w10_clituimix_9a2c8a_tn @ slermes_cli/cli_tui_mixin.py:_tn
+ * PoP: w10_clituimix_9a2c8a_audio_bar @ slermes_cli/cli_tui_mixin.py:CLITuiMixin._audio_level_bar */
 struct json_t;
 
 #ifdef __cplusplus

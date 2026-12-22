@@ -11,9 +11,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "error_classifier.h"
-#include "port_hermes_state.h"
+#include "port_slermes_state.h"
 #include "error_surface.h"
 
 /* failure_reason (FailoverReason.value) → UI layer. Unlisted reasons fall
@@ -198,7 +198,7 @@ json_t *es_build_error_surface_from_result(const json_t *result,
     json_t *out = NULL;
 
     /* Disk-full wins outright: the fix (free space) is unrelated to the
-     * provider stack, and hermes_state owns the pattern list. */
+     * provider stack, and slermes_state owns the pattern list. */
     if (error_text && *error_text && hs_is_disk_full_error(error_text)) {
         out = es_surface(ES_LAYER_DISK, "disk_full", 0, provider, model);
         free(error_text);

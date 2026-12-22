@@ -50,7 +50,7 @@
  *   - _unprefix_oauth_tool_name reverse aliases are the fixed adapter constant
  *     {chat_history_lookup: session_search, context_notes: memory}.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>

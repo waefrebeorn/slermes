@@ -1,5 +1,5 @@
 /*
- * session_authorities.c - C port of upstream Hermes gateway/session_authorities.py
+ * session_authorities.c - C port of upstream Slermes gateway/session_authorities.py
  *
  * PoP: w14_sessionaut_eb9edc_registry @ gateway/session_authorities.py:SessionAuthorities
  *
@@ -7,7 +7,7 @@
  * replaced by JSON seams from the fixture.
  */
 #include "noc_w14_sessionaut_eb9edc.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

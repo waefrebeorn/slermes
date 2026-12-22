@@ -2,8 +2,8 @@
  * x_search_tool.c — canonical C11 port of tools/x_search_tool.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -101,7 +101,7 @@ int tools_x_search_tool_u_resolve_xai_bearer(const char *arg) {
     const char *t3 = t2 ? strchr(t2 + 1, '\t') : NULL;
     const char *state = arg;
     if (strcmp(state, "no_key") == 0) {
-        fprintf(stderr, "No xAI credentials available. Run `hermes auth add xai-oauth` to sign in with your SuperGrok subscription, or set XAI_API_KEY.\n");
+        fprintf(stderr, "No xAI credentials available. Run `slermes auth add xai-oauth` to sign in with your SuperGrok subscription, or set XAI_API_KEY.\n");
         return 1;
     }
     printf("%s\t%s\t%s\n", t1 ? t1 + 1 : "", t2 ? t2 + 1 : "", t3 ? t3 + 1 : "xai");

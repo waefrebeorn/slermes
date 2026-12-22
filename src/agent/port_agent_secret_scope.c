@@ -15,8 +15,8 @@
 #include <time.h>
 #include <pthread.h>
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 
 /* ── Thread-local storage for secret scope ───────────────────────────── */
 
@@ -57,7 +57,7 @@ static bool multiplex_active = false;
 bool secret_scope_set_multiplex_active(bool active)
 {
     multiplex_active = active;
-    hermes_log(LOG_DEBUG, "secret_scope", "multiplex_active set to %d", active);
+    slermes_log(LOG_DEBUG, "secret_scope", "multiplex_active set to %d", active);
     return true;
 }
 
@@ -70,13 +70,13 @@ bool secret_scope_is_multiplex_active(void)
 /* ── Global env var allowlist (port of _GLOBAL_ENV_EXACT/_GLOBAL_ENV_PREFIXES) ──────── */
 
 static const char *global_env_exact[] = {
-    "HERMES_HOME", "HERMES_PROFILE", "HERMES_GATEWAY_LOCK_DIR",
-    "HERMES_MAX_ITERATIONS", "HERMES_API_TIMEOUT",
-    "HERMES_REDACT_SECRETS", "HERMES_NOUS_TIMEOUT_SECONDS",
-    "_HERMES_GATEWAY",
+    "SLERMES_HOME", "SLERMES_PROFILE", "SLERMES_GATEWAY_LOCK_DIR",
+    "SLERMES_MAX_ITERATIONS", "SLERMES_API_TIMEOUT",
+    "SLERMES_REDACT_SECRETS", "SLERMES_NOUS_TIMEOUT_SECONDS",
+    "_SLERMES_GATEWAY",
     "PATH", "HOME", "USER", "LANG", "LC_ALL", "TZ", "PWD", "SHELL", "TMPDIR",
     "VIRTUAL_ENV", "PYTHONPATH", "SSL_CERT_FILE",
-    "HERMES_KANBAN_DB", "HERMES_KANBAN_WORKSPACES_ROOT", "HERMES_KANBAN_BOARD",
+    "SLERMES_KANBAN_DB", "SLERMES_KANBAN_WORKSPACES_ROOT", "SLERMES_KANBAN_BOARD",
     /* API-server LISTENER settings — deployment config, not credentials.
      * API_SERVER_KEY is a credential and stays profile-scoped. */
     "API_SERVER_ENABLED", "API_SERVER_HOST", "API_SERVER_PORT",
@@ -93,8 +93,8 @@ static const char *global_env_exact[] = {
 };
 
 static const char *global_env_prefixes[] = {
-    "HERMES_KANBAN_",
-    "HERMES_TELEGRAM_",
+    "SLERMES_KANBAN_",
+    "SLERMES_TELEGRAM_",
     "TERMINAL_",
     NULL
 };
@@ -125,7 +125,7 @@ secret_scope_token_t secret_scope_set_secret_scope(const char *secrets_json)
         char *err_msg = NULL;
         scope = json_parse(secrets_json, &err_msg);
         if (!scope) {
-            hermes_log(LOG_WARNING, "secret_scope", "Failed to parse secrets JSON: %s", err_msg ? err_msg : "unknown");
+            slermes_log(LOG_WARNING, "secret_scope", "Failed to parse secrets JSON: %s", err_msg ? err_msg : "unknown");
             free(err_msg);
             scope = json_object();
         }
@@ -136,7 +136,7 @@ secret_scope_token_t secret_scope_set_secret_scope(const char *secrets_json)
     json_t *old = secret_scope_get_current();
     secret_scope_set_current(scope);
 
-    hermes_log(LOG_DEBUG, "secret_scope", "set_secret_scope: installed new scope (%p), old=%p", (void*)scope, (void*)old);
+    slermes_log(LOG_DEBUG, "secret_scope", "set_secret_scope: installed new scope (%p), old=%p", (void*)scope, (void*)old);
     return old;
 }
 
@@ -146,7 +146,7 @@ void secret_scope_reset_secret_scope(secret_scope_token_t token)
     json_t *current = secret_scope_get_current();
     if (current) json_free(current);
     secret_scope_set_current(token);
-    hermes_log(LOG_DEBUG, "secret_scope", "reset_secret_scope: restored previous scope (%p)", (void*)token);
+    slermes_log(LOG_DEBUG, "secret_scope", "reset_secret_scope: restored previous scope (%p)", (void*)token);
 }
 
 /* PoP: secret_scope_current_secret_scope @ agent/secret_scope.py:current_secret_scope */
@@ -177,7 +177,7 @@ const char *secret_scope_get_secret(const char *name, const char *default_val)
 
     /* 3. No scope installed */
     if (multiplex_active) {
-        hermes_log(LOG_ERROR, "secret_scope", "get_secret(%s) called with no profile secret scope active while multiplexing is on", name);
+        slermes_log(LOG_ERROR, "secret_scope", "get_secret(%s) called with no profile secret scope active while multiplexing is on", name);
         return default_val; /* In Python this raises UnscopedSecretError; in C we return default */
     }
 
@@ -249,8 +249,8 @@ static char *secret_scope_strip_inline_comment(const char *value)
 }
 
 /*
- * Parse the small .env value subset Hermes writes itself.
- * Mirrors hermes_cli.config._parse_env_value:
+ * Parse the small .env value subset Slermes writes itself.
+ * Mirrors slermes_cli.config._parse_env_value:
  *  - Double-quoted: unescape \" and \\ (backslash-escape-aware)
  *  - Single-quoted: strip outer quotes
  *  - Unquoted: return as-is (after strip)
@@ -359,12 +359,12 @@ json_t *secret_scope_load_env_file(const char *path)
 }
 
 /* PoP: secret_scope_build_profile_secret_scope @ agent/secret_scope.py:build_profile_secret_scope */
-json_t *secret_scope_build_profile_secret_scope(const char *hermes_home)
+json_t *secret_scope_build_profile_secret_scope(const char *slermes_home)
 {
-    if (!hermes_home) return json_object();
+    if (!slermes_home) return json_object();
 
     char env_path[2048];
-    snprintf(env_path, sizeof(env_path), "%s/.env", hermes_home);
+    snprintf(env_path, sizeof(env_path), "%s/.env", slermes_home);
     return secret_scope_load_env_file(env_path);
 }
 

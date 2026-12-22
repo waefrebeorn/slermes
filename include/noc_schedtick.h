@@ -1,7 +1,7 @@
 #ifndef NOC_SCHEDTICK_H
 #define NOC_SCHEDTICK_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of cron/scheduler_tick.py. All exports schedtick_-prefixed.
  *

@@ -1,5 +1,5 @@
 /*
- * store_health.c — C home for upstream Hermes cron/store_health.py.
+ * store_health.c — C home for upstream Slermes cron/store_health.py.
  *
  * PoP: w6_storehealth_0f6948_probe_interval @ cron/store_health.py:PROBE_INTERVAL_SECONDS
  * PoP: w6_storehealth_0f6948_fix_hint @ cron/store_health.py:FIX_HINT
@@ -13,7 +13,7 @@
  * degraded registry and the listener/thread machinery stay in Python.
  */
 #include "noc_w6_storehealth_0f6948.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <errno.h>
 #include <stdio.h>
@@ -167,7 +167,7 @@ int w6_storehealth_0f6948_skipped_runs(const struct json_t *skipped)
 
 /* ── store writability probe + degraded registry ─────────────────────────────────────────────
  * Port of cron/store_health.py::probe_store + degraded_records, which is what feeds
- * hermes.cron.store.writable and hermes.cron.store.skipped_runs in the health snapshot.
+ * slermes.cron.store.writable and slermes.cron.store.skipped_runs in the health snapshot.
  *
  * probe_store: a directory that is not a directory reports no error; a jobs.json or .tick.lock that
  * exists but is not writable reports EACCES; otherwise stage a file BESIDE jobs.json (a full, over-quota
@@ -258,7 +258,7 @@ int cron_store_probe(const char *cron_dir) {
 
 int cron_store_degraded_count(void) { return g_degraded_n; }
 
-/* hermes.cron.store.skipped_runs: sum of runs a blocked dispatch skipped. */
+/* slermes.cron.store.skipped_runs: sum of runs a blocked dispatch skipped. */
 long cron_store_skipped_runs(void) {
     long total = 0;
     for (int i = 0; i < g_degraded_n; i++) total += g_degraded_skipped[i];

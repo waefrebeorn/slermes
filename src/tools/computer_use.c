@@ -1,5 +1,5 @@
 /*
- * computer_use.c — Computer use tool for Hermes C.
+ * computer_use.c — Computer use tool for Slermes C.
  *
  * Provides OS-level desktop control: screen capture, mouse, keyboard, scroll,
  * drag. Uses a pluggable backend abstraction: cua-driver (macOS via MCP),
@@ -12,10 +12,10 @@
 
 /* PoP: computer use tool (port of tools/computer_use_tool) */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_computer_use.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_computer_use.h"
 #include "mcp.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,7 +40,7 @@ static const char *slermes_temp_dir_cached(void) {
  * ====================================================================== */
 
 char *handle_computer_use(const char *args_json, const char *task_id); /* non-static: re-exported by tools/computer_use_tool.py shim port */
-/* PoP: noop_is_available @ hermes_cli/onepassword_secrets_cli.py:action */
+/* PoP: noop_is_available @ slermes_cli/onepassword_secrets_cli.py:action */
 /* PoP: noop_is_available @ tools/computer_use/cua_backend.py:_action */
 static char *dispatch_action(cu_backend_t *b, const char *action, json_t *args);
 
@@ -946,7 +946,7 @@ static cua_typed_browser_route_t *macos_browser_route(macos_state_t *st) {
     if (!st) return NULL;
     if (!st->typed_browser) {
         st->typed_browser = cua_typed_browser_route_new(
-            st->session_id[0] ? st->session_id : "hermes-macos",
+            st->session_id[0] ? st->session_id : "slermes-macos",
             macos_browser_call_tool, st,
             macos_browser_has_tool, st);
     }
@@ -2640,12 +2640,12 @@ cu_action_t *cu_backend_wait(double seconds) {
 #define CU_MAX_SPILL_FILES 20
 #define CU_MAX_CAPTURE_FILES 20
 
-static void cu_hermes_cache_dir(char *buf, size_t cap, const char *sub, const char *legacy)
+static void cu_slermes_cache_dir(char *buf, size_t cap, const char *sub, const char *legacy)
 {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
-    snprintf(buf, cap, "%s/.hermes/cache/%s", home ? home : ".", sub);
-    (void)legacy;   /* Python get_hermes_dir(sub, legacy): same primary path */
+    snprintf(buf, cap, "%s/.slermes/cache/%s", home ? home : ".", sub);
+    (void)legacy;   /* Python get_slermes_dir(sub, legacy): same primary path */
 }
 
 /* Prune oldest files matching prefix in dir down to keep files. */
@@ -2675,11 +2675,11 @@ static void cu_prune_dir(const char *dir, const char *prefix, int keep)
         for (int i = pass + 1; i < n; i++)
             if (mtimes[i] < mtimes[min_i]) min_i = i;
         if (min_i != pass) {
-            char tmpn[256]; hermes_strlcpy(tmpn, names[pass], sizeof(tmpn));
+            char tmpn[256]; slermes_strlcpy(tmpn, names[pass], sizeof(tmpn));
             time_t tmpt = mtimes[pass];
-            hermes_strlcpy(names[pass], names[min_i], sizeof(names[pass]));
+            slermes_strlcpy(names[pass], names[min_i], sizeof(names[pass]));
             mtimes[pass] = mtimes[min_i];
-            hermes_strlcpy(names[min_i], tmpn, sizeof(names[min_i]));
+            slermes_strlcpy(names[min_i], tmpn, sizeof(names[min_i]));
             mtimes[min_i] = tmpt;
         }
     }
@@ -2891,7 +2891,7 @@ int cu_bounds_unknown(const cu_rect_t *bounds)
 }
 
 /* PoP: cu_persist_capture_image @ tools/computer_use/tool.py:_persist_capture_image
- * Save a capture in Hermes' media cache; return malloc'd absolute path or NULL. */
+ * Save a capture in Slermes' media cache; return malloc'd absolute path or NULL. */
 char *cu_persist_capture_image(const char *png_b64, const char *image_mime_type)
 {
     if (!png_b64 || !*png_b64) return NULL;
@@ -2903,8 +2903,8 @@ char *cu_persist_capture_image(const char *png_b64, const char *image_mime_type)
                   (!*mime && strncmp(png_b64, "/9j/", 4) == 0);
     const char *ext = is_jpeg ? ".jpg" : ".png";
     char cache_dir[1024];
-    cu_hermes_cache_dir(cache_dir, sizeof(cache_dir), "images", "image_cache");
-    mkdir(cache_dir, 0755);   /* parents exist under $HERMES_HOME */
+    cu_slermes_cache_dir(cache_dir, sizeof(cache_dir), "images", "image_cache");
+    mkdir(cache_dir, 0755);   /* parents exist under $SLERMES_HOME */
     cu_prune_dir(cache_dir, "computer_use_", CU_MAX_CAPTURE_FILES - 1);
     unsigned char rnd[16];
     for (int i = 0; i < 16; i++) rnd[i] = (unsigned char)(rand() & 0xFF);
@@ -2929,7 +2929,7 @@ char *cu_spill_elements_to_file(const cu_capture_t *cap)
 {
     if (!cap) return NULL;
     char cache_dir[1024];
-    cu_hermes_cache_dir(cache_dir, sizeof(cache_dir), "computer_use", "computer_use_cache");
+    cu_slermes_cache_dir(cache_dir, sizeof(cache_dir), "computer_use", "computer_use_cache");
     mkdir(cache_dir, 0755);
     cu_prune_dir(cache_dir, "elements_", CU_MAX_SPILL_FILES - 1);
     unsigned char rnd[16];

@@ -7,12 +7,12 @@
  * alongside each snapshot for skill-link reconciliation.
  */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "tools/curator_tar.h"
-#include "hermes_agent.h"
-#include "hermes_cron.h"
-#include "hermes_skills.h"
-#include "hermes_json.h"
+#include "slermes_agent.h"
+#include "slermes_cron.h"
+#include "slermes_skills.h"
+#include "slermes_json.h"
 #include "libyaml/yaml.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -26,7 +26,7 @@
 #include <libgen.h>
 #include <zlib.h>
 #include "port_utils_ports.h"
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 #define CURATOR_BACKUP_VERSION "1.0.0"
 #define DEFAULT_KEEP 2
@@ -36,17 +36,17 @@
 /* ─── Helpers ─── */
 
 /* Port of Python agent/curator_backup.py _skills_dir().
- * Returns the skills directory path (~/.hermes/skills). */
+ * Returns the skills directory path (~/.slermes/skills). */
 static const char *get_skills_dir(void) {
     static char buf[PATH_MAX_LEN];
     if (buf[0]) return buf;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = ".";
-    /* `$HOME/.hermes/skills` only. When the install keeps skills at `$HOME/skills` this answered
+    /* `$HOME/.slermes/skills` only. When the install keeps skills at `$HOME/skills` this answered
      * "No skills directory found" on a machine with 258 of them -- the curator feature was dead, and
      * said so as if the user had no skills. Same two-step resolution skills.c uses. */
-    snprintf(buf, sizeof(buf), "%s/.hermes/skills", home);
+    snprintf(buf, sizeof(buf), "%s/.slermes/skills", home);
     struct stat st;
     if (stat(buf, &st) != 0 || !S_ISDIR(st.st_mode))
         snprintf(buf, sizeof(buf), "%s/skills", home);
@@ -57,7 +57,7 @@ static const char *get_skills_dir(void) {
  * AG26: Port of Python agent/curator_backup.py:_backups_dir()
  * AG26: Port of Python agent/curator_backup.py:_cron_jobs_file()
  * AG26: Port of Python agent/curator_backup.py:_utc_id()
- * Returns the backups directory path (~/.hermes/skills/.curator_backups). */
+ * Returns the backups directory path (~/.slermes/skills/.curator_backups). */
 static const char *get_backups_dir(void) {
     static char buf[PATH_MAX_LEN];
     if (buf[0]) return buf;
@@ -68,13 +68,13 @@ static const char *get_backups_dir(void) {
 }
 
 /* Port of Python agent/curator_backup.py _cron_jobs_file().
- * Returns the cron jobs file path (~/.hermes/cron/jobs.json). */
+ * Returns the cron jobs file path (~/.slermes/cron/jobs.json). */
 static const char *get_cron_jobs_file(void) {
     static char buf[PATH_MAX_LEN];
     if (buf[0]) return buf;
     const char *home = getenv("HOME");
     if (!home) home = "/home/wubu";
-    snprintf(buf, sizeof(buf), "%s/.hermes/cron/jobs.json", home);
+    snprintf(buf, sizeof(buf), "%s/.slermes/cron/jobs.json", home);
     return buf;
 }
 
@@ -110,7 +110,7 @@ static int is_valid_snapshot_name(const char *name) {
 
 /* AG26: Port of Python agent/curator_backup.py:_read_manifest().
  * AG26: Port of Python tools/skills_sync.py:_read_manifest().
- * NOT a port of hermes_cli/profile_distribution.py:read_manifest(): that one reads distribution.yaml
+ * NOT a port of slermes_cli/profile_distribution.py:read_manifest(): that one reads distribution.yaml
  * through the YAML loader and builds a DistributionManifest, while this one reads manifest.json and
  * returns the raw object. The old annotation claimed a parity that does not exist.
  */
@@ -135,7 +135,7 @@ static json_node_t *read_manifest(const char *snap_dir) {
 }
 
 /* Port of Python agent/curator_backup.py:format_size(). */
-/* Port of Python hermes_cli/backup.py:_format_size(). */
+/* Port of Python slermes_cli/backup.py:_format_size(). */
 /* Port of Python agent/curator_backup.py format_size().
  * Formats byte count as human-readable string: "1.2 KB", "45 B", etc.
  * Returns statically allocated buffer (valid until next call). */
@@ -144,7 +144,7 @@ const char *format_size(unsigned long long bytes) {
     static const char *units[] = {"B", "KB", "MB", "GB", "TB", NULL};
     double val = (double)bytes;
     int u = 0;
-    /* Match LIVE hermes_cli/sizefmt.py::format_bytes: integer bytes below 1024,
+    /* Match LIVE slermes_cli/sizefmt.py::format_bytes: integer bytes below 1024,
      * then one decimal per 1024 step, up to TB (no cap). */
     if (val < 1024.0) {
         snprintf(buf, sizeof(buf), "%llu B", bytes);
@@ -163,14 +163,14 @@ const char *format_size(unsigned long long bytes) {
  * or NULL when the file is missing / unparseable. Navigation uses dotted
  * paths, exactly mirroring Python's load_config()['curator']['backup']. */
 static yaml_doc_t *load_curator_backup_config(void) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home)
         home = getenv("HOME");
     if (!home)
         home = "/home/wubu";
 
     char cfg_path[PATH_MAX_LEN];
-    snprintf(cfg_path, sizeof(cfg_path), "%s/.hermes/config.yaml", home);
+    snprintf(cfg_path, sizeof(cfg_path), "%s/.slermes/config.yaml", home);
 
     char *err = NULL;
     yaml_doc_t *doc = yaml_parse_file(cfg_path, &err);
@@ -238,7 +238,7 @@ static int count_skill_files(const char *base) {
 
 /* AG26: Port of Python agent/curator_backup.py:_write_manifest().
  * AG26: Port of Python tools/skills_sync.py:_write_manifest().
- * AG26: Port of Python hermes_cli/profile_distribution.py:write_manifest().
+ * AG26: Port of Python slermes_cli/profile_distribution.py:write_manifest().
  */
 static char *write_manifest(const char *snap_dir, const char *reason,
                             const char *archive_name, size_t archive_bytes,
@@ -731,7 +731,7 @@ static json_node_t *restore_cron_skill_links(const char *snapshot_dir) {
     const char *home = getenv("SLERMES_HOME") ? getenv("SLERMES_HOME") :
                        getenv("HOME") ? getenv("HOME") : ".";
     char store_path[512];
-    snprintf(store_path, sizeof(store_path), "%s/.hermes/cron_jobs.json", home);
+    snprintf(store_path, sizeof(store_path), "%s/.slermes/cron_jobs.json", home);
 
     cron_sqlite_store_t *store = cron_sqlite_open(store_path);
     if (!store) {

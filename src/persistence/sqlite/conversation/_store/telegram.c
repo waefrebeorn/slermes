@@ -1,6 +1,6 @@
 /*
  * telegram.c -- real C11 port of the query shaping and profile normalization of
- * upstream Hermes persistence/sqlite/conversation/_store/telegram.py.
+ * upstream Slermes persistence/sqlite/conversation/_store/telegram.py.
  *
  * PoP: w21_telegram_15532d_normalize_profile @ persistence/sqlite/conversation/_store/telegram.py:_normalize_telegram_topic_profile_name
  * PoP: w21_telegram_15532d_params @ persistence/sqlite/conversation/_store/telegram.py:list_unlinked_telegram_sessions_for_user
@@ -13,7 +13,7 @@
  * loader hands to `conn.execute`, byte for byte, including the indentation the
  * module's f-string blocks carry.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_telegram_15532d.h"
 

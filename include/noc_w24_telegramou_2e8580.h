@@ -12,7 +12,7 @@
 #define W24_TELEGRAMOU_2E8580_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -34,7 +34,7 @@ json_t *w24_telegramou_2e8580_notification_kwargs(const json_t *mode, const json
  * {"notify": true} when notify is truthy. */
 json_t *w24_telegramou_2e8580_metadata(const json_t *thread_id, const json_t *notify);
 
-/* (env, cfg) -> "all" | "important" from the HERMES_TELEGRAM_NOTIFICATIONS
+/* (env, cfg) -> "all" | "important" from the SLERMES_TELEGRAM_NOTIFICATIONS
  * value, else the config value, else "important"; unknown values answer
  * "important" as the live logger.warning path does. */
 json_t *w24_telegramou_2e8580_resolve_mode(const json_t *env, const json_t *cfg);

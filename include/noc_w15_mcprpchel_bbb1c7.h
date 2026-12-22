@@ -13,7 +13,7 @@
  * facts (portable servers, owners, oauth token presence, enabled flag). All
  * projection, sorting and string decisions are reproduced exactly.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* summarize_server(name, cfg, plugin, oauth_tokens_present, server_enabled) */
 json_t *w15_mcprpchel_bbb1c7_summarize_server(const char *name, const json_t *cfg,

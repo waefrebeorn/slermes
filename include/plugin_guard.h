@@ -2,8 +2,8 @@
  * plugin_guard.h — PoP of tools/plugin_guard.py (plugin install scanner).
  * See plugin_guard.c for the full Python -> C symbol map.
  */
-#ifndef HERMES_TOOLS_PLUGIN_GUARD_H
-#define HERMES_TOOLS_PLUGIN_GUARD_H
+#ifndef SLERMES_TOOLS_PLUGIN_GUARD_H
+#define SLERMES_TOOLS_PLUGIN_GUARD_H
 
 #include <stddef.h>
 
@@ -60,4 +60,4 @@ const char *const *plugin_guard_excluded_dirs(void);
 const char *const *plugin_guard_code_extensions(void);
 int  plugin_guard__pattern_exempt_on_code(const char *pattern_id);
 
-#endif /* HERMES_TOOLS_PLUGIN_GUARD_H */
+#endif /* SLERMES_TOOLS_PLUGIN_GUARD_H */

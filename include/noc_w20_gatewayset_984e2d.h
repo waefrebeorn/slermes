@@ -1,6 +1,6 @@
 /*
  * noc_w20_gatewayset_984e2d.h -- public C API for the port of
- *   hermes_cli/gateway_setup_service.py (wave 20 batch 9).
+ *   slermes_cli/gateway_setup_service.py (wave 20 batch 9).
  *
  * The setup wizard's questions, install/start orchestration and every refusal
  * path are pure decisions once the service manager is a scripted value, so the
@@ -11,17 +11,17 @@
 #ifndef NOC_W20_GATEWAYSETH_984E2D_H
 #define NOC_W20_GATEWAYSETH_984E2D_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* The question the wizard asks about persisting the gateway. */
 #define W20_GATEWAYSET_984E2D_SERVICE_INSTALL_QUESTION \
-    "Install the gateway service so Hermes starts automatically at login " \
+    "Install the gateway service so Slermes starts automatically at login " \
     "and keeps scheduled jobs and messaging available?"
 
 typedef struct {
     const json_t *config;    /* the `config` argument (NULL = None) */
     const json_t *stored;    /* what load_config() returns */
-    const json_t *gw;        /* scripted hermes_cli.gateway state */
+    const json_t *gw;        /* scripted slermes_cli.gateway state */
     const json_t *runtime;   /* scripted ensure_gateway_runtime() result */
     int interactive;         /* keyword-only `interactive` */
     int install;             /* keyword-only `install` */

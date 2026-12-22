@@ -1,5 +1,5 @@
 /*
- * write_guards.c — C port of upstream Hermes
+ * write_guards.c — C port of upstream Slermes
  * persistence/sqlite/conversation/_store/write_guards.py.
  * PoP: wguards_write_guards_reject @ persistence/sqlite/conversation/_store/write_guards.py:_write_guards_reject
  * PoP: wguards_guarded_ids @ persistence/sqlite/conversation/_store/write_guards.py:_guarded_ids

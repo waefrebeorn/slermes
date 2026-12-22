@@ -1,5 +1,5 @@
 /*
- * feishu_comment_rules.c — C home for upstream Hermes plugins/platforms/feishu/feishu_comment_rules.py.
+ * feishu_comment_rules.c — C home for upstream Slermes plugins/platforms/feishu/feishu_comment_rules.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: plugins_platforms_feishu_feishu_comment_rules_pending @ plugins/platforms/feishu/feishu_comment_rules.py:<module>

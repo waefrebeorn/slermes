@@ -1,11 +1,11 @@
 #ifndef NOC_W14_RESTARTWAT_1FBAD5_H
 #define NOC_W14_RESTARTWAT_1FBAD5_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of gateway/restart_watcher_env.py (gate w14_restartwat_1fbad5).
  *
- * The live module reads the running checkout root and HERMES_HOME from the
+ * The live module reads the running checkout root and SLERMES_HOME from the
  * process/filesystem; both are injected as explicit args so the POSIX shell
  * line and the PYTHONPATH rewrite replay deterministically. os.pathsep is ';'
  * on the Windows host the live code runs on.

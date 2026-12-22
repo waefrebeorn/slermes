@@ -5,7 +5,7 @@
  * migration ordering and the event-capacity chain.
  *
  * Decision sequences only: every live I/O (the store verbs, the wall clock,
- * get_hermes_home, sqlite conn.execute, the claimed prune helper) runs through
+ * get_slermes_home, sqlite conn.execute, the claimed prune helper) runs through
  * ONE universal seam hrf_call(ctx, name, args). The harness wires it to a
  * recording stub driven by the case's scripted results (in.io); the oracle
  * installs recording monkeypatch stubs fed the SAME scripts.
@@ -18,7 +18,7 @@
  *   hosted_room_peers.due_room_grant_revokes
  *   hosted_room_peers.settle_room_grant_revoke
  *   hosted_room_peers.drop_remote_run_receipt
- *   get_hermes_home                          hermes_constants.get_hermes_home
+ *   get_slermes_home                          slermes_constants.get_slermes_home
  *   clock                                    time.time (via common.clock)
  *   conn.execute                             sqlite3.Connection.execute
  *   _prune_disbanded_rooms_locked            module helper (claimed elsewhere)
@@ -63,7 +63,7 @@
 #include <stdint.h>
 #include <math.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct hrf_ctx {
     const json_t *io;   /* borrowed scripted seam results */
@@ -1560,7 +1560,7 @@ static json_t *hrf_default_db_path(hrf_ctx_t *c, const json_t *args) {
     const json_t *home = json_obj_get(args, "home");
     json_t *home_str = NULL;
     if (hrf_is_null(home)) {
-        home_str = hrf_call(c, "get_hermes_home", json_object());
+        home_str = hrf_call(c, "get_slermes_home", json_object());
         HRF_CHK(home_str);
     } else {
         home_str = json_copy(home);

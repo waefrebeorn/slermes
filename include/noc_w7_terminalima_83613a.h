@@ -2,7 +2,7 @@
 #define NOC_W7_TERMINALIMA_83613A_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

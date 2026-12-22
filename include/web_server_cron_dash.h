@@ -1,7 +1,7 @@
 /*
  * web_server_cron_dash.h — dashboard cron adapter layer (faithful C11 port
  * of the _normalize_dashboard_cron_* / _cron_profile_* / _annotate_cron_job
- * cluster in hermes_cli/web_server.py).
+ * cluster in slermes_cli/web_server.py).
  *
  * Error contract: functions that can raise HTTPException in Python return
  * NULL/false and fill (*status, *detail); detail is malloc'd.

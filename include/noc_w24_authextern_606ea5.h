@@ -1,6 +1,6 @@
 /*
  * noc_w24_authextern_606ea5.h - C surface for upstream
- * hermes_cli/auth_external_process.py (gate w24_authextern_606ea5).
+ * slermes_cli/auth_external_process.py (gate w24_authextern_606ea5).
  *
  * Executable lookup and launch-env policy for external_process (ACP) providers:
  * which command a GUI/service launch runs, what lookup path a configured
@@ -13,7 +13,7 @@
 #define W24_AUTHEXTERN_606EA5_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -26,7 +26,7 @@
 #define NOC_W30_ADAPTER_7683AA_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

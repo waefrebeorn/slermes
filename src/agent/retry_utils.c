@@ -5,8 +5,8 @@
 
 #define _GNU_SOURCE  /* strptime, timegm */
 
-#include "hermes_retry_utils.h"
-#include "hermes_core_types.h"
+#include "slermes_retry_utils.h"
+#include "slermes_core_types.h"
 #include <ctype.h>
 #include <math.h>
 #include <pthread.h>

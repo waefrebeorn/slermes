@@ -18,7 +18,7 @@
  * and an expiry timestamp; lookups past expiry treat the entry as absent and
  * lazily drop it. This is a proper allocated structure (no landlocked static),
  * satisfying the project Hive/omap mandate. Process-local by design; persistence
- * across restarts is a documented future enhancement (hermes_state/sqlite).
+ * across restarts is a documented future enhancement (slermes_state/sqlite).
  */
 #ifndef TOOL_IDEMPOTENCY_H
 #define TOOL_IDEMPOTENCY_H
@@ -59,7 +59,7 @@ bool tool_idem_invalidate(tool_idem_cache_t *c, const char *key);
 /* Attach a JSON persistence file. On attach, any non-expired entries in the file
  * are loaded into the cache (surviving process restarts). Thereafter every
  * tool_idem_put rewrites the file atomically, so the cache is durable. Pass NULL
- * to detach (stops auto-save). The path should live under HERMES_HOME. */
+ * to detach (stops auto-save). The path should live under SLERMES_HOME. */
 void tool_idem_attach(tool_idem_cache_t *c, const char *path);
 
 /* Current entry count (diagnostics). */

@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "provider_metadata.h"
 
 /* PoP: agent_turn_context_compression_made_progress @ agent/turn_context.py:compression_made_progress */

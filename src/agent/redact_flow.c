@@ -35,13 +35,13 @@
  *   redact_sensitive_text            redact_sensitive_text(text, **kw)
  *   bearer_residue_sub               _BEARER_RESIDUE_RE.sub("Bearer [redacted]", text)
  *   env_dump_line_sub                _ENV_DUMP_LINE_RE.sub(..., redacted)
- *   get_hermes_home_override         hermes_constants.get_hermes_home_override()
- *   hermes_home_key                  hermes_constants.hermes_home_key()
+ *   get_slermes_home_override         slermes_constants.get_slermes_home_override()
+ *   slermes_home_key                  slermes_constants.slermes_home_key()
  *   current_secret_scope             agent.secret_scope.current_secret_scope()
  *   command_segments                 _command_segments(command)
  *   ps_colon_param_fullmatch         _PS_COLON_PARAM_RE.fullmatch(arg) -> group(1) or None
  *   is_secret_file_arg               _is_secret_file_arg(arg)
- *   is_under_hermes_home             _is_under_hermes_home(path)
+ *   is_under_slermes_home             _is_under_slermes_home(path)
  *
  * Pure leaves ported directly (no seam): _key_name_words, _is_qualified_key_name,
  * _is_python_repr_secret_key, is_secret_field_name, _decode_url_param_name,
@@ -63,7 +63,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct rf_io_t {
     json_t *(*call)(struct rf_io_t *io, const char *name, json_t *args);
@@ -321,7 +321,7 @@ static const char *RF_FILE_READ_COMMANDS[] = {
     NULL,
 };
 static const char *RF_PATTERN_FIRST_COMMANDS[] = { "grep", "awk", "sed", NULL };
-static const char *RF_HERMES_HOME_PREFIXES[] = { "$HERMES_HOME/", "${HERMES_HOME}/", NULL };
+static const char *RF_SLERMES_HOME_PREFIXES[] = { "$SLERMES_HOME/", "${SLERMES_HOME}/", NULL };
 static const char *RF_HOME_PREFIXES[] = { "$HOME/", "${HOME}/", NULL };
 static const char *RF_ENABLED_TRUE_WORDS[] = { "1", "true", "yes", "on", NULL };
 #define RF_REDACTION_UNAVAILABLE "[redaction-unavailable]"
@@ -871,14 +871,14 @@ json_t *rf_redact_derived_text(rf_io_t *io, const json_t *text) {
 
 /* PoP: rf_redact_enabled @ agent/redact.py:_redact_enabled */
 json_t *rf_redact_enabled(rf_io_t *io) {
-    json_t *r = rf_seam(io, "get_hermes_home_override", json_object());
+    json_t *r = rf_seam(io, "get_slermes_home_override", json_object());
     if (rf_raised(r)) return r;
     bool override_none = rf_is_none(r);
     json_free(r);
     if (override_none) {
         return json_bool(rf_get_bool(io->state, "_REDACT_ENABLED", true));
     }
-    r = rf_seam(io, "hermes_home_key", json_object());
+    r = rf_seam(io, "slermes_home_key", json_object());
     if (rf_raised(r)) return r;
     char *home_key = strdup((r->type == JSON_STRING && r->str_val) ? r->str_val : "");
     json_free(r);
@@ -888,7 +888,7 @@ json_t *rf_redact_enabled(rf_io_t *io) {
     bool scope_truthy = rf_truthy(r);
     json_t *raw = NULL;
     if (scope_truthy) {
-        json_t *v = rf_get(r, "HERMES_REDACT_SECRETS");
+        json_t *v = rf_get(r, "SLERMES_REDACT_SECRETS");
         raw = v ? json_copy(v) : NULL;
     }
     json_free(r);
@@ -980,11 +980,11 @@ json_t *rf_is_secret_file_arg(rf_io_t *io, const char *arg) {
     char *q = rf_strip_quotes(a);
     char *path = rf_replace_char(q, '\\', '/');
     free(q);
-    bool hermes_home = false;
-    for (size_t i = 0; RF_HERMES_HOME_PREFIXES[i]; i++) {
-        if (rf_startswith(path, RF_HERMES_HOME_PREFIXES[i])) {
-            char *np = strdup(path + strlen(RF_HERMES_HOME_PREFIXES[i]));
-            free(path); path = np; hermes_home = true; break;
+    bool slermes_home = false;
+    for (size_t i = 0; RF_SLERMES_HOME_PREFIXES[i]; i++) {
+        if (rf_startswith(path, RF_SLERMES_HOME_PREFIXES[i])) {
+            char *np = strdup(path + strlen(RF_SLERMES_HOME_PREFIXES[i]));
+            free(path); path = np; slermes_home = true; break;
         }
     }
     for (size_t i = 0; RF_HOME_PREFIXES[i]; i++) {
@@ -1015,15 +1015,15 @@ json_t *rf_is_secret_file_arg(rf_io_t *io, const char *arg) {
         && !rf_startswith(last, "config.yaml.corrupt.")) {
         json_free(parts); free(path); return json_bool(false);
     }
-    if (hermes_home) { json_free(parts); free(path); return json_bool(true); }
-    bool hermes_seg = false;
+    if (slermes_home) { json_free(parts); free(path); return json_bool(true); }
+    bool slermes_seg = false;
     for (size_t i = 0; i + 1 < np; i++) {
         json_t *pn = json_get(parts, i);
         const char *ps = (pn && pn->type == JSON_STRING) ? pn->str_val : "";
-        if (strcmp(ps, ".hermes") == 0) { hermes_seg = true; break; }
+        if (strcmp(ps, ".slermes") == 0) { slermes_seg = true; break; }
     }
-    if (hermes_seg) { json_free(parts); free(path); return json_bool(true); }
-    json_t *r = rf_seam(io, "is_under_hermes_home", rf_args1("path", path));
+    if (slermes_seg) { json_free(parts); free(path); return json_bool(true); }
+    json_t *r = rf_seam(io, "is_under_slermes_home", rf_args1("path", path));
     json_free(parts); free(path);
     if (rf_raised(r)) return r;
     bool res = rf_truthy(r); json_free(r);

@@ -1,6 +1,6 @@
 /*
  * port_aux_task_builder.h — pure registry-entry builder from
- * hermes_cli/plugins_aux_tasks.py build_auxiliary_task_entry. Returns NULL
+ * slermes_cli/plugins_aux_tasks.py build_auxiliary_task_entry. Returns NULL
  * (like the Python ValueError) for an invalid key/reservation/ownership.
  */
 #ifndef PORT_AUX_TASK_BUILDER_H

@@ -1,5 +1,5 @@
 /*
- * features.c — C port of upstream Hermes pm/features.py.
+ * features.c — C port of upstream Slermes pm/features.py.
  *
  * PoP: w5features_write_payload @ pm/features.py:write_features
  * PoP: w5features_read_payload  @ pm/features.py:read_features
@@ -10,7 +10,7 @@
  * inventory and tomllib parsing are injected by the gate.
  */
 #include "noc_w5_features_c0a63b.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

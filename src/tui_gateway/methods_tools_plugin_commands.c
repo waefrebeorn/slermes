@@ -7,7 +7,7 @@
  * PoP: w24_methodstoo_3c78d0_dispatch @ tui_gateway/methods_tools_plugin_commands.py:_dispatch_plugin_in_profile_scope
  *
  * What is ported is the session shaping these RPCs exist for: the
- * HERMES_SESSION_* key/cwd, the context dict invoke_plugin_command receives,
+ * SLERMES_SESSION_* key/cwd, the context dict invoke_plugin_command receives,
  * and the profile-scope ladder that decides run/None/re-raise.  The registry,
  * the secret scope, the clarify asker and the handler invocation are seams --
  * a flag or a fixed answer -- because that is exactly the boundary server.py's

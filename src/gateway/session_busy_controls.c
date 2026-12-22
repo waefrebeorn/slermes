@@ -1,5 +1,5 @@
 /*
- * session_busy_controls.c — faithful C11 port of upstream Hermes
+ * session_busy_controls.c — faithful C11 port of upstream Slermes
  * gateway/session_busy_controls.py (gate w17_sessionbus_30eb49).
  *
  * PoP: w17_sessionbus_30eb49_handlers @ gateway/session_busy_controls.py:handlers
@@ -266,7 +266,7 @@ json_t *w17_sessionbus_30eb49_adopts_owner_agent(json_t *authority, const char *
 
 /* PoP: person_input_joined @ gateway/session_busy_controls.py:person_input_joined
  * An accepted `session.steer`/`session.redirect` joined the running turn: its
- * event no longer answers only a Hermes producer, so `turn_origin()` reads
+ * event no longer answers only a Slermes producer, so `turn_origin()` reads
  * `None` for the rest of it. The turn is reached through the runner's
  * `_peek_session_state` seam at `session_detached.running_key`. */
 static char *sbus_running_key(json_t *io, const char *route, const char *sid) {

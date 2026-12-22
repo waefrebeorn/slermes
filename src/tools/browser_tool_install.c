@@ -5,8 +5,8 @@
  */
 
 #include "browser_tool_install.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -22,7 +22,7 @@
 #include "browser_tool_platform.h"
 #include <stdarg.h>
 #include "url_safety_cli.h"
-#include "hermes_url_safety.h"
+#include "slermes_url_safety.h"
 extern char *sensitive_query_param_name(const char *url); /* impl in url_safety.c */
 #include "url_safety_helpers.h"
 
@@ -49,10 +49,10 @@ bool browser_maybe_autoinstall_chromium(void)
     }
 
     /* Check security.allow_lazy_installs config */
-    const char *env = getenv("HERMES_SECURITY_ALLOW_LAZY_INSTALLS");
+    const char *env = getenv("SLERMES_SECURITY_ALLOW_LAZY_INSTALLS");
     if (env && (strcmp(env, "true") == 0 || strcmp(env, "1") == 0)) {
         /* In production, would invoke agent-browser install */
-        hermes_log(LOG_INFO, "port", "browser: Chromium missing — auto-installing the browser binary (one-time ~170MB; disable via security.allow_lazy_installs)");
+        slermes_log(LOG_INFO, "port", "browser: Chromium missing — auto-installing the browser binary (one-time ~170MB; disable via security.allow_lazy_installs)");
         /* Would run: agent-browser install */
         /* For now, return false to indicate not installed */
         return false;
@@ -61,8 +61,8 @@ bool browser_maybe_autoinstall_chromium(void)
     return false;
 }
 
-/* PoP: browser_chromium_installed @ hermes_cli/tools_config_post_setup.py:_chromium_installed */
-/* PoP: browser_chromium_installed @ hermes_cli/tools_config_post_setup.py:_chromium_installed */
+/* PoP: browser_chromium_installed @ slermes_cli/tools_config_post_setup.py:_chromium_installed */
+/* PoP: browser_chromium_installed @ slermes_cli/tools_config_post_setup.py:_chromium_installed */
 bool browser_chromium_installed(void)
 {
     /* Check for Chromium binary in common locations */
@@ -113,7 +113,7 @@ bool browser_is_local_sidecar_key(const char *session_key)
 /* PoP: browser_allow_private_urls @ tools/browser_tool.py:_allow_private_urls */
 bool browser_allow_private_urls(void)
 {
-    const char *env = getenv("HERMES_BROWSER_ALLOW_PRIVATE_URLS");
+    const char *env = getenv("SLERMES_BROWSER_ALLOW_PRIVATE_URLS");
     return env && (strcmp(env, "true") == 0 || strcmp(env, "1") == 0);
 }
 
@@ -181,8 +181,8 @@ extern int cli_tools_website_policy__iter_blocklist_file_rules(const char *path,
 extern int cli_tools_website_policy__extract_host_from_urlish(const char *url, char *buf, size_t bufsize);
 
 /* Python check_website_access(): consult the configured website blocklist.
- * The C policy port keeps rules in a plain rules file; HERMES_WEBSITE_BLOCKLIST
- * overrides the path, defaulting to <HERMES_HOME|HOME>/website_blocklist.txt.
+ * The C policy port keeps rules in a plain rules file; SLERMES_WEBSITE_BLOCKLIST
+ * overrides the path, defaulting to <SLERMES_HOME|HOME>/website_blocklist.txt.
  * On a hit, fills host/rule/source and returns a malloc'd message; else NULL. */
 static char *browser_eval_website_block_hit(const char *url,
                                             char *host_out, size_t host_size,
@@ -198,7 +198,7 @@ static char *browser_eval_website_block_hit(const char *url,
     cli_tools_website_policy__normalize_host(host, host, sizeof(host));
     if (!host[0]) return NULL;
 
-    const char *env_path = getenv("HERMES_WEBSITE_BLOCKLIST");
+    const char *env_path = getenv("SLERMES_WEBSITE_BLOCKLIST");
     char path[1024];
     if (env_path && env_path[0]) {
         snprintf(path, sizeof(path), "%s", env_path);

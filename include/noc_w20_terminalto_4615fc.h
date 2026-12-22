@@ -5,7 +5,7 @@
 #ifndef NOC_W20_TERMINALTO_4615FC_H
 #define NOC_W20_TERMINALTO_4615FC_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* shlex.quote(s): POSIX shell single-quote wrapping. Caller frees. */
 char *w20_terminalto_4615fc_quote(const char *s);

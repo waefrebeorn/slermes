@@ -10,7 +10,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <pthread.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "terminal_env_registry.h"
 
 /* Python _callback_tls: thread-local sudo-password + approval callbacks. */
@@ -317,7 +317,7 @@ int tt_u_resolve_container_task_id(const char *arg) {
     if (!state) { printf("default\n"); return 0; }
     if (has_override && isolation) { printf("task_id kept (isolated sandbox)\n"); return 0; }
     /* Delegate to the real resolver for the canonical decision. */
-    const char *tid = getenv("HERMES_TASK_ID");
+    const char *tid = getenv("SLERMES_TASK_ID");
     if (!tid) tid = "default";
     char cid[128];
     term_resolve_container_task_id(tid, cid, sizeof(cid));
@@ -356,7 +356,7 @@ int tt_u_parse_env_var(const char *arg) {
     const char *t3 = t2 ? strchr(t2 + 1, '\t') : NULL;
     int valid = t2 && t2[1] == '1';
     if (!valid) {
-        fprintf(stderr, "Invalid value for %s: %s (expected valid value). Check ~/.hermes/.env or environment variables.\n",
+        fprintf(stderr, "Invalid value for %s: %s (expected valid value). Check ~/.slermes/.env or environment variables.\n",
                 arg, t1 ? t1 + 1 : "");
         return 1;
     }
@@ -376,7 +376,7 @@ int tt_u_safe_getcwd(const char *arg) {
     return 0;
 }
 
-/* PoP: tt_u_is_ssh_remote_tilde_cwd @ hermes_cli/config.py:_is_ssh_remote_tilde_cwd */
+/* PoP: tt_u_is_ssh_remote_tilde_cwd @ slermes_cli/config.py:_is_ssh_remote_tilde_cwd */
 int tt_u_is_ssh_remote_tilde_cwd(const char *arg) {
     /* Python (backend, cwd): only the ssh backend qualifies; then cwd must
      * be "~" or "~/...". The shim receives "backend\tcwd". */

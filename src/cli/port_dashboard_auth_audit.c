@@ -1,18 +1,18 @@
 /*
  * port_dashboard_auth_audit.c — Port of
- * hermes_cli/dashboard_auth/audit.py::_bounded_value:
+ * slermes_cli/dashboard_auth/audit.py::_bounded_value:
  * recursively bound strings in a JSON-shaped value (audit-log field cap).
  * Values that are not str/int/float/bool/None become repr() in Python; the C
  * side only ever sees parsed JSON, so that branch is unreachable here.
  */
 
 #include "port_dashboard_auth_audit.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-/* PoP: dab_bounded_value @ hermes_cli/dashboard_auth/audit.py:_bounded_value */
+/* PoP: dab_bounded_value @ slermes_cli/dashboard_auth/audit.py:_bounded_value */
 json_t *dab_bounded_value(const json_t *value, int max_len, const char *marker)
 {
     if (!value)

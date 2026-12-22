@@ -11,7 +11,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "reasoning_effort.h"
 
 /* ── EFFORT_LADDER: canonical low→high ordering ─────────────────────────── */

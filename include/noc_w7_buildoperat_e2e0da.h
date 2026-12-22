@@ -10,7 +10,7 @@
  * explicit/install permission); post-admission I/O stays in Python.
  * Every function returns {"ok":true} or {"error":<class>,"message":<text>}.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 json_t *w7_buildoperat_prepare_tools(const json_t *names, int state_present);
 json_t *w7_buildoperat_verified_tools(const json_t *names, int state_present, int facts_present);

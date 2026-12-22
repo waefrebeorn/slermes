@@ -51,7 +51,7 @@
  *                            _raw_process_event_session_id,
  *                            _mark_internal_notification,
  *                            diagnostic_process_event, classify_persistence_error,
- *                            profile_cli_selector, get_default_hermes_root,
+ *                            profile_cli_selector, get_default_slermes_root,
  *                            profile_scope, store_location,
  *                            describe_storage_failure, t, active_authority,
  *                            committed_route_envelope, restore_native,
@@ -59,7 +59,7 @@
  *                            persist_delegation_delivery, deliver_wake,
  *                            _async_profile_runtime_scope,
  *                            async_launch_profile_scope_if_multiplexed,
- *                            get_hermes_home_override, should_surface_notification,
+ *                            get_slermes_home_override, should_surface_notification,
  *                            restore_completion_route, follow_detached_pin,
  *                            completion_admission, warning_notifications_enabled,
  *                            safe_schedule_threadsafe, atomic_json_write,
@@ -106,7 +106,7 @@
  *    single-line text for the JSONDecodeError char-0 branch); the lenient
  *    json_parse accept/reject surface beyond that is out of domain. One leading
  *    BOM is stripped after the read_text seam (utf-8-sig), on both sides.
- *  - backups_dir = get_default_hermes_root() / "backups" is a PurePosixPath
+ *  - backups_dir = get_default_slermes_root() / "backups" is a PurePosixPath
  *    component join over the domain {"", ".", "rel", "/abs", "/abs/"} (no "..",
  *    no "//" prefix); the t() seam arg carries as_posix().
  *  - The fixture home carries user_id/scope_id PRESENT (null ok) on the relay
@@ -1141,7 +1141,7 @@ static json_t *rn3_send_session_db_warning_notifications(const json_t *self, con
         json_t *db_path = rn3_call(s, "store_location", a);
         json_free(scope);
         if (rn3_raised(db_path)) { json_free(cause); json_free(parg); json_free(error); return db_path; }
-        json_t *root = rn3_call(s, "get_default_hermes_root", rn3_args());
+        json_t *root = rn3_call(s, "get_default_slermes_root", rn3_args());
         if (rn3_raised(root)) { json_free(db_path); json_free(cause); json_free(parg); json_free(error); return root; }
         char *root_s = rn3_pystr(root);
         json_free(root);
@@ -1498,9 +1498,9 @@ static json_t *rn3_completion_event_scope(const json_t *self, const json_t *evt,
     json_t *home = rn3_call(s, "self._resolve_profile_home_for_source", a);
     if (rn3_raised(home)) return home;
     char *home_s = rn3_pystr(home);
-    json_t *override = rn3_call(s, "get_hermes_home_override", rn3_args());
+    json_t *override = rn3_call(s, "get_slermes_home_override", rn3_args());
     if (rn3_raised(override)) { free(home_s); json_free(home); return override; }
-    /* get_hermes_home_override() == str(profile_home) */
+    /* get_slermes_home_override() == str(profile_home) */
     json_t *home_str = json_string(home_s);
     bool same = rn3_eq(override, home_str);
     json_free(home_str);

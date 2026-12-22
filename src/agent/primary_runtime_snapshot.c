@@ -1,5 +1,5 @@
 /*
- * primary_runtime_snapshot.c — C port of upstream Hermes agent/primary_runtime_snapshot.py.
+ * primary_runtime_snapshot.c — C port of upstream Slermes agent/primary_runtime_snapshot.py.
  *
  * PoP: w18_primaryrun_7e6e15_take @ agent/primary_runtime_snapshot.py:_snapshot_primary_runtime
  * PoP: w18_primaryrun_7e6e15_build @ agent/primary_runtime_snapshot.py:_build_primary_runtime_snapshot

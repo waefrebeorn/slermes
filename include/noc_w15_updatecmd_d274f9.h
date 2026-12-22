@@ -1,9 +1,9 @@
 #ifndef NOC_W15_UPDATECMD_D274F9_H
 #define NOC_W15_UPDATECMD_D274F9_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* PoP port of hermes_cli/update_cmd_maint.py (gate w15_updatecmd_d274f9). */
+/* PoP port of slermes_cli/update_cmd_maint.py (gate w15_updatecmd_d274f9). */
 
 /* _sqlite_partial_completion_lines(sqlite_version, is_windows) -> string[2]. */
 json_t *w15_updatecmd_d274f9_sqlite_partial_completion_lines(const char *sqlite_version, int is_windows);

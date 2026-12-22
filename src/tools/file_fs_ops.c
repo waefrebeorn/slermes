@@ -27,8 +27,8 @@
 
 #include "file_fs_ops.h"
 #include "file_text_ops.h"
-#include "hermes_file_safety.h"
-#include "hermes_logger.h"
+#include "slermes_file_safety.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -91,7 +91,7 @@ bool file_fs_ops_delete_path(const char *path)
 {
     if (!path || !*path) return false;
     if (is_write_denied(path)) {
-        hermes_log(2, "delete_path denied by write-deny list: %s", path);
+        slermes_log(2, "delete_path denied by write-deny list: %s", path);
         return false;
     }
     return unlink(path) == 0 || rmdir(path) == 0;
@@ -368,7 +368,7 @@ char *file_fs_ops_size_probe_cmd(const char *path) {
     char *out = NULL;
     asprintf(&out,
         "if [ -f %s ]; then wc -c < %s 2>/dev/null; "
-        "elif [ -e %s ]; then echo __hermes_not_regular__; "
+        "elif [ -e %s ]; then echo __slermes_not_regular__; "
         "else exit 1; fi", arg, arg, arg);
     free(arg);
     return out ? out : strdup("exit 1");

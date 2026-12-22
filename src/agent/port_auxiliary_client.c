@@ -502,11 +502,11 @@ ac_ai_gateway_headers(const char *base_version)
     if (!h)
         return NULL;
     char ua[256];
-    version_user_agent("HermesAgent", base_version ? base_version : "",
+    version_user_agent("SlermesAgent", base_version ? base_version : "",
                       ua, sizeof(ua));
     json_set(h, "User-Agent", json_string(ua));
-    json_set(h, "HTTP-Referer", json_string("https://hermes-agent.nousresearch.com"));
-    json_set(h, "X-Title", json_string("Hermes Agent"));
+    json_set(h, "HTTP-Referer", json_string("https://slermes-agent.nousresearch.com"));
+    json_set(h, "X-Title", json_string("Slermes Agent"));
     return h;
 }
 
@@ -534,8 +534,8 @@ ac_build_or_headers(const char *env_cache, int cfg_cache,
     json_t *h = json_object();
     if (!h)
         return NULL;
-    json_set(h, "HTTP-Referer", json_string("https://hermes-agent.nousresearch.com"));
-    json_set(h, "X-Title", json_string("Hermes Agent"));
+    json_set(h, "HTTP-Referer", json_string("https://slermes-agent.nousresearch.com"));
+    json_set(h, "X-Title", json_string("Slermes Agent"));
     json_set(h, "X-OpenRouter-Categories",
              json_string("productivity,cli-agent"));
 

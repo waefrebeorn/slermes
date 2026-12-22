@@ -5,7 +5,7 @@
  * libtui.h — Terminal UI library for C.
  * Replaces Python's prompt_toolkit + rich + tqdm + termcolor.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  *
  * Two subsystems:
  *   tui_input  — line input with history, editing, completion

@@ -1,4 +1,4 @@
-/* turn_truncation.c — C home for upstream Hermes agent/turn_truncation.py.
+/* turn_truncation.c — C home for upstream Slermes agent/turn_truncation.py.
  *
  * PoP: w7_turntruncat_repetition_copy @ agent/turn_truncation.py:repetition_copy
  * PoP: w7_turntruncat_partial_result @ agent/turn_truncation.py:partial_result
@@ -6,7 +6,7 @@
  * Pure truncation-decision helpers; the agent/I/O driven recovery phases stay in Python.
  */
 #include "noc_w7_turntruncat_79d683.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

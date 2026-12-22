@@ -13,9 +13,9 @@
 #include <unistd.h>
 #include <pthread.h>
 #include <errno.h>
-#include "hermes_json.h"
-#include "hermes_crypto.h"
-#include "hermes_outbound_webhooks.h"
+#include "slermes_json.h"
+#include "slermes_crypto.h"
+#include "slermes_outbound_webhooks.h"
 #include "libhttp/http.h"
 
 /* ── Tool-scoped events set ───────────────────────────────── */
@@ -286,9 +286,9 @@ json_t *ow_build_delivery(const char *event, const ow_webhook_target_t *target,
     (void)body_len;
     json_t *headers = json_object();
     json_set(headers, "Content-Type", json_string("application/json"));
-    json_set(headers, "User-Agent", json_string("Hermes-Agent-Outbound-Webhook"));
-    json_set(headers, "X-Hermes-Event", json_string(event));
-    json_set(headers, "X-Hermes-Delivery", json_string(delivery_id));
+    json_set(headers, "User-Agent", json_string("Slermes-Agent-Outbound-Webhook"));
+    json_set(headers, "X-Slermes-Event", json_string(event));
+    json_set(headers, "X-Slermes-Delivery", json_string(delivery_id));
 
     if (target->secret && target->secret[0]) {
         unsigned char digest[CRYPTO_SHA256_LEN];
@@ -301,7 +301,7 @@ json_t *ow_build_delivery(const char *event, const ow_webhook_target_t *target,
             pos += snprintf(sig + pos, sizeof(sig) - (size_t)pos, "%02x", digest[i]);
         char header_val[256];
         snprintf(header_val, sizeof(header_val), "sha256=%s", sig);
-        json_set(headers, "X-Hermes-Signature-256", json_string(header_val));
+        json_set(headers, "X-Slermes-Signature-256", json_string(header_val));
     }
 
     json_t *delivery = json_object();
@@ -542,9 +542,9 @@ void *ow_make_callback(const char *event, const ow_webhook_target_t *target) {
 ow_webhook_target_t **ow_register_from_config(const json_t *cfg) {
     if (!cfg || cfg->type != JSON_OBJECT) return NULL;
 
-    const char *safe = getenv("HERMES_SAFE_MODE");
+    const char *safe = getenv("SLERMES_SAFE_MODE");
     if (safe && strcmp(safe, "1") == 0) {
-        fprintf(stderr, "HERMES_SAFE_MODE=1 — outbound webhook registration skipped\n");
+        fprintf(stderr, "SLERMES_SAFE_MODE=1 — outbound webhook registration skipped\n");
         return NULL;
     }
 

@@ -18,7 +18,7 @@
  *
  * Pure C11, ASCII, no VLA, no strdup.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w23_mutation_6cb83f.h"
 #include "crypto.h"
 
@@ -252,7 +252,7 @@ static int mu_str_trimmed_nonblank(const char *s) {
 
 static const char *const WMUT_EFFORTS[] = {"minimal", "low", "medium", "high", "xhigh", "max", "ultra"};
 
-/* hermes_constants.parse_reasoning_effort's accepted levels. */
+/* slermes_constants.parse_reasoning_effort's accepted levels. */
 static int mu_reasoning_level(const char *s) {
     char low[32];
     size_t i, n, k = 0;

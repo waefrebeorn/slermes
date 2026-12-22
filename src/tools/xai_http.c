@@ -1,14 +1,14 @@
 /*
- * xai_http.c — xAI HTTP tool for Hermes C.
+ * xai_http.c — xAI HTTP tool for Slermes C.
  * Exposes xAI API credential resolution and URL building as a tool.
  * Wraps libxai_http functions for agent-accessible credential/URL queries.
  */
 
 /* PoP: xAI HTTP client (port of tools/xai_http) */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include "xai_http.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -95,7 +95,7 @@ void registry_init_xai_http(void) {
  * port_tools_xai_http.c — C port of tools/xai_http.c
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -103,34 +103,34 @@ void registry_init_xai_http(void) {
 #include <unistd.h>
 #include <time.h>
 
-/* PoP: cli_tools_xai_http_hermes_xai_user_agent @ tools/xai_http.py:hermes_xai_user_agent */
+/* PoP: cli_tools_xai_http_slermes_xai_user_agent @ tools/xai_http.py:slermes_xai_user_agent */
 
-/* Port of Python tools/xai_http.py:hermes_xai_user_agent */
-/* Return a stable Hermes-specific User-Agent for xAI HTTP calls. */
-char *cli_tools_xai_http_hermes_xai_user_agent(void)
+/* Port of Python tools/xai_http.py:slermes_xai_user_agent */
+/* Return a stable Slermes-specific User-Agent for xAI HTTP calls. */
+char *cli_tools_xai_http_slermes_xai_user_agent(void)
 {
     const char *ver = SLERMES_VERSION;
     if (!ver) ver = "unknown";
 
-    /* Allocate result: "Hermes-Agent/<version>" */
-    size_t len = strlen("Hermes-Agent/") + strlen(ver) + 1;
+    /* Allocate result: "Slermes-Agent/<version>" */
+    size_t len = strlen("Slermes-Agent/") + strlen(ver) + 1;
     char *result = (char *)malloc(len);
     if (result) {
-        snprintf(result, len, "Hermes-Agent/%s", ver);
+        snprintf(result, len, "Slermes-Agent/%s", ver);
     }
-    return result ? result : strdup("Hermes-Agent/unknown");
+    return result ? result : strdup("Slermes-Agent/unknown");
 }
 
-/* PoP: cli_tools_xai_http_hermes_xai_default_headers @ tools/xai_http.py:hermes_xai_default_headers */
-char *cli_tools_xai_http_hermes_xai_default_headers(void)
+/* PoP: cli_tools_xai_http_slermes_xai_default_headers @ tools/xai_http.py:slermes_xai_default_headers */
+char *cli_tools_xai_http_slermes_xai_default_headers(void)
 {
     /* Default headers for OpenAI-SDK and raw HTTP clients talking to xAI.
      * Replaces the OpenAI Python SDK's identifying User-Agent so chat/
-     * completions and Responses traffic is attributed as Hermes Agent,
+     * completions and Responses traffic is attributed as Slermes Agent,
      * matching the direct HTTP integrations. Returns a malloc'd JSON
      * object string with a single "User-Agent" key. */
-    char *ua = cli_tools_xai_http_hermes_xai_user_agent();
-    if (!ua) ua = strdup("Hermes-Agent/unknown");
+    char *ua = cli_tools_xai_http_slermes_xai_user_agent();
+    if (!ua) ua = strdup("Slermes-Agent/unknown");
     /* Build {"User-Agent": "<ua>"} via the json_t builder. */
     json_t *obj = json_new_object();
     if (!obj) { free(ua); return NULL; }
@@ -138,7 +138,7 @@ char *cli_tools_xai_http_hermes_xai_default_headers(void)
     char *out = json_dumps(obj, 0);
     json_free(obj);
     free(ua);
-    return out ? out : strdup("{\"User-Agent\":\"Hermes-Agent/unknown\"}");
+    return out ? out : strdup("{\"User-Agent\":\"Slermes-Agent/unknown\"}");
 }
 
 /* PoP: cli_tools_xai_http_resolve_xai_http_credentials @ tools/xai_http.py:resolve_xai_http_credentials */
@@ -179,9 +179,9 @@ char *cli_tools_xai_http_resolve_xai_http_credentials(int force_refresh)
     }
 
     if (api_key && api_key[0]) {
-        hermes_log(LOG_DEBUG, "port", "xai_http: resolved credentials from XAI_API_KEY env var");
+        slermes_log(LOG_DEBUG, "port", "xai_http: resolved credentials from XAI_API_KEY env var");
     } else {
-        hermes_log(LOG_DEBUG, "port", "xai_http: no credentials found, returning empty key");
+        slermes_log(LOG_DEBUG, "port", "xai_http: no credentials found, returning empty key");
     }
 
     return result ? result : strdup("{\"provider\":\"xai\",\"api_key\":\"\",\"base_url\":\"https://api.x.ai/v1\"}");
@@ -248,14 +248,14 @@ char *cli_tools_xai_http__coerce_expires_after(const char *value)
  *  xAI Imagine storage config helpers
  * ================================================================ */
 
-#include "hermes_yaml.h"
+#include "slermes_yaml.h"
 
 #include <sys/stat.h>
 
-/* Resolve the config.yaml path: $HERMES_HOME/config.yaml or $HOME/config.yaml. */
+/* Resolve the config.yaml path: $SLERMES_HOME/config.yaml or $HOME/config.yaml. */
 static void xai_http_config_path(char *out, size_t out_size)
 {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !home[0]) home = getenv("HOME");
     if (!home || !home[0]) home = "";
     snprintf(out, out_size, "%s/config.yaml", home);
@@ -410,12 +410,12 @@ char *cli_tools_xai_http_xai_storage_notice_text(const char *section_name)
 }
 
 /* PoP: seen @ tools/xai_http.py:maybe_mark_xai_storage_notice_seen */
-/* Returns the notice once per Hermes home, then marks it seen (state dir). */
+/* Returns the notice once per Slermes home, then marks it seen (state dir). */
 char *cli_tools_xai_http_maybe_mark_xai_storage_notice_seen(const char *section_name)
 {
     char *notice = cli_tools_xai_http_xai_storage_notice_text(section_name);
     if (!notice || !notice[0]) return NULL;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !home[0]) home = getenv("HOME");
     if (!home || !home[0]) return notice; /* no home -> always return notice */
     char marker[1024];
@@ -434,8 +434,8 @@ char *cli_tools_xai_http_maybe_mark_xai_storage_notice_seen(const char *section_
 
 /* ── resolver closures (battleground 11/14 → 14/14) ────────────────────── */
 
-/* PoP: get_env_value @ hermes_cli/config.py:get_env_value
- * ~/.hermes/.env first (via the shared dotenv-aware getter), then environ. */
+/* PoP: get_env_value @ slermes_cli/config.py:get_env_value
+ * ~/.slermes/.env first (via the shared dotenv-aware getter), then environ. */
 char *xai_http_get_env_value(const char *name)
 {
     extern char *config_py_get_env_value_prefer_dotenv(const char *name);
@@ -477,13 +477,13 @@ char *xai_http_resolve_explicit_xai_api_key(void)
 }
 
 /* PoP: _resolve_explicit_xai_base_url @ tools/xai_http.py:_resolve_explicit_xai_base_url
- * HERMES_XAI_BASE_URL then XAI_BASE_URL, validated by the auth helper so a
+ * SLERMES_XAI_BASE_URL then XAI_BASE_URL, validated by the auth helper so a
  * tampered override can't exfiltrate the bearer; falls back to default. */
 char *xai_http_resolve_explicit_xai_base_url(const char *default_url)
 {
     extern char *auth_u_xai_validate_inference_base_url(const char *url);
     char *override = NULL;
-    char *a = xai_http_get_env_value("HERMES_XAI_BASE_URL");
+    char *a = xai_http_get_env_value("SLERMES_XAI_BASE_URL");
     if (!a || !*a) {
         free(a);
         a = xai_http_get_env_value("XAI_BASE_URL");

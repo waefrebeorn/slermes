@@ -5,7 +5,7 @@
  * measured in: UTF-16 code units, not bytes and not UTF-8 code points.
  */
 
-#include "hermes_gateway.h"
+#include "slermes_gateway.h"
 
 #include <stddef.h>
 

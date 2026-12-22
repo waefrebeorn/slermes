@@ -1,6 +1,6 @@
 /*
  * backup_flow2.c — C11 FLOW port of the STILL-UNCLAIMED remainder of
- * hermes_cli/backup.py (CRLF-aware PoP grep at authoring time: backup.c and
+ * slermes_cli/backup.py (CRLF-aware PoP grep at authoring time: backup.c and
  * backup_gaps.c already claim 33 functions; the 14 below carry NO PoP marker
  * in src/ and are therefore unclaimed).
  *
@@ -19,19 +19,19 @@
  *   restore_config_model_settings_all_profiles -> bk2_restore_config_model_settings_all_profiles
  *   restore_cron_jobs_all_profiles     -> bk2_restore_cron_jobs_all_profiles
  *
- * PoP annotations (defining module hermes_cli/backup.py):
- *   PoP: snapshot_recovery_hint  @ hermes_cli/backup.py:_snapshot_recovery_hint
- *   PoP: print_capped            @ hermes_cli/backup.py:_print_capped
- *   PoP: import_skipped          @ hermes_cli/backup.py:_import_skipped
- *   PoP: import_member_rel       @ hermes_cli/backup.py:_import_member_rel
- *   PoP: prune_prefixed_zips     @ hermes_cli/backup.py:_prune_prefixed_zips
- *   PoP: prune_incomplete_zips   @ hermes_cli/backup.py:_prune_incomplete_zips
- *   PoP: write_zip_file          @ hermes_cli/backup.py:_write_zip_file
- *   PoP: find_corrupt_members    @ hermes_cli/backup.py:_find_corrupt_members
- *   PoP: snapshot_epochs_restorable @ hermes_cli/backup.py:_snapshot_epochs_restorable
- *   PoP: create_pre_update_snapshots_all_profiles @ hermes_cli/backup.py:create_pre_update_snapshots_all_profiles
- *   PoP: restore_config_model_settings_all_profiles @ hermes_cli/backup.py:restore_config_model_settings_all_profiles
- *   PoP: restore_cron_jobs_all_profiles @ hermes_cli/backup.py:restore_cron_jobs_all_profiles
+ * PoP annotations (defining module slermes_cli/backup.py):
+ *   PoP: snapshot_recovery_hint  @ slermes_cli/backup.py:_snapshot_recovery_hint
+ *   PoP: print_capped            @ slermes_cli/backup.py:_print_capped
+ *   PoP: import_skipped          @ slermes_cli/backup.py:_import_skipped
+ *   PoP: import_member_rel       @ slermes_cli/backup.py:_import_member_rel
+ *   PoP: prune_prefixed_zips     @ slermes_cli/backup.py:_prune_prefixed_zips
+ *   PoP: prune_incomplete_zips   @ slermes_cli/backup.py:_prune_incomplete_zips
+ *   PoP: write_zip_file          @ slermes_cli/backup.py:_write_zip_file
+ *   PoP: find_corrupt_members    @ slermes_cli/backup.py:_find_corrupt_members
+ *   PoP: snapshot_epochs_restorable @ slermes_cli/backup.py:_snapshot_epochs_restorable
+ *   PoP: create_pre_update_snapshots_all_profiles @ slermes_cli/backup.py:create_pre_update_snapshots_all_profiles
+ *   PoP: restore_config_model_settings_all_profiles @ slermes_cli/backup.py:restore_config_model_settings_all_profiles
+ *   PoP: restore_cron_jobs_all_profiles @ slermes_cli/backup.py:restore_cron_jobs_all_profiles
  *
  * ── Universal seam / trace ──
  * Every effectful collaborator is a seam named in tests/oracle_backup_flow2.py.
@@ -280,10 +280,10 @@ static const char *bk2_suffix(const char *name) {
 
 /* ══════════════ snapshot_recovery_hint ══════════════ */
 
-/* PoP: snapshot_recovery_hint @ hermes_cli/backup.py:_snapshot_recovery_hint */
+/* PoP: snapshot_recovery_hint @ slermes_cli/backup.py:_snapshot_recovery_hint */
 static json_t *bk2_snapshot_recovery_hint(void) {
     return json_string(
-        /* hermes_cli/backup.py:73 -- the commands moved under `/backup`; the port still printed the
+        /* slermes_cli/backup.py:73 -- the commands moved under `/backup`; the port still printed the
          * pre-move spelling, so the hint told users to run commands that no longer exist (F21). */
         "To restore a newer snapshot, start `slermes` in a terminal and run `/backup snapshot list`, then "
         "`/backup snapshot restore <id>` (CLI only).");
@@ -291,7 +291,7 @@ static json_t *bk2_snapshot_recovery_hint(void) {
 
 /* ══════════════ print_capped ══════════════ */
 
-/* PoP: print_capped @ hermes_cli/backup.py:_print_capped */
+/* PoP: print_capped @ slermes_cli/backup.py:_print_capped */
 static json_t *bk2_print_capped(const bk2_seams_t *s, const json_t *inp) {
     const char *header = bk2_jstr(json_obj_get(inp, "header")) ?: "";
     const char *indent = bk2_jstr(json_obj_get(inp, "indent")) ?: "";
@@ -325,7 +325,7 @@ static json_t *bk2_print_capped(const bk2_seams_t *s, const json_t *inp) {
 
 /* ══════════════ import_skipped ══════════════ */
 
-/* PoP: import_skipped @ hermes_cli/backup.py:_import_skipped */
+/* PoP: import_skipped @ slermes_cli/backup.py:_import_skipped */
 static json_t *bk2_import_skipped(const bk2_seams_t *s, const char *rel) {
     json_t *a = json_object();
     bk2_aset_s(a, "rel", rel);
@@ -360,7 +360,7 @@ static json_t *bk2_import_skipped(const bk2_seams_t *s, const char *rel) {
 
 /* ══════════════ import_member_rel ══════════════ */
 
-/* PoP: import_member_rel @ hermes_cli/backup.py:_import_member_rel */
+/* PoP: import_member_rel @ slermes_cli/backup.py:_import_member_rel */
 static json_t *bk2_import_member_rel(const bk2_seams_t *s, const json_t *inp) {
     const char *member = bk2_jstr(json_obj_get(inp, "member")) ?: "";
     const char *prefix = bk2_jstr(json_obj_get(inp, "prefix")) ?: "";
@@ -451,7 +451,7 @@ static json_t *bk2_prune_oldest(const bk2_seams_t *s, const json_t *names,
     return json_number((double)deleted);
 }
 
-/* PoP: prune_prefixed_zips @ hermes_cli/backup.py:_prune_prefixed_zips */
+/* PoP: prune_prefixed_zips @ slermes_cli/backup.py:_prune_prefixed_zips */
 static json_t *bk2_prune_prefixed_zips(const bk2_seams_t *s, const json_t *inp) {
     const char *root = bk2_jstr(json_obj_get(inp, "backup_dir")) ?: "";
     const char *prefix = bk2_jstr(json_obj_get(inp, "prefix")) ?: "";
@@ -464,7 +464,7 @@ static json_t *bk2_prune_prefixed_zips(const bk2_seams_t *s, const json_t *inp) 
     return r;
 }
 
-/* PoP: prune_incomplete_zips @ hermes_cli/backup.py:_prune_incomplete_zips */
+/* PoP: prune_incomplete_zips @ slermes_cli/backup.py:_prune_incomplete_zips */
 static json_t *bk2_prune_incomplete_zips(const bk2_seams_t *s, const json_t *inp) {
     const char *root = bk2_jstr(json_obj_get(inp, "backup_dir")) ?: "";
     const char *prefix = bk2_jstr(json_obj_get(inp, "prefix")) ?: "";
@@ -479,7 +479,7 @@ static json_t *bk2_prune_incomplete_zips(const bk2_seams_t *s, const json_t *inp
 
 /* ══════════════ write_zip_file ══════════════ */
 
-/* PoP: write_zip_file @ hermes_cli/backup.py:_write_zip_file */
+/* PoP: write_zip_file @ slermes_cli/backup.py:_write_zip_file */
 static json_t *bk2_write_zip_file(const bk2_seams_t *s, const json_t *inp) {
     const char *zf = bk2_jstr(json_obj_get(inp, "zf")) ?: "";
     const char *path = bk2_jstr(json_obj_get(inp, "path")) ?: "";
@@ -509,7 +509,7 @@ static json_t *bk2_write_zip_file(const bk2_seams_t *s, const json_t *inp) {
 
 /* ══════════════ find_corrupt_members ══════════════ */
 
-/* PoP: find_corrupt_members @ hermes_cli/backup.py:_find_corrupt_members */
+/* PoP: find_corrupt_members @ slermes_cli/backup.py:_find_corrupt_members */
 static json_t *bk2_find_corrupt_members(const bk2_seams_t *s, const json_t *inp) {
     const char *zf = bk2_jstr(json_obj_get(inp, "zf")) ?: "";
     const json_t *members = json_obj_get(inp, "members");
@@ -565,7 +565,7 @@ static json_t *bk2_find_corrupt_members(const bk2_seams_t *s, const json_t *inp)
 
 /* ══════════════ snapshot_epochs_restorable ══════════════ */
 
-/* PoP: snapshot_epochs_restorable @ hermes_cli/backup.py:_snapshot_epochs_restorable */
+/* PoP: snapshot_epochs_restorable @ slermes_cli/backup.py:_snapshot_epochs_restorable */
 static json_t *bk2_snapshot_epochs_restorable(const bk2_seams_t *s, const json_t *inp) {
     const json_t *files = json_obj_get(inp, "files");
     for (size_t i = 0; i < bk2_len(files); i++) {
@@ -607,7 +607,7 @@ static json_t *bk2_snapshot_epochs_restorable(const bk2_seams_t *s, const json_t
 
 /* ══════════════ all-profiles orchestrators ══════════════ */
 
-/* PoP: create_pre_update_snapshots_all_profiles @ hermes_cli/backup.py:create_pre_update_snapshots_all_profiles */
+/* PoP: create_pre_update_snapshots_all_profiles @ slermes_cli/backup.py:create_pre_update_snapshots_all_profiles */
 static json_t *bk2_create_pre_update_snapshots_all_profiles(const bk2_seams_t *s, const json_t *inp) {
     const char *home = bk2_jstr(json_obj_get(inp, "invoking_home")) ?: "";
     const json_t *keep = json_obj_get(inp, "keep");
@@ -623,7 +623,7 @@ static json_t *bk2_create_pre_update_snapshots_all_profiles(const bk2_seams_t *s
         const char *phome = bk2_jstr(bk2_at(pair, 1)) ?: "";
         a = json_object();
         bk2_aset_s(a, "label", "pre-update");
-        bk2_aset_s(a, "hermes_home", phome);
+        bk2_aset_s(a, "slermes_home", phome);
         bk2_aset_j(a, "keep", keep);
         bk2_aset_j(a, "max_file_size", maxsz);
         json_t *r = bk2_seam(s, "create_quick_snapshot", a); json_free(a);
@@ -670,7 +670,7 @@ static json_t *bk2_restore_all(const bk2_seams_t *s, const json_t *inp,
             }
         }
         if (!phome) continue;
-        a = json_object(); bk2_aset_s(a, "snapshot_id", snapid); bk2_aset_s(a, "hermes_home", phome);
+        a = json_object(); bk2_aset_s(a, "snapshot_id", snapid); bk2_aset_s(a, "slermes_home", phome);
         json_t *r = bk2_seam(s, seam_name, a); json_free(a);
         if (bk2_is_raise(r)) {
             if (bk2_is_exception(r)) {
@@ -692,13 +692,13 @@ static json_t *bk2_restore_all(const bk2_seams_t *s, const json_t *inp,
     return restored;
 }
 
-/* PoP: restore_config_model_settings_all_profiles @ hermes_cli/backup.py:restore_config_model_settings_all_profiles */
+/* PoP: restore_config_model_settings_all_profiles @ slermes_cli/backup.py:restore_config_model_settings_all_profiles */
 static json_t *bk2_restore_config_model_settings_all_profiles(const bk2_seams_t *s, const json_t *inp) {
     return bk2_restore_all(s, inp, "restore_config_model_settings_if_rewritten",
                            "Config model-settings restore check for profile %s failed: %s");
 }
 
-/* PoP: restore_cron_jobs_all_profiles @ hermes_cli/backup.py:restore_cron_jobs_all_profiles */
+/* PoP: restore_cron_jobs_all_profiles @ slermes_cli/backup.py:restore_cron_jobs_all_profiles */
 static json_t *bk2_restore_cron_jobs_all_profiles(const bk2_seams_t *s, const json_t *inp) {
     return bk2_restore_all(s, inp, "restore_cron_jobs_if_emptied",
                            "Cron restore check for profile %s failed: %s");

@@ -1,5 +1,5 @@
 /*
- * env.c — C port of upstream Hermes utils/env.py (gate w5_env_ee14b1).
+ * env.c — C port of upstream Slermes utils/env.py (gate w5_env_ee14b1).
  *
  * PoP: w5_env_ee14b1_is_truthy_value          @ utils/env.py:is_truthy_value
  * PoP: w5_env_ee14b1_normalize_proxy_url      @ utils/env.py:normalize_proxy_url

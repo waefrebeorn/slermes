@@ -1,5 +1,5 @@
 /*
- * egress.c — C home for upstream Hermes gateway/relay/egress.py
+ * egress.c — C home for upstream Slermes gateway/relay/egress.py
  * (gate w34_egress_308cfb). Behaviour port; see noc_w34_egress_308cfb.h.
  *
  * Gateway-side relay EGRESS AUTHORIZATION as pure value -> value decisions:
@@ -640,7 +640,7 @@ json_t *w34_egress_308cfb_authorize_relay_target(const json_t *in)
                 snprintf(buf, need,
                          "Refusing to send to unattested relay target '%s:%s': "
                          "this gateway has no record of that destination. Use "
-                         "`hermes send --list` to see the targets it can reach.",
+                         "`slermes send --list` to see the targets it can reach.",
                          name ? name : "", target);
                 verdict = json_string(buf);
                 free(buf);

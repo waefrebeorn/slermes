@@ -9,8 +9,8 @@
  */
 
 #include <stddef.h>
-#include "hermes_proxy_utils.h"
-#include "hermes_url_safety.h"
+#include "slermes_proxy_utils.h"
+#include "slermes_url_safety.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,5 +1,5 @@
 /*
- * async_delegation_worker.c — C port of upstream Hermes tools/async_delegation_worker.py.
+ * async_delegation_worker.c — C port of upstream Slermes tools/async_delegation_worker.py.
  *
  * PoP: w17_asyncdeleg_c94879_complete @ tools/async_delegation_worker.py:WorkerDelegationLedger.complete
  * PoP: w17_asyncdeleg_c94879_child @ tools/async_delegation_worker.py:WorkerDelegationLedger.child

@@ -1,5 +1,5 @@
 /*
- * turn_thread_reset.c — C port of upstream Hermes gateway/turn_thread_reset.py.
+ * turn_thread_reset.c — C port of upstream Slermes gateway/turn_thread_reset.py.
  *
  * PoP: w12_turnthread_3f2b0b_reset @ gateway/turn_thread_reset.py:reset_reused_thread_state
  * PoP: w12_turnthread_3f2b0b_reset @ gateway/turn_thread_reset.py:_PER_TURN_THREAD_LOCALS
@@ -11,7 +11,7 @@
  * to produce the expected projection.
  */
 #include "noc_w12_turnthread_3f2b0b.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,9 +28,9 @@ static const char *const PER_TURN[] = {
     "agent.auxiliary_client._aux_provider_response",
     "agent.auxiliary_client._aux_stream_deadline",
     "agent.local_prompt_progress._reading",
-    "hermes_cli.plugins._thread_tool_whitelist",
-    "hermes_cli.observability.shared_metrics_events._compression_attempt",
-    "hermes_logging._session_context",
+    "slermes_cli.plugins._thread_tool_whitelist",
+    "slermes_cli.observability.shared_metrics_events._compression_attempt",
+    "slermes_logging._session_context",
 };
 static const size_t PER_TURN_N = sizeof(PER_TURN) / sizeof(PER_TURN[0]);
 

@@ -1,5 +1,5 @@
-#ifndef HERMES_SKILL_PREREQS_H
-#define HERMES_SKILL_PREREQS_H
+#ifndef SLERMES_SKILL_PREREQS_H
+#define SLERMES_SKILL_PREREQS_H
 
 /*
  * skill_prereqs.h — C11 port of pure helpers from tools/skills_tool.py.
@@ -27,4 +27,4 @@ json_t *skill_prereqs_normalize_setup(const json_t *frontmatter);
 }
 #endif
 
-#endif /* HERMES_SKILL_PREREQS_H */
+#endif /* SLERMES_SKILL_PREREQS_H */

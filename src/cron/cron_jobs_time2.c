@@ -8,8 +8,8 @@
 #include "cron_jobs_time2.h"
 #include "cron_jobs.h"
 #include "cron_jobs_time.h"
-#include "hermes_strutil.h"
-#include "hermes_fs.h"
+#include "slermes_strutil.h"
+#include "slermes_fs.h"
 #include "slermes_home.h"
 #include "datetime.h"
 #include "cron.h"
@@ -47,7 +47,7 @@
     if (!localtime_r(&ts, &lt)) return NULL;
     char base[32];
     if (strftime(base, sizeof(base), "%Y-%m-%dT%H:%M:%S", &lt) == 0) return NULL;
-    long off = hermes_tm_gmtoff(&lt);               /* seconds east of UTC */
+    long off = slermes_tm_gmtoff(&lt);               /* seconds east of UTC */
     char sign = off < 0 ? '-' : '+';
     long ao = off < 0 ? -off : off;
     int oh = (int)(ao / 3600), om = (int)((ao % 3600) / 60);
@@ -59,7 +59,7 @@
 
 
 /* PoP: now_iso @ tools/skill_usage.py:_now_iso */
-/* Current time ISO (local, aware). Mirrors _hermes_now().isoformat(). */
+/* Current time ISO (local, aware). Mirrors _slermes_now().isoformat(). */
 char *now_iso(void) { return iso_local(time(NULL)); }
 
 

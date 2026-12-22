@@ -1,6 +1,6 @@
 /*
  * noc_w31_gatewayses_1bd734_p1.h - C surface for the identity/listing half of
- * upstream hermes_cli/gateway_session_store.py (gate w31_gatewayses_1bd734_p1).
+ * upstream slermes_cli/gateway_session_store.py (gate w31_gatewayses_1bd734_p1).
  *
  * What a durable id labels itself as, how a LIMIT/OFFSET window and a transcript
  * view are normalised, whether the store still answers, which family a missing
@@ -11,7 +11,7 @@
 #define NOC_W31_GATEWAYSES_1BD734_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

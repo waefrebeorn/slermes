@@ -2,7 +2,7 @@
  *
  * PoP: agent/system_prompt.py (_restore_plugin_prompt_sections,
  * _plugin_section_blocks, restore_plugin_prompt_sections) +
- * hermes_cli/plugins.py (format_system_prompt_section(s), container
+ * slermes_cli/plugins.py (format_system_prompt_section(s), container
  * constants).
  */
 
@@ -13,7 +13,7 @@
 #include <string.h>
 
 #define SECTION_HEADING_PREFIX "## Plugin Context: "
-#define SECTION_CHARS_TAG_FMT  "<!-- hermes-plugin-section-chars:%zu -->\n\n"
+#define SECTION_CHARS_TAG_FMT  "<!-- slermes-plugin-section-chars:%zu -->\n\n"
 
 char *plugin_sections_format_one(const char *section_id, const char *content)
 {
@@ -21,13 +21,13 @@ char *plugin_sections_format_one(const char *section_id, const char *content)
     if (!content) content = "";
     size_t need = snprintf(NULL, 0,
                            SECTION_HEADING_PREFIX "%s\n"
-                           "<!-- hermes-plugin-section-chars:%zu -->\n\n%s",
+                           "<!-- slermes-plugin-section-chars:%zu -->\n\n%s",
                            section_id, strlen(content), content);
     char *out = malloc(need + 1);
     if (!out) return NULL;
     snprintf(out, need + 1,
              SECTION_HEADING_PREFIX "%s\n"
-             "<!-- hermes-plugin-section-chars:%zu -->\n\n%s",
+             "<!-- slermes-plugin-section-chars:%zu -->\n\n%s",
              section_id, strlen(content), content);
     return out;
 }
@@ -94,7 +94,7 @@ static char *parse_frame_header(const char **pp, size_t *chars_out)
         p++;
     if (p - id_start > 128) return NULL;
 
-    if (strncmp(p, "\n<!-- hermes-plugin-section-chars:", 34) != 0)
+    if (strncmp(p, "\n<!-- slermes-plugin-section-chars:", 34) != 0)
         return NULL;
     p += 34;
     char digits[8] = {0};

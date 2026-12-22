@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w16_pluginsaux_851d61_build_entry @ hermes_cli/plugins_aux_tasks.py:build_auxiliary_task_entry */
+/* PoP: w16_pluginsaux_851d61_build_entry @ slermes_cli/plugins_aux_tasks.py:build_auxiliary_task_entry */
 struct json_t *w16_pluginsaux_851d61_build_entry(const char *me, const char *owner_id,
                                                  const struct json_t *key,
                                                  const char *display_name, const char *description,

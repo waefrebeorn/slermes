@@ -33,24 +33,24 @@ bool scc_is_fresh(double fetched_at, long ttl_seconds, double now) {
 /* PoP: scc_resolve_cache_home @ agent/secret_sources/_cache.py:resolve_cache_home */
 
 /* Reference:
- *     if home_path is None: home_path = get_hermes_home()
+ *     if home_path is None: home_path = get_slermes_home()
  *     return home_path
  * The parameter is annotated Optional[Path], so the value reaching the function is a Path and its STRING is
  * the normalised form: separators collapse to the platform separator, "." components are dropped, a trailing
  * separator is removed, and the empty path becomes ".". Measured on Windows: "" -> ".", "a/b/c" -> "a\\b\\c",
- * "./rel/path" -> "rel\\path". NULL falls back to the Hermes home ($HERMES_HOME, else ~/.hermes). The previous
+ * "./rel/path" -> "rel\\path". NULL falls back to the Slermes home ($SLERMES_HOME, else ~/.slermes). The previous
  * body returned the raw string and treated "" as NULL ($HOME). */
 static int scc_is_sep(char c) { return c == '/' || c == '\\'; }
 
 char *scc_resolve_cache_home(const char *home_path) {
     if (!home_path) {
-        const char *h = getenv("HERMES_HOME");
+        const char *h = getenv("SLERMES_HOME");
         if (h && *h) return strdup(h);
         const char *uh = getenv("USERPROFILE");
         if (!uh || !*uh) uh = getenv("HOME");
         if (uh && *uh) {
             char buf[1200];
-            snprintf(buf, sizeof buf, "%s%s.hermes", uh, scc_is_sep(uh[strlen(uh) - 1]) ? "" : "/");
+            snprintf(buf, sizeof buf, "%s%s.slermes", uh, scc_is_sep(uh[strlen(uh) - 1]) ? "" : "/");
             return strdup(buf);
         }
         return strdup(".");

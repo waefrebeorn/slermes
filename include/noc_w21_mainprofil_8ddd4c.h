@@ -1,6 +1,6 @@
 /*
  * noc_w21_mainprofil_8ddd4c.h -- public C API for the port of upstream
- *   hermes_cli/main_profile_recovery.py
+ *   slermes_cli/main_profile_recovery.py
  *
  * `_apply_profile_override` fails closed when the sticky `active_profile`
  * names a deleted profile.  Only the escape hatches may still reach their
@@ -10,13 +10,13 @@
 #ifndef NOC_W21_MAINPROFIL_8DDD4C_H
 #define NOC_W21_MAINPROFIL_8DDD4C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /*
  * command_argv(argv) -> array
  *
  * The subcommand and its arguments, excluding top-level flags and their
- * values -- the same scan hermes_cli._parser.command_argv performs against
+ * values -- the same scan slermes_cli._parser.command_argv performs against
  * build_top_level_parser()'s value-taking flags.  Stops at the first
  * non-flag token, or after a bare "--".
  */

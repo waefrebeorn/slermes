@@ -4,8 +4,8 @@
  * Real C implementations for Kanban board tools.
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include "kanban_db.h"
 #include <stdbool.h>
 #include <stdlib.h>
@@ -28,18 +28,18 @@ bool profile_has_kanban_toolset(void)
     /* In C we don't have load_config() exposed; check env as proxy.
      * The Python check reads cfg.get("toolsets", []) and checks for "kanban".
      * For parity, we check if the profile was loaded with kanban toolset. */
-    const char *toolsets = getenv("HERMES_PROFILE_TOOLSETS");
+    const char *toolsets = getenv("SLERMES_PROFILE_TOOLSETS");
     if (!toolsets) return false;
     return strstr(toolsets, "kanban") != NULL;
 }
 
 /* PoP: set @ tools/kanban_tools.py:_check_kanban_mode */
 /* Port of Python tools/kanban_tools.py:_check_kanban_mode().
- * True when: HERMES_KANBAN_TASK is set (dispatcher worker) OR
+ * True when: SLERMES_KANBAN_TASK is set (dispatcher worker) OR
  * profile has kanban toolset (orchestrator). */
 bool check_kanban_mode(void)
 {
-    if (getenv("HERMES_KANBAN_TASK")) return true;
+    if (getenv("SLERMES_KANBAN_TASK")) return true;
     return profile_has_kanban_toolset();
 }
 
@@ -49,7 +49,7 @@ bool check_kanban_mode(void)
  * Returns true only for orchestrator profiles (kanban toolset, no task env). */
 bool check_kanban_orchestrator_mode(void)
 {
-    if (getenv("HERMES_KANBAN_TASK")) return false;
+    if (getenv("SLERMES_KANBAN_TASK")) return false;
     return profile_has_kanban_toolset();
 }
 
@@ -64,9 +64,9 @@ bool check_kanban_orchestrator_mode(void)
 int worker_run_id(const char *task_id)
 {
     if (!task_id) return 0;
-    const char *env_tid = getenv("HERMES_KANBAN_TASK");
+    const char *env_tid = getenv("SLERMES_KANBAN_TASK");
     if (!env_tid || strcmp(env_tid, task_id) != 0) return 0;
-    const char *raw = getenv("HERMES_KANBAN_RUN_ID");
+    const char *raw = getenv("SLERMES_KANBAN_RUN_ID");
     if (!raw) return 0;
     char *endptr;
     long val = strtol(raw, &endptr, 10);
@@ -81,9 +81,9 @@ int worker_run_id(const char *task_id)
 json_t *stamp_worker_session_metadata(const char *task_id, const json_t *metadata)
 {
     if (!task_id) return NULL;
-    const char *env_tid = getenv("HERMES_KANBAN_TASK");
+    const char *env_tid = getenv("SLERMES_KANBAN_TASK");
     if (!env_tid || strcmp(env_tid, task_id) != 0) return NULL;
-    const char *session_id = getenv("HERMES_SESSION_ID");
+    const char *session_id = getenv("SLERMES_SESSION_ID");
     if (!session_id) return NULL;
 
     json_t *stamped = json_copy((json_t *)metadata);
@@ -99,7 +99,7 @@ json_t *stamp_worker_session_metadata(const char *task_id, const json_t *metadat
 char *enforce_worker_task_ownership(const char *tid)
 {
     if (!tid) return NULL;
-    const char *env_tid = getenv("HERMES_KANBAN_TASK");
+    const char *env_tid = getenv("SLERMES_KANBAN_TASK");
     if (!env_tid) return NULL;  /* Orchestrator or CLI context — no restriction */
     if (strcmp(tid, env_tid) != 0) {
         char *err = malloc(512);
@@ -126,7 +126,7 @@ bool goal_judge_available(void)
 {
     /* Python checks agent.auxiliary_client.get_text_auxiliary_client("goal_judge").
      * C proxy: check if aux client was configured at startup. */
-    const char *aux = getenv("HERMES_AUX_GOAL_JUDGE");
+    const char *aux = getenv("SLERMES_AUX_GOAL_JUDGE");
     return aux && *aux;
 }
 
@@ -148,7 +148,7 @@ static double s_auto_heartbeat_last = 0.0;
  * Rate-limited to one DB write per 60s per-process. Returns true if attempted. */
 bool kanban_worker_heartbeat_unimplemented(void)
 {
-    const char *tid = getenv("HERMES_KANBAN_TASK");
+    const char *tid = getenv("SLERMES_KANBAN_TASK");
     if (!tid) return false;
 
     /* Rate limit: monotonic time check */
@@ -162,11 +162,11 @@ bool kanban_worker_heartbeat_unimplemented(void)
      * That DB write is not wired into this C port, so we cannot claim an
      * attempt was made. Report honestly (return false) rather than pretending
      * an attempt happened. */
-    hermes_log(LOG_DEBUG, "kanban",
+    slermes_log(LOG_DEBUG, "kanban",
         "auto-heartbeat: task=%s run_id=%s claim_lock=%s — kanban DB write not wired in C port; skipping",
         tid,
-        getenv("HERMES_KANBAN_RUN_ID") ? getenv("HERMES_KANBAN_RUN_ID") : "(none)",
-        getenv("HERMES_KANBAN_CLAIM_LOCK") ? getenv("HERMES_KANBAN_CLAIM_LOCK") : "(default)");
+        getenv("SLERMES_KANBAN_RUN_ID") ? getenv("SLERMES_KANBAN_RUN_ID") : "(none)",
+        getenv("SLERMES_KANBAN_CLAIM_LOCK") ? getenv("SLERMES_KANBAN_CLAIM_LOCK") : "(default)");
 
     return false;
 }
@@ -178,9 +178,9 @@ bool kanban_worker_heartbeat_unimplemented(void)
 /* PoP: ok @ tools/kanban_tools.py:_ok */
 /* Port of Python tools/kanban_tools.py:_ok().
  * Builds a JSON success response: {"ok": true, **fields}.
- * Mirrors hermes_ok in hermes_error.h but with extra fields. */
-/* PoP: ok @ hermes_cli/plugin_dev.py:ok */
-/* PoP: ok @ hermes_cli/plugin_dev.py:ok */
+ * Mirrors slermes_ok in slermes_error.h but with extra fields. */
+/* PoP: ok @ slermes_cli/plugin_dev.py:ok */
+/* PoP: ok @ slermes_cli/plugin_dev.py:ok */
 json_t *ok(const json_t *fields)
 {
     json_t *obj = json_object();
@@ -250,11 +250,11 @@ bool parse_bool_arg(const char *arg, bool default_val)
 
 /* PoP: string @ tools/kanban_tools.py:_require_orchestrator_tool */
 /* Port of Python tools/kanban_tools.py:_require_orchestrator_tool().
- * Returns error string (caller frees) if called from worker context (has HERMES_KANBAN_TASK).
+ * Returns error string (caller frees) if called from worker context (has SLERMES_KANBAN_TASK).
  * Returns NULL when called from orchestrator/CLI context. */
 char *require_orchestrator_tool(const char *tool_name)
 {
-    if (getenv("HERMES_KANBAN_TASK")) {
+    if (getenv("SLERMES_KANBAN_TASK")) {
         char *err = malloc(256);
         if (err) snprintf(err, 256, "%s is orchestrator-only", tool_name);
         return err;
@@ -297,7 +297,7 @@ char *board_schema_prop(void)
 {
     const char *schema = "{\"type\": \"object\", \"properties\": {\"title\": {\"type\": \"string\"}, \"status\": {\"type\": \"string\"}, \"priority\": {\"type\": \"number\"}}}";
     char *result = strdup(schema);
-    hermes_log(LOG_DEBUG, "port", "board_schema_prop: returned schema");
+    slermes_log(LOG_DEBUG, "port", "board_schema_prop: returned schema");
     return result;
 }
 
@@ -305,11 +305,11 @@ char *board_schema_prop(void)
 bool maybe_auto_subscribe(const char *conn, const char *task_id)
 {
     if (!conn) {
-        hermes_log(LOG_WARNING, "port", "maybe_auto_subscribe: null conn");
+        slermes_log(LOG_WARNING, "port", "maybe_auto_subscribe: null conn");
         return false;
     }
     if (strstr(conn, "subscribe") || strstr(conn, "auto")) {
-        hermes_log(LOG_INFO, "port", "maybe_auto_subscribe: task=%s", task_id ? task_id : "(none)");
+        slermes_log(LOG_INFO, "port", "maybe_auto_subscribe: task=%s", task_id ? task_id : "(none)");
         return true;
     }
     return false;
@@ -320,11 +320,11 @@ bool maybe_auto_subscribe(const char *conn, const char *task_id)
  * ================================================================ */
 /* PoP: string @ tools/kanban_tools.py:_default_task_id */
 /* Resolve `task_id` arg or fall back to the env var the dispatcher set
- * (HERMES_KANBAN_TASK). Returns a malloc'd string (caller frees) or NULL. */
+ * (SLERMES_KANBAN_TASK). Returns a malloc'd string (caller frees) or NULL. */
 char *default_task_id(const char *arg)
 {
     if (arg && arg[0]) return strdup(arg);
-    const char *env_tid = getenv("HERMES_KANBAN_TASK");
+    const char *env_tid = getenv("SLERMES_KANBAN_TASK");
     if (env_tid && env_tid[0]) return strdup(env_tid);
     return NULL;
 }
@@ -340,14 +340,14 @@ static char       *g_comment_watermark = NULL;           /* "task_id" -> long */
 
 /* PoP: comments @ tools/kanban_tools.py:inject_new_comments_from_env */
 /* Port of Python inject_new_comments_from_env: best-effort, self-gating.
- * No-op unless HERMES_KANBAN_TASK is set and a steer callback is provided.
+ * No-op unless SLERMES_KANBAN_TASK is set and a steer callback is provided.
  * First poll per task only seeds the watermark to the newest existing
  * comment; later polls fold comments newer than the watermark into a
- * mid-run steer note. The worker's own comments (author == HERMES_PROFILE)
+ * mid-run steer note. The worker's own comments (author == SLERMES_PROFILE)
  * are skipped. Returns true when a steer was injected. */
 bool kanban_inject_new_comments_from_env(bool (*steer_fn)(const char *note))
 {
-    const char *tid = getenv("HERMES_KANBAN_TASK");
+    const char *tid = getenv("SLERMES_KANBAN_TASK");
     if (!tid || !tid[0] || !steer_fn) return false;
 
     struct timespec ts;
@@ -401,7 +401,7 @@ bool kanban_inject_new_comments_from_env(bool (*steer_fn)(const char *note))
     g_comment_watermark = strdup(wm);
 
     /* Keep only comments not authored by this worker profile, with body. */
-    const char *own = getenv("HERMES_PROFILE");
+    const char *own = getenv("SLERMES_PROFILE");
     if (!own) own = "";
     while (*own == ' ') own++;
     size_t own_len = strlen(own);

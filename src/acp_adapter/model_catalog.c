@@ -1,5 +1,5 @@
 /*
- * model_catalog.c - faithful C11 port of pure helpers from upstream Hermes
+ * model_catalog.c - faithful C11 port of pure helpers from upstream Slermes
  * acp_adapter/model_catalog.py (gate w11_modelcatal_563c9e).
  *
  * PoP: w11_modelcatal_563c9e_encode_model_choice @ acp_adapter/model_catalog.py:encode_model_choice
@@ -7,7 +7,7 @@
  * PoP: w11_modelcatal_563c9e_empty_catalog_applies @ acp_adapter/model_catalog.py:_empty_catalog_applies
  *
  * Inventory loading / live model discovery / _ModelCatalog state machine need
- * the Hermes config, network and acp.schema objects and are not ported here.
+ * the Slermes config, network and acp.schema objects and are not ported here.
  */
 #include "noc_w11_modelcatal_563c9e.h"
 #include "slermes_py_helpers.h"

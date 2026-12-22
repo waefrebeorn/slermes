@@ -1,7 +1,7 @@
 #ifndef NOC_W9_APIREQUEST_302923_H
 #define NOC_W9_APIREQUEST_302923_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of selected pure helpers in agent/api_request_hooks.py.
  * Every symbol is prefixed w9_apirequest_302923_ and takes one borrowed

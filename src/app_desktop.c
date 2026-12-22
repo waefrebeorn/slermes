@@ -2,7 +2,7 @@
  * app_desktop.c — C11 Desktop App for Slermes Agent (v472 Polished)
  *
  * Full ncurses desktop application replacing the Electron/TypeScript shell.
- * Polished to match Hermes web dashboard visual quality.
+ * Polished to match Slermes web dashboard visual quality.
  *
  * Features:
  *   - Dark theme with precise color scheme matching web dashboard
@@ -84,7 +84,7 @@ bool app_desktop_init(void) {
 
     chat_rendered_msg_t *m3 = chat_render_message(
         "```c\n"
-        "/* Slermes C11 Desktop — Parity with Hermes Electron */\n"
+        "/* Slermes C11 Desktop — Parity with Slermes Electron */\n"
         "// All 446 TS files → one C11 binary\n"
         "#define POLISH_LEVEL (DARK_THEME | META_SIDEBAR | SEARCH \\\n"
         "    | SHORTCUTS | NAV_VIEWS | NOTIFS | TASKS)\n"
@@ -146,7 +146,7 @@ void app_desktop_toggle_settings(app_desktop_state_t *app_state) {
     ui.dirty = true;
 }
 
-/* PoP: app_desktop_toggle_command_palette @ hermes_cli/journey.py:_palette */
+/* PoP: app_desktop_toggle_command_palette @ slermes_cli/journey.py:_palette */
 void app_desktop_toggle_command_palette(app_desktop_state_t *app_state) {
     (void)app_state;
     if (app.command_palette) { app.command_palette = false; ui_destroy_overlay(); }

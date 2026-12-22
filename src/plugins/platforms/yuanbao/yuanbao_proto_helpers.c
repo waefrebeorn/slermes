@@ -28,7 +28,7 @@
 #include <string.h>
 #include <stdint.h>
 #include <pthread.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct { int fn; const char *key; } yb_fld;
 

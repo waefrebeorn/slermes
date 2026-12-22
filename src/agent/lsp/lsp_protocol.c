@@ -6,7 +6,7 @@
  *
  */
 #include "lsp_common.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>

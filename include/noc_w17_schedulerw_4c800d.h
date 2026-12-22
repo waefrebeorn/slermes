@@ -1,7 +1,7 @@
 #ifndef NOC_W17_SCHEDULERW_4C800D_H
 #define NOC_W17_SCHEDULERW_4C800D_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Python str(returncode) coercion is applied to rc (null -> "None"). */
 char *w17_schedulerw_4c800d_external_worker_exited_reason(json_t *rc);

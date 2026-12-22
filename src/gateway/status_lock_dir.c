@@ -7,7 +7,7 @@
  * The module-level `_warned` set is a process-global; the harness processes a
  * fixture's cases in order in one process, so the C set mirrors its lifecycle.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w9_statuslock_ce2ce2.h"
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,7 +1,7 @@
 #ifndef PORT_SIDE_QUESTION_REQUEST_H
 #define PORT_SIDE_QUESTION_REQUEST_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of Python: agent/side_question_request.py — the pure request-shape
  * checks of the text-only side question.

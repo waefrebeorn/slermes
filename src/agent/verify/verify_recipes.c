@@ -19,7 +19,7 @@
 #include <sys/stat.h>
 #include "json.h"
 #include "verify_recipes.h"
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* ---- small helpers ---- */
 

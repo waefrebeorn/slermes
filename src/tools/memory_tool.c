@@ -10,7 +10,7 @@
 
 #include "memory_store.h"
 #include "memory_entries.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "registry.h"  /* live "memory" tool registration */
 #include <stdio.h>
 #include <stdlib.h>
@@ -661,7 +661,7 @@ char *memory_tool_apply_pending(memory_store_t *store, const json_node_t *payloa
 
 /* ---- live-tool wiring (singleton store + gate seam) -----------------
  * The "memory" tool is a live, persistent tool: the store is loaded once from
- * <HERMES_HOME>/memories and reused across calls (faithful to Python's
+ * <SLERMES_HOME>/memories and reused across calls (faithful to Python's
  * injected `store=kw.get("store")`). The write gate is an injectable seam so
  * this module stays self-contained (see tool_init.c for the real adapter). */
 static memory_store_t *g_memory_store = NULL;
@@ -675,7 +675,7 @@ void memory_tool_set_gate(memory_store_write_gate_t gate) {
 }
 
 /* ---- live "memory" tool registration (tools/memory_tool.py) ----------
- * The singleton store is loaded once from <HERMES_HOME>/memories and reused
+ * The singleton store is loaded once from <SLERMES_HOME>/memories and reused
  * across calls (mirrors Python's injected store). The write gate is attached
  * by the wiring layer (tool_init.c) via memory_tool_set_gate(); default is
  * fail-open, matching Python's lazy-import gate. */
@@ -703,9 +703,9 @@ static char *memory_tool_bridge(const char *args_json, const char *task_id) {
 
 void registry_init_memory(void) {
     if (!g_memory_store) {
-        const char *home = getenv("HERMES_HOME");
-        char memdir[HERMES_PATH_MAX];
-        if (!home || !*home) home = "~/.hermes";
+        const char *home = getenv("SLERMES_HOME");
+        char memdir[SLERMES_PATH_MAX];
+        if (!home || !*home) home = "~/.slermes";
         snprintf(memdir, sizeof(memdir), "%s/memories", home);
         g_memory_store = memory_store_new(0, 0);
         memory_store_load(g_memory_store, memdir);

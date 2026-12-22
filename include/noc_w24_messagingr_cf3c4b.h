@@ -1,6 +1,6 @@
 /*
  * noc_w24_messagingr_cf3c4b.h - C surface for upstream
- * hermes_cli/web_routers/messaging_relay.py (gate w24_messagingr_cf3c4b).
+ * slermes_cli/web_routers/messaging_relay.py (gate w24_messagingr_cf3c4b).
  *
  * The Channel-linking routes of the Team Gateway relay, minus the gateway: how
  * a connector answer becomes an HTTP outcome (200 + payload, 503 for the
@@ -13,7 +13,7 @@
 #define W24_MESSAGINGR_CF3C4B_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -3,8 +3,8 @@
  * agent/agent_runtime_helpers.py.  Self-contained (libjson + port_config).
  */
 
-#ifndef HERMES_AGENT_RUNTIME_PURE_H
-#define HERMES_AGENT_RUNTIME_PURE_H
+#ifndef SLERMES_AGENT_RUNTIME_PURE_H
+#define SLERMES_AGENT_RUNTIME_PURE_H
 
 #include <stddef.h>
 #include <stdbool.h>
@@ -50,4 +50,4 @@ bool msg_has_payload(const json_t *msg);
 /* Returns a deep-copied, repaired message array (original untouched). */
 json_t *repair_empty_non_final_messages(const json_t *messages);
 
-#endif /* HERMES_AGENT_RUNTIME_PURE_H */
+#endif /* SLERMES_AGENT_RUNTIME_PURE_H */

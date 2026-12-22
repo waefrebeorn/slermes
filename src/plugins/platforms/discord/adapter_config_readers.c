@@ -1,5 +1,5 @@
 /*
- * adapter_config_readers.c — C11 port of upstream Hermes
+ * adapter_config_readers.c — C11 port of upstream Slermes
  * plugins/platforms/discord/adapter_config_readers.py (gate w25_adaptercon_1cab56).
  * STATUS: real behaviour port; reading config.yaml is a seam (the raw value is
  *         the input), so nothing here opens a file.

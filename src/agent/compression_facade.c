@@ -1,5 +1,5 @@
 /*
- * compression_facade.c — C home for upstream Hermes agent/compression_facade.py.
+ * compression_facade.c — C home for upstream Slermes agent/compression_facade.py.
  *
  * PoP: w10_compression_e64919_timeout_fallback_prompt @ agent/compression_facade.py:_timeout_fallback_prompt
  * PoP: w10_compression_e64919_warn_commit_overrun @ agent/compression_facade.py:_warn_commit_overrun

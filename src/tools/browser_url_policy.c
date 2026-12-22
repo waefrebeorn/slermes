@@ -1,5 +1,5 @@
 /*
- * browser_url_policy.c — C port of upstream Hermes tools/browser_url_policy.py.
+ * browser_url_policy.c — C port of upstream Slermes tools/browser_url_policy.py.
  *
  * PoP: w11_browserurl_aac45b_url_literals @ tools/browser_url_policy.py:url_literals
  *
@@ -7,7 +7,7 @@
  * _URL_BODY, _LITERAL_HEAD_RE and the userinfo-tail reconstruction by hand.
  */
 #include "noc_w11_browserurl_aac45b.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

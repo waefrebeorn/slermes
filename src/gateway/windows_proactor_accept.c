@@ -1,6 +1,6 @@
 /*
  * windows_proactor_accept.c -- real C11 port of the peer-drop classifier, the
- * install decision and the accept-retry choreography of upstream Hermes
+ * install decision and the accept-retry choreography of upstream Slermes
  * gateway/windows_proactor_accept.py.
  *
  * PoP: w20_windowspro_18c6a5_dropped_peer @ gateway/windows_proactor_accept.py:dropped_peer

@@ -1,10 +1,10 @@
 #ifndef NOC_W8_PLUGINHOST_B8D10B_H
 #define NOC_W8_PLUGINHOST_B8D10B_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes hermes_cli/plugin_host.py (gate w8_pluginhost_b8d10b).
+/* C home for upstream Slermes slermes_cli/plugin_host.py (gate w8_pluginhost_b8d10b).
  *
- * PoP: w8_pluginhost_import_ref_ex @ hermes_cli/plugin_host.py:_import_ref
+ * PoP: w8_pluginhost_import_ref_ex @ slermes_cli/plugin_host.py:_import_ref
  *
  * Faithful port of the reference-splitting logic in _import_ref(ref):
  *   module, attr = ref.split(":")     # ValueError unless exactly one ':'

@@ -1,5 +1,5 @@
 /* state_usage_db.h — session_model_usage plumbing, faithful C11 port of the
- * usage-accounting surface of hermes_state.py (SessionDB._insert_session_row
+ * usage-accounting surface of slermes_state.py (SessionDB._insert_session_row
  * guard, _record_model_usage upsert, record_auxiliary_usage).
  *
  * Operates on the sqlite state DB (state.db — same store src/app_state.c

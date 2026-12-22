@@ -2,8 +2,8 @@
  * port_agent_estop.c — Faithful C11 port of agent/estop.py.
  *
  * Global emergency stop (ESTOP): a resumable pause for NEW work only.
- * ``hermes pause`` writes a sentinel JSON file at $HERMES_HOME/ESTOP;
- * ``hermes resume`` removes it. While engaged: cron skips due jobs, the
+ * ``slermes pause`` writes a sentinel JSON file at $SLERMES_HOME/ESTOP;
+ * ``slermes resume`` removes it. While engaged: cron skips due jobs, the
  * kanban dispatcher skips spawns, new gateway turns get a brief "paused"
  * reply instead of an agent run. In-flight work is NEVER killed.
  *
@@ -13,11 +13,11 @@
  *   - corrupt/empty sentinel body still counts as engaged (metadata not);
  *   - per-component "logged once per engagement" bookkeeping.
  *
- * HERMES_HOME resolution (C port convention): SLERMES_HOME → HERMES_HOME →
- * $HOME/.slermes. The Python get_hermes_home() adds a context-local override
+ * SLERMES_HOME resolution (C port convention): SLERMES_HOME → SLERMES_HOME →
+ * $HOME/.slermes. The Python get_slermes_home() adds a context-local override
  * + profile-warning layer that has no analogue in the stateless C binary; the
- * env-only path mirrors hermes_constants._hermes_home_from_env. The default
- * dir name differs (.slermes vs .hermes) only by the C port's naming choice.
+ * env-only path mirrors slermes_constants._slermes_home_from_env. The default
+ * dir name differs (.slermes vs .slermes) only by the C port's naming choice.
  */
 #define _GNU_SOURCE
 #include <stdio.h>
@@ -29,15 +29,15 @@
 #include <time.h>
 #include "json.h"
 #include "agent_estop.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 static const char *ESTOP_SENTINEL_NAME = "ESTOP";
 
-/* --- _hermes_home: resolve the active home dir (env-only, like Python) --- */
-static void pget_hermes_home(char *out, size_t cap)
+/* --- _slermes_home: resolve the active home dir (env-only, like Python) --- */
+static void pget_slermes_home(char *out, size_t cap)
 {
     const char *home = getenv("SLERMES_HOME");
-    if (!home || !*home) home = getenv("HERMES_HOME");
+    if (!home || !*home) home = getenv("SLERMES_HOME");
     if (home && *home) {
         snprintf(out, cap, "%s", home);
         return;
@@ -53,7 +53,7 @@ static void pget_hermes_home(char *out, size_t cap)
 char *estop_sentinel_path(void)
 {
     char home[4096];
-    pget_hermes_home(home, sizeof(home));
+    pget_slermes_home(home, sizeof(home));
     char *path = NULL;
     asprintf(&path, "%s/%s", home, ESTOP_SENTINEL_NAME);
     return path;
@@ -71,13 +71,13 @@ static int pget_logged(const char *component)
     return -1;
 }
 
-/* PoP: estop_hermes_home @ agent/estop.py:_hermes_home */
-/* (resolution lives in pget_hermes_home above; this returns the resolved
- * path the same way _hermes_home does.) */
-char *estop_hermes_home(void)
+/* PoP: estop_slermes_home @ agent/estop.py:_slermes_home */
+/* (resolution lives in pget_slermes_home above; this returns the resolved
+ * path the same way _slermes_home does.) */
+char *estop_slermes_home(void)
 {
     char home[4096];
-    pget_hermes_home(home, sizeof(home));
+    pget_slermes_home(home, sizeof(home));
     return strdup(home);
 }
 
@@ -229,9 +229,9 @@ char *estop_paused_reply(void)
     }
     char *reply = NULL;
     if (reason && *reason)
-        asprintf(&reply, "⏸️ Hermes is paused (%s). New work is on hold; run `hermes resume` to pick things back up.", reason);
+        asprintf(&reply, "⏸️ Slermes is paused (%s). New work is on hold; run `slermes resume` to pick things back up.", reason);
     else
-        asprintf(&reply, "⏸️ Hermes is paused. New work is on hold; run `hermes resume` to pick things back up.");
+        asprintf(&reply, "⏸️ Slermes is paused. New work is on hold; run `slermes resume` to pick things back up.");
     free(reason);
     return reply;
 }
@@ -253,7 +253,7 @@ int estop_check_paused(const char *component)
     }
     int first = (pget_logged(component) < 0);
     if (first && g_logged_count < ESTOP_LOGGED_MAX) {
-        hermes_strlcpy(g_logged[g_logged_count], component ? component : "", 63);
+        slermes_strlcpy(g_logged[g_logged_count], component ? component : "", 63);
         g_logged[g_logged_count][63] = '\0';
         g_logged_count++;
     }
@@ -273,10 +273,10 @@ int estop_check_paused(const char *component)
         char *path = estop_sentinel_path();
         char *suffix = reason ? reason : NULL;
         if (suffix)
-            fprintf(stderr, "%s dispatch paused by global emergency stop (reason: %s) — remove with `hermes resume` (%s)\n",
+            fprintf(stderr, "%s dispatch paused by global emergency stop (reason: %s) — remove with `slermes resume` (%s)\n",
                     component, suffix, path);
         else
-            fprintf(stderr, "%s dispatch paused by global emergency stop — remove with `hermes resume` (%s)\n",
+            fprintf(stderr, "%s dispatch paused by global emergency stop — remove with `slermes resume` (%s)\n",
                     component, path);
         free(reason);
         free(path);

@@ -4,8 +4,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── agent/anthropic_credentials.py: 9 missing functions ── */
 
@@ -25,6 +25,6 @@ int is_rotation_consumed_uncommitted(void) { return 0; }
 /* PoP: claude_code_credentials_path @ agent/anthropic_credentials.py:claude_code_credentials_path */
 char *claude_code_credentials_path(void) { return strdup(""); }
 
-/* PoP: root_hermes_oauth_file @ agent/anthropic_credentials.py:_root_hermes_oauth_file */
-char *root_hermes_oauth_file(void) { return strdup(""); }
+/* PoP: root_slermes_oauth_file @ agent/anthropic_credentials.py:_root_slermes_oauth_file */
+char *root_slermes_oauth_file(void) { return strdup(""); }
 

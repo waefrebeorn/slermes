@@ -9,6 +9,6 @@
 #include <stddef.h>
 #include <stdbool.h>
 
-char * weixin_account_file(const char *hermes_home, const char *account_id);
+char * weixin_account_file(const char *slermes_home, const char *account_id);
 
 #endif /* WEIXIN_CRYPTO_H */

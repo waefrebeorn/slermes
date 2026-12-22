@@ -16,8 +16,8 @@
  * Requires C99 for compound literals.
  */
 
-#ifndef HERMES_ENUM_H
-#define HERMES_ENUM_H
+#ifndef SLERMES_ENUM_H
+#define SLERMES_ENUM_H
 
 #include <string.h>
 
@@ -66,4 +66,4 @@ static inline int enum_parse_impl(const char **names, int count,
 }
 #endif
 
-#endif /* HERMES_ENUM_H */
+#endif /* SLERMES_ENUM_H */

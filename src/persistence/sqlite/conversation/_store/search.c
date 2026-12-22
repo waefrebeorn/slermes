@@ -1,5 +1,5 @@
 /*
- * search.c — C11 port of upstream Hermes
+ * search.c — C11 port of upstream Slermes
  * persistence/sqlite/conversation/_store/search.py.
  *
  * Gates (all against this one port file):
@@ -33,7 +33,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w30_search_d40ff0_p1.h"
 #include "noc_w30_search_d40ff0_p2.h"
 

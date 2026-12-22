@@ -14,8 +14,8 @@
 #include "acp/events.h"
 #include "acp/permissions.h"
 #include "acp/resource.h"
-#include "hermes_json.h"
-#include "hermes_agent.h"   /* init_agent, agent_state_t, tool registry */
+#include "slermes_json.h"
+#include "slermes_agent.h"   /* init_agent, agent_state_t, tool registry */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

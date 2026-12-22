@@ -12,7 +12,7 @@
  *   display_config.py → helpers.c (normalise_display_value)
  *   session_context.py → PORTED in api_server.c (set_session_vars via
  *     agent_state_t fields platform/session_id/chat_id/session_key)
- *     + hermes.h agent_state_t struct fields.
+ *     + slermes.h agent_state_t struct fields.
  *     clear via memset after LLM dispatch.
  *   whatsapp_identity.py → helpers.c (normalize_whatsapp_identifier, etc.)
  *   channel_directory.py → helpers.c (normalize_channel_query, session_entry_id)
@@ -46,10 +46,10 @@
  * semantics (backslashes normalized to '/', trailing '/' stripped).
  */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "slermes_py_helpers.h"
-#include "hermes_gateway_core.h"
-#include "hermes_json.h"
+#include "slermes_gateway_core.h"
+#include "slermes_json.h"
 #include "gateway_lifecycle_flow.h"
 
 typedef struct gwg_seams_t {
@@ -242,7 +242,7 @@ json_t *gateway_status_scoped_locks_scoped_lock_record_is_stale(const json_t *ex
             json_append(args, json_copy(existing_pid));
             const json_t *pidns = gwg_oget(existing, "pidns");
             json_append(args, pidns ? json_copy(pidns) : json_null());
-            const json_t *home = gwg_oget(existing, "hermes_home");
+            const json_t *home = gwg_oget(existing, "slermes_home");
             json_append(args, gflow_truth(home) ? json_copy(home) : json_string("an unrecorded home"));
             json_set(la, "args", args);
             json_t *lr = gwg_call(s, "logger.warning", la);
@@ -344,7 +344,7 @@ json_t *gateway_systemd_stop_mark_resolve_target_pid(const json_t *argv, const g
 /* PoP: gateway_session_skin_resolved_skin @ gateway/session_skin.py:resolved_skin */
 json_t *gateway_session_skin_resolved_skin(const gwg_seams_t *s) {
     json_t *home = NULL, *cfg = NULL, *skin = NULL, *ret = NULL;
-    home = gwg_call(s, "get_hermes_home", gwg_args());
+    home = gwg_call(s, "get_slermes_home", gwg_args());
     if (gwg_raised(home)) {
         if (gwg_is_base_exc(gwg_raise_kind(home))) return home;
         goto fail;
@@ -428,8 +428,8 @@ fail:
     return json_object();  /* {} — the client treats it as the default theme */
 }
 
-/* PoP: hermes_cli_gateway_side_connection_for @ hermes_cli/gateway_side.py:connection_for */
-json_t *hermes_cli_gateway_side_connection_for(const json_t *cli, const gwg_seams_t *s) {
+/* PoP: slermes_cli_gateway_side_connection_for @ slermes_cli/gateway_side.py:connection_for */
+json_t *slermes_cli_gateway_side_connection_for(const json_t *cli, const gwg_seams_t *s) {
     json_t *a = gwg_args();
     gwg_aset_j(a, "cli", cli);
     json_t *store = gwg_call(s, "gateway_store", a);

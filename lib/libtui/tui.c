@@ -1,11 +1,11 @@
 /*
  * tui.c — Terminal UI library for C (input + display).
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #define _GNU_SOURCE
 #include "tui.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

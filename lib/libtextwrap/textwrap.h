@@ -5,8 +5,8 @@
  * Thread-safe — no global state.
  */
 
-#ifndef HERMES_TEXTWRAP_H
-#define HERMES_TEXTWRAP_H
+#ifndef SLERMES_TEXTWRAP_H
+#define SLERMES_TEXTWRAP_H
 
 #include <stddef.h>
 
@@ -81,4 +81,4 @@ char **textwrap_chunk(const char *text, int max_len, size_t *count);
 }
 #endif
 
-#endif /* HERMES_TEXTWRAP_H */
+#endif /* SLERMES_TEXTWRAP_H */

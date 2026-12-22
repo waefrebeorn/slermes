@@ -18,7 +18,7 @@
  * Self-contained: the harness #includes this .c directly; libjson only.
  * All symbols are static and tms2_-prefixed.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>

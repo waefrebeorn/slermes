@@ -1,6 +1,6 @@
 /*
- * web_files_flow2.c — hermes_cli/web_routers/files.py UNCLAIMED FLOW (C11 port).
- * LIVE authority: the upstream/hermes_cli/web_routers/files.py
+ * web_files_flow2.c — slermes_cli/web_routers/files.py UNCLAIMED FLOW (C11 port).
+ * LIVE authority: the upstream/slermes_cli/web_routers/files.py
  *
  * A CRLF-aware PoP grep over src/ + tests/ shows these names ALREADY claimed by
  * other ports (seamed here or simply not re-ported, NEVER re-claimed):
@@ -317,7 +317,7 @@ static const char *WF2_ALLOWED_HOSTS[] = {
     "fal.media", "fal.run", "v3.fal.media", "storage.googleapis.com",
     "*.fal.media", "*.fal.run",
 };
-/* PoP: wf2_media_proxy_host_allowed @ hermes_cli/web_routers/files.py:_media_proxy_host_allowed */
+/* PoP: wf2_media_proxy_host_allowed @ slermes_cli/web_routers/files.py:_media_proxy_host_allowed */
 static json_t *wf2_media_proxy_host_allowed(const char *host_in) {
     char *host = strdup(host_in ? host_in : "");
     wf2_lower_ascii(host);
@@ -340,7 +340,7 @@ static json_t *wf2_media_proxy_host_allowed(const char *host_in) {
 }
 
 /* ═════════════ _fs_looks_binary ═════════════ */
-/* PoP: wf2_fs_looks_binary @ hermes_cli/web_routers/files.py:_fs_looks_binary */
+/* PoP: wf2_fs_looks_binary @ slermes_cli/web_routers/files.py:_fs_looks_binary */
 static json_t *wf2_fs_looks_binary(const json_t *arr) {
     size_t n = wf2_is_arr(arr) ? json_len(arr) : 0;
     if (n == 0) return json_bool(false);
@@ -357,7 +357,7 @@ static json_t *wf2_fs_looks_binary(const json_t *arr) {
 }
 
 /* ═════════════ _sanitize_chat_image_filename ═════════════ */
-/* PoP: wf2_sanitize_chat_image_filename @ hermes_cli/web_routers/files.py:_sanitize_chat_image_filename */
+/* PoP: wf2_sanitize_chat_image_filename @ slermes_cli/web_routers/files.py:_sanitize_chat_image_filename */
 /* Length-aware entry: the fixture case is 'a\u0000b\u001fc.png', where Python collapses the control run to "a_b_c.png"
  * but strlen() stops at the NUL and the port answered "a". NUL is a control character like any other here, so it is
  * substituted with \x01 (same run-collapse, same output) and the ordinary body runs on a NUL-free copy. */
@@ -405,7 +405,7 @@ static char *wf2_sanitize_chat_image_filename(const char *filename) {
 
 /* ═════════════ _decode_data_url ═════════════ */
 /* Returns {"data_b64":..., "mime":...} or a raise spec. */
-/* PoP: wf2_decode_data_url @ hermes_cli/web_routers/files.py:_decode_data_url */
+/* PoP: wf2_decode_data_url @ slermes_cli/web_routers/files.py:_decode_data_url */
 static json_t *wf2_decode_data_url(const char *data_url, double max_bytes) {
     char *text = wf2_strip(data_url ? data_url : "");
     size_t tl = strlen(text);
@@ -457,7 +457,7 @@ static json_t *wf2_decode_data_url(const char *data_url, double max_bytes) {
 
 /* ═════════════ _decode_chat_image_upload ═════════════ */
 static const char *WF2_ALLOWED_EXTS[] = { ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp" };
-/* PoP: wf2_decode_chat_image_upload @ hermes_cli/web_routers/files.py:_decode_chat_image_upload */
+/* PoP: wf2_decode_chat_image_upload @ slermes_cli/web_routers/files.py:_decode_chat_image_upload */
 static json_t *wf2_decode_chat_image_upload(const wf2_seams_t *sp, const char *data_url,
                                              double manage_max, double chat_max) {
     json_t *d = wf2_decode_data_url(data_url, manage_max);

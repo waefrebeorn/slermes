@@ -1,12 +1,12 @@
 /*
- * session_tui_reads.c — C home for upstream Hermes gateway/session_tui_reads.py.
+ * session_tui_reads.c — C home for upstream Slermes gateway/session_tui_reads.py.
  *
  * PoP: w12_sessiontui_e1e835_tui_read @ gateway/session_tui_reads.py:tui_read
  * PoP: w12_sessiontui_e1e835_saved_route @ gateway/session_tui_reads.py:_saved_route
  */
 #include "noc_w12_sessiontui_e1e835.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <string.h>
 

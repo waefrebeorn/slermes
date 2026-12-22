@@ -1,13 +1,13 @@
 /*
- * delegate_tool_tuning.c - C home for upstream Hermes tools/delegate_tool_tuning.py.
+ * delegate_tool_tuning.c - C home for upstream Slermes tools/delegate_tool_tuning.py.
  * PoP: w14_delegateto_e37eb6_without_service_tier @ tools/delegate_tool_tuning.py:without_service_tier
  *
  * Pure request-override projection. The module's other helpers resolve live
- * provider/model tiers through hermes_cli.models and agent.codex_service_tiers;
+ * provider/model tiers through slermes_cli.models and agent.codex_service_tiers;
  * only the tier-stripping projection is environment-independent and is ported
  * here (the heavy tier resolution stays in the live Python owner).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

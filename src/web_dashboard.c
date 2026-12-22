@@ -1,21 +1,21 @@
 /*
  * web_dashboard.c — Web dashboard server.
- * Port of Python hermes_cli/web_server.py (10K FastAPI server).
+ * Port of Python slermes_cli/web_server.py (10K FastAPI server).
  *
- * v309: Session token auth middleware (loopback exempt, X-Hermes-Session-Token + Bearer).
+ * v309: Session token auth middleware (loopback exempt, X-Slermes-Session-Token + Bearer).
  */
 
 
 /* PoP: web dashboard (C infrastructure) */
 
-#include "hermes_core_types.h"
-#include "hermes_cron.h"
-#include "hermes_skills.h"
-#include "hermes_json.h"
-#include "hermes_agent.h"
-#include "hermes_gateway.h"
-#include "hermes_gateway_lifecycle.h"
-#include "hermes_insights.h"
+#include "slermes_core_types.h"
+#include "slermes_cron.h"
+#include "slermes_skills.h"
+#include "slermes_json.h"
+#include "slermes_agent.h"
+#include "slermes_gateway.h"
+#include "slermes_gateway_lifecycle.h"
+#include "slermes_insights.h"
 #include "provider_metadata.h"
 #include "provider.h"
 #include "provider_profile.h"
@@ -35,9 +35,9 @@
 #include <errno.h>
 #include <time.h>
 #include <openssl/sha.h>
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 #define DASH_PORT   9119
 #define DASH_BACKLOG 16
@@ -57,13 +57,13 @@ static char g_response_buf[65536] = "";
  * being dispatched — lets handlers read query params (e.g. update force). */
 static char g_req_raw[8192] = "";
 
-/* Port of Python hermes_cli/web_server.py:_SESSION_TOKEN
- * Random token generated on start, checked via X-Hermes-Session-Token header.
+/* Port of Python slermes_cli/web_server.py:_SESSION_TOKEN
+ * Random token generated on start, checked via X-Slermes-Session-Token header.
  * Non-static so the auth helpers in port_web_server_auth.c can validate it. */
 char g_session_token[SESSION_TOKEN_LEN] = "";
 
 /* Public API paths that do NOT require auth. Mirrors the authoritative
- * LIVE Python hermes_cli/dashboard_auth/public_paths.PUBLIC_API_PATHS
+ * LIVE Python slermes_cli/dashboard_auth/public_paths.PUBLIC_API_PATHS
  * (single source of truth — both middlewares import the same frozenset).
  * Keep this list in 1:1 parity with that set; do not add local entries. */
 static bool is_public_path(const char *path) {
@@ -93,13 +93,13 @@ static bool is_loopback_client(uint32_t client_ip) {
 }
 
 /* Generate a session token using UUID v4.
- * Port of Python hermes_cli/web_server.py:_resolve_session_token:
- *   `os.environ.get("HERMES_DASHBOARD_SESSION_TOKEN") or secrets.token_urlsafe(32)`
+ * Port of Python slermes_cli/web_server.py:_resolve_session_token:
+ *   `os.environ.get("SLERMES_DASHBOARD_SESSION_TOKEN") or secrets.token_urlsafe(32)`
  * First try env; otherwise a UUID v4 (fallback: pid-timestamp hash). */
-/* PoP: generate_session_token @ hermes_cli/web_server.py:_resolve_session_token */
+/* PoP: generate_session_token @ slermes_cli/web_server.py:_resolve_session_token */
 static void generate_session_token(void) {
-    /* First try HERMES_DASHBOARD_SESSION_TOKEN from env */
-    const char *env_token = getenv("HERMES_DASHBOARD_SESSION_TOKEN");
+    /* First try SLERMES_DASHBOARD_SESSION_TOKEN from env */
+    const char *env_token = getenv("SLERMES_DASHBOARD_SESSION_TOKEN");
     if (env_token && env_token[0]) {
         snprintf(g_session_token, sizeof(g_session_token), "%s", env_token);
         return;
@@ -118,14 +118,14 @@ static void generate_session_token(void) {
 
 /* Check if the request carries a valid session token.
  * Port of Python _has_valid_session_token():
- *   - Checks X-Hermes-Session-Token header
+ *   - Checks X-Slermes-Session-Token header
  *   - Falls back to Bearer <token> in Authorization header */
 static bool has_valid_token(const char *headers) {
     if (!headers || !g_session_token[0]) return false;
 
-    /* Check X-Hermes-Session-Token header */
-    const char *hdr = strstr(headers, "X-Hermes-Session-Token:");
-    if (!hdr) hdr = strstr(headers, "x-hermes-session-token:");
+    /* Check X-Slermes-Session-Token header */
+    const char *hdr = strstr(headers, "X-Slermes-Session-Token:");
+    if (!hdr) hdr = strstr(headers, "x-slermes-session-token:");
     if (hdr) {
         hdr = strchr(hdr, ':');
         if (hdr) {
@@ -184,7 +184,7 @@ static void send_resp(int fd, int status, const char *st, const char *body,
         "HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n"
         "Access-Control-Allow-Origin: *\r\n"
         "Access-Control-Allow-Methods: GET,POST,PUT,DELETE,OPTIONS\r\n"
-        "Access-Control-Allow-Headers: Content-Type,Authorization,X-Hermes-Session-Token\r\n"
+        "Access-Control-Allow-Headers: Content-Type,Authorization,X-Slermes-Session-Token\r\n"
         "Connection: close\r\n\r\n",
         status, st, ctype ? ctype : "application/json",
         body ? strlen(body) : 0);
@@ -200,7 +200,7 @@ static void send_html(int fd, int status, const char *html) {
     send_resp(fd, status, status==200?"OK":"Error", html, "text/html; charset=utf-8");
 }
 
-/* PoP: _err @ hermes_cli/platform_actions.py:_err */
+/* PoP: _err @ slermes_cli/platform_actions.py:_err */
 static void send_err(int fd, int status, const char *msg) {
     char j[1024];
     snprintf(j, sizeof(j), "{\"error\":\"%s\"}", msg);
@@ -405,9 +405,9 @@ static void handle_session_delete(int fd, const char *session_id) {
 /* ── Config endpoints ── */
 
 static void handle_config_get(int fd) {
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_load(&cfg, NULL);
     json_t *root = json_new_object();
     if (root) {
         json_set(root, "provider", json_string(cfg.provider[0] ? cfg.provider : "openrouter"));
@@ -454,9 +454,9 @@ static void handle_config_schema(int fd) {
 /* ── Env endpoints ── */
 
 static void handle_env_get(int fd) {
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_load(&cfg, NULL);
     char *env_content = NULL;
     if (cfg.env_path[0]) {
         env_content = read_file_to_buf(cfg.env_path, 32768);
@@ -468,7 +468,7 @@ static void handle_env_get(int fd) {
         /* Also return known env vars */
         json_t *vars = json_new_object();
         if (vars) {
-            const char *known[] = {"HERMES_HOME", "HERMES_WEB_DIST", "DASHBOARD_HOST",
+            const char *known[] = {"SLERMES_HOME", "SLERMES_WEB_DIST", "DASHBOARD_HOST",
                 "DASHBOARD_PORT", "OPENAI_API_KEY", "ANTHROPIC_API_KEY",
                 "DEEPSEEK_API_KEY", "GROQ_API_KEY", "ELEVENLABS_API_KEY",
                 "NOUS_API_KEY", "OPENROUTER_API_KEY", NULL};
@@ -488,9 +488,9 @@ static void handle_env_get(int fd) {
 
 static void handle_env_put(int fd, const char *body) {
     /* Save env vars to .env file */
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_load(&cfg, NULL);
     if (cfg.env_path[0] && body) {
         FILE *f = fopen(cfg.env_path, "w");
         if (f) {
@@ -589,9 +589,9 @@ static void handle_toolsets(int fd) {
 /* ── Model endpoints ── */
 
 static void handle_model_info(int fd) {
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_load(&cfg, NULL);
     json_t *root = json_new_object();
     if (root) {
         json_set(root, "provider", json_string(cfg.provider[0] ? cfg.provider : "openrouter"));
@@ -618,7 +618,7 @@ static void handle_model_info(int fd) {
     } else send_json(fd, 200, "OK", "{}");
 }
 
-/* PoP: handle_model_options @ hermes_cli/moa_cmd.py:_model_options */
+/* PoP: handle_model_options @ slermes_cli/moa_cmd.py:_model_options */
 /* PoP: handle_model_options @ gateway/platforms/api_server.py:_handle_model_options */
 static void handle_model_options(int fd) {
     json_t *root = json_new_object();
@@ -666,9 +666,9 @@ static void handle_model_set(int fd, const char *body) {
 /* ── Profile endpoints ── */
 
 static void handle_profiles_list(int fd) {
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_load(&cfg, NULL);
     json_t *arr = json_new_array();
     if (arr) {
         json_t *def = json_new_object();
@@ -678,17 +678,17 @@ static void handle_profiles_list(int fd) {
         json_set(def, "model", json_string(cfg.model[0] ? cfg.model : "openrouter/auto"));
         json_array_append(arr, def);
 
-        /* Scan for named profiles in ~/.hermes/profiles/ */
-        const char *home = getenv("HERMES_HOME");
+        /* Scan for named profiles in ~/.slermes/profiles/ */
+        const char *home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
         if (home) {
             char prof_dir[1024];
-            snprintf(prof_dir, sizeof(prof_dir), "%s/.hermes/profiles", home);
+            snprintf(prof_dir, sizeof(prof_dir), "%s/.slermes/profiles", home);
             DIR *d = opendir(prof_dir);
             if (d) {
                 struct dirent *entry;
                 while ((entry = readdir(d)) != NULL) {
-                    if (hermes_dirent_is_dir(prof_dir, entry->d_name) &&
+                    if (slermes_dirent_is_dir(prof_dir, entry->d_name) &&
                         entry->d_name[0] != '.' &&
                         strcmp(entry->d_name, "default") != 0) {
                         json_t *p = json_new_object();
@@ -725,14 +725,14 @@ static void handle_cron_jobs(int fd) {
 
 /* ── Logs endpoint ── */
 
-/* PoP: handle_logs @ hermes_cli/console_engine.py:_logs */
+/* PoP: handle_logs @ slermes_cli/console_engine.py:_logs */
 static void handle_logs(int fd) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
 
     char log_path[1024];
-    snprintf(log_path, sizeof(log_path), "%s/.hermes/logs/agent.log", home);
+    snprintf(log_path, sizeof(log_path), "%s/.slermes/logs/agent.log", home);
 
     char *content = read_file_to_buf(log_path, 65536);
     if (content) {
@@ -822,7 +822,7 @@ static void handle_analytics(int fd) {
 
 /* ── Update endpoints ── */
 
-/* PoP: payload @ hermes_cli/web_routers/actions.py:check_hermes_update */
+/* PoP: payload @ slermes_cli/web_routers/actions.py:check_slermes_update */
 /* Real online update check: git fetch origin main + commit-behind count,
  * 6h-cached, full dashboard payload (install_method / behind / commits /
  * message). The `force` query param busts the cache ("Check now" button). */
@@ -842,7 +842,7 @@ static void handle_update_check(int fd) {
     free(payload);
 }
 
-/* PoP: handle_update_apply @ hermes_cli/web_routers/actions.py:update_hermes */
+/* PoP: handle_update_apply @ slermes_cli/web_routers/actions.py:update_slermes */
 /* Kick off the real update in the background. Mirrors Python: managed /
  * docker / nix short-circuits report guidance; a git install acquires the
  * update lock and spawns the updater detached. */
@@ -859,18 +859,18 @@ static void handle_update_apply(int fd) {
         char body[1024];
         if (strcmp(method, "managed-runtime") == 0) {
             snprintf(body, sizeof body,
-                "{\"ok\":false,\"pid\":null,\"name\":\"hermes-update\","
+                "{\"ok\":false,\"pid\":null,\"name\":\"slermes-update\","
                 "\"error\":\"dashboard_update_managed_externally\","
                 "\"message\":\"Slermes updates are managed outside this dashboard in containerized environments.\"}");
         } else if (strcmp(method, "docker") == 0) {
             snprintf(body, sizeof body,
-                "{\"ok\":false,\"pid\":null,\"name\":\"hermes-update\","
+                "{\"ok\":false,\"pid\":null,\"name\":\"slermes-update\","
                 "\"error\":\"docker_update_unsupported\","
                 "\"message\":\"Updates are applied by pulling the published image: docker pull ghcr.io/waefrebeorn/slermes:latest\","
                 "\"update_command\":\"docker pull ghcr.io/waefrebeorn/slermes:latest\"}");
         } else {
             snprintf(body, sizeof body,
-                "{\"ok\":false,\"pid\":null,\"name\":\"hermes-update\","
+                "{\"ok\":false,\"pid\":null,\"name\":\"slermes-update\","
                 "\"error\":\"update_not_applyable\","
                 "\"message\":\"Update out-of-band for this install method.\"}");
         }
@@ -881,18 +881,18 @@ static void handle_update_apply(int fd) {
     /* Update lock: refuse when another live updater holds the marker. */
     if (!web_update_lock_acquire()) {
         send_json(fd, 409, "Conflict",
-            "{\"ok\":false,\"pid\":null,\"name\":\"hermes-update\","
+            "{\"ok\":false,\"pid\":null,\"name\":\"slermes-update\","
             "\"error\":\"update_in_progress\","
             "\"message\":\"Another update is already in progress.\"}");
         return;
     }
 
-    /* Spawn `slermes update` detached (mirrors _spawn_hermes_action). */
+    /* Spawn `slermes update` detached (mirrors _spawn_slermes_action). */
     pid_t pid = fork();
     if (pid < 0) {
         web_update_lock_release();
         send_json(fd, 500, "Error",
-            "{\"ok\":false,\"pid\":null,\"name\":\"hermes-update\","
+            "{\"ok\":false,\"pid\":null,\"name\":\"slermes-update\","
             "\"error\":\"spawn_failed\",\"message\":\"Could not start update.\"}");
         return;
     }
@@ -903,7 +903,7 @@ static void handle_update_apply(int fd) {
     }
     char body[512];
     snprintf(body, sizeof body,
-        "{\"ok\":true,\"pid\":%ld,\"name\":\"hermes-update\"}", (long)pid);
+        "{\"ok\":true,\"pid\":%ld,\"name\":\"slermes-update\"}", (long)pid);
     send_json(fd, 200, "OK", body);
 }
 
@@ -997,8 +997,8 @@ static const char *mime_type(const char *path) {
 }
 
 static void serve_static(int fd, const char *p) {
-    const char *root = g_dash_web_dir[0] ? g_dash_web_dir : getenv("HERMES_WEB_DIST");
-    if (!root) root = "/usr/share/hermes/web_dist";
+    const char *root = g_dash_web_dir[0] ? g_dash_web_dir : getenv("SLERMES_WEB_DIST");
+    if (!root) root = "/usr/share/slermes/web_dist";
     char fp[1024];
     if (strcmp(p,"/")==0 || strcmp(p,"/index.html")==0)
         snprintf(fp, sizeof(fp), "%s/index.html", root);
@@ -1028,7 +1028,7 @@ static void serve_static(int fd, const char *p) {
                 size_t head_len = (size_t)(inject - c);
                 memcpy(newc, c, head_len);
                 int off = snprintf(newc + head_len, 512,
-                    "<meta name=\"hermes-session-token\" content=\"%s\">\n"
+                    "<meta name=\"slermes-session-token\" content=\"%s\">\n"
                     "</head>\n",
                     g_session_token);
                 memcpy(newc + head_len + off, inject + 7,
@@ -1180,7 +1180,7 @@ static void handle_api(int fd, const http_req_t *req) {
         if (!is_loopback_client(req->client_ip)) {
             const char *hdrs = extract_headers(req->raw_buf);
             if (!has_valid_token(hdrs)) {
-                send_err(fd, 401, "Unauthorized — provide X-Hermes-Session-Token");
+                send_err(fd, 401, "Unauthorized — provide X-Slermes-Session-Token");
                 return;
             }
         }
@@ -1215,8 +1215,8 @@ static void handle_api(int fd, const http_req_t *req) {
     bool is_cron = strcmp(p, "/api/cron/jobs") == 0;
     bool is_logs = strcmp(p, "/api/logs") == 0;
     bool is_analytics = strcmp(p, "/api/analytics/usage") == 0;
-    bool is_update_check = strcmp(p, "/api/hermes/update/check") == 0;
-    bool is_update = strcmp(p, "/api/hermes/update") == 0;
+    bool is_update_check = strcmp(p, "/api/slermes/update/check") == 0;
+    bool is_update = strcmp(p, "/api/slermes/update") == 0;
     bool is_gateway_restart = strcmp(p, "/api/gateway/restart") == 0;
     bool is_audio_transcribe = strcmp(p, "/api/audio/transcribe") == 0;
     bool is_audio_speak = strcmp(p, "/api/audio/speak") == 0;
@@ -1298,10 +1298,10 @@ static void handle_api(int fd, const http_req_t *req) {
             json_set(s, "env_path", json_string(g_gw.config.env_path[0] ?
                 g_gw.config.env_path : ""));
 
-            /* hermes_home: HERMES_HOME dir */
-            const char *hermes_home = getenv("HERMES_HOME");
-            if (!hermes_home) hermes_home = getenv("HOME");
-            json_set(s, "hermes_home", json_string(hermes_home ? hermes_home : ""));
+            /* slermes_home: SLERMES_HOME dir */
+            const char *slermes_home = getenv("SLERMES_HOME");
+            if (!slermes_home) slermes_home = getenv("HOME");
+            json_set(s, "slermes_home", json_string(slermes_home ? slermes_home : ""));
 
             /* gateway_platforms: Record<string, PlatformStatus>
              * Map active platform names to their status. */
@@ -1627,7 +1627,7 @@ static void handle_api(int fd, const http_req_t *req) {
 static void handle_chat(int fd, const char *body) {
     /* v652: real chat — parse request, call the LLM via llm_chat_completion
      * (reuses the full provider + ProviderProfile stack wired in v649-v651b).
-     * PoP: hermes_cli/web_server.py /api/chat proxy. */
+     * PoP: slermes_cli/web_server.py /api/chat proxy. */
     static bool initialized = false;
     if (!initialized) {
         register_provider_builtins();
@@ -1658,10 +1658,10 @@ static void handle_chat(int fd, const char *body) {
         return;
     }
 
-    /* Build config from hermes config + request overrides */
-    hermes_config_t cfg;
+    /* Build config from slermes config + request overrides */
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_load(&cfg, NULL);
     llm_config_t lc;
     memset(&lc, 0, sizeof(lc));
     snprintf(lc.provider, sizeof(lc.provider), "%s", provider[0] ? provider : cfg.provider);
@@ -1701,9 +1701,9 @@ static void handle_chat(int fd, const char *body) {
 }
 
 static void handle_model_recommended(int fd) {
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_load(&cfg, NULL);
     const char *provider = cfg.provider[0] ? cfg.provider : "openrouter";
     const char *recommended = "openrouter/auto";
     if (strcmp(provider, "openai") == 0) recommended = "gpt-4o";
@@ -1741,7 +1741,7 @@ static void handle_media(int fd, const http_req_t *req) {
     } else { send_json(fd, 200, "OK", "{\"status\":\"ok\"}"); }
 }
 
-/* PoP: handle_fs_list @ hermes_cli/web_routers/files.py:fs_list */
+/* PoP: handle_fs_list @ slermes_cli/web_routers/files.py:fs_list */
 static void handle_fs_list(int fd, const http_req_t *req) {
     const char *home = getenv("HOME");
     if (!home) home = "/";
@@ -1768,7 +1768,7 @@ static void handle_fs_list(int fd, const http_req_t *req) {
         json_t *f = json_new_object();
         if (f) {
             json_set(f, "name", json_string(entry->d_name));
-            json_set(f, "type", json_string(hermes_dirent_is_dir(dir_path, entry->d_name) ? "dir" : "file"));
+            json_set(f, "type", json_string(slermes_dirent_is_dir(dir_path, entry->d_name) ? "dir" : "file"));
             json_array_append(arr, f);
         }
     }
@@ -1779,7 +1779,7 @@ static void handle_fs_list(int fd, const http_req_t *req) {
     free(j); json_free(arr);
 }
 
-/* PoP: handle_fs_read_text @ hermes_cli/web_routers/files.py:fs_read_text */
+/* PoP: handle_fs_read_text @ slermes_cli/web_routers/files.py:fs_read_text */
 static void handle_fs_read_text(int fd, const char *path) {
     const char *prefix = "/api/fs/read-text/";
     if (strncmp(path, prefix, strlen(prefix)) != 0) {
@@ -1800,7 +1800,7 @@ static void handle_fs_read_text(int fd, const char *path) {
     } else { send_json(fd, 404, "Not Found", "{\"error\":\"File not found\"}"); }
 }
 
-/* PoP: handle_fs_read_data @ hermes_cli/web_server.py:fs_read_data */
+/* PoP: handle_fs_read_data @ slermes_cli/web_server.py:fs_read_data */
 static void handle_fs_read_data(int fd, const char *path) {
     const char *prefix = "/api/fs/read-data-url/";
     if (strncmp(path, prefix, strlen(prefix)) != 0) {
@@ -1833,8 +1833,8 @@ static void handle_fs_read_data(int fd, const char *path) {
     free(j); json_free(resp);
 }
 
-/* PoP: handle_fs_default_cwd @ hermes_cli/web_routers/files.py:fs_default_cwd */
-/* PoP: handle_fs_default_cwd @ hermes_cli/web_routers/files.py:_fs_default_cwd */
+/* PoP: handle_fs_default_cwd @ slermes_cli/web_routers/files.py:fs_default_cwd */
+/* PoP: handle_fs_default_cwd @ slermes_cli/web_routers/files.py:_fs_default_cwd */
 static void handle_fs_default_cwd(int fd) {
     char cwd_buf[1024];
     if (getcwd(cwd_buf, sizeof(cwd_buf))) {
@@ -1846,7 +1846,7 @@ static void handle_fs_default_cwd(int fd) {
     } else { send_json(fd, 500, "Error", "{\"error\":\"getcwd failed\"}"); }
 }
 
-/* PoP: handle_fs_git_root @ hermes_cli/web_routers/files.py:fs_git_root */
+/* PoP: handle_fs_git_root @ slermes_cli/web_routers/files.py:fs_git_root */
 static void handle_fs_git_root(int fd) {
     char git_root[1024];
     if (getcwd(git_root, sizeof(git_root))) {
@@ -1941,9 +1941,9 @@ static void handle_files_download(int fd, const http_req_t *req) {
 }
 
 static void handle_profiles_active(int fd) {
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_load(&cfg, NULL);
     json_t *resp = json_new_object();
     json_set(resp, "name", json_string("default"));
     json_set(resp, "active", json_bool(true));
@@ -2079,7 +2079,7 @@ void dashboard_init(void) {
     if (h && *h) snprintf(g_dash_host, sizeof(g_dash_host), "%s", h);
     const char *p = getenv("DASHBOARD_PORT");
     if (p && *p) { int pi = atoi(p); if (pi > 0 && pi <= 65535) g_dash_port = pi; }
-    const char *w = getenv("HERMES_WEB_DIST");
+    const char *w = getenv("SLERMES_WEB_DIST");
     if (w && *w) snprintf(g_dash_web_dir, sizeof(g_dash_web_dir), "%s", w);
     printf("[dashboard] Init (port=%d)\n", g_dash_port);
 }

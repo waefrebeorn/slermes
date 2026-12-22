@@ -22,9 +22,9 @@
 #include <strings.h>
 #include <time.h>
 #include <sys/stat.h>
-#include "hermes_json.h"
-#include "hermes_yaml.h"
-#include "hermes_http.h"
+#include "slermes_json.h"
+#include "slermes_yaml.h"
+#include "slermes_http.h"
 #include "crypto.h"
 #include "google_oauth.h"
 
@@ -140,11 +140,11 @@ static char *vx_get_secret(const char *name)
 
 static char *vx_config_path(void)
 {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !home[0]) home = getenv("HOME");
     static char buf[1024];
     if (!home) return NULL;
-    snprintf(buf, sizeof(buf), "%s/.hermes/config.yaml", home);
+    snprintf(buf, sizeof(buf), "%s/.slermes/config.yaml", home);
     return buf;
 }
 
@@ -404,7 +404,7 @@ void vertex_adapter_get_vertex_config(const char *credentials_path, const char *
 
 
 /* PoP: _refresh_credentials @ agent/vertex_adapter.py:_refresh_credentials */
-void hermes_agent_vertex_adapter_refresh_credentials(void *creds) {
+void slermes_agent_vertex_adapter_refresh_credentials(void *creds) {
     /* Python: auth_req = google.auth.transport.requests.Request(); creds.refresh(auth_req) */
     (void)creds;
 }

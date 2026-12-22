@@ -1,8 +1,8 @@
 #ifndef NOC_W10_KANBANPARS_0B0FBA_H
 #define NOC_W10_KANBANPARS_0B0FBA_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* PoP port of hermes_cli/kanban_parser.py — argparse tree data constructors. */
+/* PoP port of slermes_cli/kanban_parser.py — argparse tree data constructors. */
 /* Returns {"ok":"<canonical decimal>"} or {"err":"<ArgumentTypeError text>"}. */
 json_t *w10_kanbanpars_0b0fba_nonnegative_int(const char *value);
 /* _bulk_ids(verb) -> [["--ids"], {"nargs":"+","help":...}] */

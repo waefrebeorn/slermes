@@ -18,16 +18,16 @@
 #include <sys/types.h>
 #include <time.h>
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_state_db.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_state_db.h"
+#include "slermes_logger.h"
 
 /* ── helpers ───────────────────────────────────────────────────────── */
 
-/* _get_flush_dir: <hermes_home>/pending_messages (0700) */
+/* _get_flush_dir: <slermes_home>/pending_messages (0700) */
 static int get_flush_dir(char *out, size_t out_size) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !home[0]) return -1;
     snprintf(out, out_size, "%s/pending_messages", home);
     if (mkdir(out, 0700) != 0 && errno != EEXIST) return -1;
@@ -142,7 +142,7 @@ int shutdown_flush_pending_to_file(const char *pending_json,
     json_free(pending);
     if (flushed > 0) {
         fsync_directory(flush_dir);
-        hermes_log(LOG_INFO, "shutdown_flush",
+        slermes_log(LOG_INFO, "shutdown_flush",
                    "Flushed %d pending message(s) to %s (reason=%s)",
                    flushed, flush_dir, reason);
     }
@@ -180,16 +180,16 @@ char *shutdown_flush_serialise_value(const char *value_json) {
 /* PoP: shutdown_flush_recover_pending_to_db @ gateway/shutdown_flush.py:recover_pending_to_db */
 int shutdown_flush_recover_pending_to_db(const char *db_path,
                                           int max_files) {
-    /* Read pending-*.json files from <hermes_home>/pending_messages,
+    /* Read pending-*.json files from <slermes_home>/pending_messages,
      * append messages to the state DB, delete flush files on success.
      * Returns number recovered. */
     char flush_dir[1024];
     if (get_flush_dir(flush_dir, sizeof(flush_dir)) != 0) return 0;
 
     /* Open state db if provided, else default */
-    hermes_state_db_t *db = NULL;
+    slermes_state_db_t *db = NULL;
     if (db_path && db_path[0]) {
-        db = hermes_state_db_open(db_path);
+        db = slermes_state_db_open(db_path);
     }
 
     int recovered = 0;
@@ -198,7 +198,7 @@ int shutdown_flush_recover_pending_to_db(const char *db_path,
     /* Scan directory for pending-*.json */
     DIR *dir = opendir(flush_dir);
     if (!dir) {
-        if (db) hermes_state_db_close(db);
+        if (db) slermes_state_db_close(db);
         return 0;
     }
 
@@ -248,7 +248,7 @@ int shutdown_flush_recover_pending_to_db(const char *db_path,
         const char *session_id = data ? json_get_str(data, "session_id", "") : "";
 
         if (!text[0] || !session_key[0] || !session_id[0]) {
-            hermes_log(LOG_WARNING, "shutdown_flush",
+            slermes_log(LOG_WARNING, "shutdown_flush",
                        "Cannot recover structurally invalid pending message from %s; preserved",
                        file_path);
             json_free(payload);
@@ -256,7 +256,7 @@ int shutdown_flush_recover_pending_to_db(const char *db_path,
         }
 
         if (db) {
-            hermes_state_append_message(db, session_id, "user", text,
+            slermes_state_append_message(db, session_id, "user", text,
                                         NULL, NULL, 0);
             recovered++;
             /* Delete flush file on success */
@@ -266,9 +266,9 @@ int shutdown_flush_recover_pending_to_db(const char *db_path,
     }
     closedir(dir);
 
-    if (db) hermes_state_db_close(db);
+    if (db) slermes_state_db_close(db);
     if (recovered > 0) {
-        hermes_log(LOG_INFO, "shutdown_flush",
+        slermes_log(LOG_INFO, "shutdown_flush",
                    "Recovered %d pending message(s) from shutdown flush", recovered);
     }
     return recovered;

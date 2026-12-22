@@ -9,8 +9,8 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
-#include "hermes_state_db.h"
+#include "slermes_json.h"
+#include "slermes_state_db.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -46,7 +46,7 @@ char *cli_normalize_git_bash_path(const char *p);
  * db/session_id model the cli.agent surfaces; persist_disabled models
  * agent._persist_disabled. Idempotent + best-effort; sessions handed off
  * to the gateway are left strictly alone. */
-void cli_flush_one_shot_session_store(hermes_state_db_t *db,
+void cli_flush_one_shot_session_store(slermes_state_db_t *db,
                                       const char *session_id,
                                       bool persist_disabled);
 
@@ -61,14 +61,14 @@ typedef char *(*cli_w4b_run_turn_fn)(void *user, const char *prompt);
 
 /* PoP: cli_run_kanban_goal_loop_q @ cli.py:_run_kanban_goal_loop_q
  * Drive a dispatcher-spawned goal_mode worker through the Ralph-style goal
- * loop (HERMES_KANBAN_TASK / HERMES_KANBAN_RUN_ID env). All errors are
+ * loop (SLERMES_KANBAN_TASK / SLERMES_KANBAN_RUN_ID env). All errors are
  * swallowed — a broken goal loop must never wedge a worker. */
 void cli_run_kanban_goal_loop_q(cli_w4b_run_turn_fn run_turn, void *user,
                                 const char *first_response);
 
 /* PoP: cli_run_state_db_auto_maintenance @ cli.py:run_state_db_auto_maintenance
  * Config-driven state.db auto-maintenance. Never raises. */
-void cli_run_state_db_auto_maintenance(hermes_state_db_t *db);
+void cli_run_state_db_auto_maintenance(slermes_state_db_t *db);
 
 /* PoP: cli_run_checkpoint_auto_maintenance @ cli.py:run_checkpoint_auto_maintenance
  * Config-driven checkpoint auto-prune. delete_orphans intentionally never
@@ -76,7 +76,7 @@ void cli_run_state_db_auto_maintenance(hermes_state_db_t *db);
 void cli_run_checkpoint_auto_maintenance(void);
 
 /* PoP: cli_save_config_value @ cli.py:save_config_value
- * Persist one dotted config key into $HERMES_HOME/config.yaml atomically,
+ * Persist one dotted config key into $SLERMES_HOME/config.yaml atomically,
  * chmod 0600, then run the cron drift warning. Returns true on success. */
 bool cli_save_config_value(const char *key_path, const char *value);
 
@@ -125,7 +125,7 @@ void cli_cleanup_failed_worktree_add(const char *repo_root,
                                      const char *wt_path,
                                      const char *branch_name);
 
-/* prompt_toolkit screen-diff shim types (cli.py:hermes_call_output_screen_diff).
+/* prompt_toolkit screen-diff shim types (cli.py:slermes_call_output_screen_diff).
  * The classic CLI only ever touches `.height` on the paint buffers, so the
  * C shim carries exactly that plus width for size. A negative rc from the
  * wrapped callback models Python's AttributeError/TypeError. */
@@ -141,11 +141,11 @@ typedef int (*cli_w4b_output_screen_diff_fn)(
     void *style_string_has_style, cli_w4b_screen_t size, int previous_width,
     void *user);
 
-/* PoP: cli_hermes_call_output_screen_diff @ cli.py:hermes_call_output_screen_diff
- * Call the wrapped _output_screen_diff with Hermes resize guards: inflate
+/* PoP: cli_slermes_call_output_screen_diff @ cli.py:slermes_call_output_screen_diff
+ * Call the wrapped _output_screen_diff with Slermes resize guards: inflate
  * previous height when the new screen is taller, and retry once with
  * previous_screen=NULL / previous_width=0 on a corrupt paint buffer. */
-int cli_hermes_call_output_screen_diff(
+int cli_slermes_call_output_screen_diff(
     cli_w4b_output_screen_diff_fn orig_osd, void *orig_osd_user,
     void *app, void *output, cli_w4b_screen_t *screen, int current_pos,
     int color_depth, cli_w4b_screen_t *previous_screen, const char *last_style,

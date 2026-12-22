@@ -672,8 +672,8 @@ json_t *prf_adopt_local_flow(json_t *st, const json_t *proc, const char *command
     json_set(session, "host_start_time", hst ? hst : json_null());
     /* session.notify_on_complete = notify_on_complete */
     json_set(session, "notify_on_complete", json_bool(notify_on_complete));
-    /* handed_pgid = getattr(proc, "_hermes_owned_pgid", None) */
-    json_t *hpg = proc ? json_obj_get(proc, "_hermes_owned_pgid") : NULL;
+    /* handed_pgid = getattr(proc, "_slermes_owned_pgid", None) */
+    json_t *hpg = proc ? json_obj_get(proc, "_slermes_owned_pgid") : NULL;
     /* self._take_handoff_group(session, proc) */
     a = json_object(); prf_arg_str(a, "session_id", sid); prf_arg(a, "proc", proc);
     json_free(prf_call(s, "take_handoff_group", a));
@@ -708,7 +708,7 @@ int prf_restore_completions_flow(json_t *st, const prf_seams_t *s, json_t **exc)
     if (hosted) return 0;
     /* self._completions_restored = True */
     json_set(st, "completions_restored", json_bool(true));
-    /* token = set_hermes_home_override(None) */
+    /* token = set_slermes_home_override(None) */
     json_t *a = json_object();   /* value None omitted */
     json_t *token = prf_call(s, "set_home_override", a);
     int ret = 0;
@@ -725,7 +725,7 @@ int prf_restore_completions_flow(json_t *st, const prf_seams_t *s, json_t **exc)
         ret = (rr && rr->type == JSON_NUMBER) ? (int)rr->num_val : 0;
         json_free(rr);
     }
-    /* finally: reset_hermes_home_override(token) */
+    /* finally: reset_slermes_home_override(token) */
     a = json_object(); prf_arg(a, "token", token);
     json_free(prf_call(s, "reset_home_override", a));
     json_free(token);

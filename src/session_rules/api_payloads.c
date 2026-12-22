@@ -1,5 +1,5 @@
 /*
- * api_payloads.c — C port of upstream Hermes session_rules/api_payloads.py.
+ * api_payloads.c — C port of upstream Slermes session_rules/api_payloads.py.
  *
  * PoP: w14_apipayload_e70b8f_data_url_bytes @ session_rules/api_payloads.py:data_url_bytes
  * PoP: w14_apipayload_e70b8f_compacted_api_payload @ session_rules/api_payloads.py:compacted_api_payload
@@ -9,14 +9,14 @@
  */
 #include "noc_w14_apipayload_e70b8f.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define RETAINED "hermes-retained:"
+#define RETAINED "slermes-retained:"
 
 static char *ap_dupstr(const char *s) { return slermes_strdup(s); }
 static const char *ap_jstr(const json_t *v) {

@@ -1,5 +1,5 @@
 /*
- * redact_phone_policy.c — C home for upstream Hermes agent/redact_phone_policy.py.
+ * redact_phone_policy.c — C home for upstream Slermes agent/redact_phone_policy.py.
  *
  * Faithful C11 port of the chat-egress phone-number policy.  The real loader
  * (`load_config_readonly`) and the two downstream redactors are injected by

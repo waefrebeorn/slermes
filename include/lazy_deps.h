@@ -1,5 +1,5 @@
-#ifndef HERMES_LAZY_DEPS_H
-#define HERMES_LAZY_DEPS_H
+#ifndef SLERMES_LAZY_DEPS_H
+#define SLERMES_LAZY_DEPS_H
 
 #include "json.h"
 
@@ -17,4 +17,4 @@ char *lazy_feature_install_command(const char *feature);
 }
 #endif
 
-#endif /* HERMES_LAZY_DEPS_H */
+#endif /* SLERMES_LAZY_DEPS_H */

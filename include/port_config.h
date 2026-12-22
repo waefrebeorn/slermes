@@ -1,4 +1,4 @@
-/* port_config.h -- pure helpers ported from hermes_cli/config.py. */
+/* port_config.h -- pure helpers ported from slermes_cli/config.py. */
 #ifndef PORT_CONFIG_H
 #define PORT_CONFIG_H
 

@@ -1,9 +1,9 @@
 #ifndef PORT_COMPACTION_EVENTS_H
 #define PORT_COMPACTION_EVENTS_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
-/* agent/compaction_events.py — the content-free ``hermes.compaction`` v1
+/* agent/compaction_events.py — the content-free ``slermes.compaction`` v1
  * payload builders. Every function returns a NEW json_t the caller owns
  * (json_free it), matching the Python dicts. Inputs are borrowed.
  *

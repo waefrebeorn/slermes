@@ -1,9 +1,9 @@
 #ifndef NOC_W16_AUTHMODEL_E58B26_H
 #define NOC_W16_AUTHMODEL_E58B26_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream hermes_cli/auth_model_picker.py.
+/* C home for upstream slermes_cli/auth_model_picker.py.
  * Ordering and static chrome constants of the interactive model picker. */
 
 /* _picker_order(model_ids, current_model, None) -> [ordered, sections, start] */

@@ -80,7 +80,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1403,7 +1403,7 @@ static json_t *dcr2_register_child(dcr2_io_t *io, const json_t *in, json_t *st)
         json_t *qf = dcr2_quiet_factory(io, NULL, NULL, 0);
         if (qf) { json_free(osid); json_free(otrans); json_free(orec); return qf; }
         json_t *ga = dcr2_args();
-        dcr2_arg_s(ga, "key", "HERMES_UI_SESSION_ID");
+        dcr2_arg_s(ga, "key", "SLERMES_UI_SESSION_ID");
         dcr2_arg_s(ga, "default", "");
         json_t *env = dcr2_call(io, "get_session_env", ga);
         json_t *exit_raise = NULL;

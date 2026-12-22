@@ -1,6 +1,6 @@
 /*
  * chat_completion_helpers_relay.c -- real C11 port of Relay's chat-completions
- * stream accumulator, upstream Hermes agent/chat_completion_helpers_relay.py.
+ * stream accumulator, upstream Slermes agent/chat_completion_helpers_relay.py.
  *
  * PoP: w20_chatcomple_449db3_observe @ agent/chat_completion_helpers_relay.py:RelayChatAccumulator.observe
  * PoP: w20_chatcomple_449db3_finalize @ agent/chat_completion_helpers_relay.py:RelayChatAccumulator.finalize

@@ -1,11 +1,11 @@
 #ifndef NOC_W18_KANBANRESU_D42CF6_H
 #define NOC_W18_KANBANRESU_D42CF6_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Faithful C11 port of hermes_cli/kanban_resume_guard.py
+/* Faithful C11 port of slermes_cli/kanban_resume_guard.py
  * (gate w18_kanbanresu_d42cf6). `task_value` injects get_session_env(
- * "HERMES_KANBAN_TASK", "") and `mode` selects the classification outcome:
+ * "SLERMES_KANBAN_TASK", "") and `mode` selects the classification outcome:
  *   no_probe | probe_true | probe_false | probe_other | probe_none |
  *   probe_raises | persistence_true | persistence_false | persistence_raises
  * The refused reason uses the deterministic seam t(key, session_id=id)

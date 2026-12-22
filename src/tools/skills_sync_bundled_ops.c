@@ -8,7 +8,7 @@
  * injected as `bundled_names`; the identifier transform itself is pure.
  */
 #include "noc_w18_skillssync_176214.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

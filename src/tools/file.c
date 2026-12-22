@@ -1,13 +1,13 @@
 /*
- * file.c — File I/O tools for Hermes C.
+ * file.c — File I/O tools for Slermes C.
  * Port of Python tools/file_operations.py.
  * Read, write, search files. Path security checks.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
 #include "sandbox.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "file_lint.h"
 #include "file_search.h"
 #include <stdio.h>
@@ -130,7 +130,7 @@ static const char *SCHEMA_WRITE = "{"
         "\"required\":[\"path\"]"
     "}";
 
-/* Port of Python hermes_cli/pty_bridge.py:read(). */
+/* Port of Python slermes_cli/pty_bridge.py:read(). */
 /* ================================================================
  *  Handlers
  * ================================================================ */
@@ -222,9 +222,9 @@ static char *handle_read(const char *args_json) {
 /* Port of Python tools/file_operations.py:write_file_tool(). */
 /* PoP: handle_write @ tools/file_tools.py:write */
 /* PoP: handle_write @ agent/process_bootstrap.py:write */
-/* PoP: handle_write @ hermes_cli/main.py:write */
-/* PoP: handle_write @ hermes_cli/pty_bridge.py:write */
-/* PoP: handle_write @ hermes_cli/win_pty_bridge.py:write */
+/* PoP: handle_write @ slermes_cli/main.py:write */
+/* PoP: handle_write @ slermes_cli/pty_bridge.py:write */
+/* PoP: handle_write @ slermes_cli/win_pty_bridge.py:write */
 /* PoP: handle_write @ todo_tool:write */
 /* superseded by src/tools/file_operations_flow.c fo_write_file (PoP credit moved there; wave13 DUP fix) */
 /* Hand-built JSON could not survive a Windows path: `C:\Users\...` pasted into a string literal makes
@@ -485,7 +485,7 @@ static char *handle_search(const char *args_json) {
     return json_out;
 }
 
-/* Port of Python hermes_cli/write_approval_commands.py:_diff(). */
+/* Port of Python slermes_cli/write_approval_commands.py:_diff(). */
 /* File diff — unified diff between two files */
 /* PoP: handle_diff @ tools/file_tools.py:diff */
 /* PoP: handle_diff @ checkpoint_manager:diff */

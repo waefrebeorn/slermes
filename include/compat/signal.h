@@ -5,8 +5,8 @@
  * <process.h> but not the POSIX kill() that the rest of the code uses.
  * Shadow the real <signal.h> and add the missing prototype.
  */
-#ifndef HERMES_COMPAT_SIGNAL_H
-#define HERMES_COMPAT_SIGNAL_H
+#ifndef SLERMES_COMPAT_SIGNAL_H
+#define SLERMES_COMPAT_SIGNAL_H
 
 #include_next <signal.h>
 
@@ -43,4 +43,4 @@
 #define kill(pid, sig) _kill((int)(pid), (int)(sig))
 #endif /* _WIN32 */
 
-#endif /* HERMES_COMPAT_SIGNAL_H */
+#endif /* SLERMES_COMPAT_SIGNAL_H */

@@ -5,11 +5,11 @@
  * fetching, item parsing, and search; no file-scope state.
  */
 #include "hive.h"
-#include "hermes_core_types.h"
-#include "hermes_fs.h"       /* fs_mkdir_p */   /* HERMES_PATH_MAX */
-#include "hermes_skills_hub.h"
-#include "hermes_http.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_fs.h"       /* fs_mkdir_p */   /* SLERMES_PATH_MAX */
+#include "slermes_skills_hub.h"
+#include "slermes_http.h"
+#include "slermes_json.h"
 #include "hash.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -91,7 +91,7 @@ static bool field_has(const char *field, const char *needle)
 }
 
 /* The catalog keeps its entries in a hive of heap hub_skill_meta_t*, not in a landlocked array
- * (include/hermes_skills_hub.h:80). This walked `cat->count` / `cat->skills[i]`, which cannot
+ * (include/slermes_skills_hub.h:80). This walked `cat->count` / `cat->skills[i]`, which cannot
  * compile against an opaque hive -- it was written against an older layout and, being an orphan,
  * was never compiled. Rewritten on the hive iterator. */
 int search_catalog(const skills_catalog_t *cat, const char *query,
@@ -164,7 +164,7 @@ bool fetch_browsesh_source(skill_source_t *src) {
         if (n > SKILLS_HUB_MAX_SKILLS) n = SKILLS_HUB_MAX_SKILLS;
 
         /* The catalog stores entries as a hive of heap-allocated hub_skill_meta_t* (see
-         * include/hermes_skills_hub.h:80); this indexed the hive as if it were an array. */
+         * include/slermes_skills_hub.h:80); this indexed the hive as if it were an array. */
         if (!src->catalog.skills) src->catalog.skills = hive_new(0);
         for (size_t i = 0; src->catalog.skills && i < n; i++) {
             json_node_t *item = json_get(skills_arr, i);

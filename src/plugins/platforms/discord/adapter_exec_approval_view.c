@@ -9,7 +9,7 @@
  * PoP: w19_adapterexe_bc6b62_footer_key @ plugins/platforms/discord/adapter_exec_approval_view.py:build_exec_approval_view.ExecApprovalView.retire
  * PoP: w19_adapterexe_bc6b62_resolve_outcome @ plugins/platforms/discord/adapter_exec_approval_view.py:build_exec_approval_view.ExecApprovalView._resolve
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_adapterexe_bc6b62.h"
 #include <string.h>
 

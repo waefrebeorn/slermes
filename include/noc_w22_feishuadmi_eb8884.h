@@ -1,7 +1,7 @@
 #ifndef NOC_W22_FEISHUADMI_EB8884_H
 #define NOC_W22_FEISHUADMI_EB8884_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

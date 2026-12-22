@@ -6,15 +6,15 @@
  * with them. No file-scope state.
  */
 #include "setup_wizard_select.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
 #include <time.h>
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 
 /* ── HTTP helpers ──────────────────────────────────────────────── */
@@ -135,10 +135,10 @@ static bool validate_telegram_token(const char *token) {
     const char *home = getenv("HOME");
     if (!home) home = "/home/wubu";
     char env_path[512];
-    snprintf(env_path, sizeof(env_path), "%s/.hermes/.env", home);
-    char hermes_dir[512];
-    snprintf(hermes_dir, sizeof(hermes_dir), "%s/.hermes", home);
-    wiz_ensure_dir(hermes_dir);
+    snprintf(env_path, sizeof(env_path), "%s/.slermes/.env", home);
+    char slermes_dir[512];
+    snprintf(slermes_dir, sizeof(slermes_dir), "%s/.slermes", home);
+    wiz_ensure_dir(slermes_dir);
 
     FILE *fp = fopen(env_path, "a");
     if (!fp) { wiz_err("Cannot write .env"); return; }
@@ -154,7 +154,7 @@ static bool validate_telegram_token(const char *token) {
     printf("  %s2)%s GPT-4o\n", WIZ_YELLOW, WIZ_RESET);
     printf("  %s3)%s DeepSeek V3\n", WIZ_YELLOW, WIZ_RESET);
     printf("  %s4)%s Gemini 2.0 Flash\n", WIZ_YELLOW, WIZ_RESET);
-    printf("  %s5)%s Hermes 3\n", WIZ_YELLOW, WIZ_RESET);
+    printf("  %s5)%s Slermes 3\n", WIZ_YELLOW, WIZ_RESET);
     printf("  %s6)%s Custom\n\n", WIZ_YELLOW, WIZ_RESET);
 
     int choice = prompt_int("Select model", 1, 6, 1);
@@ -163,7 +163,7 @@ static bool validate_telegram_token(const char *token) {
         case 2: snprintf(model_out, model_sz, "openai/gpt-4o"); return;
         case 3: snprintf(model_out, model_sz, "deepseek/deepseek-v3"); return;
         case 4: snprintf(model_out, model_sz, "google/gemini-2.0-flash"); return;
-        case 5: snprintf(model_out, model_sz, "nousresearch/hermes-3"); return;
+        case 5: snprintf(model_out, model_sz, "nousresearch/slermes-3"); return;
         case 6: {
             char c[256];
             prompt_str("Model name", c, sizeof(c), NULL);
@@ -223,7 +223,7 @@ static void setup_telegram_detail(void) {
     const char *home = getenv("HOME");
     if (!home) home = "/home/wubu";
     char env_path[512];
-    snprintf(env_path, sizeof(env_path), "%s/.hermes/.env", home);
+    snprintf(env_path, sizeof(env_path), "%s/.slermes/.env", home);
     FILE *fp = fopen(env_path, "a");
     if (fp) {
         fprintf(fp, "TELEGRAM_BOT_TOKEN=%s\n", token);
@@ -249,7 +249,7 @@ static void setup_slack_detail(void) {
         const char *home = getenv("HOME");
         if (!home) home = "/home/wubu";
         char env_path[512];
-        snprintf(env_path, sizeof(env_path), "%s/.hermes/.env", home);
+        snprintf(env_path, sizeof(env_path), "%s/.slermes/.env", home);
         FILE *fp = fopen(env_path, "a");
         if (fp) {
             fprintf(fp, "SLACK_BOT_TOKEN=%s\n", token);
@@ -276,7 +276,7 @@ static void setup_matrix_detail(void) {
     const char *home = getenv("HOME");
     if (!home) home = "/home/wubu";
     char env_path[512];
-    snprintf(env_path, sizeof(env_path), "%s/.hermes/.env", home);
+    snprintf(env_path, sizeof(env_path), "%s/.slermes/.env", home);
     FILE *fp = fopen(env_path, "a");
     if (fp) {
         fprintf(fp, "MATRIX_HOMESERVER=%s\n", homeserver);
@@ -354,7 +354,7 @@ static void setup_matrix_detail(void) {
                 const char *home = getenv("HOME");
                 if (!home) home = "/home/wubu";
                 char env_path[512];
-                snprintf(env_path, sizeof(env_path), "%s/.hermes/.env", home);
+                snprintf(env_path, sizeof(env_path), "%s/.slermes/.env", home);
                 FILE *fp = fopen(env_path, "a");
                 if (fp) { fprintf(fp, "TAVILY_API_KEY=%s\n", key); fclose(fp); wiz_ok("Tavily key saved"); }
             }
@@ -368,7 +368,7 @@ static void setup_matrix_detail(void) {
                 const char *home = getenv("HOME");
                 if (!home) home = "/home/wubu";
                 char env_path[512];
-                snprintf(env_path, sizeof(env_path), "%s/.hermes/.env", home);
+                snprintf(env_path, sizeof(env_path), "%s/.slermes/.env", home);
                 FILE *fp = fopen(env_path, "a");
                 if (fp) { fprintf(fp, "FIRECRAWL_API_KEY=%s\n", key); fclose(fp); wiz_ok("Firecrawl key saved"); }
             }
@@ -382,7 +382,7 @@ static void setup_matrix_detail(void) {
                 const char *home = getenv("HOME");
                 if (!home) home = "/home/wubu";
                 char env_path[512];
-                snprintf(env_path, sizeof(env_path), "%s/.hermes/.env", home);
+                snprintf(env_path, sizeof(env_path), "%s/.slermes/.env", home);
                 FILE *fp = fopen(env_path, "a");
                 if (fp) { fprintf(fp, "EXA_API_KEY=%s\n", key); fclose(fp); wiz_ok("Exa key saved"); }
             }
@@ -410,7 +410,7 @@ static void setup_matrix_detail(void) {
                 const char *home = getenv("HOME");
                 if (!home) home = "/home/wubu";
                 char env_path[512];
-                snprintf(env_path, sizeof(env_path), "%s/.hermes/.env", home);
+                snprintf(env_path, sizeof(env_path), "%s/.slermes/.env", home);
                 FILE *fp = fopen(env_path, "a");
                 if (fp) { fprintf(fp, "FAL_KEY=%s\n", key); fclose(fp); wiz_ok("Fal.ai key saved"); }
             }
@@ -424,7 +424,7 @@ static void setup_matrix_detail(void) {
                 const char *home = getenv("HOME");
                 if (!home) home = "/home/wubu";
                 char env_path[512];
-                snprintf(env_path, sizeof(env_path), "%s/.hermes/.env", home);
+                snprintf(env_path, sizeof(env_path), "%s/.slermes/.env", home);
                 FILE *fp = fopen(env_path, "a");
                 if (fp) { fprintf(fp, "STABILITY_API_KEY=%s\n", key); fclose(fp); wiz_ok("Stability key saved"); }
             }
@@ -467,7 +467,7 @@ static void setup_matrix_detail(void) {
                 const char *home = getenv("HOME");
                 if (!home) home = "/home/wubu";
                 char env_path[512];
-                snprintf(env_path, sizeof(env_path), "%s/.hermes/.env", home);
+                snprintf(env_path, sizeof(env_path), "%s/.slermes/.env", home);
                 FILE *fp = fopen(env_path, "a");
                 if (fp) { fprintf(fp, "ELEVENLABS_API_KEY=%s\n", key); fclose(fp); wiz_ok("ElevenLabs key saved"); }
             }

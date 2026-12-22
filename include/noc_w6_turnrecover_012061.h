@@ -2,7 +2,7 @@
 #define NOC_W6_TURNRECOVER_012061_H
 #include <stddef.h>
 
-/* C home for upstream Hermes agent/turn_recovery.py (gate w6_turnrecover_012061).
+/* C home for upstream Slermes agent/turn_recovery.py (gate w6_turnrecover_012061).
  * This module is almost entirely in-place agent recovery; the genuinely pure
  * helper _image_error_max_dimension is ported. */
 

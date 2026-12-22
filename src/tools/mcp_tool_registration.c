@@ -1,5 +1,5 @@
 /*
- * mcp_tool_registration.c - C home for upstream Hermes tools/mcp_tool_registration.py.
+ * mcp_tool_registration.c - C home for upstream Slermes tools/mcp_tool_registration.py.
  * PoP: w15_mcptoolre_b8eaf7_normalize_trust @ tools/mcp_tool_registration.py:_normalize_server_trust
  * PoP: w15_mcptoolre_b8eaf7_auth_type @ tools/mcp_tool_registration.py:_auth_type
  *
@@ -7,7 +7,7 @@
  * are injected as JSON; only the documented None/strip/lower/fail-closed rules live
  * here. No registry, transport or lock is touched.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

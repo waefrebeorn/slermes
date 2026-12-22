@@ -5,7 +5,7 @@
  * Public C API for the port of agent/usage_anchor.py (gate w6_usageanchor_c3af05).
  * All exported symbols are usageanchor_-prefixed.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* message_fingerprint(msg) -> 64-char sha256 hex string, or JSON null. */
 json_t *usageanchor_fingerprint(const json_t *msg);

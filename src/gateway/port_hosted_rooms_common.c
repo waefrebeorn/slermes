@@ -23,7 +23,7 @@
 #include <string.h>
 
 #include "../lib/libjson/json.h"
-#include "../lib/libregex/hermes_regex.h"
+#include "../lib/libregex/slermes_regex.h"
 #include <stdio.h>
 #include <ctype.h>
 #include <stdarg.h>

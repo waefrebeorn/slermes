@@ -8,8 +8,8 @@
  * Python tools/registry.py tool_error() and tool_result().
  */
 
-#include "hermes_tool_result.h"
-#include "hermes_json.h"
+#include "slermes_tool_result.h"
+#include "slermes_json.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -254,7 +254,7 @@ static char *build_json(const char *fmt_prefix, const char *message,
 }
 
 /* Port of Python tools/registry.py:tool_error(). */
-/* Port of Python hermes_cli/mcp_config.py:_error(). */
+/* Port of Python slermes_cli/mcp_config.py:_error(). */
 char *tool_error(const char *message, ...)
 {
     if (!message) return strdup("{\"error\":\"unknown error\"}");

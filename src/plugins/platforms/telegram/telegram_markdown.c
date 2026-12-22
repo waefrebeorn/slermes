@@ -1,5 +1,5 @@
 /*
- * telegram_markdown.c - C11 port of upstream Hermes
+ * telegram_markdown.c - C11 port of upstream Slermes
  * plugins/platforms/telegram/telegram_markdown.py.
  *
  * Gates: w31_telegramma_02bbc8_p1 (the MarkdownV2 conversion),

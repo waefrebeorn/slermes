@@ -79,8 +79,8 @@ char *crt_parse_credits_headers(const char *headers_json) {
 
 /* PoP: crt_dev_fixture_credits_state @ agent/credits_tracker.py:dev_fixture_credits_state */
 char *crt_dev_fixture_credits_state(void) {
-    /* Python: HERMES_DEV_CREDITS_FIXTURE or None. */
-    const char *v = getenv("HERMES_DEV_CREDITS_FIXTURE");
+    /* Python: SLERMES_DEV_CREDITS_FIXTURE or None. */
+    const char *v = getenv("SLERMES_DEV_CREDITS_FIXTURE");
     if (v && *v) {
         printf("dev credits fixture applied\n");
         return strdup(v);

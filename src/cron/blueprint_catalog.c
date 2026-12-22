@@ -3,8 +3,8 @@
  * Blueprint form schemas, slash commands, deeplinks, and value templating.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -84,7 +84,7 @@ json_t *blueprint_deeplink(json_t *blueprint, json_t *values) {
     if (!blueprint) return json_string("");
     const char *key = json_get_str(blueprint, "key", "");
     char url[4096];
-    snprintf(url, sizeof(url), "hermes://blueprint/%s", key);
+    snprintf(url, sizeof(url), "slermes://blueprint/%s", key);
     /* Add query params for slot values */
     json_t *slots = json_obj_get(blueprint, "slots");
     int first = 1;

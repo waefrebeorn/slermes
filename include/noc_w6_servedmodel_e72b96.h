@@ -5,7 +5,7 @@
  * Public C API for the port of agent/served_model.py (gate w6_servedmodel_e72b96).
  * All exported symbols are servedmodel_-prefixed.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of served_model_from_headers(headers): first non-empty value among
  * SERVED_MODEL_HEADERS, coerced with str() and .strip(), or JSON null.

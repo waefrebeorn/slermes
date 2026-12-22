@@ -1,5 +1,5 @@
 /*
- * session_automation.c — C port of upstream Hermes gateway/session_automation.py.
+ * session_automation.c — C port of upstream Slermes gateway/session_automation.py.
  *
  * PoP: w13_sessionaut_846c76_identities @ gateway/session_automation.py:_identities
  * PoP: w13_sessionaut_846c76_queued_tick @ gateway/session_automation.py:_queued_tick
@@ -10,7 +10,7 @@
  * adapters and async workers are replaced by JSON seams from the fixture.
  */
 #include "noc_w13_sessionaut_846c76.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

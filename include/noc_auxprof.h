@@ -4,7 +4,7 @@
  * Public C API for the port of agent/auxiliary_profile_gates.py (gate auxprof).
  * All exported symbols are module-prefixed to avoid collisions.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Recursive check for a reasoning wire control in a profile payload. */
 int auxprof_contains_profile_reasoning_fields(const json_t *value);

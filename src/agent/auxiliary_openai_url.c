@@ -1,5 +1,5 @@
 /*
- * auxiliary_openai_url.c — real C11 port of upstream Hermes
+ * auxiliary_openai_url.c — real C11 port of upstream Slermes
  * agent/auxiliary_openai_url.py (gate w13_auxiliaryo_c4a08d).
  *
  * PoP: w13_auxiliaryo_c4a08d_is_dual_surface_anthropic_host @ agent/auxiliary_openai_url.py:_is_dual_surface_anthropic_host

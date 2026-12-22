@@ -1,16 +1,16 @@
 /*
- * skills_hub_official.c — C home for upstream Hermes tools/skills_hub_official.py.
+ * skills_hub_official.c — C home for upstream Slermes tools/skills_hub_official.py.
  * PoP: w12_skillshub_b005d3_strip_prefix @ tools/skills_hub_official.py:_strip_prefix
  * PoP: w12_skillshub_b005d3_clean_rel_parts @ tools/skills_hub_official.py:_clean_rel_parts
  * PoP: w12_skillshub_b005d3_entry_provider @ tools/skills_hub_official.py:_entry_provider
  * PoP: w12_skillshub_b005d3_optional_rel @ tools/skills_hub_official.py:OptionalSkillSource._rel
  * PoP: w12_skillshub_b005d3_upstream_pointer @ tools/skills_hub_official.py:OptionalSkillSource._upstream_pointer_from_frontmatter
- * PoP: w12_skillshub_b005d3_to_meta @ tools/skills_hub_official.py:HermesIndexSource._to_meta
+ * PoP: w12_skillshub_b005d3_to_meta @ tools/skills_hub_official.py:SlermesIndexSource._to_meta
  *
  * Pure identifier/path/frontmatter helpers from the two official sources.
  * GitHub/network fetches and filesystem scans stay in Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -122,7 +122,7 @@ json_t *w12_skillshub_b005d3_upstream_pointer(json_t *fm){
     if(!fm||fm->type!=JSON_OBJECT) return json_null();
     json_t *mb=json_obj_get(fm,"metadata");
     if(!mb||mb->type!=JSON_OBJECT) return json_null();
-    json_t *hm=json_obj_get(mb,"hermes");
+    json_t *hm=json_obj_get(mb,"slermes");
     if(!hm||hm->type!=JSON_OBJECT) return json_null();
     json_t *up=json_obj_get(hm,"upstream");
     if(!up||up->type!=JSON_OBJECT) return json_null();
@@ -157,7 +157,7 @@ json_t *w12_skillshub_b005d3_to_meta(json_t *entry){
     json_t *out=json_object();
     set_default(out,"name",entry,"");
     set_default(out,"description",entry,"");
-    set_default(out,"source",entry,"hermes-index");
+    set_default(out,"source",entry,"slermes-index");
     set_default(out,"identifier",entry,"");
     set_default(out,"trust_level",entry,"community");
     {

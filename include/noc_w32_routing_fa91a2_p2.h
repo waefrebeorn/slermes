@@ -17,7 +17,7 @@
 #define NOC_W32_ROUTING_FA91A2_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

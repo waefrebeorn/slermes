@@ -22,7 +22,7 @@
 #include <ctype.h>
 #include <math.h>
 #include <time.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "port_session_activity.h"
 
 #define ACTIVITY_DESCRIPTION_MAX 120

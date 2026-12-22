@@ -1,5 +1,5 @@
 /*
- * services.c -- real C11 port of the readiness probe of upstream Hermes
+ * services.c -- real C11 port of the readiness probe of upstream Slermes
  * persistence/sqlite/services.py.
  *
  * PoP: w21_services_87bff3_probe @ persistence/sqlite/services.py:probe_state_db
@@ -17,7 +17,7 @@
  * `note_storage_error`'s structural-corruption classification (a DB seam: the
  * caller reports whether the latch took the error).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_services_87bff3.h"
 
 #include <stdio.h>

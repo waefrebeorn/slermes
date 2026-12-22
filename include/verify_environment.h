@@ -1,12 +1,12 @@
-#ifndef HERMES_VERIFY_ENVIRONMENT_H
-#define HERMES_VERIFY_ENVIRONMENT_H
+#ifndef SLERMES_VERIFY_ENVIRONMENT_H
+#define SLERMES_VERIFY_ENVIRONMENT_H
 
 /* Faithful C11 port of agent/verify/environment.py (manifest I/O). */
 
 #include "verify_recipes.h"
 
 /* Path of the verify manifest for the project at `root`:
- * <root>/.hermes/environment.json. Returns NULL on allocation failure. */
+ * <root>/.slermes/environment.json. Returns NULL on allocation failure. */
 char *verify_manifest_path(const char *root);
 
 /* Load the saved recipe from the manifest, tolerating malformed files.
@@ -24,4 +24,4 @@ char *verify_save_manifest(const char *root, const recipe_t *recipe);
  * Returns the recipe (caller frees) or NULL. */
 recipe_t *verify_load_or_detect(const char *root, char *source_out);
 
-#endif /* HERMES_VERIFY_ENVIRONMENT_H */
+#endif /* SLERMES_VERIFY_ENVIRONMENT_H */

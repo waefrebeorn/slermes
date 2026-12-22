@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* C home for upstream Hermes tools/terminal_tool_guards.py (gate w14_terminalto_c154c3).
+/* C home for upstream Slermes tools/terminal_tool_guards.py (gate w14_terminalto_c154c3).
  * Every exported symbol is prefixed with the gate name. All results are freshly
  * allocated json_t values that the caller must free with json_free(). */
 

@@ -1,7 +1,7 @@
 /*
- * port_model_switch.h -- pure helpers ported from hermes_cli/model_switch.py.
+ * port_model_switch.h -- pure helpers ported from slermes_cli/model_switch.py.
  *
- * Model-id extraction, the non-agentic Hermes warning, the opaque-prefix
+ * Model-id extraction, the non-agentic Slermes warning, the opaque-prefix
  * display normaliser, and the version/suffix sort key used to rank alias
  * candidates. Nothing here touches config, network or the filesystem.
  */
@@ -32,17 +32,17 @@ json_t *ms_declared_model_ids(const json_t *value);
 int ms_entry_models_discovered(const json_t *entry);
 
 /* _models_config_is_allowlist -- an intentional ID allowlist, never a
- * per-model metadata mapping and never a Hermes-persisted catalog. */
+ * per-model metadata mapping and never a Slermes-persisted catalog. */
 int ms_models_config_is_allowlist(const json_t *value, int discovered);
 
 /* format_model_for_display -- strips the opaque proxy prefix (display only). */
 char *ms_format_model_for_display(const char *model_name);
 
-/* is_nous_hermes_non_agentic -- real Nous Hermes 3/4 chat families only. */
-int ms_is_nous_hermes_non_agentic(const char *model_name);
+/* is_nous_slermes_non_agentic -- real Nous Slermes 3/4 chat families only. */
+int ms_is_nous_slermes_non_agentic(const char *model_name);
 
-/* _check_hermes_model_warning -- the warning string, or "". */
-const char *ms_check_hermes_model_warning(const char *model_name);
+/* _check_slermes_model_warning -- the warning string, or "". */
+const char *ms_check_slermes_model_warning(const char *model_name);
 
 /* _split_version_suffix -- "v2.5-pro" -> ([2.5], "pro"); "-omni" -> ([], "omni").
  * `nums` receives up to `cap` components; `suffix` is the trailing buffer. */

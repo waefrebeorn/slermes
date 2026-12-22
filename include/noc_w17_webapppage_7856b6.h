@@ -1,9 +1,9 @@
 #ifndef NOC_W17_WEBAPPPAGE_7856B6_H
 #define NOC_W17_WEBAPPPAGE_7856B6_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream hermes_cli/webapp_page_policy.py (CSP for the
+/* C home for upstream slermes_cli/webapp_page_policy.py (CSP for the
  * browser-hosted Desktop). Pure HTML script-hash + header policy helpers. */
 
 /* The live module's _ScriptHashes(html).hashes, as JSON array of the

@@ -1,5 +1,5 @@
 /*
- * sdk_transform_bypass.c — C port of upstream Hermes agent/sdk_transform_bypass.py.
+ * sdk_transform_bypass.c — C port of upstream Slermes agent/sdk_transform_bypass.py.
  *
  * PoP: w13_sdktransfo_241aa3_is_plain_json_data @ agent/sdk_transform_bypass.py:_is_plain_json_data
  * PoP: w13_sdktransfo_241aa3_bypass @ agent/sdk_transform_bypass.py:bypass_sdk_request_transform
@@ -11,7 +11,7 @@
  * gate is likewise injected as `is_openai`.
  */
 #include "noc_w13_sdktransfo_241aa3.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <string.h>
 

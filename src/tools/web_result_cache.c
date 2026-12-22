@@ -7,8 +7,8 @@
 #include <stdint.h>
 #include <math.h>
 #include <ctype.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── tools/web_result_cache.py: 15 missing functions ── */
 

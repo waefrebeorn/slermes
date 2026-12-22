@@ -1,5 +1,5 @@
 /*
- * telegram_addressing.c — C11 port of upstream Hermes plugins/platforms/telegram/telegram_addressing.py
+ * telegram_addressing.c — C11 port of upstream Slermes plugins/platforms/telegram/telegram_addressing.py
  * (gate w26_telegramad_942de7).
  * STATUS: PORTED — behavior verified by tests/oracle_w26_telegramad_942de7.py.
  * PoP: w26_telegramad_942de7_utf16_offsets @ plugins/platforms/telegram/telegram_addressing.py:_utf16_to_str_offsets

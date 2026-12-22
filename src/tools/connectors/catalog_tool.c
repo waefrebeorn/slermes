@@ -1,5 +1,5 @@
 /*
- * catalog_tool.c — C home for upstream Hermes tools/connectors/catalog_tool.py.
+ * catalog_tool.c — C home for upstream Slermes tools/connectors/catalog_tool.py.
  * Gate w26_catalogtoo_5874af.
  *
  * PoP: w26_catalogtoo_5874af_check_args @ tools/connectors/catalog_tool.py:_check_args

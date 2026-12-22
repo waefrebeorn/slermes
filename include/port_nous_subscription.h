@@ -1,6 +1,6 @@
 /*
  * port_nous_subscription.h -- pure feature-gate helpers ported from
- * hermes_cli/nous_subscription.py.
+ * slermes_cli/nous_subscription.py.
  *
  * The account lookup, managed-tool-gateway calls and config writes that need a
  * live login stay in Python.
@@ -9,7 +9,7 @@
 #define PORT_NOUS_SUBSCRIPTION_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* nous_subscription.py:_norm -- str(value or default).strip().lower().
  * Python TRUTHINESS, not a NULL check: 0, 0.0, "" and false all use the

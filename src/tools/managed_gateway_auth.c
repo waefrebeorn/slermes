@@ -1,5 +1,5 @@
 /*
- * managed_gateway_auth.c — C port of upstream Hermes tools/managed_gateway_auth.py.
+ * managed_gateway_auth.c — C port of upstream Slermes tools/managed_gateway_auth.py.
  *
  * PoP: w14_managedgat_6ff729_connector_gateway_origin @ tools/managed_gateway_auth.py:connector_gateway_origin
  * PoP: w14_managedgat_6ff729_is_managed @ tools/managed_gateway_auth.py:is_managed_nous_gateway_url
@@ -11,7 +11,7 @@
  * and token stands in for read_nous_access_token().
  */
 #include "noc_w14_managedgat_6ff729.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -130,6 +130,6 @@ struct json_t *w14_managedgat_6ff729_auth_headers(const char *url, const char *t
     if (!headers) return NULL;
     snprintf(bearer, sizeof bearer, "Bearer %s", token_buf);
     json_set(headers, "Authorization", json_string(bearer));
-    json_set(headers, "User-Agent", json_string("hermes-test/1.0"));
+    json_set(headers, "User-Agent", json_string("slermes-test/1.0"));
     return headers;
 }

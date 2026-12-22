@@ -1,6 +1,6 @@
 /*
  * noc_w25_webhostter_aa608d.h - C surface for upstream
- * hermes_cli/web_host_terminal_ssh.py (gate w25_webhostter_aa608d).
+ * slermes_cli/web_host_terminal_ssh.py (gate w25_webhostter_aa608d).
  *
  * A Webapp SSH terminal belongs to the saved connection, not to a remote
  * ``serve`` HTTP endpoint: the shell rides the same SSH master as native
@@ -13,7 +13,7 @@
 #define NOC_W25_WEBHOSTTER_AA608D_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

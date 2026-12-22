@@ -5,7 +5,7 @@
  * from local skills, the sync-plane wire contract (push objects + CAS a ref,
  * pull the owner's HEAD, three-way merge on a 409), driven by skill_manage's
  * debounced push hook, the curator's periodic pull hook, and the
- * `hermes sync status|pull|push|now` CLI.
+ * `slermes sync status|pull|push|now` CLI.
  *
  * Cluster 1 (this file): manifest serialization, content addressing,
  * identity/access-gate, sync-plane URL + feature-knob resolution, and local
@@ -18,7 +18,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "port_skills_sync_client.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_home.h"
 #include "crypto.h"
 #include "yaml.h"
@@ -362,11 +362,11 @@ bool skills_sync_dev_gate_open(void) {
 
 /* ── resolve_sync_base_url (L307) ─────────────────────────────────────── */
 
-/* Resolve the sync-plane base URL. Order: HERMES_SYNC_BASE_URL env bridge ->
+/* Resolve the sync-plane base URL. Order: SLERMES_SYNC_BASE_URL env bridge ->
  * config.yaml sync.base_url -> production plane. Returns malloc'd base
  * without trailing slash, or NULL. */
 char *skills_sync_resolve_base_url(void) {
-    const char *env = getenv("HERMES_SYNC_BASE_URL");
+    const char *env = getenv("SLERMES_SYNC_BASE_URL");
     if (env && env[0]) {
         /* trim + strip trailing slash */
         char *out = strdup(env);
@@ -502,17 +502,17 @@ static bool ssc_sync_config_bool(const char *env_var, const char *config_key,
 
 /* PoP: skills_sync_feature_enabled @ tools/skills_sync_client.py:sync_feature_enabled */
 bool skills_sync_feature_enabled(void) {
-    return sync_config_bool("HERMES_SYNC_ENABLED", "enabled", false);
+    return sync_config_bool("SLERMES_SYNC_ENABLED", "enabled", false);
 }
 
 /* PoP: skills_sync_org_auto_propose @ tools/skills_sync_client.py:sync_org_auto_propose */
 bool skills_sync_org_auto_propose(void) {
-    return sync_config_bool("HERMES_SYNC_ORG_AUTO_PROPOSE", "org_auto_propose", false);
+    return sync_config_bool("SLERMES_SYNC_ORG_AUTO_PROPOSE", "org_auto_propose", false);
 }
 
 /* PoP: skills_sync_default_opt_in @ tools/skills_sync_client.py:sync_default_opt_in */
 bool skills_sync_default_opt_in(void) {
-    return sync_config_bool("HERMES_SYNC_DEFAULT_OPT_IN", "default_opt_in", false);
+    return sync_config_bool("SLERMES_SYNC_DEFAULT_OPT_IN", "default_opt_in", false);
 }
 
 /* ── _skills_dir (L446) ───────────────────────────────────────────────── */
@@ -1100,7 +1100,7 @@ char *ssc_stable_device_id(void) {
     }
 
     /* env seeds FIRST-USE value only */
-    const char *env_name = getenv("HERMES_SYNC_DEVICE_NAME");
+    const char *env_name = getenv("SLERMES_SYNC_DEVICE_NAME");
     char *val = NULL;
     if (env_name && env_name[0]) {
         val = strdup(env_name);
@@ -1487,7 +1487,7 @@ const ssc_object_t *ssc_object_next(const ssc_object_t *o) { return o ? o->next 
  * ═══════════════════════════════════════════════════════════════════════ */
 
 /* skill_usage backend: find a skill's directory under the skills root. */
-extern char *su_find_skill_dir(const char *hermes_home, const char *name);
+extern char *su_find_skill_dir(const char *slermes_home, const char *name);
 
 /* ── sync state path helpers (L946-951) ────────────────────────────── */
 
@@ -2308,7 +2308,7 @@ json_t *ssc_resolve_push_conflict(ssc_sync_client_t *client,
         char msg[1024];
         snprintf(msg, sizeof(msg),
                  "%zu skill(s) changed on both sides; wrote %s. "
-                 "Resolve out-of-band (hermes sync / NAS UI).",
+                 "Resolve out-of-band (slermes sync / NAS UI).",
                  json_len(overlaps), conflict_ref);
         json_set(result, "message", json_string(msg));
         free(device);
@@ -3417,7 +3417,7 @@ json_t *ssc_maybe_pull_skills(void) {
 
 /* ── sync_status (L1650) ────────────────────────────────────────────── */
 
-/* Return a status snapshot for `hermes sync status`. Never raises. */
+/* Return a status snapshot for `slermes sync status`. Never raises. */
 /* PoP: ssc_sync_status @ tools/skills_sync_client.py:sync_status */
 json_t *ssc_sync_status(void) {
     json_t *status = json_object();

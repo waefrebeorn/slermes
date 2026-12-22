@@ -18,7 +18,7 @@
  */
 #include "noc_jobstime.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdlib.h>

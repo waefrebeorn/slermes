@@ -1,15 +1,15 @@
 /*
- * permissions.c — ACP permission bridging for Hermes C.
+ * permissions.c — ACP permission bridging for Slermes C.
  *
  * Bridges ACP permission requests (terminal command approvals) to
- * Hermes' existing approval system. Mirrors Python's
+ * Slermes' existing approval system. Mirrors Python's
  * acp_adapter/permissions.py.
  */
 
 /* PoP: ACP permissions (port of acp_adapter) */
 
 #include "acp/permissions.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -121,32 +121,32 @@ json_node_t *acp_build_permission_tool_call(const char *command, const char *des
  *  Outcome Mapping
  * ================================================================ */
 
-/* Maps ACP permission option ids to Hermes approval result strings */
-static const char *option_id_to_hermes(const char *option_id) {
-    if (!option_id) return ACP_HERMES_DENY;
-    if (strcmp(option_id, "allow_once") == 0)   return ACP_HERMES_APPROVE_ONCE;
-    if (strcmp(option_id, "allow_session") == 0) return ACP_HERMES_APPROVE_SESSION;
-    if (strcmp(option_id, "allow_always") == 0)  return ACP_HERMES_APPROVE_ALWAYS;
-    if (strcmp(option_id, "deny") == 0)          return ACP_HERMES_DENY;
-    if (strcmp(option_id, "deny_always") == 0)   return ACP_HERMES_DENY;
-    return ACP_HERMES_DENY;  /* Unknown option — deny by default */
+/* Maps ACP permission option ids to Slermes approval result strings */
+static const char *option_id_to_slermes(const char *option_id) {
+    if (!option_id) return ACP_SLERMES_DENY;
+    if (strcmp(option_id, "allow_once") == 0)   return ACP_SLERMES_APPROVE_ONCE;
+    if (strcmp(option_id, "allow_session") == 0) return ACP_SLERMES_APPROVE_SESSION;
+    if (strcmp(option_id, "allow_always") == 0)  return ACP_SLERMES_APPROVE_ALWAYS;
+    if (strcmp(option_id, "deny") == 0)          return ACP_SLERMES_DENY;
+    if (strcmp(option_id, "deny_always") == 0)   return ACP_SLERMES_DENY;
+    return ACP_SLERMES_DENY;  /* Unknown option — deny by default */
 }
 
-const char *acp_map_outcome_to_hermes(const char *option_id, const char *allowed_option_ids_str) {
+const char *acp_map_outcome_to_slermes(const char *option_id, const char *allowed_option_ids_str) {
     if (!option_id || !allowed_option_ids_str)
-        return ACP_HERMES_DENY;
+        return ACP_SLERMES_DENY;
 
     /* Check if option_id is in allowed list */
     const char *found = strstr(allowed_option_ids_str, option_id);
     if (!found)
-        return ACP_HERMES_DENY;  /* Unknown option — deny */
+        return ACP_SLERMES_DENY;  /* Unknown option — deny */
 
     /* Verify it's a complete word match (not substring) */
     if (found != allowed_option_ids_str && *(found - 1) != ',')
-        return ACP_HERMES_DENY;
+        return ACP_SLERMES_DENY;
     size_t id_len = strlen(option_id);
     if (found[id_len] != '\0' && found[id_len] != ',')
-        return ACP_HERMES_DENY;
+        return ACP_SLERMES_DENY;
 
-    return option_id_to_hermes(option_id);
+    return option_id_to_slermes(option_id);
 }

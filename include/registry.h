@@ -1,7 +1,7 @@
 /*
  * registry.h — Public API for the tool registry.
  *
- * Faithful extraction from the monolithic hermes.h god header (the
+ * Faithful extraction from the monolithic slermes.h god header (the
  * god-header-elimination pass). The registry owns tool registration,
  * discovery, toolset availability, per-tool timeouts, and wildcard
  * matching. This header is the module's single source of truth so that
@@ -19,7 +19,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "hermes_core_types.h"   /* tool_t, tool_registry_t */
+#include "slermes_core_types.h"   /* tool_t, tool_registry_t */
 
 #ifdef __cplusplus
 extern "C" {

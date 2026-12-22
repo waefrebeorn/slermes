@@ -20,7 +20,7 @@
  * MIT License — Slermes Fork
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>

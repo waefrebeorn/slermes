@@ -105,7 +105,7 @@
  *   expanduser                   os.path.expanduser(raw)
  *   abspath                      os.path.abspath(path)
  *   isdir                        os.path.isdir(path)
- *   get_hermes_home              get_hermes_home() -> path string
+ *   get_slermes_home              get_slermes_home() -> path string
  *   path_resolve                 Path(p).resolve() -> path string (monkeypatched
  *                                live so it never hits the real filesystem)
  *   event_wait                   failed_ready.wait(timeout=30.0)
@@ -114,25 +114,25 @@
  *                                inside _cfgset_guarded
  *   is_key_managed               managed_scope.is_key_managed(key_path)
  *   managed_config_keys          managed_scope.managed_config_keys()
- *   managed_source               hermes_cli.config._managed_source("config.yaml")
- *   read_user_config_raw         hermes_cli.config.read_user_config_raw()
- *   model_selection_config_updates hermes_cli.model_switch.model_selection_config_updates(result, model)
- *   resolve_persist_behavior     hermes_cli.model_switch.resolve_persist_behavior(
+ *   managed_source               slermes_cli.config._managed_source("config.yaml")
+ *   read_user_config_raw         slermes_cli.config.read_user_config_raw()
+ *   model_selection_config_updates slermes_cli.model_switch.model_selection_config_updates(result, model)
+ *   resolve_persist_behavior     slermes_cli.model_switch.resolve_persist_behavior(
  *                                is_global, is_session, is_once=, explicit_provider=)
- *   parse_model_switch_args      hermes_cli.model_switch.parse_model_switch_args(value)
+ *   parse_model_switch_args      slermes_cli.model_switch.parse_model_switch_args(value)
  *                                -> parsed attribute double
- *   parse_reasoning_effort       hermes_constants.parse_reasoning_effort(raw)
- *   supports_file_tooling        hermes_cli.config_backend.supports_file_tooling()
+ *   parse_reasoning_effort       slermes_constants.parse_reasoning_effort(raw)
+ *   supports_file_tooling        slermes_cli.config_backend.supports_file_tooling()
  *   service_tier_word            agent.fast_mode.service_tier_word(tier)
- *   resolve_fast_mode_overrides  hermes_cli.models.resolve_fast_mode_overrides(
+ *   resolve_fast_mode_overrides  slermes_cli.models.resolve_fast_mode_overrides(
  *                                model, provider=, base_url=, tier=)
  *   ultrafast_offered            agent.codex_service_tiers.ultrafast_offered(
  *                                model, provider=, base_url=, access_token=)
  *   normalize_approval_mode      tools.approval_context._normalize_approval_mode(mode)
- *   resolve_focus_arg            hermes_cli.focus_view.resolve_focus_arg(arg, current)
+ *   resolve_focus_arg            slermes_cli.focus_view.resolve_focus_arg(arg, current)
  *                                -> [action, target]
- *   normalize_tool_progress_mode hermes_cli.focus_view.normalize_tool_progress_mode(mode)
- *   persist_personality          hermes_cli.personality.persist_personality(pname)
+ *   normalize_tool_progress_mode slermes_cli.focus_view.normalize_tool_progress_mode(mode)
+ *   persist_personality          slermes_cli.personality.persist_personality(pname)
  *
  * Representation contract (shared with tests/oracle_tui_methods_settings_flow.py):
  * - NULL json_t* == Python None; a JSON_NULL node is a real null VALUE.
@@ -154,7 +154,7 @@
  *   attribute is present (the double class name never leaks into a message).
  * - agent_ready is an Event marker {"id": ...}; wait/is_set are seams. Identity
  *   (session.get("agent_ready") is failed_ready) is modeled by id equality.
- * - _hermes_home is injected via args.hermes_home (absolute POSIX path); the
+ * - _slermes_home is injected via args.slermes_home (absolute POSIX path); the
  *   oracle drives it as a Path so str() stays POSIX. Path.resolve is a seam.
  * - Tuples project to lists; sets to sorted lists (membership-only sets stay
  *   sets); integral floats to ints; Paths to POSIX strings. Fixture numbers are
@@ -175,7 +175,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1256,7 +1256,7 @@ static const char *const TSET_STATIC_TIERS[] = {"priority", "ultrafast", NULL};
 static const char *const TSET_SESSION_SCOPED_KEYS[] = {"model", "fast", "yolo", "reasoning", NULL};
 
 #define TSET_AGENT_STILL_STARTING \
-    "Hermes is still starting this session (loading tools), so this command could not run yet. " \
+    "Slermes is still starting this session (loading tools), so this command could not run yet. " \
     "Wait for the status bar to show ready and try again."
 
 /* _MOUSE_TRACKING_ALIASES.get(word) -> fresh string node or NULL. */
@@ -1978,15 +1978,15 @@ static json_t *tset_set_cwd(tset_ctx_t *ctx, const json_t *args) {
     free(raw);
     json_t *wr = tset_write_config_key(ctx, "terminal.cwd", cwd);
     if (wr) { json_free(cwd); return wr; }
-    /* Path(get_hermes_home()).resolve() == Path(_hermes_home).resolve() */
-    json_t *gh = tset_call(ctx, "get_hermes_home", tset_args0());
+    /* Path(get_slermes_home()).resolve() == Path(_slermes_home).resolve() */
+    json_t *gh = tset_call(ctx, "get_slermes_home", tset_args0());
     if (tset_is_raise(gh)) { json_free(cwd); return gh; }
     json_t *r1a = tset_args0();
     tset_aset(r1a, "path", gh);
     json_t *r1 = tset_call(ctx, "path_resolve", r1a);
     json_free(gh);
     if (tset_is_raise(r1)) { json_free(cwd); return r1; }
-    const char *hh = json_get_str(args, "hermes_home", "/h/launch");
+    const char *hh = json_get_str(args, "slermes_home", "/h/launch");
     json_t *r2a = tset_args0();
     tset_asets(r2a, "path", hh);
     json_t *r2 = tset_call(ctx, "path_resolve", r2a);
@@ -2110,7 +2110,7 @@ static json_t *tset_set_yolo_body(tset_ctx_t *ctx, const json_t *args) {
         if (ei) { json_free(enable); free(scope); free(raw); return ei; }
     } else {
         json_t *ega = tset_args0();
-        tset_asets(ega, "key", "HERMES_YOLO_MODE");
+        tset_asets(ega, "key", "SLERMES_YOLO_MODE");
         json_t *ev = tset_call(ctx, "environ_get", ega);
         if (tset_is_raise(ev)) { free(scope); free(raw); return ev; }
         json_t *ita = tset_args0();
@@ -2125,12 +2125,12 @@ static json_t *tset_set_yolo_body(tset_ctx_t *ctx, const json_t *args) {
         json_t *er = NULL;
         if (tset_truthy(enable)) {
             json_t *esa = tset_args0();
-            tset_asets(esa, "key", "HERMES_YOLO_MODE");
+            tset_asets(esa, "key", "SLERMES_YOLO_MODE");
             tset_asets(esa, "value", "1");
             er = tset_call(ctx, "environ_set", esa);
         } else {
             json_t *epa = tset_args0();
-            tset_asets(epa, "key", "HERMES_YOLO_MODE");
+            tset_asets(epa, "key", "SLERMES_YOLO_MODE");
             er = tset_call(ctx, "environ_pop", epa);
         }
         if (tset_is_raise(er)) { json_free(enable); free(scope); free(raw); return er; }

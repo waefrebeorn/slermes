@@ -7,12 +7,12 @@
  *
  * The memory manager (memory_init / memory_storage_*_init) stays in memory.c.
  * Shared helpers memory_entry_expired / memory_entry_from_json are declared
- * in hermes_memory.h (non-static) so both translation units can use them.
+ * in slermes_memory.h (non-static) so both translation units can use them.
  */
 
-#include "hermes_memory.h"
-#include "hermes_json.h"
-#include "hermes_db.h"
+#include "slermes_memory.h"
+#include "slermes_json.h"
+#include "slermes_db.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,5 +1,5 @@
 /*
- * methods_groups.c — C port of upstream Hermes tui_gateway/methods_groups.py.
+ * methods_groups.c — C port of upstream Slermes tui_gateway/methods_groups.py.
  *
  * PoP: w14_methodsgro_0e3f84_grant_expiry @ tui_gateway/methods_groups.py:_grant_expiry
  * PoP: w14_methodsgro_0e3f84_include_disbanded @ tui_gateway/methods_groups.py:_include_disbanded
@@ -7,7 +7,7 @@
  * PoP: w14_methodsgro_0e3f84_long_handlers @ tui_gateway/methods_groups.py:LONG_HANDLERS
  */
 #include "noc_w14_methodsgro_0e3f84.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

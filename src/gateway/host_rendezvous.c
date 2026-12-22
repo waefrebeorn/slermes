@@ -1,12 +1,12 @@
 /*
- * host_rendezvous.c — C home for upstream Hermes gateway/host_rendezvous.py.
+ * host_rendezvous.c — C home for upstream Slermes gateway/host_rendezvous.py.
  *
  * PoP: w9_hostrendezv_37dd94_describe @ gateway/host_rendezvous.py:HostRecord.from_json+describe
  * PoP: w9_hostrendezv_37dd94_dial @ gateway/host_rendezvous.py:HostRecord.from_json+dial_host
  * PoP: w9_hostrendezv_37dd94_validated_role @ gateway/host_rendezvous.py:_validated_role
  * PoP: w9_hostrendezv_37dd94_from_json_ok @ gateway/host_rendezvous.py:HostRecord.from_json
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

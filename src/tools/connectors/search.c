@@ -1,6 +1,6 @@
 /*
  * search.c -- real C11 port of the connector leg of tool search of upstream
- * Hermes tools/connectors/search.py.
+ * Slermes tools/connectors/search.py.
  *
  * PoP: w21_search_eff38d_format_name @ tools/connectors/gateway/names.py:format_connector_name
  * PoP: w21_search_eff38d_vendor_candidates @ tools/connectors/gateway/names.py:vendor_slug_candidates
@@ -15,7 +15,7 @@
  * scripted (failure, payload); the BM25 `_tokens` of a catalog entry stay
  * upstream with tools.tool_search_catalog._tokenize.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_search_eff38d.h"
 

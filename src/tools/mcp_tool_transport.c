@@ -1,5 +1,5 @@
 /*
- * mcp_tool_transport.c — C home for upstream Hermes tools/mcp_tool_transport.py.
+ * mcp_tool_transport.c — C home for upstream Slermes tools/mcp_tool_transport.py.
  * PoP: w11_mcptooltr_2238d8_content_type_base @ tools/mcp_tool_transport.py:_content_type_base
  * PoP: w11_mcptooltr_2238d8_is_2xx @ tools/mcp_tool_transport.py:_is_2xx
  * PoP: w11_mcptooltr_2238d8_present @ tools/mcp_tool_transport.py:_present
@@ -8,7 +8,7 @@
  * stays in Python. These three are the deterministic seams the preflight and
  * client-construction paths share.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

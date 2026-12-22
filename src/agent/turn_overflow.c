@@ -1,5 +1,5 @@
 /*
- * turn_overflow.c — C home for upstream Hermes agent/turn_overflow.py.
+ * turn_overflow.c — C home for upstream Slermes agent/turn_overflow.py.
  * Ported behavior: the pure output-cap clamp in _clamp_output_cap. The rest of
  * the recovery handlers mutate the agent / serialize messages / sleep and stay
  * in Python.

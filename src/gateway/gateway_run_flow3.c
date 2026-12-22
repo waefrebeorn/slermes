@@ -21,7 +21,7 @@
  * RuntimeError raise spec for an unscripted seam.
  *
  * Seam name table (name -> live call):
- *   sanitize_telegram_name        hermes_cli.commands_platforms._sanitize_telegram_name(group1)
+ *   sanitize_telegram_name        slermes_cli.commands_platforms._sanitize_telegram_name(group1)
  *   worker_done.wait              worker_done.wait(max(0.01, poll_interval))
  *   time.monotonic                time.monotonic()
  *   awake_idle.measure            AwakeIdleMeter().measure(seconds)
@@ -34,8 +34,8 @@
  *   build_channel_directory       gateway.channel_directory.build_channel_directory(adapters)
  *   safe_schedule_threadsafe      agent.async_utils.safe_schedule_threadsafe(coro, loop, logger=, log_message=)
  *   fut.result                    fut.result(timeout=30)
- *   run_idle_jobs                 hermes_cli.plugins_idle_tasks.run_idle_jobs(idle_for_seconds=, on_summary=, fence=)
- *   load_config                   hermes_cli.config.load_config()
+ *   run_idle_jobs                 slermes_cli.plugins_idle_tasks.run_idle_jobs(idle_for_seconds=, on_summary=, fence=)
+ *   load_config                   slermes_cli.config.load_config()
  *   profile_scope                 persistence_assembly.profile_scope()
  *   open_persistence              persistence_assembly.open_persistence(scope, eager=True)
  *   open_store_admin              persistence_assembly.open_store_admin(scope, read_only=False)
@@ -57,10 +57,10 @@
  *   check                         the callback driven inside _under_authorization_profile
  *   asyncio.get_running_loop      asyncio.get_running_loop()
  *   _get_or_create_pool           claimed sibling GatewayRunner._get_or_create_pool(self, attr, make_pool)
- *   ThreadPoolExecutor            concurrent.futures.ThreadPoolExecutor(max_workers=4, thread_name_prefix="hermes-gateway-hk")
+ *   ThreadPoolExecutor            concurrent.futures.ThreadPoolExecutor(max_workers=4, thread_name_prefix="slermes-gateway-hk")
  *   copy_context                  contextvars.copy_context()
  *   loop.run_in_executor          loop.run_in_executor(executor, ctx.run, func, *args)
- *   MIGRATE_COMMAND               from hermes_cli.gateway_migrate import MIGRATE_COMMAND
+ *   MIGRATE_COMMAND               from slermes_cli.gateway_migrate import MIGRATE_COMMAND
  *
  * Modeling notes (differential oracle tests/oracle_gateway_run_flow3.py):
  *  - Callable markers: a JSON string "cls:<Name>" / "fn:<Name>" models a
@@ -304,7 +304,7 @@ json_t *gr3_telegramize_command_mentions(const json_t *platform, const char *tex
     if (!is_tg) return json_string(text);
     if (import_fail)
         return gr3_raise("ModuleNotFoundError",
-            "import of hermes_cli.commands_platforms halted; None in sys.modules");
+            "import of slermes_cli.commands_platforms halted; None in sys.modules");
     size_t n = strlen(text);
     size_t cap = n + 64;
     char *out = malloc(cap);
@@ -762,7 +762,7 @@ json_t *gr3_housekeeping_deferred_fts_retry(const gr3_seams_t *s) {
 json_t *gr3_start_gateway_make_restart_signal_handler(const json_t *runner,
                                                       const gr3_seams_t *s) {
     json_t *lr = gr3_log(s, "info",
-        "SIGUSR1 received (systemctl reload / hermes gateway restart): performing a graceful "
+        "SIGUSR1 received (systemctl reload / slermes gateway restart): performing a graceful "
         "gateway restart \xe2\x80\x94 drain active turns, exit, supervisor relaunches. Not an in-process "
         "config reload.", NULL);
     if (gr3_raised(lr)) return lr;
@@ -915,7 +915,7 @@ json_t *gr3_get_housekeeping_executor(const json_t *runner, const gr3_seams_t *s
         json_free(r);
         json_t *ca = gr3_args();
         gr3_n(ca, "max_workers", 4);
-        gr3_s(ca, "thread_name_prefix", "hermes-gateway-hk");
+        gr3_s(ca, "thread_name_prefix", "slermes-gateway-hk");
         return gr3_call(s, "ThreadPoolExecutor", ca);
     }
     return r;
@@ -944,7 +944,7 @@ json_t *gr3_run_housekeeping_in_executor(const json_t *runner, const char *func,
 }
 
 /* PoP: gr3_migrate_command @ gateway/run.py:_migrate_command */
-/* Live: `from hermes_cli.gateway_migrate import MIGRATE_COMMAND; return
+/* Live: `from slermes_cli.gateway_migrate import MIGRATE_COMMAND; return
  * MIGRATE_COMMAND`. The in-function import is the only I/O; it enters as the
  * MIGRATE_COMMAND seam. Its result is returned verbatim (value or raise spec,
  * including BaseException kinds which pass through every caller). */

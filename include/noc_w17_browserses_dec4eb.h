@@ -1,9 +1,9 @@
 #ifndef NOC_W17_BROWSERSES_DEC4EB_H
 #define NOC_W17_BROWSERSES_DEC4EB_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes tools/browser_session_sandbox.py.
+/* C home for upstream Slermes tools/browser_session_sandbox.py.
  * Pure devtools-endpoint parsing + launcher-key formatting and constants. */
 
 /* _shared_key with the env object's id() injected explicitly: "sandbox:<hex>:<udd>". */

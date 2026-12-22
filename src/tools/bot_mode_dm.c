@@ -27,7 +27,7 @@ static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_t
 #include <sys/select.h>
 #include <sys/stat.h>
 #include "bot_relay.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "bot_mode_probe.h"
 #include "bot_mode_dm.h"
 
@@ -191,7 +191,7 @@ json_t *message_agent_tool_schema(void)
     json_set(target_p, "type", json_string("string"));
     json_set(target_p, "description", json_string(
         "Who to message: a teammate profile name from your roster "
-        "('researcher', 'hermes' for the default agent), or "
+        "('researcher', 'slermes' for the default agent), or "
         "'<peer>' / '<peer>/<agent>' for a registered peer gateway."));
     char mdesc[512];
     snprintf(mdesc, sizeof mdesc,
@@ -282,8 +282,8 @@ static void base_name(const char *path, char *out, size_t n)
     snprintf(out, n, "%s", base ? base : "");
 }
 
-/* PoP: _hermes_root @ tools/bot_mode_probe.py:_hermes_root */
-char *bot_mode_dm_hermes_root(const char *home, char *out, size_t n)
+/* PoP: _slermes_root @ tools/bot_mode_probe.py:_slermes_root */
+char *bot_mode_dm_slermes_root(const char *home, char *out, size_t n)
 {
     if (!home || !*home) { snprintf(out, n, "."); return out; }
     char pname[256];
@@ -359,7 +359,7 @@ char **bot_mode_dm_local_roster(const char *root, size_t *count)
 char *bot_mode_dm_handle(const char *name, char *out, size_t n)
 {
     if (name && strcmp(name, "default") == 0)
-        snprintf(out, n, "hermes");
+        snprintf(out, n, "slermes");
     else
         snprintf(out, n, "%s", name ? name : "");
     return out;
@@ -376,7 +376,7 @@ char *bot_mode_dm_resolve_local_name(const char *target,
     snprintf(want, sizeof want, "%s", target);
     strip_inplace(want);
     if (!want[0]) return NULL;
-    if (str_ieq(want, "hermes")) {
+    if (str_ieq(want, "slermes")) {
         for (size_t i = 0; i < n; i++)
             if (strcmp(roster[i], "default") == 0)
                 return strdup("default");
@@ -393,7 +393,7 @@ char *bot_mode_dm_resolve_local_name(const char *target,
  */
 char *bot_mode_dm_write_dm_file(const char *content)
 {
-    char tmpl[1024]; snprintf(tmpl, sizeof(tmpl), "%s/hermes-dm-XXXXXX.txt", slermes_temp_dir_cached());
+    char tmpl[1024]; snprintf(tmpl, sizeof(tmpl), "%s/slermes-dm-XXXXXX.txt", slermes_temp_dir_cached());
     int fd = mkstemps(tmpl, 4);
     if (fd < 0)
         return NULL;
@@ -512,7 +512,7 @@ char *message_agent_tool(const char *target, const char *message,
     }
 
     /* ── roster ── */
-    bot_mode_dm_hermes_root(home, root, sizeof root);
+    bot_mode_dm_slermes_root(home, root, sizeof root);
     char me_buf[128];
     bot_mode_dm_self_profile_name(home, me_buf, sizeof me_buf);
     const char *me = me_buf;
@@ -624,14 +624,14 @@ char *message_agent_tool(const char *target, const char *message,
             dm_file = bot_mode_dm_write_dm_file(payload);
             char *qt = shlex_quote(dm_target);
             char *qf = shlex_quote(dm_file ? dm_file : "");
-            size_t clen = strlen("hermes peer dm  < ") + strlen(qt) + strlen(qf) + 2;
+            size_t clen = strlen("slermes peer dm  < ") + strlen(qt) + strlen(qf) + 2;
             char *command = malloc(clen);
             if (!command || !qt || !qf) {
                 free(command); free(qt); free(qf);
                 result = bmd_err("alloc failed", NULL,0,NULL,0);
                 goto done;
             }
-            snprintf(command, clen, "hermes peer dm %s < %s", qt, qf);
+            snprintf(command, clen, "slermes peer dm %s < %s", qt, qf);
             free(qt); free(qf);
             char label[256];
             snprintf(label, sizeof label, "@%s on peer '%s'",
@@ -680,7 +680,7 @@ done_free_resolved:
         dm_file = bot_mode_dm_write_dm_file(payload);
         char *qp = shlex_quote(resolved);
         char *qf = shlex_quote(dm_file ? dm_file : "");
-        size_t clen = strlen("hermes -p  chat --in ~ -c \"Bot Chat\" "
+        size_t clen = strlen("slermes -p  chat --in ~ -c \"Bot Chat\" "
                              "--create-if-missing -Q --query-file ")
                       + strlen(qp) + strlen(qf) + 2;
         char *command = malloc(clen);
@@ -690,7 +690,7 @@ done_free_resolved:
             goto done;
         }
         snprintf(command, clen,
-                 "hermes -p %s chat --in ~ -c \"Bot Chat\" --create-if-missing "
+                 "slermes -p %s chat --in ~ -c \"Bot Chat\" --create-if-missing "
                  "-Q --query-file %s", qp, qf);
         free(qp); free(qf);
         char lhandle[128], label[192];
@@ -721,7 +721,7 @@ done:
  *  _start_delivery, _delivery_main, _agent_home, _session_title
  * ================================================================== */
 
-#define _DM_DIR_NAME "hermes-dm"
+#define _DM_DIR_NAME "slermes-dm"
 #define _DM_STALE_SECONDS (24.0 * 60.0 * 60.0)
 
 extern char **bot_mode_probe_peers(const char *root, size_t *count);
@@ -810,8 +810,8 @@ int cleanup_bot_dm_cache(double max_age_hours, double now)
     const char *tmp = getenv("TMPDIR");
     if (!tmp || !*tmp) tmp = slermes_tmp_fallback();
     /* Include legacy temp-root locations so upgrades clean older files. */
-    glob_unlink(tmp, "hermes-dm-", ".txt", cutoff, &removed);
-    glob_unlink(tmp, "hermes-relay-dm-", ".txt", cutoff, &removed);
+    glob_unlink(tmp, "slermes-dm-", ".txt", cutoff, &removed);
+    glob_unlink(tmp, "slermes-relay-dm-", ".txt", cutoff, &removed);
     char dmdir[4096];
     if (bot_mode_dm_dm_dir(dmdir, sizeof dmdir) == 0)
         glob_unlink(dmdir, "", ".txt", cutoff, &removed);
@@ -839,12 +839,12 @@ char *bot_mode_dm_agent_home(const bot_mode_dm_agent_vtab_t *agent)
         if (h && *h) return h;
         free(h);
     }
-    const char *e = getenv("HERMES_HOME");
+    const char *e = getenv("SLERMES_HOME");
     if (e && *e) return strdup(e);
     const char *home = getenv("HOME");
     size_t n = strlen(home ? home : "") + 16;
     char *out = malloc(n);
-    if (out) snprintf(out, n, "%s/.hermes", home ? home : "");
+    if (out) snprintf(out, n, "%s/.slermes", home ? home : "");
     return out;
 }
 
@@ -868,19 +868,19 @@ int bot_mode_dm_delivery_lock(char *const *argv, int stdin_file)
     const char *bs = strrchr(cli, '\\');
     cli = bs ? bs + 1 : cli;
     if (stdin_file || !argv || !argv[1] || !argv[2]) return -1;
-    if (strcmp(cli, "hermes") != 0 && strcmp(cli, "hermes.exe") != 0) return -1;
+    if (strcmp(cli, "slermes") != 0 && strcmp(cli, "slermes.exe") != 0) return -1;
     if (strcmp(argv[1], "-p") != 0) return -1;
 
-    const char *env = getenv("HERMES_HOME");
+    const char *env = getenv("SLERMES_HOME");
     char home[4096];
     if (env && *env) snprintf(home, sizeof home, "%s", env);
     else {
         const char *h = getenv("HOME");
         if (!h) return -1;
-        snprintf(home, sizeof home, "%s/.hermes", h);
+        snprintf(home, sizeof home, "%s/.slermes", h);
     }
     char root[4096], lock_path[4352];
-    bot_mode_dm_hermes_root(home, root, sizeof root);
+    bot_mode_dm_slermes_root(home, root, sizeof root);
     return acquire_turn_lock(root, argv[2], turn_wait_seconds(),
                              lock_path, sizeof lock_path);
 }

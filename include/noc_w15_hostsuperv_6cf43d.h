@@ -13,7 +13,7 @@
  * the exactly-one-record log text, and the hello handshake validation.
  * The command string is supplied by the caller (no /proc or ps probing).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 int  w15_hostsuperv_6cf43d_is_compute_host_identity(const char *command);
 char *w15_hostsuperv_6cf43d_log_record_text(const char *record);

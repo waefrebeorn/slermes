@@ -263,7 +263,7 @@ char *ml_media_base_url(const char *relay_dial_url)
 }
 
 /* --- URL splitting / origin helpers for is_relay_media_url ---------------
- * Faithful to urllib.parse.urlsplit + hermes_cli.urllib_security.url_origin
+ * Faithful to urllib.parse.urlsplit + slermes_cli.urllib_security.url_origin
  * for the cases the live method relies on. Fail-closed on malformed ports. */
 typedef struct {
     char scheme[32];

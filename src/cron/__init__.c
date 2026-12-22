@@ -10,7 +10,7 @@
  * import-time side effect owned by cron/worker_bootstrap.py.
  */
 #include "noc_w5_init_7fb779.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 /* __all__ in the exact order declared upstream. */

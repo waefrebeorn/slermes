@@ -1,6 +1,6 @@
 /*
  * port_container_boot.h -- pure argv helpers ported from
- * hermes_cli/container_boot.py.
+ * slermes_cli/container_boot.py.
  *
  * The filesystem / /proc / s6 service-slot half stays in Python.
  */
@@ -11,7 +11,7 @@
 
 /* container_boot.py:_strip_container_argv_prefix -- drop everything through
  * the main-wrapper.sh token (then an optional entrypoint-dispatch.sh), leaving
- * the hermes args. Returns a newly allocated NULL-terminated array of BORROWED
+ * the slermes args. Returns a newly allocated NULL-terminated array of BORROWED
  * pointers; free the ARRAY only. *out_count receives the length. */
 const char **cb_strip_argv_prefix(const char *const *argv, int *out_count);
 

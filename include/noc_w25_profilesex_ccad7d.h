@@ -1,9 +1,9 @@
 /*
  * noc_w25_profilesex_ccad7d.h - C surface for upstream
- * hermes_cli/profiles_export_scrub.py (gate w25_profilesex_ccad7d).
+ * slermes_cli/profiles_export_scrub.py (gate w25_profilesex_ccad7d).
  *
  * What a profile export scrubs, as values: which staged file names carry
- * secret-shaped text, the structural masking of Hermes' ``{"encoding",
+ * secret-shaped text, the structural masking of Slermes' ``{"encoding",
  * "value"}`` secret envelopes, and the machine-wide saved-gateways stores a
  * profile must never carry.  The tree walk, the symlink materialization and
  * ``agent.redact.redact_sensitive_text`` are seams and stay in the caller.
@@ -12,7 +12,7 @@
 #define NOC_W25_PROFILESEX_CCAD7D_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

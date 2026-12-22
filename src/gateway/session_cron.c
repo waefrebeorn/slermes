@@ -1,12 +1,12 @@
 /*
- * session_cron.c — faithful C11 port of upstream Hermes gateway/session_cron.py.
+ * session_cron.c — faithful C11 port of upstream Slermes gateway/session_cron.py.
  *
  * PoP: w7_sessioncron_e77eee_scheduler_execution_id @ gateway/session_cron.py:scheduler_execution_id
  * PoP: w7_sessioncron_e77eee_validate_create_params @ gateway/session_cron.py:_create
  * PoP: w7_sessioncron_e77eee_no_owner_message @ gateway/session_cron.py:deliver_to_local_chat
  * PoP: w7_sessioncron_e77eee_run_job_flags @ gateway/session_cron.py:execute
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w7_sessioncron_e77eee.h"
 #include <stdio.h>
 #include <stdlib.h>

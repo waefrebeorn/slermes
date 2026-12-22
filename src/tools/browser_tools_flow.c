@@ -21,7 +21,7 @@
  * _workspace_dir, browser_exec, _description_header, _dynamic_schema_overrides)
  * live in browser_use_cli.c / browser_use_cli_gaps.c; they are SEAMED here, never
  * re-ported. Unclaimed I/O leaves this cluster calls (real_profile_note,
- * real_profile_fallback_note, the secret_scope / hermes_constants / url_policy /
+ * real_profile_fallback_note, the secret_scope / slermes_constants / url_policy /
  * supervisor / harness_dirs collaborators, importlib) ride the universal seam.
  *
  * Decision-sequence port: ALL collaborator I/O rides the injected universal seam
@@ -64,7 +64,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -481,11 +481,11 @@ static json_t *bt_rpf(bt_ctx *ctx) { return bt_get(ctx->state, "real_profile_fal
 static json_t *bt_rpnd(bt_ctx *ctx) { return bt_get(ctx->state, "real_profile_note_delivered"); }
 
 /* sentinel constants */
-#define BT_PRIVATE "_HERMES_BU_PRIVATE_BROWSER"
-#define BT_BOT_DESKTOP "_HERMES_BU_BOT_DESKTOP_BROWSER"
-#define BT_RP_FALLBACK "_HERMES_BU_REAL_PROFILE_FALLBACK"
-#define BT_LOCAL_FALLBACK "_HERMES_BU_LOCAL_FALLBACK"
-#define BT_CLOUD "_HERMES_BU_CLOUD_BROWSER"
+#define BT_PRIVATE "_SLERMES_BU_PRIVATE_BROWSER"
+#define BT_BOT_DESKTOP "_SLERMES_BU_BOT_DESKTOP_BROWSER"
+#define BT_RP_FALLBACK "_SLERMES_BU_REAL_PROFILE_FALLBACK"
+#define BT_LOCAL_FALLBACK "_SLERMES_BU_LOCAL_FALLBACK"
+#define BT_CLOUD "_SLERMES_BU_CLOUD_BROWSER"
 
 /* forward declarations (internal composition) */
 static json_t *bt_set_cdp_env(bt_ctx *ctx, json_t *env, const char *cdp);
@@ -576,12 +576,12 @@ static json_t *bt_sidecar_daemon_name(bt_ctx *ctx, const char *name) {
 /* ── 6. _served_profile_tag ──────────────────────────────────────────────── */
 /* PoP: bt_served_profile_tag @ tools/browser_use_cli.py:_served_profile_tag */
 static json_t *bt_served_profile_tag(bt_ctx *ctx) {
-    json_t *ov = bt_call(ctx, "get_hermes_home_override", json_object());
+    json_t *ov = bt_call(ctx, "get_slermes_home_override", json_object());
     if (bt_exc_pending(ctx)) { json_free(ov); return NULL; }
     bool is_none = bt_is_none(ov);
     json_free(ov);
     if (is_none) return json_string("");
-    json_t *hk = bt_call(ctx, "hermes_home_key", json_object());
+    json_t *hk = bt_call(ctx, "slermes_home_key", json_object());
     if (bt_exc_pending(ctx)) { json_free(hk); return NULL; }
     return hk;
 }

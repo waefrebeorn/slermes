@@ -1,7 +1,7 @@
 #ifndef NOC_W20_CONVERSATI_9E4FEF_H
 #define NOC_W20_CONVERSATI_9E4FEF_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -16,7 +16,7 @@ extern "C" {
  * call, with those capabilities supplied as data. */
 
 /* PoP: w20_conversati_9e4fef_auto_mode @ agent/conversation_compression_codex.py:_compress_context_via_codex_app_server
- * str(raw or "native").lower(), clamped to {native, hermes, off}.  Caller frees. */
+ * str(raw or "native").lower(), clamped to {native, slermes, off}.  Caller frees. */
 char *w20_conversati_9e4fef_auto_mode(const char *raw);
 
 /* PoP: w20_conversati_9e4fef_tokens_label @ agent/conversation_compression_codex.py:_compress_context_via_codex_app_server

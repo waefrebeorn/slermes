@@ -1,7 +1,7 @@
 #ifndef NOC_W13_TURNPROACT_A1162E_H
 #define NOC_W13_TURNPROACT_A1162E_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of agent/turn_proactive_prune.py (gate w13_turnproact_a1162e). */
 

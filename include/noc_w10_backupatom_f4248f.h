@@ -1,8 +1,8 @@
 #ifndef NOC_W10_BACKUPATOM_F4248F_H
 #define NOC_W10_BACKUPATOM_F4248F_H
 
-/* PoP: w10_backupatom_f4248f_normalize_private_modes @ hermes_cli/backup_atomic.py:_normalize_private_modes
- * PoP: w10_backupatom_f4248f_fsync_staged_dir @ hermes_cli/backup_atomic.py:_fsync_staged_dir */
+/* PoP: w10_backupatom_f4248f_normalize_private_modes @ slermes_cli/backup_atomic.py:_normalize_private_modes
+ * PoP: w10_backupatom_f4248f_fsync_staged_dir @ slermes_cli/backup_atomic.py:_fsync_staged_dir */
 struct json_t;
 
 #ifdef __cplusplus

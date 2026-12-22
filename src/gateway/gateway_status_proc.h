@@ -9,9 +9,9 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include <signal.h>
-#include "hermes_json.h"   /* json_t */
+#include "slermes_json.h"   /* json_t */
 
-#define GATEWAY_KIND               "hermes-gateway"
+#define GATEWAY_KIND               "slermes-gateway"
 
 void free_tokens(char **argv, int argc);
 bool gwstatus_pid_exists(pid_t pid);

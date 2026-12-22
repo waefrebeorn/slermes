@@ -1,23 +1,23 @@
 /*
  * plugin_achievements_api.c — canonical C11 port of
- * plugins/hermes-achievements/dashboard/plugin_api.py (core surface).
+ * plugins/slermes-achievements/dashboard/plugin_api.py (core surface).
  *
  * Achievements dashboard plugin backend: tiered achievement evaluation over
  * session metrics, with a TTL snapshot cache and a scan-status state machine.
- * Mounted at /api/plugins/hermes-achievements/ by the dashboard.
+ * Mounted at /api/plugins/slermes-achievements/ by the dashboard.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include <pthread.h>
 
-/* PoP: pa_snapshot_ttl @ plugins/hermes-achievements/dashboard/plugin_api.py:SNAPSHOT_TTL_SECONDS */
+/* PoP: pa_snapshot_ttl @ plugins/slermes-achievements/dashboard/plugin_api.py:SNAPSHOT_TTL_SECONDS */
 int pa_snapshot_ttl_seconds(void) { return 120; }
 
-/* PoP: pa_scan_status @ plugins/hermes-achievements/dashboard/plugin_api.py:_SCAN_STATUS */
+/* PoP: pa_scan_status @ plugins/slermes-achievements/dashboard/plugin_api.py:_SCAN_STATUS */
 static const char *PA_SCAN_STATES[] = {"idle","scanning","done",NULL};
 const char *const *pa_scan_states(void) { return PA_SCAN_STATES; }
 

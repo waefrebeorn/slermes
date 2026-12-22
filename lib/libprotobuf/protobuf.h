@@ -2,11 +2,11 @@
  * protobuf.h — Minimal protobuf wire-format encoder/decoder for C.
  * Supports varint, fixed32/64, length-delimited, and field tags.
  * No .proto compiler needed — just raw wire format.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
-#ifndef HERMES_PROTOBUF_H
-#define HERMES_PROTOBUF_H
+#ifndef SLERMES_PROTOBUF_H
+#define SLERMES_PROTOBUF_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -77,4 +77,4 @@ int pb_encode_fixed32_field(uint8_t *buf, size_t buf_len,
 }
 #endif
 
-#endif /* HERMES_PROTOBUF_H */
+#endif /* SLERMES_PROTOBUF_H */

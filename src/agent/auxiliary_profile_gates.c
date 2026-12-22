@@ -1,5 +1,5 @@
 /*
- * auxiliary_profile_gates.c — C port of upstream Hermes agent/auxiliary_profile_gates.py.
+ * auxiliary_profile_gates.c — C port of upstream Slermes agent/auxiliary_profile_gates.py.
  * PoP: auxprof_contains_profile_reasoning_fields @ agent/auxiliary_profile_gates.py:contains_profile_reasoning_fields
  * PoP: auxprof_profile_forwards_max_tokens @ agent/auxiliary_profile_gates.py:profile_forwards_max_tokens
  *

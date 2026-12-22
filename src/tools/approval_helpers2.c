@@ -18,7 +18,7 @@
 #include <sys/types.h>
 #include <dirent.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "port_config_py_helpers.h"
 #include "approval.h"
 
@@ -223,7 +223,7 @@ static pthread_mutex_t s_denial_lock = PTHREAD_MUTEX_INITIALIZER;
 
 /* PoP: apr2_is_cron_approval_context @ tools/approval_context.py:_is_cron_approval_context */
 bool apr2_is_cron_approval_context(void) {
-    const char *v = getenv("HERMES_CRON_SESSION");
+    const char *v = getenv("SLERMES_CRON_SESSION");
     if (v && *v && strcasecmp(v, "0") != 0 && strcasecmp(v, "false") != 0)
         return true;
     return false;
@@ -388,11 +388,11 @@ char *apr2_mask_quoted_newlines(const char *command) {
 
 /* PoP: path @ tools/approval_floors.py:_save_blocked_payload */
 /* Persist a parser-limit-blocked command as a runnable .sh under
- * $HERMES_HOME/cache/blocked-scripts/. Returns the saved path (malloc'd) or
+ * $SLERMES_HOME/cache/blocked-scripts/. Returns the saved path (malloc'd) or
  * NULL on any failure (matches Python's except -> None). */
 char *apr2_save_blocked_payload(const char *command) {
     if (!command) return NULL;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("SLERMES_HOME");
     if (!home || !*home) return NULL;
     char dir[1024];
@@ -407,7 +407,7 @@ char *apr2_save_blocked_payload(const char *command) {
     if (!fp) return NULL;
     fprintf(fp,
         "#!/bin/bash\n"
-        "# Auto-saved by Hermes: this command exceeded the inline command\n"
+        "# Auto-saved by Slermes: this command exceeded the inline command\n"
         "# parser limit and was blocked from direct execution. Review it,\n"
         "# then run it via: bash %s\n"
         "%s%s",

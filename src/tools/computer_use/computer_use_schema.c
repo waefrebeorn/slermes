@@ -7,7 +7,7 @@
  * accessor surface and validates action names against the Python set.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <string.h>
 

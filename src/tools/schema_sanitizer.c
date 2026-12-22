@@ -6,8 +6,8 @@
  * true tree rebuilds over libjson (c.count / c.keys / c.items).
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

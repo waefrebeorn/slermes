@@ -22,7 +22,7 @@
  * at install time (method_ctx.bind_module), so _ok / _str_arg / _sessions /
  * _sessions_lock / _set_session_context / _clear_session_context /
  * _session_source / _session_profile_runtime_scope / _profile_home /
- * _load_enabled_toolsets / _load_disabled_toolsets / get_process_hermes_home
+ * _load_enabled_toolsets / _load_disabled_toolsets / get_process_slermes_home
  * / logger / _emit / _session_info / bind_module are bare free variables.
  * Claimed siblings (_ok server.py, _str_arg methods_tools.py, _clarify_block
  * server.py) are seamed, never re-ported. Ported siblings here seam each
@@ -42,14 +42,14 @@
  *   bind_module                 bind_module(globals(), server, skip=...)
  *                               [globals() projects to the module __name__]
  *   plugin_catalog.load_catalog_live / resolved_removed_entries /
- *   match_removed               hermes_cli.plugin_catalog in-function imports
+ *   match_removed               slermes_cli.plugin_catalog in-function imports
  *   plugins_cmd_catalog.looks_like_catalog_name
- *                               hermes_cli.plugins_cmd_catalog in-function
+ *                               slermes_cli.plugins_cmd_catalog in-function
  *                               import (catalog handler)
  *   plugins.get_plugin_command_handler / plugin_command_absent_nowait /
  *   resolve_plugin_command_result / discover_plugins
- *                               hermes_cli.plugins module-double methods
- *   get_plugin_manager          hermes_cli.plugins.get_plugin_manager()
+ *                               slermes_cli.plugins module-double methods
+ *   get_plugin_manager          slermes_cli.plugins.get_plugin_manager()
  *   plugin_command_dispatch.invoke_plugin_command(handler, arg, **context)
  *                               [context source=None key dropped]
  *   plugin_choices.clarify_asker(lambda questions: _clarify_block(sid, ...))
@@ -67,12 +67,12 @@
  *   plugin_command_handler      _plugin_command_handler(name)  [sibling]
  *   run_plugin_command          _run_plugin_command(handler, arg, session, sid)
  *   dispatch_plugin_in_profile_scope(name, arg, session, sid, profile)
- *   commands.resolve_command    hermes_cli.commands.resolve_command(base)
+ *   commands.resolve_command    slermes_cli.commands.resolve_command(base)
  *   agent_plugins.load_agent_plugin(plugin_dir, root)  [same path twice]
  *   plugins_manifest.portable_mcp_server_name(key, server)
  *   mcp_liveness.status(internal_name) / describe(decl, availability, state,
  *                               display_name)
- *   declaration.lookup          hermes_platform.declaration.lookup(name)
+ *   declaration.lookup          slermes_platform.declaration.lookup(name)
  *   core._servers.get(key)      tools.mcp_tool_common._core._servers.get
  *   core._lazy_server_tool_names.get(key)
  *   server._is_recycled_stdio   the server double's method (args carry id)
@@ -81,7 +81,7 @@
  *   server_identity             _server_identity(cfg)  [ported sibling]
  *   manager.get_portable_mcp_servers / get_portable_mcp_server_plugins
  *   portable_server_tools       _portable_server_tools(manager, native)
- *   config.load_config          hermes_cli.config.load_config()
+ *   config.load_config          slermes_cli.config.load_config()
  *   plugin_tool_ownership       _plugin_tool_ownership()  [ported sibling]
  *   plugins_cmd._get_enabled_set / _get_disabled_set / _read_install_metadata
  *                               / _category_active_names /
@@ -98,8 +98,8 @@
  *                               preserve_prefix=..., plugin_note=...)
  *   sessions_items              list(_sessions.items()) -> [[sid, sess], ...]
  *                               (_sessions_lock is a SILENT lock: no events)
- *   hermes_constants.hermes_home_key(home)  [in-function import]
- *   get_process_hermes_home     server global
+ *   slermes_constants.slermes_home_key(home)  [in-function import]
+ *   get_process_slermes_home     server global
  *   mcp_tool_agent.refresh_agent_mcp_tools(agent, enabled_override=...,
  *                               disabled_override=..., quiet_mode=True,
  *                               preserve_prefix=...)
@@ -109,11 +109,11 @@
  *   plugin_live_notes.queue_plugin_notice(agent, key, text)
  *   session_info                _session_info(agent, session)
  *   emit                        _emit("session.info", sid, info)
- *   hermes_constants.set_hermes_home_override / reset_hermes_home_override
+ *   slermes_constants.set_slermes_home_override / reset_slermes_home_override
  *   agent.runtime_cwd.set_session_cwd / reset_session_cwd
  *
  * Module DATA attributes (no call, no trace): io["toolsets.data"] scripts
- * {_HERMES_CORE_TOOLS: [...], TOOLSETS: {...}} for the toolsets module double.
+ * {_SLERMES_CORE_TOOLS: [...], TOOLSETS: {...}} for the toolsets module double.
  *
  * Representation contract (shared with tests/oracle_tui_methods_plugins_flow.py):
  * - NULL json_t* == Python None; a JSON_NULL node is a real null VALUE.
@@ -154,7 +154,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -636,13 +636,13 @@ static json_t *tmp_tools_mod(tmp_ctx_t *ctx, const json_t *args) {
 /* PoP: tmp_is_registry_command @ tui_gateway/methods_tools.py:_is_registry_command */
 static json_t *tmp_is_registry_command(tmp_ctx_t *ctx, const json_t *args) {
     const char *base = json_get_str(args, "base", "");
-    json_t *m = tmp_tools_mod_seam(ctx, "hermes_cli.commands");
+    json_t *m = tmp_tools_mod_seam(ctx, "slermes_cli.commands");
     if (tmp_is_raise(m)) {
         if (tmp_is_base_exc(tmp_raise_kind(m))) return m;
         json_free(m);
         return json_bool(false);
     }
-    json_t *bad = tmp_mod_check(m, "hermes_cli.commands", "resolve_command");
+    json_t *bad = tmp_mod_check(m, "slermes_cli.commands", "resolve_command");
     json_free(m);
     if (bad) { json_free(bad); return json_bool(false); }
     json_t *a = tmp_args0();
@@ -661,13 +661,13 @@ static json_t *tmp_is_registry_command(tmp_ctx_t *ctx, const json_t *args) {
 /* PoP: tmp_plugin_command_handler @ tui_gateway/methods_tools_plugin_commands.py:_plugin_command_handler */
 static json_t *tmp_plugin_command_handler(tmp_ctx_t *ctx, const json_t *args) {
     const char *name = json_get_str(args, "name", "");
-    json_t *m = tmp_tools_mod_seam(ctx, "hermes_cli.plugins");
+    json_t *m = tmp_tools_mod_seam(ctx, "slermes_cli.plugins");
     if (tmp_is_raise(m)) {
         if (tmp_is_base_exc(tmp_raise_kind(m))) return m;
         json_free(m);
         return NULL;
     }
-    json_t *bad = tmp_mod_check(m, "hermes_cli.plugins", "get_plugin_command_handler");
+    json_t *bad = tmp_mod_check(m, "slermes_cli.plugins", "get_plugin_command_handler");
     json_free(m);
     if (bad) { json_free(bad); return NULL; }
     json_t *a = tmp_args0();
@@ -903,7 +903,7 @@ static json_t *tmp_session_home_scope(tmp_ctx_t *ctx, const json_t *args) {
     const json_t *session = json_obj_get(args, "session");
     const json_t *cwd_arg = json_obj_get(args, "cwd");
     const json_t *profile = json_obj_get(args, "profile");
-    json_t *m1 = tmp_tools_mod_seam(ctx, "hermes_constants");
+    json_t *m1 = tmp_tools_mod_seam(ctx, "slermes_constants");
     if (tmp_is_raise(m1)) return m1;
     json_t *m2 = tmp_tools_mod_seam(ctx, "agent.runtime_cwd");
     if (tmp_is_raise(m2)) { json_free(m1); return m2; }
@@ -943,11 +943,11 @@ static json_t *tmp_session_home_scope(tmp_ctx_t *ctx, const json_t *args) {
     }
     json_t *token = NULL;
     if (profile_home) {
-        json_t *bad = tmp_mod_check(m1, "hermes_constants", "set_hermes_home_override");
+        json_t *bad = tmp_mod_check(m1, "slermes_constants", "set_slermes_home_override");
         if (bad) { free(profile_home); free(cwd); json_free(m1); json_free(m2); return bad; }
         json_t *ha = tmp_args0();
         tmp_asets(ha, "profile_home", profile_home);
-        token = tmp_call(ctx, "hermes_constants.set_hermes_home_override", ha);
+        token = tmp_call(ctx, "slermes_constants.set_slermes_home_override", ha);
         if (tmp_is_raise(token)) {
             free(profile_home); free(cwd); json_free(m1); json_free(m2);
             return token;
@@ -989,14 +989,14 @@ static json_t *tmp_session_home_scope(tmp_ctx_t *ctx, const json_t *args) {
         json_free(r);
     }
     if (token && token->type != JSON_NULL) {
-        json_t *bad = tmp_mod_check(m1, "hermes_constants", "reset_hermes_home_override");
+        json_t *bad = tmp_mod_check(m1, "slermes_constants", "reset_slermes_home_override");
         if (bad) {
             json_free(cwd_token); json_free(token); json_free(m1); json_free(m2);
             return bad;
         }
         json_t *ra = tmp_args0();
         tmp_aset(ra, "token", token);
-        json_t *r = tmp_call(ctx, "hermes_constants.reset_hermes_home_override", ra);
+        json_t *r = tmp_call(ctx, "slermes_constants.reset_slermes_home_override", ra);
         if (tmp_is_raise(r)) {
             json_free(cwd_token); json_free(token); json_free(m1); json_free(m2);
             return r;
@@ -1021,9 +1021,9 @@ static json_t *tmp_run_plugin_command(tmp_ctx_t *ctx, const json_t *args) {
     const json_t *session = json_obj_get(args, "session");
     const char *sid = json_get_str(args, "sid", "");
     (void)sid;  /* sid rides inside the clarify_asker lambda (never invoked) */
-    json_t *plugins_m = tmp_tools_mod_seam(ctx, "hermes_cli.plugins");
+    json_t *plugins_m = tmp_tools_mod_seam(ctx, "slermes_cli.plugins");
     if (tmp_is_raise(plugins_m)) return plugins_m;
-    json_t *dispatch_m = tmp_tools_mod_seam(ctx, "hermes_cli.plugin_command_dispatch");
+    json_t *dispatch_m = tmp_tools_mod_seam(ctx, "slermes_cli.plugin_command_dispatch");
     if (tmp_is_raise(dispatch_m)) { json_free(plugins_m); return dispatch_m; }
     json_t *raise = NULL;
     char *key = tmp_strdup("");
@@ -1074,7 +1074,7 @@ static json_t *tmp_run_plugin_command(tmp_ctx_t *ctx, const json_t *args) {
     } else {
         session_id = json_string("");
     }
-    json_t *choices_m = tmp_tools_mod_seam(ctx, "hermes_cli.plugin_choices");
+    json_t *choices_m = tmp_tools_mod_seam(ctx, "slermes_cli.plugin_choices");
     if (tmp_is_raise(choices_m)) {
         json_free(session_id); json_free(platform); json_free(tokens); free(key);
         json_free(plugins_m); json_free(dispatch_m);
@@ -1088,7 +1088,7 @@ static json_t *tmp_run_plugin_command(tmp_ctx_t *ctx, const json_t *args) {
     if (tmp_is_raise(asker)) {
         result = asker;
     } else {
-        json_t *bad = tmp_mod_check(choices_m, "hermes_cli.plugin_choices", "bind_asker");
+        json_t *bad = tmp_mod_check(choices_m, "slermes_cli.plugin_choices", "bind_asker");
         if (bad) {
             json_free(asker);
             result = bad;
@@ -1101,7 +1101,7 @@ static json_t *tmp_run_plugin_command(tmp_ctx_t *ctx, const json_t *args) {
                 result = cm;   /* silent CM: no enter/exit events */
             } else {
                 json_free(cm);
-                bad = tmp_mod_check(dispatch_m, "hermes_cli.plugin_command_dispatch",
+                bad = tmp_mod_check(dispatch_m, "slermes_cli.plugin_command_dispatch",
                                     "invoke_plugin_command");
                 if (bad) {
                     result = bad;
@@ -1129,7 +1129,7 @@ static json_t *tmp_run_plugin_command(tmp_ctx_t *ctx, const json_t *args) {
                     if (tmp_is_raise(inv)) {
                         result = inv;
                     } else {
-                        bad = tmp_mod_check(plugins_m, "hermes_cli.plugins",
+                        bad = tmp_mod_check(plugins_m, "slermes_cli.plugins",
                                             "resolve_plugin_command_result");
                         if (bad) {
                             json_free(inv);
@@ -1191,9 +1191,9 @@ static json_t *tmp_dispatch_plugin_in_profile_scope(tmp_ctx_t *ctx, const json_t
     if (tmp_is_raise(hs)) return hs;
     json_free(hs);
     /* with-body: the absent-nowait gate */
-    json_t *pm = tmp_tools_mod_seam(ctx, "hermes_cli.plugins");
+    json_t *pm = tmp_tools_mod_seam(ctx, "slermes_cli.plugins");
     if (tmp_is_raise(pm)) return pm;
-    json_t *bad = tmp_mod_check(pm, "hermes_cli.plugins", "plugin_command_absent_nowait");
+    json_t *bad = tmp_mod_check(pm, "slermes_cli.plugins", "plugin_command_absent_nowait");
     json_free(pm);
     if (bad) return bad;
     json_t *na = tmp_args0();
@@ -1352,7 +1352,7 @@ static json_t *tmp_refresh_live_sessions(tmp_ctx_t *ctx, const json_t *args) {
     if (home && home->type != JSON_NULL) {
         json_t *wa = tmp_args0();
         tmp_aset(wa, "home", home);
-        want = tmp_call(ctx, "hermes_constants.hermes_home_key", wa);
+        want = tmp_call(ctx, "slermes_constants.slermes_home_key", wa);
         if (tmp_is_raise(want)) return want;
     }
     json_t *items = tmp_call(ctx, "sessions_items", tmp_args0());
@@ -1377,13 +1377,13 @@ static json_t *tmp_refresh_live_sessions(tmp_ctx_t *ctx, const json_t *args) {
                 const json_t *ph = json_obj_get(sess, "profile_home");
                 json_t *owned_ph = NULL;
                 if (!tmp_truthy(ph)) {
-                    owned_ph = tmp_call(ctx, "get_process_hermes_home", tmp_args0());
+                    owned_ph = tmp_call(ctx, "get_process_slermes_home", tmp_args0());
                     if (tmp_is_raise(owned_ph)) { filter_raise = owned_ph; break; }
                     ph = owned_ph;
                 }
                 json_t *ka = tmp_args0();
                 tmp_aset(ka, "home", ph);
-                json_t *hk = tmp_call(ctx, "hermes_constants.hermes_home_key", ka);
+                json_t *hk = tmp_call(ctx, "slermes_constants.slermes_home_key", ka);
                 json_free(owned_ph);
                 if (tmp_is_raise(hk)) { filter_raise = hk; break; }
                 bool match = tmp_json_eq(hk, want);
@@ -1537,9 +1537,9 @@ static json_t *tmp_plugin_server_rows(tmp_ctx_t *ctx, const json_t *args) {
     if (!portable || !plugin_dir || plugin_dir->type == JSON_NULL)
         return json_array();
     const char *dir = tmp_str(plugin_dir);
-    json_t *m = tmp_tools_mod_seam(ctx, "hermes_cli.agent_plugins");
+    json_t *m = tmp_tools_mod_seam(ctx, "slermes_cli.agent_plugins");
     if (tmp_is_raise(m)) return m;
-    json_t *bad = tmp_mod_check(m, "hermes_cli.agent_plugins", "load_agent_plugin");
+    json_t *bad = tmp_mod_check(m, "slermes_cli.agent_plugins", "load_agent_plugin");
     json_free(m);
     if (bad) return bad;
     json_t *la = tmp_args0();
@@ -1555,7 +1555,7 @@ static json_t *tmp_plugin_server_rows(tmp_ctx_t *ctx, const json_t *args) {
     if (raise) { json_free(pkg); return raise; }
     json_t *empty1 = json_object();
     if (!ext) ext = empty1;
-    const json_t *ns2 = tmp_dict_get_v(ext, "com.nousresearch.hermes", &raise);
+    const json_t *ns2 = tmp_dict_get_v(ext, "com.nousresearch.slermes", &raise);
     if (raise) { json_free(empty1); json_free(pkg); return raise; }
     json_t *empty2 = json_object();
     if (!ns2) ns2 = empty2;
@@ -1568,7 +1568,7 @@ static json_t *tmp_plugin_server_rows(tmp_ctx_t *ctx, const json_t *args) {
         json_free(empty1); json_free(empty2); json_free(empty3); json_free(pkg);
         return json_array();
     }
-    json_t *m2 = tmp_tools_mod_seam(ctx, "hermes_cli.plugins_manifest");
+    json_t *m2 = tmp_tools_mod_seam(ctx, "slermes_cli.plugins_manifest");
     if (tmp_is_raise(m2)) {
         json_free(empty1); json_free(empty2); json_free(empty3); json_free(pkg);
         return m2;
@@ -1599,14 +1599,14 @@ static json_t *tmp_plugin_server_rows(tmp_ctx_t *ctx, const json_t *args) {
     }
     char *dn = tmp_str_or_empty(name_v);
     if (!dn[0]) { free(dn); dn = NULL; }
-    json_t *sidecar_m = tmp_tools_mod_seam(ctx, "hermes_cli.plugins_cmd_catalog");
+    json_t *sidecar_m = tmp_tools_mod_seam(ctx, "slermes_cli.plugins_cmd_catalog");
     if (tmp_is_raise(sidecar_m)) {
         free(dn);
         json_free(m5); json_free(m4); json_free(m3); json_free(m2);
         json_free(empty1); json_free(empty2); json_free(empty3); json_free(pkg);
         return sidecar_m;
     }
-    bad = tmp_mod_check(sidecar_m, "hermes_cli.plugins_cmd_catalog", "catalog_install_record");
+    bad = tmp_mod_check(sidecar_m, "slermes_cli.plugins_cmd_catalog", "catalog_install_record");
     json_free(sidecar_m);
     if (bad) {
         free(dn);
@@ -1656,7 +1656,7 @@ static json_t *tmp_plugin_server_rows(tmp_ctx_t *ctx, const json_t *args) {
     json_free(keys);
     for (size_t i = 0; i < json_len(skeys); i++) {
         const char *name = tmp_str(json_get(skeys, i));
-        bad = tmp_mod_check(m2, "hermes_cli.plugins_manifest", "portable_mcp_server_name");
+        bad = tmp_mod_check(m2, "slermes_cli.plugins_manifest", "portable_mcp_server_name");
         if (bad) goto fail;
         json_t *na = tmp_args0();
         tmp_aset(na, "key", key);
@@ -1702,9 +1702,9 @@ static json_t *tmp_plugin_server_rows(tmp_ctx_t *ctx, const json_t *args) {
             json_free(internal);
             continue;
         }
-        json_t *dm = tmp_tools_mod_seam(ctx, "hermes_platform.declaration");
+        json_t *dm = tmp_tools_mod_seam(ctx, "slermes_platform.declaration");
         if (tmp_is_raise(dm)) { json_free(internal); bad = dm; goto fail; }
-        bad = tmp_mod_check(dm, "hermes_platform.declaration", "lookup");
+        bad = tmp_mod_check(dm, "slermes_platform.declaration", "lookup");
         json_free(dm);
         if (bad) { json_free(internal); goto fail; }
         json_t *dla = tmp_args0();
@@ -1839,22 +1839,22 @@ static json_t *tmp_portable_server_tools(tmp_ctx_t *ctx, const json_t *args) {
 /* PoP: tmp_plugin_tool_ownership @ tui_gateway/methods_tools_plugin_servers.py:_plugin_tool_ownership */
 static json_t *tmp_plugin_tool_ownership(tmp_ctx_t *ctx, const json_t *args) {
     (void)args;
-    json_t *pm = tmp_tools_mod_seam(ctx, "hermes_cli.plugins");
+    json_t *pm = tmp_tools_mod_seam(ctx, "slermes_cli.plugins");
     if (tmp_is_raise(pm)) return pm;
     json_t *tm = tmp_tools_mod_seam(ctx, "toolsets");
     if (tmp_is_raise(tm)) { json_free(pm); return tm; }
-    json_t *bad = tmp_mod_check(pm, "hermes_cli.plugins", "discover_plugins");
+    json_t *bad = tmp_mod_check(pm, "slermes_cli.plugins", "discover_plugins");
     if (bad) { json_free(tm); json_free(pm); return bad; }
     json_t *d = tmp_call(ctx, "plugins.discover_plugins", tmp_args0());
     if (tmp_is_raise(d)) { json_free(tm); json_free(pm); return d; }
     json_free(d);
-    bad = tmp_mod_check(pm, "hermes_cli.plugins", "get_plugin_manager");
+    bad = tmp_mod_check(pm, "slermes_cli.plugins", "get_plugin_manager");
     if (bad) { json_free(tm); json_free(pm); return bad; }
     json_t *mgr = tmp_call(ctx, "get_plugin_manager", tmp_args0());
     if (tmp_is_raise(mgr)) { json_free(tm); json_free(pm); return mgr; }
-    json_t *cm = tmp_tools_mod_seam(ctx, "hermes_cli.config");
+    json_t *cm = tmp_tools_mod_seam(ctx, "slermes_cli.config");
     if (tmp_is_raise(cm)) { json_free(mgr); json_free(tm); json_free(pm); return cm; }
-    bad = tmp_mod_check(cm, "hermes_cli.config", "load_config");
+    bad = tmp_mod_check(cm, "slermes_cli.config", "load_config");
     json_free(cm);
     if (bad) { json_free(mgr); json_free(tm); json_free(pm); return bad; }
     json_t *cfg = tmp_call(ctx, "config.load_config", tmp_args0());
@@ -1864,11 +1864,11 @@ static json_t *tmp_plugin_tool_ownership(tmp_ctx_t *ctx, const json_t *args) {
     if (raise) { json_free(cfg); json_free(mgr); json_free(tm); json_free(pm); return raise; }
     /* toolsets data attributes (io["toolsets.data"], untraced) */
     const json_t *data = tmp_module_data(ctx, "toolsets");
-    const json_t *core_tools = data ? json_obj_get(data, "_HERMES_CORE_TOOLS") : NULL;
+    const json_t *core_tools = data ? json_obj_get(data, "_SLERMES_CORE_TOOLS") : NULL;
     if (!core_tools) {
         json_free(cfg); json_free(mgr); json_free(tm); json_free(pm);
         return tmp_err_spec("AttributeError",
-                            "'types.SimpleNamespace' object has no attribute '_HERMES_CORE_TOOLS'");
+                            "'types.SimpleNamespace' object has no attribute '_SLERMES_CORE_TOOLS'");
     }
     json_t *builtin = tmp_set_norm(core_tools);
     const json_t *toolsets = data ? json_obj_get(data, "TOOLSETS") : NULL;
@@ -1978,17 +1978,17 @@ static json_t *tmp_plugin_tool_ownership(tmp_ctx_t *ctx, const json_t *args) {
 /* PoP: tmp_plugin_rows @ tui_gateway/methods_tools.py:_plugin_rows */
 static json_t *tmp_plugin_rows(tmp_ctx_t *ctx, const json_t *args) {
     (void)args;
-    json_t *pc_m = tmp_tools_mod_seam(ctx, "hermes_cli.plugins_cmd");
+    json_t *pc_m = tmp_tools_mod_seam(ctx, "slermes_cli.plugins_cmd");
     if (tmp_is_raise(pc_m)) return pc_m;
-    json_t *cat_m = tmp_tools_mod_seam(ctx, "hermes_cli.plugins_cmd_catalog");
+    json_t *cat_m = tmp_tools_mod_seam(ctx, "slermes_cli.plugins_cmd_catalog");
     if (tmp_is_raise(cat_m)) { json_free(pc_m); return cat_m; }
-    json_t *bad = tmp_mod_check(pc_m, "hermes_cli.plugins_cmd", "_get_enabled_set");
+    json_t *bad = tmp_mod_check(pc_m, "slermes_cli.plugins_cmd", "_get_enabled_set");
     if (bad) { json_free(cat_m); json_free(pc_m); return bad; }
     json_t *en_raw = tmp_call(ctx, "plugins_cmd._get_enabled_set", tmp_args0());
     if (tmp_is_raise(en_raw)) { json_free(cat_m); json_free(pc_m); return en_raw; }
     json_t *enabled = tmp_set_norm(en_raw);
     json_free(en_raw);
-    bad = tmp_mod_check(pc_m, "hermes_cli.plugins_cmd", "_get_disabled_set");
+    bad = tmp_mod_check(pc_m, "slermes_cli.plugins_cmd", "_get_disabled_set");
     if (bad) { json_free(enabled); json_free(cat_m); json_free(pc_m); return bad; }
     json_t *di_raw = tmp_call(ctx, "plugins_cmd._get_disabled_set", tmp_args0());
     if (tmp_is_raise(di_raw)) {
@@ -1996,7 +1996,7 @@ static json_t *tmp_plugin_rows(tmp_ctx_t *ctx, const json_t *args) {
     }
     json_t *disabled = tmp_set_norm(di_raw);
     json_free(di_raw);
-    bad = tmp_mod_check(cat_m, "hermes_cli.plugins_cmd_catalog", "catalog_rows_maps");
+    bad = tmp_mod_check(cat_m, "slermes_cli.plugins_cmd_catalog", "catalog_rows_maps");
     if (bad) { json_free(disabled); json_free(enabled); json_free(cat_m); json_free(pc_m); return bad; }
     json_t *maps = tmp_call(ctx, "plugins_cmd_catalog.catalog_rows_maps", tmp_args0());
     if (tmp_is_raise(maps)) {
@@ -2019,7 +2019,7 @@ static json_t *tmp_plugin_rows(tmp_ctx_t *ctx, const json_t *args) {
     json_t *versions = json_copy(json_get(maps, 1));
     json_t *titles = json_copy(json_get(maps, 2));
     json_free(maps);
-    bad = tmp_mod_check(pc_m, "hermes_cli.plugins_cmd", "_read_install_metadata");
+    bad = tmp_mod_check(pc_m, "slermes_cli.plugins_cmd", "_read_install_metadata");
     if (bad) {
         json_free(titles); json_free(versions); json_free(pins);
         json_free(disabled); json_free(enabled); json_free(cat_m); json_free(pc_m);
@@ -2031,13 +2031,13 @@ static json_t *tmp_plugin_rows(tmp_ctx_t *ctx, const json_t *args) {
         json_free(disabled); json_free(enabled); json_free(cat_m); json_free(pc_m);
         return ref_pins;
     }
-    json_t *cad_m = tmp_tools_mod_seam(ctx, "hermes_cli.plugins_cadence");
+    json_t *cad_m = tmp_tools_mod_seam(ctx, "slermes_cli.plugins_cadence");
     if (tmp_is_raise(cad_m)) {
         json_free(ref_pins); json_free(titles); json_free(versions); json_free(pins);
         json_free(disabled); json_free(enabled); json_free(cat_m); json_free(pc_m);
         return cad_m;
     }
-    bad = tmp_mod_check(cad_m, "hermes_cli.plugins_cadence", "cached_git_updates");
+    bad = tmp_mod_check(cad_m, "slermes_cli.plugins_cadence", "cached_git_updates");
     json_free(cad_m);
     if (bad) {
         json_free(ref_pins); json_free(titles); json_free(versions); json_free(pins);
@@ -2052,7 +2052,7 @@ static json_t *tmp_plugin_rows(tmp_ctx_t *ctx, const json_t *args) {
         json_free(disabled); json_free(enabled); json_free(cat_m); json_free(pc_m);
         return git_updates;
     }
-    bad = tmp_mod_check(pc_m, "hermes_cli.plugins_cmd", "_category_active_names");
+    bad = tmp_mod_check(pc_m, "slermes_cli.plugins_cmd", "_category_active_names");
     if (bad) {
         json_free(git_updates); json_free(ref_pins); json_free(titles);
         json_free(versions); json_free(pins);
@@ -2075,7 +2075,7 @@ static json_t *tmp_plugin_rows(tmp_ctx_t *ctx, const json_t *args) {
         json_free(disabled); json_free(enabled); json_free(cat_m); json_free(pc_m);
         return owned;
     }
-    bad = tmp_mod_check(pc_m, "hermes_cli.plugins_cmd", "_discover_all_plugins");
+    bad = tmp_mod_check(pc_m, "slermes_cli.plugins_cmd", "_discover_all_plugins");
     if (bad) {
         json_free(owned); json_free(active); json_free(git_updates); json_free(ref_pins);
         json_free(titles); json_free(versions); json_free(pins);
@@ -2106,7 +2106,7 @@ static json_t *tmp_plugin_rows(tmp_ctx_t *ctx, const json_t *args) {
         const json_t *source = json_get(tup, 3);
         const json_t *dir_v = json_get(tup, 4);
         const json_t *key = json_get(tup, 5);
-        bad = tmp_mod_check(pc_m, "hermes_cli.plugins_cmd", "_plugin_status");
+        bad = tmp_mod_check(pc_m, "slermes_cli.plugins_cmd", "_plugin_status");
         if (bad) { row_raise = bad; break; }
         json_t *sta = tmp_args0();
         tmp_aset(sta, "name", name);
@@ -2125,7 +2125,7 @@ static json_t *tmp_plugin_rows(tmp_ctx_t *ctx, const json_t *args) {
             norm = tmp_path_norm(s);
             free(s);
         }
-        bad = tmp_mod_check(pc_m, "hermes_cli.plugins_cmd", "_is_portable_plugin_dir");
+        bad = tmp_mod_check(pc_m, "slermes_cli.plugins_cmd", "_is_portable_plugin_dir");
         if (bad) { json_free(status); free(norm); row_raise = bad; break; }
         json_t *poa = tmp_args0();
         tmp_aset(poa, "plugin_dir", dir_v);
@@ -2148,12 +2148,12 @@ static json_t *tmp_plugin_rows(tmp_ctx_t *ctx, const json_t *args) {
         /* has_desktop_half: bool(_dir_path and desktop_source(_dir_path)) */
         bool hd = false;
         if (norm) {
-            json_t *dh_m = tmp_tools_mod_seam(ctx, "hermes_cli.desktop_plugin_halves");
+            json_t *dh_m = tmp_tools_mod_seam(ctx, "slermes_cli.desktop_plugin_halves");
             if (tmp_is_raise(dh_m)) {
                 json_free(row); json_free(portable); free(norm);
                 row_raise = dh_m; break;
             }
-            bad = tmp_mod_check(dh_m, "hermes_cli.desktop_plugin_halves", "desktop_source");
+            bad = tmp_mod_check(dh_m, "slermes_cli.desktop_plugin_halves", "desktop_source");
             json_free(dh_m);
             if (bad) {
                 json_free(row); json_free(portable); free(norm);
@@ -2171,12 +2171,12 @@ static json_t *tmp_plugin_rows(tmp_ctx_t *ctx, const json_t *args) {
         }
         tmp_asetb(row, "has_desktop_half", hd);
         /* settings_schema */
-        json_t *ps_m = tmp_tools_mod_seam(ctx, "hermes_cli.plugins_settings");
+        json_t *ps_m = tmp_tools_mod_seam(ctx, "slermes_cli.plugins_settings");
         if (tmp_is_raise(ps_m)) {
             json_free(row); json_free(portable); free(norm);
             row_raise = ps_m; break;
         }
-        bad = tmp_mod_check(ps_m, "hermes_cli.plugins_settings", "plugin_settings_fields");
+        bad = tmp_mod_check(ps_m, "slermes_cli.plugins_settings", "plugin_settings_fields");
         json_free(ps_m);
         if (bad) {
             json_free(row); json_free(portable); free(norm);
@@ -2208,7 +2208,7 @@ static json_t *tmp_plugin_rows(tmp_ctx_t *ctx, const json_t *args) {
                            ? json_obj_get(owned, tmp_str(key) ? tmp_str(key) : "") : NULL;
         json_set(row, "tools", ot ? json_copy(ot) : json_array());
         /* **cat.catalog_row_fields(_dir, pins, versions) */
-        bad = tmp_mod_check(cat_m, "hermes_cli.plugins_cmd_catalog", "catalog_row_fields");
+        bad = tmp_mod_check(cat_m, "slermes_cli.plugins_cmd_catalog", "catalog_row_fields");
         if (bad) {
             json_free(row); json_free(portable); free(norm);
             row_raise = bad; break;
@@ -2249,7 +2249,7 @@ static json_t *tmp_plugin_rows(tmp_ctx_t *ctx, const json_t *args) {
             }
         }
         /* pinned walrus: pinned_revision(name, ref_pins) always fires */
-        bad = tmp_mod_check(pc_m, "hermes_cli.plugins_cmd", "pinned_revision");
+        bad = tmp_mod_check(pc_m, "slermes_cli.plugins_cmd", "pinned_revision");
         if (bad) {
             json_free(row); json_free(portable); free(norm);
             row_raise = bad; break;

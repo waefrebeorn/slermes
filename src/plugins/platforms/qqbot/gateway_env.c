@@ -1,6 +1,6 @@
 /*
  * gateway_env.c -- real C11 port of the declarative QQ (Official Bot API v2)
- * env bridge of upstream Hermes plugins/platforms/qqbot/gateway_env.py.
+ * env bridge of upstream Slermes plugins/platforms/qqbot/gateway_env.py.
  *
  * PoP: w21_gatewayenv_2a9ae5_home @ plugins/platforms/qqbot/gateway_env.py:_home
  * PoP: w21_gatewayenv_2a9ae5_authz @ plugins/platforms/qqbot/gateway_env.py:AUTHZ
@@ -12,7 +12,7 @@
  * process environment; `_getenv_str(name, default)` returns the variable's
  * text when it is set, even when blank, and the default only when absent.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_gatewayenv_2a9ae5.h"
 
 #include <ctype.h>

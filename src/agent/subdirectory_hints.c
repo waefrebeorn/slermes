@@ -3,10 +3,10 @@
  *
  * Subdirectory hint discovery for file-path resolution. The Python module's
  * cache_load (preload) and cache_invalidate are real here, delegating to
- * hermes_subdir_hints.h (subdir_hints_init / subdir_hints_seed_working_dir_digest
+ * slermes_subdir_hints.h (subdir_hints_init / subdir_hints_seed_working_dir_digest
  * / subdir_hints_check / subdir_hints_cleanup). No "N/A".
  */
-#include "hermes_subdir_hints.h"   /* subdir_hints_init, subdir_hints_check, ... */
+#include "slermes_subdir_hints.h"   /* subdir_hints_init, subdir_hints_check, ... */
 #include <string.h>
 
 /* Port of Python: SubdirHintsCacheLoader.cache_load()

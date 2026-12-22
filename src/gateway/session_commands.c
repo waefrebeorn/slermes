@@ -1,5 +1,5 @@
 /*
- * session_commands.c — C home for upstream Hermes gateway/session_commands.py.
+ * session_commands.c — C home for upstream Slermes gateway/session_commands.py.
  *
  * PoP: w10_sessioncom_c9451d_first_word @ gateway/session_commands.py:_first_word
  * PoP: w10_sessioncom_c9451d_first_token @ gateway/session_commands.py:_first_token
@@ -13,7 +13,7 @@
  */
 #include "noc_w10_sessioncom_c9451d.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -211,15 +211,15 @@ static const char *const REFUSAL_HINT_KEYS[] = {
     "worktree", "palette",
 };
 static const char *const REFUSAL_HINT_TEXT[] = {
-    "Run `hermes profile export [name] -o <file>` in a terminal.",
-    "Run `hermes profile import <archive> [--name <name>]` in a terminal.",
-    "Run `hermes backup --quick` in a terminal (restore: `hermes --cli`, then /backup snapshot restore).",
-    "Run `hermes backup --quick` or `hermes profile export|import` in a terminal.",
+    "Run `slermes profile export [name] -o <file>` in a terminal.",
+    "Run `slermes profile import <archive> [--name <name>]` in a terminal.",
+    "Run `slermes backup --quick` in a terminal (restore: `slermes --cli`, then /backup snapshot restore).",
+    "Run `slermes backup --quick` or `slermes profile export|import` in a terminal.",
     "Send `/platforms pause <name>` from a messaging chat: it acts on the running gateway.",
     "Send `/platforms resume <name>` from a messaging chat: it acts on the running gateway.",
-    "Hand off from the classic CLI: `hermes --cli --resume <session>`, then /handoff <platform>.",
-    "Generate a pet from the classic CLI (`hermes --cli`, then /pet hatch), or use /pet to pick one.",
-    "Start in a fresh worktree with `hermes -w`, or use the classic CLI (`hermes --cli`).",
+    "Hand off from the classic CLI: `slermes --cli --resume <session>`, then /handoff <platform>.",
+    "Generate a pet from the classic CLI (`slermes --cli`, then /pet hatch), or use /pet to pick one.",
+    "Start in a fresh worktree with `slermes -w`, or use the classic CLI (`slermes --cli`).",
     "Type / to search commands (the composer completes and filters them).",
 };
 

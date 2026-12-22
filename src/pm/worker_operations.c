@@ -1,6 +1,6 @@
 /*
  * worker_operations.c — faithful C11 port of the pure routing table in
- * upstream Hermes pm/worker_operations.py (gate w7_workeropera_9d249d).
+ * upstream Slermes pm/worker_operations.py (gate w7_workeropera_9d249d).
  *
  * PoP: w7_workeropera_9d249d_wop_names @ pm/worker_operations.py:OPERATIONS
  * PoP: w7_workeropera_9d249d_wop_lookup @ pm/worker_operations.py:OPERATIONS
@@ -9,7 +9,7 @@
  * performs a live import_module and is intentionally out of scope for a
  * data-only oracle.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

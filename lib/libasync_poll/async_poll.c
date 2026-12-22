@@ -10,7 +10,7 @@
  * Timers are tracked separately with absolute expiry timestamps.
  *
  * Port of Python: asyncio event loop — poll-based, no external dependencies.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "async_poll.h"

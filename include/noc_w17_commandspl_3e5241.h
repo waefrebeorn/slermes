@@ -1,13 +1,13 @@
 #ifndef NOC_W17_COMMANDSPL_3E5241_H
 #define NOC_W17_COMMANDSPL_3E5241_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* PoP port of hermes_cli/commands_platforms.py (gate w17_commandspl_3e5241).
+/* PoP port of slermes_cli/commands_platforms.py (gate w17_commandspl_3e5241).
  * Pure name/description shapers for Telegram, Discord and Slack menus. */
 json_t *w17_commandspl_3e5241_requires_argument(const char *args_hint);
 json_t *w17_commandspl_3e5241_sanitize_telegram_name(const char *raw);

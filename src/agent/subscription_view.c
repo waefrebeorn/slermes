@@ -2,8 +2,8 @@
  * subscription_view.c — canonical C11 port of agent/subscription_view.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

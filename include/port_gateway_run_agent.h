@@ -12,9 +12,9 @@
 #ifndef PORT_GATEWAY_RUN_AGENT_H
 #define PORT_GATEWAY_RUN_AGENT_H
 
-#include "hermes_gateway_runner.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_gateway_runner.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 
 /* Inputs for one agent turn (mirrors _run_agent_inner parameters that survive
  * the pure-C port: the async/adapter/lease machinery is handled by the caller

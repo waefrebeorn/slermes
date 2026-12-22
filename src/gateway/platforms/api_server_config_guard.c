@@ -10,7 +10,7 @@
  * `str(exc.code)`, or let anything else escape. The handler and the aiohttp
  * response are seams; the decision and the payload are ported verbatim.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w22_apiserverc_6e486b.h"
 

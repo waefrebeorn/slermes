@@ -1,6 +1,6 @@
 /*
  * telegram_flood_cooldown.c -- real C11 port of the per-chat Telegram send
- * flood window of upstream Hermes
+ * flood window of upstream Slermes
  * plugins/platforms/telegram/telegram_flood_cooldown.py: the persisted-window
  * seeding a boot performs, the arming a 429 retry_after does, and the remaining
  * seconds a send checks before it fires. Clock and loop are injected, so the
@@ -15,7 +15,7 @@
  * The write side (_schedule_persist's coalesced flush, land_persisted_state)
  * stays upstream: it needs the adapter's live loop and the atomic writer.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_telegramfl_e6bdc8.h"
 

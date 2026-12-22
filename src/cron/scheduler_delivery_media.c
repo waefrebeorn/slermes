@@ -1,5 +1,5 @@
 /*
- * scheduler_delivery_media.c — real C11 port of upstream Hermes
+ * scheduler_delivery_media.c — real C11 port of upstream Slermes
  * cron/scheduler_delivery_media.py (gate w17_schedulerd_f239e7).
  *
  * PoP: w17_schedulerd_f239e7_send_media @ cron/scheduler_delivery_media.py:_send_media_via_adapter

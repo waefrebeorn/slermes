@@ -56,10 +56,10 @@
  *      run._write_runtime_status_quiet -> {gateway_state, exit_reason}
  *      run._profile_runtime_scope   -> {home, env?} (claimed CM factory;
  *          enter/exit abstracted — no observable effect beyond the factory)
- *      run.get_hermes_home          -> {}
+ *      run.get_slermes_home          -> {}
  *      run._multiplex_profile_homes -> {}
  *      run.load_gateway_config      -> {}
- *      hermes_constants.get_hermes_home / get_process_hermes_home -> {}
+ *      slermes_constants.get_slermes_home / get_process_slermes_home -> {}
  *      Path.resolve                 -> {path}
  *      self._request_clean_exit     -> {reason}
  *      self._reconnect_queue_entry  -> {platform, adapter, platform_config,
@@ -594,7 +594,7 @@ static json_t *rsu2_own_policy_envs(rsu2_env *e, const json_t *platform_value) {
 /* PoP: rsu2_log_agent_budget @ gateway/run_startup.py:_log_agent_budget */
 static json_t *rsu2_log_agent_budget(rsu2_env *e) {
     json_t *a1 = rsu2_args();
-    rsu2_s(a1, "name", "HERMES_MAX_ITERATIONS");
+    rsu2_s(a1, "name", "SLERMES_MAX_ITERATIONS");
     json_t *raw = rsu2_call(e, "os.getenv", a1);
     if (rsu2_raised(raw)) return raw;
     json_t *a2 = rsu2_args();
@@ -621,7 +621,7 @@ static json_t *rsu2_log_agent_budget(rsu2_env *e) {
     json_free(limit);
     json_t *lr = rsu2_log(e, "info",
         "Agent budget: max_iterations=%s (agent.max_turns from config.yaml, "
-        "else the HERMES_MAX_ITERATIONS bridge)", args, false);
+        "else the SLERMES_MAX_ITERATIONS bridge)", args, false);
     if (rsu2_raised(lr)) return lr;
     json_free(lr);
     return NULL;
@@ -898,7 +898,7 @@ static json_t *rsu2_register_launch_profile_config_hooks(rsu2_env *e) {
     json_free(mp);
     if (!multiplex)
         return rsu2_register_config_hooks(e, FAIL_FMT, NULL, 30);
-    json_t *home = rsu2_call(e, "hermes_constants.get_process_hermes_home", rsu2_args());
+    json_t *home = rsu2_call(e, "slermes_constants.get_process_slermes_home", rsu2_args());
     if (rsu2_raised(home)) return home;
     json_t *a = rsu2_args();
     rsu2_j(a, "home", home);
@@ -986,7 +986,7 @@ static json_t *rsu2_recover_secondary_process_checkpoints(rsu2_env *e) {
     if (err) return err;
     const json_t *mp = rsu2_getattr(config, "multiplex_profiles", NULL);
     if (!rsu2_truth(mp)) return json_number(0);
-    json_t *hh = rsu2_call(e, "hermes_constants.get_hermes_home", rsu2_args());
+    json_t *hh = rsu2_call(e, "slermes_constants.get_slermes_home", rsu2_args());
     if (rsu2_raised(hh)) return hh;
     json_t *a0 = rsu2_args();
     rsu2_j(a0, "path", hh);
@@ -1203,7 +1203,7 @@ static json_t *rsu2_start_log_retired_session_reset(rsu2_env *e) {
 #define RSU2_STALE_SYSTEMD_FMT \
     "Stale systemd unit detected: %s has TimeoutStopSec=%.0fs but drain_timeout=%.0fs " \
     "cron_drain_timeout=%.0fs (expected >=%.0fs). systemd may SIGKILL the gateway " \
-    "mid-drain. Run `hermes gateway install --force` to regenerate the unit, or shorten " \
+    "mid-drain. Run `slermes gateway install --force` to regenerate the unit, or shorten " \
     "agent.restart_drain_timeout / agent.cron_drain_timeout."
 /* PoP: rsu2_start_log_systemd_timing_alignment @ gateway/run_startup.py:_start_log_systemd_timing_alignment */
 static json_t *rsu2_start_log_systemd_timing_alignment(rsu2_env *e) {
@@ -1280,7 +1280,7 @@ static json_t *rsu2_open_faulthandler_log(rsu2_env *e) {
     if (rsu2_truth(ld)) {
         log_dir = strdup(rsu2_sval(ld));
     } else {
-        json_t *hh = rsu2_call(e, "run.get_hermes_home", rsu2_args());
+        json_t *hh = rsu2_call(e, "run.get_slermes_home", rsu2_args());
         if (rsu2_raised(hh)) return hh;
         char *hs = rsu2_py_str(hh);
         json_free(hh);

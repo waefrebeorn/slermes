@@ -3,11 +3,11 @@
  * Port of Python gateway/platforms/email.py.
  */
 
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_gateway_email.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_gateway_email.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,7 +24,7 @@
 #include <openssl/err.h>
 #include <openssl/rand.h>
 #include <ctype.h>
-#include "hermes_encode.h"
+#include "slermes_encode.h"
 #include "port_utils_ports.h"
 
 /* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
@@ -632,16 +632,16 @@ static void mime_boundary_generate(char *buf, size_t sz) {
     unsigned char rand_bytes[BOUNDARY_BYTES];
     if (RAND_bytes(rand_bytes, BOUNDARY_BYTES) <= 0) {
         /* Fallback: use time-based */
-        snprintf(buf, sz, "=_Hermes_%lx_%lx", (unsigned long)time(NULL),
+        snprintf(buf, sz, "=_Slermes_%lx_%lx", (unsigned long)time(NULL),
                  (unsigned long)rand());
         return;
     }
     char *encoded = b64_encode(rand_bytes, BOUNDARY_BYTES);
     if (encoded) {
-        snprintf(buf, sz, "=_Hermes_%s", encoded);
+        snprintf(buf, sz, "=_Slermes_%s", encoded);
         free(encoded);
     } else {
-        snprintf(buf, sz, "=_Hermes_%lx", (unsigned long)time(NULL));
+        snprintf(buf, sz, "=_Slermes_%lx", (unsigned long)time(NULL));
     }
 }
 
@@ -1382,7 +1382,7 @@ static void *thread_imap_idle(void *arg) {
                                     if (resp) {
                                         /* Send reply via email */
                                         (void)json_obj_get(update, "attachments");
-                                        const char *subject = json_get_str(update, "subject", "Re: Hermes");
+                                        const char *subject = json_get_str(update, "subject", "Re: Slermes");
                                         const char *in_reply_to = json_get_str(update, "in_reply_to", "");
 
                                         /* Build reply subject */
@@ -1505,7 +1505,7 @@ static bool smtp_send(const char *from, const char *to,
 
     /* EHLO */
     char ehlo_cmd[256];
-    snprintf(ehlo_cmd, sizeof(ehlo_cmd), "EHLO hermes");
+    snprintf(ehlo_cmd, sizeof(ehlo_cmd), "EHLO slermes");
     code = smtp_cmd(ssl, fd, ehlo_cmd, resp, sizeof(resp));
     if (code < 0) goto smtp_fail;
 
@@ -1611,7 +1611,7 @@ smtp_fail:
 static void generate_message_id(char *buf, size_t sz) {
     unsigned char rand_bytes[8];
     if (RAND_bytes(rand_bytes, 8) <= 0) {
-        snprintf(buf, sz, "<hermes.%lx.%lx@localhost>",
+        snprintf(buf, sz, "<slermes.%lx.%lx@localhost>",
                  (unsigned long)time(NULL), (unsigned long)rand());
         return;
     }
@@ -1622,7 +1622,7 @@ static void generate_message_id(char *buf, size_t sz) {
         free(hex);
         return;
     }
-    snprintf(buf, sz, "<hermes.%lx.%lx@localhost>",
+    snprintf(buf, sz, "<slermes.%lx.%lx@localhost>",
              (unsigned long)time(NULL), (unsigned long)rand());
 }
 
@@ -1664,7 +1664,7 @@ bool email_send_message_ext(const char *to, const char *subject,
         "Message-ID: %s\r\n"
         "Date: %s",
         g_email.from, to,
-        subject ? subject : "Hermes Message",
+        subject ? subject : "Slermes Message",
         msg_id,
         /* Date in RFC 2822 format */
         "Thu, 01 Jan 1970 00:00:00 +0000");
@@ -1853,7 +1853,7 @@ bool email_imap_init(void) {
     snprintf(g_email.send_cmd, sizeof(g_email.send_cmd), "%s",
              "sendmail -t");
     snprintf(g_email.from, sizeof(g_email.from), "%s",
-             "hermes@localhost");
+             "slermes@localhost");
     snprintf(g_email.imap_mailbox, sizeof(g_email.imap_mailbox), "%s",
              "INBOX");
     g_email.poll_interval = 30;
@@ -1909,13 +1909,13 @@ bool email_imap_init(void) {
     if (val && *val) {
         snprintf(g_email.attach_dir, sizeof(g_email.attach_dir), "%s", val);
     } else {
-        /* Default: ~/.hermes/attachments/ */
+        /* Default: ~/.slermes/attachments/ */
         const char *home = getenv("HOME");
         if (home) {
             snprintf(g_email.attach_dir, sizeof(g_email.attach_dir),
-                     "%s/.hermes/attachments", home);
+                     "%s/.slermes/attachments", home);
         } else {
-            snprintf(g_email.attach_dir, sizeof(g_email.attach_dir), "%s/hermes-attachments", slermes_temp_dir_cached());
+            snprintf(g_email.attach_dir, sizeof(g_email.attach_dir), "%s/slermes-attachments", slermes_temp_dir_cached());
         }
     }
 

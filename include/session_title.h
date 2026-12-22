@@ -1,5 +1,5 @@
 /* session_title.h — session title plumbing, faithful C11 port of the title
- * surface of hermes_state.py (SessionDB.sanitize_title, get_session_title,
+ * surface of slermes_state.py (SessionDB.sanitize_title, get_session_title,
  * set_session_title, set_auto_title_if_empty, get_next_title_in_lineage).
  *
  * Backed by libdb (lib/libdb) — the C tree's canonical session store —

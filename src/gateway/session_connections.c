@@ -1,5 +1,5 @@
 /*
- * session_connections.c - C port of upstream Hermes gateway/session_connections.py
+ * session_connections.c - C port of upstream Slermes gateway/session_connections.py
  *
  * PoP: w14_sessioncon_1a39cb_session_owned @ gateway/session_connections.py:session_owned
  * PoP: w14_sessioncon_1a39cb_methods @ gateway/session_connections.py:METHODS
@@ -9,7 +9,7 @@
  * wire shape. Operation dispatch/live I/O are replaced by JSON seams.
  */
 #include "noc_w14_sessioncon_1a39cb.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

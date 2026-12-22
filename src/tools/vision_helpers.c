@@ -20,10 +20,10 @@
 #include <errno.h>
 
 #include "vision_helpers.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "base64.h"
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
@@ -398,7 +398,7 @@ char *vision_normalize_to_supported_image(const char *path)
 /* PoP: vision_resolve_download_timeout @ tools/vision_tools.py:_resolve_download_timeout */
 int vision_resolve_download_timeout(void)
 {
-    const char *e = getenv("HERMES_VISION_DOWNLOAD_TIMEOUT");
+    const char *e = getenv("SLERMES_VISION_DOWNLOAD_TIMEOUT");
     if (e && *e) {
         char *end = NULL;
         long v = strtol(e, &end, 10);
@@ -410,7 +410,7 @@ int vision_resolve_download_timeout(void)
 /* PoP: vision_resolve_cpu_workers @ tools/vision_tools.py:_resolve_vision_cpu_workers */
 int vision_resolve_cpu_workers(void)
 {
-    const char *e = getenv("HERMES_VISION_CPU_WORKERS");
+    const char *e = getenv("SLERMES_VISION_CPU_WORKERS");
     if (e && *e) {
         char *end = NULL;
         long v = strtol(e, &end, 10);

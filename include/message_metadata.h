@@ -5,14 +5,14 @@
 #ifndef SLERMES_MESSAGE_METADATA_H
 #define SLERMES_MESSAGE_METADATA_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /* PoP: PERSISTENCE_ONLY_MESSAGE_FIELDS @ agent/message_metadata.py
- * NULL-terminated; these fields describe Hermes' durable record, not
+ * NULL-terminated; these fields describe Slermes' durable record, not
  * provider-visible message content. They must not influence context-pressure
  * decisions. */
 extern const char *const persistence_only_message_fields[];

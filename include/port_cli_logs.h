@@ -4,8 +4,8 @@
 #include <stddef.h>
 #include <time.h>
 
-/* Port of Python: hermes_cli/logs.py
- * ``hermes logs`` — pure log view/filter (no network). */
+/* Port of Python: slermes_cli/logs.py
+ * ``slermes logs`` — pure log view/filter (no network). */
 
 /* Pure helpers */
 time_t cli_logs_parse_since(const char *since_str);          /* -1 if invalid */

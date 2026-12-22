@@ -4,8 +4,8 @@
  * Real C implementations for session search helpers.
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -169,11 +169,11 @@ char *session_search_scroll(const char *db, const char *session_id, const char *
              const char *window, json_t *current_session_id)
 {
     if (!db || !session_id) {
-        hermes_log(LOG_WARNING, "port", "scroll: null parameter");
+        slermes_log(LOG_WARNING, "port", "scroll: null parameter");
         return strdup("{\"error\": \"null parameter\"}");
     }
     int win = window ? atoi(window) : 5;
-    hermes_log(LOG_INFO, "port", "scroll: session=%s around=%s window=%d",
+    slermes_log(LOG_INFO, "port", "scroll: session=%s around=%s window=%d",
                session_id, around_message_id ? around_message_id : "(none)", win);
     char *result = malloc(4096);
     if (!result) return NULL;
@@ -798,7 +798,7 @@ int cli_tools_session_search_tool__resolve_to_parent(
     sst_resolve_to_parent_db(db, session_id, root_out, root_size);
     sqlite3_close(db);
 
-    hermes_log(LOG_DEBUG, "session_search", "resolve_to_parent: %s -> %s",
+    slermes_log(LOG_DEBUG, "session_search", "resolve_to_parent: %s -> %s",
                session_id, root_out);
     return 0;
 }
@@ -856,7 +856,7 @@ int cli_tools_session_search_tool__shape_message(
     json_free(root);
     if (is_anchor_out) *is_anchor_out = is_anchor;
 
-    hermes_log(LOG_DEBUG, "session_search", "shape_message: %zu chars",
+    slermes_log(LOG_DEBUG, "session_search", "shape_message: %zu chars",
                strlen(shaped_json_out));
     return 0;
 }
@@ -880,7 +880,7 @@ int cli_tools_session_search_tool__resolve_profile_db(
         return 0;
     }
 
-    /* Build ~/.hermes/profiles/<profile>/state.db (normalize: strip path
+    /* Build ~/.slermes/profiles/<profile>/state.db (normalize: strip path
      * separators so a malicious profile name can't escape the dir). */
     char safe[256];
     int si = 0;
@@ -893,7 +893,7 @@ int cli_tools_session_search_tool__resolve_profile_db(
     const char *home = slermes_home();
     if (!home || !*home) home = ".";
     snprintf(db_path_out, path_size, "%s/profiles/%s/state.db", home, safe);
-    hermes_log(LOG_DEBUG, "session_search", "resolve_profile_db: profile=%s path=%s",
+    slermes_log(LOG_DEBUG, "session_search", "resolve_profile_db: profile=%s path=%s",
                safe, db_path_out);
     return 0;
 }
@@ -968,7 +968,7 @@ int cli_tools_session_search_tool__locate_session_db(
             snprintf(db_path_out, path_size, "%s", candidates[c]);
             if (profile_out) snprintf(profile_out, profile_size, "%s", cand_names[c]);
             *found_out = 1;
-            hermes_log(LOG_DEBUG, "session_search", "locate_session: %s in %s (%s)",
+            slermes_log(LOG_DEBUG, "session_search", "locate_session: %s in %s (%s)",
                        session_id, candidates[c], cand_names[c]);
             break;
         }
@@ -1130,7 +1130,7 @@ int cli_tools_session_search_tool__read_session(
     json_free(resp);
     free(msgs);
 
-    hermes_log(LOG_DEBUG, "session_search", "read_session: %s (%d msgs)", session_id, total);
+    slermes_log(LOG_DEBUG, "session_search", "read_session: %s (%d msgs)", session_id, total);
     return 0;
 }
 
@@ -1223,7 +1223,7 @@ int cli_tools_session_search_tool__list_recent_sessions(
     }
     json_free(resp);
 
-    hermes_log(LOG_DEBUG, "session_search", "list_recent: limit=%d count=%d", limit, count);
+    slermes_log(LOG_DEBUG, "session_search", "list_recent: limit=%d count=%d", limit, count);
     return 0;
 }
 
@@ -1433,7 +1433,7 @@ int cli_tools_session_search_tool__discover(
     json_free(resp);
     sqlite3_close(db);
 
-    hermes_log(LOG_DEBUG, "session_search", "discover: query='%s' limit=%d results=%d",
+    slermes_log(LOG_DEBUG, "session_search", "discover: query='%s' limit=%d results=%d",
                query, limit, cnt);
     return 0;
 }
@@ -1457,7 +1457,7 @@ int cli_tools_session_search_tool_check_session_search_requirements(
     if (stat(db_path, &stt) != 0) {
         if (reason_out && reason_size > 0)
             snprintf(reason_out, reason_size, "Session DB not found: %s", db_path);
-        hermes_log(LOG_DEBUG, "session_search", "check_requirements: DB not found (%s)", db_path);
+        slermes_log(LOG_DEBUG, "session_search", "check_requirements: DB not found (%s)", db_path);
         return 0;
     }
 
@@ -1481,12 +1481,12 @@ int cli_tools_session_search_tool_check_session_search_requirements(
     if (!fts_ok) {
         if (reason_out && reason_size > 0)
             snprintf(reason_out, reason_size, "FTS5 index unavailable in %s", db_path);
-        hermes_log(LOG_DEBUG, "session_search", "check_requirements: FTS5 missing (%s)", db_path);
+        slermes_log(LOG_DEBUG, "session_search", "check_requirements: FTS5 missing (%s)", db_path);
         return 0;
     }
 
     *available_out = 1;
-    hermes_log(LOG_DEBUG, "session_search", "check_requirements: available (%s)", db_path);
+    slermes_log(LOG_DEBUG, "session_search", "check_requirements: available (%s)", db_path);
     return 0;
 }
 
@@ -1509,7 +1509,7 @@ int cli_tools_session_search_tool__get_message_storage_state(
         "SELECT session_id, active, compacted FROM messages WHERE id = ?",
         -1, &st, NULL);
     if (rc != SQLITE_OK) {
-        hermes_log(LOG_DEBUG, "session_search", "storage_state: prepare failed: %s",
+        slermes_log(LOG_DEBUG, "session_search", "storage_state: prepare failed: %s",
                    sqlite3_errmsg(db));
         return -1;
     }
@@ -1526,7 +1526,7 @@ int cli_tools_session_search_tool__get_message_storage_state(
     if (compacted_out) *compacted_out = sqlite3_column_int(st, 2);
 
     sqlite3_finalize(st);
-    hermes_log(LOG_DEBUG, "session_search", "storage_state: %s -> %s active=%d compacted=%d",
+    slermes_log(LOG_DEBUG, "session_search", "storage_state: %s -> %s active=%d compacted=%d",
                message_id, sid ? (const char *)sid : "?", *active_out, *compacted_out);
     return 0;
 }
@@ -1538,7 +1538,7 @@ int cli_tools_session_search_tool__get_message_storage_state(
  *   "@session:<name>/<id>" when a profile name resolves, else "@session:<id>".
  * The profile segment is omitted when we can't name it confidently — a bare
  * id still resolves, it just can't disambiguate across profiles. A "custom"
- * (unrecognized) HERMES_HOME also omits the segment. Caller frees the result. */
+ * (unrecognized) SLERMES_HOME also omits the segment. Caller frees the result. */
 char *cli_tools_session_search_tool__session_link(const char *session_id,
                                                    const char *profile)
 {
@@ -1555,9 +1555,9 @@ char *cli_tools_session_search_tool__session_link(const char *session_id,
         snprintf(name, sizeof(name), "%.*s", (int)plen, p);
     } else {
         /* Resolve the active profile (mirrors get_active_profile_name).
-         * "custom" (unrecognized HERMES_HOME) must not be emitted. */
-        extern const char *hermes_get_profile(void);
-        const char *resolved = hermes_get_profile();
+         * "custom" (unrecognized SLERMES_HOME) must not be emitted. */
+        extern const char *slermes_get_profile(void);
+        const char *resolved = slermes_get_profile();
         if (resolved && resolved[0] && strcmp(resolved, "custom") != 0)
             snprintf(name, sizeof(name), "%s", resolved);
     }

@@ -5,11 +5,11 @@
  * plus the stat/read/write helpers. No file-scope state.
  */
 #include "skills_fs.h"
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_yaml.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_yaml.h"
+#include "slermes_http.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,50 +20,50 @@
 #include <time.h>
 #include <errno.h>
 #include <ctype.h>
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* Port of Python: _skills_dir */
 
 /* ================================================================
  *  Path utilities
  * ================================================================ */ void skills_dir(char *buf, size_t sz) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
-    snprintf(buf, sz, "%s/.hermes/skills", home);
+    snprintf(buf, sz, "%s/.slermes/skills", home);
     struct stat st;
     if (stat(buf, &st) == 0 && S_ISDIR(st.st_mode))
         return;
     snprintf(buf, sz, "%s/skills", home);
 }
  void skills_bundles_dir(char *buf, size_t sz) {
-    char sd[HERMES_PATH_MAX];
+    char sd[SLERMES_PATH_MAX];
     skills_dir(sd, sizeof(sd));
     snprintf(buf, sz, "%s/%s", sd, SKILL_BUNDLES_SUBDIR);
 }
 
 
 /* Port of Python plugins/platforms/weixin/adapter.py:_path(). */ void skill_path(const char *name, char *buf, size_t sz) {
-    char sd[HERMES_PATH_MAX];
+    char sd[SLERMES_PATH_MAX];
     skills_dir(sd, sizeof(sd));
     snprintf(buf, sz, "%s/%s", sd, name);
 }
  void skill_sk_path(const char *name, char *buf, size_t sz) {
-    char sd[HERMES_PATH_MAX];
+    char sd[SLERMES_PATH_MAX];
     skills_dir(sd, sizeof(sd));
     snprintf(buf, sz, "%s/%s/SKILL.md", sd, name);
 }
  void skill_prov_path(const char *name, char *buf, size_t sz) {
-    char sd[HERMES_PATH_MAX];
+    char sd[SLERMES_PATH_MAX];
     skills_dir(sd, sizeof(sd));
     snprintf(buf, sz, "%s/%s/%s", sd, name, SKILL_PROVENANCE_FILE);
 }
 
 
 /* Port of Python: bundle_path_for */ void bundle_path(const char *bundle, char *buf, size_t sz) {
-    char bd[HERMES_PATH_MAX];
+    char bd[SLERMES_PATH_MAX];
     skills_bundles_dir(bd, sizeof(bd));
     snprintf(buf, sz, "%s/%s.bundle", bd, bundle);
 }

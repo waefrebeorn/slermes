@@ -1,6 +1,6 @@
 /*
  * base_streaming_tts.c -- real C11 port of the streaming-TTS format descriptor,
- * handle and turn-scoped suppression helpers of upstream Hermes
+ * handle and turn-scoped suppression helpers of upstream Slermes
  *   gateway/platforms/base_streaming_tts.py.
  *
  * PoP: w21_basestream_dce4b8_audio_format @ gateway/platforms/base_streaming_tts.py:AudioFormat
@@ -12,7 +12,7 @@
  * and two pure helpers. Nothing here reaches the network, the filesystem or a
  * clock, so the whole module is ported rather than a subset.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_basestream_dce4b8.h"
 

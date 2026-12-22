@@ -18,7 +18,7 @@
  *   density_stats, _memory_skill_edges) are SEAMED when composed and driven
  *   REAL by their own direct cases.
  *
- * Self-contained: libjson only (hermes_json.h) + libc. No filesystem, no
+ * Self-contained: libjson only (slermes_json.h) + libc. No filesystem, no
  * libyaml/libskillusage. SHA-256 is transcribed inline for memory_fingerprint.
  *
  * Representation contract (shared with tests/oracle_learning_graph_flow.py):
@@ -42,8 +42,8 @@
  *
  * Seam name table (name -> live call):
  *   _tokenize            _tokenize(text)
- *   project_root_str     hermes_cli._startup_fast.project_root_str()
- *   get_hermes_home      hermes_constants.get_hermes_home()  (-> POSIX str)
+ *   project_root_str     slermes_cli._startup_fast.project_root_str()
+ *   get_slermes_home      slermes_constants.get_slermes_home()  (-> POSIX str)
  *   build_skill_nodes    build_skill_nodes(roots)            (claimed, seamed)
  *   build_edges          build_edges(nodes)                  (claimed, seamed)
  *   _memory_cards        _memory_cards()                     (claimed, seamed)
@@ -64,7 +64,7 @@
 #include <ctype.h>
 #include <math.h>
 #include <stdint.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct lg_io_t {
     json_t *(*call)(struct lg_io_t *io, const char *name, json_t *args);
@@ -547,16 +547,16 @@ static const char *lg_node_source(const json_t *n) {
 }
 
 /* ====================================================================== */
-/* Top-level key or metadata.hermes.<key>; tolerant of string frontmatter. */
+/* Top-level key or metadata.slermes.<key>; tolerant of string frontmatter. */
 /* PoP: lg_fm_field @ agent/learning_graph.py:_fm_field */
 static json_t *lg_fm_field(json_t *fm, const char *key) {
     /* if fm.get(key): return fm[key] */
     json_t *v = lg_get(fm, key);
     if (jtruth(v)) return json_copy(v);
     json_t *meta = lg_get(fm, "metadata");
-    json_t *hermes = j_is_obj(meta) ? lg_get(meta, "hermes") : NULL;
-    if (j_is_obj(hermes)) {
-        json_t *hv = lg_get(hermes, key);
+    json_t *slermes = j_is_obj(meta) ? lg_get(meta, "slermes") : NULL;
+    if (j_is_obj(slermes)) {
+        json_t *hv = lg_get(slermes, key);
         return hv ? json_copy(hv) : json_null();
     }
     return json_null();
@@ -977,13 +977,13 @@ static json_t *lg_node_proj(json_t *node) {
 
 static json_t *lg_build_learning_graph(lg_io_t *io) {
     /* roots = [("base", Path(project_root_str())/"skills"),
-     *          ("profile", get_hermes_home()/"skills")] */
+     *          ("profile", get_slermes_home()/"skills")] */
     json_t *pra = json_object();
     json_t *pr = lg_call(io, "project_root_str", pra);
     json_free(pra);
     if (lg_raised(pr)) return pr;
     json_t *ha = json_object();
-    json_t *home = lg_call(io, "get_hermes_home", ha);
+    json_t *home = lg_call(io, "get_slermes_home", ha);
     json_free(ha);
     if (lg_raised(home)) { json_free(pr); return home; }
     char *pr_s = lg_pystr(pr);

@@ -1,7 +1,7 @@
 #ifndef NOC_W5_STORAGEUSER_ED737A_H
 #define NOC_W5_STORAGEUSER_ED737A_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of the pure copy/formatting leaves of storage_user_copy.py.
  * All exports are storageuser_-prefixed. Returned values are caller-owned. */

@@ -1,7 +1,7 @@
 #ifndef PORT_ANTHROPIC_MESSAGE_CONVERT_H
 #define PORT_ANTHROPIC_MESSAGE_CONVERT_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of Python: agent/anthropic_message_convert.py — the block-shaping
  * helpers that decide what a stored Anthropic block looks like when it is

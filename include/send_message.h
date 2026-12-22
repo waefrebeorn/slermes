@@ -3,7 +3,7 @@
  *
  * Public handler surface (the rest of the agent/cli calls into this from
  * the command dispatcher). Faithful extraction from the god header so
- * callers no longer include hermes.h transitively.
+ * callers no longer include slermes.h transitively.
  */
 
 #ifndef SEND_MESSAGE_H

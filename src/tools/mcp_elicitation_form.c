@@ -1,5 +1,5 @@
 /*
- * mcp_elicitation_form.c — C port of upstream Hermes tools/mcp_elicitation_form.py.
+ * mcp_elicitation_form.c — C port of upstream Slermes tools/mcp_elicitation_form.py.
  *
  * PoP: w14_mcpelicita_0beae8_options @ tools/mcp_elicitation_form.py:_options
  * PoP: w14_mcpelicita_0beae8_field_kind @ tools/mcp_elicitation_form.py:_field_kind
@@ -12,7 +12,7 @@
  * PoP: w14_mcpelicita_0beae8_coerce_answer @ tools/mcp_elicitation_form.py:coerce_answer
  */
 #include "noc_w14_mcpelicita_0beae8.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <math.h>

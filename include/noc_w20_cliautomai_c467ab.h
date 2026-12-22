@@ -1,27 +1,27 @@
 #ifndef NOC_W20_CLIAUTOMAI_C467AB_H
 #define NOC_W20_CLIAUTOMAI_C467AB_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/cli_auto_maintenance.py (gate w20_cliautomai_c467ab).
+/* Port of slermes_cli/cli_auto_maintenance.py (gate w20_cliautomai_c467ab).
  *
  * The startup auto-maintenance pass: two latched one-time repairs, then the
  * configured auto-archive and auto-prune/vacuum, with the session-db handle
  * supplied as data (a scripted stub) instead of a live sqlite connection.
  */
 
-/* PoP: w20_cliautomai_c467ab_run @ hermes_cli/cli_auto_maintenance.py:_run_state_db_auto_maintenance
+/* PoP: w20_cliautomai_c467ab_run @ slermes_cli/cli_auto_maintenance.py:_run_state_db_auto_maintenance
  * `db` is `null` (session_db is None -> no-op) or
  *   {"meta": {key: value},                     get_meta / initial latch values
  *    "repairs": {key: {"count": n} | {"__raise__": {"type","message"}}},
  *    "calls": {"maybe_auto_archive"|"maybe_auto_prune_and_vacuum": {"__raise__": ...}}}
  * `config` is what load_config() returns
  *   ({"sessions": {...}}), or {"__raise__": {"type","message"}}.
- * `home` is get_hermes_home() (NULL -> "").
+ * `home` is get_slermes_home() (NULL -> "").
  * Returns {"events": [...]} in call order:
  *   {"call": "get_meta", "args": [key]}
  *   {"call": "prune_empty_ghost_sessions", "kwargs": {"sessions_dir": "..."}}

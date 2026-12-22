@@ -1,5 +1,5 @@
 /*
- * turn_usage.c -- faithful C11 port of upstream Hermes agent/turn_usage.py.
+ * turn_usage.c -- faithful C11 port of upstream Slermes agent/turn_usage.py.
  *
  * PoP: w6_turnusage_47b7c5_add_session_usage @ agent/turn_usage.py:add_session_usage
  * PoP: w6_turnusage_47b7c5_with_write_tier @ agent/turn_usage.py:with_write_tier

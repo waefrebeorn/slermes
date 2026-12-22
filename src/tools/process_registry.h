@@ -7,8 +7,8 @@
  * PoP annotations link each C function to its Python counterpart.
  */
 
-#ifndef HERMES_PROCESS_REGISTRY_H
-#define HERMES_PROCESS_REGISTRY_H
+#ifndef SLERMES_PROCESS_REGISTRY_H
+#define SLERMES_PROCESS_REGISTRY_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -304,4 +304,4 @@ bool process_registry_owns_event(const json_t *evt, const char *session_key,
                                  const int *owns_verdict, bool is_async_delegation,
                                  bool visible);
 
-#endif /* HERMES_PROCESS_REGISTRY_H */
+#endif /* SLERMES_PROCESS_REGISTRY_H */

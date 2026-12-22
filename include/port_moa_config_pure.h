@@ -1,6 +1,6 @@
 /*
  * port_moa_config_pure.h — Faithful C11 ports of module-level pure helpers
- * from Python hermes_cli/moa_config.py (REAL_GAP set in the parity
+ * from Python slermes_cli/moa_config.py (REAL_GAP set in the parity
  * battleground). These are the _or_none / fanout / reasoning-effort / slot /
  * payload validators.
  */

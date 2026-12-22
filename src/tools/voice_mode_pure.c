@@ -89,7 +89,7 @@ bool wsl_powershell_tts_available(void) {
 /* -- voice_debug_enabled ------------------------------------------  */
 /* PoP: voice_debug_enabled @ tools/voice_mode.py:voice_debug_enabled */
 bool voice_debug_enabled(void) {
-    const char *v = getenv("HERMES_VOICE_DEBUG");
+    const char *v = getenv("SLERMES_VOICE_DEBUG");
     return v && strcmp(v, "1") == 0;
 }
 

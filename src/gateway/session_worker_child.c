@@ -1,5 +1,5 @@
 /*
- * session_worker_child.c — C port of upstream Hermes gateway/session_worker_child.py.
+ * session_worker_child.c — C port of upstream Slermes gateway/session_worker_child.py.
  *
  * PoP: w16_sessionwor_8fa979_limit @ gateway/session_worker_child.py:_limit
  * PoP: w16_sessionwor_8fa979_root_execution_id @ gateway/session_worker_child.py:delegation_limits
@@ -10,7 +10,7 @@
  * fixture domain (numbers truncate; strings must parse wholly; bool -> 1/0).
  */
 #include "noc_w16_sessionwor_8fa979.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <errno.h>
 #include <stdlib.h>

@@ -124,7 +124,7 @@ typedef struct { int x, y, w, h; } gc_rect_t;
 #define gc_rect(x,y,w,h) ((gc_rect_t){x,y,w,h})
 
 /* ══════════════════════════════════════════════════════════════════════
- * Theme — Hermes Electron Desktop exact palette
+ * Theme — Slermes Electron Desktop exact palette
  * ══════════════════════════════════════════════════════════════════════ */
 typedef struct {
     gc_color_t bg;           /* chrome/chat background #0d0d0e */

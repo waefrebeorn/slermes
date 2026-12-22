@@ -1,7 +1,7 @@
 /* port_status.c -- pure helpers ported from gateway/status.py.
  *
- * PoP: st_hermes_home_assignments     @ gateway/status.py:hermes_home_assignments
- * PoP: st_command_line_names_home     @ gateway/status.py:command_line_names_hermes_home
+ * PoP: st_slermes_home_assignments     @ gateway/status.py:slermes_home_assignments
+ * PoP: st_command_line_names_home     @ gateway/status.py:command_line_names_slermes_home
  * PoP: st_profile_name_for_home       @ gateway/status.py:_profile_name_for_home
  *
  * The rest of the module routes through _gateway_command_subcommand, which
@@ -14,10 +14,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* ── hermes_home_assignments ──────────────────────────────────────────────
- * Token-bounded HERMES_HOME=<value> extraction. Values are quote-stripped and
+/* ── slermes_home_assignments ──────────────────────────────────────────────
+ * Token-bounded SLERMES_HOME=<value> extraction. Values are quote-stripped and
  * have any trailing separator removed. The name must be at the start or after
- * whitespace, so FOO=hermes_home=/x is not an assignment.
+ * whitespace, so FOO=slermes_home=/x is not an assignment.
  * Writes up to `maxn` values into `out`; returns the count found.
  */
 static int
@@ -64,11 +64,11 @@ scan_assignment(const char *s, size_t *consumed, char *val, size_t vcap)
 }
 
 int
-st_hermes_home_assignments(const char *command, char **out, int maxn)
+st_slermes_home_assignments(const char *command, char **out, int maxn)
 {
     if (!command)
         return 0;
-    static const char needle[] = "hermes_home=";
+    static const char needle[] = "slermes_home=";
     int n = 0;
     const char *p = command;
     while ((p = strstr(p, needle)) != NULL) {
@@ -88,9 +88,9 @@ st_hermes_home_assignments(const char *command, char **out, int maxn)
     return n;
 }
 
-/* ── command_line_names_hermes_home ───────────────────────────────────────
+/* ── command_line_names_slermes_home ───────────────────────────────────────
  * Literal, token-bounded match: recovers an unquoted value containing spaces
- * (HERMES_HOME=C:/Users/John Doe/.hermes) that the token parser would cut.
+ * (SLERMES_HOME=C:/Users/John Doe/.slermes) that the token parser would cut.
  */
 int
 st_command_line_names_home(const char *command_lc, const char *home_lc)
@@ -99,7 +99,7 @@ st_command_line_names_home(const char *command_lc, const char *home_lc)
         return 0;
 
     char *vals[64];
-    int n = st_hermes_home_assignments(command_lc, vals, 64);
+    int n = st_slermes_home_assignments(command_lc, vals, 64);
     for (int i = 0; i < n; i++) {
         int hit = strcmp(vals[i], home_lc) == 0;
         free(vals[i]);
@@ -107,9 +107,9 @@ st_command_line_names_home(const char *command_lc, const char *home_lc)
             return 1;
     }
 
-    /* literal scan: hermes_home=<home>/? followed by whitespace or end */
+    /* literal scan: slermes_home=<home>/? followed by whitespace or end */
     size_t hl = strlen(home_lc);
-    const char needle[] = "hermes_home=";
+    const char needle[] = "slermes_home=";
     const char *p = command_lc;
     while ((p = strstr(p, needle)) != NULL) {
         int at_token_start = (p == command_lc) || isspace((unsigned char)p[-1]);

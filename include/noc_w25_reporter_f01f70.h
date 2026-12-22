@@ -12,7 +12,7 @@
 #define NOC_W25_REPORTER_F01F70_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

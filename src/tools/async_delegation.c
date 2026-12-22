@@ -10,8 +10,8 @@
 
 #include "async_delegation.h"
 #include "slermes_py_helpers.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "libuuid/uuid.h"
 #include <stdlib.h>
 #include <string.h>
@@ -972,9 +972,9 @@ int ade_capture_routing_origin(const char *arg)
     (void)arg;
     json_t *origin = json_object();
     const char *env_vars[] = {
-        "HERMES_SESSION_SCOPE_ID",
-        "HERMES_SESSION_USER_ID",
-        "HERMES_SESSION_USER_NAME",
+        "SLERMES_SESSION_SCOPE_ID",
+        "SLERMES_SESSION_USER_ID",
+        "SLERMES_SESSION_USER_NAME",
         NULL
     };
     const char *keys[] = { "scope_id", "user_id", "user_name", NULL };

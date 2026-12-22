@@ -1,9 +1,9 @@
 #ifndef NOC_W16_PLUGINSINJ_E56FEA_H
 #define NOC_W16_PLUGINSINJ_E56FEA_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of hermes_cli/plugins_injection.py::inject_plugin_message.
+/* C port of slermes_cli/plugins_injection.py::inject_plugin_message.
  *
  * The Python function dispatches through collaborator objects; the C port takes
  * their observable state explicitly. It returns a JSON object

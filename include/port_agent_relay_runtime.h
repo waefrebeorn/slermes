@@ -1,9 +1,9 @@
 /*
  * port_agent_relay_runtime.h — C11 port of agent/relay_runtime.py.
  *
- * Profile-scoped NeMo Relay runtimes owned by the Hermes agent core: session
+ * Profile-scoped NeMo Relay runtimes owned by the Slermes agent core: session
  * scope stacks, the turn/conversation coordinator, and the profile host
- * registry. Hermes core calls into this at the LLM and tool boundaries to
+ * registry. Slermes core calls into this at the LLM and tool boundaries to
  * parent observability scopes to the right session and turn.
  *
  * Python -> C mapping (the whole design in one table):
@@ -31,12 +31,12 @@ typedef void *(*relay_session_cb)(void *user);
 
 /* ── Contract constants (mirror the Python module's globals) ──────────── */
 
-#define RELAY_SESSION_SCOPE          "hermes.session"
-#define RELAY_TURN_SCOPE             "hermes.turn"
-#define RELAY_LOGICAL_LLM_SCOPE      "hermes.logical_llm_call"
-#define RELAY_RUNTIME_SCHEMA_KEY     "hermes.relay.schema_version"
-#define RELAY_RUNTIME_SCHEMA_VERSION "hermes.relay.runtime.v1"
-#define RELAY_RUNTIME_INSTANCE_KEY   "hermes.relay.runtime_instance"
+#define RELAY_SESSION_SCOPE          "slermes.session"
+#define RELAY_TURN_SCOPE             "slermes.turn"
+#define RELAY_LOGICAL_LLM_SCOPE      "slermes.logical_llm_call"
+#define RELAY_RUNTIME_SCHEMA_KEY     "slermes.relay.schema_version"
+#define RELAY_RUNTIME_SCHEMA_VERSION "slermes.relay.runtime.v1"
+#define RELAY_RUNTIME_INSTANCE_KEY   "slermes.relay.runtime_instance"
 
 /* Relay scope kinds (nemo_relay.ScopeType). */
 typedef enum {
@@ -429,7 +429,7 @@ relay_runtime_t *relay_get_runtime(bool create, const char *profile_key);
 /* PoP: relay_get_host @ agent/relay_runtime.py:get_host */
 relay_host_t    *relay_get_host(bool create, const char *profile_key);
 
-/* Canonical profile identity (resolved HERMES_HOME). Caller must NOT free —
+/* Canonical profile identity (resolved SLERMES_HOME). Caller must NOT free —
  * the result is cached, mirroring Python's _PROFILE_KEY_CACHE.
  * PoP: relay_current_profile_key @ agent/relay_runtime.py:current_profile_key */
 const char *relay_current_profile_key(void);

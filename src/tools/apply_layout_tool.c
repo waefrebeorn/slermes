@@ -5,8 +5,8 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "apply_layout_tool.h"
-#include "hermes_json.h"
-#include "hermes_tool_result.h"
+#include "slermes_json.h"
+#include "slermes_tool_result.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -80,7 +80,7 @@ char *apply_layout_schema(void)
 {
     static const char *schema =
 "{\"name\":\"apply_layout\","
-"\"description\":\"Apply a saved layout preset to the Hermes desktop app when the user asks to "
+"\"description\":\"Apply a saved layout preset to the Slermes desktop app when the user asks to "
 "rearrange the workspace — e.g. \\\"set up my layout for coding\\\", \\\"give me a "
 "focused view\\\", \\\"put the terminal front and center\\\". Built-in presets: "
 "default (chat + sidebars), focus (chat only), terminal-deck (terminal "

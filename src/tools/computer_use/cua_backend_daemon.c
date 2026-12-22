@@ -1,5 +1,5 @@
 /*
- * cua_backend_daemon.c -- real C11 port of upstream Hermes
+ * cua_backend_daemon.c -- real C11 port of upstream Slermes
  *   tools/computer_use/cua_backend_daemon.py (decision half).
  *
  * The daemon's start/stop/proxy plumbing spawns and probes a real process
@@ -13,7 +13,7 @@
  * PoP: w19_cuabackend_0e9d63_spawn_command @ tools/computer_use/cua_backend_daemon.py:_embedded_daemon_spawn_command
  * PoP: w19_cuabackend_0e9d63_daemon_init @ tools/computer_use/cua_backend_daemon.py:_EmbeddedCuaDaemon.__init__
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w19_cuabackend_0e9d63.h"
 #include <stdio.h>
@@ -304,7 +304,7 @@ json_t *w19_cuabackend_0e9d63_spawn_command(const char *driver_cmd, const json_t
         if (!resolved) {
             json_free(cmd);
             return spawn_result(0, NULL, dupstr("CuaDriver.app is required for private computer-use sessions "
-                                                "on macOS. Run `hermes computer-use install` to restore it."));
+                                                "on macOS. Run `slermes computer-use install` to restore it."));
         }
         {
             json_t *sig = w19_cuabackend_0e9d63_validate_signature(resolved, have_codesign, returncode,
@@ -394,7 +394,7 @@ json_t *w19_cuabackend_0e9d63_daemon_init(const char *driver_cmd, const char *pe
     }
     memset(&path, 0, sizeof path);
     if (platform && !strcmp(platform, "win32")) {
-        ob_cstr(&path, "\\\\.\\pipe\\hermes-cua-");
+        ob_cstr(&path, "\\\\.\\pipe\\slermes-cua-");
         ob_cstr(&path, token ? token : "");
     } else {
         /* os.path.join(tempfile.gettempdir(), f"hc-{token}.sock") (posix join) */

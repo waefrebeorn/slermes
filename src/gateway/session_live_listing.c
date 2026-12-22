@@ -1,5 +1,5 @@
 /*
- * session_live_listing.c - C home for upstream Hermes gateway/session_live_listing.py.
+ * session_live_listing.c - C home for upstream Slermes gateway/session_live_listing.py.
  * PoP: w16_sessionliv_6d3242_execution_state @ gateway/session_live_listing.py:_execution_state
  * PoP: w16_sessionliv_6d3242_masked_pending @ gateway/session_live_listing.py:_masked_pending
  *
@@ -7,7 +7,7 @@
  * construction (async, IO-bound) stays with the live Python owner.
  * LISTING_BATCH from the live module is 256; batches are the caller's concern.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>

@@ -1,11 +1,11 @@
 /*
- * profiles_flow.c — FLOW cores + leaves of hermes_cli/profiles.py (LIVE
+ * profiles_flow.c — FLOW cores + leaves of slermes_cli/profiles.py (LIVE
  * authority) that NO existing PoP claims: the credential-path privacy
  * predicates (_fold, profile_path_is_private, profile_path_contains_private_store,
  * _export_credential_entries), the name-suggestion + error-message builders
  * (_suggest_profile_name, _invalid_profile_name_error, _missing_profile_error,
  * _unknown_profile_error, _profile_exists_error), the previous-names cleaner
- * (_clean_previous_names), the Hermes-argv probes (_is_hermes_argv,
+ * (_clean_previous_names), the Slermes-argv probes (_is_slermes_argv,
  * _argv_profile_selectors), the pure path algebra (profile_root_for_env_home,
  * parked_marker_path), and the seam flows: _standalone_truthy, _canon_valid,
  * _existing_profile_dir, _wrapper_path, _is_our_wrapper, _find_our_wrapper,
@@ -20,7 +20,7 @@
  * validate_profile_name, get_profile_dir, _get_wrapper_dir, get_active_profile,
  * set_active_profile, get_active_profile_name) and every foreign collaborator
  * (gateway.config._bool_token, the gateway_multiplex_served / profile_identity /
- * gateway / service_manager / config_backend / hermes_yaml / config /
+ * gateway / service_manager / config_backend / slermes_yaml / config /
  * profile_model_seed helpers, os.lstat / os.chmod, shutil.copy2, the Path
  * stat/IO methods) enter through ONE universal seam:
  *
@@ -62,7 +62,7 @@
  *
  * Fixture domain (ASCII): inputs are ASCII; integral floats normalize to ints
  * on both sides and are kept OUT of str()-computed positions (_clean_previous_names
- * items, error-message names); _is_hermes_argv argv is a non-empty string list;
+ * items, error-message names); _is_slermes_argv argv is a non-empty string list;
  * _non_exportable_entries lstat scripts are {st_mode:int} or an OSError raise;
  * _s6_runtime_manager get_service_manager scripts are a marker string or null;
  * _refuse_rename_without_file_tooling get_config_backend scripts are {name:str}
@@ -90,21 +90,21 @@
  *   notify_multiplexer_profiles_changed   gateway_multiplex_served args{canon}
  *   purge_profile_identity      profile_identity.purge_profile_identity {canon}
  *   recorded_served_profiles    gateway_multiplex_served.recorded_served_profiles {}
- *   named_profile_served_by_running_multiplexer  hermes_cli.gateway {profile_name}
- *   get_hermes_home_override    hermes_constants.get_hermes_home_override {}
- *   get_hermes_home             hermes_constants.get_hermes_home {}
+ *   named_profile_served_by_running_multiplexer  slermes_cli.gateway {profile_name}
+ *   get_slermes_home_override    slermes_constants.get_slermes_home_override {}
+ *   get_slermes_home             slermes_constants.get_slermes_home {}
  *   detect_service_manager      service_manager.detect_service_manager {}
  *   get_service_manager         service_manager.get_service_manager {}
  *   supports_runtime_registration   mgr.supports_runtime_registration() {}
  *   get_config_backend          config_backend.get_config_backend {}
  *   supports_file_tooling       backend.supports_file_tooling() {}
- *   safe_load                   hermes_yaml.safe_load(text) args{text}
+ *   safe_load                   slermes_yaml.safe_load(text) args{text}
  *   require_file_tooling        config_backend.require_file_tooling(label) {label}
  *   config_exists               config_backend.config_exists(path) {path}
- *   read_user_config_raw        hermes_cli.config.read_user_config_raw(path) {path}
+ *   read_user_config_raw        slermes_cli.config.read_user_config_raw(path) {path}
  *   launch_model_seed           profile_model_seed.launch_model_seed(cfg) {config}
- *   atomic_config_write         hermes_cli.config.atomic_config_write(p,cfg) {path,config}
- *   atomic_config_replace       hermes_cli.config.atomic_config_replace(p,cfg) {path,config}
+ *   atomic_config_write         slermes_cli.config.atomic_config_write(p,cfg) {path,config}
+ *   atomic_config_replace       slermes_cli.config.atomic_config_replace(p,cfg) {path,config}
  *   print                       builtin print(*values) args{args:[...]}
  *
  * Ambient (io->env, not seams): win32 (sys.platform=='win32'); os.environ for
@@ -120,7 +120,7 @@
 #include <stdarg.h>
 #include <stdbool.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── universal seam plumbing ── */
 
@@ -733,14 +733,14 @@ static const pf_cred_t PF_EXPORT_STORES[] = {
 };
 #define PF_N_EXPORT ((int)(sizeof PF_EXPORT_STORES / sizeof PF_EXPORT_STORES[0]))
 
-static const char *const PF_HERMES_ARGV_MARKERS[] = {"hermes_cli.main", "hermes-gateway", "tui_gateway"};
-static const char *const PF_CONSOLE_SCRIPT_NAMES[] = {"hermes", "slermes-agent", "hermes-acp"};
+static const char *const PF_SLERMES_ARGV_MARKERS[] = {"slermes_cli.main", "slermes-gateway", "tui_gateway"};
+static const char *const PF_CONSOLE_SCRIPT_NAMES[] = {"slermes", "slermes-agent", "slermes-acp"};
 static const char PF_PROFILE_NAME_RULE[] =
     "Use lowercase letters, numbers, '-' or '_', starting with a letter or number, up to 64 characters";
 
 /* ── pure leaves ── */
 
-/* PoP: pf_fold @ hermes_cli/profiles.py:_fold */
+/* PoP: pf_fold @ slermes_cli/profiles.py:_fold */
 static json_t *pf_fold(const json_t *parts) {
     json_t *out = json_array();
     if (parts && parts->type == JSON_ARRAY) {
@@ -771,7 +771,7 @@ static void pf_free_vec(char **v, int n) {
     free(v);
 }
 
-/* PoP: pf_profile_path_is_private @ hermes_cli/profiles.py:profile_path_is_private */
+/* PoP: pf_profile_path_is_private @ slermes_cli/profiles.py:profile_path_is_private */
 static json_t *pf_profile_path_is_private(const json_t *parts) {
     int nf;
     char **f = pf_fold_vec(parts, &nf);
@@ -792,7 +792,7 @@ static json_t *pf_profile_path_is_private(const json_t *parts) {
     return json_bool(hit ? true : false);
 }
 
-/* PoP: pf_profile_path_contains_private_store @ hermes_cli/profiles.py:profile_path_contains_private_store */
+/* PoP: pf_profile_path_contains_private_store @ slermes_cli/profiles.py:profile_path_contains_private_store */
 static json_t *pf_profile_path_contains_private_store(const json_t *parts) {
     int nf;
     char **f = pf_fold_vec(parts, &nf);
@@ -839,7 +839,7 @@ static char *pf_suggest_str(const char *name) {
     return result;
 }
 
-/* PoP: pf_suggest_profile_name @ hermes_cli/profiles.py:_suggest_profile_name */
+/* PoP: pf_suggest_profile_name @ slermes_cli/profiles.py:_suggest_profile_name */
 static json_t *pf_suggest_profile_name(const char *name) {
     char *s = pf_suggest_str(name);
     json_t *r = json_string(s ? s : "my-work");
@@ -847,35 +847,35 @@ static json_t *pf_suggest_profile_name(const char *name) {
     return r;
 }
 
-/* PoP: pf_missing_profile_error @ hermes_cli/profiles.py:_missing_profile_error */
+/* PoP: pf_missing_profile_error @ slermes_cli/profiles.py:_missing_profile_error */
 static json_t *pf_missing_profile_error(const char *canon) {
     return pf_raise_fmt("FileNotFoundError",
-                        "Profile '%s' does not exist. Create it with: hermes profile create %s",
+                        "Profile '%s' does not exist. Create it with: slermes profile create %s",
                         canon ? canon : "", canon ? canon : "");
 }
 
-/* PoP: pf_unknown_profile_error @ hermes_cli/profiles.py:_unknown_profile_error */
+/* PoP: pf_unknown_profile_error @ slermes_cli/profiles.py:_unknown_profile_error */
 static json_t *pf_unknown_profile_error(const char *canon) {
     return pf_raise_fmt("FileNotFoundError",
-                        "No profile named '%s'. See your profiles with: hermes profile list",
+                        "No profile named '%s'. See your profiles with: slermes profile list",
                         canon ? canon : "");
 }
 
-/* PoP: pf_profile_exists_error @ hermes_cli/profiles.py:_profile_exists_error */
+/* PoP: pf_profile_exists_error @ slermes_cli/profiles.py:_profile_exists_error */
 static json_t *pf_profile_exists_error(const char *canon) {
     return pf_raise_fmt("FileExistsError",
-                        "A profile named '%s' already exists. Switch to it with `hermes profile use %s`, "
-                        "see all profiles with `hermes profile list`, or choose a different name.",
+                        "A profile named '%s' already exists. Switch to it with `slermes profile use %s`, "
+                        "see all profiles with `slermes profile list`, or choose a different name.",
                         canon ? canon : "", canon ? canon : "");
 }
 
-/* PoP: pf_invalid_profile_name_error @ hermes_cli/profiles.py:_invalid_profile_name_error */
+/* PoP: pf_invalid_profile_name_error @ slermes_cli/profiles.py:_invalid_profile_name_error */
 static json_t *pf_invalid_profile_name_error(const char *name) {
     char *sugg = pf_suggest_str(name);
     char *rep = pf_repr_str(name ? name : "");
     json_t *r = pf_raise_fmt("ValueError",
                              "%s is not a valid profile name. %s (for example: %s). "
-                             "Then run `hermes profile create %s`.",
+                             "Then run `slermes profile create %s`.",
                              rep ? rep : "''", PF_PROFILE_NAME_RULE,
                              sugg ? sugg : "my-work", sugg ? sugg : "my-work");
     free(sugg);
@@ -883,7 +883,7 @@ static json_t *pf_invalid_profile_name_error(const char *name) {
     return r;
 }
 
-/* PoP: pf_clean_previous_names @ hermes_cli/profiles.py:_clean_previous_names */
+/* PoP: pf_clean_previous_names @ slermes_cli/profiles.py:_clean_previous_names */
 static json_t *pf_clean_previous_names(const json_t *raw) {
     json_t *out = json_array();
     if (!raw || raw->type != JSON_ARRAY) return out;
@@ -912,8 +912,8 @@ static json_t *pf_clean_previous_names(const json_t *raw) {
     return out;
 }
 
-/* PoP: pf_is_hermes_argv @ hermes_cli/profiles.py:_is_hermes_argv */
-static json_t *pf_is_hermes_argv(const json_t *argv) {
+/* PoP: pf_is_slermes_argv @ slermes_cli/profiles.py:_is_slermes_argv */
+static json_t *pf_is_slermes_argv(const json_t *argv) {
     if (!argv || argv->type != JSON_ARRAY || json_len(argv) == 0)
         return pf_raise("IndexError", "list index out of range");
     size_t na = json_len(argv);
@@ -933,9 +933,9 @@ static json_t *pf_is_hermes_argv(const json_t *argv) {
     char *exe = pf_lower_ascii(base ? base : "");
     free(base);
     int hit = 0;
-    for (size_t m = 0; m < sizeof PF_HERMES_ARGV_MARKERS / sizeof PF_HERMES_ARGV_MARKERS[0]; m++)
-        if (strstr(joined, PF_HERMES_ARGV_MARKERS[m])) { hit = 1; break; }
-    if (!hit && strncmp(exe, "hermes", 6) == 0) hit = 1;
+    for (size_t m = 0; m < sizeof PF_SLERMES_ARGV_MARKERS / sizeof PF_SLERMES_ARGV_MARKERS[0]; m++)
+        if (strstr(joined, PF_SLERMES_ARGV_MARKERS[m])) { hit = 1; break; }
+    if (!hit && strncmp(exe, "slermes", 6) == 0) hit = 1;
     free(joined);
     if (hit) { free(exe); return json_bool(true); }
     if (na >= 2 && pf_python_interp_match(exe)) {
@@ -956,7 +956,7 @@ static json_t *pf_is_hermes_argv(const json_t *argv) {
     return json_bool(false);
 }
 
-/* PoP: pf_argv_profile_selectors @ hermes_cli/profiles.py:_argv_profile_selectors */
+/* PoP: pf_argv_profile_selectors @ slermes_cli/profiles.py:_argv_profile_selectors */
 static json_t *pf_argv_profile_selectors(const json_t *argv) {
     json_t *out = json_array();
     if (!argv || argv->type != JSON_ARRAY) return out;
@@ -972,7 +972,7 @@ static json_t *pf_argv_profile_selectors(const json_t *argv) {
     return out;
 }
 
-/* PoP: pf_profile_root_for_env_home @ hermes_cli/profiles.py:profile_root_for_env_home */
+/* PoP: pf_profile_root_for_env_home @ slermes_cli/profiles.py:profile_root_for_env_home */
 static json_t *pf_profile_root_for_env_home(const char *env_home, const char *default_root) {
     char *stripped = pf_strip_ws(env_home ? env_home : "");
     if (!stripped || !stripped[0]) {
@@ -1000,7 +1000,7 @@ static json_t *pf_profile_root_for_env_home(const char *env_home, const char *de
     return r;
 }
 
-/* PoP: pf_parked_marker_path @ hermes_cli/profiles.py:parked_marker_path */
+/* PoP: pf_parked_marker_path @ slermes_cli/profiles.py:parked_marker_path */
 static json_t *pf_parked_marker_path(const char *home) {
     char *j = pf_posix_join(home ? home : "", "gateway.parked");
     json_t *r = json_string(j ? j : "");
@@ -1022,7 +1022,7 @@ static char **pf_full_parts(const char *directory, int *n) {
     return v;
 }
 
-/* PoP: pf_export_credential_entries @ hermes_cli/profiles.py:_export_credential_entries */
+/* PoP: pf_export_credential_entries @ slermes_cli/profiles.py:_export_credential_entries */
 static json_t *pf_export_credential_entries(const char *directory, const json_t *contents) {
     int np;
     char **parts = pf_full_parts(directory ? directory : "", &np);
@@ -1087,7 +1087,7 @@ static json_t *pf_canon_args(const char *canon) {
 
 /* ── seam flows ── */
 
-/* PoP: pf_standalone_truthy @ hermes_cli/profiles.py:_standalone_truthy */
+/* PoP: pf_standalone_truthy @ slermes_cli/profiles.py:_standalone_truthy */
 static json_t *pf_standalone_truthy(pf_io_t *io, const json_t *value) {
     if (value && value->type == JSON_STRING) {
         json_t *a = json_object();
@@ -1101,7 +1101,7 @@ static json_t *pf_standalone_truthy(pf_io_t *io, const json_t *value) {
     return json_bool(pf_truthy(value) ? true : false);
 }
 
-/* PoP: pf_canon_valid @ hermes_cli/profiles.py:_canon_valid */
+/* PoP: pf_canon_valid @ slermes_cli/profiles.py:_canon_valid */
 static json_t *pf_canon_valid(pf_io_t *io, const char *name) {
     json_t *canon = pf_call(io, "normalize_profile_name", pf_name_args(name));
     if (pf_is_raise(canon)) return canon;
@@ -1111,7 +1111,7 @@ static json_t *pf_canon_valid(pf_io_t *io, const char *name) {
     return canon;
 }
 
-/* PoP: pf_existing_profile_dir @ hermes_cli/profiles.py:_existing_profile_dir */
+/* PoP: pf_existing_profile_dir @ slermes_cli/profiles.py:_existing_profile_dir */
 static json_t *pf_existing_profile_dir(pf_io_t *io, const char *name) {
     json_t *canon = pf_canon_valid(io, name);
     if (pf_is_raise(canon)) return canon;
@@ -1136,7 +1136,7 @@ static json_t *pf_existing_profile_dir(pf_io_t *io, const char *name) {
     return ret;
 }
 
-/* PoP: pf_wrapper_path @ hermes_cli/profiles.py:_wrapper_path */
+/* PoP: pf_wrapper_path @ slermes_cli/profiles.py:_wrapper_path */
 static json_t *pf_wrapper_path(pf_io_t *io, const char *alias) {
     json_t *wd = pf_call(io, "_get_wrapper_dir", json_object());
     if (pf_is_raise(wd)) return wd;
@@ -1150,19 +1150,19 @@ static json_t *pf_wrapper_path(pf_io_t *io, const char *alias) {
     return r;
 }
 
-/* PoP: pf_is_our_wrapper @ hermes_cli/profiles.py:_is_our_wrapper */
+/* PoP: pf_is_our_wrapper @ slermes_cli/profiles.py:_is_our_wrapper */
 static json_t *pf_is_our_wrapper(pf_io_t *io, const char *path) {
     json_t *r = pf_call(io, "wrapper_read", pf_path_args(path));
     if (pf_is_raise(r)) {
         if (pf_caught_by_exception(pf_raise_kind(r))) { json_free(r); return json_bool(false); }
         return r;
     }
-    int hit = strstr(pf_jstr(r), "hermes -p") != NULL;
+    int hit = strstr(pf_jstr(r), "slermes -p") != NULL;
     json_free(r);
     return json_bool(hit ? true : false);
 }
 
-/* PoP: pf_find_our_wrapper @ hermes_cli/profiles.py:_find_our_wrapper */
+/* PoP: pf_find_our_wrapper @ slermes_cli/profiles.py:_find_our_wrapper */
 static json_t *pf_find_our_wrapper(pf_io_t *io, const char *alias) {
     int win32 = pf_env_bool(io, "win32");
     /* candidates built FIRST (each fires _get_wrapper_dir). */
@@ -1209,7 +1209,7 @@ static int pf_endswith_any(const char *s, const char *const *suf, int n) {
     return 0;
 }
 
-/* PoP: pf_non_exportable_entries @ hermes_cli/profiles.py:_non_exportable_entries */
+/* PoP: pf_non_exportable_entries @ slermes_cli/profiles.py:_non_exportable_entries */
 static json_t *pf_non_exportable_entries(pf_io_t *io, const char *directory, const json_t *contents) {
     static const char *const suf[] = {".sock", ".tmp", ".pyc", ".pyo"};
     char **ign = NULL;
@@ -1263,7 +1263,7 @@ done:
     return ret;
 }
 
-/* PoP: pf_notify_multiplexer @ hermes_cli/profiles.py:_notify_multiplexer */
+/* PoP: pf_notify_multiplexer @ slermes_cli/profiles.py:_notify_multiplexer */
 static json_t *pf_notify_multiplexer(pf_io_t *io, const char *canon) {
     json_t *r = pf_call(io, "notify_multiplexer_profiles_changed", pf_canon_args(canon));
     if (pf_is_raise(r)) return r;
@@ -1271,14 +1271,14 @@ static json_t *pf_notify_multiplexer(pf_io_t *io, const char *canon) {
     return NULL;
 }
 
-/* PoP: pf_purge_identity @ hermes_cli/profiles.py:_purge_identity */
+/* PoP: pf_purge_identity @ slermes_cli/profiles.py:_purge_identity */
 static json_t *pf_purge_identity(pf_io_t *io, const char *canon) {
     json_t *r = pf_call(io, "purge_profile_identity", pf_canon_args(canon));
     if (pf_is_raise(r)) return r;
     return r;
 }
 
-/* PoP: pf_live_default_multiplexer @ hermes_cli/profiles.py:_live_default_multiplexer */
+/* PoP: pf_live_default_multiplexer @ slermes_cli/profiles.py:_live_default_multiplexer */
 static json_t *pf_live_default_multiplexer(pf_io_t *io) {
     json_t *r = pf_call(io, "recorded_served_profiles", json_object());
     if (pf_is_raise(r)) {
@@ -1290,7 +1290,7 @@ static json_t *pf_live_default_multiplexer(pf_io_t *io) {
     return json_bool(present ? true : false);
 }
 
-/* PoP: pf_served_by_running_multiplexer @ hermes_cli/profiles.py:_served_by_running_multiplexer */
+/* PoP: pf_served_by_running_multiplexer @ slermes_cli/profiles.py:_served_by_running_multiplexer */
 static json_t *pf_served_by_running_multiplexer(pf_io_t *io, const char *profile_name) {
     json_t *a = json_object();
     json_set(a, "profile_name", json_string(profile_name ? profile_name : ""));
@@ -1302,7 +1302,7 @@ static json_t *pf_served_by_running_multiplexer(pf_io_t *io, const char *profile
     return r;
 }
 
-/* PoP: pf_retarget_active_profile @ hermes_cli/profiles.py:_retarget_active_profile */
+/* PoP: pf_retarget_active_profile @ slermes_cli/profiles.py:_retarget_active_profile */
 static json_t *pf_retarget_active_profile(pf_io_t *io, const char *old, const char *new,
                                           const char *message) {
     /* with contextlib.suppress(Exception): whole block. */
@@ -1334,16 +1334,16 @@ static json_t *pf_retarget_active_profile(pf_io_t *io, const char *old, const ch
     return NULL;
 }
 
-/* PoP: pf_current_profile_name @ hermes_cli/profiles.py:current_profile_name */
+/* PoP: pf_current_profile_name @ slermes_cli/profiles.py:current_profile_name */
 static json_t *pf_current_profile_name(pf_io_t *io, const json_t *default_val,
                                        const json_t *envd) {
-    /* get_hermes_home_override() is OUTSIDE the try: a raise propagates. */
-    json_t *ov = pf_call(io, "get_hermes_home_override", json_object());
+    /* get_slermes_home_override() is OUTSIDE the try: a raise propagates. */
+    json_t *ov = pf_call(io, "get_slermes_home_override", json_object());
     if (pf_is_raise(ov)) return ov;
     int has_override = pf_present(ov);
     json_free(ov);
     if (!has_override) {
-        static const char *const env_names[] = {"HERMES_PROFILE_NAME", "HERMES_PROFILE"};
+        static const char *const env_names[] = {"SLERMES_PROFILE_NAME", "SLERMES_PROFILE"};
         for (int i = 0; i < 2; i++) {
             const json_t *v = envd ? json_obj_get(envd, env_names[i]) : NULL;
             char *s = pf_truthy(v) ? pf_py_str(v) : strdup("");
@@ -1382,7 +1382,7 @@ static json_t *pf_git_exists(pf_io_t *io, const char *cand) {
     return t ? json_bool(true) : NULL;
 }
 
-/* PoP: pf_inside_git_checkout @ hermes_cli/profiles.py:_inside_git_checkout */
+/* PoP: pf_inside_git_checkout @ slermes_cli/profiles.py:_inside_git_checkout */
 static json_t *pf_inside_git_checkout(pf_io_t *io, const char *path) {
     json_t *r = pf_call(io, "resolve", pf_path_args(path));
     if (pf_is_raise(r)) {
@@ -1415,7 +1415,7 @@ done:
     return ret;
 }
 
-/* PoP: pf_s6_runtime_manager @ hermes_cli/profiles.py:_s6_runtime_manager */
+/* PoP: pf_s6_runtime_manager @ slermes_cli/profiles.py:_s6_runtime_manager */
 static json_t *pf_s6_runtime_manager(pf_io_t *io) {
     /* try: detect + get_service_manager */
     json_t *d = pf_call(io, "detect_service_manager", json_object());
@@ -1446,7 +1446,7 @@ static json_t *pf_s6_runtime_manager(pf_io_t *io) {
     return NULL;
 }
 
-/* PoP: pf_refuse_rename_without_file_tooling @ hermes_cli/profiles.py:_refuse_rename_without_file_tooling */
+/* PoP: pf_refuse_rename_without_file_tooling @ slermes_cli/profiles.py:_refuse_rename_without_file_tooling */
 static json_t *pf_refuse_rename_without_file_tooling(pf_io_t *io, const char *old_canon) {
     json_t *b = pf_call(io, "get_config_backend", json_object());
     if (pf_is_raise(b)) return b;
@@ -1474,7 +1474,7 @@ static json_t *pf_refuse_rename_without_file_tooling(pf_io_t *io, const char *ol
     return NULL;
 }
 
-/* PoP: pf_load_yaml_dict @ hermes_cli/profiles.py:_load_yaml_dict */
+/* PoP: pf_load_yaml_dict @ slermes_cli/profiles.py:_load_yaml_dict */
 static json_t *pf_load_yaml_dict(pf_io_t *io, const char *path) {
     json_t *f = pf_call(io, "is_file", pf_path_args(path));
     if (pf_is_raise(f)) return f;   /* outside try */
@@ -1506,7 +1506,7 @@ static json_t *pf_load_yaml_dict(pf_io_t *io, const char *path) {
     return NULL;
 }
 
-/* PoP: pf_seed_file_if_missing @ hermes_cli/profiles.py:_seed_file_if_missing */
+/* PoP: pf_seed_file_if_missing @ slermes_cli/profiles.py:_seed_file_if_missing */
 static json_t *pf_seed_file_if_missing(pf_io_t *io, const char *path, const char *text,
                                        const json_t *mode) {
     json_t *e = pf_call(io, "exists", pf_path_args(path));
@@ -1538,7 +1538,7 @@ static json_t *pf_seed_file_if_missing(pf_io_t *io, const char *path, const char
     return NULL;
 }
 
-/* PoP: pf_clone_file @ hermes_cli/profiles.py:_clone_file */
+/* PoP: pf_clone_file @ slermes_cli/profiles.py:_clone_file */
 static json_t *pf_clone_file(pf_io_t *io, const char *source_dir, const char *profile_dir,
                              const char *relpath) {
     char *src = pf_posix_join(source_dir ? source_dir : "", relpath ? relpath : "");
@@ -1583,7 +1583,7 @@ static json_t *pf_clone_file(pf_io_t *io, const char *source_dir, const char *pr
     return NULL;
 }
 
-/* PoP: pf_resolve_clone_source @ hermes_cli/profiles.py:_resolve_clone_source */
+/* PoP: pf_resolve_clone_source @ slermes_cli/profiles.py:_resolve_clone_source */
 static json_t *pf_resolve_clone_source(pf_io_t *io, const json_t *clone_from) {
     json_t *rta = json_object();
     json_set(rta, "label", json_string("Profile clone"));
@@ -1594,7 +1594,7 @@ static json_t *pf_resolve_clone_source(pf_io_t *io, const json_t *clone_from) {
     const char *label = "active";
     json_t *source = NULL;
     if (!pf_present(clone_from)) {
-        source = pf_call(io, "get_hermes_home", json_object());
+        source = pf_call(io, "get_slermes_home", json_object());
         if (pf_is_raise(source)) return source;
     } else {
         json_t *canon = pf_canon_valid(io, pf_jstr(clone_from));
@@ -1623,7 +1623,7 @@ static json_t *pf_resolve_clone_source(pf_io_t *io, const json_t *clone_from) {
     return ret;
 }
 
-/* PoP: pf_seed_model_config @ hermes_cli/profiles.py:_seed_model_config */
+/* PoP: pf_seed_model_config @ slermes_cli/profiles.py:_seed_model_config */
 static json_t *pf_seed_model_config(pf_io_t *io, const char *profile_dir) {
     char *config_path = pf_posix_join(profile_dir ? profile_dir : "", "config.yaml");
     char *source = NULL;
@@ -1636,7 +1636,7 @@ static json_t *pf_seed_model_config(pf_io_t *io, const char *profile_dir) {
     if (pf_truthy(r)) { json_free(r); ret = NULL; goto done; }
     json_free(r);
     /* with suppress(Exception): */
-    r = pf_call(io, "get_hermes_home", json_object());
+    r = pf_call(io, "get_slermes_home", json_object());
     if (pf_is_raise(r)) {
         if (pf_caught_by_exception(pf_raise_kind(r))) { json_free(r); ret = NULL; goto done; }
         ret = r; goto done;
@@ -1686,7 +1686,7 @@ done:
     return ret;
 }
 
-/* PoP: pf_strip_multiplex_flag @ hermes_cli/profiles.py:_strip_multiplex_flag */
+/* PoP: pf_strip_multiplex_flag @ slermes_cli/profiles.py:_strip_multiplex_flag */
 static json_t *pf_strip_multiplex_flag(pf_io_t *io, const char *config_path) {
     json_t *ce = pf_call(io, "config_exists", pf_path_args(config_path));
     if (pf_is_raise(ce)) return ce;   /* outside suppress */

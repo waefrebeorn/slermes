@@ -1,11 +1,11 @@
-#ifndef HERMES_ACP_H
-#define HERMES_ACP_H
+#ifndef SLERMES_ACP_H
+#define SLERMES_ACP_H
 
 /*
- * acp.h — ACP (Agent Communication Protocol) server for Hermes C.
+ * acp.h — ACP (Agent Communication Protocol) server for Slermes C.
  *
  * Implements a JSON-RPC 2.0 server over stdio that exposes
- * the Hermes agent as an ACP-compatible provider. Clients
+ * the Slermes agent as an ACP-compatible provider. Clients
  * (Copilot, Codex ACP, OpenCode) connect via subprocess.
  *
  * Protocol: JSON-RPC 2.0 with Content-Length framing over stdio.
@@ -21,8 +21,8 @@
  *   set_session_mode               → SetSessionModeResponse
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,7 +33,7 @@ extern "C" {
  * ================================================================ */
 
 #define ACP_PROTOCOL_VERSION "2025-03-26"
-#define ACP_SERVER_NAME      "hermes-c"
+#define ACP_SERVER_NAME      "slermes-c"
 #define ACP_SERVER_VERSION   "0.14.1-wubu"
 
 /* Max JSON-RPC message size (10 MB) */
@@ -85,4 +85,4 @@ const char *acp_get_id(json_node_t *req);
 }
 #endif
 
-#endif /* HERMES_ACP_H */
+#endif /* SLERMES_ACP_H */

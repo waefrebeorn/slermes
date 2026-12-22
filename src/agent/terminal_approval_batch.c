@@ -1,6 +1,6 @@
 /*
  * terminal_approval_batch.c — real C11 port of selected pure decisions of
- * upstream Hermes agent/terminal_approval_batch.py.
+ * upstream Slermes agent/terminal_approval_batch.py.
  *
  * PoP: w17_terminalap_428119_terminal_approval_runs @ agent/terminal_approval_batch.py:terminal_approval_runs
  * PoP: w17_terminalap_428119_consume_prepared_guard @ agent/terminal_approval_batch.py:consume_prepared_guard

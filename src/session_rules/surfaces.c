@@ -1,5 +1,5 @@
 /*
- * surfaces.c — C port of upstream Hermes session_rules/surfaces.py.
+ * surfaces.c — C port of upstream Slermes session_rules/surfaces.py.
  * PoP: ssurf_created_surface @ session_rules/surfaces.py:created_surface
  */
 #include "noc_ssurf.h"

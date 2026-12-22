@@ -9,7 +9,7 @@
  * SHA-256 is implemented inline so the object links with only libjson.
  */
 #include "noc_w7_sessionapi_b56b61.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

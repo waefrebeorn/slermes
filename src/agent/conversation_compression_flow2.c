@@ -65,7 +65,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -935,7 +935,7 @@ static json_t *cp2_restore_compressor(cp2_io_t *io, const json_t *in, json_t *st
  *     plugin_db = getattr(agent, "_context_engine_session_db", None)
  *     if plugin_db is None:
  *       plugin_db = agent._context_engine_session_db =
- *         hermes_state._engine_session_db(agent.context_compressor,
+ *         slermes_state._engine_session_db(agent.context_compressor,
  *           session_db.scope.profile_dir / "state.db", read_only=session_db.read_only)
  *     return plugin_db
  * ═══════════════════════════════════════════════════════════════════════════ */
@@ -1105,7 +1105,7 @@ static json_t *cp2_lower_threshold_to_aux_context(cp2_io_t *io, const json_t *in
             "         compression:\n"
             "           model: <model-with-%s+-context>\n"
             "  (Lowering compression.threshold cannot help here " CP2_EMDASH " with %s's %s-token window, "
-            "Hermes's small-context floor and output reservation would recompute the trigger to "
+            "Slermes's small-context floor and output reservation would recompute the trigger to "
             "%s tokens, still above the compression model's %s.)",
             old_s, main_label, main_ctx_s, rec_s, aux_ctx_s);
         free(main_ctx_s);

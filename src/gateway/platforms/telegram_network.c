@@ -3,9 +3,9 @@
  * Port of Python gateway/platforms/telegram_network.py.
  */
 
-#include "hermes_telegram_network.h"
-#include "hermes_gateway_telegram.h"
-#include "hermes_json.h"
+#include "slermes_telegram_network.h"
+#include "slermes_gateway_telegram.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

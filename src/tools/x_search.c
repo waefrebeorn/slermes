@@ -1,5 +1,5 @@
 /*
- * x_search.c — xAI X/Twitter search tool for Hermes C.
+ * x_search.c — xAI X/Twitter search tool for Slermes C.
  * Searches X/Twitter via xAI's Responses API with the x_search tool.
  * Requires XAI_API_KEY environment variable.
  */
@@ -7,10 +7,10 @@
 
 /* PoP: X/Twitter search (port of tools/x_search_tool) */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -265,7 +265,7 @@ char *x_search_handler(const char *args_json, const char *task_id) {
     snprintf(headers, sizeof(headers),
              "Authorization: Bearer %s\r\n"
              "Content-Type: application/json\r\n"
-             "User-Agent: WuBuHermes-C/1.0",
+             "User-Agent: WuBuSlermes-C/1.0",
              api_key);
 
     http_client_t *client = http_client_new(180);

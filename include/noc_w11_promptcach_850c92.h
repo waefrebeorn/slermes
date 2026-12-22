@@ -1,7 +1,7 @@
 #ifndef NOC_W11_PROMPTCACH_850C92_H
 #define NOC_W11_PROMPTCACH_850C92_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of the pure entry/session helpers in agent/prompt_cache_routes.py.
  * Every symbol is prefixed w11_promptcach_850c92_.  Each function takes one

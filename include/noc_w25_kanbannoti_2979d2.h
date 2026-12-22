@@ -1,6 +1,6 @@
 /*
  * noc_w25_kanbannoti_2979d2.h - C surface for upstream
- * hermes_cli/kanban_notify_thread.py (gate w25_kanbannoti_2979d2).
+ * slermes_cli/kanban_notify_thread.py (gate w25_kanbannoti_2979d2).
  *
  * Which thread a "kanban notify-subscribe/unsubscribe" without --thread-id
  * targets: the caller's own session thread when the target is the caller's own
@@ -12,7 +12,7 @@
 #define NOC_W25_KANBANNOTI_2979D2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

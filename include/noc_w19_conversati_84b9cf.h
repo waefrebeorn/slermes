@@ -1,7 +1,7 @@
 /* noc_w19_conversati_84b9cf.h - public C API for agent/conversation_compression_manual.py port. */
 #ifndef NOC_W19_CONVERSATI_84B9CF_H
 #define NOC_W19_CONVERSATI_84B9CF_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

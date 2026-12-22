@@ -1,7 +1,7 @@
 #ifndef NOC_SESSOWNER_H
 #define NOC_SESSOWNER_H
 
-/* C port of hermes_cli/sessions_owner.py. All exports sessowner_-prefixed. */
+/* C port of slermes_cli/sessions_owner.py. All exports sessowner_-prefixed. */
 /* Full text of report_owner_failure's message (no trailing newline); malloc'd. */
 char *sessowner_report_owner_failure_message(const char *exc);
 int sessowner_prune_rpc_timeout(void);

@@ -2044,19 +2044,19 @@ static void group_digits(long long v, char *out, size_t outsz) {
     out[j] = '\0';
 }
 
-/* ⟪HERMES-CONTEXT-COMPRESSION: {omitted} of {total} chars omitted here by
- * Hermes's context compressor.⟫ */
+/* ⟪SLERMES-CONTEXT-COMPRESSION: {omitted} of {total} chars omitted here by
+ * Slermes's context compressor.⟫ */
 static char *elision_marker(long long omitted, long long total) {
     char o[40], t[40];
     sb_t b;
     group_digits(omitted, o, sizeof(o));
     group_digits(total, t, sizeof(t));
     sb_init(&b);
-    sb_adds(&b, "\xe2\x9f\xaa" "HERMES-CONTEXT-COMPRESSION: ");
+    sb_adds(&b, "\xe2\x9f\xaa" "SLERMES-CONTEXT-COMPRESSION: ");
     sb_adds(&b, o);
     sb_adds(&b, " of ");
     sb_adds(&b, t);
-    sb_adds(&b, " chars omitted here by Hermes's context compressor.\xe2\x9f\xab");
+    sb_adds(&b, " chars omitted here by Slermes's context compressor.\xe2\x9f\xab");
     return sb_take(&b);
 }
 
@@ -3157,7 +3157,7 @@ static json_t *feedback_block(void) {
     json_set(neg, "accessibility_label", json_string("Submit negative feedback on this response"));
     json_set(neg, "value", json_string("negative"));
     json_set(fb, "type", json_string("feedback_buttons"));
-    json_set(fb, "action_id", json_string("hermes_feedback"));
+    json_set(fb, "action_id", json_string("slermes_feedback"));
     json_set(fb, "positive_button", pos);
     json_set(fb, "negative_button", neg);
     json_append(elements, fb);
@@ -3633,25 +3633,25 @@ static json_t *synthetic_reaction_event(const json_t *event, const char *action,
         sb_free(&ts);
     }
     json_set(out, "thread_ts", json_string(thread_ts ? thread_ts : ""));
-    json_set(out, "_hermes_force_process", json_bool(1));
+    json_set(out, "_slermes_force_process", json_bool(1));
     json_set(reaction_obj, "name", json_string(reaction_name));
     json_set(reaction_obj, "action", json_string(action));
     /* the wire shape keeps a missing ts as null; stringifying it produced the
      * text "None" in the payload */
     json_set(reaction_obj, "reacted_to_ts", has_msg ? json_string(msg) : json_null());
     json_set(reaction_obj, "event_ts", evts ? json_copy(evts) : json_null());
-    json_set(out, "_hermes_reaction", reaction_obj);
+    json_set(out, "_slermes_reaction", reaction_obj);
     if (team_id && team_id[0]) json_set(out, "team", json_string(team_id));
     if (target_channel && target_channel[0]) {
         json_set(out, "channel", json_string(target_channel));
         json_set(out, "channel_type",
                  json_string(target_channel[0] == 'D' ? "im" : "channel"));
-        json_set(out, "_hermes_reaction_source_channel", has_chan ? json_string(chan) : json_null());
+        json_set(out, "_slermes_reaction_source_channel", has_chan ? json_string(chan) : json_null());
         if (target_thread && target_thread[0]) {
             json_set(out, "thread_ts", json_string(target_thread));
         } else {
             json_obj_del(out, "thread_ts");
-            json_set(out, "_hermes_no_thread_response", json_bool(1));
+            json_set(out, "_slermes_no_thread_response", json_bool(1));
         }
     }
     free(reaction_name);
@@ -3665,7 +3665,7 @@ static json_t *synthetic_reaction_event(const json_t *event, const char *action,
 static char *build_identity_prompt(const char *name) {
     sb_t b;
     /* upstream strips the resolved handle: a stored name may carry padding, and
-     * the line reads '"@hermes"', not '"@ hermes"'. */
+     * the line reads '"@slermes"', not '"@ slermes"'. */
     char *stripped = strip_copy(name ? name : "");
     const char *n = stripped ? stripped : "";
     sb_init(&b);
@@ -4971,7 +4971,7 @@ json_t *w27_p8_session_thread_ts(const json_t *req) {
         if (!py_truthy(thread) && dm_top_level) return json_string(ts);
         return thread ? json_copy(thread) : json_null();
     }
-    if (py_truthy(jo(event, "_hermes_no_thread_response"))) {
+    if (py_truthy(jo(event, "_slermes_no_thread_response"))) {
         return py_truthy(ev_thread) ? json_copy(ev_thread) : json_null();
     }
     if (py_truthy(ev_thread) && strcmp(is_str(ev_thread) ? ev_thread->str_val : "", ts) != 0)

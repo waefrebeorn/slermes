@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "context_compressor_pure.h"
 
 /* Forward-declared here: appends a {role, content} user row to *messages.

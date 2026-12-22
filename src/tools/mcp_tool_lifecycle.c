@@ -1,5 +1,5 @@
 /*
- * mcp_tool_lifecycle.c — C port of upstream Hermes tools/mcp_tool_lifecycle.py.
+ * mcp_tool_lifecycle.c — C port of upstream Slermes tools/mcp_tool_lifecycle.py.
  *
  * PoP: w11_mcptoolli_f65aa5_filter_children @ tools/mcp_tool_lifecycle.py:_filter_mcp_children
  * PoP: w11_mcptoolli_f65aa5_take_reapable @ tools/mcp_tool_lifecycle.py:_take_reapable_pids
@@ -10,7 +10,7 @@
  * process is signalled and no psutil/system call is made by this port.
  */
 #include "noc_w11_mcptoolli_f65aa5.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -7,7 +7,7 @@
  * both return shapes callers need: a malloc'd string (alloc) and a
  * caller-owned buffer (buf).
  */
-#include "hermes_encode.h"
+#include "slermes_encode.h"
 #include <stdlib.h>
 
 static const char HEX_DIGITS[] = "0123456789abcdef";

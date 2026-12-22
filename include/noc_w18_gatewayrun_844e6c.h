@@ -1,9 +1,9 @@
 #ifndef NOC_W18_GATEWAYRUN_844E6C_H
 #define NOC_W18_GATEWAYRUN_844E6C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Faithful C11 port of hermes_cli/gateway_runtime_cli.py
+/* Faithful C11 port of slermes_cli/gateway_runtime_cli.py
  * (gate w18_gatewayrun_844e6c). NULL reason_code mirrors Python None;
  * `code_sha` is the injected get_code_identity().get("sha"). */
 

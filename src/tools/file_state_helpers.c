@@ -19,7 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ---------------------------------------------------------------------- */
 /* PoP: epoch @ tools/file_state.py:_fmt_ts */
@@ -42,7 +42,7 @@ char *file_state_fmt_ts(double ts)
 /* PoP: oldest @ tools/file_state.py:_cap_dict */
 /* Trims the JSON object referenced by *obj to the newest `limit` keys by
  * preserving insertion order: drops the oldest (first) keys beyond the limit.
- * hermes_json/libjson has no object-clear, so we rebuild *obj in place via a
+ * slermes_json/libjson has no object-clear, so we rebuild *obj in place via a
  * double pointer (faithful equivalent of Python's in-place dict mutation). */
 void file_state_cap_dict(json_t **obj, int limit)
 {

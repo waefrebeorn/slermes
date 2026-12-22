@@ -26,9 +26,9 @@ static char *lowerdup(const char *s) {
 }
 
 static const char *bundle_home(void) {
-    const char *h = getenv("HERMES_BUNDLES_DIR");
+    const char *h = getenv("SLERMES_BUNDLES_DIR");
     if (h && *h) return h;
-    h = getenv("HERMES_HOME");
+    h = getenv("SLERMES_HOME");
     if (h && *h) return h;
     h = getenv("HOME");
     if (h && *h) return h;
@@ -38,7 +38,7 @@ static const char *bundle_home(void) {
 /* PoP: sbd_bundles_dir @ agent/skill_bundles.py:_bundles_dir */
 char *sbd_bundles_dir(void) {
     char *out = NULL;
-    const char *h = getenv("HERMES_BUNDLES_DIR");
+    const char *h = getenv("SLERMES_BUNDLES_DIR");
     if (h && *h) return strdup(h);
     asprintf(&out, "%s/bundles", bundle_home());
     return out;

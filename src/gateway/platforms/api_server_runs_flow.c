@@ -36,7 +36,7 @@
 #include <stdint.h>
 #include <math.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "api_server_runs_flow.h"
 
 /* ── Trace recorder ─────────────────────────────────────────────────────── */
@@ -706,7 +706,7 @@ void asrun_remember_room_retention(json_t *req_state, const json_t *claims,
         }
     }
     const char *exc_type = NULL;
-    bool stored = s->request_set(s->ctx, req_state, "hermes.room_run_retention_until",
+    bool stored = s->request_set(s->ctx, req_state, "slermes.room_run_retention_until",
                                  value, &exc_type);
     if (!stored) {
         if (exc_type && (strcmp(exc_type, "AttributeError") == 0 ||
@@ -815,7 +815,7 @@ json_t *asrun_set_run_status(json_t *state, const char *run_id, const char *stat
     const json_t *prev_v = json_obj_get(current, "status");
     char *previous_status = asrun_truthy(prev_v) ? asrun_py_str(prev_v) : strdup("");
     /* current.update({"object", "run_id", "status", "updated_at"}) */
-    json_set(current, "object", json_string("hermes.run"));
+    json_set(current, "object", json_string("slermes.run"));
     json_set(current, "run_id", json_string(run_id));
     json_set(current, "status", json_string(status));
     json_set(current, "updated_at", json_number(now));
@@ -941,9 +941,9 @@ json_t *asrun_durable_run_status(json_t *state, const json_t *request, json_t *r
     json_t *statuses = asrun_state_table(state, "run_statuses");
     json_t *canonical = s->run_projection(s->ctx, run_id);
     if (canonical) {
-        /* {"object": "hermes.run", **retained-subset, **canonical} */
+        /* {"object": "slermes.run", **retained-subset, **canonical} */
         json_t *out = json_object();
-        json_set(out, "object", json_string("hermes.run"));
+        json_set(out, "object", json_string("slermes.run"));
         const json_t *retained = json_obj_get(statuses, run_id);
         if (!asrun_truthy(retained)) retained = NULL;
         static const char *keep[] = { "model", "runtime", "created_at" };
@@ -1027,7 +1027,7 @@ json_t *asrun_accepted_response(const char *run_id, const json_t *status,
     json_t *headers = json_object();
     if (replayed) json_set(headers, "Idempotency-Replayed", json_string("true"));
     if (gateway_session_key && gateway_session_key[0] != '\0')
-        json_set(headers, "X-Hermes-Session-Key", json_string(gateway_session_key));
+        json_set(headers, "X-Slermes-Session-Key", json_string(gateway_session_key));
     json_t *body = json_object();
     json_set(body, "run_id", json_string(run_id ? run_id : ""));
     json_set(body, "status", status ? json_copy(status) : json_null());

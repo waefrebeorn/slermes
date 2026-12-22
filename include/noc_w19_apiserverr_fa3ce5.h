@@ -1,7 +1,7 @@
 /* noc_w19_apiserverr_fa3ce5.h - public C API for gateway/platforms/api_server_response_store.py port. */
 #ifndef NOC_W19_APISERVERR_FA3CE5_H
 #define NOC_W19_APISERVERR_FA3CE5_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

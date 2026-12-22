@@ -13,7 +13,7 @@
  * _active_route_url / _scope_context_length_to_default_runtime /
  * set_config_context_length / config_context_length_for_runtime), the context
  * engine selector + compressor max-tokens + minimum-context enforcement, the
- * non-agentic Hermes warning, and the usage-state init. ALL collaborator I/O
+ * non-agentic Slermes warning, and the usage-state init. ALL collaborator I/O
  * (claimed siblings, foreign-module imports, run_agent / module loggers, self
  * methods, ctor/factory seams) rides the injected universal seam ai_call; the
  * harness scripts results and records the ordered trace the oracle diffs against
@@ -52,7 +52,7 @@
  * libjson-only (default oracle deps suffice). Self-contained: the harness
  * #includes "agent/agent_init_flow.c". ai_ prefix; static helpers.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -941,10 +941,10 @@ static json_t *ai_init_usage_state(ai_ctx *ctx, json_t *agent) {
 
 /* PoP: ai_setup_logging @ agent/agent_init.py:_setup_logging */
 static json_t *ai_setup_logging(ai_ctx *ctx, json_t *agent) {
-    json_t *home = ai_call(ctx, "get_hermes_home", json_object());
+    json_t *home = ai_call(ctx, "get_slermes_home", json_object());
     if (ai_exc_pending(ctx)) { json_free(home); return NULL; }
     json_t *a = json_object();
-    ai_arg(a, "hermes_home", home);
+    ai_arg(a, "slermes_home", home);
     json_free(home);
     json_t *r = ai_call(ctx, "setup_logging", a);
     if (ai_exc_pending(ctx)) { json_free(r); return NULL; }
@@ -1316,14 +1316,14 @@ static json_t *ai_compression_codex_settings(ai_ctx *ctx, const json_t *cfg) {
     char *app_server_auto = ai_lower(s ? s : "");
     free(s);
     json_free(native);
-    bool valid = ai_str_eq(app_server_auto, "native") || ai_str_eq(app_server_auto, "hermes") ||
+    bool valid = ai_str_eq(app_server_auto, "native") || ai_str_eq(app_server_auto, "slermes") ||
                  ai_str_eq(app_server_auto, "off");
     if (!valid) {
         json_t *la = json_array();
         json_append(la, json_string(app_server_auto));
         ai_log(ctx, "ra.", "warning",
                "Invalid compression.codex_app_server_auto=%r; using 'native'. "
-               "Valid values are: native, hermes, off.", la, false);
+               "Valid values are: native, slermes, off.", la, false);
         if (ai_exc_pending(ctx)) { free(app_server_auto); return NULL; }
         free(app_server_auto);
         app_server_auto = strdup("native");
@@ -2135,7 +2135,7 @@ static json_t *ai_enforce_minimum_context(ai_ctx *ctx, json_t *agent) {
         if (ai_exc_pending(ctx)) { free(ctx_str); free(min_str); free(msg.p); return NULL; }
         ai_sb_put(&msg, " has a context window of "); ai_sb_put(&msg, ctx_str);
         ai_sb_put(&msg, " tokens, which is below the minimum "); ai_sb_put(&msg, min_str);
-        ai_sb_put(&msg, " required by Hermes Agent.  ");
+        ai_sb_put(&msg, " required by Slermes Agent.  ");
         if (local) {
             ai_sb_put(&msg, "Your local server is serving a "); ai_sb_put(&msg, ctx_str);
             ai_sb_put(&msg, "-token window.  Start it with at least 64K context (llama.cpp: -c 64000; "
@@ -2155,8 +2155,8 @@ static json_t *ai_enforce_minimum_context(ai_ctx *ctx, json_t *agent) {
     return NULL;
 }
 
-/* PoP: ai_warn_nonagentic_hermes_model @ agent/agent_init.py:_warn_nonagentic_hermes_model */
-static json_t *ai_warn_nonagentic_hermes_model(ai_ctx *ctx, json_t *agent) {
+/* PoP: ai_warn_nonagentic_slermes_model @ agent/agent_init.py:_warn_nonagentic_slermes_model */
+static json_t *ai_warn_nonagentic_slermes_model(ai_ctx *ctx, json_t *agent) {
     json_t *quiet = ai_agent_attr(ctx, agent, "quiet_mode");
     if (ai_exc_pending(ctx)) return NULL;
     json_t *platform = ai_agent_attr(ctx, agent, "platform");
@@ -2171,7 +2171,7 @@ static json_t *ai_warn_nonagentic_hermes_model(ai_ctx *ctx, json_t *agent) {
     }
     json_t *ma = json_object();
     ai_arg_str(ma, "model", ai_truthy(model) ? ai_jstr(model) : "");
-    json_t *warn = ai_call(ctx, "_check_hermes_model_warning", ma);
+    json_t *warn = ai_call(ctx, "_check_slermes_model_warning", ma);
     if (ai_exc_pending(ctx)) {
         json_free(warn);
         if (ai_exc_is_exception(ctx)) { ai_exc_clear(ctx); return NULL; }
@@ -2185,7 +2185,7 @@ static json_t *ai_warn_nonagentic_hermes_model(ai_ctx *ctx, json_t *agent) {
             return NULL;
         }
         static const char *USER_MSG =
-            "\xe2\x9a\xa0 Nous Research Hermes 3 & 4 models are NOT agentic \xe2\x80\x94 they "
+            "\xe2\x9a\xa0 Nous Research Slermes 3 & 4 models are NOT agentic \xe2\x80\x94 they "
             "lack reliable tool-calling for agent workflows (delegation, "
             "cron, proactive tools). Consider an agentic model instead "
             "(Claude, GPT, Gemini, Qwen-Coder, etc.).";
@@ -2197,7 +2197,7 @@ static json_t *ai_warn_nonagentic_hermes_model(ai_ctx *ctx, json_t *agent) {
             return NULL;
         }
         json_free(er);
-        /* _ra().logger.warning(_hermes_warn) — the warn text IS the msg, no args. */
+        /* _ra().logger.warning(_slermes_warn) — the warn text IS the msg, no args. */
         ai_log(ctx, "ra.", "warning", ai_jstr(warn), json_array(), false);
         if (ai_exc_pending(ctx)) { json_free(warn); return NULL; }
     }

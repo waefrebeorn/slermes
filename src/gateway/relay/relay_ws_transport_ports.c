@@ -11,7 +11,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <unistd.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <math.h>
 
 /* Real relay WebSocket transport (port_gateway_relay_ws_transport.c). */
@@ -205,7 +205,7 @@ int wst_set_passthrough_handler(void) {
 /* PoP: wst_env_disconnect_budget_s @ gateway/relay/ws_transport.py:_env_disconnect_budget_s */
 double wst_env_disconnect_budget_s(void) {
     double budget = 5.0;
-    const char *raw = getenv("HERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT");
+    const char *raw = getenv("SLERMES_GATEWAY_ADAPTER_DISCONNECT_TIMEOUT");
     if (raw && *raw) {
         char *end;
         double val = strtod(raw, &end);
@@ -463,7 +463,7 @@ char *wt80_normalize_slack_json(const json_t *fx) {
     /* first token */
     size_t tlen = 0;
     while (stripped[tlen] && !wt80_is_ws((unsigned char)stripped[tlen])) tlen++;
-    if (tlen == 0 || !(tlen == 7 && strncmp(stripped, "/hermes", 7) == 0)) {
+    if (tlen == 0 || !(tlen == 7 && strncmp(stripped, "/slermes", 7) == 0)) {
         char *out = (char *)malloc(strlen(text) + strlen(mtype) + 2);
         if (!out) return strdup("");
         sprintf(out, "%s|%s", text, mtype);
@@ -788,7 +788,7 @@ static void wt82_slack_normalize(const char *text, const char *mtype, const json
     char *stripped = wt80_strip_dup_range(text, strlen(text));
     size_t tlen = 0;
     while (stripped[tlen] && !wt80_is_ws((unsigned char)stripped[tlen])) tlen++;
-    if (tlen == 0 || !(tlen == 7 && strncmp(stripped, "/hermes", 7) == 0)) {
+    if (tlen == 0 || !(tlen == 7 && strncmp(stripped, "/slermes", 7) == 0)) {
         snprintf(out_text, tcap, "%s", text);
         snprintf(out_type, ycap, "%s", mtype);
         free(stripped);

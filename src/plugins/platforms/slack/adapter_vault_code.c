@@ -1,5 +1,5 @@
 /*
- * adapter_vault_code.c - real C11 port of upstream Hermes
+ * adapter_vault_code.c - real C11 port of upstream Slermes
  *   plugins/platforms/slack/adapter_vault_code.py.
  *
  * What the card is made of: the mrkdwn escaping, the author fence, the prompt text
@@ -13,7 +13,7 @@
  * PoP: w19_adaptervau_0f2138_live_card @ plugins/platforms/slack/adapter_vault_code.py:_live_vault_code_card
  * PoP: w19_adaptervau_0f2138_filter_allows @ plugins/platforms/slack/adapter_vault_code.py:_DropVaultCodeFrames.filter
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w19_adaptervau_0f2138.h"
 #include <stdio.h>
@@ -25,8 +25,8 @@
 #define CARD_TEXT_LIMIT   3000
 #define BUTTON_TEXT_LIMIT 75
 
-static const char *const OPEN_ACTION = "hermes_vault_code_open";
-static const char *const VIEW_CALLBACK = "hermes_vault_code_submit";
+static const char *const OPEN_ACTION = "slermes_vault_code_open";
+static const char *const VIEW_CALLBACK = "slermes_vault_code_submit";
 
 static const char *jstr(json_t *v) { return (v && v->type == JSON_STRING) ? v->str_val : NULL; }
 

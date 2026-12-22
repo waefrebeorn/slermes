@@ -1,6 +1,6 @@
 #ifndef NOC_W9_SESSIONRESU_9C104C_H
 #define NOC_W9_SESSIONRESU_9C104C_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of gateway/session_results.py — ContextVar-backed failure commit.
  * `captured` is the execution_result context value supplied explicitly so the

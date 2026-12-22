@@ -10,7 +10,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "hermes_json.h"   /* json_t */
+#include "slermes_json.h"   /* json_t */
 
 #define MODELS_DEV_CACHE_FILE "models_dev_cache.json"
 #define MODELS_DEV_CACHE_TTL 3600  /* 1 hour */

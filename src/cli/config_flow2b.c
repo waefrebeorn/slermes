@@ -1,5 +1,5 @@
 /* config_flow2b.c — FLOW-core port of the second-wave UNCLAIMED remainder of
- * hermes_cli/config.py (the three platform-plugin manifest generators, the
+ * slermes_cli/config.py (the three platform-plugin manifest generators, the
  * .env read/write/lock helpers, the two config CLI report commands, and the
  * migration offer/policy helpers).
  *
@@ -38,7 +38,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── message-constant glyphs (byte-pinned UTF-8) ───────────────────────── */
 #define CFG2B_CROSS  "\xe2\x9c\x97"   /* ✗ */
@@ -326,7 +326,7 @@ static json_t *cfg2b_platform_manifest_paths(cfg2b_flow_io_t *io, const char *ho
 /* ====================================================================
  * 1. _warn_invalid_platform_toolsets  (config.py:1262)
  * =================================================================== */
-/* PoP: cfg2b_warn_invalid_platform_toolsets @ hermes_cli/config.py:_warn_invalid_platform_toolsets */
+/* PoP: cfg2b_warn_invalid_platform_toolsets @ slermes_cli/config.py:_warn_invalid_platform_toolsets */
 static json_t *cfg2b_warn_invalid_platform_toolsets(cfg2b_flow_io_t *io, bool quiet) {
     json_t *last = NULL;
     json_t *cfg = cfg2b_seam(io, "read_raw_config", NULL);
@@ -381,7 +381,7 @@ handler: {
 /* ====================================================================
  * 2. _offer_new_optional_env_vars  (config.py:1290)
  * =================================================================== */
-/* PoP: cfg2b_offer_new_optional_env_vars @ hermes_cli/config.py:_offer_new_optional_env_vars */
+/* PoP: cfg2b_offer_new_optional_env_vars @ slermes_cli/config.py:_offer_new_optional_env_vars */
 static json_t *cfg2b_offer_new_optional_env_vars(cfg2b_flow_io_t *io, double current_ver, double latest_ver,
                                           json_t *constants) {
     json_t *byver = json_obj_get(constants, "env_vars_by_version");
@@ -489,7 +489,7 @@ static json_t *cfg2b_offer_new_optional_env_vars(cfg2b_flow_io_t *io, double cur
 /* ====================================================================
  * 3. _offer_skill_config_vars  (config.py:1312)
  * =================================================================== */
-/* PoP: cfg2b_offer_skill_config_vars @ hermes_cli/config.py:_offer_skill_config_vars */
+/* PoP: cfg2b_offer_skill_config_vars @ slermes_cli/config.py:_offer_skill_config_vars */
 static json_t *cfg2b_offer_skill_config_vars(cfg2b_flow_io_t *io, json_t *missing, json_t *constants) {
     size_t n = (missing && missing->type == JSON_ARRAY) ? json_len(missing) : 0;
     char cnt[32]; snprintf(cnt, sizeof cnt, "%zu", n);
@@ -579,11 +579,11 @@ static json_t *cfg2b_offer_skill_config_vars(cfg2b_flow_io_t *io, json_t *missin
 /* ====================================================================
  * 4. _note_policy  (config.py:2325)
  * =================================================================== */
-/* PoP: cfg2b_note_policy @ hermes_cli/config.py:_note_policy */
+/* PoP: cfg2b_note_policy @ slermes_cli/config.py:_note_policy */
 static json_t *cfg2b_note_policy(cfg2b_flow_io_t *io, const char *setter, json_t *raw, json_t *redact) {
     if (!redact || redact->type != JSON_OBJECT) return json_null();
     if (!json_get_bool(redact, "has_setter", false)) return json_null();
-    json_t *h = cfg2b_seam(io, "hermes_home_key", NULL);
+    json_t *h = cfg2b_seam(io, "slermes_home_key", NULL);
     if (cfg2b_raised(h)) return h;
     json_t *a = json_object();
     json_set(a, "setter", json_string(setter ? setter : ""));
@@ -597,7 +597,7 @@ static json_t *cfg2b_note_policy(cfg2b_flow_io_t *io, const char *setter, json_t
 /* ====================================================================
  * 5. _read_env_lines  (config.py:2384)
  * =================================================================== */
-/* PoP: cfg2b_read_env_lines @ hermes_cli/config.py:_read_env_lines */
+/* PoP: cfg2b_read_env_lines @ slermes_cli/config.py:_read_env_lines */
 static json_t *cfg2b_read_env_lines(cfg2b_flow_io_t *io, const char *env_path) {
     json_t *a = json_object();
     json_set(a, "path", json_string(env_path ? env_path : ""));
@@ -615,7 +615,7 @@ static json_t *cfg2b_read_env_lines(cfg2b_flow_io_t *io, const char *env_path) {
 /* ====================================================================
  * 6. _env_write_lock_holder  (config.py:2395)
  * =================================================================== */
-/* PoP: cfg2b_env_write_lock_holder @ hermes_cli/config.py:_env_write_lock_holder */
+/* PoP: cfg2b_env_write_lock_holder @ slermes_cli/config.py:_env_write_lock_holder */
 static json_t *cfg2b_env_write_lock_holder(cfg2b_flow_io_t *io, const char *env_path) {
     json_t *a = json_object();
     json_set(a, "key", json_string(env_path ? env_path : ""));
@@ -626,7 +626,7 @@ static json_t *cfg2b_env_write_lock_holder(cfg2b_flow_io_t *io, const char *env_
 /* ====================================================================
  * 7. _env_write_lock  (config.py:2404) — contextmanager generator
  * =================================================================== */
-/* PoP: cfg2b_env_write_lock @ hermes_cli/config.py:_env_write_lock */
+/* PoP: cfg2b_env_write_lock @ slermes_cli/config.py:_env_write_lock */
 static json_t *cfg2b_env_write_lock(cfg2b_flow_io_t *io, const char *env_path) {
     /* holder is a real sibling (transcribed inline) — fires lock_holder. */
     json_t *holder = cfg2b_env_write_lock_holder(io, env_path);
@@ -662,7 +662,7 @@ static json_t *cfg2b_env_write_lock(cfg2b_flow_io_t *io, const char *env_path) {
 /* ====================================================================
  * 8. _write_env_lines  (config.py:2434)
  * =================================================================== */
-/* PoP: cfg2b_write_env_lines @ hermes_cli/config.py:_write_env_lines */
+/* PoP: cfg2b_write_env_lines @ slermes_cli/config.py:_write_env_lines */
 static json_t *cfg2b_write_env_lines(cfg2b_flow_io_t *io, const char *env_path, json_t *lines, bool preserve_mode) {
     json_t *original_mode = NULL; /* int JSON number or NULL */
     if (preserve_mode) {
@@ -745,7 +745,7 @@ cleanup: {
 /* ====================================================================
  * 9. _cmd_config_migrate  (config.py:3451)
  * =================================================================== */
-/* PoP: cfg2b_cmd_config_migrate @ hermes_cli/config.py:_cmd_config_migrate */
+/* PoP: cfg2b_cmd_config_migrate @ slermes_cli/config.py:_cmd_config_migrate */
 static json_t *cfg2b_cmd_config_migrate(cfg2b_flow_io_t *io) {
     json_t *b = cfg2b_seam(io, "print_banner", NULL);
     if (cfg2b_raised(b)) return b; 
@@ -855,7 +855,7 @@ static json_t *cfg2b_cmd_config_migrate(cfg2b_flow_io_t *io) {
 /* ====================================================================
  * 10. _cmd_config_check  (config.py:3494)
  * =================================================================== */
-/* PoP: cfg2b_cmd_config_check @ hermes_cli/config.py:_cmd_config_check */
+/* PoP: cfg2b_cmd_config_check @ slermes_cli/config.py:_cmd_config_check */
 static json_t *cfg2b_cmd_config_check(cfg2b_flow_io_t *io, json_t *constants) {
     json_t *b = cfg2b_seam(io, "print_banner", NULL);
     if (cfg2b_raised(b)) return b; 
@@ -922,7 +922,7 @@ static json_t *cfg2b_cmd_config_check(cfg2b_flow_io_t *io, json_t *constants) {
         char *m1 = cfg2b_join("  ", c);
         char *m2 = cfg2b_join(m1, " new config option(s) available"); free(m1);
         cfg2b_cp(io, m2, CFG2B_YELLOW); free(m2);
-        json_t *pd = cfg2b_print(io, "    Run 'hermes config migrate' to add them", false);
+        json_t *pd = cfg2b_print(io, "    Run 'slermes config migrate' to add them", false);
         if (cfg2b_raised(pd)) { json_free(mc); return pd; } 
     }
     json_free(mc);
@@ -949,7 +949,7 @@ static json_t *cfg2b_cmd_config_check(cfg2b_flow_io_t *io, json_t *constants) {
 /* ====================================================================
  * 11. _platform_manifest_paths  (config.py:3589) — generator
  * =================================================================== */
-/* PoP: cfg2b_platform_manifest_paths @ hermes_cli/config.py:_platform_manifest_paths */
+/* PoP: cfg2b_platform_manifest_paths @ slermes_cli/config.py:_platform_manifest_paths */
 static json_t *cfg2b_platform_manifest_paths(cfg2b_flow_io_t *io, const char *home, const char *source) {
     json_t *out = json_array();
     /* roots: [(get_project_root()/plugins/platforms, False), ...] */
@@ -968,7 +968,7 @@ static json_t *cfg2b_platform_manifest_paths(cfg2b_flow_io_t *io, const char *ho
     if (user) {
         const char *h = (home && home[0]) ? home : NULL;
         json_t *hh = NULL;
-        if (!h) { hh = cfg2b_seam(io, "get_hermes_home", NULL); if (cfg2b_raised(hh)) { json_free(roots); return hh; } h = cfg2b_sval(hh); }
+        if (!h) { hh = cfg2b_seam(io, "get_slermes_home", NULL); if (cfg2b_raised(hh)) { json_free(roots); return hh; } h = cfg2b_sval(hh); }
         char *up = cfg2b_path_join(h, "plugins");
         char *upp = cfg2b_path_join(up, "platforms"); free(up);
         json_t *r1 = json_array(); json_append(r1, json_string(upp)); json_append(r1, json_bool(false)); free(upp);
@@ -1055,7 +1055,7 @@ static json_t *cfg2b_platform_manifest_paths(cfg2b_flow_io_t *io, const char *ho
 /* ====================================================================
  * 12. platform_manifest_stamp  (config.py:3633)
  * =================================================================== */
-/* PoP: cfg2b_manifest_stamp @ hermes_cli/config.py:platform_manifest_stamp */
+/* PoP: cfg2b_manifest_stamp @ slermes_cli/config.py:platform_manifest_stamp */
 static json_t *cfg2b_manifest_stamp(cfg2b_flow_io_t *io, const char *home) {
     json_t *paths = cfg2b_platform_manifest_paths(io, home, "user");
     json_t *out = json_array();
@@ -1088,7 +1088,7 @@ static json_t *cfg2b_manifest_stamp(cfg2b_flow_io_t *io, const char *home) {
 /* ====================================================================
  * 13. _platform_plugin_manifests  (config.py:3641) — generator
  * =================================================================== */
-/* PoP: cfg2b_platform_plugin_manifests @ hermes_cli/config.py:_platform_plugin_manifests */
+/* PoP: cfg2b_platform_plugin_manifests @ slermes_cli/config.py:_platform_plugin_manifests */
 static json_t *cfg2b_platform_plugin_manifests(cfg2b_flow_io_t *io, const char *home, const char *source,
                                         bool strict, json_t *skipped) {
     json_t *sw = cfg2b_seam(io, "safe_worker_enabled", NULL);

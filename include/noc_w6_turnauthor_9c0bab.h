@@ -31,7 +31,7 @@ char *w6_turnauthor_9c0bab_bot_author_id(const char *profile, const char *origin
 struct json_t *w6_turnauthor_9c0bab_parse_turn_author(const struct json_t *raw);
 
 /* PoP: w6_turnauthor_9c0bab_turn_author_env @ agent/turn_author.py:turn_author_env
- * Returns {"HERMES_TURN_AUTHOR": json.dumps(author, separators=(",", ":"))}
+ * Returns {"SLERMES_TURN_AUTHOR": json.dumps(author, separators=(",", ":"))}
  * as a NEW JSON object. Caller frees. */
 struct json_t *w6_turnauthor_9c0bab_turn_author_env(const struct json_t *author);
 

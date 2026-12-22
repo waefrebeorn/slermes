@@ -1,5 +1,5 @@
 /*
- * rewind.c — C11 port of upstream Hermes
+ * rewind.c — C11 port of upstream Slermes
  * persistence/sqlite/conversation/_store/rewind.py (gate w26_rewind_057872).
  *
  * PoP: w26_rewind_057872_plan_ordinal @ persistence/sqlite/conversation/_store/rewind.py:plan_user_turn_rewind

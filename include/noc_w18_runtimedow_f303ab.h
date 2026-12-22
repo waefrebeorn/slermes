@@ -1,7 +1,7 @@
 /* noc_w18_runtimedow_f303ab.h — public C API for gateway/runtime_downgrade_exit.py port. */
 #ifndef NOC_W18_RUNTIMEDOW_F303AB_H
 #define NOC_W18_RUNTIMEDOW_F303AB_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

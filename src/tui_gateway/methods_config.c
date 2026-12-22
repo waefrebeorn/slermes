@@ -1,5 +1,5 @@
 /*
- * methods_config.c — C port of upstream Hermes tui_gateway/methods_config.py.
+ * methods_config.c — C port of upstream Slermes tui_gateway/methods_config.py.
  *
  * PoP: w14_methodscon_14c7d9_safe_client_label @ tui_gateway/methods_config.py:_safe_client_label
  * PoP: w14_methodscon_14c7d9_display_word @ tui_gateway/methods_config.py:_display_word
@@ -8,7 +8,7 @@
  */
 #include "noc_w14_methodscon_14c7d9.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

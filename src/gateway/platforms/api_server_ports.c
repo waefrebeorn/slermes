@@ -11,7 +11,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <unistd.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -461,7 +461,7 @@ char *aps_init(long max_size, const char *db_path) {
     if (db_path && *db_path)
         asprintf(&out, "{\"max_size\": %ld, \"db_path\": \"%s\"}", max_size, db_path);
     else {
-        const char *h = getenv("HERMES_HOME");
+        const char *h = getenv("SLERMES_HOME");
         if (h && *h) asprintf(&out, "{\"max_size\": %ld, \"db_path\": \"%s/api_server.db\"}", max_size, h);
         else asprintf(&out, "{\"max_size\": %ld, \"db_path\": \"api_server.db\"}", max_size);
     }
@@ -470,7 +470,7 @@ char *aps_init(long max_size, const char *db_path) {
 
 /* ── request-string / compaction-carrier helpers (v706l parity batch) ── */
 
-extern json_t *hermes_json_get(const json_t *obj, const char *key);
+extern json_t *slermes_json_get(const json_t *obj, const char *key);
 extern int context_compressor__is_compaction_summary_message(const json_t *message);
 
 /* PoP: apis_clean_request_string @ gateway/platforms/api_server.py:_clean_request_string */
@@ -738,7 +738,7 @@ extern char *validate_media_delivery_path(const char *path);
 /* PoP: apis_prefix_names_served_profile @ gateway/platforms/api_server.py:_prefix_names_served_profile
  * True when a /p/<profile>/ prefix names the profile this gateway serves.
  * Single-profile gateways must fail closed on any non-self-referential
- * prefix (#91583 defect 2): only the profile whose HERMES_HOME matches the
+ * prefix (#91583 defect 2): only the profile whose SLERMES_HOME matches the
  * gateway's own home may fall through. */
 bool apis_prefix_names_served_profile(const char *profile) {
     if (!profile || !*profile) return false;
@@ -805,7 +805,7 @@ json_t *apis_apply_runtime_agent_overrides(json_t *runtime_kwargs,
  * Extract per-request model/provider/options for _run_agent. The virtual
  * /v1/models alias counts as "use the gateway default"; a bare model is
  * only honored when allow_bare_model (direct_model_requests config or a
- * Hermes-native endpoint), while an explicit provider is always honored.
+ * Slermes-native endpoint), while an explicit provider is always honored.
  * Returns a malloc'd JSON object (possibly empty). */
 json_t *apis_request_agent_overrides(const json_t *body,
                                      const char *virtual_model,
@@ -1128,7 +1128,7 @@ void gw_apis_expected_key_core(int profile_default_or_absent,
 void gw_apis_cors_core(const char *origin, int origins_nonempty,
                        int has_star, int listed, char *out, size_t out_size) {
     if (!origin || !*origin || !origins_nonempty) { snprintf(out, out_size, "none"); return; }
-    const char *base = "Access-Control-Allow-Headers=Authorization, Content-Type, Idempotency-Key, X-Hermes-Session-Id;Access-Control-Allow-Methods=GET, POST, DELETE, OPTIONS";
+    const char *base = "Access-Control-Allow-Headers=Authorization, Content-Type, Idempotency-Key, X-Slermes-Session-Id;Access-Control-Allow-Methods=GET, POST, DELETE, OPTIONS";
     if (has_star) {
         snprintf(out, out_size, "%s;Access-Control-Allow-Origin=*;Access-Control-Max-Age=600", base);
         return;

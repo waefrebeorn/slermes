@@ -11,7 +11,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_http.h"
+#include "slermes_http.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -559,8 +559,8 @@ int sh_save(const char *path, const char *data_json) {
 
 /* PoP: sh_ensure_loaded @ tools/skills_hub.py:_ensure_loaded */
 char *sh_ensure_loaded(void) {
-    /* Python: lazy _load_hermes_index. */
-    printf("hermes index loaded (lazy)\n");
+    /* Python: lazy _load_slermes_index. */
+    printf("slermes index loaded (lazy)\n");
     return strdup("{}");
 }
 
@@ -581,9 +581,9 @@ char *sh_find_entry(const char *index_json, const char *identifier) {
 
 /* PoP: sh_to_meta @ tools/skills_hub_official.py:_to_meta */
 char *sh_to_meta(const char *entry_json) {
-    /* Python: entry → SkillMeta (source=hermes-index). */
+    /* Python: entry → SkillMeta (source=slermes-index). */
     if (!entry_json) return NULL;
-    printf("entry → meta (hermes-index source)\n");
+    printf("entry → meta (slermes-index source)\n");
     return strdup(entry_json);
 }
 

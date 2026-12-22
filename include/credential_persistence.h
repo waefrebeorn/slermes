@@ -13,11 +13,11 @@
 #define SLERMES_CREDENTIAL_PERSISTENCE_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
 /* Forward decl — libjson's json_t. We avoid pulling json.h into this slim
- * header; callers that pass json payloads include hermes_json.h themselves. */
+ * header; callers that pass json payloads include slermes_json.h themselves. */
 struct json_t;
 
 /* ---------------------------------------------------------------------------

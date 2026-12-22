@@ -1,5 +1,5 @@
 /*
- * transcription_chunking.c - C home for upstream Hermes tools/transcription_chunking.py.
+ * transcription_chunking.c - C home for upstream Slermes tools/transcription_chunking.py.
  *
  * PoP: w16_transcripti_8d219c_upload_limit @ tools/transcription_chunking.py:upload_limit
  * PoP: w16_transcripti_8d219c_fits @ tools/transcription_chunking.py:_fits

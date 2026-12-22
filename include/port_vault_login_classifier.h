@@ -1,7 +1,7 @@
 #ifndef PORT_VAULT_LOGIN_CLASSIFIER_H
 #define PORT_VAULT_LOGIN_CLASSIFIER_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of Python: agent/vault_login_classifier.py — the classification half.
  *

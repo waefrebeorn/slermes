@@ -1,7 +1,7 @@
 /* Public C API for the agent/fallback_notice.py parity port. */
 #ifndef NOC_W7_FALLBACKNOT_A6D13B_H
 #define NOC_W7_FALLBACKNOT_A6D13B_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 json_t *w7_fallbacknot_a6d13b_constants(void);
 /* reason: reason-name string or null. */

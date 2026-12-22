@@ -1,5 +1,5 @@
-#ifndef HERMES_PLUGIN_CAPABILITIES_PURE_H
-#define HERMES_PLUGIN_CAPABILITIES_PURE_H
+#ifndef SLERMES_PLUGIN_CAPABILITIES_PURE_H
+#define SLERMES_PLUGIN_CAPABILITIES_PURE_H
 
 #include <stddef.h>
 
@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* Pure, deterministic helpers ported from hermes_cli/plugin_capabilities.py.
+/* Pure, deterministic helpers ported from slermes_cli/plugin_capabilities.py.
  * Config is passed as a JSON string. All char* returns are malloc'd (free()). */
 
 int   pc_is_valid_capability(const char *id);
@@ -44,4 +44,4 @@ char *pc_record_consent(const char *config_json, const char *plugin_id,
 }
 #endif
 
-#endif /* HERMES_PLUGIN_CAPABILITIES_PURE_H */
+#endif /* SLERMES_PLUGIN_CAPABILITIES_PURE_H */

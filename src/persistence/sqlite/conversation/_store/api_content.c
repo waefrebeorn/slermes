@@ -1,6 +1,6 @@
 /*
  * api_content.c -- real C11 port of the two api_content sidecar writers of
- * upstream Hermes persistence/sqlite/conversation/_store/api_content.py.
+ * upstream Slermes persistence/sqlite/conversation/_store/api_content.py.
  *
  * PoP: w20_apicontent_974acd_latest_sql @ persistence/sqlite/conversation/_store/api_content.py:set_latest_user_api_content
  * PoP: w20_apicontent_974acd_row_sql @ persistence/sqlite/conversation/_store/api_content.py:set_message_api_content
@@ -12,7 +12,7 @@
  * upstream: these functions shape the exact UPDATE and its parameter tuple,
  * and report the rowcount the caller's write returned.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_apicontent_974acd.h"
 
 #include <math.h>

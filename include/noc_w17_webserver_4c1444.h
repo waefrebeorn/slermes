@@ -1,9 +1,9 @@
 #ifndef NOC_W17_WEBSERVER_4C1444_H
 #define NOC_W17_WEBSERVER_4C1444_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of selected pure helpers in hermes_cli/web_server_gateway.py
+/* C port of selected pure helpers in slermes_cli/web_server_gateway.py
  * (gate w17_webserver_4c1444). Returned char* values (where any) are malloc'd;
  * json_t* returns are owned by the caller. */
 

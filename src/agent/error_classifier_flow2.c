@@ -56,7 +56,7 @@
 
 /* libjson API (harness includes the real header before this file) */
 #ifndef EC2_JSON_PREINCLUDED
-#include "hermes_json.h"
+#include "slermes_json.h"
 #endif
 
 typedef struct {

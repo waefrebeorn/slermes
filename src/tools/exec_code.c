@@ -1,5 +1,5 @@
 /*
- * exec_code.c — Execute code tool for Hermes C.
+ * exec_code.c — Execute code tool for Slermes C.
  * Runs Python code via subprocess and returns stdout/stderr.
  * Replaces Python's execute_code tool.
  *
@@ -11,16 +11,16 @@
  * NOT ported (Python-only infrastructure):
  *   - _execute_remote, _rpc_poll_loop, _rpc_server_loop (async RPC)
  *   - _get_or_create_env, _ship_file_to_remote (remote env management)
- *   - generate_hermes_tools_module (Python module injection)
+ *   - generate_slermes_tools_module (Python module injection)
  *   - _drain, _drain_head_tail (asyncio pipe helpers)
  *   - build_execute_code_schema (returns schema dict, C has static SCHEMA)
  */
 
 #include "terminal_cmd.h"        /* run_command: the native shell runner */
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_sandbox.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_sandbox.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -78,7 +78,7 @@ static int exec_temp_file(char *out, size_t cap) {
 
 /* Which interpreter? The one the operator named, else whatever the machine actually has. */
 static const char *py_exe(void) {
-    const char *env = getenv("HERMES_PYTHON");
+    const char *env = getenv("SLERMES_PYTHON");
     if (!env || !*env) env = getenv("SLERMES_PYTHON");
     if (env && *env) return env;
     static char found[MAX_PATH];
@@ -110,7 +110,7 @@ static char *run_python(const char *code, int timeout_sec, bool sandbox_mode) {
         return strdup("{\"error\":\"Cannot create temp file\"}");
     int fd = -1;
 #else
-    char tmp_path[1024]; snprintf(tmp_path, sizeof(tmp_path), "%s/hermes_exec_XXXXXX.py", slermes_temp_dir_cached());
+    char tmp_path[1024]; snprintf(tmp_path, sizeof(tmp_path), "%s/slermes_exec_XXXXXX.py", slermes_temp_dir_cached());
     int fd = mkstemps(tmp_path, 3);
     if (fd < 0) return strdup("{\"error\":\"Cannot create temp file\"}");
 #endif

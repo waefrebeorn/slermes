@@ -52,13 +52,13 @@ char *dr_backend_status_reason(const char *name, bool available,
         "config.yaml.";
     static const char NOT_INSTALLED[] =
         "Delegation backend '%s' is not installed: no enabled plugin provides "
-        "it. Install or enable the plugin that does (`hermes plugins list`), "
-        "or switch back to the default backend (`hermes config set "
+        "it. Install or enable the plugin that does (`slermes plugins list`), "
+        "or switch back to the default backend (`slermes config set "
         "delegation.backend default`).";
     static const char UNAVAILABLE[] =
         "Delegation backend '%s' is unavailable here (its plugin reports it "
         "cannot run). Fix its setup, or switch back to the default backend: "
-        "`/delegation default` for this session, or `hermes config set "
+        "`/delegation default` for this session, or `slermes config set "
         "delegation.backend default`.";
     const char *nm = name ? name : "";
     char buf[512];

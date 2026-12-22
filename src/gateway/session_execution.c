@@ -1,5 +1,5 @@
 /*
- * session_execution.c — C port of upstream Hermes gateway/session_execution.py.
+ * session_execution.c — C port of upstream Slermes gateway/session_execution.py.
  *
  * PoP: w12_sessionexe_68345d_skip_context_files @ gateway/session_execution.py:GatewaySessionAgentMixin._skip_context_files
  * PoP: w12_sessionexe_68345d_current_message_count @ gateway/session_execution.py:GatewaySessionAgentMixin._current_message_count
@@ -9,7 +9,7 @@
  * objects are replaced by JSON seams from the fixture; no process is spawned.
  */
 #include "noc_w12_sessionexe_68345d.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

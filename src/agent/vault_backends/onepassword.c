@@ -1,6 +1,6 @@
 
 /*
- * onepassword.c - real C11 port of the pure helpers of upstream Hermes
+ * onepassword.c - real C11 port of the pure helpers of upstream Slermes
  * agent/vault_backends/onepassword.py (origin normalization, the `op item get`
  * selector, and the op child environment). The `op` CLI calls stay in Python.
  * PoP: w19_onepasswor_6beff4_all_origins @ agent/vault_backends/onepassword.py:_all_origins
@@ -8,7 +8,7 @@
  * PoP: w19_onepasswor_6beff4_item_selector @ agent/vault_backends/onepassword.py:OnePasswordLoginBackend._item_selector
  * PoP: w19_onepasswor_6beff4_env @ agent/vault_backends/onepassword.py:OnePasswordLoginBackend._env
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_onepasswor_6beff4.h"
 #include <ctype.h>
 #include <stdio.h>

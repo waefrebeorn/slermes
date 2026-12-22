@@ -7,12 +7,12 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w15_pluginsset_b71c40_secret_env_name @ hermes_cli/plugins_settings.py:secret_env_name */
+/* PoP: w15_pluginsset_b71c40_secret_env_name @ slermes_cli/plugins_settings.py:secret_env_name */
 struct json_t *w15_pluginsset_b71c40_secret_env_name(const char *plugin_id, const char *key,
                                                     const struct json_t *spec);
-/* PoP: w15_pluginsset_b71c40_field_type @ hermes_cli/plugins_settings.py:_field_type */
+/* PoP: w15_pluginsset_b71c40_field_type @ slermes_cli/plugins_settings.py:_field_type */
 struct json_t *w15_pluginsset_b71c40_field_type(const struct json_t *spec);
-/* PoP: w15_pluginsset_b71c40_save_plugin_settings @ hermes_cli/plugins_settings.py:save_plugin_settings */
+/* PoP: w15_pluginsset_b71c40_save_plugin_settings @ slermes_cli/plugins_settings.py:save_plugin_settings */
 struct json_t *w15_pluginsset_b71c40_save_plugin_settings(const char *plugin_id,
                                                          const struct json_t *schema,
                                                          const struct json_t *values);

@@ -1,7 +1,7 @@
 #ifndef NOC_W14_PLATFORMAC_7882B1_H
 #define NOC_W14_PLATFORMAC_7882B1_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of the pure activation-evidence helpers in
  * gateway/platform_activation.py (gate w14_platformac_7882b1).

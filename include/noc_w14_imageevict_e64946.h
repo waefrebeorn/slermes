@@ -2,7 +2,7 @@
 #define NOC_W14_IMAGEEVICT_E64946_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Faithful C11 port of upstream agent/image_eviction_policy.py. */
 

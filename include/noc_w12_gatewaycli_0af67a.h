@@ -1,13 +1,13 @@
 #ifndef NOC_W12_GATEWAYCLI_0AF67A_H
 #define NOC_W12_GATEWAYCLI_0AF67A_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* PoP port of hermes_cli/gateway_client.py (gate w12_gatewaycli_0af67a). */
+/* PoP port of slermes_cli/gateway_client.py (gate w12_gatewaycli_0af67a). */
 
 /* gateway_ws_target(endpoint, ticket) -> [url, [protocol, ticket-protocol]].
  * `api_origin` is injected (endpoint.api_origin). */

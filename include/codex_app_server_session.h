@@ -1,7 +1,7 @@
 /*
  * codex_app_server_session.h — Session adapter for codex app-server runtime.
  *
- * Owns one Codex thread per Hermes session. Drives turn/start, consumes
+ * Owns one Codex thread per Slermes session. Drives turn/start, consumes
  * streaming notifications via CodexEventProjector, handles server-initiated
  * approval requests (apply_patch, exec command), translates cancellation,
  * and returns a clean turn result that the agent loop can splice into

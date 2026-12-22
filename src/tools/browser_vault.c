@@ -20,11 +20,11 @@
  */
 #include "browser_vault.h"
 
-#include "hermes_core_types.h"   /* hermes_get_home(char *, size_t) */
+#include "slermes_core_types.h"   /* slermes_get_home(char *, size_t) */
 
 #include "browser_vault_list.h"
 #include "browser_vault_fill_plan.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "browser_tool_cdp.h"
 #include "port_vault_login_classifier.h"
 #include "vault_local_store.h"
@@ -39,16 +39,16 @@ extern json_t *w16_vaultlogin_58f247_classify_login(const json_t *control);
 extern json_t *w16_vaultlogin_58f247_select_password(const json_t *classified, const char *password);
 
 static char *vault_base(void) {
-    /* hermes_get_home fills a caller buffer: it is `void hermes_get_home(char *, size_t)`, not a
+    /* slermes_get_home fills a caller buffer: it is `void slermes_get_home(char *, size_t)`, not a
      * getter returning a pointer. Declaring it the other way round links happily and crashes the first
-     * time it is called. Same resolution as every other module: SLERMES_HOME, else ~/.slermes/~/.hermes. */
+     * time it is called. Same resolution as every other module: SLERMES_HOME, else ~/.slermes/~/.slermes. */
     /* An explicit vault directory wins: it lets a test point the tool at a fixture instead of the real
-     * vault, and lets a user keep their vault somewhere other than the hermes home. */
-    const char *override = getenv("HERMES_VAULT_DIR");
+     * vault, and lets a user keep their vault somewhere other than the slermes home. */
+    const char *override = getenv("SLERMES_VAULT_DIR");
     if (override && *override) return strdup(override);
 
     char home[512];
-    hermes_get_home(home, sizeof home);
+    slermes_get_home(home, sizeof home);
     if (!home[0]) return NULL;
     size_t n = strlen(home) + 8;
     char *base = (char *)malloc(n);
@@ -353,7 +353,7 @@ char *browser_vault_tool(const char *args_json, const char *task_id) {
     if (!base) {
         out = json_object();
         json_set(out, "success", json_bool(0));
-        json_set(out, "error", json_string("could not resolve the hermes home directory"));
+        json_set(out, "error", json_string("could not resolve the slermes home directory"));
     } else if (strcmp(action, "list") == 0) {
         out = browser_vault_list_json(base, 0);
     } else if (strcmp(action, "fill") == 0) {

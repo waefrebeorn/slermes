@@ -82,7 +82,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1375,7 +1375,7 @@ static json_t *cr_is_under(cr_io_t *io, const json_t *in, json_t *st)
 static json_t *cr_composer_paste_roots(cr_io_t *io, const json_t *in, json_t *st)
 {
     (void)in; (void)st;
-    json_t *dirs = cr_call(io, "_hermes_dirs", cr_args());
+    json_t *dirs = cr_call(io, "_slermes_dirs", cr_args());
     if (cr_is_raise(dirs)) return dirs;
     if (!cr_is_arr(dirs)) {
         char *m = cr_xfmt("'%s' object is not iterable", cr_typename(dirs));

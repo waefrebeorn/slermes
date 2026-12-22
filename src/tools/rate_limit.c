@@ -1,5 +1,5 @@
 /*
- * rate_limit.c — P165: Rate limiting for Hermes C.
+ * rate_limit.c — P165: Rate limiting for Slermes C.
  *
  * Per-tool calls/minute and per-provider RPM tracking.
  * Integrates with tool dispatch in agent_loop.c.
@@ -8,7 +8,7 @@
  * limiting from tools/terminal_tool.py, tools/code_execution_tool.py, etc.
  */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -12,7 +12,7 @@
 #define NOC_W23_HOLDER_F15834_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

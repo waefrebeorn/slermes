@@ -68,7 +68,7 @@ static bool py_int_parse(const char *s, long long *out) {
     return true;
 }
 
-/* env_int("HERMES_STREAM_STALE_GIVEUP", 5) with the injected raw env value. */
+/* env_int("SLERMES_STREAM_STALE_GIVEUP", 5) with the injected raw env value. */
 int w14_chatcomple_840065_stale_giveup_ex(const char *env_value) {
     char *t = strip_dup(env_value ? env_value : "");
     long long v = 5;

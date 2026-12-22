@@ -9,7 +9,7 @@
 #ifndef SCHEDULER_TURN_VERDICT_H
 #define SCHEDULER_TURN_VERDICT_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #define STV_FAILURE_MARKER "[CRON_FAILURE]"
 #define STV_DEFAULT_ERROR  "Cron agent reported failure."

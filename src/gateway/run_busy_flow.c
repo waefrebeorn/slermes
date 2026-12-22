@@ -886,7 +886,7 @@ static json_t *rbf_busy_interrupt_and_ack(rbf_env *e, const json_t *in) {
     }
 
     json_t *ea = json_object();
-    json_set(ea, "key", json_string("HERMES_GATEWAY_BUSY_ACK_ENABLED"));
+    json_set(ea, "key", json_string("SLERMES_GATEWAY_BUSY_ACK_ENABLED"));
     json_set(ea, "default", json_string("true"));
     json_t *er = rbf_call(e, "env", ea);
     if (rbf_is_raise(er)) { e->exc = er; return json_null(); }

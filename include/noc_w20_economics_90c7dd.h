@@ -11,7 +11,7 @@
 
 #include <stdint.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Smallest documented cacheable prefix (Anthropic/OpenAI/Qwen all 1,024). */
 #define W20_ECONOMICS_90C7DD_MIN_CACHEABLE_PREFIX_TOKENS 1024

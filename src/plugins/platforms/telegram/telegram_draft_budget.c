@@ -8,7 +8,7 @@
  * slot was claimed) and writes the resulting timestamp deque to `new_calls_out`.
  * Windows: (5.0 s, 20 calls), (30.0 s, 40 calls); _LONGEST = 30.0 s.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

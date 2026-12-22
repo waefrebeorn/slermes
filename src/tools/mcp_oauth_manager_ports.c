@@ -27,7 +27,7 @@ char *mom_init(void) {
 char *mom_key(const char *provider, const char *server_name) {
     /* Python: home-scoped provider key. */
     if (!provider || !server_name) return NULL;
-    const char *h = getenv("HERMES_HOME");
+    const char *h = getenv("SLERMES_HOME");
     char *out = NULL;
     if (h && *h) asprintf(&out, "%s|%s|%s", h, provider, server_name);
     else asprintf(&out, "%s|%s", provider, server_name);

@@ -1,5 +1,5 @@
 /*
- * skill_manager_guards.c — C port of upstream Hermes tools/skill_manager_guards.py.
+ * skill_manager_guards.c — C port of upstream Slermes tools/skill_manager_guards.py.
  *
  * PoP: w14_skillmanag_328d03_refusal @ tools/skill_manager_guards.py:_refusal
  * PoP: w14_skillmanag_328d03_pinned_guard @ tools/skill_manager_guards.py:_pinned_guard
@@ -11,7 +11,7 @@
  * seams, exactly as the oracle stubs them on the live Python module.
  */
 #include "noc_w14_skillmanag_328d03.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -54,7 +54,7 @@ struct json_t *w14_skillmanag_328d03_pinned_guard(const char *name,
 
     if (in_string_array(essential, n)) {
         snprintf(buf, sizeof buf,
-                 "Skill '%s' is essential to Hermes (the agent's own "
+                 "Skill '%s' is essential to Slermes (the agent's own "
                  "operating manual referenced by the system prompt) and "
                  "cannot be deleted. Patches and edits are still allowed.", n);
         return json_string(buf);
@@ -62,7 +62,7 @@ struct json_t *w14_skillmanag_328d03_pinned_guard(const char *name,
     if (pinned == 1) {
         snprintf(buf, sizeof buf,
                  "Skill '%s' is pinned and cannot be deleted by skill_manage. "
-                 "Ask the user to run `hermes curator unpin %s` if they want to "
+                 "Ask the user to run `slermes curator unpin %s` if they want to "
                  "delete it. Patches and edits are allowed on pinned skills; "
                  "only deletion is blocked.", n, n);
         return json_string(buf);

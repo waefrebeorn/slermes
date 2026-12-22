@@ -4,7 +4,7 @@
  * Text-to-Speech Provider ABC - additional concrete methods.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,7 +19,7 @@ int tts_provider_list_voices(char **voice_ids, char **voice_names, int *language
 
     /* Base provider has no concrete voices; concrete providers override this.
      * Faithful to Python base class which returns [] (empty catalog). */
-    hermes_log(LOG_DEBUG, "tts_provider", "Listed 0 voices (abstract base provider)");
+    slermes_log(LOG_DEBUG, "tts_provider", "Listed 0 voices (abstract base provider)");
     return 0;
 }
 
@@ -47,7 +47,7 @@ char *tts_provider_default_voice(void)
         free(names[i]);
     }
 
-    hermes_log(LOG_DEBUG, "tts_provider", "Default voice: %s", result);
+    slermes_log(LOG_DEBUG, "tts_provider", "Default voice: %s", result);
     return result;
 }
 
@@ -60,17 +60,17 @@ char *tts_provider_synthesize(const char *text, const char *output_path,
                                 const char *format)
 {
     if (!text || !text[0] || !output_path || !output_path[0]) {
-        hermes_log(LOG_ERROR, "tts_provider", "synthesize: invalid args");
+        slermes_log(LOG_ERROR, "tts_provider", "synthesize: invalid args");
         return NULL;
     }
 
-    hermes_log(LOG_INFO, "tts_provider", "Synthesizing: text='%s' voice=%s format=%s",
+    slermes_log(LOG_INFO, "tts_provider", "Synthesizing: text='%s' voice=%s format=%s",
                text, voice ? voice : "(default)", format ? format : "mp3");
 
     /* The base provider is abstract: synthesize() raises NotImplementedError in
      * Python. Concrete providers (OpenAI, ElevenLabs, ...) override this to call
      * their real TTS API. Return NULL rather than emit a fake audio file. */
-    hermes_log(LOG_WARNING, "tts_provider",
+    slermes_log(LOG_WARNING, "tts_provider",
                "synthesize() not implemented by abstract base provider; "
                "use a concrete TTS provider (e.g. OpenAI TTS)");
     return NULL;
@@ -84,16 +84,16 @@ char *tts_provider_stream(const char *text, const char *voice, const char *model
                             const char *format)
 {
     if (!text || !text[0]) {
-        hermes_log(LOG_ERROR, "tts_provider", "stream: empty text");
+        slermes_log(LOG_ERROR, "tts_provider", "stream: empty text");
         return NULL;
     }
 
-    hermes_log(LOG_INFO, "tts_provider", "Streaming: text='%s' voice=%s format=%s",
+    slermes_log(LOG_INFO, "tts_provider", "Streaming: text='%s' voice=%s format=%s",
                text, voice ? voice : "(default)", format ? format : "opus");
 
     /* Abstract base: stream() raises NotImplementedError in Python. Return NULL
      * (no fake chunk) rather than a placeholder. */
-    hermes_log(LOG_WARNING, "tts_provider",
+    slermes_log(LOG_WARNING, "tts_provider",
                "stream() not implemented by abstract base provider; "
                "use a concrete TTS provider");
     return NULL;

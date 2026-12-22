@@ -1,6 +1,6 @@
 /*
  * port_gw_session_store_flow.c — FLOW + leaf ports of
- * hermes_cli/gateway_session_store.py (GatewaySessionStore).
+ * slermes_cli/gateway_session_store.py (GatewaySessionStore).
  * See include/port_gw_session_store_flow.h for the seam contract.
  *
  * Live decision chains are transcribed statement-for-statement: kwarg
@@ -547,7 +547,7 @@ static bool gwss_in_list(const char *name, const char **list, size_t n) {
 
 /* ── leaves ── */
 
-/* PoP: gwss_session_label @ hermes_cli/gateway_session_store.py:session_label */
+/* PoP: gwss_session_label @ slermes_cli/gateway_session_store.py:session_label */
 json_t *gwss_session_label(const json_t *session_id, json_t **raise_out) {
     /* _CANONICAL_LOCAL_ID = ^local-([0-9a-f]{8})[0-9a-f]{56}$ */
     const json_t *arg = session_id;
@@ -578,7 +578,7 @@ json_t *gwss_session_label(const json_t *session_id, json_t **raise_out) {
     return json_copy(arg);
 }
 
-/* PoP: gwss_classic_only_policy @ hermes_cli/gateway_session_store.py:_classic_only_policy */
+/* PoP: gwss_classic_only_policy @ slermes_cli/gateway_session_store.py:_classic_only_policy */
 json_t *gwss_classic_only_policy(const json_t *launch, json_t **raise_out) {
     if (!launch || launch->type != JSON_OBJECT) {
         gwss_raise_fmt(raise_out, "AttributeError", "'%s' object has no attribute 'get'",
@@ -597,7 +597,7 @@ json_t *gwss_classic_only_policy(const json_t *launch, json_t **raise_out) {
     return policy;
 }
 
-/* PoP: gwss_transcript_view @ hermes_cli/gateway_session_store.py:_transcript_view */
+/* PoP: gwss_transcript_view @ slermes_cli/gateway_session_store.py:_transcript_view */
 json_t *gwss_transcript_view(const json_t *include_inactive,
                              const json_t *include_compacted, json_t **raise_out) {
     (void)raise_out;
@@ -606,7 +606,7 @@ json_t *gwss_transcript_view(const json_t *include_inactive,
     return json_string(gwss_truth(include_compacted) ? "display" : "active");
 }
 
-/* PoP: gwss_window @ hermes_cli/gateway_session_store.py:_window */
+/* PoP: gwss_window @ slermes_cli/gateway_session_store.py:_window */
 json_t *gwss_window(const json_t *limit, const json_t *offset, json_t **raise_out) {
     /* SessionWindow(limit=None if limit is not None and limit < 0 else limit,
      *               offset=offset); __post_init__ fences offset < 0. */
@@ -650,7 +650,7 @@ json_t *gwss_window(const json_t *limit, const json_t *offset, json_t **raise_ou
 
 /* ── small store flows ── */
 
-/* PoP: gwss_set_session_yolo @ hermes_cli/gateway_session_store.py:set_session_yolo */
+/* PoP: gwss_set_session_yolo @ slermes_cli/gateway_session_store.py:set_session_yolo */
 json_t *gwss_set_session_yolo(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t **raise_out) {
     json_t *params = json_object();
     json_set(params, "session_id", gwss_copy(json_obj_get(in, "session_id")));
@@ -664,7 +664,7 @@ json_t *gwss_set_session_yolo(gwss_store_t *st, const json_t *in, gwss_io_t *io,
     return NULL;
 }
 
-/* PoP: gwss_close_reader @ hermes_cli/gateway_session_store.py:close_reader */
+/* PoP: gwss_close_reader @ slermes_cli/gateway_session_store.py:close_reader */
 json_t *gwss_close_reader(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t **raise_out) {
     (void)in;
     json_t *handles = gwss_mget(st, "handles");
@@ -690,7 +690,7 @@ static json_t *gwss_probe_result(const char *kind, json_t *probe_ret, json_t *pr
     return r;
 }
 
-/* PoP: gwss_getattr @ hermes_cli/gateway_session_store.py:__getattr__ */
+/* PoP: gwss_getattr @ slermes_cli/gateway_session_store.py:__getattr__ */
 json_t *gwss_getattr(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t **raise_out) {
     const char *name = json_get_str(in, "name", "");
     const json_t *probe = json_obj_get(in, "probe");
@@ -790,7 +790,7 @@ json_t *gwss_getattr(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t *
 
 /* ── _call leaf (the abandon routing decision) ── */
 
-/* PoP: gwss_call_flow @ hermes_cli/gateway_session_store.py:_call */
+/* PoP: gwss_call_flow @ slermes_cli/gateway_session_store.py:_call */
 json_t *gwss_call_flow(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t **raise_out) {
     const json_t *method = json_obj_get(in, "method");
     const json_t *abandon = json_obj_get(in, "abandon");
@@ -800,7 +800,7 @@ json_t *gwss_call_flow(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t
 
 /* ── _adopt: snapshot replacement ordering ── */
 
-/* PoP: gwss_adopt @ hermes_cli/gateway_session_store.py:_adopt */
+/* PoP: gwss_adopt @ slermes_cli/gateway_session_store.py:_adopt */
 json_t *gwss_adopt(gwss_store_t *st, const json_t *snapshot, gwss_io_t *io, json_t **raise_out) {
     if (!snapshot || snapshot->type != JSON_OBJECT) {
         if (gwss_is_null(snapshot))
@@ -828,7 +828,7 @@ json_t *gwss_adopt(gwss_store_t *st, const json_t *snapshot, gwss_io_t *io, json
 
 /* ── attach: idempotent resume ── */
 
-/* PoP: gwss_attach @ hermes_cli/gateway_session_store.py:attach */
+/* PoP: gwss_attach @ slermes_cli/gateway_session_store.py:attach */
 json_t *gwss_attach(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t **raise_out) {
     const char *sid = json_get_str(in, "session_id", "");
     bool typed = json_get_bool(in, "typed", false);
@@ -848,7 +848,7 @@ json_t *gwss_attach(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t **
     return snapshot;
 }/* ── create: retry-frozen session.create ── */
 
-/* PoP: gwss_create @ hermes_cli/gateway_session_store.py:create */
+/* PoP: gwss_create @ slermes_cli/gateway_session_store.py:create */
 json_t *gwss_create(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t **raise_out) {
     const json_t *launch = json_obj_get(in, "launch");
     const json_t *title = json_obj_get(in, "title");
@@ -907,7 +907,7 @@ json_t *gwss_create(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t **
 
 /* ── branch: retry-frozen generation-fenced fork ── */
 
-/* PoP: gwss_branch @ hermes_cli/gateway_session_store.py:branch */
+/* PoP: gwss_branch @ slermes_cli/gateway_session_store.py:branch */
 json_t *gwss_branch(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t **raise_out) {
     const char *sid = json_get_str(in, "session_id", "");
     const json_t *title = json_obj_get(in, "title");
@@ -1011,7 +1011,7 @@ done:
 
 /* ── open_session: the resume/create decision chain ── */
 
-/* PoP: gwss_open_session @ hermes_cli/gateway_session_store.py:open_session */
+/* PoP: gwss_open_session @ slermes_cli/gateway_session_store.py:open_session */
 json_t *gwss_open_session(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t **raise_out) {
     const json_t *cli = json_obj_get(in, "cli");
     const json_t *launch = json_obj_get(in, "launch");
@@ -1094,7 +1094,7 @@ done:
     return ret;
 }/* ── _mutate: generation fence + kwarg evaluation order ── */
 
-/* PoP: gwss_mutate @ hermes_cli/gateway_session_store.py:_mutate */
+/* PoP: gwss_mutate @ slermes_cli/gateway_session_store.py:_mutate */
 json_t *gwss_mutate(gwss_store_t *st, const json_t *session_id, const json_t *operation,
                     const json_t *payload, const json_t *snapshot, gwss_io_t *io, json_t **raise_out) {
     json_t *snap = NULL;
@@ -1169,7 +1169,7 @@ done:
 
 /* ── set_session_title: re-fence + title-holder recovery ── */
 
-/* PoP: gwss_set_session_title @ hermes_cli/gateway_session_store.py:set_session_title */
+/* PoP: gwss_set_session_title @ slermes_cli/gateway_session_store.py:set_session_title */
 json_t *gwss_set_session_title(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t **raise_out) {
     const char *sid = json_get_str(in, "session_id", "");
     const json_t *title = json_obj_get(in, "title");
@@ -1260,7 +1260,7 @@ done:
 
 /* ── delete_session: detach-on-refused-delete recovery ── */
 
-/* PoP: gwss_delete_session @ hermes_cli/gateway_session_store.py:delete_session */
+/* PoP: gwss_delete_session @ slermes_cli/gateway_session_store.py:delete_session */
 json_t *gwss_delete_session(gwss_store_t *st, const json_t *session_id, gwss_io_t *io, json_t **raise_out) {
     char sid[256];
     gwss_py_str(session_id, sid, sizeof(sid));
@@ -1349,7 +1349,7 @@ done:
 
 /* ── end_session: redial/reattach, detach, identity clear ── */
 
-/* PoP: gwss_end_session @ hermes_cli/gateway_session_store.py:end_session */
+/* PoP: gwss_end_session @ slermes_cli/gateway_session_store.py:end_session */
 json_t *gwss_end_session(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t **raise_out) {
     const char *sid = json_get_str(in, "session_id", "");
     const json_t *reason = json_obj_get(in, "reason");
@@ -1444,7 +1444,7 @@ done:
 
 /* ── delete_session_if_empty: fail-closed probe ── */
 
-/* PoP: gwss_delete_session_if_empty @ hermes_cli/gateway_session_store.py:delete_session_if_empty */
+/* PoP: gwss_delete_session_if_empty @ slermes_cli/gateway_session_store.py:delete_session_if_empty */
 json_t *gwss_delete_session_if_empty(gwss_store_t *st, const json_t *in, gwss_io_t *io, json_t **raise_out) {
     const char *sid = json_get_str(in, "session_id", "");
     /* if self._db() is None: return False */

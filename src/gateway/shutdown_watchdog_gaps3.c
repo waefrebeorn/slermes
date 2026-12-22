@@ -5,8 +5,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── gateway/shutdown_watchdog.py: 2 missing functions ── */
 
@@ -21,7 +21,7 @@
  * os.getpid()) — "os.getpid" seam fires only for a None pid; int() follows
  * Python rules (truncate toward zero, string parse with underscore/sign
  * rules, exact py3.14 error messages, probed). _home(home) resolves a None
- * home through the "_process_hermes_home" seam. Path results are projected
+ * home through the "_process_slermes_home" seam. Path results are projected
  * to POSIX strings (oracle norm()s with as_posix()); sw_path_norm mirrors
  * Windows pathlib (leading separator run preserved, '.'/empty dropped,
  * internal runs collapsed, trailing seps dropped, backslashes folded).
@@ -228,11 +228,11 @@ json_t *get_loop_tick_socket_path(sw_io_t *io, json_t *in) {
     json_t *pid_int = sw_py_int(pid_src);
     if (pid_owned) json_free(pid_src);
     if (sw_is_raise(pid_int)) return pid_int;
-    /* _home(home): home if home is not None else _process_hermes_home() */
+    /* _home(home): home if home is not None else _process_slermes_home() */
     json_t *home = json_obj_get(in, "home");
     int home_owned = 0;
     if (!home || home->type == JSON_NULL) {
-        home = sw_seam(io, "_process_hermes_home", NULL);
+        home = sw_seam(io, "_process_slermes_home", NULL);
         home_owned = 1;
         if (sw_is_raise(home)) { json_free(pid_int); return home; }
     }

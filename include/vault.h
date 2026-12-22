@@ -1,7 +1,7 @@
 /*
  * vault.h — Encrypted credential vault accessor.
  *
- * Faithful extraction from the monolithic hermes.h god header (the
+ * Faithful extraction from the monolithic slermes.h god header (the
  * god-header-elimination pass). The vault lives in src/agent/vault.c.
  * Translation units that read secrets via the vault no longer drag in
  * the entire master header.

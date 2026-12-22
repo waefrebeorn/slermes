@@ -1,5 +1,5 @@
 /*
- * uv_cache_prune.c — C home for upstream Hermes pm/uv_cache_prune.py.
+ * uv_cache_prune.c — C home for upstream Slermes pm/uv_cache_prune.py.
  *
  * PoP: w6_uvcachepru_3aea47_normalized @ pm/uv_cache_prune.py:_normalized
  * PoP: w6_uvcachepru_3aea47_dist_name @ pm/uv_cache_prune.py:prune_uv_cache_to_lock.dist_name
@@ -11,7 +11,7 @@
  * both driven by injected marker filenames so the gate is deterministic.
  */
 #include "noc_w6_uvcachepru_3aea47.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdlib.h>

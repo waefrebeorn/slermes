@@ -11,7 +11,7 @@
 #ifndef NOC_W21_SESSIONLIS_08FD81_H
 #define NOC_W21_SESSIONLIS_08FD81_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /*
  * project_compression_tips(sessions, chains, tip_rows, titles) -> array

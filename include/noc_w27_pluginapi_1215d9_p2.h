@@ -15,7 +15,7 @@
 #define NOC_W27_PLUGINAPI_1215D9_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

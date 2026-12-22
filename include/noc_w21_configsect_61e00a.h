@@ -1,22 +1,22 @@
 #ifndef NOC_W21_CONFIGSECT_61E00A_H
 #define NOC_W21_CONFIGSECT_61E00A_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/config_section_guard.py (gate w21_configsect_61e00a).
+/* Port of slermes_cli/config_section_guard.py (gate w21_configsect_61e00a).
  *
- * `hermes config set` refuses a single-segment key that would replace a whole
+ * `slermes config set` refuses a single-segment key that would replace a whole
  * configuration section with a scalar, redirects the bare `model` shorthand to
  * `model.default`, and lets `--force` through. The port returns everything the
  * live function's two observable effects carry: the exit code and the text each
  * stream received.
  */
 
-/* PoP: w21_configsect_61e00a_guard @ hermes_cli/config_section_guard.py:_guard_section_overwrite
+/* PoP: w21_configsect_61e00a_guard @ slermes_cli/config_section_guard.py:_guard_section_overwrite
  * `_guard_section_overwrite(key, value, user_config, force)` with the
  * `_exit_invalid` sink folded in (the config/CLI seam):
  *   {"status":"ok","key":<returned key>,"stdout":<...>,"stderr":<...>}

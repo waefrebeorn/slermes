@@ -1,7 +1,7 @@
 /* config_migration_flow2.c — FLOW-core C11 port of the UNCLAIMED remainder of
- * the hermes_cli config-migration registry: hermes_cli/config_migrations.py
+ * the slermes_cli config-migration registry: slermes_cli/config_migrations.py
  * steps _migrate_to_34 / _migrate_to_38 / _migrate_to_39, plus the registered
- * browser sibling hermes_cli/config_migrations_browser.py (migrate_to_52 is
+ * browser sibling slermes_cli/config_migrations_browser.py (migrate_to_52 is
  * imported at module top and registered in MIGRATIONS; its 9 defs are all
  * unclaimed). 12 ported defs total:
  *   config_migrations.py:        _migrate_to_34, _migrate_to_38, _migrate_to_39
@@ -13,7 +13,7 @@
  * Claimed siblings are SEAMED (one trace token each; PoP credit stays with the
  * claiming port): read_raw_config / _persist_migration / _commit (claimed by
  * cli/config_migrations_flow2.c), record_core_use / defer_startup_notice
- * (claimed by hermes_cli/config_migration_flow.c / left_core_migration_flow.c).
+ * (claimed by slermes_cli/config_migration_flow.c / left_core_migration_flow.c).
  * The ported defs compose LIVE (C calls C; the oracle keeps its extracted defs
  * real), matching the sibling flow ports' convention.
  *
@@ -29,7 +29,7 @@
  *
  * Seam name table (C name -> live call):
  *   read_raw_config            config_migrations.read_raw_config()   [AUTO]
- *   config.read_raw_config     hermes_cli.config.read_raw_config()   [AUTO]
+ *   config.read_raw_config     slermes_cli.config.read_raw_config()   [AUTO]
  *   persist_migration          config_migrations._persist_migration(config) [AUTO]
  *   commit                     config_migrations._commit(config,results,quiet,
  *                              added,message)                        [AUTO effect]
@@ -37,11 +37,11 @@
  *   record_core_use            left_core_migration.record_core_use(home,cfg,52)
  *   defer_startup_notice       left_core_migration.defer_startup_notice(note)
  *   available_personalities / normalize_personality_name / prompt_text /
- *   render_personality_prompt  hermes_cli.personality.*
- *   legacy_relay_plugin_keys   hermes_cli.relay_plugin_cutover.*
- *   resolve_home_dotenv        hermes_cli.env_loader.*
- *   hermes_home_key / get_routing_process_hermes_home / get_hermes_home
- *                              hermes_constants.*
+ *   render_personality_prompt  slermes_cli.personality.*
+ *   legacy_relay_plugin_keys   slermes_cli.relay_plugin_cutover.*
+ *   resolve_home_dotenv        slermes_cli.env_loader.*
+ *   slermes_home_key / get_routing_process_slermes_home / get_slermes_home
+ *                              slermes_constants.*
  *   pm.store_root / pm.writable_store_root   pm.paths.*
  *   path.expanduser / path.resolve           pathlib.Path methods (double)
  *   os.environ.get             os.environ.get(name)
@@ -96,7 +96,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── byte-pinned message constants (generated from the quarry source) ────── */
 #define CM2_M34_ADD "display.personality=none (one-time reset)"
@@ -105,11 +105,11 @@
 #define CM2_M34_P1C " to turn it back on."
 #define CM2_M34_P2 "  \xe2\x9c\x93 Removed personality text from agent.system_prompt (written by an older /personality). That field is now reserved for manual system prompts; personalities live in display.personality."
 #define CM2_M38_PRE "Removed legacy Relay plugin from plugins.enabled: "
-#define CM2_M38_SUF ". Configure a standard user or system Relay plugins.toml, or use HERMES_NEMO_RELAY_PLUGINS_TOML for an explicit user-file override."
+#define CM2_M38_SUF ". Configure a standard user or system Relay plugins.toml, or use SLERMES_NEMO_RELAY_PLUGINS_TOML for an explicit user-file override."
 #define CM2_M38_WARN "  \xe2\x9a\xa0 "
 #define CM2_M39_ADD "removed retired 'bfl' toolset from saved toolset lists"
-#define CM2_M39_MSG "  \xe2\x9c\x93 Removed the retired BFL FLUX 3 toolset from saved toolset lists \xe2\x80\x94 video generation now lives under `hermes tools` \xe2\x86\x92 Video Generation (Nous Subscription or FAL)."
-#define CM2_M52_OFF_NOTE "removed browser.backend: off \xe2\x80\x94 the built-in browser tools are gone and browser_exec is the browser now; to turn browsing off, disable the `browser` toolset in `hermes tools`"
+#define CM2_M39_MSG "  \xe2\x9c\x93 Removed the retired BFL FLUX 3 toolset from saved toolset lists \xe2\x80\x94 video generation now lives under `slermes tools` \xe2\x86\x92 Video Generation (Nous Subscription or FAL)."
+#define CM2_M52_OFF_NOTE "removed browser.backend: off \xe2\x80\x94 the built-in browser tools are gone and browser_exec is the browser now; to turn browsing off, disable the `browser` toolset in `slermes tools`"
 #define CM2_BN_UNSET "removed browser.backend (unset)"
 #define CM2_BN_PRE "removed browser.backend: "
 #define CM2_BN_DASH " \xe2\x80\x94 "
@@ -118,7 +118,7 @@
 #define CM2_PIN_PRE "pinned browser.user_data_dir to "
 #define CM2_PIN_MID ": "
 #define CM2_PIN_EQ "="
-#define CM2_PIN_SUF " was relative to the directory Hermes ran in; check that the browser logins are there"
+#define CM2_PIN_SUF " was relative to the directory Slermes ran in; check that the browser logins are there"
 #define CM2_M52_EXT "removed browser.extension_control"
 #define CM2_M52_BROWSER_PRE "browser: "
 #define CM2_M52_MOVED_PRE "  \xe2\x9c\x93 Moved agent-browser settings from .env to config.yaml: "
@@ -138,12 +138,12 @@ static const cm2_env_key_t CM2_AGENT_BROWSER_ENV_KEYS[] = {
 typedef struct { const char *key; const char *reason; } cm2_backend_reason_t;
 static const cm2_backend_reason_t CM2_BACKEND_REASONS[] = {
     {"browser-use", "browser_exec (Browser Use mode) is the only browser now"},
-    {"agent-browser", "agent-browser left Hermes; browser_exec is the browser now"},
-    {"camofox", "Camofox is now the camofox plugin (`hermes plugins install camofox`)"},
-    {"local", "browser_exec launches Hermes's packaged Chromium itself (browser.cloud_provider: local)"},
-    {"browserbase", "a cloud browser is chosen with browser.cloud_provider (`hermes tools` \xe2\x86\x92 Browser Automation)"},
-    {"firecrawl", "a cloud browser is chosen with browser.cloud_provider (`hermes tools` \xe2\x86\x92 Browser Automation)"},
-    {"nous", "a cloud browser is chosen with browser.cloud_provider (`hermes tools` \xe2\x86\x92 Browser Automation)"},
+    {"agent-browser", "agent-browser left Slermes; browser_exec is the browser now"},
+    {"camofox", "Camofox is now the camofox plugin (`slermes plugins install camofox`)"},
+    {"local", "browser_exec launches Slermes's packaged Chromium itself (browser.cloud_provider: local)"},
+    {"browserbase", "a cloud browser is chosen with browser.cloud_provider (`slermes tools` \xe2\x86\x92 Browser Automation)"},
+    {"firecrawl", "a cloud browser is chosen with browser.cloud_provider (`slermes tools` \xe2\x86\x92 Browser Automation)"},
+    {"nous", "a cloud browser is chosen with browser.cloud_provider (`slermes tools` \xe2\x86\x92 Browser Automation)"},
     {NULL, NULL},
 };
 
@@ -775,15 +775,15 @@ static bool cm2_pm_caught(const json_t *e) {
 /* ===================================================================
  * _agent_browser_env  (config_migrations_browser.py:22)
  * =================================================================== */
-/* PoP: cm2_agent_browser_env @ hermes_cli/config_migrations_browser.py:_agent_browser_env */
+/* PoP: cm2_agent_browser_env @ slermes_cli/config_migrations_browser.py:_agent_browser_env */
 static json_t *cm2_agent_browser_env(cm2_flow_io_t *io, const char *home) {
     json_t *r = cm2_import_check(io, "resolve_home_dotenv");
     if (cm2_raised(r)) return r;
     json_free(r);
-    r = cm2_import_check(io, "get_routing_process_hermes_home");
+    r = cm2_import_check(io, "get_routing_process_slermes_home");
     if (cm2_raised(r)) return r;
     json_free(r);
-    r = cm2_import_check(io, "hermes_home_key");
+    r = cm2_import_check(io, "slermes_home_key");
     if (cm2_raised(r)) return r;
     json_free(r);
 
@@ -794,15 +794,15 @@ static json_t *cm2_agent_browser_env(cm2_flow_io_t *io, const char *home) {
 
     args = json_object();
     json_set(args, "home", json_string(home ? home : ""));
-    json_t *k1 = cm2_seam(io, "hermes_home_key", args);
+    json_t *k1 = cm2_seam(io, "slermes_home_key", args);
     if (cm2_raised(k1)) { json_free(dotenv); return k1; }
 
-    json_t *routing = cm2_seam(io, "get_routing_process_hermes_home", json_object());
+    json_t *routing = cm2_seam(io, "get_routing_process_slermes_home", json_object());
     if (cm2_raised(routing)) { json_free(dotenv); json_free(k1); return routing; }
 
     args = json_object();
     json_set(args, "home", json_copy(routing));
-    json_t *k2 = cm2_seam(io, "hermes_home_key", args);
+    json_t *k2 = cm2_seam(io, "slermes_home_key", args);
     if (cm2_raised(k2)) { json_free(dotenv); json_free(k1); json_free(routing); return k2; }
 
     bool launch = cm2_py_eq(k1, k2);
@@ -852,7 +852,7 @@ static json_t *cm2_agent_browser_env(cm2_flow_io_t *io, const char *home) {
 /* ===================================================================
  * _inside_pm_store  (config_migrations_browser.py:38)
  * =================================================================== */
-/* PoP: cm2_inside_pm_store @ hermes_cli/config_migrations_browser.py:_inside_pm_store */
+/* PoP: cm2_inside_pm_store @ slermes_cli/config_migrations_browser.py:_inside_pm_store */
 static json_t *cm2_inside_pm_store(cm2_flow_io_t *io, const char *value) {
     json_t *r = cm2_import_check(io, "pm.paths");
     if (cm2_raised(r)) return r;
@@ -895,7 +895,7 @@ done:
 /* ===================================================================
  * _browser_value_from_env  (config_migrations_browser.py:53)
  * =================================================================== */
-/* PoP: cm2_browser_value_from_env @ hermes_cli/config_migrations_browser.py:_browser_value_from_env */
+/* PoP: cm2_browser_value_from_env @ slermes_cli/config_migrations_browser.py:_browser_value_from_env */
 static json_t *cm2_browser_value_from_env(cm2_flow_io_t *io, const char *key, const char *value) {
     const char *k = key ? key : "";
     const char *v = value ? value : "";
@@ -960,7 +960,7 @@ static json_t *cm2_browser_value_from_env(cm2_flow_io_t *io, const char *key, co
 /* ===================================================================
  * _config_decided  (config_migrations_browser.py:70)  — pure
  * =================================================================== */
-/* PoP: cm2_config_decided @ hermes_cli/config_migrations_browser.py:_config_decided */
+/* PoP: cm2_config_decided @ slermes_cli/config_migrations_browser.py:_config_decided */
 static json_t *cm2_config_decided(const char *key, const json_t *current) {
     const char *k = key ? key : "";
     if (strcmp(k, "engine") == 0) {
@@ -992,7 +992,7 @@ static json_t *cm2_config_decided(const char *key, const json_t *current) {
 /* ===================================================================
  * _backend_removed_note  (config_migrations_browser.py:93)  — pure
  * =================================================================== */
-/* PoP: cm2_backend_removed_note @ hermes_cli/config_migrations_browser.py:_backend_removed_note */
+/* PoP: cm2_backend_removed_note @ slermes_cli/config_migrations_browser.py:_backend_removed_note */
 static json_t *cm2_backend_removed_note(const json_t *backend) {
     char *value;
     if (cm2_is_null(backend) || (backend && backend->type == JSON_BOOL)) {
@@ -1022,7 +1022,7 @@ static json_t *cm2_backend_removed_note(const json_t *backend) {
  * move_agent_browser_env  (config_migrations_browser.py:101)
  * tuple return projects to {"moved":[...],"pinned":[...]}; browser mutated
  * =================================================================== */
-/* PoP: cm2_move_agent_browser_env @ hermes_cli/config_migrations_browser.py:move_agent_browser_env */
+/* PoP: cm2_move_agent_browser_env @ slermes_cli/config_migrations_browser.py:move_agent_browser_env */
 static json_t *cm2_move_agent_browser_env(cm2_flow_io_t *io, const char *home, json_t *browser) {
     json_t *env = cm2_agent_browser_env(io, home);
     if (cm2_raised(env)) return env;
@@ -1078,12 +1078,12 @@ static json_t *cm2_move_agent_browser_env(cm2_flow_io_t *io, const char *home, j
 /* ===================================================================
  * agent_browser_env_pending  (config_migrations_browser.py:122)
  * =================================================================== */
-/* PoP: cm2_agent_browser_env_pending @ hermes_cli/config_migrations_browser.py:agent_browser_env_pending */
+/* PoP: cm2_agent_browser_env_pending @ slermes_cli/config_migrations_browser.py:agent_browser_env_pending */
 static json_t *cm2_agent_browser_env_pending(cm2_flow_io_t *io) {
     json_t *r = cm2_import_check(io, "config.read_raw_config");
     if (cm2_raised(r)) return r;
     json_free(r);
-    r = cm2_import_check(io, "get_hermes_home");
+    r = cm2_import_check(io, "get_slermes_home");
     if (cm2_raised(r)) return r;
     json_free(r);
 
@@ -1097,7 +1097,7 @@ static json_t *cm2_agent_browser_env_pending(cm2_flow_io_t *io) {
     json_t *b = json_obj_get(config, "browser");
     json_t *browser = (b && b->type == JSON_OBJECT) ? json_copy(b) : json_object();
 
-    json_t *hh = cm2_seam(io, "get_hermes_home", json_object());
+    json_t *hh = cm2_seam(io, "get_slermes_home", json_object());
     if (cm2_raised(hh)) { json_free(config); json_free(browser); return hh; }
 
     json_t *mv = cm2_move_agent_browser_env(io, cm2_sval(hh), browser);
@@ -1113,7 +1113,7 @@ static json_t *cm2_agent_browser_env_pending(cm2_flow_io_t *io) {
  * adopt_agent_browser_env  (config_migrations_browser.py:134)
  * config mutated in place; browser aliases config["browser"] when a dict
  * =================================================================== */
-/* PoP: cm2_adopt_agent_browser_env @ hermes_cli/config_migrations_browser.py:adopt_agent_browser_env */
+/* PoP: cm2_adopt_agent_browser_env @ slermes_cli/config_migrations_browser.py:adopt_agent_browser_env */
 static json_t *cm2_adopt_agent_browser_env(cm2_flow_io_t *io, const char *home, json_t *config) {
     if (!cm2_is_obj(config)) return cm2_attr_raise(config, "get");
     json_t *b = json_obj_get(config, "browser");
@@ -1151,7 +1151,7 @@ done:
 /* ===================================================================
  * migrate_to_52  (config_migrations_browser.py:149)
  * =================================================================== */
-/* PoP: cm2_migrate_to_52 @ hermes_cli/config_migrations_browser.py:migrate_to_52 */
+/* PoP: cm2_migrate_to_52 @ slermes_cli/config_migrations_browser.py:migrate_to_52 */
 static json_t *cm2_migrate_to_52(cm2_flow_io_t *io, json_t *results, bool quiet) {
     json_t *r = cm2_import_check(io, "persist_migration");
     if (cm2_raised(r)) return r;
@@ -1162,7 +1162,7 @@ static json_t *cm2_migrate_to_52(cm2_flow_io_t *io, json_t *results, bool quiet)
     r = cm2_import_check(io, "record_core_use");
     if (cm2_raised(r)) return r;
     json_free(r);
-    r = cm2_import_check(io, "get_hermes_home");
+    r = cm2_import_check(io, "get_slermes_home");
     if (cm2_raised(r)) return r;
     json_free(r);
 
@@ -1208,7 +1208,7 @@ static json_t *cm2_migrate_to_52(cm2_flow_io_t *io, json_t *results, bool quiet)
         json_append(added, json_string(CM2_M52_EXT));
     }
 
-    json_t *hh = cm2_seam(io, "get_hermes_home", json_object());
+    json_t *hh = cm2_seam(io, "get_slermes_home", json_object());
     if (cm2_raised(hh)) { fail = hh; goto done; }
     json_t *mv = cm2_move_agent_browser_env(io, cm2_sval(hh), browser);
     json_free(hh);
@@ -1233,7 +1233,7 @@ static json_t *cm2_migrate_to_52(cm2_flow_io_t *io, json_t *results, bool quiet)
     }
     json_free(mv);
 
-    hh = cm2_seam(io, "get_hermes_home", json_object());
+    hh = cm2_seam(io, "get_slermes_home", json_object());
     if (cm2_raised(hh)) { fail = hh; goto done; }
     json_t *args = json_object();
     json_set(args, "home", json_copy(hh));
@@ -1276,7 +1276,7 @@ done:
 /* ===================================================================
  * _migrate_to_34  (config_migrations.py:475)
  * =================================================================== */
-/* PoP: cm2_migrate_to_34 @ hermes_cli/config_migrations.py:_migrate_to_34 */
+/* PoP: cm2_migrate_to_34 @ slermes_cli/config_migrations.py:_migrate_to_34 */
 static json_t *cm2_migrate_to_34(cm2_flow_io_t *io, json_t *results, bool quiet) {
     (void)results;   /* _commit's results effect rides the seam channel (sc->results) */
     json_t *r = cm2_import_check(io, "available_personalities");
@@ -1400,7 +1400,7 @@ done:
 /* ===================================================================
  * _migrate_to_38  (config_migrations.py:528)
  * =================================================================== */
-/* PoP: cm2_migrate_to_38 @ hermes_cli/config_migrations.py:_migrate_to_38 */
+/* PoP: cm2_migrate_to_38 @ slermes_cli/config_migrations.py:_migrate_to_38 */
 static json_t *cm2_migrate_to_38(cm2_flow_io_t *io, json_t *results, bool quiet) {
     json_t *r = cm2_import_check(io, "legacy_relay_plugin_keys");
     if (cm2_raised(r)) return r;
@@ -1459,7 +1459,7 @@ static json_t *cm2_migrate_to_38(cm2_flow_io_t *io, json_t *results, bool quiet)
 /* ===================================================================
  * _migrate_to_39  (config_migrations.py:554)
  * =================================================================== */
-/* PoP: cm2_migrate_to_39 @ hermes_cli/config_migrations.py:_migrate_to_39 */
+/* PoP: cm2_migrate_to_39 @ slermes_cli/config_migrations.py:_migrate_to_39 */
 static json_t *cm2_migrate_to_39(cm2_flow_io_t *io, json_t *results, bool quiet) {
     (void)results;   /* _commit's results effect rides the seam channel (sc->results) */
     json_t *config = cm2_seam(io, "read_raw_config", json_object());

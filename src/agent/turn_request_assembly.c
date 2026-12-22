@@ -1,5 +1,5 @@
 /*
- * turn_request_assembly.c — C port of upstream Hermes agent/turn_request_assembly.py.
+ * turn_request_assembly.c — C port of upstream Slermes agent/turn_request_assembly.py.
  *
  * PoP: w14_turnreques_8ccd5c_prepare_moa_request @ agent/turn_request_assembly.py:_prepare_moa_request
  *
@@ -9,7 +9,7 @@
  * one, and finally uses prepared["messages"] as the wire messages.
  */
 #include "noc_w14_turnreques_8ccd5c.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 struct json_t *w14_turnreques_8ccd5c_prepare_moa_request(
     const struct json_t *api_messages, const struct json_t *pending,

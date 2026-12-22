@@ -5,13 +5,13 @@
  * steps and their prompt helpers; the exported setup entries stay in
  * config_setup.c and call in through config_setup_wizard.h.
  */
-#include "hermes_http.h"
-#include "hermes_core_types.h"
+#include "slermes_http.h"
+#include "slermes_core_types.h"
 #include "config_setup_wizard.h"
 #include "config_schema.h"
-#include "hermes_yaml.h"
-#include "hermes_json.h"
-#include "hermes_auth.h"
+#include "slermes_yaml.h"
+#include "slermes_json.h"
+#include "slermes_auth.h"
 #include "provider_metadata.h"
 #include "curses_widget.h"
 #include <stdio.h>
@@ -24,7 +24,7 @@
 #include <termios.h>
 #include <sys/stat.h>
 
-void setup_apply_default_agent_settings(hermes_config_t *cfg) {
+void setup_apply_default_agent_settings(slermes_config_t *cfg) {
     if (!cfg) return;
     cfg->max_turns = 90;
     cfg->verbose = 1;       /* "all" mode */
@@ -75,7 +75,7 @@ int setup_prompt_choice(const char *question, const char *choices[],
     return result;
 }
 
-void setup_agent_settings(hermes_config_t *cfg) {
+void setup_agent_settings(slermes_config_t *cfg) {
     setup_print_header("Agent Settings");
 
     /* Max iterations */
@@ -103,7 +103,7 @@ void setup_agent_settings(hermes_config_t *cfg) {
     printf("  Context compression: %s\n", compress ? "enabled" : "disabled");
 }
 
-void setup_terminal_backend(hermes_config_t *cfg) {
+void setup_terminal_backend(slermes_config_t *cfg) {
     setup_print_header("Terminal Backend");
     printf("Choose where commands run. This affects tool execution and isolation.\n");
 
@@ -122,7 +122,7 @@ void setup_terminal_backend(hermes_config_t *cfg) {
     }
 }
 
-void setup_print_summary(const hermes_config_t *cfg) {
+void setup_print_summary(const slermes_config_t *cfg) {
     setup_print_header("Setup Complete");
     printf("  Provider: %s\n", cfg->provider_cfg.provider);
     printf("  Model:    %s\n", cfg->provider_cfg.model);
@@ -336,12 +336,12 @@ void setup_prompt_base_url(const char *provider, char *out, size_t out_size) {
 bool setup_save_env(const char *key, const char *value) {
     if (!key || !value || !*value) return false;
     const char *home = getenv("SLERMES_HOME");
-    if (!home) home = getenv("HERMES_HOME");
+    if (!home) home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return false;
 
     char path[4096];
-    if (getenv("SLERMES_HOME") || getenv("HERMES_HOME"))
+    if (getenv("SLERMES_HOME") || getenv("SLERMES_HOME"))
         snprintf(path, sizeof(path), "%s/.env", home);
     else
         snprintf(path, sizeof(path), "%s/.slermes/.env", home);
@@ -380,7 +380,7 @@ bool setup_save_env(const char *key, const char *value) {
     return true;
 }
 
-void setup_tts(hermes_config_t *cfg) {
+void setup_tts(slermes_config_t *cfg) {
     const char *current = cfg->tts.provider[0] ? cfg->tts.provider : "edge";
     const char *labels[] = {
         "Edge TTS (free, cloud-based, no setup needed)",
@@ -695,7 +695,7 @@ static void setup_webhooks(void) {
             return;
     }
 
-    printf("  Webhooks let external services send messages to Hermes.\n\n");
+    printf("  Webhooks let external services send messages to Slermes.\n\n");
 
     printf("  Webhook URL path (e.g. /my-webhook): ");
     fflush(stdout);
@@ -729,7 +729,7 @@ static void setup_bluebubbles(void) {
         if (!setup_prompt_yes_no("Reconfigure BlueBubbles?", false))
             return;
     }
-    printf("  Connects Hermes to iMessage via BlueBubbles.\n");
+    printf("  Connects Slermes to iMessage via BlueBubbles.\n");
     printf("  Requires a Mac running BlueBubbles Server.\n");
     printf("  Download: https://bluebubbles.app/\n\n");
     printf("  BlueBubbles server URL (e.g. http://192.168.1.10:1234): ");
@@ -792,9 +792,9 @@ static void setup_qqbot(void) {
     printf("  ✅ QQ Bot credentials saved\n");
 }
 
-void setup_gateway(hermes_config_t *cfg) {
+void setup_gateway(slermes_config_t *cfg) {
     setup_print_header("Messaging Platforms");
-    printf("  Connect Hermes to messaging platforms.\n\n");
+    printf("  Connect Slermes to messaging platforms.\n\n");
 
     const char *platforms[] = {
         "Telegram",
@@ -837,14 +837,14 @@ void setup_gateway(hermes_config_t *cfg) {
         printf("  ✅ Messaging platforms configured!\n");
         /* Set gateway_platforms in config and file */
         if (cfg) {
-            hermes_config_set_platforms(cfg, gw_platforms);
+            slermes_config_set_platforms(cfg, gw_platforms);
         }
     } else {
         printf("  No platforms selected.\n");
     }
 }
 
-void setup_set_provider_endpoint(hermes_config_t *cfg, const char *provider) {
+void setup_set_provider_endpoint(slermes_config_t *cfg, const char *provider) {
     if (!provider || !*provider) return;
 
     /* Custom providers keep whatever base_url is already set */

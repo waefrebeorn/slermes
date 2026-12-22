@@ -1,6 +1,6 @@
 /*
  * noc_w23_core_082b31.h - C surface for upstream
- * hermes_platform/resolver/core.py (gate w23_core_082b31).
+ * slermes_platform/resolver/core.py (gate w23_core_082b31).
  *
  * Result/context types shared by every resolver, plus passive command location:
  * locate_command reads file metadata only, recording every candidate in probe
@@ -15,7 +15,7 @@
 #define NOC_W23_CORE_082B31_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

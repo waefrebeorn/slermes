@@ -2,8 +2,8 @@
  * executions.c — canonical C11 port of cron/executions.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,10 +21,10 @@
 int cron_executions_u_connect(const char *arg) {
     /* Python: EXECUTIONS_FILE.parent.mkdir(parents=True, exist_ok=True);
      * sqlite3.connect(EXECUTIONS_FILE, timeout=5). The shim opens (creating
-     * if needed) <hermes_home>/cron/executions.db and prints its path. */
+     * if needed) <slermes_home>/cron/executions.db and prints its path. */
     (void)arg;
     char home[1024];
-    hermes_home_dir(home, sizeof(home));
+    slermes_home_dir(home, sizeof(home));
     char dir[1100], path[1200];
     snprintf(dir, sizeof(dir), "%s/cron", home);
     mkdir(dir, 0700);

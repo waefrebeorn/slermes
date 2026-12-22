@@ -15,10 +15,10 @@
 #include <arpa/inet.h>
 #include <signal.h>
 #include <errno.h>
-#include "hermes_json.h"
-#include "hermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_agent.h"
 #include "registry.h"
-#include "hermes_skills.h"
+#include "slermes_skills.h"
 #include "api_server_http.h"
 
 #include <stdio.h>

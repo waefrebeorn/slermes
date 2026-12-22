@@ -5,7 +5,7 @@
 #ifndef NOC_W19_TURNBOUND_4998C3_H
 #define NOC_W19_TURNBOUND_4998C3_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

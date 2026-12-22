@@ -1,8 +1,8 @@
 /*
  * noc_w25_browserpre_4511a0.h - C surface for upstream
- * hermes_cli/browser_preview_signins.py (gate w25_browserpre_4511a0).
+ * slermes_cli/browser_preview_signins.py (gate w25_browserpre_4511a0).
  *
- * The cookie-export decision core behind ``hermes browser export-signins``:
+ * The cookie-export decision core behind ``slermes browser export-signins``:
  * which CDP cookie records the Desktop partition can hold faithfully, what the
  * export reports when consent is off / the browser cannot serve / the read
  * fails, and the CLI's exit code.  The CDP websocket, the keychain decryption
@@ -12,7 +12,7 @@
 #define NOC_W25_BROWSERPRE_4511A0_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

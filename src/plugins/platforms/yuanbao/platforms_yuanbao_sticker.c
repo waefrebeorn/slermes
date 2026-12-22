@@ -5,8 +5,8 @@
  * Sticker catalogue with fuzzy search using multiple scoring algorithms.
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -115,7 +115,7 @@ json_node_t* cli_gateway_platforms_yuanbao_sticker_get_sticker_by_name(const cha
             return NULL;
         }
     }
-    hermes_log(LOG_DEBUG, "yuanbao_sticker", "get_sticker_by_name: %s not found", name);
+    slermes_log(LOG_DEBUG, "yuanbao_sticker", "get_sticker_by_name: %s not found", name);
     return NULL;
 }
 
@@ -137,13 +137,13 @@ json_node_t* cli_gateway_platforms_yuanbao_sticker_get_random_sticker(const char
         }
         if (match_count > 0) {
             int idx = matches[rand() % match_count];
-            hermes_log(LOG_DEBUG, "yuanbao_sticker", "get_random_sticker: category=%s name=%s",
+            slermes_log(LOG_DEBUG, "yuanbao_sticker", "get_random_sticker: category=%s name=%s",
                        category, STICKER_MAP[idx].name);
         }
     }
     /* Full random */
     int idx = rand() % STICKER_COUNT;
-    hermes_log(LOG_DEBUG, "yuanbao_sticker", "get_random_sticker: %s", STICKER_MAP[idx].name);
+    slermes_log(LOG_DEBUG, "yuanbao_sticker", "get_random_sticker: %s", STICKER_MAP[idx].name);
     return NULL;
 }
 
@@ -156,7 +156,7 @@ json_node_t* cli_gateway_platforms_yuanbao_sticker_get_sticker_by_id(const char 
     int i;
     for (i = 0; STICKER_MAP[i].name; i++) {
         if (strcmp(STICKER_MAP[i].sticker_id, sticker_id) == 0) {
-            hermes_log(LOG_DEBUG, "yuanbao_sticker", "get_sticker_by_id: %s -> %s",
+            slermes_log(LOG_DEBUG, "yuanbao_sticker", "get_sticker_by_id: %s -> %s",
                        sticker_id, STICKER_MAP[i].name);
             return NULL;
         }
@@ -395,7 +395,7 @@ json_node_t* cli_gateway_platforms_yuanbao_sticker_search_stickers(const char *q
         }
     }
     free(indices);
-    hermes_log(LOG_DEBUG, "yuanbao_sticker", "search_stickers: query=%s results=%d", query, added);
+    slermes_log(LOG_DEBUG, "yuanbao_sticker", "search_stickers: query=%s results=%d", query, added);
     return results;
 }
 

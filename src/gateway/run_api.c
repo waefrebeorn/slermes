@@ -1,5 +1,5 @@
 /*
- * run_api.c — real C11 port of upstream Hermes gateway/run_api.py (pure leaves).
+ * run_api.c — real C11 port of upstream Slermes gateway/run_api.py (pure leaves).
  *
  * PoP: runapi_listener_public_url @ gateway/run_api.py:_listener_public_url
  * PoP: runapi_embedded_chat_enabled @ gateway/run_api.py:_embedded_chat_enabled

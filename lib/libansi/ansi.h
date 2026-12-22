@@ -4,8 +4,8 @@
  * Provides ANSI escape constants for terminal colors, styles,
  * cursor control, and screen manipulation.
  */
-#ifndef HERMES_ANSI_H
-#define HERMES_ANSI_H
+#ifndef SLERMES_ANSI_H
+#define SLERMES_ANSI_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -143,4 +143,4 @@ int ansi_term_height(void);
 }
 #endif
 
-#endif /* HERMES_ANSI_H */
+#endif /* SLERMES_ANSI_H */

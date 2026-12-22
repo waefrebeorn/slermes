@@ -1,5 +1,5 @@
 /*
- * jobs_normalize.c — real C11 port of upstream Hermes cron/jobs_normalize.py.
+ * jobs_normalize.c — real C11 port of upstream Slermes cron/jobs_normalize.py.
  *
  * PoP: jobsnorm_normalize_optional_text @ cron/jobs_normalize.py:_normalize_job_optional_text
  * PoP: jobsnorm_normalize_base_url      @ cron/jobs_normalize.py:_normalize_base_url

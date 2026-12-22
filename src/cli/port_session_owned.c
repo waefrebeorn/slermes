@@ -6,7 +6,7 @@
  */
 
 #include "port_session_owned.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <string.h>
 

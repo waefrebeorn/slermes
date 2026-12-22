@@ -12,7 +12,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include "json.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "memory_provider.h"
 
 static char *lowerdup(const char *s) {

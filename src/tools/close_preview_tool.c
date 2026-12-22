@@ -1,7 +1,7 @@
 /*
  * close_preview_tool.c — Faithful C11 port of tools/close_preview_tool.py.
  *
- * Close the Hermes desktop GUI's preview pane, or one of its tabs. Emits
+ * Close the Slermes desktop GUI's preview pane, or one of its tabs. Emits
  * ``preview.close`` through the shared desktop_ui bridge; the renderer drops
  * the matching tab — or the whole pane when no url is given.
  */
@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <regex.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "preview_desktop_ui_tools.h"
 
 /* Platform emit seam (see header). */
@@ -104,7 +104,7 @@ char *close_preview_tool(const char *url)
     }
     if (!ok) {
         free(target);
-        return cp_tool_error("The preview pane is only available in the Hermes desktop app.");
+        return cp_tool_error("The preview pane is only available in the Slermes desktop app.");
     }
 
     json_t *res = json_object();

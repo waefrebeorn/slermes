@@ -1,11 +1,11 @@
 /*
- * port_provider_registry.h — Faithful C11 port of the Hermes provider catalog
+ * port_provider_registry.h — Faithful C11 port of the Slermes provider catalog
  * and runtime-provider resolution helpers.
  *
  * Ports:
- *   hermes_cli/auth.py:PROVIDER_REGISTRY (34 built-in providers) + ProviderConfig
- *   hermes_cli/auth.py:resolve_provider (alias map + auto precedence chain)
- *   hermes_cli/runtime_provider.py pure helpers:
+ *   slermes_cli/auth.py:PROVIDER_REGISTRY (34 built-in providers) + ProviderConfig
+ *   slermes_cli/auth.py:resolve_provider (alias map + auto precedence chain)
+ *   slermes_cli/runtime_provider.py pure helpers:
  *     _normalize_custom_provider_name, _loopback_hostname,
  *     _detect_api_mode_for_url, _host_derived_api_key,
  *     _anthropic_base_url_override_ok, _parse_api_mode,

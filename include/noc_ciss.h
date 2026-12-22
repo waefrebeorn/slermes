@@ -2,9 +2,9 @@
 #define NOC_CISS_H
 #include <stddef.h>
 
-/* C mirrors of hermes_cli/config_issues.py.
- * PoP: ciss_issue @ hermes_cli/config_issues.py:_issue
- * PoP: ciss_config_issue_t @ hermes_cli/config_issues.py:ConfigIssue
+/* C mirrors of slermes_cli/config_issues.py.
+ * PoP: ciss_issue @ slermes_cli/config_issues.py:_issue
+ * PoP: ciss_config_issue_t @ slermes_cli/config_issues.py:ConfigIssue
  */
 typedef struct {
     char *severity;

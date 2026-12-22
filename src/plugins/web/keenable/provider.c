@@ -1,6 +1,6 @@
 /*
  * provider.c -- real C11 port of the Keenable web search provider in upstream
- * Hermes plugins/web/keenable/provider.py.
+ * Slermes plugins/web/keenable/provider.py.
  *
  * PoP: w20_provider_9c3993_headers @ plugins/web/keenable/provider.py:_keenable_headers
  * PoP: w20_provider_9c3993_search_request @ plugins/web/keenable/provider.py:KeenableWebSearchProvider.search
@@ -13,7 +13,7 @@
  * and maps a scripted reply through _common's result shapes, including the
  * Keenable origin-error translation (target status vs Keenable's own refusal).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_provider_9c3993.h"
 

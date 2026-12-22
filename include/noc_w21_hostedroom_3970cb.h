@@ -16,7 +16,7 @@
 #ifndef NOC_W21_HOSTEDROOM_3970CB_H
 #define NOC_W21_HOSTEDROOM_3970CB_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

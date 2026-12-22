@@ -11,10 +11,10 @@
 #define PORT_SLASH_COMMANDS_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
-#include "hermes_gateway_types.h"
+#include "slermes_json.h"
+#include "slermes_gateway_types.h"
 
-/* hermes_constants.parse_reasoning_effort — parse a reasoning effort level into
+/* slermes_constants.parse_reasoning_effort — parse a reasoning effort level into
  * a config object. Returns:
  *   - a malloc'd json_t object {"enabled": false} for "none"/"false"/"disabled"
  *   - {"enabled": true, "effort": <level>} for a valid level

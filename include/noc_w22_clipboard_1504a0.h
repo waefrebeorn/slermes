@@ -1,13 +1,13 @@
 #ifndef NOC_W22_CLIPBOARD_1504A0_H
 #define NOC_W22_CLIPBOARD_1504A0_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/subcommands/clipboard.py (gate w22_clipboard_1504a0).
+/* Port of slermes_cli/subcommands/clipboard.py (gate w22_clipboard_1504a0).
  *
  * `build_clipboard_parser` only mutates an argparse tree: it touches no
  * gateway, session store or clipboard tool, so the tree itself is the ported
@@ -29,13 +29,13 @@ extern "C" {
  *                      "defaults": {"func": "_cmd_clipboard"}} ]} ]}
  */
 
-/* PoP: w22_clipboard_1504a0_parser_tree @ hermes_cli/subcommands/clipboard.py:build_clipboard_parser
+/* PoP: w22_clipboard_1504a0_parser_tree @ slermes_cli/subcommands/clipboard.py:build_clipboard_parser
  * The subcommand tree attached to `subparsers`, with no live argparse needed. */
 json_t *w22_clipboard_1504a0_parser_tree(void);
 
-/* PoP: w22_clipboard_1504a0_cmd_clipboard @ hermes_cli/subcommands/clipboard.py:_cmd_clipboard
+/* PoP: w22_clipboard_1504a0_cmd_clipboard @ slermes_cli/subcommands/clipboard.py:_cmd_clipboard
  * The handler is a lazy import that forwards the parsed namespace verbatim:
- *   {"delegated_to": "hermes_cli.clipboard_cmd.cmd_clipboard",
+ *   {"delegated_to": "slermes_cli.clipboard_cmd.cmd_clipboard",
  *    "args": <namespace>, "same": true}
  * `same` records that the exact object was handed on unmodified. */
 json_t *w22_clipboard_1504a0_cmd_clipboard(const json_t *args);

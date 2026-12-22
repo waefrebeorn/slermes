@@ -1,8 +1,8 @@
-#ifndef HERMES_PROVIDER_CATALOG_H
-#define HERMES_PROVIDER_CATALOG_H
+#ifndef SLERMES_PROVIDER_CATALOG_H
+#define SLERMES_PROVIDER_CATALOG_H
 
 /*
- * provider_catalog.h — C11 port of hermes_cli/provider_catalog.py helpers.
+ * provider_catalog.h — C11 port of slermes_cli/provider_catalog.py helpers.
  *
  * Pure, IO-free helpers from the unified provider catalog.
  */
@@ -31,4 +31,4 @@ void provider_catalog_split_env_vars(const char *const *env_vars, int n,
 }
 #endif
 
-#endif /* HERMES_PROVIDER_CATALOG_H */
+#endif /* SLERMES_PROVIDER_CATALOG_H */

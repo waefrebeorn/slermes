@@ -1,7 +1,7 @@
 /*
  * blueprint_cmd.h — /blueprint command resolution helpers (PoP port).
  *
- * Self-contained port of hermes_cli/blueprint_cmd.py: the forgiving
+ * Self-contained port of slermes_cli/blueprint_cmd.py: the forgiving
  * blueprint-name resolution used by the CLI / TUI / gateway /blueprint
  * command. It operates on a caller-supplied catalog (JSON array) so the
  * module stays free of cron/blueprint_catalog internals and of any job
@@ -12,8 +12,8 @@
  *
  * Minimal includes: <stddef.h> only. The catalog is opaque.
  */
-#ifndef HERMES_BLUEPRINT_CMD_H
-#define HERMES_BLUEPRINT_CMD_H
+#ifndef SLERMES_BLUEPRINT_CMD_H
+#define SLERMES_BLUEPRINT_CMD_H
 
 #include <stddef.h>
 
@@ -48,7 +48,7 @@ int blueprint_cmd_parse_kv(const char *args,
                            char ***out_leftovers, int *out_leftover_n);
 
 /* Resolve a free-typed query to a blueprint (exact -> prefix -> substring ->
- * fuzzy, mirroring hermes_cli/blueprint_cmd.py:match_blueprint).
+ * fuzzy, mirroring slermes_cli/blueprint_cmd.py:match_blueprint).
  *   out_matched_key     malloc'd key of the matched blueprint, or NULL
  *   out_candidates      malloc'd array of malloc'd candidate keys, or NULL
  *   out_ncand           number of candidates
@@ -70,4 +70,4 @@ char *blueprint_cmd_build_seed(const blueprint_catalog_t *cat, const char *key);
 #ifdef __cplusplus
 }
 #endif
-#endif /* HERMES_BLUEPRINT_CMD_H */
+#endif /* SLERMES_BLUEPRINT_CMD_H */

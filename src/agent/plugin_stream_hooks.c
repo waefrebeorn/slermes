@@ -16,7 +16,7 @@
  *   stream_reasoning_deltas_enabled      -> stream_reasoning_deltas_enabled
  *   shutdown_plugin_stream_hook_dispatcher -> shutdown_plugin_stream_hook_dispatcher
  *
- * The Python module resolves consumers via hermes_cli.plugins.iter_hook_
+ * The Python module resolves consumers via slermes_cli.plugins.iter_hook_
  * callbacks(hook_name); the C tree has no live Python-plugin registry, so the
  * lookup goes through an injectable callback table (real consumers register;
  * empty by default exactly like an install without stream-hook plugins).
@@ -31,7 +31,7 @@
 #include <pthread.h>
 #include <time.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "libyaml/yaml.h"
 
 const size_t PSH_QUEUE_SIZE = 1024;
@@ -83,9 +83,9 @@ static psh_callback_t g_registry[PSH_MAX_DISPATCHERS];
 static char g_registry_hook[PSH_MAX_DISPATCHERS][128];
 static size_t g_registry_n = 0;
 
-/* OBSERVER_SCHEMA_VERSION lives in hermes_cli.middleware; the value below is
+/* OBSERVER_SCHEMA_VERSION lives in slermes_cli.middleware; the value below is
  * the schema constant shipped alongside this port. */
-static const char *OBSERVER_SCHEMA_VERSION_VALUE = "hermes.observer.v1";
+static const char *OBSERVER_SCHEMA_VERSION_VALUE = "slermes.observer.v1";
 
 /* ------------------------------------------------------------------ */
 /* queue primitives                                                    */
@@ -372,14 +372,14 @@ int has_stream_observer_hooks(void)
 int stream_reasoning_deltas_enabled(void)
 {
     /* bool(cfg_get(config, "plugins", "stream_reasoning_deltas", False)) */
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) {
         home = getenv("SLERMES_HOME");
         if (!home || !*home) home = getenv("HOME");
     }
     if (!home || !*home) return 0;
     char path[1024];
-    snprintf(path, sizeof path, "%s/.hermes/config.yaml", home);
+    snprintf(path, sizeof path, "%s/.slermes/config.yaml", home);
     char *err = NULL;
     yaml_doc_t *doc = yaml_parse_file(path, &err);
     if (err) free(err);

@@ -1,6 +1,6 @@
 /*
  * noc_w30_updatecmdp_fa52e9_p1.h - C surface for upstream
- * hermes_cli/update_cmd_posix_pause.py (gate w30_updatecmdp_fa52e9_p1).
+ * slermes_cli/update_cmd_posix_pause.py (gate w30_updatecmdp_fa52e9_p1).
  *
  * The pause token's shape, the pause predicate, cgroup containment, the
  * scope/privilege command prefixes, the unit-stop settling predicate and the
@@ -15,7 +15,7 @@
 #define NOC_W30_UPDATE_CMDP_FA52E9_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

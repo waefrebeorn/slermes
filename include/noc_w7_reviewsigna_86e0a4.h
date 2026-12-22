@@ -2,7 +2,7 @@
 #define NOC_W7_REVIEWSIGNA_86E0A4_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

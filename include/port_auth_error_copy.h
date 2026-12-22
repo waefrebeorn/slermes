@@ -1,9 +1,9 @@
 #ifndef PORT_AUTH_ERROR_COPY_H
 #define PORT_AUTH_ERROR_COPY_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Port of Python: hermes_cli/auth_error_copy.py
+/* Port of Python: slermes_cli/auth_error_copy.py
  *
  * Plain-language copy for sign-in / provider-setup failures. In Python the
  * input is an exception; in C it is an afc_error_t describing the same facts
@@ -48,7 +48,7 @@ json_t *afc_provider_setup_failure_lines(const afc_error_t *err,
 
 /* The copy for the removed keyless providers, or NULL when the name is not
  * one of them (the plugin-migration and config-validation branches of the
- * Python original need hermes_cli.left_core_migration / config, which have no
+ * Python original need slermes_cli.left_core_migration / config, which have no
  * C caller here). */
 const char *afc_unknown_provider_hint(const char *provider_name);
 

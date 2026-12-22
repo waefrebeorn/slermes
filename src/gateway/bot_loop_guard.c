@@ -1,5 +1,5 @@
 /*
- * bot_loop_guard.c — C home for upstream Hermes gateway/bot_loop_guard.py.
+ * bot_loop_guard.c — C home for upstream Slermes gateway/bot_loop_guard.py.
  *
  * PoP: botloop_as_bool @ gateway/bot_loop_guard.py:_as_bool
  * PoP: botloop_as_positive @ gateway/bot_loop_guard.py:_as_positive
@@ -10,7 +10,7 @@
  */
 #include "noc_botloop.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <math.h>

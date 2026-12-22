@@ -1,5 +1,5 @@
 /*
- * human_input_hooks.c — C home for upstream Hermes tools/human_input_hooks.py.
+ * human_input_hooks.c — C home for upstream Slermes tools/human_input_hooks.py.
  * PoP: w10_humaninput_e8da1d_redacted @ tools/human_input_hooks.py:_redacted
  * PoP: w10_humaninput_e8da1d_resolve_outcome @ tools/human_input_hooks.py:human_input_request
  *

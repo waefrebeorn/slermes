@@ -6,9 +6,9 @@
  * MIT License — WuBu Slermes Project
  */
 #include "plugin_llm.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "auxiliary_client.h"
-#include "hermes_agent.h"
+#include "slermes_agent.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1015,7 +1015,7 @@ plugin_llm_test_ctx_t *plugin_llm_make_for_test(
  * port_agent_plugin_llm.c — C port of agent/plugin_llm.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1033,7 +1033,7 @@ char *cli_agent_plugin_llm_acomplete(
         return strdup("{\"error\":\"No messages provided\"}");
     }
 
-    hermes_log(LOG_DEBUG, "plugin_llm", "acomplete: provider=%s model=%s",
+    slermes_log(LOG_DEBUG, "plugin_llm", "acomplete: provider=%s model=%s",
         provider ? provider : "(default)", model ? model : "(default)");
 
     /* The plugin LLM requires the async client integration that is not present
@@ -1064,7 +1064,7 @@ char *cli_agent_plugin_llm_acomplete_structured(
         return strdup("{\"error\":\"acomplete_structured requires at least one input block\"}");
     }
 
-    hermes_log(LOG_DEBUG, "plugin_llm", "acomplete_structured: provider=%s json_mode=%d",
+    slermes_log(LOG_DEBUG, "plugin_llm", "acomplete_structured: provider=%s json_mode=%d",
         provider ? provider : "(default)", json_mode);
 
     size_t buf_size = 512;
@@ -1089,7 +1089,7 @@ char *cli_agent_plugin_llm__invoke_async(
         return strdup("{\"error\":\"No messages for async invocation\"}");
     }
 
-    hermes_log(LOG_DEBUG, "plugin_llm",
+    slermes_log(LOG_DEBUG, "plugin_llm",
         "_invoke_async: provider_override=%s model_override=%s",
         provider_override ? provider_override : "(none)",
         model_override ? model_override : "(none)");

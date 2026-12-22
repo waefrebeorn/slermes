@@ -1,9 +1,9 @@
 /*
- * buzz_cursors.c — real C port of upstream Hermes plugins/platforms/buzz/buzz_cursors.py constant tables.
+ * buzz_cursors.c — real C port of upstream Slermes plugins/platforms/buzz/buzz_cursors.py constant tables.
  * PoP: cn_51f149a2c6_constants @ plugins/platforms/buzz/buzz_cursors.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_51f149a2c6.h"
 
 json_t *cn_51f149a2c6_constants(void) {

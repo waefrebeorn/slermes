@@ -4,12 +4,12 @@
  * Self-contained module carved out of provider_anthropic.c (monolith split).
  * Pure URL / token / model-id classifiers; no file-scope state. All public
  * functions declared in include/provider.h; deps only on url_host_matches
- * (hermes_url_safety.h) and hermes_log (hermes_logger.h).
+ * (slermes_url_safety.h) and slermes_log (slermes_logger.h).
  */
 #include "provider.h"
-#include "hermes_url_safety.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_url_safety.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>

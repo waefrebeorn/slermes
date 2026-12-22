@@ -1,14 +1,14 @@
 #ifndef NOC_W18_WEBREADCO_957679_H
 #define NOC_W18_WEBREADCO_957679_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* C port of hermes_cli/web_read_coalescing.py cache-key freezing.
- * PoP: w18_webreadco_957679_freeze @ hermes_cli/web_read_coalescing.py:_freeze
+/* C port of slermes_cli/web_read_coalescing.py cache-key freezing.
+ * PoP: w18_webreadco_957679_freeze @ slermes_cli/web_read_coalescing.py:_freeze
  */
 
 /* _freeze(value) rendered as a canonical JSON value:

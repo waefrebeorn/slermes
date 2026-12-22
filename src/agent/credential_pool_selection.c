@@ -1,5 +1,5 @@
 /*
- * credential_pool_selection.c -- real C11 port of upstream Hermes
+ * credential_pool_selection.c -- real C11 port of upstream Slermes
  *   agent/credential_pool_selection.py.
  *
  * PoP: w20_credential_af0c5f_serving @ agent/credential_pool_selection.py:_serving
@@ -12,7 +12,7 @@
  * auth.json persistence) stays upstream; entries come in as data and every
  * decision is reproduced here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_credential_af0c5f.h"
 
@@ -34,7 +34,7 @@ static char *cred90_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int cred90_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
-/* --- normalize_route_base_url (hermes_cli/route_identity.py) --------------- */
+/* --- normalize_route_base_url (slermes_cli/route_identity.py) --------------- */
 
 static int cred90_is_space_byte(unsigned char c) { return c <= 0x20; }
 static int cred90_is_scheme_byte(unsigned char c) {

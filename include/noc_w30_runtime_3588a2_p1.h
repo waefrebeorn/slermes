@@ -7,7 +7,7 @@
  * an answer somebody else already collected.  The answers themselves are
  * seams and arrive as request fields:
  *
- *   home            get_hermes_home()
+ *   home            get_slermes_home()
  *   platform        sys.platform
  *   present         shutil.which(b) is not None, per REQUIRED_BINARIES entry
  *   which           shutil.which(pm) is not None, per candidate package manager
@@ -28,7 +28,7 @@
 #define NOC_W30_RUNTIME_3588A2_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

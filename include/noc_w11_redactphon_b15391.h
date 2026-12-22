@@ -1,7 +1,7 @@
 #ifndef NOC_W11_REDPHON_B15391_H
 #define NOC_W11_REDPHON_B15391_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 port of agent/redact_phone_policy.py.  The config read and the two
  * downstream redactors are injected through the args object, matching the

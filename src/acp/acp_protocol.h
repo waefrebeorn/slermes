@@ -10,12 +10,12 @@
 #include <stdbool.h>
 #include <time.h>
 #include "acp/server.h"          /* acp_server_t (opaque) */
-#include "hermes_core_types.h"   /* agent_state_t */
+#include "slermes_core_types.h"   /* agent_state_t */
 
 typedef struct {
     char            id[64];
     char            name[128];
-    agent_state_t   agent;            /* Hermes agent state */
+    agent_state_t   agent;            /* Slermes agent state */
     bool            active;
     time_t          created_at;
     int             message_count;

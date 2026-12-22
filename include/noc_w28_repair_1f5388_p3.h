@@ -10,13 +10,13 @@
  * and the strategy table with its pinned log messages.
  *
  * Seams (not here): the sqlite connection, os.access/chmod, the filesystem,
- * the hermes home, logging, the startup watchdog.
+ * the slermes home, logging, the startup watchdog.
  */
 #ifndef NOC_W28_REPAIR_1F5388_P3_H
 #define NOC_W28_REPAIR_1F5388_P3_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,7 +40,7 @@ json_t *w28_repair_1f5388_run_strategies(const json_t *reasons);
 
 /* repair_state_db_schema() before any surgery: scenario is
  * "missing" | "lock_lost" | "lock_lost_healed" | "live_writer" | "exhausted".
- * `profile_arg` is hermes_constants.profile_cli_selector()'s value. */
+ * `profile_arg` is slermes_constants.profile_cli_selector()'s value. */
 json_t *w28_repair_1f5388_repair_flow(const char *scenario, const char *db_path,
                                       const char *profile_arg);
 

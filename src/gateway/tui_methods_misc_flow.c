@@ -115,7 +115,7 @@
  *   load_cfg                    _load_cfg()
  *   validate_personality        _validate_personality(arg, cfg) -> [pname,
  *                               new_prompt]
- *   persist_personality         hermes_cli.personality.persist_personality(
+ *   persist_personality         slermes_cli.personality.persist_personality(
  *                               pname)
  *   apply_personality_to_session  _apply_personality_to_session(sid, session,
  *                               new_prompt, pname)
@@ -136,7 +136,7 @@
  *                               session, ack)
  *   process_registry.kill_all   tools.process_registry.process_registry.
  *                               kill_all(source="slash.stop")
- *   prune_advisor.answered      hermes_cli.prune_advisor.answered(Path(home)
+ *   prune_advisor.answered      slermes_cli.prune_advisor.answered(Path(home)
  *                               if home else None) -> POSIX home projection
  *   start_review                agent.review_engine.start_review(agent,
  *                               snapshot, arg or "")
@@ -162,7 +162,7 @@
  *                               finalize_context_engine_compression_notification(
  *                               agent, committed=)
  *   logger.debug                logger.debug(msg, exc_info=True)
- *   commands_by_category        hermes_cli.commands.COMMANDS_BY_CATEGORY
+ *   commands_by_category        slermes_cli.commands.COMMANDS_BY_CATEGORY
  *                               [module __getattr__ fires at import time]
  *   agent.spawn_background_review  agent._spawn_background_review(
  *                               messages_snapshot=, review_memory=True,
@@ -212,7 +212,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -321,7 +321,7 @@ static bool tmm_json_eq(const json_t *a, const json_t *b) {
  * reach Exception. SessionNotOwned is a RuntimeError (session_lifecycle.py);
  * CompressionLockHeld / CompressionBusy are plain Exceptions
  * (tui_gateway/session_compression.py); AuthError is a RuntimeError
- * (hermes_cli/auth_constants.py). */
+ * (slermes_cli/auth_constants.py). */
 typedef struct tmm_exc_parent {
     const char *kind;
     const char *parents[4];   /* NULL-terminated */
@@ -1662,7 +1662,7 @@ static json_t *tmm_format_live_history_output(tmm_ctx_t *ctx, const json_t *args
         char *role = tmm_truthy(role_node) ? tmm_pystr(role_node) : tmm_strdup("unknown");
         char *label = NULL;
         if (!strcmp(role, "user")) label = tmm_strdup("You");
-        else if (!strcmp(role, "assistant")) label = tmm_strdup("Hermes");
+        else if (!strcmp(role, "assistant")) label = tmm_strdup("Slermes");
         else label = tmm_title(role);
         free(role);
         const json_t *text_node = tmm_get(msg, "text", NULL, &err);

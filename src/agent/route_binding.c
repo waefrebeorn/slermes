@@ -1,5 +1,5 @@
 /*
- * route_binding.c — C port of upstream Hermes agent/route_binding.py.
+ * route_binding.c — C port of upstream Slermes agent/route_binding.py.
  *
  * PoP: w6_routebindin_0a632a_resolve_route_entry_client @ agent/route_binding.py:resolve_route_entry_client
  *
@@ -11,7 +11,7 @@
  * fallback, pool-choice creation, model normalization, client gating).
  */
 #include "noc_w6_routebindin_0a632a.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,7 +1,7 @@
 #ifndef NOC_W6_CONTENT_CC45AE_H
 #define NOC_W6_CONTENT_CC45AE_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Public C API for the pure content-block helpers of acp_adapter/content.py
  * (gate w6_content_cc45ae). acpcont_ prefix avoids collisions with the many

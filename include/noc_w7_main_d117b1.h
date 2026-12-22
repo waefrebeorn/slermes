@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* Observable surface of Hermes acp_adapter/__main__.py. Upstream is a
+/* Observable surface of Slermes acp_adapter/__main__.py. Upstream is a
  * docstring plus `from .entry import main` and a module-level `main()` call. */
 
 /* PoP: w7_main_d117b1_doc @ acp_adapter/__main__.py:__doc__ */

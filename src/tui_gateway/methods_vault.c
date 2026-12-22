@@ -1,5 +1,5 @@
 /*
- * methods_vault.c — C home for upstream Hermes tui_gateway/methods_vault.py.
+ * methods_vault.c — C home for upstream Slermes tui_gateway/methods_vault.py.
  *
  * PoP: methodsvau_remove @ tui_gateway/methods_vault.py:vault.remove
  * PoP: methodsvau_lock @ tui_gateway/methods_vault.py:vault.lock
@@ -12,7 +12,7 @@
  */
 #include "noc_w13_methodsvau_26674a.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

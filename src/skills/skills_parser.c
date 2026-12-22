@@ -16,9 +16,9 @@
 #ifdef STANDALONE_WEB_SERVER
 #include <pwd.h>
 #include <unistd.h>
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
-static void hermes_get_home(char *buf, size_t sz) {
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
+static void slermes_get_home(char *buf, size_t sz) {
     const char *h = getenv("SLERMES_HOME");
     if (h && *h) {
         snprintf(buf, sz, "%s", h);
@@ -30,7 +30,7 @@ static void hermes_get_home(char *buf, size_t sz) {
 }
 #else
 /* Use the home resolution from the CLI port layer */
-extern void hermes_get_home(char *buf, size_t sz);
+extern void slermes_get_home(char *buf, size_t sz);
 #endif
 
 #define MAX_SKILLS      256
@@ -249,9 +249,9 @@ int skills_discover(skill_info_t *skills, int max_skills, const char *extra_path
     char base_dir[512];
     char home[512];
 
-    /* Primary: ~/.slermes/skills/ — use hermes_get_home for compatibility with main binary */
+    /* Primary: ~/.slermes/skills/ — use slermes_get_home for compatibility with main binary */
 #ifndef STANDALONE_WEB_SERVER
-    hermes_get_home(home, sizeof(home));
+    slermes_get_home(home, sizeof(home));
 #else
     const char *h = getenv("SLERMES_HOME");
     if (h && *h) {

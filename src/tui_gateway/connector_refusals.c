@@ -7,7 +7,7 @@
  * Each refusal is (code, ConnectorErrorReason, message); WireEnum is a StrEnum,
  * so the reason is its upper-case string value on the wire.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 static json_t *refusal(int code, const char *reason, const char *msg) {

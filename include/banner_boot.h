@@ -1,8 +1,8 @@
 /* banner_boot.h — Interactive TUI boot banner.
  *
- * Port of the LIVE Hermes boot appearance:
+ * Port of the LIVE Slermes boot appearance:
  *   - cli.py::show_banner            (compact/full dispatch, >=95-col logo)
- *   - hermes_cli/banner.py::build_welcome_banner
+ *   - slermes_cli/banner.py::build_welcome_banner
  *     (two-column Rich panel: caduceus left, tools/skills/MCP right)
  *   - cli.py::_build_compact_banner  (narrow-terminal box)
  *

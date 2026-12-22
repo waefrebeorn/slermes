@@ -1,9 +1,9 @@
 #ifndef NOC_W16_UPDATECMD_383A4C_H
 #define NOC_W16_UPDATECMD_383A4C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of selected pure helpers in hermes_cli/update_cmd_commit.py.
+/* C port of selected pure helpers in slermes_cli/update_cmd_commit.py.
  * Returned json_t* / char* values are caller-owned. */
 
 /* debt_sha_for_move(pre, target): the commit the obligations are owed for.

@@ -1,26 +1,26 @@
 /*
- * cli.c — CLI orchestrator for Hermes C.
+ * cli.c — CLI orchestrator for Slermes C.
  * Manages interactive CLI session: prompt, input, agent loop.
  */
 
 
-/* PoP: CLI loop (port of cli.py, hermes_cli/secret_prompt.py, hermes_cli/auth_commands.py) */
-#include "hermes_core_types.h"
+/* PoP: CLI loop (port of cli.py, slermes_cli/secret_prompt.py, slermes_cli/auth_commands.py) */
+#include "slermes_core_types.h"
 #include "slermes_home.h"
 #include "file_ops.h"
-#include "hermes_agent.h"
-#include "hermes_display.h"
-#include "hermes_skin.h"
-#include "hermes_json.h"
-#include "hermes_xai_retirement.h"
-#include "hermes_logger.h"
-#include "hermes_markdown.h"
-#include "hermes_gateway.h"
-#include "hermes_cli.h"
+#include "slermes_agent.h"
+#include "slermes_display.h"
+#include "slermes_skin.h"
+#include "slermes_json.h"
+#include "slermes_xai_retirement.h"
+#include "slermes_logger.h"
+#include "slermes_markdown.h"
+#include "slermes_gateway.h"
+#include "slermes_cli.h"
 #include "approval.h"
-#include "hermes_cdp.h"
-#include "hermes_audit.h"
-#include "hermes_onboarding.h"
+#include "slermes_cdp.h"
+#include "slermes_audit.h"
+#include "slermes_onboarding.h"
 #include "provider.h"
 #include "ansi.h"
 #include "plugin.h"
@@ -32,7 +32,7 @@
 #include <signal.h>
 #include <pthread.h>
 #include <fcntl.h>
-#include "hermes_tirith.h"
+#include "slermes_tirith.h"
 #include "registry.h"
 #include "banner_boot.h"
 #include "port_utils_ports.h"
@@ -43,7 +43,7 @@
 
 typedef struct {
     agent_state_t agent;
-    hermes_config_t config;
+    slermes_config_t config;
     bool interactive;
     bool running;
     bool json_output;        /* H14: --json flag for JSON output mode */
@@ -262,14 +262,14 @@ static int cli_tool_event_cb(const char *event_type, const char *tool_name,
  *  Display helpers
  * ================================================================ */
 
-/* Boot banner — LIVE Hermes parity (PoP: cli.py::show_banner +
- * hermes_cli/banner.py::build_welcome_banner). Rendering lives in
- * src/hermes_cli/banner_boot.c; this call site supplies the live agent
+/* Boot banner — LIVE Slermes parity (PoP: cli.py::show_banner +
+ * slermes_cli/banner.py::build_welcome_banner). Rendering lives in
+ * src/slermes_cli/banner_boot.c; this call site supplies the live agent
  * state (model, cwd, session id, YOLO flag) and the active skin. */
 static void print_banner(void) {
     if (!g_cli.interactive) return;
 
-    const char *yolo_env = getenv("HERMES_YOLO_MODE");
+    const char *yolo_env = getenv("SLERMES_YOLO_MODE");
     if (!yolo_env || !*yolo_env) yolo_env = getenv("SLERMES_YOLO_MODE");
 
     banner_boot_info_t bi;
@@ -277,7 +277,7 @@ static void print_banner(void) {
     bi.model         = g_cli.config.model[0] ? g_cli.config.model : "";
     bi.cwd           = getcwd(NULL, 0);
     bi.session_id    = g_cli.agent.session_id;
-    bi.context_length = HERMES_MAX_CTX_TOKENS;
+    bi.context_length = SLERMES_MAX_CTX_TOKENS;
     bi.yolo          = (yolo_env && *yolo_env) ? true : false;
     bi.compact       = false;
     bi.skin          = g_skin;
@@ -336,7 +336,7 @@ static int cli_stream_cb(const char *token, void *userdata) {
 
 /* Escape a string for JSON output (backslash, quote, newline, tab).
  * Caller must free() the result. Returns NULL on allocation failure. */
-/* json_escape_string provided by libjson (hermes_json.h) — shared across ports. */
+/* json_escape_string provided by libjson (slermes_json.h) — shared across ports. */
 
 /* Print a JSON-formatted response to stdout.
  * Fields: response, session_id, status (ok/error) */
@@ -389,13 +389,13 @@ static void cli_json_respond(const char *response, const char *session_id, const
     free(esc_resp);
 }
 
-/* Port of Python hermes_cli/main.py:main().
- * AG26: Port of Python hermes_cli/main.py:main().
- * AG26: Port of Python hermes_cli/main.py:cli_main().
- * AG26: Port of Python hermes_cli/xai_retirement.py:main().
- * AG26: Port of Python hermes_cli/providers.py:main().
- * AG26: Port of Python hermes_cli/webhook.py:main().
- * AG26: Port of Python hermes_cli/main.py:_main().
+/* Port of Python slermes_cli/main.py:main().
+ * AG26: Port of Python slermes_cli/main.py:main().
+ * AG26: Port of Python slermes_cli/main.py:cli_main().
+ * AG26: Port of Python slermes_cli/xai_retirement.py:main().
+ * AG26: Port of Python slermes_cli/providers.py:main().
+ * AG26: Port of Python slermes_cli/webhook.py:main().
+ * AG26: Port of Python slermes_cli/main.py:_main().
  */
 /* Shared top-level usage printer (argparse --help parity). Both this file's
  * -h/--help handler and main.c's top-level handler call it, so the text has
@@ -425,17 +425,17 @@ void cli_print_usage(void) {
 int cli_main(int argc, char **argv) {
     display_init();
     setup_logging();
-    hermes_log(LOG_INFO, "cli", "CLI initialized");
+    slermes_log(LOG_INFO, "cli", "CLI initialized");
     memset(&g_cli, 0, sizeof(g_cli));
     g_cli.interactive = (isatty(STDIN_FILENO) == 1);
     g_cli.running = true;
 
     /* Load config */
-    hermes_config_load(&g_cli.config, NULL);
-    hermes_config_load_env(&g_cli.config);
+    slermes_config_load(&g_cli.config, NULL);
+    slermes_config_load_env(&g_cli.config);
     commands_set_quick_config(&g_cli.config);
     /* P19: Enable SIGHUP-based config reload */
-    hermes_config_setup_reload();
+    slermes_config_setup_reload();
 
     /* D13: Install SIGWINCH handler for terminal resize */
     {
@@ -447,9 +447,9 @@ int cli_main(int argc, char **argv) {
 
     /* L04: Check for retired xAI models and warn */
     {
-        xai_retirement_result_t ret = hermes_xai_find_retired(&g_cli.config);
+        xai_retirement_result_t ret = slermes_xai_find_retired(&g_cli.config);
         for (int i = 0; i < ret.count; i++) {
-            char *msg = hermes_xai_format_issue(&ret.issues[i]);
+            char *msg = slermes_xai_format_issue(&ret.issues[i]);
             if (msg) {
                 fprintf(stderr, "\033[33mWarning:\033[0m %s\n", msg);
                 free(msg);
@@ -467,7 +467,7 @@ int cli_main(int argc, char **argv) {
 
     /* Init audit logging */
     char log_dir[512];
-    hermes_log_dir(log_dir, sizeof(log_dir));
+    slermes_log_dir(log_dir, sizeof(log_dir));
     audit_init(log_dir);
 
     /* Initialize skin (loads from config.skin_path, falls back to default) */
@@ -489,10 +489,10 @@ int cli_main(int argc, char **argv) {
 
     /* Discover and load plugins from ~/.slermes/plugins/ */
     char plugin_dir[4096] = "";
-    const char *hermes_home = getenv("SLERMES_HOME");
-    if (!hermes_home) hermes_home = getenv("HOME");
-    if (hermes_home)
-        snprintf(plugin_dir, sizeof(plugin_dir), "%s/.slermes/plugins", hermes_home);
+    const char *slermes_home = getenv("SLERMES_HOME");
+    if (!slermes_home) slermes_home = getenv("HOME");
+    if (slermes_home)
+        snprintf(plugin_dir, sizeof(plugin_dir), "%s/.slermes/plugins", slermes_home);
     if (plugin_dir[0]) {
         plugin_registry_t *plugins = plugin_registry_new();
         if (plugins) {
@@ -513,8 +513,8 @@ int cli_main(int argc, char **argv) {
      * llm config fields (max_retries, temperature, top_p, fallback, etc.)
      * that were NEVER being wired before. This was the #1 linkage bug. */
     agent_configure_from_config(&g_cli.agent, &g_cli.config);
-    memcpy(g_cli.agent.hermes_home, g_cli.config.config_path,
-           sizeof(g_cli.agent.hermes_home));
+    memcpy(g_cli.agent.slermes_home, g_cli.config.config_path,
+           sizeof(g_cli.agent.slermes_home));
 
     /* Apply config values to runtime state */
     if (g_cli.config.personality[0])
@@ -534,16 +534,16 @@ int cli_main(int argc, char **argv) {
         cdp_set_url(g_cli.config.cdp_url);
 
     /* Trim /config.yaml suffix */
-    char *slash = strrchr(g_cli.agent.hermes_home, '/');
+    char *slash = strrchr(g_cli.agent.slermes_home, '/');
     if (slash) *slash = '\0';
 
     /* O15: File permission hardening — secure sensitive files */
     {
-        const char *home = g_cli.agent.hermes_home[0] ? g_cli.agent.hermes_home : NULL;
+        const char *home = g_cli.agent.slermes_home[0] ? g_cli.agent.slermes_home : NULL;
         if (!home) home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
         if (home)
-            hermes_file_permissions_harden(home, NULL, NULL, geteuid());
+            slermes_file_permissions_harden(home, NULL, NULL, geteuid());
     }
 
     /* O12: Audit log rotation — 10MB max, 5 rotated files, 30-day expiry */
@@ -551,11 +551,11 @@ int cli_main(int argc, char **argv) {
 
     /* Set up persistent allowlist path and load saved approvals */
     {
-        const char *home = g_cli.agent.hermes_home[0] ? g_cli.agent.hermes_home : NULL;
+        const char *home = g_cli.agent.slermes_home[0] ? g_cli.agent.slermes_home : NULL;
         if (!home) home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
         if (home) {
-            char allowlist_path[HERMES_PATH_MAX];
+            char allowlist_path[SLERMES_PATH_MAX];
             snprintf(allowlist_path, sizeof(allowlist_path), "%s/allowlist.json", home);
             approval_set_allowlist_path(allowlist_path);
             approval_load_allowlist();
@@ -586,7 +586,7 @@ int cli_main(int argc, char **argv) {
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--profile") == 0) {
             if (i + 1 < argc && argv[i + 1][0] != '-') {
-                hermes_set_profile(argv[i + 1]);
+                slermes_set_profile(argv[i + 1]);
                 /* Remove profile and its value from argv */
                 for (int j = i; j < argc - 2; j++)
                     argv[j] = argv[j + 2];
@@ -717,7 +717,7 @@ if (argc > 1) {
                 return 0;
             }
 
-            /* Hermes commands that have no C handler yet. Without this guard
+            /* Slermes commands that have no C handler yet. Without this guard
              * they fall through as a one-word chat prompt and wait on the
              * provider socket (or hang forever with the stub config). Fail
              * closed with a clear message instead of pretending they ran. */
@@ -772,7 +772,7 @@ if (argc > 1) {
             }
 
             /* Open DB and load session if specified */
-            if (g_cli.agent.hermes_home[0]) {
+            if (g_cli.agent.slermes_home[0]) {
                 agent_open_db(&g_cli.agent);
                 if (session_id) agent_load_session(&g_cli.agent, session_id);
             }
@@ -807,7 +807,7 @@ if (argc > 1) {
                 cli_json_respond(resp, g_cli.agent.session_id, resp ? "ok" : "error");
             } else {
                 /* V10: Render markdown in responses */
-                char *rendered = resp ? hermes_markdown_render(resp, 0) : NULL;
+                char *rendered = resp ? slermes_markdown_render(resp, 0) : NULL;
                 const char *display_text = rendered ? rendered : (resp ? resp : "(no response)");
                 const char *border = g_skin ? skin_get(g_skin, "colors.response_border", NULL) : NULL;
                 if (border && border[0] == '#')
@@ -842,7 +842,7 @@ if (argc > 1) {
             /* Open DB on first input (lazy) */
             if (!db_open) {
                 db_open = true;
-                if (g_cli.agent.hermes_home[0])
+                if (g_cli.agent.slermes_home[0])
                     agent_open_db(&g_cli.agent);
             }
 
@@ -900,7 +900,7 @@ if (argc > 1) {
                     cli_json_respond(resp, g_cli.agent.session_id, resp ? "ok" : "error");
                 } else {
                     /* V10: Render markdown in responses */
-                    char *rendered = resp ? hermes_markdown_render(resp, 0) : NULL;
+                    char *rendered = resp ? slermes_markdown_render(resp, 0) : NULL;
                     const char *display_text = rendered ? rendered : (resp ? resp : "(no response)");
                     const char *border = g_skin ? skin_get(g_skin, "colors.response_border", NULL) : NULL;
                     if (border && border[0] == '#')
@@ -980,7 +980,7 @@ start_interactive:
     }
 
     /* Open DB and optionally load session */
-    if (g_cli.agent.hermes_home[0]) {
+    if (g_cli.agent.slermes_home[0]) {
         agent_open_db(&g_cli.agent);
         if (g_cli.session_arg[0])
             agent_load_session(&g_cli.agent, g_cli.session_arg);
@@ -993,7 +993,7 @@ start_interactive:
         if (g_le) {
             char hist_path[1024];
             snprintf(hist_path, sizeof(hist_path), "%s/.slermes_history",
-                     g_cli.agent.hermes_home[0] ? g_cli.agent.hermes_home : getenv("HOME") ? getenv("HOME") : ".");
+                     g_cli.agent.slermes_home[0] ? g_cli.agent.slermes_home : getenv("HOME") ? getenv("HOME") : ".");
             line_edit_load_history(g_le, hist_path);
         }
     }
@@ -1012,7 +1012,7 @@ start_interactive:
         }
 while (g_cli.running) {
         /* P19: Check SIGHUP-based config reload before each input */
-        hermes_config_check_reload(&g_cli.config, NULL);
+        slermes_config_check_reload(&g_cli.config, NULL);
 
         /* D13: Check SIGWINCH flag — re-draw prompt on terminal resize */
         if (g_winch_flag) {
@@ -1165,7 +1165,7 @@ while (g_cli.running) {
                     cli_json_respond(resp, g_cli.agent.session_id, "ok");
                 } else {
                     /* V10: Render markdown in responses */
-                    char *rendered = resp ? hermes_markdown_render(resp, 0) : NULL;
+                    char *rendered = resp ? slermes_markdown_render(resp, 0) : NULL;
                     const char *display_text = rendered ? rendered : (resp ? resp : "(no response)");
                     const char *border = g_skin ? skin_get(g_skin, "colors.response_border", NULL) : NULL;
                     if (border && border[0] == '#')
@@ -1202,7 +1202,7 @@ while (g_cli.running) {
     if (g_cli.interactive && g_le) {
         char hist_path[1024];
         snprintf(hist_path, sizeof(hist_path), "%s/.slermes_history",
-                 g_cli.agent.hermes_home[0] ? g_cli.agent.hermes_home : getenv("HOME") ? getenv("HOME") : ".");
+                 g_cli.agent.slermes_home[0] ? g_cli.agent.slermes_home : getenv("HOME") ? getenv("HOME") : ".");
         line_edit_save_history(g_le, hist_path);
     }
     agent_free(&g_cli.agent);
@@ -1225,12 +1225,12 @@ while (g_cli.running) {
 bool is_continuous_active(void *ctx)
 {
     if (!ctx) {
-        hermes_log(LOG_WARNING, "port", "is_continuous_active: null context");
+        slermes_log(LOG_WARNING, "port", "is_continuous_active: null context");
         return false;
     }
-    const char *mode = getenv("HERMES_VOICE_MODE");
+    const char *mode = getenv("SLERMES_VOICE_MODE");
     bool continuous = (mode && strcmp(mode, "continuous") == 0);
-    hermes_log(LOG_DEBUG, "port", "is_continuous_active: mode=%s continuous=%d",
+    slermes_log(LOG_DEBUG, "port", "is_continuous_active: mode=%s continuous=%d",
                mode ? mode : "(null)", continuous);
     return continuous;
 }
@@ -1240,12 +1240,12 @@ bool is_continuous_active(void *ctx)
 void continuous_on_silence(void *ctx)
 {
     if (!ctx) {
-        hermes_log(LOG_WARNING, "port", "continuous_on_silence: null context");
+        slermes_log(LOG_WARNING, "port", "continuous_on_silence: null context");
         return;
     }
-    const char *threshold = getenv("HERMES_SILENCE_THRESHOLD");
+    const char *threshold = getenv("SLERMES_SILENCE_THRESHOLD");
     int ms = threshold ? atoi(threshold) : 2000;
-    hermes_log(LOG_INFO, "port", "continuous_on_silence: threshold=%dms", ms);
+    slermes_log(LOG_INFO, "port", "continuous_on_silence: threshold=%dms", ms);
 }
 
 
@@ -1257,7 +1257,7 @@ void continuous_on_silence(void *ctx)
 
 /* ── Worktree merge verdict cache ────────────────────────────────────────
  */
-/* PoP: worktree_merge_cache_path @ hermes_cli/worktree_ops.py:_worktree_merge_cache_path */
+/* PoP: worktree_merge_cache_path @ slermes_cli/worktree_ops.py:_worktree_merge_cache_path */
 char *cli_worktree_merge_cache_path(void) {
     const char *home = slermes_home();
     if (!home) return NULL;
@@ -1271,7 +1271,7 @@ char *cli_worktree_merge_cache_path(void) {
     return path;
 }
 
-/* PoP: cli_load_worktree_merge_cache @ hermes_cli/worktree_ops.py:_load_worktree_merge_cache */
+/* PoP: cli_load_worktree_merge_cache @ slermes_cli/worktree_ops.py:_load_worktree_merge_cache */
 json_t *cli_load_worktree_merge_cache(void) {
     char *path = cli_worktree_merge_cache_path();
     if (!path) return json_object();
@@ -1303,7 +1303,7 @@ json_t *cli_load_worktree_merge_cache(void) {
     return out;
 }
 
-/* PoP: cli_save_worktree_merge_cache @ hermes_cli/worktree_ops.py:_save_worktree_merge_cache */
+/* PoP: cli_save_worktree_merge_cache @ slermes_cli/worktree_ops.py:_save_worktree_merge_cache */
 void cli_save_worktree_merge_cache(json_t *verdicts) {
     if (!verdicts) return;
     char *path = cli_worktree_merge_cache_path();

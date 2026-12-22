@@ -1,5 +1,5 @@
 /*
- * __init__.c — C home for upstream Hermes tools/connectors/__init__.py.
+ * __init__.c — C home for upstream Slermes tools/connectors/__init__.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: tools_connectors___init___pending @ tools/connectors/__init__.py:<module>

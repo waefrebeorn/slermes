@@ -10,9 +10,9 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
-#include "hermes_crypto.h"
-#include "hermes_gateway_health.h"
+#include "slermes_json.h"
+#include "slermes_crypto.h"
+#include "slermes_gateway_health.h"
 #include "port_monitoring_emitter.h"
 
 /* Opaque struct definition (header declares `typedef struct gw_diag_handler gw_diag_handler_t;`). */
@@ -266,7 +266,7 @@ gw_health_snapshot_t *gw_build_health_snapshot(
         mode_lower[0] = '\0'; /* use "unknown" by default */
 
     json_t *mode_attr = json_copy(attrs);
-    json_set(mode_attr, "hermes.supervision_mode",
+    json_set(mode_attr, "slermes.supervision_mode",
              json_string(mode_lower[0] ? mode_lower : "unknown"));
 
     /* Gateway state */
@@ -289,22 +289,22 @@ gw_health_snapshot_t *gw_build_health_snapshot(
     bool drainable = gw_derive_drainable(gateway_running, bounded);
 
     int n = 0;
-    snap->metrics[n].name = "hermes.gateway.up";
+    snap->metrics[n].name = "slermes.gateway.up";
     snap->metrics[n].value = gateway_running ? 1.0 : 0.0;
     snap->metrics[n].attributes = json_copy(attrs);
     n++;
 
-    snap->metrics[n].name = "hermes.gateway.active_agents";
+    snap->metrics[n].name = "slermes.gateway.active_agents";
     snap->metrics[n].value = (double)active_agents;
     snap->metrics[n].attributes = json_copy(attrs);
     n++;
 
-    snap->metrics[n].name = "hermes.gateway.busy";
+    snap->metrics[n].name = "slermes.gateway.busy";
     snap->metrics[n].value = busy ? 1.0 : 0.0;
     snap->metrics[n].attributes = json_copy(attrs);
     n++;
 
-    snap->metrics[n].name = "hermes.gateway.drainable";
+    snap->metrics[n].name = "slermes.gateway.drainable";
     snap->metrics[n].value = drainable ? 1.0 : 0.0;
     snap->metrics[n].attributes = json_copy(attrs);
     n++;
@@ -312,7 +312,7 @@ gw_health_snapshot_t *gw_build_health_snapshot(
     if (runtime) {
         const json_t *rr = json_obj_get(runtime, "restart_requested");
         bool restart_req = rr && rr->type == JSON_BOOL && rr->bool_val;
-        snap->metrics[n].name = "hermes.gateway.restart_requested";
+        snap->metrics[n].name = "slermes.gateway.restart_requested";
         snap->metrics[n].value = restart_req ? 1.0 : 0.0;
         snap->metrics[n].attributes = json_copy(attrs);
         n++;

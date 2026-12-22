@@ -1,6 +1,6 @@
 /*
  * noc_w24_sessionres_41c66a.h - C surface for upstream
- * hermes_cli/session_reset_retirement.py (gate w24_sessionres_41c66a).
+ * slermes_cli/session_reset_retirement.py (gate w24_sessionres_41c66a).
  *
  * Point configs that still declare an idle/daily ``session_reset`` at the
  * plugin that restores it.  Retired-mode detection and the notice text are
@@ -11,7 +11,7 @@
 #define NOC_W24_SESSIONRES_41C66A_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

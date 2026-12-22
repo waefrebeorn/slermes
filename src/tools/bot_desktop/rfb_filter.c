@@ -1,9 +1,9 @@
 /*
- * rfb_filter.c — real C port of upstream Hermes tools/bot_desktop/rfb_filter.py constant tables.
+ * rfb_filter.c — real C port of upstream Slermes tools/bot_desktop/rfb_filter.py constant tables.
  * PoP: cn_0eaab1f03b_constants @ tools/bot_desktop/rfb_filter.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_0eaab1f03b.h"
 
 json_t *cn_0eaab1f03b_constants(void) {

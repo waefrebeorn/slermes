@@ -1,5 +1,5 @@
 /*
- * bot_chain.c — real C11 port of upstream Hermes agent/bot_chain.py.
+ * bot_chain.c — real C11 port of upstream Slermes agent/bot_chain.py.
  *
  * PoP: botchain_hops @ agent/bot_chain.py:_hops
  * PoP: botchain_envelope @ agent/bot_chain.py:Admission.envelope

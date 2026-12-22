@@ -5,10 +5,10 @@
 
 #include "cli_cmd_security.h"
 #include "commands_shared.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* /auth: Provider auth status overview */
-/* PoP: cmd_auth @ hermes_cli/main.py:cmd_auth */
+/* PoP: cmd_auth @ slermes_cli/main.py:cmd_auth */
 void cmd_auth(const char *args, agent_state_t *state) {
     (void)state;
     if (!args || !args[0]) {
@@ -69,7 +69,7 @@ void cmd_auth(const char *args, agent_state_t *state) {
         printf("  Bitwarden (BSM):  %s\n", (bws && *bws) ? "configured" : "not set");
 
         printf("\n=== Config Status ===\n");
-        const char *home = state->hermes_home[0] ? state->hermes_home : NULL;
+        const char *home = state->slermes_home[0] ? state->slermes_home : NULL;
         if (!home) home = getenv("SLERMES_HOME");
         if (!home) {
             home = getenv("HOME");
@@ -187,7 +187,7 @@ void cmd_auth(const char *args, agent_state_t *state) {
         if (!env_var) { printf("Unknown provider. Run /auth providers\n"); return; }
 
         if (key_value) {
-            const char *h = state->hermes_home[0] ? state->hermes_home : getenv("HOME");
+            const char *h = state->slermes_home[0] ? state->slermes_home : getenv("HOME");
             if (!h) h = ".";
             char ep[1024]; snprintf(ep, sizeof(ep), "%s/.env", h);
             FILE *f = fopen(ep, "a");
@@ -198,7 +198,7 @@ void cmd_auth(const char *args, agent_state_t *state) {
             printf("Restart slermes or /reload to apply.\n");
         } else if (strcasecmp(provider, "nous") == 0) {
             /* Device code flow for Nous Portal */
-            const char *home = state->hermes_home[0] ? state->hermes_home : getenv("HOME");
+            const char *home = state->slermes_home[0] ? state->slermes_home : getenv("HOME");
             if (!home) { printf("Cannot determine home directory.\n"); return; }
 
             oauth_token_t *tok = nous_device_code_login(30);
@@ -229,7 +229,7 @@ void cmd_auth(const char *args, agent_state_t *state) {
         } else if (strcasecmp(provider, "xai-oauth") == 0 ||
                   strcasecmp(provider, "xai") == 0) {
             /* PKCE loopback callback flow for xAI OAuth */
-            const char *home = state->hermes_home[0] ? state->hermes_home : getenv("HOME");
+            const char *home = state->slermes_home[0] ? state->slermes_home : getenv("HOME");
             if (!home) { printf("Cannot determine home directory.\n"); return; }
 
             printf("Starting xAI OAuth loopback login...\n");
@@ -270,7 +270,7 @@ void cmd_auth(const char *args, agent_state_t *state) {
     if (strcmp(sub, "refresh") == 0 || strncmp(sub, "refresh ", 8) == 0) {
         const char *target = sub + 7;
         while (*target == ' ') target++;
-        const char *home = state->hermes_home[0] ? state->hermes_home : getenv("HOME");
+        const char *home = state->slermes_home[0] ? state->slermes_home : getenv("HOME");
         if (!home) { printf("Cannot determine home directory.\n"); return; }
 
         int count = 0;
@@ -297,7 +297,7 @@ void cmd_auth(const char *args, agent_state_t *state) {
                     printf("  %s: merged fresher shared credentials\n", entries[i].provider);
                 }
                 }
-                const char *client_id = "hermes-cli";
+                const char *client_id = "slermes-cli";
                 if (strcmp(entries[i].provider, "nous-oauth") == 0) {
                 endpoint = NOUS_OAUTH_TOKEN_ENDPOINT;
             } else if (strcmp(entries[i].provider, "xai-oauth") == 0) {
@@ -336,7 +336,7 @@ void cmd_auth(const char *args, agent_state_t *state) {
     }
 
     if (strcmp(sub, "tokens") == 0) {
-        const char *home = state->hermes_home[0] ? state->hermes_home : getenv("HOME");
+        const char *home = state->slermes_home[0] ? state->slermes_home : getenv("HOME");
         if (!home) { printf("Cannot determine home directory.\n"); return; }
         int count = 0;
         auth_entry_t *entries = auth_store_load(home, &count);
@@ -446,7 +446,7 @@ void cmd_auth(const char *args, agent_state_t *state) {
 }
 
 /* /key: Manage API keys */
-/* AG26: Port of Python hermes_cli/main.py:_key(). */
+/* AG26: Port of Python slermes_cli/main.py:_key(). */
 void cmd_key(const char *args, agent_state_t *state) {
     if (!args || args[0] == '\0') {
         printf("Usage: /key [list|set <provider>|show <provider>|unset <provider>]\n");
@@ -484,7 +484,7 @@ void cmd_key(const char *args, agent_state_t *state) {
             printf("Usage: /key set <provider>\n");
             return;
         }
-        key_wizard(state->hermes_home, param);
+        key_wizard(state->slermes_home, param);
         return;
     }
 
@@ -502,7 +502,7 @@ void cmd_key(const char *args, agent_state_t *state) {
             printf("Usage: /key unset <provider>\n");
             return;
         }
-        if (key_unset(state->hermes_home, param) == 0) {
+        if (key_unset(state->slermes_home, param) == 0) {
             printf("Key cleared for %s. Run '/reload env' to apply.\n", param);
         } else {
             printf("Failed to clear key for %s.\n", param);
@@ -542,7 +542,7 @@ void cmd_secrets(const char *args, agent_state_t *state) {
         printf("Bitwarden Secrets Manager status:\n");
         printf("  Access token: %s\n", (token && token[0]) ? "configured" : "NOT SET");
 
-        const char *bsm_cfg = getenv("HERMES_SECRETS_ENABLED");
+        const char *bsm_cfg = getenv("SLERMES_SECRETS_ENABLED");
         if (!bsm_cfg) bsm_cfg = getenv("SLERMES_SECRETS_ENABLED");
         printf("  Integration: %s\n",
                (bsm_cfg && strcmp(bsm_cfg, "false") != 0) ? "enabled" : "disabled");
@@ -609,7 +609,7 @@ void cmd_secrets(const char *args, agent_state_t *state) {
     } else if (strcmp(subcmd, "get") == 0 && param) {
         char ref[512];
         snprintf(ref, sizeof(ref), "${BSM:%s}", param);
-        char *val = hermes_secrets_resolve(ref);
+        char *val = slermes_secrets_resolve(ref);
         if (val) {
             printf("%s: %s\n", param, val);
             free(val);
@@ -619,7 +619,7 @@ void cmd_secrets(const char *args, agent_state_t *state) {
 
     } else if (strcmp(subcmd, "sync") == 0) {
         printf("Syncing secrets...\n");
-        if (hermes_secrets_init(NULL))
+        if (slermes_secrets_init(NULL))
             printf("Sync complete.\n");
         else
             printf("Sync failed.\n");

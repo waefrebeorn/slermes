@@ -1,5 +1,5 @@
 /*
- * session_acp_lifecycle.c — faithful C11 port of upstream Hermes
+ * session_acp_lifecycle.c — faithful C11 port of upstream Slermes
  * gateway/session_acp_lifecycle.py (gate w17_sessionacp_b27cf9).
  *
  * PoP: w17_sessionacp_b27cf9_end_idle_acp_session @ gateway/session_acp_lifecycle.py:end_idle_acp_session

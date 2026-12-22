@@ -1,5 +1,5 @@
 /*
- * hosted_room_peer_http.c — C11 home for upstream Hermes
+ * hosted_room_peer_http.c — C11 home for upstream Slermes
  * tui_gateway/hosted_room_peer_http.py.
  *
  * Two gates share this one translation unit and split the module's PURE
@@ -56,7 +56,7 @@
  *   w31_hostedroom_50fa41_p2_refresh_decision    @ hosted_room_peer_http.py:PeerRunsHTTPClient.refresh_receipt
  *   w31_hostedroom_50fa41_p2_refreshed_grant     @ hosted_room_peer_http.py:PeerRunsHTTPClient.refresh_grant
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <math.h>
 #include <stdint.h>
@@ -675,7 +675,7 @@ static json_t *hrp_request(const json_t *in)
     if (hrp_truthy(grant)) {
         char *g = hrp_pystr(grant);
         auth = (char *)malloc(strlen(g) + 12);
-        sprintf(auth, "HermesRoom %s", g);
+        sprintf(auth, "SlermesRoom %s", g);
         free(g);
     } else {
         auth = (char *)malloc(strlen(api_key) + 8);
@@ -683,7 +683,7 @@ static json_t *hrp_request(const json_t *in)
     }
     json_set(hdrs, "Authorization", json_string(auth));
     json_set(hdrs, "Content-Type", json_string("application/json"));
-    json_set(hdrs, "User-Agent", json_string("Hermes-RoomLink/1.0"));
+    json_set(hdrs, "User-Agent", json_string("Slermes-RoomLink/1.0"));
     if (extra && extra->type == JSON_OBJECT) {
         for (i = 0; i < json_object_size(extra); i++) {
             const char *k = json_object_get_key_at(extra, i);

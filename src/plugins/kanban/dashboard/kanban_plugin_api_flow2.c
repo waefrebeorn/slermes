@@ -1,7 +1,7 @@
 /* kanban_plugin_api_flow2.c — FLOW-core port of plugins/kanban/dashboard/plugin_api.py
  * (the Kanban dashboard backend API layer), SECOND WAVE.
  *
- * Complements src/hermes_cli/kanban_dashboard_flow.c, which claims 30 helpers.
+ * Complements src/slermes_cli/kanban_dashboard_flow.c, which claims 30 helpers.
  * This file ports ONLY the UNCLAIMED live features (the 78 REAL_GAP features in
  * live_parity_scan.json): 71 top-level defs + the 7 methods of _EventTail.
  *
@@ -37,7 +37,7 @@
 #include <stdbool.h>
 #include <stdarg.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* borrowed node -> owned copy (NULL models None) */
 #define COPY(v) ((v) ? json_copy(v) : json_null())
@@ -408,7 +408,7 @@ static json_t *kpa2_with_board_pinned(kpa2_io_t *io, json_t *in) {
     if (exit) return exit;
     return r;
 }
-/* _run_aux: pin board, lazy import hermes_cli.<module>, call <fn>(task_id,author). */
+/* _run_aux: pin board, lazy import slermes_cli.<module>, call <fn>(task_id,author). */
 /* PoP: kpa2_run_aux @ plugins/kanban/dashboard/plugin_api.py:_run_aux */
 static json_t *kpa2_run_aux(kpa2_io_t *io, json_t *in) {
     json_t *b = kpa2_call(io, "_resolve_board", "board", kpa2_get(in,"board"), NULL);
@@ -416,7 +416,7 @@ static json_t *kpa2_run_aux(kpa2_io_t *io, json_t *in) {
     char *board = kpa2_truthy(b) ? kpa2_pystr(b) : kpa2_strdup("default");
     json_t *enter = kpa2_call(io, "kanban_db.scoped_current_board", "board", kpa2_str(board), NULL);
     if (kpa2_raised(enter)) { json_free(b); free(board); return enter; }
-    char mod[256]; snprintf(mod,sizeof mod,"hermes_cli.%s", kpa2_s(in,"module",""));
+    char mod[256]; snprintf(mod,sizeof mod,"slermes_cli.%s", kpa2_s(in,"module",""));
     json_t *m = kpa2_call(io, "importlib.import_module", "module", kpa2_str(mod), NULL);
     json_t *r = NULL;
     if (kpa2_raised(m)) r = m;
@@ -868,7 +868,7 @@ static json_t *kpa2_specify_task_endpoint(kpa2_io_t *io, json_t *in) {
 /* PoP: kpa2_model_options @ plugins/kanban/dashboard/plugin_api.py:model_options */
 static json_t *kpa2_model_options(kpa2_io_t *io, json_t *in) {
     (void)in;
-    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("hermes_cli.inventory"),NULL);
+    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("slermes_cli.inventory"),NULL);
     if (kpa2_raised(m)) { json_free(m); json_t*o=json_object(); json_set(o,"providers",json_array()); return o; }
     json_free(m);
     json_t *p=kpa2_call(io,"build_models_payload",NULL);
@@ -891,7 +891,7 @@ static json_t *kpa2_model_options(kpa2_io_t *io, json_t *in) {
 static json_t *kpa2_resolve_project(kpa2_io_t *io, json_t *in) {
     const char *ref=kpa2_s(in,"ref",""); char *s=kpa2_strip(ref); bool empty=!s||!*s; free(s);
     if (empty) { json_t*a=json_array(); json_append(a,json_null());json_append(a,json_null());json_append(a,json_null()); return a; }
-    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("hermes_cli.projects_db"),NULL);
+    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("slermes_cli.projects_db"),NULL);
     if (kpa2_raised(m)) return m; json_free(m);
     json_t *p=kpa2_call(io,"pdb.get_project","ref",kpa2_str(ref),NULL);
     if (kpa2_raised(p)) return p;
@@ -903,7 +903,7 @@ static json_t *kpa2_resolve_project(kpa2_io_t *io, json_t *in) {
 /* PoP: kpa2_projects_by_id @ plugins/kanban/dashboard/plugin_api.py:_projects_by_id */
 static json_t *kpa2_projects_by_id(kpa2_io_t *io, json_t *in) {
     (void)in;
-    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("hermes_cli.projects_db"),NULL);
+    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("slermes_cli.projects_db"),NULL);
     if (kpa2_raised(m)) return json_object(); json_free(m);
     json_t *p=kpa2_call(io,"pdb.list_projects",NULL);
     if (kpa2_raised(p)) { json_free(p); return json_object(); }
@@ -1048,7 +1048,7 @@ static json_t *kpa2_list_active_workers(kpa2_io_t *io, json_t *in) {
 static json_t *kpa2_compute_task_diagnostics(kpa2_io_t *io, json_t *in) {
     json_t *ids=json_obj_get(in,"task_ids");
     if (ids&&ids->type==JSON_ARRAY&&ids->c.count==0) return json_object();
-    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("hermes_cli.config"),NULL);
+    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("slermes_cli.config"),NULL);
     if (kpa2_raised(m)) { json_free(m); return json_object(); }
     json_free(m);
     json_t *cfg=kpa2_call(io,"load_config",NULL); if(kpa2_raised(cfg)){json_free(cfg);return json_object();}
@@ -1066,7 +1066,7 @@ static json_t *kpa2_compute_task_diagnostics(kpa2_io_t *io, json_t *in) {
 /* PoP: kpa2_list_kanban_projects @ plugins/kanban/dashboard/plugin_api.py:list_kanban_projects */
 static json_t *kpa2_list_kanban_projects(kpa2_io_t *io, json_t *in) {
     (void)in;
-    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("hermes_cli.projects_db"),NULL);
+    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("slermes_cli.projects_db"),NULL);
     if (kpa2_raised(m)) return kpa2_http_exc(500,"failed to list projects"); json_free(m);
     json_t *p=kpa2_call(io,"pdb.list_projects",NULL);
     if (kpa2_raised(p)) { json_free(p); return kpa2_http_exc(500,"failed to list projects"); }
@@ -1134,7 +1134,7 @@ static json_t *kpa2_rename_board(kpa2_io_t *io, json_t *in) {
 /* PoP: kpa2_list_profile_roster @ plugins/kanban/dashboard/plugin_api.py:list_profile_roster */
 static json_t *kpa2_list_profile_roster(kpa2_io_t *io, json_t *in) {
     (void)in;
-    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("hermes_cli.profiles"),NULL);
+    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("slermes_cli.profiles"),NULL);
     if (kpa2_raised(m)) { json_t*o=json_object(); json_set(o,"profiles",json_array()); return o; }
     json_free(m);
     json_t *p=kpa2_call(io,"profiles_mod.list_profiles",NULL);
@@ -1143,7 +1143,7 @@ static json_t *kpa2_list_profile_roster(kpa2_io_t *io, json_t *in) {
 }
 /* PoP: kpa2_update_profile_description @ plugins/kanban/dashboard/plugin_api.py:update_profile_description */
 static json_t *kpa2_update_profile_description(kpa2_io_t *io, json_t *in) {
-    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("hermes_cli.profiles"),NULL);
+    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("slermes_cli.profiles"),NULL);
     if (kpa2_raised(m)) return kpa2_http_exc(500,"failed to update profile"); json_free(m);
     json_t *canon=kpa2_call(io,"profiles_mod.normalize_profile_name","name",kpa2_get(in,"profile_name"),NULL);
     if (kpa2_raised(canon)) return canon;
@@ -1158,7 +1158,7 @@ static json_t *kpa2_update_profile_description(kpa2_io_t *io, json_t *in) {
 }
 /* PoP: kpa2_auto_describe_profile @ plugins/kanban/dashboard/plugin_api.py:auto_describe_profile */
 static json_t *kpa2_auto_describe_profile(kpa2_io_t *io, json_t *in) {
-    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("hermes_cli.profile_describer"),NULL);
+    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("slermes_cli.profile_describer"),NULL);
     if (kpa2_raised(m)) return kpa2_http_exc(500,"describer crashed"); json_free(m);
     json_t *out=kpa2_call(io,"profile_describer.describe_profile","name",kpa2_get(in,"profile_name"),NULL);
     if (kpa2_raised(out)) return out;
@@ -1193,7 +1193,7 @@ static json_t *kpa2_get_orchestration_settings(kpa2_io_t *io, json_t *in) {
 }
 /* PoP: kpa2_set_orchestration_settings @ plugins/kanban/dashboard/plugin_api.py:set_orchestration_settings */
 static json_t *kpa2_set_orchestration_settings(kpa2_io_t *io, json_t *in) {
-    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("hermes_cli.config"),NULL);
+    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("slermes_cli.config"),NULL);
     if (kpa2_raised(m)) return kpa2_http_exc(500,"failed to load config"); json_free(m);
     json_t *cfg=kpa2_call(io,"load_config",NULL);
     if (kpa2_raised(cfg)) return kpa2_http_exc(500,"failed to load config");
@@ -1288,13 +1288,13 @@ static json_t *kpa2_run_transfer(kpa2_io_t *io, json_t *in) {
 }
 /* PoP: kpa2_export_board @ plugins/kanban/dashboard/plugin_api.py:export_board_endpoint */
 static json_t *kpa2_export_board(kpa2_io_t *io, json_t *in) {
-    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("hermes_cli.kanban_transfer"),NULL);
+    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("slermes_cli.kanban_transfer"),NULL);
     if (kpa2_raised(m)) return m; json_free(m);
     return kpa2_call(io,"_run_transfer","fn",kpa2_str("export_board"),"slug",kpa2_get(in,"slug"),NULL);
 }
 /* PoP: kpa2_import_board @ plugins/kanban/dashboard/plugin_api.py:import_board_endpoint */
 static json_t *kpa2_import_board(kpa2_io_t *io, json_t *in) {
-    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("hermes_cli.kanban_transfer"),NULL);
+    json_t *m=kpa2_call(io,"importlib.import_module","module",kpa2_str("slermes_cli.kanban_transfer"),NULL);
     if (kpa2_raised(m)) return m; json_free(m);
     char *a=kpa2_strip(kpa2_s(json_obj_get(in,"body"),"archive",""));
     if (!a||!*a) { free(a); return kpa2_http_exc(400,"archive path is required"); }

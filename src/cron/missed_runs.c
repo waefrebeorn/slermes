@@ -1,5 +1,5 @@
 /*
- * missed_runs.c -- faithful C11 port of upstream Hermes cron/missed_runs.py.
+ * missed_runs.c -- faithful C11 port of upstream Slermes cron/missed_runs.py.
  *
  * PoP: w6_missedruns_9b981e_job_catches_up @ cron/missed_runs.py:job_catches_up
  */

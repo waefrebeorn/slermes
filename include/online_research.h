@@ -1,5 +1,5 @@
 /*
- * online_research.h — Online Research Module for MoA (Hermes C/slermes)
+ * online_research.h — Online Research Module for MoA (Slermes C/slermes)
  * 
  * Provides web search capabilities for dynamic model selection and context enrichment.
  * - Multi-source web search (DuckDuckGo HTML, Brave API, Google CSE)
@@ -9,11 +9,11 @@
  * - Integration with MoA pipeline
  */
 
-#ifndef HERMES_ONLINE_RESEARCH_H
-#define HERMES_ONLINE_RESEARCH_H
+#ifndef SLERMES_ONLINE_RESEARCH_H
+#define SLERMES_ONLINE_RESEARCH_H
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include <time.h>
 
 /* ─── MoA Reference Model Type (needed for reordering) ────────────── */
@@ -111,4 +111,4 @@ bool online_research_session_active(void);
  */
 void moa_research_clear_expired_cache();
 
-#endif /* HERMES_ONLINE_RESEARCH_H */
+#endif /* SLERMES_ONLINE_RESEARCH_H */

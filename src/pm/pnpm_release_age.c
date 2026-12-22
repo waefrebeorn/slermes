@@ -10,7 +10,7 @@
  * The pnpm subprocess/YAML-rewrite functions are intentionally not gated here;
  * only the deterministic helpers are exported.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -80,7 +80,7 @@ json_t *w7_pnpmrelease_kept_versions(const char *entry, const json_t *locked) {
 
 /* A YAML plain scalar round-trips unless its first character is an indicator,
  * it contains ': ' or ' #', or it is implicitly typed by YAML. Mirrors
- * hermes_yaml.safe_load(f"- {value}") == [value]. */
+ * slermes_yaml.safe_load(f"- {value}") == [value]. */
 static int w7_yaml_needs_quote(const char *v) {
     if (!v || !*v) return 1;
     unsigned char c0 = (unsigned char)v[0];

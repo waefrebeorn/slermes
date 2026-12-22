@@ -1,5 +1,5 @@
 /*
- * hosted_room_driver.c - C11 port of upstream Hermes tui_gateway/hosted_room_driver.py.
+ * hosted_room_driver.c - C11 port of upstream Slermes tui_gateway/hosted_room_driver.py.
  *
  * Three differential gates share this one port file, partitioned by the pure
  * layer each one owns:
@@ -59,7 +59,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w28_hostedroom_3fa737_p1.h"
 #include "noc_w28_hostedroom_3fa737_p2.h"
 #include "noc_w28_hostedroom_3fa737_p3.h"

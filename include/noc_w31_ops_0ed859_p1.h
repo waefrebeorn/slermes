@@ -1,6 +1,6 @@
 /*
  * noc_w31_ops_0ed859_p1.h - C surface for the WEBHOOK PAYLOAD SHAPING partition
- * of upstream hermes_cli/web_routers/ops.py (gate w31_ops_0ed859_p1).
+ * of upstream slermes_cli/web_routers/ops.py (gate w31_ops_0ed859_p1).
  *
  * What a subscription record looks like once the dashboard lists it, and which
  * create-webhook bodies the route refuses before anything is written: the
@@ -17,7 +17,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,7 +1,7 @@
 #ifndef NOC_W16_CONTEXTDEF_BAF639_H
 #define NOC_W16_CONTEXTDEF_BAF639_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Faithful C11 port of upstream agent/context_default_record.py.
  * The profile home and the contextvar flag/outer state are injected explicitly. */

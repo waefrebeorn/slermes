@@ -1,6 +1,6 @@
 /*
  * provider.c -- real C11 port of the OpenAI-native web search provider in
- * upstream Hermes plugins/web/openai_native/provider.py.
+ * upstream Slermes plugins/web/openai_native/provider.py.
  *
  * PoP: w20_provider_8409e9_has_credentials @ plugins/web/openai_native/provider.py:has_codex_credentials
  * PoP: w20_provider_8409e9_search_unsupported @ plugins/web/openai_native/provider.py:OpenAINativeWebSearchProvider.search
@@ -10,7 +10,7 @@
  * The auth store arrives as the auth.json body: the probe is deliberately a
  * fast disk read upstream, so the port takes the bytes the read would return.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_provider_8409e9.h"
 

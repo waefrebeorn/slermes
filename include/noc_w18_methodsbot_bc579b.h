@@ -1,7 +1,7 @@
 #ifndef NOC_W18_METHODSBOT_BC579B_H
 #define NOC_W18_METHODSBOT_BC579B_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,5 +1,5 @@
 /*
- * webhook_coalesce.c -- real C11 port of the pure half of upstream Hermes
+ * webhook_coalesce.c -- real C11 port of the pure half of upstream Slermes
  *   gateway/platforms/webhook_coalesce.py.
  *
  * PoP: w20_webhookcoa_e2fcee_validate @ gateway/platforms/webhook_coalesce.py:validate_coalesce_config
@@ -13,7 +13,7 @@
  * adapter's render()/dispatch() callbacks stay upstream: render is the seam the
  * group key is built from, so the rendered string is an argument here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_webhookcoa_e2fcee.h"
 

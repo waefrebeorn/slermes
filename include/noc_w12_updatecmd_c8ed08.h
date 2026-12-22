@@ -1,9 +1,9 @@
 #ifndef NOC_W12_UPDATECMD_C8ED08_H
 #define NOC_W12_UPDATECMD_C8ED08_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* PoP port of hermes_cli/update_cmd_git.py (gate w12_updatecmd_c8ed08). */
+/* PoP port of slermes_cli/update_cmd_git.py (gate w12_updatecmd_c8ed08). */
 
 /* _is_fork(origin_url) -> bool. */
 json_t *w12_updatecmd_c8ed08_is_fork(const char *origin_url);

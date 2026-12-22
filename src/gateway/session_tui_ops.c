@@ -5,7 +5,7 @@
  * _wire_bytes = len(json.dumps(text, ensure_ascii=False).encode('utf-8','surrogatepass')) - 2
  * which is the byte count of the escaped string body (the two JSON quotes cancel the -2).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w9_sessiontui_48a0e5.h"
 #include <stdio.h>
 #include <stdlib.h>

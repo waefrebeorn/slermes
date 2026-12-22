@@ -5,7 +5,7 @@
  * All exported symbols carry the storlim_ prefix.
  */
 #include <stdint.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 /* Python _MAX_SAFE_MESSAGES = 20_000 */
 #define STORLIM_MAX_SAFE_MESSAGES 20000
 

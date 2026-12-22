@@ -1,7 +1,7 @@
 #ifndef NOC_W20_BINDINGAPI_EAEDD9_H
 #define NOC_W20_BINDINGAPI_EAEDD9_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

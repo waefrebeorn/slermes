@@ -1,6 +1,6 @@
 /*
  * noc_w24_foreignses_93c0f0.h - C surface for upstream
- * hermes_cli/foreign_sessions_browser.py (gate w24_foreignses_93c0f0).
+ * slermes_cli/foreign_sessions_browser.py (gate w24_foreignses_93c0f0).
  *
  * The desktop session importer's backend-local half. Scanning the disk, reading
  * and parsing a foreign log, and the persistence layer are seams; what is
@@ -12,7 +12,7 @@
 #define W24_FOREIGNSES_93C0F0_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

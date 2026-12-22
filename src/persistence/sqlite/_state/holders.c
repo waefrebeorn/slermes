@@ -4,7 +4,7 @@
  *
  * PoP: w34_holders_028cc0_looks_like_python_executable @ persistence/sqlite/_state/holders.py:_looks_like_python_executable
  * PoP: w34_holders_028cc0_python_execution_target @ persistence/sqlite/_state/holders.py:_python_execution_target
- * PoP: w34_holders_028cc0_looks_like_hermes @ persistence/sqlite/_state/holders.py:_looks_like_hermes
+ * PoP: w34_holders_028cc0_looks_like_slermes @ persistence/sqlite/_state/holders.py:_looks_like_slermes
  * PoP: w34_holders_028cc0_argv_flag_value @ persistence/sqlite/_state/holders.py:_argv_flag_value
  * PoP: w34_holders_028cc0_argv_env_home @ persistence/sqlite/_state/holders.py:_argv_env_home
  * PoP: w34_holders_028cc0_sqlite_family @ persistence/sqlite/_state/holders.py:_sqlite_family
@@ -18,7 +18,7 @@
  * PoP: w34_holders_028cc0_held_store_refusal @ persistence/sqlite/_state/holders.py:held_store_refusal
  *
  * Seams kept in the caller: the argv source (/proc/<pid>/cmdline, psutil,
- * Windows Restart Manager), the sqlite lock probe, hermes_constants'
+ * Windows Restart Manager), the sqlite lock probe, slermes_constants'
  * install-layout resolution (arrives here as install_root / our_profile),
  * profile_cli_selector(), the recovery-docs URL and the holder scan itself
  * (holders arrive as values).  Ported is what those values decide, byte for
@@ -40,12 +40,12 @@
 #define HS_WIN 0
 #endif
 
-/* _HERMES_EXECUTABLES / _HERMES_PYTHON_MODULES / _HERMES_PYTHON_SCRIPTS */
-static const char *const HS_EXECUTABLES[] = {"hermes", "slermes-agent", "hermes-acp"};
-static const char *const HS_MODULES[] = {"acp_adapter", "hermes_cli.main"};
-static const char *const HS_SCRIPTS[] = {"hermes_cli/main.py", "run_agent.py"};
+/* _SLERMES_EXECUTABLES / _SLERMES_PYTHON_MODULES / _SLERMES_PYTHON_SCRIPTS */
+static const char *const HS_EXECUTABLES[] = {"slermes", "slermes-agent", "slermes-acp"};
+static const char *const HS_MODULES[] = {"acp_adapter", "slermes_cli.main"};
+static const char *const HS_SCRIPTS[] = {"slermes_cli/main.py", "run_agent.py"};
 /* _HOME_FLAGS / _PROFILE_FLAGS / _STATE_DB_NAMES */
-static const char *const HS_HOME_FLAGS[] = {"--hermes-home"};
+static const char *const HS_HOME_FLAGS[] = {"--slermes-home"};
 static const char *const HS_PROFILE_FLAGS[] = {"--profile", "-p"};
 static const char *const HS_STATE_DB_NAMES[] = {"state.db", "state.db-wal", "state.db-shm"};
 
@@ -493,7 +493,7 @@ json_t *w34_holders_028cc0_python_execution_target(const json_t *argv) {
     return json_null();
 }
 
-int w34_holders_028cc0_looks_like_hermes(const json_t *argv) {
+int w34_holders_028cc0_looks_like_slermes(const json_t *argv) {
     const char *arg0;
     char *program, *normalized;
     json_t *target;
@@ -583,8 +583,8 @@ static char *hs_env_home(const json_t *argv) {
     int count = hs_argv_len(argv), index;
     for (index = count - 1; index >= 0; index--) {
         const char *token = hs_argv_at(argv, index);
-        if (token && hs_starts(token, "HERMES_HOME="))
-            return hs_dup(token + strlen("HERMES_HOME="));
+        if (token && hs_starts(token, "SLERMES_HOME="))
+            return hs_dup(token + strlen("SLERMES_HOME="));
     }
     return NULL;
 }
@@ -877,7 +877,7 @@ int w34_holders_028cc0_argv_scoped_to_other_home(const json_t *argv,
             continue; /* shared install root: neutral */
         if (index == 0 && !argv0_locates_home) continue;
         base = hs_basename(normalized);
-        if (strstr(normalized, "/.hermes") || hs_ends(normalized, "/.hermes")) {
+        if (strstr(normalized, "/.slermes") || hs_ends(normalized, "/.slermes")) {
             named = 1;
         } else if (base) {
             for (i = 0; i < (int)HS_COUNT(HS_STATE_DB_NAMES); i++)
@@ -1030,7 +1030,7 @@ json_t *w34_holders_028cc0_held_store_refusal(const char *db_path,
     }
 
     sb_init(&b);
-    sb_add(&b, "Refusing `hermes sessions ");
+    sb_add(&b, "Refusing `slermes sessions ");
     sb_add(&b, command ? command : "");
     sb_add(&b, "`: another process is using ");
     sb_add(&b, db_path ? db_path : "");
@@ -1056,7 +1056,7 @@ json_t *w34_holders_028cc0_held_store_refusal(const char *db_path,
     }
     sb_add(&b, "\nRewriting the database under a live writer is how every agent ends up refusing turns with the ");
     sb_add(&b, "retired state.db-wal error. Nothing is lost.");
-    sb_add(&b, "\nStop them first (`hermes ");
+    sb_add(&b, "\nStop them first (`slermes ");
     sb_add(&b, profile_arg ? profile_arg : "");
     sb_add(&b, "gateway stop`, quit the Desktop app, pause cron), then re-run.");
     if (force_hint && force_hint[0] != '\0') {

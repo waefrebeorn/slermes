@@ -1,5 +1,5 @@
 /*
- * route_entries.c — C home for upstream Hermes session_rules/route_entries.py.
+ * route_entries.c — C home for upstream Slermes session_rules/route_entries.py.
  *
  * PoP: w15_routeentri_26892c_sanitize_prompt_pin @ session_rules/route_entries.py:sanitize_prompt_pin
  * PoP: w15_routeentri_26892c_sanitize_model_override @ session_rules/route_entries.py:sanitize_model_override
@@ -12,7 +12,7 @@
  */
 #include "noc_w15_routeentri_26892c.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdarg.h>

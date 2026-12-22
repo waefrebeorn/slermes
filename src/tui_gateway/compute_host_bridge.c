@@ -26,7 +26,7 @@
  * PoP: w34_computehos_e233d0_ack_error @ tui_gateway/compute_host_bridge.py:_compute_host_ack_error
  * PoP: w34_computehos_e233d0_turn_frame @ tui_gateway/compute_host_bridge.py:_compute_host_turn_frame
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w34_computehos_e233d0.h"
 
 #include <stdio.h>
@@ -169,7 +169,7 @@ static json_t *jarray_or_empty(const json_t *v) {
 /* --- ported symbols ------------------------------------------------------- */
 
 int w34_computehos_e233d0_turn_isolation_enabled(const json_t *cfg, int child_env_is_1) {
-    /* HERMES_COMPUTE_HOST_CHILD == "1" is the env seam: the child never isolates. */
+    /* SLERMES_COMPUTE_HOST_CHILD == "1" is the env seam: the child never isolates. */
     if (child_env_is_1) return 0;
     /* A falsy cfg means a config.yaml read (seam): no config -> not isolated. */
     if (!py_truthy(cfg) || cfg->type != JSON_OBJECT) return 0;

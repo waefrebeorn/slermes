@@ -8,7 +8,7 @@
  * them; they are wired into build/objects.mk and actually linked.
  */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdbool.h>

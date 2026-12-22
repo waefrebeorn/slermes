@@ -1,9 +1,9 @@
 #ifndef NOC_W18_PROCESSREG_E1509D_H
 #define NOC_W18_PROCESSREG_E1509D_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes tools/process_registry_access.py.
+/* C home for upstream Slermes tools/process_registry_access.py.
  * `owns_table` is a JSON array of [a, b] pairs for which _owns_result(a,b) is true. */
 int     w18_processreg_e1509d_session_action_allowed(const char *owner_task_id,
             const char *sess_task_id, const char *sess_session_key,

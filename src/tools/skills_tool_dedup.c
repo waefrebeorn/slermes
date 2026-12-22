@@ -1,5 +1,5 @@
 /*
- * skills_tool_dedup.c -- faithful C11 port of upstream Hermes
+ * skills_tool_dedup.c -- faithful C11 port of upstream Slermes
  * tools/skills_tool_dedup.py (gate w10_skillstool_52fa6b).
  *
  * PoP: w10_skillstool_52fa6b_dedup_skill_view    @ tools/skills_tool_dedup.py:dedup_skill_view

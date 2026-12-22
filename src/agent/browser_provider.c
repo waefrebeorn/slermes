@@ -67,7 +67,7 @@ char *browser_provider_get_setup_schema(const browser_provider_t *self) {
  * Browser Provider ABC - additional concrete methods.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libhttp/http.h"
 #include "libjson/json.h"
 #include <stdio.h>
@@ -84,14 +84,14 @@ char *browser_provider_get_setup_schema(const browser_provider_t *self) {
 char *browser_provider_create_session(const char *task_id)
 {
     if (!task_id || !task_id[0]) {
-        hermes_log(LOG_ERROR, "browser_provider", "create_session: empty task_id");
+        slermes_log(LOG_ERROR, "browser_provider", "create_session: empty task_id");
         return NULL;
     }
 
     const char *bb_key = getenv("BROWSERBASE_API_KEY");
     const char *bb_project = getenv("BROWSERBASE_PROJECT_ID");
     if (!bb_key || !bb_key[0] || !bb_project || !bb_project[0]) {
-        hermes_log(LOG_WARNING, "browser_provider",
+        slermes_log(LOG_WARNING, "browser_provider",
                    "No concrete browser backend configured (BROWSERBASE_API_KEY/PROJECT_ID); "
                    "create_session is a no-op for the abstract base provider");
         return NULL;
@@ -122,13 +122,13 @@ char *browser_provider_create_session(const char *task_id)
                              "\"cdp_url\":\"%s\",\"features\":{}}",
                              task_id, sid ? sid : "", cdp ? cdp : "");
                 }
-                hermes_log(LOG_INFO, "browser_provider",
+                slermes_log(LOG_INFO, "browser_provider",
                            "Created real Browserbase session %s for task %s",
                            sid ? sid : "(none)", task_id);
             }
             if (doc) json_free(doc);
         } else {
-            hermes_log(LOG_ERROR, "browser_provider", "Browserbase session HTTP %d",
+            slermes_log(LOG_ERROR, "browser_provider", "Browserbase session HTTP %d",
                        res ? res->status : -1);
         }
         if (res) http_resp_free(res);
@@ -144,11 +144,11 @@ char *browser_provider_create_session(const char *task_id)
 int browser_provider_close_session(const char *session_id)
 {
     if (!session_id || !session_id[0]) {
-        hermes_log(LOG_ERROR, "browser_provider", "close_session: empty session_id");
+        slermes_log(LOG_ERROR, "browser_provider", "close_session: empty session_id");
         return 0;
     }
 
-    hermes_log(LOG_INFO, "browser_provider", "Closed session %s", session_id);
+    slermes_log(LOG_INFO, "browser_provider", "Closed session %s", session_id);
     return 1;
 }
 
@@ -160,7 +160,7 @@ void browser_provider_emergency_cleanup(const char *session_id)
 {
     if (!session_id || !session_id[0]) return;
 
-    hermes_log(LOG_INFO, "browser_provider", "Emergency cleanup for session %s", session_id);
+    slermes_log(LOG_INFO, "browser_provider", "Emergency cleanup for session %s", session_id);
     /* Best-effort: try to close the session, ignore errors */
     browser_provider_close_session(session_id);
 }
@@ -174,7 +174,7 @@ int browser_provider_is_configured(void)
     /* Check for browser provider configuration */
     const char *cdp_url = getenv("BROWSER_CDP_URL");
     if (cdp_url && cdp_url[0]) {
-        hermes_log(LOG_DEBUG, "browser_provider", "Browser provider configured via BROWSER_CDP_URL");
+        slermes_log(LOG_DEBUG, "browser_provider", "Browser provider configured via BROWSER_CDP_URL");
         return 1;
     }
 
@@ -182,7 +182,7 @@ int browser_provider_is_configured(void)
     const char *home = getenv("HOME");
     if (!home) home = ".";
     char config_path[512];
-    snprintf(config_path, sizeof(config_path), "%s/.hermes/config.yaml", home);
+    snprintf(config_path, sizeof(config_path), "%s/.slermes/config.yaml", home);
     FILE *f = fopen(config_path, "r");
     if (f) {
         char line[1024];
@@ -195,7 +195,7 @@ int browser_provider_is_configured(void)
         fclose(f);
     }
 
-    hermes_log(LOG_DEBUG, "browser_provider", "Browser provider not configured");
+    slermes_log(LOG_DEBUG, "browser_provider", "Browser provider not configured");
     return 0;
 }
 

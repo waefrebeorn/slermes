@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w18_clichattu_3f16f7_chat_resolve_interrupt @ hermes_cli/cli_chat_turn_mixin.py:CLIChatTurnMixin._chat_resolve_interrupt
+/* PoP: w18_clichattu_3f16f7_chat_resolve_interrupt @ slermes_cli/cli_chat_turn_mixin.py:CLIChatTurnMixin._chat_resolve_interrupt
  * Returns a NEW json_t* array [pending_message, show_marker] matching the
  * method's return value.  `result` is turn.result (JSON object or null);
  * `interrupt_msg`/`response` are injected strings; `thread_alive` and

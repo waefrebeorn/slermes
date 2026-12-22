@@ -1,9 +1,9 @@
 /*
- * search_policy.c — real C port of upstream Hermes agent/search_policy.py constant tables.
+ * search_policy.c — real C port of upstream Slermes agent/search_policy.py constant tables.
  * PoP: cn_66abc92c44_constants @ agent/search_policy.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_66abc92c44.h"
 
 json_t *cn_66abc92c44_constants(void) {

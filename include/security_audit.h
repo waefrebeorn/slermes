@@ -1,5 +1,5 @@
-#ifndef HERMES_SECURITY_AUDIT_H
-#define HERMES_SECURITY_AUDIT_H
+#ifndef SLERMES_SECURITY_AUDIT_H
+#define SLERMES_SECURITY_AUDIT_H
 
 #include "json.h"
 
@@ -14,4 +14,4 @@ json_t *security_osv_fixed_versions(const json_t *record);
 }
 #endif
 
-#endif /* HERMES_SECURITY_AUDIT_H */
+#endif /* SLERMES_SECURITY_AUDIT_H */

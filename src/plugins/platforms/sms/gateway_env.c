@@ -13,7 +13,7 @@
  * PoP: w22_gatewayenv_8633ba_cred_active @ plugins/platforms/sms/gateway_env.py:ENV_OVERRIDES
  * PoP: w22_gatewayenv_8633ba_api_key @ plugins/platforms/sms/gateway_env.py:_api_key
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_gatewayenv_8633ba.h"
 
 #include <stddef.h>

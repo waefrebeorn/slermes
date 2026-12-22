@@ -85,7 +85,7 @@
  *   sessions_items          list(_sessions.items()) -> [[key, record], ...]
  *   err                     _err(rid, code, msg)
  *   ok                      _ok(rid, payload)
- *   load_config             hermes_cli.config.load_config()
+ *   load_config             slermes_cli.config.load_config()
  *   emit                    _emit(event, "", payload)
  *   logger_debug            logger.debug(fmt, *args) -> {"msg": fmt % args}
  *   logger_warning          logger.warning(fmt, *args) -> {"msg": fmt % args}
@@ -124,7 +124,7 @@
  *   kinds (SystemExit, KeyboardInterrupt, GeneratorExit, CancelledError) PASS
  *   THROUGH every except-Exception site. Raise-spec messages ARE str(exc):
  *   KeyError specs carry repr(key) (single-arg KeyError str()).
- * - BillingError is a synthetic Exception subclass (hermes_cli.nous_billing);
+ * - BillingError is a synthetic Exception subclass (slermes_cli.nous_billing);
  *   _billing_call catches exactly that kind name (subclass raises outside the
  *   fixture domain).
  * - Doubles: scripted dicts become SimpleNamespaces. Attribute reads on a
@@ -172,7 +172,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>

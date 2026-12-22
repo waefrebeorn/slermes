@@ -1,5 +1,5 @@
 /*
- * port_cli_process_dock.h — pure helpers from hermes_cli/cli_process_dock.py.
+ * port_cli_process_dock.h — pure helpers from slermes_cli/cli_process_dock.py.
  * The process registry IO (process_rows/process_tail) and locale-rendered
  * process_activity stay unported.
  */

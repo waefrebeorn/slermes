@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: gateway_hosted_room_peer_u_b64encode @ gateway/hosted_room_peer.py:_b64encode */
 /* base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii") over the input's

@@ -1,9 +1,9 @@
 /* main_cli_flow3.c — FLOW port of the FINAL UNCLAIMED remainder of
- * hermes_cli/main.py (after port_main_cli_flow.c / main_cli_flow2.c /
+ * slermes_cli/main.py (after port_main_cli_flow.c / main_cli_flow2.c /
  * main_u_* / mn_* / main_gaps / main_helpers claims; PoP-grep verified).
  *
  * Six targets (the quarry main.py was refactored — subcommand handlers moved
- * to hermes_cli/subcommands/*; what remains unclaimed here):
+ * to slermes_cli/subcommands/*; what remains unclaimed here):
  *   - _build_cli_parser : the full argparse registration tree (ORDER is the
  *     contract; ~60 builder seams + LSP try/except + kanban/project
  *     set_defaults + claimed _register_plugin_cli_commands seamed).
@@ -18,7 +18,7 @@
  * ALL collaborator I/O (claimed siblings, foreign-module imports, os/sys
  * reads, print, logger, path methods, builder registrations) rides the
  * injected universal seam mc3_call; the harness scripts results and records
- * the ordered trace the oracle diffs against LIVE hermes_cli/main.py under
+ * the ordered trace the oracle diffs against LIVE slermes_cli/main.py under
  * the same scripts. main -> _build_cli_parser is REAL internal composition.
  *
  * Representation contract (shared with tests/oracle_main_cli_flow3.py):
@@ -43,7 +43,7 @@
  *   - in-function import failures ride env.import_fails (array of module
  *     names): the import raises ModuleNotFoundError("import of <name>
  *     halted; None in sys.modules") — the py3.14 sys.modules-None message.
- *     env._stdio_repaired models `from hermes_cli import _stdio_repaired`.
+ *     env._stdio_repaired models `from slermes_cli import _stdio_repaired`.
  *   - fixture domain: ASCII operands; home is a normalized absolute POSIX
  *     path (no trailing slash / dot components); path.rglob scripts are
  *     lists (next(iter(list), None) models the first match); import_module
@@ -57,7 +57,7 @@
  * libjson-only (default oracle deps suffice). Self-contained: the harness
  * #includes "cli/main_cli_flow3.c". mc3_ prefix (mc2_ is flow2, mcl_ flow1).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -413,15 +413,15 @@ static bool mc3_rc_nonzero_int(const json_t *rc) {
 
 /* ── nested closures of _start_chat_background_prefetch ──────────────────── */
 
-/* PoP: mc3_skills_dir_is_unseeded @ hermes_cli/main.py:_skills_dir_is_unseeded */
+/* PoP: mc3_skills_dir_is_unseeded @ slermes_cli/main.py:_skills_dir_is_unseeded */
 static json_t *mc3_skills_dir_is_unseeded(mc3_ctx *ctx, json_t *in) {
     (void)in;
     json_t *home = NULL;
     json_t *r = NULL;
     bool result = false;
-    /* try: from hermes_cli.config import get_hermes_home */
-    if (mc3_import_gate(ctx, "hermes_cli.config")) goto suppress;
-    home = mc3_call(ctx, "get_hermes_home", json_object());
+    /* try: from slermes_cli.config import get_slermes_home */
+    if (mc3_import_gate(ctx, "slermes_cli.config")) goto suppress;
+    home = mc3_call(ctx, "get_slermes_home", json_object());
     if (mc3_exc_pending(ctx)) goto suppress;
     /* Path(home): non-str raises TypeError (swallowed) — domain home is str */
     if (!mc3_is_str(home)) goto suppress;
@@ -461,7 +461,7 @@ done:
     return json_bool(result);
 }
 
-/* PoP: mc3_skills_sync_bg @ hermes_cli/main.py:_skills_sync_bg */
+/* PoP: mc3_skills_sync_bg @ slermes_cli/main.py:_skills_sync_bg */
 static json_t *mc3_skills_sync_bg(mc3_ctx *ctx, json_t *in) {
     (void)in;
     /* try: _sync_bundled_skills_for_startup() */
@@ -477,7 +477,7 @@ static json_t *mc3_skills_sync_bg(mc3_ctx *ctx, json_t *in) {
 
 /* ── nested closure of _forward_command ──────────────────────────────────── */
 
-/* PoP: mc3_forward_cmd @ hermes_cli/main.py:_cmd */
+/* PoP: mc3_forward_cmd @ slermes_cli/main.py:_cmd */
 static json_t *mc3_forward_cmd(mc3_ctx *ctx, json_t *in) {
     const char *module = json_get_str(in, "module", "");
     const char *attr = json_get_str(in, "attr", "");
@@ -503,12 +503,12 @@ static json_t *mc3_forward_cmd(mc3_ctx *ctx, json_t *in) {
 
 /* ── nested closure of cmd_update ────────────────────────────────────────── */
 
-/* PoP: mc3_custody_refusal @ hermes_cli/main.py:_custody_refusal */
+/* PoP: mc3_custody_refusal @ slermes_cli/main.py:_custody_refusal */
 static json_t *mc3_custody_refusal(mc3_ctx *ctx, json_t *in) {
     (void)in;
-    /* custody = sys.modules.get("hermes_cli.update_custody") */
+    /* custody = sys.modules.get("slermes_cli.update_custody") */
     json_t *a = json_object();
-    mc3_arg_str(a, "name", "hermes_cli.update_custody");
+    mc3_arg_str(a, "name", "slermes_cli.update_custody");
     json_t *custody = mc3_call(ctx, "sys.modules.get", a);
     if (mc3_exc_pending(ctx)) { json_free(custody); return NULL; }
     /* return custody.refusal_notice() if custody is not None else None */
@@ -581,12 +581,12 @@ suppress:
     return -1;  /* BaseException propagates */
 }
 
-/* PoP: mc3_build_cli_parser @ hermes_cli/main.py:_build_cli_parser */
+/* PoP: mc3_build_cli_parser @ slermes_cli/main.py:_build_cli_parser */
 static json_t *mc3_build_cli_parser(mc3_ctx *ctx, json_t *in) {
     (void)in;
     json_t *btl = NULL;
-    /* from hermes_cli._parser import build_top_level_parser */
-    if (mc3_import_gate(ctx, "hermes_cli._parser")) return NULL;
+    /* from slermes_cli._parser import build_top_level_parser */
+    if (mc3_import_gate(ctx, "slermes_cli._parser")) return NULL;
     btl = mc3_call(ctx, "build_top_level_parser", json_object());
     if (mc3_exc_pending(ctx)) { json_free(btl); return NULL; }
     /* parser, subparsers, chat_parser = build_top_level_parser() */
@@ -608,7 +608,7 @@ static json_t *mc3_build_cli_parser(mc3_ctx *ctx, json_t *in) {
     json_t *chat = mc3_t2(btl);       /* borrowed */
     /* chat_parser.set_defaults(func=cmd_chat) */
     if (mc3_set_defaults(ctx, chat, "cmd_chat") < 0) goto fail;
-    /* registration ORDER is the hermes --help order — keep it stable. */
+    /* registration ORDER is the slermes --help order — keep it stable. */
     if (mc3_builder1(ctx, "build_model_parser", sp, "cmd_model", "cmd_model") < 0) goto fail;
     if (mc3_builder0(ctx, "build_moa_parser", sp) < 0) goto fail;
     if (mc3_builder0(ctx, "build_fallback_parser", sp) < 0) goto fail;
@@ -629,8 +629,8 @@ static json_t *mc3_build_cli_parser(mc3_ctx *ctx, json_t *in) {
     if (mc3_builder1(ctx, "build_whatsapp_parser", sp, "cmd_whatsapp", "cmd_whatsapp") < 0) goto fail;
     if (mc3_builder1(ctx, "build_whatsapp_cloud_parser", sp, "cmd_whatsapp_cloud", "cmd_whatsapp_cloud") < 0) goto fail;
     if (mc3_builder1(ctx, "build_slack_parser", sp, "cmd_slack", "cmd_slack") < 0) goto fail;
-    /* from hermes_cli.send_cmd import register_send_subparser */
-    if (mc3_import_gate(ctx, "hermes_cli.send_cmd")) goto fail;
+    /* from slermes_cli.send_cmd import register_send_subparser */
+    if (mc3_import_gate(ctx, "slermes_cli.send_cmd")) goto fail;
     if (mc3_builder0(ctx, "register_send_subparser", sp) < 0) goto fail;
     if (mc3_builder1(ctx, "build_login_parser", sp, "cmd_login", "cmd_login") < 0) goto fail;
     if (mc3_builder1(ctx, "build_logout_parser", sp, "cmd_logout", "cmd_logout") < 0) goto fail;
@@ -639,14 +639,14 @@ static json_t *mc3_build_cli_parser(mc3_ctx *ctx, json_t *in) {
     if (mc3_builder0(ctx, "build_pause_parser", sp) < 0) goto fail;
     if (mc3_builder1(ctx, "build_cron_parser", sp, "cmd_cron", "cmd_cron") < 0) goto fail;
     if (mc3_builder1(ctx, "build_webhook_parser", sp, "cmd_webhook", "cmd_webhook") < 0) goto fail;
-    /* from hermes_cli.subcommands.peer import build_peer_parser */
-    if (mc3_import_gate(ctx, "hermes_cli.subcommands.peer")) goto fail;
+    /* from slermes_cli.subcommands.peer import build_peer_parser */
+    if (mc3_import_gate(ctx, "slermes_cli.subcommands.peer")) goto fail;
     if (mc3_builder0(ctx, "build_peer_parser", sp) < 0) goto fail;
-    /* from hermes_cli.portal_cli import add_parser as _add_portal_parser */
-    if (mc3_import_gate(ctx, "hermes_cli.portal_cli")) goto fail;
+    /* from slermes_cli.portal_cli import add_parser as _add_portal_parser */
+    if (mc3_import_gate(ctx, "slermes_cli.portal_cli")) goto fail;
     if (mc3_builder0(ctx, "portal.add_parser", sp) < 0) goto fail;
-    /* from hermes_cli.kanban import build_parser as _build_kanban_parser */
-    if (mc3_import_gate(ctx, "hermes_cli.kanban")) goto fail;
+    /* from slermes_cli.kanban import build_parser as _build_kanban_parser */
+    if (mc3_import_gate(ctx, "slermes_cli.kanban")) goto fail;
     {
         json_t *a = json_object(); mc3_arg(a, "subparsers", sp);
         json_t *kp = mc3_call(ctx, "kanban.build_parser", a);
@@ -655,8 +655,8 @@ static json_t *mc3_build_cli_parser(mc3_ctx *ctx, json_t *in) {
         json_free(kp);
         if (sd < 0) goto fail;
     }
-    /* from hermes_cli.projects_cmd import build_parser as _build_project_parser */
-    if (mc3_import_gate(ctx, "hermes_cli.projects_cmd")) goto fail;
+    /* from slermes_cli.projects_cmd import build_parser as _build_project_parser */
+    if (mc3_import_gate(ctx, "slermes_cli.projects_cmd")) goto fail;
     {
         json_t *a = json_object(); mc3_arg(a, "subparsers", sp);
         json_t *pp = mc3_call(ctx, "projects.build_parser", a);
@@ -741,7 +741,7 @@ fail:
 
 /* ── main: the entry-point decision sequence ─────────────────────────────── */
 
-/* PoP: mc3_main @ hermes_cli/main.py:main */
+/* PoP: mc3_main @ slermes_cli/main.py:main */
 static json_t *mc3_main(mc3_ctx *ctx, json_t *in) {
     (void)in;
     json_t *pair = NULL;   /* owned: _build_cli_parser result */
@@ -750,7 +750,7 @@ static json_t *mc3_main(mc3_ctx *ctx, json_t *in) {
     json_t *r = NULL;
     json_t *a = NULL;
 
-    /* sys.argv[1:] from env.argv (live SysDouble.argv = ["hermes"] + argv) */
+    /* sys.argv[1:] from env.argv (live SysDouble.argv = ["slermes"] + argv) */
     argv = json_array();
     {
         json_t *av = mc3_get(ctx->env, "argv");
@@ -767,8 +767,8 @@ static json_t *mc3_main(mc3_ctx *ctx, json_t *in) {
     r = mc3_call(ctx, "_advertise_agent_env", json_object()); json_free(r);
     if (mc3_exc_pending(ctx)) goto done;
 
-    /* try: from hermes_cli.stdio import configure_windows_stdio; call() */
-    if (mc3_import_gate(ctx, "hermes_cli.stdio")) goto stdio_suppress;
+    /* try: from slermes_cli.stdio import configure_windows_stdio; call() */
+    if (mc3_import_gate(ctx, "slermes_cli.stdio")) goto stdio_suppress;
     r = mc3_call(ctx, "configure_windows_stdio", json_object()); json_free(r);
     if (mc3_exc_pending(ctx)) goto stdio_suppress;
     goto stdio_done;
@@ -777,7 +777,7 @@ stdio_suppress:
     else goto done;
 stdio_done:
 
-    /* from hermes_cli import _stdio_repaired; if _stdio_repaired: setdefault x2 */
+    /* from slermes_cli import _stdio_repaired; if _stdio_repaired: setdefault x2 */
     if (json_get_bool(ctx->env, "_stdio_repaired", false)) {
         a = json_object(); mc3_arg_str(a, "name", "PYTHONUTF8"); mc3_arg_str(a, "value", "1");
         r = mc3_call(ctx, "os.environ.setdefault", a); json_free(r);
@@ -812,7 +812,7 @@ stdio_done:
         bool not_update = !mc3_str_eq(mc3_jstr(fp), "update");
         json_free(fp);
         if (not_update) {
-            if (mc3_import_gate(ctx, "hermes_cli.boot_bootstrap")) goto done;
+            if (mc3_import_gate(ctx, "slermes_cli.boot_bootstrap")) goto done;
             if (mc3_import_gate(ctx, "pm.paths")) goto done;
             json_t *root = mc3_call(ctx, "install_root", json_object());
             if (mc3_exc_pending(ctx)) { json_free(root); goto done; }
@@ -825,7 +825,7 @@ stdio_done:
 
     /* try: problem = check_runtime(install_root()); if problem: print(warn)
      * except Exception: logging.getLogger(__name__).debug(..., exc_info=True) */
-    if (mc3_import_gate(ctx, "hermes_cli.venv_sync")) goto pm_suppress;
+    if (mc3_import_gate(ctx, "slermes_cli.venv_sync")) goto pm_suppress;
     if (mc3_import_gate(ctx, "pm.paths")) goto pm_suppress;
     {
         json_t *root = mc3_call(ctx, "install_root", json_object());
@@ -884,14 +884,14 @@ pm_done:
     json_t *parser = mc3_t0(pair);   /* borrowed */
     json_t *sp = mc3_t1(pair);       /* borrowed */
 
-    /* from hermes_cli.config import get_container_exec_info */
-    if (mc3_import_gate(ctx, "hermes_cli.config")) goto done;
+    /* from slermes_cli.config import get_container_exec_info */
+    if (mc3_import_gate(ctx, "slermes_cli.config")) goto done;
     {
         json_t *ci = mc3_call(ctx, "get_container_exec_info", json_object());
         if (mc3_exc_pending(ctx)) { json_free(ci); goto done; }
         if (mc3_truthy(ci)) {
             /* exec_in_container(container_info, sys.argv[1:]); sys.exit(1) */
-            if (mc3_import_gate(ctx, "hermes_cli.main_container")) { json_free(ci); goto done; }
+            if (mc3_import_gate(ctx, "slermes_cli.main_container")) { json_free(ci); goto done; }
             a = json_object(); mc3_arg(a, "info", ci); mc3_arg(a, "argv", argv);
             r = mc3_call(ctx, "exec_in_container", a); json_free(r);
             json_free(ci);
@@ -927,9 +927,9 @@ pm_done:
         }
     }
 
-    /* if getattr(args, "yolo", False): os.environ["HERMES_YOLO_MODE"] = "1" */
+    /* if getattr(args, "yolo", False): os.environ["SLERMES_YOLO_MODE"] = "1" */
     if (mc3_truthy(mc3_get_def(args, "yolo", NULL))) {
-        a = json_object(); mc3_arg_str(a, "key", "HERMES_YOLO_MODE"); mc3_arg_str(a, "value", "1");
+        a = json_object(); mc3_arg_str(a, "key", "SLERMES_YOLO_MODE"); mc3_arg_str(a, "value", "1");
         r = mc3_call(ctx, "os.environ.set", a); json_free(r);
         if (mc3_exc_pending(ctx)) goto done;
     }
@@ -948,7 +948,7 @@ pm_done:
 
     /* from ...shared_metrics_disabled import set_process_surface;
      * set_process_surface(args.command) */
-    if (mc3_import_gate(ctx, "hermes_cli.observability.shared_metrics_disabled")) goto done;
+    if (mc3_import_gate(ctx, "slermes_cli.observability.shared_metrics_disabled")) goto done;
     json_t *command = mc3_ns_get(ctx, args, "command");
     if (mc3_exc_pending(ctx)) goto done;
     a = json_object(); mc3_arg(a, "surface", command);

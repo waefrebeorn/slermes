@@ -1,4 +1,4 @@
-/* port_runtime_provider_flow.h — FLOW-core port of hermes_cli/runtime_provider.py.
+/* port_runtime_provider_flow.h — FLOW-core port of slermes_cli/runtime_provider.py.
  *
  * Mission: match the program's FLOW (provider detection/selection decision
  * chains, env/config resolution ordering, fallback branches, error paths) of
@@ -21,23 +21,23 @@
  * KeyboardInterrupt / GeneratorExit — those propagate, matching Python).
  *
  * Live counterpart of each seam name:
- *   auth.resolve_provider              hermes_cli.auth.resolve_provider(name)
- *   PROVIDER_REGISTRY.get              hermes_cli.auth.PROVIDER_REGISTRY.get(key)
- *   _models.normalize_provider         hermes_cli.models.normalize_provider(p)
- *   _models.azure_foundry_model_api_mode  hermes_cli.models.azure_foundry_model_api_mode(m)
- *   get_provider                       hermes_cli.providers.get_provider(p, allow_network=False)
+ *   auth.resolve_provider              slermes_cli.auth.resolve_provider(name)
+ *   PROVIDER_REGISTRY.get              slermes_cli.auth.PROVIDER_REGISTRY.get(key)
+ *   _models.normalize_provider         slermes_cli.models.normalize_provider(p)
+ *   _models.azure_foundry_model_api_mode  slermes_cli.models.azure_foundry_model_api_mode(m)
+ *   get_provider                       slermes_cli.providers.get_provider(p, allow_network=False)
  *   base_url_path                      utils.base_url_path(url)
  *   base_url_host_matches              utils.base_url_host_matches(url, host)
  *   base_url_hostname                  utils.base_url_hostname(url)
- *   is_actual_route                    hermes_cli.providers.is_actual_route(provider, base_url)
- *   normalize_actual_base_url          hermes_cli.auth.normalize_actual_base_url(base_url)
+ *   is_actual_route                    slermes_cli.providers.is_actual_route(provider, base_url)
+ *   normalize_actual_base_url          slermes_cli.auth.normalize_actual_base_url(base_url)
  *   get_secret_str                     agent.secret_scope.get_secret_str(name, default)
  *   _host_derived_api_key              module sibling (already ported elsewhere; seam here)
  *   env_int                            utils.env_int(name, default)
- *   _agent_key_is_usable               hermes_cli.auth._agent_key_is_usable(state, min_ttl)
+ *   _agent_key_is_usable               slermes_cli.auth._agent_key_is_usable(state, min_ttl)
  *   pool.try_refresh_current           CredentialPool.try_refresh_current()
  *   load_config                        module load_config() (config I/O)
- *   _config_mod.is_provider_enabled    hermes_cli.config.is_provider_enabled(block)
+ *   _config_mod.is_provider_enabled    slermes_cli.config.is_provider_enabled(block)
  *   _get_model_config                  module sibling (already ported elsewhere; seam here)
  *   _resolve_openrouter_runtime        runtime_provider_backends._resolve_openrouter_runtime(**kw)
  *   _resolve_azure_foundry_runtime     runtime_provider_backends._resolve_azure_foundry_runtime(**kw)
@@ -82,7 +82,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

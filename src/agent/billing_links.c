@@ -10,7 +10,7 @@
  *   - build_billing_block(provider, base_url, model, message)
  *
  * Reuse (no reimplementation):
- *   - url_host_matches()            (include/hermes_url_safety.h)
+ *   - url_host_matches()            (include/slermes_url_safety.h)
  *   - libjson (json_t, json_object, json_set, json_dumps)
  *
  * NOTE: is_nous_inference_route() in src/agent/conversation_loop.c is deliberately NOT reused --
@@ -23,8 +23,8 @@
 
 #include "billing_links.h"
 #include <stddef.h>              /* size_t, needed before project headers */
-#include "hermes_url_safety.h"   /* url_host_matches */
-#include "hermes_json.h"         /* libjson: json_t, json_object, json_set, json_dumps */
+#include "slermes_url_safety.h"   /* url_host_matches */
+#include "slermes_json.h"         /* libjson: json_t, json_object, json_set, json_dumps */
 
 #include <stdlib.h>
 #include <string.h>
@@ -121,7 +121,7 @@ struct billing_block {
  * the in-app flow). Nous_portal_billing_url is not yet ported, so we fall back
  * to the canonical portal URL exactly as the Python try/except does. */
 static const char *nous_billing_url(void) {
-    /* In Python this delegates to hermes_cli.nous_account.nous_portal_billing_url(None)
+    /* In Python this delegates to slermes_cli.nous_account.nous_portal_billing_url(None)
      * and falls back to the literal on any exception. The C port reuses the same
      * fallback literal; the in-app flow is preferred by surfaces anyway. */
     return "https://portal.nousresearch.com/billing";

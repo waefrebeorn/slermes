@@ -30,7 +30,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── small JSON helpers ────────────────────────────────────────────────── */
 static json_t *ve2_null(void) { return json_null(); }
@@ -715,7 +715,7 @@ static bool ve2_is_temp_script_path(ve2_ctx *c, const char *token, const char *r
         return false;
     }
     const char *name = ve2_sval(nm, "");
-    bool pref = strncmp(name, "hermes-verify-", 14) == 0 || strncmp(name, "hermes-ad-hoc-", 14) == 0;
+    bool pref = strncmp(name, "slermes-verify-", 14) == 0 || strncmp(name, "slermes-ad-hoc-", 14) == 0;
     if (nm) json_free(nm);
     if (!pref) return false;
     json_t *td = ve2_call(c, "tempfile.gettempdir", ve2_args());
@@ -945,7 +945,7 @@ static json_t *ve2_record_verify_run(ve2_ctx *c, const char *root, const char *s
     const char *sum = ve2_sval(sa, "");
     json_t *ev = ve2_obj();
     json_set(ev, "command", ve2_js(command));
-    json_set(ev, "canonical_command", ve2_js("hermes verify"));
+    json_set(ev, "canonical_command", ve2_js("slermes verify"));
     json_set(ev, "kind", ve2_js("verify"));
     json_set(ev, "scope", ve2_js(scope && (strcmp(scope, "full") == 0 || strcmp(scope, "targeted") == 0) ? scope : "full"));
     json_set(ev, "status", ve2_js(ok ? "passed" : "failed"));

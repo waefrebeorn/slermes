@@ -2,11 +2,11 @@
  * nous_rate_guard.c — Cross-session rate limit guard for Nous Portal.
  * Port of Python agent/nous_rate_guard.py (325 lines).
  *
- * Writes/reads a shared JSON file (~/.hermes/rate_limits/nous.json)
+ * Writes/reads a shared JSON file (~/.slermes/rate_limits/nous.json)
  * to track cross-session rate limit state.
  */
 #include "nous_rate_guard.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,20 +25,20 @@
 /* --- Internal helpers --- */
 
 /* Port of Python agent/nous_rate_guard.py:_state_path().
- * Build path to the state file: <hermes_home>/rate_limits/nous.json */
-static int state_file_path(const char *hermes_home, char *out, size_t sz) {
-    if (!hermes_home || !hermes_home[0] || !out || sz == 0)
+ * Build path to the state file: <slermes_home>/rate_limits/nous.json */
+static int state_file_path(const char *slermes_home, char *out, size_t sz) {
+    if (!slermes_home || !slermes_home[0] || !out || sz == 0)
         return -1;
-    int n = snprintf(out, sz, "%s/%s/%s", hermes_home, STATE_SUBDIR, STATE_FILENAME);
+    int n = snprintf(out, sz, "%s/%s/%s", slermes_home, STATE_SUBDIR, STATE_FILENAME);
     if (n < 0 || (size_t)n >= sz)
         return -1;
     return 0;
 }
 
 /* Ensure the rate_limits directory exists */
-static int ensure_state_dir(const char *hermes_home) {
+static int ensure_state_dir(const char *slermes_home) {
     char dir[4096];
-    int n = snprintf(dir, sizeof(dir), "%s/%s", hermes_home, STATE_SUBDIR);
+    int n = snprintf(dir, sizeof(dir), "%s/%s", slermes_home, STATE_SUBDIR);
     if (n < 0 || (size_t)n >= sizeof(dir))
         return -1;
     struct stat st;
@@ -97,12 +97,12 @@ static int atomic_write(const char *path, const char *content) {
  * Record that Nous Portal is rate-limited.
  * Writes reset_at timestamp to the shared state file. */
 /* PoP: nous_rate_guard_record @ cron/executions.py:_record */
-void nous_rate_guard_record(const char *hermes_home,
+void nous_rate_guard_record(const char *slermes_home,
                              double reset_at,
                              double default_cooldown_secs) {
-    if (!hermes_home || !hermes_home[0]) return;
+    if (!slermes_home || !slermes_home[0]) return;
 
-    if (ensure_state_dir(hermes_home) != 0)
+    if (ensure_state_dir(slermes_home) != 0)
         return;
 
     double now = (double)time(NULL);
@@ -122,7 +122,7 @@ void nous_rate_guard_record(const char *hermes_home,
     if (!json_str) return;
 
     char path[4096];
-    if (state_file_path(hermes_home, path, sizeof(path)) != 0) {
+    if (state_file_path(slermes_home, path, sizeof(path)) != 0) {
         free(json_str);
         return;
     }
@@ -134,11 +134,11 @@ void nous_rate_guard_record(const char *hermes_home,
 /* Port of Python agent/nous_rate_guard.py:nous_rate_limit_remaining().
  * Check if Nous Portal is currently rate-limited.
  * Returns seconds remaining or -1.0 if not rate-limited. */
-double nous_rate_guard_remaining(const char *hermes_home) {
-    if (!hermes_home || !hermes_home[0]) return -1.0;
+double nous_rate_guard_remaining(const char *slermes_home) {
+    if (!slermes_home || !slermes_home[0]) return -1.0;
 
     char path[4096];
-    if (state_file_path(hermes_home, path, sizeof(path)) != 0)
+    if (state_file_path(slermes_home, path, sizeof(path)) != 0)
         return -1.0;
 
     /* Read the file */
@@ -178,10 +178,10 @@ double nous_rate_guard_remaining(const char *hermes_home) {
 
 /* Port of Python agent/nous_rate_guard.py:clear_nous_rate_limit().
  * Clear the rate limit state file. */
-void nous_rate_guard_clear(const char *hermes_home) {
-    if (!hermes_home || !hermes_home[0]) return;
+void nous_rate_guard_clear(const char *slermes_home) {
+    if (!slermes_home || !slermes_home[0]) return;
     char path[4096];
-    if (state_file_path(hermes_home, path, sizeof(path)) != 0)
+    if (state_file_path(slermes_home, path, sizeof(path)) != 0)
         return;
     unlink(path);
 }

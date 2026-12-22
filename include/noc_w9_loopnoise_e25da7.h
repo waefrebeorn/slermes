@@ -1,7 +1,7 @@
 #ifndef NOC_W9_LOOPNOISE_E25DA7_H
 #define NOC_W9_LOOPNOISE_E25DA7_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

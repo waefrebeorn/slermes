@@ -1,18 +1,18 @@
 /*
- * host_topology.c — C home for upstream Hermes gateway/host_topology.py.
+ * host_topology.c — C home for upstream Slermes gateway/host_topology.py.
  *
  * PoP: w8_hosttopolog_1e949c_normalized @ gateway/host_topology.py:_normalized
  * PoP: w8_hosttopolog_1e949c_serves @ gateway/host_topology.py:HostGatewayTopology.serves
  * PoP: w8_hosttopolog_1e949c_describe @ gateway/host_topology.py:HostGatewayTopology.describe
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w8_hosttopolog_1e949c.h"
 
-/* Mirror of hermes_cli.profiles.normalize_profile_name for string names:
+/* Mirror of slermes_cli.profiles.normalize_profile_name for string names:
  * strip(), casefold()=="default" -> "default", else lower(). */
 static char *w8_normalize_name(const char *name) {
     size_t n = strlen(name);

@@ -1,5 +1,5 @@
 /*
- * vault_store.c — C home for upstream Hermes agent/vault_store.py.
+ * vault_store.c — C home for upstream Slermes agent/vault_store.py.
  *
  * PoP: w6_vaultstore_6d2c23_vault_kinds @ agent/vault_store.py:VAULT_KINDS
  * PoP: w6_vaultstore_6d2c23_login_identifier_types @ agent/vault_store.py:LOGIN_IDENTIFIER_TYPES
@@ -15,7 +15,7 @@
  */
 #include "noc_w6_vaultstore_6d2c23.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

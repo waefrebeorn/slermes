@@ -1,5 +1,5 @@
 /*
- * receipt.c — C port of upstream Hermes pm/receipt.py (gate w5_receipt_6c967d).
+ * receipt.c — C port of upstream Slermes pm/receipt.py (gate w5_receipt_6c967d).
  *
  * PoP: w5_receipt_6c967d_receipt   @ pm/receipt.py:begin / record_* / snapshot
  * PoP: w5_receipt_6c967d_finalized @ pm/receipt.py:finalize / last_completed

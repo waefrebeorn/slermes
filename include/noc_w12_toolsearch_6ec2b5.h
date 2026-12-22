@@ -1,7 +1,7 @@
 #ifndef NOC_W12_TOOLSEARCH_6EC2B5_H
 #define NOC_W12_TOOLSEARCH_6EC2B5_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of tools/tool_search_catalog.py (gate w12_toolsearch_6ec2b5). */
 

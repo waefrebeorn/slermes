@@ -4,10 +4,10 @@
  * Real C implementations for Skills Hub helpers (GitHub source, marketplace, cache, etc.)
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
-#include "hermes_skills_hub.h"
+#include "slermes_json.h"
+#include "slermes_skills_hub.h"
 #include "libhttp/http.h"
 #include <stdbool.h>
 #include <stdlib.h>
@@ -30,8 +30,8 @@ typedef struct github_auth github_auth_t;
 /* Forward declaration for file_ops_read_file_raw from port_file_operations.c */
 extern char *file_ops_read_file_raw(const char *path);
 
-/* Python: HERMES_INDEX_URL — centralized skills index, rebuilt daily by CI. */
-#define HERMES_INDEX_URL "https://hermes-agent.nousresearch.com/docs/api/skills-index.json"
+/* Python: SLERMES_INDEX_URL — centralized skills index, rebuilt daily by CI. */
+#define SLERMES_INDEX_URL "https://slermes-agent.nousresearch.com/docs/api/skills-index.json"
 
 /* mkdir -p helper (self-contained; port_file_operations.c has a static copy). */
 static void sh_mkdir_p(const char *path) {
@@ -196,7 +196,7 @@ char *skills_hub_read_cache(const char *key)
 }
 
 /* Port of Python: _write_cache */
-/* PoP: skills_hub_write_cache @ hermes_cli/source_check.py:_write_cache */
+/* PoP: skills_hub_write_cache @ slermes_cli/source_check.py:_write_cache */
 bool skills_hub_write_cache(const char *key, const char *content)
 {
     if (!key || !skills_cache_dir) return false;
@@ -251,11 +251,11 @@ char *skills_hub_parse_frontmatter_quick(const char *content)
 /* PoP: skills_hub_query_to_index_url @ tools/skills_hub_sources.py:_query_to_index_url */
 char *skills_hub_query_to_index_url(const char *query)
 {
-    if (!query) return strdup("https://index.hermes.ai/search?q=");
+    if (!query) return strdup("https://index.slermes.ai/search?q=");
     size_t len = strlen(query) + 64;
     char *result = malloc(len);
     if (!result) return NULL;
-    snprintf(result, len, "https://index.hermes.ai/search?q=%s", query);
+    snprintf(result, len, "https://index.slermes.ai/search?q=%s", query);
     return result;
 }
 
@@ -302,7 +302,7 @@ char *skills_hub_fetch_text(const char *url)
 {
     if (!url) return strdup("");
     /* libhttp-based implementation pending */
-    hermes_log(LOG_DEBUG, "port", "_fetch_text: %s", url);
+    slermes_log(LOG_DEBUG, "port", "_fetch_text: %s", url);
     return strdup("{}");
 }
 
@@ -659,25 +659,25 @@ char *skills_hub_resolve_skill_md_url(const char *identifier)
  *  Availability checks
  * ================================================================ */
 
-/* Port of Python: is_available (HermesIndexSource) */
-/* PoP: cache @ tools/skills_hub.py:HermesIndexSource.is_available */
-/* Whether the hermes skills index is available. Mirrors Python
- * _load_hermes_index(): fresh cache (< 6h TTL) wins, else fetch from the
+/* Port of Python: is_available (SlermesIndexSource) */
+/* PoP: cache @ tools/skills_hub.py:SlermesIndexSource.is_available */
+/* Whether the slermes skills index is available. Mirrors Python
+ * _load_slermes_index(): fresh cache (< 6h TTL) wins, else fetch from the
  * docs site, else fall back to a stale cache. Returns true only when the
  * index parses and carries a non-empty "skills" array. */
 /* PoP: skills_hub_is_available @ tools/skills_hub.py:is_available */
 bool skills_hub_is_available(void)
 {
-    /* <hermes_home>/skills/.hub/index-cache/hermes-index.json */
+    /* <slermes_home>/skills/.hub/index-cache/slermes-index.json */
     const char *home = getenv("SLERMES_HOME");
-    if (!home || !*home) home = getenv("HERMES_HOME");
+    if (!home || !*home) home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     if (!home || !*home) return false;
     char path[4096];
     snprintf(path, sizeof(path),
-             "%s/skills/.hub/index-cache/hermes-index.json", home);
+             "%s/skills/.hub/index-cache/slermes-index.json", home);
 
-    /* Python: json.loads(cache) if age < HERMES_INDEX_TTL (6h) */
+    /* Python: json.loads(cache) if age < SLERMES_INDEX_TTL (6h) */
     struct stat st;
     bool have_cache = stat(path, &st) == 0 && S_ISREG(st.st_mode);
     if (have_cache && time(NULL) - st.st_mtime < 6 * 3600) {
@@ -699,7 +699,7 @@ bool skills_hub_is_available(void)
     json_t *fetched = NULL;
     http_t *h = http_new(15);
     if (h) {
-        http_resp_t *resp = http_get(h, HERMES_INDEX_URL, NULL);
+        http_resp_t *resp = http_get(h, SLERMES_INDEX_URL, NULL);
         if (resp && resp->status == 200 && resp->body) {
             fetched = json_parse(resp->body, NULL);
         }
@@ -792,8 +792,8 @@ hub_skill_meta_t skills_hub_parse_skill_item(json_node_t *item)
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
@@ -878,18 +878,18 @@ bool skills_hub_is_path_redirect(const char *path) {
     return S_ISLNK(st.st_mode);
 }
 
-/* ── _hermes_home (L63) ── */
-/* PoP: skills_hub_hermes_home_port @ tools/skills_hub.py:_hermes_home */
-const char *skills_hub_hermes_home_port(void) {
-    const char *home = getenv("HERMES_HOME");
+/* ── _slermes_home (L63) ── */
+/* PoP: skills_hub_slermes_home_port @ tools/skills_hub.py:_slermes_home */
+const char *skills_hub_slermes_home_port(void) {
+    const char *home = getenv("SLERMES_HOME");
     if (home && *home) return home;
-    return "~/.hermes";
+    return "~/.slermes";
 }
 
 /* ── _skills_dir (L67) ── */
 /* PoP: skills_hub_skills_dir @ tools/skills_hub.py:_skills_dir */
 void skills_hub_skills_dir(char *out, size_t out_sz) {
-    const char *home = skills_hub_hermes_home_port();
+    const char *home = skills_hub_slermes_home_port();
     snprintf(out, out_sz, "%s/skills", home);
 }
 

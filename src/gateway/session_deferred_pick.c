@@ -1,5 +1,5 @@
 /*
- * session_deferred_pick.c — faithful C11 port of upstream Hermes
+ * session_deferred_pick.c — faithful C11 port of upstream Slermes
  * gateway/session_deferred_pick.py (gate w17_sessiondef_feb26c).
  *
  * PoP: w17_sessiondef_feb26c_defer_pick @ gateway/session_deferred_pick.py:defer_pick

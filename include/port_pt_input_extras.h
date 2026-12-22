@@ -1,6 +1,6 @@
 /*
  * port_pt_input_extras.h -- pure modifier arithmetic ported from
- * hermes_cli/pt_input_extras.py.
+ * slermes_cli/pt_input_extras.py.
  *
  * The prompt_toolkit ANSI_SEQUENCES mutations stay in Python.
  */

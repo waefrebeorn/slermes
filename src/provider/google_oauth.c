@@ -1,19 +1,19 @@
 /*
- * google_oauth.c — Google OAuth credential management for Hermes C.
+ * google_oauth.c — Google OAuth credential management for Slermes C.
  * Port of Python agent/google_oauth.py.
  *
  * Manages persistent OAuth tokens for Google Gemini API.
- * Uses ~/.hermes/auth/google_credentials.json for storage.
+ * Uses ~/.slermes/auth/google_credentials.json for storage.
  *
  * Uses the shared OAuth infrastructure from token_exchange.c
  * (oauth_refresh_token, PKCE, etc.) + added Google-specific logic.
  */
 
 #include "google_oauth.h"
-#include "hermes_core_types.h"
-#include "hermes_http.h"
-#include "hermes_auth.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_http.h"
+#include "slermes_auth.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -46,14 +46,14 @@ static char g_client_secret[256] = {0};
 
 static const char *get_home(void) {
     if (g_home[0]) return g_home;
-    const char *env = getenv("HERMES_HOME");
+    const char *env = getenv("SLERMES_HOME");
     if (env && *env) {
         snprintf(g_home, sizeof(g_home), "%s", env);
         return g_home;
     }
     const char *home = getenv("HOME");
     if (home) {
-        snprintf(g_home, sizeof(g_home), "%s/.hermes", home);
+        snprintf(g_home, sizeof(g_home), "%s/.slermes", home);
         return g_home;
     }
     return NULL;
@@ -170,7 +170,7 @@ void google_oauth_creds_free(google_oauth_creds_t *creds) {
 
 /* ─── Credential I/O ──────────────────────────────────────────── */
 
-/* mkdir -p ~/.hermes/auth/ */
+/* mkdir -p ~/.slermes/auth/ */
 static bool ensure_auth_dir(void) {
     const char *home = get_home();
     if (!home) return false;
@@ -238,7 +238,7 @@ bool save_credentials(const google_oauth_creds_t *creds) {
     /* Secure parent directory */
     char dir[2048];
     snprintf(dir, sizeof(dir), "%s/auth", get_home());
-    hermes_file_permissions_harden(dir, NULL, NULL, geteuid());
+    slermes_file_permissions_harden(dir, NULL, NULL, geteuid());
 
     int fd = open(tmp_path, O_WRONLY | O_CREAT | O_EXCL, 0600);
     if (fd < 0) { free(json_str); return false; }
@@ -287,7 +287,7 @@ char *google_oauth_get_valid_token(char **out_error) {
 
     google_oauth_creds_t *creds = google_oauth_load_credentials();
     if (!creds) {
-        if (out_error) *out_error = strdup("No Google OAuth credentials found. Run 'hermes /auth google' first.");
+        if (out_error) *out_error = strdup("No Google OAuth credentials found. Run 'slermes /auth google' first.");
         return NULL;
     }
 
@@ -785,7 +785,7 @@ int credentials_lock(int timeout_seconds) {
     char lock_path[4096];
     const char *home = getenv("HOME");
     if (!home) return -1;
-    snprintf(lock_path, sizeof(lock_path), "%s/.hermes/auth/google_oauth.lock", home);
+    snprintf(lock_path, sizeof(lock_path), "%s/.slermes/auth/google_oauth.lock", home);
     
     /* Ensure parent dir exists */
     char *slash = strrchr(lock_path, '/');

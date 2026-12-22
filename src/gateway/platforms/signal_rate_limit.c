@@ -9,8 +9,8 @@
  * machine (the "datetime arithmetic" and "RateLimitState dataclass" the
  * original Python performed). No "N/A".
  */
-#include "hermes_core_types.h"
-#include "hermes_gateway_signal.h"
+#include "slermes_core_types.h"
+#include "slermes_gateway_signal.h"
 #include <string.h>
 #include <time.h>
 

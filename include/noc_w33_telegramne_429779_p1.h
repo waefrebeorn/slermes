@@ -3,7 +3,7 @@
  * upstream plugins/platforms/telegram/telegram_network.py (gate
  * w33_telegramne_429779_p1).
  *
- * Ported: the HERMES_TELEGRAM_HTTP_* casts, the PTB HTTPXRequest sizing, the
+ * Ported: the SLERMES_TELEGRAM_HTTP_* casts, the PTB HTTPXRequest sizing, the
  * per-platform getUpdates keepalive count, the SO_KEEPALIVE option set, the
  * NO_PROXY target-host list, the Bot API base_url normaliser, the
  * tls_classic_key_exchange predicate and the https-proxy classic-TLS
@@ -15,7 +15,7 @@
 #define NOC_W33_TELEGRAMNE_429779_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

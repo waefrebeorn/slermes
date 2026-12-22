@@ -1,4 +1,4 @@
-/* port_web_git_flow.h — FLOW-core port of hermes_cli/web_git.py.
+/* port_web_git_flow.h — FLOW-core port of slermes_cli/web_git.py.
  *
  * Mission: match the program's FLOW (git command decision chains, repo state
  * resolution ordering, branch/diff projection branches, auth/error paths) of
@@ -32,7 +32,7 @@
  *                               identical on every call and not recorded).
  *                               ret {"returncode","stdout","stderr"} | null.
  *                               _run catches (OSError, SubprocessError) -> None.
- *   harden_git_argv             hermes_cli._subprocess_compat.harden_git_argv(args)
+ *   harden_git_argv             slermes_cli._subprocess_compat.harden_git_argv(args)
  *                               args {args: [...]} -> [str, ...]
  *   noninteractive_repo_git_env _subprocess_compat.noninteractive_repo_git_env(cwd)
  *                               args {cwd} -> env object | null (null =>
@@ -67,10 +67,10 @@
  *                               args {name} -> str
  *   unique_dir                  _unique_dir(base) — CLAIMED port; seamed.
  *                               args {base} -> str
- *   tracking_refspec            hermes_cli.update_cmd_check.tracking_refspec(
+ *   tracking_refspec            slermes_cli.update_cmd_check.tracking_refspec(
  *                               remote, branch) (in-function import in
  *                               _fetch_tracking_ref). args {remote, branch} -> str
- *   record_worktree_repo        hermes_cli.worktree_registry.record_worktree_repo(
+ *   record_worktree_repo        slermes_cli.worktree_registry.record_worktree_repo(
  *                               root) (in-function import in worktree_add).
  *                               args {root} -> null
  *   path_allowed                the path_allowed(Path) callback parameter of
@@ -132,7 +132,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

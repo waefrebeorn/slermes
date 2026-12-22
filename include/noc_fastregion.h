@@ -1,7 +1,7 @@
 #ifndef NOC_FASTREGION_H
 #define NOC_FASTREGION_H
 /*
- * Public C API for the port of hermes_cli/models_fast_regions.py (gate fastregion).
+ * Public C API for the port of slermes_cli/models_fast_regions.py (gate fastregion).
  * All exported symbols are module-prefixed to avoid collisions.
  */
 

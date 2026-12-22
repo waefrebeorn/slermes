@@ -1,5 +1,5 @@
 /*
- * hosted_rooms.c — C home for upstream Hermes persistence/sqlite/gateway/hosted_rooms.py.
+ * hosted_rooms.c — C home for upstream Slermes persistence/sqlite/gateway/hosted_rooms.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: persistence_sqlite_gateway_hosted_rooms_pending @ persistence/sqlite/gateway/hosted_rooms.py:<module>

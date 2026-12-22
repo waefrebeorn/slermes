@@ -21,7 +21,7 @@
  *     script (e.g. "reader"); calling it dispatches a seam of that name.
  * libjson-only. Self-contained: harness #includes "agent/prompt_cache_clock_flow2.c".
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>

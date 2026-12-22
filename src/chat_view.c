@@ -6,7 +6,7 @@
 
 #define _GNU_SOURCE
 #include "chat_view.h"
-#include "hermes_duration.h"
+#include "slermes_duration.h"
 #include "app_state_internal.h"
 #include "session_db.h"
 #include "gui_core.h"

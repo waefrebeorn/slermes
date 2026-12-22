@@ -1,6 +1,6 @@
 /*
  * noc_w23_clisubagen_f7c046.h - C surface for upstream
- * hermes_cli/cli_subagent_monitor.py (gate w23_clisubagen_f7c046).
+ * slermes_cli/cli_subagent_monitor.py (gate w23_clisubagen_f7c046).
  *
  * The monitor's live sources are seams: the subagent backend, the process
  * registry, the goal/loop/queue session rows and the wall clock all arrive as
@@ -13,7 +13,7 @@
 #define NOC_W23_CLISUBAGEN_F7C046_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

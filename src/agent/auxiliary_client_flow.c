@@ -536,7 +536,7 @@ json_t *acf_tag_backend(acf_io_t *io, json_t *in) {
     json_t *out = acf_copy_or_null(client);
     if (out && out->type != JSON_NULL && provider && provider->type == JSON_STRING
         && provider->str_val && provider->str_val[0]) {
-        json_set(out, "_hermes_aux_backend_provider", json_copy(provider));
+        json_set(out, "_slermes_aux_backend_provider", json_copy(provider));
     }
     return out;
 }
@@ -1035,8 +1035,8 @@ json_t *acf_routes_to_custom_endpoint(acf_io_t *io, json_t *in) {
 /* PoP: acf_classification_provider @ agent/auxiliary_client.py:_classification_provider */
 json_t *acf_classification_provider(acf_io_t *io, json_t *in) {
     json_t *client = acf_get(in, "client");
-    /* backend = getattr(client, "_hermes_aux_backend_provider", "") */
-    json_t *backend = acf_get(client, "_hermes_aux_backend_provider");
+    /* backend = getattr(client, "_slermes_aux_backend_provider", "") */
+    json_t *backend = acf_get(client, "_slermes_aux_backend_provider");
     if (backend && backend->type == JSON_STRING && backend->str_val && backend->str_val[0])
         return json_copy(backend);
     /* label = _fallback_provider_from_label(_effective_provider_for_client(client, fallback)) */
@@ -1187,7 +1187,7 @@ static bool acf_nous_provider_name(const char *n) {
 json_t *acf_nous_on_messages_wire(acf_io_t *io, json_t *in) {
     const char *provider_norm = acf_gets(in, "provider_norm", "");
     if (!acf_nous_provider_name(provider_norm)) return json_bool(false);
-    /* from hermes_cli.providers import nous_api_mode; == "anthropic_messages" */
+    /* from slermes_cli.providers import nous_api_mode; == "anthropic_messages" */
     json_t *args = json_object();
     json_set(args, "model", acf_copy_or_null(acf_get(in, "model")));
     json_t *mode = acf_call(io, "nous_api_mode", args);

@@ -1,6 +1,6 @@
 #ifndef NOC_W7_TURNPREFLIG_0B1495_H
 #define NOC_W7_TURNPREFLIG_0B1495_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

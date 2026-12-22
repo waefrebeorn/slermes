@@ -1,8 +1,8 @@
 #ifndef NOC_W5_REGISTRY_8FD451_H
 #define NOC_W5_REGISTRY_8FD451_H
 
-/* C home for upstream Hermes pm/registry.py — gate w5_registry_8fd451. */
-#include "hermes_json.h"
+/* C home for upstream Slermes pm/registry.py — gate w5_registry_8fd451. */
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,5 +1,5 @@
 /*
- * server.c -- real C11 port of upstream Hermes
+ * server.c -- real C11 port of upstream Slermes
  *   plugins/google_meet/node/server.py.
  *
  * PoP: w20_server_266a25_start_bot @ plugins/google_meet/node/server.py:_rpc_start_bot
@@ -14,7 +14,7 @@
  * process_manager stay upstream; what is ported is the handler whitelist, the
  * queueing decision, the token decision and the envelope shapes.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_server_266a25.h"
 

@@ -1,5 +1,5 @@
 /*
- * session_proxy.c -- real C11 port of upstream Hermes
+ * session_proxy.c -- real C11 port of upstream Slermes
  *   plugins/platforms/matrix/session_proxy.py.
  *
  * PoP: w22_sessionpro_f01e6e_socks_proxy @ plugins/platforms/matrix/session_proxy.py:matrix_redaction_proxy
@@ -13,7 +13,7 @@
  * ("a value whose rendering cannot show it in full wins") is the module's whole
  * point, so it is the part that must not drift.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_sessionpro_f01e6e.h"
 
 #include <stdio.h>

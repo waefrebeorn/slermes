@@ -1,5 +1,5 @@
 /*
- * agent_loop.c — Core agent conversation loop for Hermes C.
+ * agent_loop.c — Core agent conversation loop for Slermes C.
  *
  * The loop:
  * 1. Read next message from input
@@ -10,29 +10,29 @@
  */
 #define _XOPEN_SOURCE 700  /* strptime() — glibc X/Open extension */
 
-#include "hermes_memory.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_agent.h"
+#include "slermes_memory.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_agent.h"
 #include "provider.h"
 #include "plugin.h"
-#include "hermes_system_prompt.h"
+#include "slermes_system_prompt.h"
 #include "budget_tracker.h"
-#include "hermes_subdir_hints.h"
-#include "hermes_onboarding.h"
-#include "hermes_logger.h"
-#include "hermes_hooks.h"
+#include "slermes_subdir_hints.h"
+#include "slermes_onboarding.h"
+#include "slermes_logger.h"
+#include "slermes_hooks.h"
 #include "image_routing.h"
-#include "hermes_trajectory.h"
+#include "slermes_trajectory.h"
 #include "nous_rate_guard.h"
-#include "hermes_url_safety.h"
+#include "slermes_url_safety.h"
 #include "provider_metadata.h"
-#include "hermes_tool_guardrails.h"
+#include "slermes_tool_guardrails.h"
 #include "acp/edit_approval.h"
-#include "hermes_http.h"
+#include "slermes_http.h"
 #include <time.h>
 #include <strings.h>
-/* (hermes_gap_fixes.h removed: split into todo_hydrate.h / file_mutation_verifier.h / api_error_summary.h; this TU used no symbols from it) */
+/* (slermes_gap_fixes.h removed: split into todo_hydrate.h / file_mutation_verifier.h / api_error_summary.h; this TU used no symbols from it) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -43,8 +43,8 @@
 #include <dirent.h>
 #include <unistd.h>
 #include <strings.h>
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 #ifndef _WIN32
 #include <pthread.h>
 #endif
@@ -69,18 +69,18 @@ static void sigint_handler(int sig) {
 }
 #endif
 
-/* Port of Python hermes_cli/cli_agent_setup_mixin.py:_init_agent(). */
+/* Port of Python slermes_cli/cli_agent_setup_mixin.py:_init_agent(). */
 /* Port of Python: init_agent */
 void init_agent(agent_state_t *state) {
     memset(state, 0, sizeof(*state));
     setup_logging();
-    hermes_log(LOG_INFO, "agent_loop", "Agent initialized");
+    slermes_log(LOG_INFO, "agent_loop", "Agent initialized");
     state->compress_tail_messages = 2;  /* P99b: default tail keep */
     state->compress_cooldown_secs = 30;         /* L02: default cooldown */
     state->compress_failure_cooldown_secs = 600; /* L02: default failure cooldown */
     state->message_capacity = 64;
     state->messages = (message_t **)calloc(state->message_capacity, sizeof(message_t *));
-    state->max_iterations = HERMES_MAX_TOOL_CALLS;
+    state->max_iterations = SLERMES_MAX_TOOL_CALLS;
     state->snapshot_capacity = 0;  /* lazy init on first snapshot_take */
     /* P86: Create budget tracker */
     state->budget = (budget_tracker_t *)calloc(1, sizeof(budget_tracker_t));
@@ -126,7 +126,7 @@ void init_agent(agent_state_t *state) {
 
 /* P99: Initialize agent infrastructure from configuration.
  * Called after init_agent() to apply config settings. */
-void agent_configure_from_config(agent_state_t *state, const hermes_config_t *cfg) {
+void agent_configure_from_config(agent_state_t *state, const slermes_config_t *cfg) {
     if (!state || !cfg) return;
 
     /* Set LLM config from provider config.
@@ -360,9 +360,9 @@ void agent_generate_session_id(agent_state_t *state) {
 /* Open session database. Returns true on success. */
 bool agent_open_db(agent_state_t *state) {
     if (state->db) return true;
-    char db_dir[HERMES_PATH_MAX + 64];
-    snprintf(db_dir, sizeof(db_dir), "%s/sessions", state->hermes_home[0] ?
-             state->hermes_home : (getenv("HOME") ? getenv("HOME") : slermes_home_fallback()));
+    char db_dir[SLERMES_PATH_MAX + 64];
+    snprintf(db_dir, sizeof(db_dir), "%s/sessions", state->slermes_home[0] ?
+             state->slermes_home : (getenv("HOME") ? getenv("HOME") : slermes_home_fallback()));
     /* Ensure directory exists */
     mkdir(db_dir, 0755);
     state->db = db_open(db_dir, NULL);
@@ -586,12 +586,12 @@ session_entry_t *agent_session_list(size_t *count, const char *tag_filter, int l
     *count = 0;
 
     /* Get sessions directory */
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
 
     char db_dir[4096];
-    snprintf(db_dir, sizeof(db_dir), "%s/.hermes/sessions", home);
+    snprintf(db_dir, sizeof(db_dir), "%s/.slermes/sessions", home);
 
     db_t *db = db_open(db_dir, NULL);
     if (!db) return NULL;
@@ -676,9 +676,9 @@ bool agent_crash_recover(agent_state_t *state) {
     if (!state->db) return false;
 
     /* Determine sessions directory */
-    char dir_path[HERMES_PATH_MAX + 64];
+    char dir_path[SLERMES_PATH_MAX + 64];
     snprintf(dir_path, sizeof(dir_path), "%s/sessions",
-             state->hermes_home[0] ? state->hermes_home :
+             state->slermes_home[0] ? state->slermes_home :
              (getenv("HOME") ? getenv("HOME") : slermes_home_fallback()));
 
     /* The db_save function already uses atomic write (write to .tmp, rename to .json).
@@ -693,7 +693,7 @@ bool agent_crash_recover(agent_state_t *state) {
         size_t len = strlen(name);
         if (len > 4 && strcmp(name + len - 4, ".tmp") == 0) {
             /* Clean up orphaned .tmp files */
-            char tmp_path[HERMES_PATH_MAX * 2];
+            char tmp_path[SLERMES_PATH_MAX * 2];
             snprintf(tmp_path, sizeof(tmp_path), "%s/%s", dir_path, name);
             unlink(tmp_path);
             recovered = true;
@@ -853,20 +853,20 @@ int image_error_max_dimension(const char *error_str) {
  * Implementation: loads auth.json for the "nous" provider, checks the
  * access_token expiry, and if expired or force-refreshed, POSTs to the
  * portal OAuth refresh endpoint with the refresh token to get a new
- * access token. Mirrors hermes_cli/auth.py:refresh_nous_oauth_pure().
+ * access token. Mirrors slermes_cli/auth.py:refresh_nous_oauth_pure().
  * If no refresh is needed (token still valid), returns false — same as
  * Python's no-op path. */
 static json_t *arl_load_nous_state(void) {
     /* Reuse the auth.json reader from chat_completion_helpers —
      * but that's static, so we inline the equivalent logic here. */
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char path[4096];
     if (home && *home)
         snprintf(path, sizeof(path), "%s/auth.json", home);
     else {
         const char *h = getenv("HOME");
         if (!h || !*h) return NULL;
-        snprintf(path, sizeof(path), "%s/.hermes/auth.json", h);
+        snprintf(path, sizeof(path), "%s/.slermes/auth.json", h);
     }
     FILE *f = fopen(path, "r");
     if (!f) return NULL;
@@ -889,14 +889,14 @@ static json_t *arl_load_nous_state(void) {
 static int arl_save_nous_state(json_t *new_state) {
     /* Write the updated nous provider state back to auth.json.
      * We load the full auth.json, update the nous key, and write it back. */
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char path[4096];
     if (home && *home)
         snprintf(path, sizeof(path), "%s/auth.json", home);
     else {
         const char *h = getenv("HOME");
         if (!h || !*h) return -1;
-        snprintf(path, sizeof(path), "%s/.hermes/auth.json", h);
+        snprintf(path, sizeof(path), "%s/.slermes/auth.json", h);
     }
     /* Load existing auth.json */
     FILE *f = fopen(path, "r");
@@ -944,7 +944,7 @@ bool try_refresh_nous_paid_entitlement_credentials(agent_state_t *state) {
     /* Load the current auth state */
     json_t *auth_state = arl_load_nous_state();
     if (!auth_state) {
-        hermes_log(LOG_WARNING, "agent",
+        slermes_log(LOG_WARNING, "agent",
             "nous credential refresh: no auth state found");
         return false;
     }
@@ -978,7 +978,7 @@ bool try_refresh_nous_paid_entitlement_credentials(agent_state_t *state) {
 
     /* Need refresh — check we have a refresh token */
     if (!refresh_token[0]) {
-        hermes_log(LOG_WARNING, "agent",
+        slermes_log(LOG_WARNING, "agent",
             "nous credential refresh: no refresh token, re-auth required");
         json_free(auth_state);
         return false;
@@ -987,7 +987,7 @@ bool try_refresh_nous_paid_entitlement_credentials(agent_state_t *state) {
     /* POST to the portal OAuth refresh endpoint */
     /* Build request: grant_type=refresh_token&refresh_token=...&client_id=... */
     const char *client_id = json_object_get_string(auth_state, "client_id",
-                                                     "hermes-cl87");
+                                                     "slermes-cl87");
     char url[512];
     snprintf(url, sizeof(url), "%s/oauth/token", portal_url);
 
@@ -1010,7 +1010,7 @@ bool try_refresh_nous_paid_entitlement_credentials(agent_state_t *state) {
     http_free(client);
 
     if (!resp || resp->status < 200 || resp->status >= 300) {
-        hermes_log(LOG_WARNING, "agent",
+        slermes_log(LOG_WARNING, "agent",
             "nous credential refresh: HTTP %d from %s",
             resp ? resp->status : 0, url);
         if (resp) http_resp_free(resp);
@@ -1022,7 +1022,7 @@ bool try_refresh_nous_paid_entitlement_credentials(agent_state_t *state) {
     json_t *refreshed = json_parse(resp->body, NULL);
     http_resp_free(resp);
     if (!refreshed) {
-        hermes_log(LOG_WARNING, "agent",
+        slermes_log(LOG_WARNING, "agent",
             "nous credential refresh: failed to parse response");
         json_free(auth_state);
         return false;
@@ -1035,7 +1035,7 @@ bool try_refresh_nous_paid_entitlement_credentials(agent_state_t *state) {
     int expires_in = (int)json_get_num(refreshed, "expires_in", 0);
 
     if (!new_access[0]) {
-        hermes_log(LOG_WARNING, "agent",
+        slermes_log(LOG_WARNING, "agent",
             "nous credential refresh: no access_token in response");
         json_free(refreshed);
         json_free(auth_state);
@@ -1062,7 +1062,7 @@ bool try_refresh_nous_paid_entitlement_credentials(agent_state_t *state) {
     /* Update the agent state's API key with the new access token */
     snprintf(state->llm.api_key, sizeof(state->llm.api_key), "%s", new_access);
 
-    hermes_log(LOG_INFO, "agent",
+    slermes_log(LOG_INFO, "agent",
         "nous credential refresh: success, new token valid until %s",
         json_object_get_string(auth_state, "expires_at", "unknown"));
 

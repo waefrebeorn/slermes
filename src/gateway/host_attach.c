@@ -1,5 +1,5 @@
 /*
- * host_attach.c — C home for upstream Hermes gateway/host_attach.py.
+ * host_attach.c — C home for upstream Slermes gateway/host_attach.py.
  * Ported behavior: _served_from_identity, HostGateway.serves and
  * standalone_rescan_message. The probe / poll / lock lifecycle stays in Python.
  * PoP: w6_hostattach_served_from_identity @ gateway/host_attach.py:_served_from_identity

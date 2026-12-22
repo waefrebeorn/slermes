@@ -10,9 +10,9 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_core_types.h"   /* llm_response_t, llm_token_cb_t */
+#include "slermes_core_types.h"   /* llm_response_t, llm_token_cb_t */
 #include "provider.h"            /* provider_ops_t, provider_t */
-#include "hermes_http.h"         /* http_resp_t */
+#include "slermes_http.h"         /* http_resp_t */
 
 /* ================================================================
  *  Streaming: per-chunk callback context

@@ -1,5 +1,5 @@
 /*
- * approval_windows_hardline.c -- real C11 port of upstream Hermes
+ * approval_windows_hardline.c -- real C11 port of upstream Slermes
  * tools/approval_windows_hardline.py.
  *
  * PoP: w21_approvalwi_56c32a_win_cmdpos @ tools/approval_windows_hardline.py:_win_cmdpos

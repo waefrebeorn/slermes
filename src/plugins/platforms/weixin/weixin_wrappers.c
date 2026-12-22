@@ -10,9 +10,9 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <sys/stat.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "port_config_py_helpers.h"
-#include "hermes_gateway_weixin.h"
+#include "slermes_gateway_weixin.h"
 
 /* PoP: wx_u_make_ssl_connector @ plugins/platforms/weixin/adapter.py:_make_ssl_connector */
 int wx_u_make_ssl_connector(const char *arg) {
@@ -173,8 +173,8 @@ int wx_u_download_and_decrypt_media(const char *arg) {
 
 /* PoP: wx_u_save_sync_buf @ plugins/platforms/weixin/adapter.py:_save_sync_buf */
 int wx_u_save_sync_buf(const char *arg) {
-    /* Python: atomic_json_write(_sync_buf_path(hermes_home, account_id),
-     * {"get_updates_buf": sync_buf}). Arg = "hermes_home\taccount_id\tsync_buf". */
+    /* Python: atomic_json_write(_sync_buf_path(slermes_home, account_id),
+     * {"get_updates_buf": sync_buf}). Arg = "slermes_home\taccount_id\tsync_buf". */
     if (!arg || !*arg) return 1;
     const char *tab1 = strchr(arg, '\t');
     char home[1024];
@@ -422,9 +422,9 @@ int wx_u_download_video(const char *arg) {
     }
 
     /* Cache to <home>/platforms/weixin/media/video.mp4. */
-    extern void hermes_home_dir(char *out, size_t sz);
+    extern void slermes_home_dir(char *out, size_t sz);
     char home[1024];
-    hermes_home_dir(home, sizeof(home));
+    slermes_home_dir(home, sizeof(home));
     char dir[1200];
     snprintf(dir, sizeof(dir), "%s/platforms/weixin/media", home);
     mkdir(dir, 0755);

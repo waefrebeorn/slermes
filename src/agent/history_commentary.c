@@ -1,5 +1,5 @@
 /*
- * history_commentary.c — C home for upstream Hermes agent/history_commentary.py.
+ * history_commentary.c — C home for upstream Slermes agent/history_commentary.py.
  *
  * PoP: w10_historycom_1bfe19_commentary_items @ agent/history_commentary.py:commentary_items
  * PoP: w10_historycom_1bfe19_final_items @ agent/history_commentary.py:_final_items
@@ -10,7 +10,7 @@
  * the Python host and are not part of these exports.
  */
 #include "noc_w10_historycom_1bfe19.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

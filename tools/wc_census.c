@@ -366,7 +366,7 @@ static int count_params(const char *text, size_t off, int *out_simple) {
 #define MODFILES 8
 
 typedef struct {
-    char path[MODPATH];      /* hermes_cli/backup.py */
+    char path[MODPATH];      /* slermes_cli/backup.py */
     char files[MODFILES][MODPATH];
     int nfiles;
     int nports;

@@ -1,9 +1,9 @@
 /*
- * gateway_env.c — real C port of upstream Hermes plugins/platforms/discord/gateway_env.py constant tables.
+ * gateway_env.c — real C port of upstream Slermes plugins/platforms/discord/gateway_env.py constant tables.
  * PoP: cn_79c4321417_constants @ plugins/platforms/discord/gateway_env.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_79c4321417.h"
 
 json_t *cn_79c4321417_constants(void) {

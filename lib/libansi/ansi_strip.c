@@ -12,7 +12,7 @@
  *   - 8-bit OSC (0x9D): ... BEL or 0x9C
  *   - C1 controls (0x80-0x9F): single-byte (except 0x9B, 0x9D handled above)
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "ansi_strip.h"

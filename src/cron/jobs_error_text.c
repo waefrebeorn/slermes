@@ -1,5 +1,5 @@
 /*
- * jobs_error_text.c — real C11 port of upstream Hermes cron/jobs_error_text.py.
+ * jobs_error_text.c — real C11 port of upstream Slermes cron/jobs_error_text.py.
  *
  * PoP: jobserrortext_sanitize @ cron/jobs_error_text.py:sanitize_persisted_error
  * PoP: jobserrortext_scrub_retained @ cron/jobs_error_text.py:scrub_retained_stamps

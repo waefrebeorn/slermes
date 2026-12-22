@@ -1,22 +1,22 @@
 /*
  * curses_widget.h — Curses interactive widget library.
  *
- * Port of Python hermes_cli/curses_ui.py: multi-select checklists,
+ * Port of Python slermes_cli/curses_ui.py: multi-select checklists,
  * single-select radiolists, confirmation dialogs, and fuzzy-search
  * picker menus — all driven by ncurses with arrow-key navigation.
  *
  * Every widget provides a curses-based interactive mode and a numbered
  * text fallback for terminals where curses is unavailable.
  *
- * See Also: hermes_cli/curses_ui.py (Python original, ~872 LOC)
+ * See Also: slermes_cli/curses_ui.py (Python original, ~872 LOC)
  *   → curses_checklist()     → cw_checklist()
  *   → curses_radiolist()     → cw_radiolist()
  *   → curses_single_select() → cw_picker()
  *   → Confirm dialog         → cw_confirm()
  */
 
-#ifndef HERMES_CURSES_WIDGET_H
-#define HERMES_CURSES_WIDGET_H
+#ifndef SLERMES_CURSES_WIDGET_H
+#define SLERMES_CURSES_WIDGET_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -189,4 +189,4 @@ int cw_fallback_picker(const char *title, char **items, int item_count,
 }
 #endif
 
-#endif /* HERMES_CURSES_WIDGET_H */
+#endif /* SLERMES_CURSES_WIDGET_H */

@@ -9,7 +9,7 @@
  * format, flag-validation and --without split seams are ported faithfully.
  */
 #include "noc_w5_cli_d7cb5a.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

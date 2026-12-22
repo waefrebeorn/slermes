@@ -1,6 +1,6 @@
 /*
  * _hosted_rooms_legacy_import.c -- real C11 port of the pure decision and
- * column-mapping surface of upstream Hermes
+ * column-mapping surface of upstream Slermes
  * persistence/sqlite/gateway/_hosted_rooms_legacy_import.py.
  *
  * PoP: w20_hostedroom_d4f060_source_path @ persistence/sqlite/gateway/_hosted_rooms_legacy_import.py:source_path

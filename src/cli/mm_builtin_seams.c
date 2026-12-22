@@ -12,7 +12,7 @@
  */
 #include <stdio.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* defined in src/cli/model_metadata_flow.c */
 void mm_register_builtin_seam(json_t *(*provider)(const char *name, json_t *args));

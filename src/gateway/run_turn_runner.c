@@ -1,5 +1,5 @@
 /*
- * run_turn_runner.c — C home for upstream Hermes gateway/run_turn_runner.py.
+ * run_turn_runner.c — C home for upstream Slermes gateway/run_turn_runner.py.
  *
  * PoP: w9_runturnrun_42e645_observed_persist_message @ gateway/run_turn_runner.py:_observed_turn_persist_message
  * PoP: w9_runturnrun_42e645_merge_overrides @ gateway/run_turn_runner.py:TurnRunner._merge_turn_request_overrides
@@ -10,7 +10,7 @@
  */
 #include "noc_w9_runturnrun_42e645.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

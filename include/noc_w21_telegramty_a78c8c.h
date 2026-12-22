@@ -1,7 +1,7 @@
 #ifndef NOC_W21_TELEGRAMTY_A78C8C_H
 #define NOC_W21_TELEGRAMTY_A78C8C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

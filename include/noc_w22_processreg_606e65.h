@@ -1,7 +1,7 @@
 #ifndef NOC_W22_PROCESSREG_606E65_H
 #define NOC_W22_PROCESSREG_606E65_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -9,7 +9,7 @@ extern "C" {
 
 /* Port of tools/process_registry_results.py (gate w22_processreg_606e65).
  *
- * The receipt directory (`get_hermes_home()/logs/process-results`), the wall
+ * The receipt directory (`get_slermes_home()/logs/process-results`), the wall
  * clock, the session env and the persistence lineage read are host seams: the
  * caller injects the directory listing, "now", the owner session id and the
  * lineage tips, and the module's retention, ownership and admission decisions

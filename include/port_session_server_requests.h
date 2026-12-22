@@ -1,7 +1,7 @@
 #ifndef PORT_SESSION_SERVER_REQUESTS_H
 #define PORT_SESSION_SERVER_REQUESTS_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of Python: gateway/session_server_requests.py — the frame predicate.
  *

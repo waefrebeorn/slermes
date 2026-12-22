@@ -1,6 +1,6 @@
 /*
  * model_metadata_llamacpp.c — real C11 port of selected behavior of upstream
- * Hermes agent/model_metadata_llamacpp.py.
+ * Slermes agent/model_metadata_llamacpp.py.
  *
  * PoP: w17_modelmetad_923e37_llamacpp_context @ agent/model_metadata_llamacpp.py:llamacpp_context
  * PoP: w17_modelmetad_923e37_router_launch_ctx @ agent/model_metadata_llamacpp.py:router_launch_ctx

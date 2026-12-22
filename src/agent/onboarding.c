@@ -1,15 +1,15 @@
 /*
- * hermes_onboarding.c — Contextual first-touch onboarding hints.
+ * slermes_onboarding.c — Contextual first-touch onboarding hints.
  * Port of Python agent/onboarding.py.
  *
  * Shows one-time hints the first time a user hits a behavior fork.
- * State tracked in HERMES_HOME/onboarding.json (simple flat JSON).
+ * State tracked in SLERMES_HOME/onboarding.json (simple flat JSON).
  *
  * MIT License — WuBu Slermes Project
  */
 
-#include "hermes_onboarding.h"
-#include "hermes_json.h"
+#include "slermes_onboarding.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -80,10 +80,10 @@ const char *tool_progress_hint_cli(void)
 /* Port of Python agent/onboarding.py:openclaw_residue_hint_cli(). */
 const char *openclaw_residue_hint_cli(void) {
     return "A legacy OpenClaw directory was detected at ~/.openclaw/.\n"
-           "To port your config, memory, and skills over to Hermes, run "
-           "`hermes claw migrate`.\n"
+           "To port your config, memory, and skills over to Slermes, run "
+           "`slermes claw migrate`.\n"
            "If you've already migrated and want to archive the old directory, "
-           "run `hermes claw cleanup` (renames it to ~/.openclaw.pre-migration \u2014 "
+           "run `slermes claw cleanup` (renames it to ~/.openclaw.pre-migration \u2014 "
            "OpenClaw will stop working after this).\n"
            "This tip only shows once.";
 }
@@ -93,17 +93,17 @@ const char *openclaw_residue_hint_cli(void) {
  * ================================================================ */
 
 char *onboarding_default_path(void) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return NULL;
 
     char *path = (char *)malloc(strlen(home) + 32);
     if (!path) return NULL;
 
-    if (getenv("HERMES_HOME")) {
+    if (getenv("SLERMES_HOME")) {
         sprintf(path, "%s/onboarding.json", home);
     } else {
-        sprintf(path, "%s/.hermes/onboarding.json", home);
+        sprintf(path, "%s/.slermes/onboarding.json", home);
     }
     return path;
 }
@@ -256,7 +256,7 @@ const char *profile_build_directive(void) {
  * port_agent_onboarding.c — C port of agent/onboarding.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

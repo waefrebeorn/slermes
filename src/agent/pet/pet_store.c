@@ -15,13 +15,13 @@
 #include <unistd.h>
 #include <libgen.h>
 #include "pet.h"
-#include "hermes_http.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_http.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "port_utils_ports.h"
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* PoP: pet_safe_slug @ agent/pet/store.py:_safe_slug */
 
@@ -214,7 +214,7 @@ int pet_installed_pets(pet_installed_t *out, int max_count) {
 
     struct dirent *entry;
     while ((entry = readdir(d)) != NULL && count < max_count) {
-        if (!hermes_dirent_is_dir(base, entry->d_name)) continue;
+        if (!slermes_dirent_is_dir(base, entry->d_name)) continue;
         if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
             continue;
         if (strcmp(entry->d_name, ".thumbs") == 0)
@@ -258,7 +258,7 @@ bool pet_install_pet(const char *slug, pet_installed_t *out, bool force) {
 
     pet_manifest_entry_t entry;
     if (!pet_find_entry(slug, &entry)) {
-        hermes_log(LOG_WARNING, "pet", "pet '%s' not in manifest", slug);
+        slermes_log(LOG_WARNING, "pet", "pet '%s' not in manifest", slug);
         return false;
     }
 
@@ -277,7 +277,7 @@ bool pet_install_pet(const char *slug, pet_installed_t *out, bool force) {
 
     http_resp_t *resp = http_get(client, entry.spritesheet_url, NULL);
     if (!resp || resp->status != 200 || !resp->body) {
-        hermes_log(LOG_WARNING, "pet", "spritesheet download failed for '%s'", slug);
+        slermes_log(LOG_WARNING, "pet", "spritesheet download failed for '%s'", slug);
         if (resp) http_resp_free(resp);
         http_free(client);
         rmdir(dir);
@@ -359,7 +359,7 @@ bool pet_remove_pet(const char *slug) {
     if (!d) return false;
     struct dirent *entry;
     while ((entry = readdir(d)) != NULL) {
-        if (hermes_dirent_is_file(dir, entry->d_name)) {
+        if (slermes_dirent_is_file(dir, entry->d_name)) {
             char fp[1100];
             snprintf(fp, sizeof(fp), "%s/%s", dir, entry->d_name);
             unlink(fp);

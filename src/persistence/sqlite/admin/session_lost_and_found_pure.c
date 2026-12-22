@@ -1,6 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 /* session_lost_and_found_pure.c - Faithful C11 port of the pure, deterministic
- * classification heuristics in hermes_cli/session_lost_and_found.py (page-level
+ * classification heuristics in slermes_cli/session_lost_and_found.py (page-level
  * schema-less session DB salvage).
  *
  * Ports (PoP):
@@ -13,9 +13,9 @@
  */
 
 /* shlex.quote port (gated 20/20). */
-#include "noc_w5_hermesconst_b6148b.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "noc_w5_slermesconst_b6148b.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -172,7 +172,7 @@ static char *laf_strndup(const char *s, size_t n)
 }
 
 /* ======================================================================
- *  sqlite / .recover glue (hermes_cli/session_lost_and_found.py)
+ *  sqlite / .recover glue (slermes_cli/session_lost_and_found.py)
  *  Page-level schema-less SessionDB salvage via the sqlite3 CLI.
  * ====================================================================== */
 
@@ -194,7 +194,7 @@ static char *laf_strndup(const char *s, size_t n)
 int laf_cli_supports_recover(const char *binary)
 {
     if (!binary || !*binary) return 0;
-    char tmpl[1024]; snprintf(tmpl, sizeof(tmpl), "%s/hermes-recover-probe-XXXXXX", slermes_temp_dir_cached());
+    char tmpl[1024]; snprintf(tmpl, sizeof(tmpl), "%s/slermes-recover-probe-XXXXXX", slermes_temp_dir_cached());
     char *scratch = mkdtemp(tmpl);
     if (!scratch) return 0;
     char dbpath[512];

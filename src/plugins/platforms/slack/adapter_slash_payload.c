@@ -3,11 +3,11 @@
  * PoP: slslash_command_text @ plugins/platforms/slack/adapter_slash_payload.py:slash_command_text
  * PoP: slslash_thread_id @ plugins/platforms/slack/adapter_slash_payload.py:slash_thread_id
  *
- * hermes_cli.commands_platforms.slack_subcommand_map() is a live registry lookup;
+ * slermes_cli.commands_platforms.slack_subcommand_map() is a live registry lookup;
  * the deterministic map below is the injected registry value used by the oracle
  * stub.  Both sides then apply the module's compact -> /compress override.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -71,7 +71,7 @@ char *slslash_command_text(const json_t *command) {
     char *tv = falsy(json_obj_get(command, "text")) ? (char *)strdup("") : py_str(json_obj_get(command, "text"));
 
     char *result;
-    if (strcmp(slash_name, "hermes") && strcmp(slash_name, "")) {
+    if (strcmp(slash_name, "slermes") && strcmp(slash_name, "")) {
         size_t need = strlen(slash_name) + strlen(tv) + 4;
         result = (char *)calloc(need, 1);
         if (tv[0]) snprintf(result, need, "/%s %s", slash_name, tv);

@@ -1,11 +1,11 @@
 /*
- * change_watcher.c — C port of upstream Hermes tui_gateway/change_watcher.py.
+ * change_watcher.c — C port of upstream Slermes tui_gateway/change_watcher.py.
  * Gate: w14_changewatc_e37815
  *
  * PoP: w14_changewatc_e37815_skin_payload @ tui_gateway/change_watcher.py:skin_payload
  * PoP: w14_changewatc_e37815_groups_changed_payload @ tui_gateway/change_watcher.py:_groups_changed_payload
  *
- * hermes_cli.skin_engine (init/get_active_skin) and tui_gateway.event_replay
+ * slermes_cli.skin_engine (init/get_active_skin) and tui_gateway.event_replay
  * (replay_epoch) are stubbed in the oracle; the skin object and epoch are
  * injected as explicit seams from the fixture. The live process-wide
  * itertools.count(1) is mirrored by a static counter that advances once per
@@ -13,7 +13,7 @@
  */
 #include "noc_w14_changewatc_e37815.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

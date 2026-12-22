@@ -1,5 +1,5 @@
 /*
- * browser_provider.h — Browser Provider interface for Hermes C.
+ * browser_provider.h — Browser Provider interface for Slermes C.
  *
  * MS01: Port of Python agent/browser_provider.py (175 LOC).
  * Defines the pluggable-backend interface for cloud browser providers
@@ -45,7 +45,7 @@ struct browser_provider_t {
      * Examples: "browserbase", "browser-use", "firecrawl". */
     const char *name;
 
-    /* Human-readable label shown in hermes tools. Defaults to name. */
+    /* Human-readable label shown in slermes tools. Defaults to name. */
     const char *display_name;
 
     /* Return true when this provider can service calls.

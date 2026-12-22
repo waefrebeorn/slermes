@@ -27,7 +27,7 @@
 
 /* OFF_DESKTOP_NOTE */
 static const char *const DISPLAY_OFF_DESKTOP_NOTE =
-    "The connector card shows only in the Hermes desktop app. Tell the user to "
+    "The connector card shows only in the Slermes desktop app. Tell the user to "
     "connect apps from the desktop app or the portal.";
 
 /* SettleReason */

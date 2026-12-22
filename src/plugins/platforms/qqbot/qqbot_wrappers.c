@@ -9,8 +9,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include <time.h>
 
 /* Python adapter instance slot _interaction_callback. */

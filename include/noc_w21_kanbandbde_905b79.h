@@ -1,13 +1,13 @@
 #ifndef NOC_W21_KANBANDBDE_905B79_H
 #define NOC_W21_KANBANDBDE_905B79_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/kanban_db_default_assignee.py (gate
+/* Port of slermes_cli/kanban_db_default_assignee.py (gate
  * w21_kanbandbde_905b79).
  *
  * The module is one database write plus the bookkeeping that decides what a
@@ -19,7 +19,7 @@ extern "C" {
  * miss, the exception path, the deferral read, and both result buckets.
  */
 
-/* PoP: w21_kanbandbde_905b79_apply @ hermes_cli/kanban_db_default_assignee.py:apply_default_assignee
+/* PoP: w21_kanbandbde_905b79_apply @ slermes_cli/kanban_db_default_assignee.py:apply_default_assignee
  * persist `kanban.default_assignee` on an unassigned row.
  *   dry_run  -- report without writing (True before touching the row)
  *   rowcount -- updated.rowcount (ignored when dry_run or raises)
@@ -28,7 +28,7 @@ extern "C" {
 json_t *w21_kanbandbde_905b79_apply(const char *task_id, const char *assignee,
                                     int dry_run, int rowcount, int raises);
 
-/* PoP: w21_kanbandbde_905b79_fill @ hermes_cli/kanban_db_default_assignee.py:fill_default_assignee
+/* PoP: w21_kanbandbde_905b79_fill @ slermes_cli/kanban_db_default_assignee.py:fill_default_assignee
  * assignee to dispatch an unassigned ready card as, or null to skip this tick.
  *   current_row -- {"assignee": ...} the post-failure SELECT returned, or null
  *                  when fetchone() gave None

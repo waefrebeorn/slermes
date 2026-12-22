@@ -1,5 +1,5 @@
 /*
- * scheduler_failure_copy.c — C port of upstream Hermes cron/scheduler_failure_copy.py.
+ * scheduler_failure_copy.c — C port of upstream Slermes cron/scheduler_failure_copy.py.
  *
  * PoP: w14_schedulerf_f67f6c_output_dir @ cron/scheduler_failure_copy.py:cron_output_dir_display
  * PoP: w14_schedulerf_f67f6c_generic @ cron/scheduler_failure_copy.py:generic_failure_notice
@@ -59,9 +59,9 @@ char *w14_schedulerf_f67f6c_generic(const char *job_name, const char *job_id,
     char *p = (char *)malloc(cap);
     if (!p) { free(dir); return NULL; }
     snprintf(p, cap,
-        "⚠️ Cron '%s' failed: %s. See the full run with `hermes cron runs %s` "
-        "(output saved under %s); run it again with `hermes cron run %s`, edit it with "
-        "`hermes cron edit %s`, or pause it with `hermes cron pause %s`.",
+        "⚠️ Cron '%s' failed: %s. See the full run with `slermes cron runs %s` "
+        "(output saved under %s); run it again with `slermes cron run %s`, edit it with "
+        "`slermes cron edit %s`, or pause it with `slermes cron pause %s`.",
         job_name ? job_name : "", cleaned_error ? cleaned_error : "",
         job_id ? job_id : "", dir ? dir : "", job_id ? job_id : "",
         job_id ? job_id : "", job_id ? job_id : "");
@@ -77,8 +77,8 @@ char *w14_schedulerf_f67f6c_script_timeout(const char *job_name, const char *job
     if (!p) { free(dir); return NULL; }
     snprintf(p, cap,
         "⚠️ Cron '%s' failed: its script timed out. No model was invoked. Check the "
-        "script's output under %s or `hermes cron runs %s`, then run it again with "
-        "`hermes cron run %s`.",
+        "script's output under %s or `slermes cron runs %s`, then run it again with "
+        "`slermes cron run %s`.",
         job_name ? job_name : "", dir ? dir : "", job_id ? job_id : "", job_id ? job_id : "");
     free(dir);
     return p;
@@ -93,7 +93,7 @@ char *w14_schedulerf_f67f6c_inactivity(const char *job_name, const char *job_id,
     snprintf(p, cap,
         "⚠️ Cron '%s' failed: the job stalled — it stopped doing anything for too long "
         "and was cut off. Check what it was doing in the saved output under %s "
-        "(`hermes cron runs %s`), then run it again with `hermes cron run %s`.",
+        "(`slermes cron runs %s`), then run it again with `slermes cron run %s`.",
         job_name ? job_name : "", dir ? dir : "", job_id ? job_id : "", job_id ? job_id : "");
     free(dir);
     return p;
@@ -115,9 +115,9 @@ char *w14_schedulerf_f67f6c_blocked_config(const char *job_name, const char *rea
     p = (char *)malloc(cap);
     if (p) {
         snprintf(p, cap,
-            "⛔ Cron '%s' did not run: %s Nothing was charged. Hermes will try again at "
+            "⛔ Cron '%s' did not run: %s Nothing was charged. Slermes will try again at "
             "the next scheduled time and will not repeat this alert; check with "
-            "`hermes cron doctor`.",
+            "`slermes cron doctor`.",
             job_name ? job_name : "", r);
     }
     free(r);
@@ -127,32 +127,32 @@ char *w14_schedulerf_f67f6c_blocked_config(const char *job_name, const char *rea
 static const char *action_for(const char *reason) {
     if (!strcmp(reason, "billing") || !strcmp(reason, "billing_unverified"))
         return "Top up or wait for the limit to reset, or pin another provider with "
-               "`hermes cron edit {job_id} --provider <name>`.";
+               "`slermes cron edit {job_id} --provider <name>`.";
     if (!strcmp(reason, "auth") || !strcmp(reason, "auth_permanent"))
         return "Sign in again with /login (or `{relogin}` in a terminal), or pin a working "
-               "provider with `hermes cron edit {job_id} --provider <name>`, then "
-               "`hermes cron run {job_id}` to retry.";
+               "provider with `slermes cron edit {job_id} --provider <name>`, then "
+               "`slermes cron run {job_id}` to retry.";
     if (!strcmp(reason, "model_not_found"))
-        return "Pick another model with `hermes cron edit {job_id} --model <name>`.";
+        return "Pick another model with `slermes cron edit {job_id} --model <name>`.";
     if (!strcmp(reason, "upstream_blocked"))
         return "A firewall in front of the provider blocked the request (not your key): set "
                "a User-Agent via `extra_headers` on the provider's custom_providers entry, "
-               "or pin another provider with `hermes cron edit {job_id} --provider <name>`.";
+               "or pin another provider with `slermes cron edit {job_id} --provider <name>`.";
     if (!strcmp(reason, "context_overflow") || !strcmp(reason, "payload_too_large"))
-        return "Shorten the job's prompt with `hermes cron edit {job_id} --prompt <text>`.";
+        return "Shorten the job's prompt with `slermes cron edit {job_id} --prompt <text>`.";
     if (!strcmp(reason, "content_policy_blocked"))
-        return "Reword the job's prompt with `hermes cron edit {job_id} --prompt <text>`, or "
-               "pick another model with `hermes cron edit {job_id} --model <name>`.";
+        return "Reword the job's prompt with `slermes cron edit {job_id} --prompt <text>`, or "
+               "pick another model with `slermes cron edit {job_id} --model <name>`.";
     if (!strcmp(reason, "provider_policy_blocked"))
         return "Retrying won't help: check the account's status and data/privacy settings with "
-               "the provider, or pin another model with `hermes cron edit {job_id} --model <name>`.";
+               "the provider, or pin another model with `slermes cron edit {job_id} --model <name>`.";
     if (!strcmp(reason, "guardrail_blocked"))
         return "The provider's prompt-injection guardrail blocked the request (not your key; "
                "tool output is scanned too): set it to Redact or Flag in the provider's settings "
                "(OpenRouter: Workspaces → Guardrails), or pin another provider with "
-               "`hermes cron edit {job_id} --provider <name>`.";
-    return "Run it again with `hermes cron run {job_id}`, or edit it with "
-           "`hermes cron edit {job_id}`.";
+               "`slermes cron edit {job_id} --provider <name>`.";
+    return "Run it again with `slermes cron run {job_id}`, or edit it with "
+           "`slermes cron edit {job_id}`.";
 }
 
 static int is_transient(const char *reason) {
@@ -174,7 +174,7 @@ char *w14_schedulerf_f67f6c_provider_notice(const char *job_name, const char *jo
         action = (char *)malloc(cap);
         if (!action) return NULL;
         snprintf(action, cap, "%s It will run again at its next scheduled time; "
-                 "`hermes cron run %s` tries now.",
+                 "`slermes cron run %s` tries now.",
                  backup_provider_phrase ? backup_provider_phrase : "", job_id ? job_id : "");
     } else {
         action = render(action_for(reason ? reason : ""), job_id ? job_id : "", relogin ? relogin : "");
@@ -184,7 +184,7 @@ char *w14_schedulerf_f67f6c_provider_notice(const char *job_name, const char *jo
           strlen(job_id ? job_id : "");
     p = (char *)malloc(cap);
     if (p) {
-        snprintf(p, cap, "⚠️ Cron '%s' failed: %s. %s Run log: `hermes cron runs %s`.",
+        snprintf(p, cap, "⚠️ Cron '%s' failed: %s. %s Run log: `slermes cron runs %s`.",
                  job_name ? job_name : "", cause, action, job_id ? job_id : "");
     }
     free(action);

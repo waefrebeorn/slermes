@@ -9,23 +9,23 @@
  * Turn finalization delegated to turn_finalizer.c:finalize_turn().
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_agent.h"
 #include "approval.h"
 #include "provider.h"
 #include "plugin.h"
-#include "hermes_system_prompt.h"
+#include "slermes_system_prompt.h"
 #include "budget_tracker.h"
-#include "hermes_subdir_hints.h"
-#include "hermes_onboarding.h"
-#include "hermes_logger.h"
-#include "hermes_hooks.h"
+#include "slermes_subdir_hints.h"
+#include "slermes_onboarding.h"
+#include "slermes_logger.h"
+#include "slermes_hooks.h"
 #include "image_routing.h"
-#include "hermes_trajectory.h"
+#include "slermes_trajectory.h"
 #include "nous_rate_guard.h"
-#include "hermes_url_safety.h"
-#include "hermes_tool_guardrails.h"
+#include "slermes_url_safety.h"
+#include "slermes_tool_guardrails.h"
 #include "acp/edit_approval.h"
 #include "tool_result_classification.h"   /* tool_classify_error() — retry signal */
 #include "todo_hydrate.h"
@@ -41,15 +41,15 @@
 #include <dirent.h>
 #include <unistd.h>
 #include <strings.h>
-/* These are NOT Linux-only: hermes_sanitize.h and hermes_memory.h declare
+/* These are NOT Linux-only: slermes_sanitize.h and slermes_memory.h declare
  * sanitize_surrogates() and memory_entry_t/memory_search(), which the core
  * loop uses on every platform. Guarding them on _WIN32 left the Windows
  * build with implicit declarations. */
 #ifndef _WIN32
 #include <pthread.h>
 #endif
-#include "hermes_sanitize.h"
-#include "hermes_memory.h"
+#include "slermes_sanitize.h"
+#include "slermes_memory.h"
 #include "registry.h"
 
 /* ================================================================
@@ -260,7 +260,7 @@ char *run_conversation(agent_state_t *state,
     if (system_message && system_message[0])
         context_set_system(state, system_message);
 
-    hermes_log(LOG_INFO, "agent_loop", "Starting conversation (user msg: %.80s)", user_message ? user_message : "(null)");
+    slermes_log(LOG_INFO, "agent_loop", "Starting conversation (user msg: %.80s)", user_message ? user_message : "(null)");
 
     /* P92: Inject prefill message (before user message) */
     if (state->prefill[0]) {
@@ -332,7 +332,7 @@ char *run_conversation(agent_state_t *state,
         if (state->turns_since_memory >= state->memory_nudge_interval) {
             state->turns_since_memory = 0;
             /* Inject memory nudge via steer queue */
-            if (state->steer_count < HERMES_MAX_STEERS) {
+            if (state->steer_count < SLERMES_MAX_STEERS) {
                 snprintf(state->steer_queue[state->steer_count],
                          sizeof(state->steer_queue[0]),
                          "[Memory reminder] You can use the memory tool to save "
@@ -346,7 +346,7 @@ char *run_conversation(agent_state_t *state,
 
     /* G33-G34: Process steer queue — inject all queued steers in priority order */
     if (state->steer_count > 0) {
-        for (int si = 0; si < state->steer_count && si < HERMES_MAX_STEERS; si++) {
+        for (int si = 0; si < state->steer_count && si < SLERMES_MAX_STEERS; si++) {
             if (state->steer_queue[si][0]) {
                 message_role_t role = state->steer_roles[si];
                 /* Map invalid/unknown roles to system message (default steer type) */
@@ -357,7 +357,7 @@ char *run_conversation(agent_state_t *state,
             }
         }
         /* Clear queue after processing */
-        for (int si = 0; si < state->steer_count && si < HERMES_MAX_STEERS; si++)
+        for (int si = 0; si < state->steer_count && si < SLERMES_MAX_STEERS; si++)
             state->steer_queue[si][0] = '\0';
         state->steer_count = 0;
     }
@@ -413,9 +413,9 @@ char *run_conversation(agent_state_t *state,
             sp_cfg.alibaba_model = state->llm.model;
         }
         sp_cfg.platform_hint = platform_hint_get("cli");
-        if (state->hermes_home[0]) {
+        if (state->slermes_home[0]) {
             char profile_path[4096];
-            snprintf(profile_path, sizeof(profile_path), "%s/USER.md", state->hermes_home);
+            snprintf(profile_path, sizeof(profile_path), "%s/USER.md", state->slermes_home);
             struct stat st;
             if (stat(profile_path, &st) == 0 && st.st_size > 0)
                 sp_cfg.user_profile = "User profile loaded."; /* signal that profile exists */
@@ -433,9 +433,9 @@ char *run_conversation(agent_state_t *state,
 
     /* U03: Load user profile from USER.md */
     char *user_profile_content = NULL;
-    if (state->hermes_home[0]) {
+    if (state->slermes_home[0]) {
         char profile_path[4096];
-        snprintf(profile_path, sizeof(profile_path), "%s/USER.md", state->hermes_home);
+        snprintf(profile_path, sizeof(profile_path), "%s/USER.md", state->slermes_home);
         FILE *fp = fopen(profile_path, "rb");
         if (fp) {
             struct stat st;
@@ -467,7 +467,7 @@ char *run_conversation(agent_state_t *state,
 
     char *volatile_block = system_prompt_build_volatile(&vol_cfg);
 
-    /* Load context files (SOUL.md, .hermes.md, AGENTS.md, etc.) */
+    /* Load context files (SOUL.md, .slermes.md, AGENTS.md, etc.) */
     /* AG19: Use resolve_agent_cwd() for proper CWD resolution
      * (session override > TERMINAL_CWD > PWD > getcwd()). */
     const char *cwd = resolve_agent_cwd();
@@ -528,7 +528,7 @@ char *run_conversation(agent_state_t *state,
         state->iteration_count = iteration;
 
         /* L14: Update log context for this turn */
-        hermes_log_set_context(
+        slermes_log_set_context(
             state->session_id[0] ? state->session_id : NULL,
             state->llm.model[0] ? state->llm.model : NULL,
             state->llm.provider[0] ? state->llm.provider : NULL,
@@ -544,9 +544,9 @@ char *run_conversation(agent_state_t *state,
         /* Smart context compression: summarize old messages before dropping */
         /* G22: Use adaptive threshold from compression feedback */
         float adaptive_threshold = compression_feedback_get_threshold(
-            &state->compression_fb, HERMES_MAX_CTX_TOKENS);
+            &state->compression_fb, SLERMES_MAX_CTX_TOKENS);
         size_t adaptive_max = (size_t)(adaptive_threshold > 0 ?
-            adaptive_threshold : HERMES_MAX_CTX_TOKENS);
+            adaptive_threshold : SLERMES_MAX_CTX_TOKENS);
         /* P99: Anti-thrashing — skip compression if cooldown not elapsed */
         /* B03: Also skip if last failure was <failure cooldown>s ago */
         /* L02: Cooldowns are configurable via compression.cooldown_secs / failure_cooldown_secs */
@@ -669,7 +669,7 @@ char *run_conversation(agent_state_t *state,
         }
 
         /* Truncate context if too long (128K token budget) */
-        llm_truncate_context(state, HERMES_MAX_CTX_TOKENS);
+        llm_truncate_context(state, SLERMES_MAX_CTX_TOKENS);
 
         /* G21: Apply strategy-aware eviction if non-default strategy configured */
         if (state->compression_strategy != COMPRESS_OLDEST_TOOL_FIRST && state->message_count > 20) {
@@ -678,13 +678,13 @@ char *run_conversation(agent_state_t *state,
 
         /* N01: Pre-request context window check — warn if approaching limit */
         {
-            size_t ctx_max = hermes_token_context_size(state->llm.model);
+            size_t ctx_max = slermes_token_context_size(state->llm.model);
             if (ctx_max > 0) {
                 size_t est_msg_tok = 0;
                 for (size_t i = 0; i < state->message_count && est_msg_tok < ctx_max; i++) {
                     if (state->messages[i])
-                        est_msg_tok += hermes_token_count(state->messages[i]->content,
-                            hermes_token_family_from_model(state->llm.model));
+                        est_msg_tok += slermes_token_count(state->messages[i]->content,
+                            slermes_token_family_from_model(state->llm.model));
                     est_msg_tok += 5; /* overhead per message */
                 }
                 if (est_msg_tok > ctx_max * 0.9) {
@@ -804,7 +804,7 @@ char *run_conversation(agent_state_t *state,
 
         /* S14 #1 gap #8: Nous Portal rate limit guard — check before API call */
         {
-            double remaining = nous_rate_guard_remaining(state->hermes_home);
+            double remaining = nous_rate_guard_remaining(state->slermes_home);
             if (remaining > 0.0) {
                 char buf[64];
                 format_remaining(remaining, buf, sizeof(buf));
@@ -1065,7 +1065,7 @@ retry_done:
                 && state->iters_since_skill >= state->skill_nudge_interval) {
             state->iters_since_skill = 0;
             /* Inject skill nudge via steer queue */
-            if (state->steer_count < HERMES_MAX_STEERS) {
+            if (state->steer_count < SLERMES_MAX_STEERS) {
                 snprintf(state->steer_queue[state->steer_count],
                          sizeof(state->steer_queue[0]),
                          "[Skill reminder] You can use the skill_manage tool to "
@@ -1162,7 +1162,7 @@ retry_done:
                 message_t *partial = message_new_assistant(llm_resp->content,
                     NULL, NULL, llm_resp->reasoning, llm_resp->encrypted_content);
                 if (partial) {
-                    hermes_message_sanitize(partial);
+                    slermes_message_sanitize(partial);
                     context_push(state, partial);
                 }
                 /* Add a user continuation prompt */
@@ -1188,7 +1188,7 @@ retry_done:
                                                             llm_resp->reasoning,
                                                             llm_resp->encrypted_content);
                 if (final_msg) {
-                    hermes_message_sanitize(final_msg);
+                    slermes_message_sanitize(final_msg);
                     context_push(state, final_msg);
                 }
             }
@@ -1227,7 +1227,7 @@ retry_done:
         /* L26: Sanitize assistant message (surrogate fix, think-block
          * stripping, secret redaction) before storage. Port of Python's
          * build_assistant_message() sanitization steps. */
-        hermes_message_sanitize(assistant_msg);
+        slermes_message_sanitize(assistant_msg);
         context_push(state, assistant_msg);
 
         /* S14 #1 gap #3: Sanitize tool call arguments before dispatch.
@@ -1662,7 +1662,7 @@ retry_done:
  *  P28: Undo snapshot
  * ================================================================ */
 
-/* Note: message_clone() is now in context.c (exported from hermes_agent.h) */
+/* Note: message_clone() is now in context.c (exported from slermes_agent.h) */
 
 void agent_snapshot_take(agent_state_t *state) {
     /* Free old snapshot if any */
@@ -1837,7 +1837,7 @@ bool print_billing_or_entitlement_guidance(const char *capability,
     }
     /* Print the message */
     fprintf(stderr, "%s\n", msg);
-    hermes_log(LOG_WARNING, "agent_loop",
+    slermes_log(LOG_WARNING, "agent_loop",
         "Billing/entitlement guidance: %s", msg);
     free(msg);
     return true;
@@ -1859,7 +1859,7 @@ bool print_nous_entitlement_guidance(const char *capability) {
         return false;
     }
     fprintf(stderr, "   \xF0\x9F\x92\xA1 %s\n", msg);
-    hermes_log(LOG_WARNING, "agent_loop",
+    slermes_log(LOG_WARNING, "agent_loop",
         "Nous entitlement guidance: %s", msg);
     free(msg);
     return true;
@@ -1878,8 +1878,8 @@ char *ollama_context_limit_error(bool has_tools, int ollama_num_ctx,
     const char *url_label = (base_url && base_url[0]) ? base_url : "unknown base URL";
     const char *prov_label = (provider && provider[0]) ? provider : "unknown";
 
-    hermes_log(LOG_WARNING, "agent_loop",
-        "Ollama runtime context too small for Hermes tool use: "
+    slermes_log(LOG_WARNING, "agent_loop",
+        "Ollama runtime context too small for Slermes tool use: "
         "model=%s provider=%s base_url=%s runtime_context=%d "
         "minimum_context=%d estimated_request_tokens=%d tool_count=%d",
         mod_label, prov_label, url_label,
@@ -1888,11 +1888,11 @@ char *ollama_context_limit_error(bool has_tools, int ollama_num_ctx,
     char buf[2048];
     snprintf(buf, sizeof(buf),
         "Ollama loaded `%s` with only %d tokens of runtime "
-        "context, but Hermes needs at least %d tokens "
+        "context, but Slermes needs at least %d tokens "
         "for reliable tool use.\n\n"
         "Increase the Ollama context for this model and restart/reload the "
         "model before trying again. A known-good starting point is 65,536 "
-        "tokens. In Hermes config, set `model.ollama_num_ctx: 65536` "
+        "tokens. In Slermes config, set `model.ollama_num_ctx: 65536` "
         "(and `model.context_length: 65536` if you also override the displayed "
         "model context). If you manage the model through an Ollama Modelfile, "
         "set `num_ctx 65536` or higher.",

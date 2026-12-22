@@ -1,4 +1,4 @@
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 #define _GNU_SOURCE
@@ -394,7 +394,7 @@ json_t *cua_apps_from_windows(const json_t *raw_windows)
             if (strcmp(seen[s], key) == 0) { dup = 1; break; }
         if (dup) continue;
         if (n_seen < 256) {
-            hermes_strlcpy(seen[n_seen], key, 63);
+            slermes_strlcpy(seen[n_seen], key, 63);
             seen[n_seen][63] = '\0';
             n_seen++;
         }
@@ -626,7 +626,7 @@ json_t *cua_standard_runtime_launch_args(const json_t *args,
         }
         const char *tmpdir = getenv("TMPDIR");
         char buf[256];
-        snprintf(buf, sizeof(buf), "%s/hermes-cua-standard-%08x%08x.sock",
+        snprintf(buf, sizeof(buf), "%s/slermes-cua-standard-%08x%08x.sock",
                  (tmpdir && *tmpdir) ? tmpdir : slermes_tmp_fallback(),
                  rnd, (unsigned int)(rnd * 2654435761u));
         private_socket = strdup(buf);
@@ -783,9 +783,9 @@ char *cua_empty_discovery_reason(void)
         msg = "window discovery returned no windows; on macOS this usually "
               "means no shareable display (headless Mac or panel asleep) — "
               "wake the display or attach a monitor/HDMI dummy, then run "
-              "`hermes computer-use doctor`";
+              "`slermes computer-use doctor`";
     } else {
-        msg = "window discovery returned no windows; run `hermes computer-use "
+        msg = "window discovery returned no windows; run `slermes computer-use "
               "doctor` (display reachability, AX capability)";
     }
     return strdup(msg);
@@ -1143,7 +1143,7 @@ json_t *cua_unknown_transport_outcome(const char *name, const char *exc_text)
     char message[1024];
     snprintf(message, sizeof(message),
              "cua-driver transport failed during %s; the action outcome is "
-             "unknown, so Hermes did not replay it. Take fresh state before "
+             "unknown, so Slermes did not replay it. Take fresh state before "
              "deciding whether to act again.", name ? name : "");
     return cua_outcome_dict("transport_outcome_unknown", name, exc_text, message);
 }
@@ -1167,11 +1167,11 @@ json_t *cua_timeout_outcome(const char *name, const char *exc_text)
 
 /* ---------------------------------------------------------------------------
  * _maybe_repair_runtime_contract — one automatic driver repair attempt for a
- * failed runtime contract. Never raises. An explicit HERMES_CUA_DRIVER_CMD
+ * failed runtime contract. Never raises. An explicit SLERMES_CUA_DRIVER_CMD
  * override is authoritative even when broken; a missing binary means install
  * was never requested. The actual installer is injected via
  * cua_backend_set_contract_install_hook() (the Python side imports
- * hermes_cli.tools_config.install_cua_driver lazily).
+ * slermes_cli.tools_config.install_cua_driver lazily).
  * ------------------------------------------------------------------------- */
 static int cua_contract_repair_attempted = 0;
 
@@ -1192,7 +1192,7 @@ json_t *cua_maybe_repair_runtime_contract(const json_t *contract)
     }
     if (cua_contract_repair_attempted)
         return contract ? json_copy(contract) : NULL;
-    const char *override_cmd = getenv("HERMES_CUA_DRIVER_CMD");
+    const char *override_cmd = getenv("SLERMES_CUA_DRIVER_CMD");
     if (override_cmd && *override_cmd && strspn(override_cmd, " \t") < strlen(override_cmd))
         return contract ? json_copy(contract) : NULL;
     const char *binary = contract ? json_get_str(contract, "binary", "") : "";

@@ -1,7 +1,7 @@
 #ifndef NOC_W12_SKILLMANAG_069E36_H
 #define NOC_W12_SKILLMANAG_069E36_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of tools/skill_manager_batch.py (gate w12_skillmanag_069e36). */
 

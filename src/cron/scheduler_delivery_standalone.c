@@ -1,5 +1,5 @@
 /*
- * scheduler_delivery_standalone.c - real C11 port of upstream Hermes
+ * scheduler_delivery_standalone.c - real C11 port of upstream Slermes
  *   cron/scheduler_delivery_standalone.py.
  *
  * The two entry points are the lane's decisions: what the out-of-process send
@@ -11,7 +11,7 @@
  * PoP: w19_schedulerd_4551a7_standalone_send @ cron/scheduler_delivery_standalone.py:_standalone_send
  * PoP: w19_schedulerd_4551a7_queue_for_reconnect @ cron/scheduler_delivery_standalone.py:_queue_for_live_reconnect
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_schedulerd_4551a7.h"
 #include <stdio.h>
 #include <stdlib.h>

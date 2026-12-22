@@ -1,5 +1,5 @@
 /*
- * mcp_tool_content.c - C home for upstream Hermes tools/mcp_tool_content.py.
+ * mcp_tool_content.c - C home for upstream Slermes tools/mcp_tool_content.py.
  *
  * PoP: w9_mcptoolcon_4e294e_is_reserved_meta_key @ tools/mcp_tool_content.py:_is_reserved_mcp_meta_key
  * PoP: w9_mcptoolcon_4e294e_strip_reserved_meta @ tools/mcp_tool_content.py:_strip_reserved_meta_keys
@@ -9,7 +9,7 @@
  */
 #include "noc_w9_mcptoolcon_4e294e.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

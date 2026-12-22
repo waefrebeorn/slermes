@@ -25,8 +25,8 @@
  * under the same scripts.
  *
  * Seam name table (name -> live call):
- *   get_hermes_home_override        hermes_constants (args {})
- *   hermes_home_key                 hermes_constants (args {})
+ *   get_slermes_home_override        slermes_constants (args {})
+ *   slermes_home_key                 slermes_constants (args {})
  *   _require_boto3                  CLAIMED sibling (args {}); null -> None,
  *                                   else a boto3 double (.Session / .client)
  *   scoped_aws_session_kwargs       CLAIMED sibling (args {}); result MUST be
@@ -72,7 +72,7 @@
  *   bedrock_guardrail_config        CLAIMED sibling (args {})
  *   build_anthropic_bedrock_client  agent.anthropic_adapter (args {region,
  *                                   timeout})
- *   get_provider_request_timeout    hermes_cli.timeouts (args {provider,
+ *   get_provider_request_timeout    slermes_cli.timeouts (args {provider,
  *                                   model})
  *   on_text                         absorb_reasoning callback (args {text})
  *   _encode_redacted                CLAIMED sibling (args {redacted})
@@ -133,7 +133,7 @@
  * libjson-only (default oracle deps suffice). Self-contained: the harness
  * #includes "agent/transports/bedrock_transport_flow2.c".
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -614,7 +614,7 @@ static json_t *bt3_new_client(bt3_ctx *ctx, const json_t *factory, const json_t 
 /* PoP: bt3_cached_client @ agent/bedrock_adapter.py:_cached_client */
 static json_t *bt3_cached_client(bt3_ctx *ctx, json_t *cache, const json_t *service,
                                  const json_t *region, const json_t *read_timeout) {
-    json_t *ov = bt3_call(ctx, "get_hermes_home_override", json_object());
+    json_t *ov = bt3_call(ctx, "get_slermes_home_override", json_object());
     if (bt3_exc_pending(ctx)) { if (ov) json_free(ov); return NULL; }
     if (bt3_is_none(ov)) {
         if (ov) json_free(ov);
@@ -635,8 +635,8 @@ static json_t *bt3_cached_client(bt3_ctx *ctx, json_t *cache, const json_t *serv
         return json_copy(existing);
     }
     if (ov) json_free(ov);
-    /* scoped: home_key = (hermes_home_key(), service, region, read_timeout) */
-    json_t *hk = bt3_call(ctx, "hermes_home_key", json_object());
+    /* scoped: home_key = (slermes_home_key(), service, region, read_timeout) */
+    json_t *hk = bt3_call(ctx, "slermes_home_key", json_object());
     if (bt3_exc_pending(ctx)) { if (hk) json_free(hk); return NULL; }
     char *key4 = bt3_key4(hk, service, region, read_timeout);
     if (hk) json_free(hk);

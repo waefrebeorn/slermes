@@ -1,5 +1,5 @@
 /*
- * vault_keychain.c — real C11 port of upstream Hermes agent/vault_keychain.py.
+ * vault_keychain.c — real C11 port of upstream Slermes agent/vault_keychain.py.
  *
  * PoP: vaultkeychain_is_os_keychain @ agent/vault_keychain.py:_is_os_keychain
  * PoP: vaultkeychain_backend_label @ agent/vault_keychain.py:backend_label
@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define SERVICE "Hermes Agent vault key"
+#define SERVICE "Slermes Agent vault key"
 
 static int starts_with(const char *s, const char *prefix) {
     return s && prefix && strncmp(s, prefix, strlen(prefix)) == 0;
@@ -48,7 +48,7 @@ json_t *vaultkeychain_backend_label(const json_t *world) {
 
     if (json_get_bool(world, "import_error", 0)) {
         return json_string("unavailable: the keychain feature is not installed "
-                           "(`hermes pm install --extra keychain`)");
+                           "(`slermes pm install --extra keychain`)");
     }
     if (json_get_bool(world, "backend_error", 0)) {
         return json_string("unavailable: keyring could not pick a backend (RuntimeError)");

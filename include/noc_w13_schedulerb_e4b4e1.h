@@ -1,7 +1,7 @@
 #ifndef NOC_W13_SCHEDULERB_E4B4E1_H
 #define NOC_W13_SCHEDULERB_E4B4E1_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of cron/scheduler_bookkeeping.py (gate w13_schedulerb_e4b4e1). */
 #define W13_SCHEDULERB_E4B4E1_EMPTY_RESPONSE_ERROR \

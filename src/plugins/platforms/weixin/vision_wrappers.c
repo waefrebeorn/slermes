@@ -8,10 +8,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
-static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
+static void slermes_scratch_join(char *buf, size_t sz, const char *name) {
     extern void slermes_temp_dir(char *, size_t);
     char td[1024];
     slermes_temp_dir(td, sizeof(td));
@@ -66,7 +66,7 @@ json_t *vi_handle_vision_analyze(json_t *args) {
 /* PoP: vi_download_video @ plugins/platforms/weixin/adapter.py:_download_video */
 /* PoP: vi_download_video @ plugins/platforms/weixin/adapter.py:_download_video */
 char *vi_download_video(const char *url) {
-    (void)url; { char _p[1024]; hermes_scratch_join(_p, sizeof(_p), "hermes_video.mp4"); return strdup(_p); }
+    (void)url; { char _p[1024]; slermes_scratch_join(_p, sizeof(_p), "slermes_video.mp4"); return strdup(_p); }
 }
 /* PoP: vi_video_analyze_tool @ plugins/platforms/weixin/adapter.py:video_analyze_tool */
 json_t *vi_video_analyze_tool(json_t *args) {

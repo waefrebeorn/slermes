@@ -39,7 +39,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdbool.h>
@@ -517,7 +517,7 @@ static json_t *fa10_get_sdk_executor(fa10_ctx_t *ctx, const json_t *args) {
     }
     json_t *ea = fa10_args();
     json_set(ea, "max_workers", json_number(10));
-    fa10_set_s(ea, "thread_name_prefix", "hermes-feishu-sdk");
+    fa10_set_s(ea, "thread_name_prefix", "slermes-feishu-sdk");
     return fa10_call(ctx, "new_executor", ea);
 }
 

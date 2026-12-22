@@ -1,5 +1,5 @@
 /*
- * run_status_filter.c — C home for upstream Hermes gateway/run_status_filter.py.
+ * run_status_filter.c — C home for upstream Slermes gateway/run_status_filter.py.
  *
  * PoP: w11_runstatus_8163ea_hidden_outside_dm @ gateway/run_status_filter.py:hidden_outside_dm
  *
@@ -9,7 +9,7 @@
  */
 #include "noc_w11_runstatus_8163ea.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

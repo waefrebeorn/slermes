@@ -3,7 +3,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/* C home for upstream Hermes utils/env.py (gate w5_env_ee14b1).
+/* C home for upstream Slermes utils/env.py (gate w5_env_ee14b1).
  * Pure value coercion and proxy-URL normalization are ported faithfully.
  * The env-reading helpers expose an explicit _ex seam: the value is injected
  * from the fixture instead of mutating the process environment (Windows CRT

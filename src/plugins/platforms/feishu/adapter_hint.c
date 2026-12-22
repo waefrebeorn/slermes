@@ -1,9 +1,9 @@
 /*
- * adapter_hint.c — real C port of upstream Hermes plugins/platforms/feishu/adapter_hint.py constant tables.
+ * adapter_hint.c — real C port of upstream Slermes plugins/platforms/feishu/adapter_hint.py constant tables.
  * PoP: cn_79db0ebe9f_constants @ plugins/platforms/feishu/adapter_hint.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_79db0ebe9f.h"
 
 json_t *cn_79db0ebe9f_constants(void) {

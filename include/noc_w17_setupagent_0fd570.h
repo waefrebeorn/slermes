@@ -1,9 +1,9 @@
 #ifndef NOC_W17_SETUPAGENT_0FD570_H
 #define NOC_W17_SETUPAGENT_0FD570_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of hermes_cli/setup_agent_import.py (gate w17_setupagent_0fd570).
+/* C port of slermes_cli/setup_agent_import.py (gate w17_setupagent_0fd570).
  * All exports carry the verbatim gate-key prefix. Returned char* values are
  * malloc'd/caller-owned; NULL = Python None. */
 

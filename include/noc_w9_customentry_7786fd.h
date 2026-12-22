@@ -1,7 +1,7 @@
 #ifndef NOC_W9_CUSTOMENTRY_7786FD_H
 #define NOC_W9_CUSTOMENTRY_7786FD_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of the pure credential-ownership helpers in
  * agent/custom_entry_pool.py. Every symbol is prefixed w9_customentry_7786fd_

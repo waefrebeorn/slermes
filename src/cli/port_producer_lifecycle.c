@@ -4,7 +4,7 @@
  */
 
 #include "port_producer_lifecycle.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stddef.h>
 #include <string.h>

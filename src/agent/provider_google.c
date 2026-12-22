@@ -12,13 +12,13 @@
  *  - functionDeclarations tool format
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include "provider.h"
 #include "provider_profile.h"
 #include "base64.h"
-#include "hermes_transport_common.h"
+#include "slermes_transport_common.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -117,7 +117,7 @@ static char *google_build_request_body(const provider_t *p,
         json_set(gen_config, "topP", json_number(p->config.top_p));
     if (p->config.stop_count > 0) {
         json_t *stop_arr = json_array();
-        for (int i = 0; i < p->config.stop_count && i < HERMES_STOP_SEQUENCES_MAX; i++)
+        for (int i = 0; i < p->config.stop_count && i < SLERMES_STOP_SEQUENCES_MAX; i++)
             if (p->config.stop_sequences[i][0])
                 json_append(stop_arr, json_string(p->config.stop_sequences[i]));
         if (json_len(stop_arr) > 0) json_set(gen_config, "stopSequences", stop_arr);
@@ -1437,7 +1437,7 @@ json_t *gemini_http_error(int status_code, const char *body_text) {
         size_t mlen = strlen(message);
         snprintf(message + mlen, sizeof(message) - mlen,
                  "\n\nYour Google API key is on the free tier (<= 250 requests/day "
-                 "for gemini-2.5-flash). Hermes typically makes 3-10 API calls per "
+                 "for gemini-2.5-flash). Slermes typically makes 3-10 API calls per "
                  "user turn, so the free tier is exhausted in a handful of messages "
                  "and cannot sustain an agent session. Enable billing on your Google "
                  "Cloud project and regenerate the key in a billing-enabled project: "

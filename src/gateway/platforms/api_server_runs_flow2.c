@@ -33,8 +33,8 @@
  *      _error_response            -> claimed module error envelope
  *      load_config/_get_platform_tools/get_nous_subscription_features/
  *      _get_effective_configurable_toolsets/resolve_toolset/_toolset_has_keys
- *                                 -> hermes_cli + toolsets import chain
- *      selected_session_db/get_hermes_home/_open_and_cache_session_db/
+ *                                 -> slermes_cli + toolsets import chain
+ *      selected_session_db/get_slermes_home/_open_and_cache_session_db/
  *      adapter_persistence/ResponseStore -> store construction chain
  *      runs._check_run_auth/runs._request_owns_run -> _api_runs delegates
  *      bg.add/bg.add_done_callback -> background task set registration
@@ -611,7 +611,7 @@ static json_t *asr2_ensure_store(asr2_env *e, const json_t *in) {
     (void)in;
     json_t *out = NULL;
     if (asr2_st_nonnull(e, "gateway_runner")) {
-        json_t *home = asr2_seam0(e, "get_hermes_home");
+        json_t *home = asr2_seam0(e, "get_slermes_home");
         if (asr2_is_raise(home)) { out = home; goto done; }
         json_t *a = json_object();
         json_set(a, "a0", json_string("<adapter>"));
@@ -620,7 +620,7 @@ static json_t *asr2_ensure_store(asr2_env *e, const json_t *in) {
         asr2_free(home); goto done;
     }
     if (asr2_st_nonnull(e, "_session_db")) { out = json_copy(asr2_st(e, "_session_db")); goto done; }
-    json_t *home = asr2_seam0(e, "get_hermes_home");
+    json_t *home = asr2_seam0(e, "get_slermes_home");
     if (asr2_is_raise(home)) {
         if (asr2_propagates(home)) { out = home; goto done; }
         asr2_free(home); out = json_null(); goto done;
@@ -649,7 +649,7 @@ static json_t *asr2_store_beside(asr2_env *e, const json_t *in) {
 static json_t *asr2_current_response_store(asr2_env *e, const json_t *in) {
     (void)in;
     json_t *out = NULL;
-    json_t *home = asr2_seam0(e, "get_hermes_home");
+    json_t *home = asr2_seam0(e, "get_slermes_home");
     if (asr2_is_raise(home)) { out = home; goto done; }
     const char *home_s = asr2_sval(home);
     const char *current = asr2_st_str(e, "_response_store_home", "");

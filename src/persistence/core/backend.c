@@ -1,5 +1,5 @@
 /*
- * backend.c — C home for upstream Hermes persistence/core/backend.py.
+ * backend.c — C home for upstream Slermes persistence/core/backend.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: persistence_core_backend_pending @ persistence/core/backend.py:<module>

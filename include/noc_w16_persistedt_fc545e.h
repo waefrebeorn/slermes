@@ -1,7 +1,7 @@
 #ifndef NOC_W16_PERSISTEDT_FC545E_H
 #define NOC_W16_PERSISTEDT_FC545E_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Faithful C11 port of upstream agent/persisted_turn_receipt.py.
  * The caller-supplied prefix_row_matches predicate is pinned to exact JSON

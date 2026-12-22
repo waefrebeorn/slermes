@@ -1,5 +1,5 @@
 /*
- * destination.c -- real C11 port of upstream Hermes
+ * destination.c -- real C11 port of upstream Slermes
  *   plugins/config_backends/remote/destination.py.
  *
  * PoP: w22_destinatio_e2c9bb_is_loopback @ plugins/config_backends/remote/destination.py:_is_loopback
@@ -13,7 +13,7 @@
  * upstream; the three decisions it is built around are here, with urlsplit's
  * component split (and its ValueError text) reproduced.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_destinatio_e2c9bb.h"
 
 #include <stdio.h>

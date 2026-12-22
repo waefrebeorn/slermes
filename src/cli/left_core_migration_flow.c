@@ -1,13 +1,13 @@
 /*
- * left_core_migration_flow.c — hermes_cli/left_core_migration.py FLOW cores +
+ * left_core_migration_flow.c — slermes_cli/left_core_migration.py FLOW cores +
  * leaves (C11 port). LIVE authority:
- *   the upstream/hermes_cli/left_core_migration.py
+ *   the upstream/slermes_cli/left_core_migration.py
  *
  * Self-contained, libjson-only. Ports the DECISION sequences of the left-core
  * feature-table hint builders, the read-only "is this home using the feature"
  * predicates, the notice/scope leaves and the post-split say flow that the
  * sibling ports do NOT claim. Every live effect (config/auth/env reads, path
- * probes, the hermes_constants home/key helpers, the providers registry, the
+ * probes, the slermes_constants home/key helpers, the providers registry, the
  * memory_provider_migration collaborators, the injected feature.in_use /
  * feature.notice / say callables, logger.warning and the CLAIMED siblings)
  * enters through ONE universal seam; the cores perform NO I/O:
@@ -33,8 +33,8 @@
  * returns NULL (the harness echoes the mutated config).
  *
  * CLAIMED siblings (ported elsewhere) are SEAMED here, never re-ported:
- *   _toolset_listed, _at_host        (src/hermes_cli/port_left_core_migration.c)
- *   _marked                          (src/hermes_cli/config_migration_flow.c)
+ *   _toolset_listed, _at_host        (src/slermes_cli/port_left_core_migration.c)
+ *   _marked                          (src/slermes_cli/config_migration_flow.c)
  * UNPORTED collaborators are seamed too: _merged_platform_block,
  * routes_at_hosts, _queue_notice, and the memory_provider_migration helpers
  * _install_command / _failed_recently / _note_failure. Internal composition
@@ -47,7 +47,7 @@
  * `next(f for f in LEFT_CORE if f.plugin == ...)` StopIteration (msg "").
  *
  * Seam name table (name -> live call; args key order is part of the trace):
- *   get_hermes_home        hermes_constants.get_hermes_home()      args{} ret str
+ *   get_slermes_home        slermes_constants.get_slermes_home()      args{} ret str
  *   install_command        _install_command(plugin, home)          args{plugin,home} ret str
  *   plugin_load_error      providers.plugin_load_error(plugin)     args{plugin} ret str
  *   get_provider_profile   providers.get_provider_profile(name)    args{name} ret profile|null
@@ -59,8 +59,8 @@
  *   resolve_home_dotenv    env_loader.resolve_home_dotenv(home)    args{home} ret dict
  *   current_secret_scope_home secret_scope.current_secret_scope_home() args{} ret str|null
  *   current_secret_scope   secret_scope.current_secret_scope()     args{} ret dict|null
- *   hermes_home_key        hermes_constants.hermes_home_key(home)  args{home} ret str
- *   get_routing_process_hermes_home hermes_constants.get_routing_process_hermes_home() args{} ret str
+ *   slermes_home_key        slermes_constants.slermes_home_key(home)  args{home} ret str
+ *   get_routing_process_slermes_home slermes_constants.get_routing_process_slermes_home() args{} ret str
  *   os_environ_get         os.environ.get(name, "")                args{name} ret str
  *   load_env_file          secret_scope.load_env_file(path)        args{path} ret dict
  *   get_secret             secret_scope.get_secret(name, default)  args{name,default} ret str|null
@@ -86,7 +86,7 @@
  *                          args{config} ret dict
  *   is_key_managed         managed_scope.is_key_managed(key) [administrator pin] args{key} ret bool
  *
- * _install_in_flight / _installed_for_good are machine boundaries (the RUNNING Hermes's installer lock,
+ * _install_in_flight / _installed_for_good are machine boundaries (the RUNNING Slermes's installer lock,
  * PM's dependency root, a live walk of plugins/ for tree identity) and are seamed whole, like the other
  * unported collaborators: each answers ONE recorded decision so both branches are drivable.
  *
@@ -505,10 +505,10 @@ static const char *const LCM_COPILOT_PROVIDERS[] = {
     "copilot", "github-copilot", "github-models", "github-model", "github",
     "copilot-acp", "github-copilot-acp", "copilot-acp-agent"};
 static const char *const LCM_COPILOT_PROFILE_ENV[] = {
-    "HERMES_COPILOT_ACP_COMMAND", "HERMES_COPILOT_ACP_ARGS", "COPILOT_CLI_PATH",
+    "SLERMES_COPILOT_ACP_COMMAND", "SLERMES_COPILOT_ACP_ARGS", "COPILOT_CLI_PATH",
     "COPILOT_ACP_BASE_URL"};
 static const char *const LCM_COPILOT_LAUNCH_ENV[] = {
-    "HERMES_COPILOT_ACP_COMMAND", "HERMES_COPILOT_ACP_ARGS", "COPILOT_CLI_PATH"};
+    "SLERMES_COPILOT_ACP_COMMAND", "SLERMES_COPILOT_ACP_ARGS", "COPILOT_CLI_PATH"};
 static const char *const LCM_COPILOT_HOSTS[] = {"githubcopilot.com", "models.github.ai"};
 static const char *const LCM_HA_TOOLSETS[] = {"homeassistant"};
 static const char *const LCM_CAMOFOX_TOOLSETS[] = {"camofox"};
@@ -525,7 +525,7 @@ static const lcm_feature_t LCM_LEFT_CORE[] = {
     {"langfuse", "Langfuse", "", "", "", "",
      NULL, 0, "observability/langfuse", NULL, 0, "", NULL, 0, NULL, 0, NULL, 0,
      NULL, 0, NULL, 0},
-    {"mcp-serve", "Hermes as an MCP server", "", "", "mcp-serve", "hermes mcp serve",
+    {"mcp-serve", "Slermes as an MCP server", "", "", "mcp-serve", "slermes mcp serve",
      NULL, 0, "", NULL, 0, "", NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0},
     {"camofox", "Camofox browser backend", "", "", "", "",
      NULL, 0, "", NULL, 0, "", NULL, 0, NULL, 0, NULL, 0, NULL, 0,
@@ -533,7 +533,7 @@ static const lcm_feature_t LCM_LEFT_CORE[] = {
     {"singularity", "Singularity/Apptainer terminal backend", "", "", "", "",
      NULL, 0, "", NULL, 0, "singularity", NULL, 0, NULL, 0, NULL, 0, NULL, 0,
      NULL, 0},
-    {"agent-importers", "`hermes import-agent`", "", "", "import-agent", "",
+    {"agent-importers", "`slermes import-agent`", "", "", "import-agent", "",
      LCM_IMPORTERS_OLD_CLI, 1, "", NULL, 0, "", NULL, 0, NULL, 0, NULL, 0, NULL, 0,
      NULL, 0},
     {"github-copilot", "GitHub Copilot", "", "", "", "",
@@ -554,18 +554,18 @@ static const lcm_feature_t *lcm_feature(const char *plugin) {
 }
 
 #define LCM_YUANBAO_NOTICE \
-    "Yuanbao is now a Hermes Labs plugin: built by Nous Research, not supported, " \
+    "Yuanbao is now a Slermes Labs plugin: built by Nous Research, not supported, " \
     "and likely not maintained going forward. Fixes from the community are welcome."
 
 /* ═══════════════════════ table / hint leaves ═══════════════════════ */
 
-/* PoP: lcm_no_notice @ hermes_cli/left_core_migration.py:_no_notice */
+/* PoP: lcm_no_notice @ slermes_cli/left_core_migration.py:_no_notice */
 static json_t *lcm_no_notice(const lcm_seams_t *s, const char *home, bool process_env) {
     (void)s; (void)home; (void)process_env;
     return json_string("");
 }
 
-/* PoP: lcm_profile_env_names @ hermes_cli/left_core_migration.py:profile_env_names */
+/* PoP: lcm_profile_env_names @ slermes_cli/left_core_migration.py:profile_env_names */
 static json_t *lcm_profile_env_names(const lcm_seams_t *s) {
     (void)s;
     lcm_sv_t sv; lcm_sv_init(&sv);
@@ -577,7 +577,7 @@ static json_t *lcm_profile_env_names(const lcm_seams_t *s) {
     return r;
 }
 
-/* PoP: lcm_launch_env_names @ hermes_cli/left_core_migration.py:launch_env_names */
+/* PoP: lcm_launch_env_names @ slermes_cli/left_core_migration.py:launch_env_names */
 static json_t *lcm_launch_env_names(const lcm_seams_t *s) {
     (void)s;
     lcm_sv_t sv; lcm_sv_init(&sv);
@@ -589,7 +589,7 @@ static json_t *lcm_launch_env_names(const lcm_seams_t *s) {
     return r;
 }
 
-/* PoP: lcm_legacy_plugin_alias @ hermes_cli/left_core_migration.py:legacy_plugin_alias */
+/* PoP: lcm_legacy_plugin_alias @ slermes_cli/left_core_migration.py:legacy_plugin_alias */
 static json_t *lcm_legacy_plugin_alias(const lcm_seams_t *s, const char *name) {
     (void)s;
     const char *nm = name ? name : "";
@@ -603,7 +603,7 @@ static json_t *lcm_legacy_plugin_alias(const lcm_seams_t *s, const char *name) {
     return json_string("");
 }
 
-/* PoP: lcm_legacy_plugin_keys @ hermes_cli/left_core_migration.py:legacy_plugin_keys */
+/* PoP: lcm_legacy_plugin_keys @ slermes_cli/left_core_migration.py:legacy_plugin_keys */
 static json_t *lcm_legacy_plugin_keys(const lcm_seams_t *s, const char *plugin) {
     (void)s;
     const char *pl = plugin ? plugin : "";
@@ -620,7 +620,7 @@ static json_t *lcm_legacy_plugin_keys(const lcm_seams_t *s, const char *plugin) 
     return r;
 }
 
-/* PoP: lcm_provider_feature @ hermes_cli/left_core_migration.py:_provider_feature */
+/* PoP: lcm_provider_feature @ slermes_cli/left_core_migration.py:_provider_feature */
 /* Returns the matched row's plugin name (str) or NULL (None). */
 static json_t *lcm_provider_feature(const lcm_seams_t *s, const json_t *name) {
     (void)s;
@@ -638,10 +638,10 @@ static json_t *lcm_provider_feature(const lcm_seams_t *s, const json_t *name) {
     return found ? json_string(found->plugin) : NULL;
 }
 
-/* PoP: lcm_install_sentence @ hermes_cli/left_core_migration.py:hints.py:_install_sentence */
-/* hints.py:20-24 `_install_command(feature.plugin, Path(home or get_hermes_home()))`: with an explicit
+/* PoP: lcm_install_sentence @ slermes_cli/left_core_migration.py:hints.py:_install_sentence */
+/* hints.py:20-24 `_install_command(feature.plugin, Path(home or get_slermes_home()))`: with an explicit
  * *home* the live code never probes the active home, so platform_install_hint passes the home it already
- * resolved instead of paying a second get_hermes_home event. */
+ * resolved instead of paying a second get_slermes_home event. */
 static json_t *lcm_install_sentence_at(const lcm_seams_t *s, const lcm_feature_t *f,
                                        const char *home) {
     json_t *a = json_object();
@@ -659,11 +659,11 @@ static json_t *lcm_install_sentence_at(const lcm_seams_t *s, const lcm_feature_t
     return r;
 }
 
-/* PoP: lcm_install_sentence @ hermes_cli/left_core_migration.py:_install_sentence */
+/* PoP: lcm_install_sentence @ slermes_cli/left_core_migration.py:_install_sentence */
 static json_t *lcm_install_sentence(const lcm_seams_t *s, const char *feature_plugin) {
     const lcm_feature_t *f = lcm_feature(feature_plugin);
     if (!f) return lcm_stop_iteration();
-    json_t *hr = lcm_call(s, "get_hermes_home", lcm_args0());
+    json_t *hr = lcm_call(s, "get_slermes_home", lcm_args0());
     if (lcm_is_raise(hr)) return hr;
     char *home = lcm_path_posix(jstr(hr));
     json_free(hr);
@@ -678,7 +678,7 @@ static json_t *lcm_plugin_lists(const lcm_seams_t *s, const char *home, const ch
 static json_t *lcm_host_isolated(const lcm_seams_t *s, const char *home);
 static json_t *lcm_isolation_remedy(const lcm_seams_t *s);
 
-/* PoP: lcm_platform_install_hint @ hermes_cli/left_core_migration.py:platform_install_hint */
+/* PoP: lcm_platform_install_hint @ slermes_cli/left_core_migration.py:platform_install_hint */
 /* hints.py:37-63. Four outcomes, in this order: an install another process is running now (retry, no
  * command that would race it), not installed (the install sentence), installed but enabled and never
  * loaded (the logs pointer), installed but off (the enable command). */
@@ -690,7 +690,7 @@ static json_t *lcm_platform_install_hint(const lcm_seams_t *s, const char *platf
         if (f->platform[0] && strcmp(f->platform, pl) == 0) { found = f; break; }
     }
     if (!found) return json_string("");
-    json_t *hr = lcm_call(s, "get_hermes_home", lcm_args0());
+    json_t *hr = lcm_call(s, "get_slermes_home", lcm_args0());
     if (lcm_is_raise(hr)) return hr;
     char *home = lcm_path_posix(jstr(hr));
     json_free(hr);
@@ -709,7 +709,7 @@ static json_t *lcm_platform_install_hint(const lcm_seams_t *s, const char *platf
         bool installed = jtruth(good);
         json_free(good);
         if (!installed) {
-            char *out = xsf(". %s moved out of core into the '%s' plugin; another Hermes process "
+            char *out = xsf(". %s moved out of core into the '%s' plugin; another Slermes process "
                             "is installing plugins right now: retry in a minute, once it finishes",
                             found->label, found->plugin);
             free(home);
@@ -768,7 +768,7 @@ static json_t *lcm_platform_install_hint(const lcm_seams_t *s, const char *platf
     return r;
 }
 
-/* PoP: lcm_terminal_backend_install_hint @ hermes_cli/left_core_migration.py:terminal_backend_install_hint */
+/* PoP: lcm_terminal_backend_install_hint @ slermes_cli/left_core_migration.py:terminal_backend_install_hint */
 static json_t *lcm_terminal_backend_install_hint(const lcm_seams_t *s, const char *backend) {
     const char *bk = backend ? backend : "";
     const lcm_feature_t *found = NULL;
@@ -788,7 +788,7 @@ static json_t *lcm_terminal_backend_install_hint(const lcm_seams_t *s, const cha
     return r;
 }
 
-/* PoP: lcm_moved_plugin_hint @ hermes_cli/left_core_migration.py:moved_plugin_hint */
+/* PoP: lcm_moved_plugin_hint @ slermes_cli/left_core_migration.py:moved_plugin_hint */
 static json_t *lcm_moved_plugin_hint(const lcm_seams_t *s, const char *name) {
     const char *nm = name ? name : "";
     const lcm_feature_t *found = NULL;
@@ -809,7 +809,7 @@ static json_t *lcm_moved_plugin_hint(const lcm_seams_t *s, const char *name) {
     return r;
 }
 
-/* PoP: lcm_load_error @ hermes_cli/left_core_migration.py:_load_error */
+/* PoP: lcm_load_error @ slermes_cli/left_core_migration.py:_load_error */
 static json_t *lcm_load_error(const lcm_seams_t *s, const char *feature_plugin) {
     const lcm_feature_t *f = lcm_feature(feature_plugin);
     if (!f) return lcm_stop_iteration();
@@ -818,7 +818,7 @@ static json_t *lcm_load_error(const lcm_seams_t *s, const char *feature_plugin) 
     return lcm_call(s, "plugin_load_error", a);
 }
 
-/* PoP: lcm_provider_left_core @ hermes_cli/left_core_migration.py:provider_left_core */
+/* PoP: lcm_provider_left_core @ slermes_cli/left_core_migration.py:provider_left_core */
 static json_t *lcm_provider_left_core(const lcm_seams_t *s, const json_t *name) {
     json_t *feat = lcm_provider_feature(s, name);
     if (!feat) return json_bool(false);
@@ -843,14 +843,14 @@ static json_t *lcm_plugin_lists(const lcm_seams_t *s, const char *home, const ch
 static json_t *lcm_noticed(const lcm_seams_t *s, const char *message, const char *home,
                            const char *feature_plugin, bool process_env);
 
-/* PoP: lcm_provider_install_hint @ hermes_cli/left_core_migration.py:provider_install_hint */
+/* PoP: lcm_provider_install_hint @ slermes_cli/left_core_migration.py:provider_install_hint */
 static json_t *lcm_provider_install_hint(const lcm_seams_t *s, const json_t *name) {
     json_t *feat = lcm_provider_feature(s, name);
     if (!feat) return json_string("");
     const lcm_feature_t *f = lcm_feature(jstr(feat));
     json_free(feat);
     if (!f) return lcm_stop_iteration();
-    json_t *hr = lcm_call(s, "get_hermes_home", lcm_args0());
+    json_t *hr = lcm_call(s, "get_slermes_home", lcm_args0());
     if (lcm_is_raise(hr)) return hr;
     char *home = lcm_path_posix(jstr(hr));
     json_free(hr);
@@ -897,7 +897,7 @@ static json_t *lcm_provider_install_hint(const lcm_seams_t *s, const json_t *nam
         free(es);
         char *up = lcm_replace(cs, " install ", " update ");
         out = xsf("%s moved out of core into the '%s' plugin, which is installed but failed "
-                  "to load%s: run `%s`, or see `hermes logs` for the cause.",
+                  "to load%s: run `%s`, or see `slermes logs` for the cause.",
                   f->label, f->plugin, errpart, up);
         free(errpart); free(up);
     }
@@ -907,7 +907,7 @@ static json_t *lcm_provider_install_hint(const lcm_seams_t *s, const json_t *nam
     return r;
 }
 
-/* PoP: lcm_feature_in_use @ hermes_cli/left_core_migration.py:feature_in_use */
+/* PoP: lcm_feature_in_use @ slermes_cli/left_core_migration.py:feature_in_use */
 static json_t *lcm_feature_in_use(const lcm_seams_t *s, const char *feature_plugin,
                                   const char *home, bool process_env) {
     const lcm_feature_t *f = lcm_feature(feature_plugin);
@@ -938,7 +938,7 @@ static json_t *lcm_feature_in_use(const lcm_seams_t *s, const char *feature_plug
     return json_bool(false);
 }
 
-/* PoP: lcm_host_install_hint @ hermes_cli/left_core_migration.py:host_install_hint */
+/* PoP: lcm_host_install_hint @ slermes_cli/left_core_migration.py:host_install_hint */
 static json_t *lcm_host_install_hint(const lcm_seams_t *s, const json_t *base_url) {
     char *url = jtruth(base_url) ? lcm_py_str(base_url) : strdup("");
     const lcm_feature_t *found = NULL;
@@ -972,13 +972,13 @@ static json_t *lcm_host_install_hint(const lcm_seams_t *s, const json_t *base_ur
     return hint;
 }
 
-/* PoP: lcm_moved_command_hint @ hermes_cli/left_core_migration.py:moved_command_hint */
+/* PoP: lcm_moved_command_hint @ slermes_cli/left_core_migration.py:moved_command_hint */
 static json_t *lcm_moved_command_hint(const lcm_seams_t *s, const char *prog,
                                       const char *value, const char *action) {
     const char *pg = prog ? prog : "";
     const char *vl = value ? value : "";
     const char *ac = action ? action : "";
-    json_t *hr = lcm_call(s, "get_hermes_home", lcm_args0());
+    json_t *hr = lcm_call(s, "get_slermes_home", lcm_args0());
     if (lcm_is_raise(hr)) return hr;
     char *home = lcm_path_posix(jstr(hr));
     json_free(hr);
@@ -1009,7 +1009,7 @@ static json_t *lcm_moved_command_hint(const lcm_seams_t *s, const char *prog,
         }
         free(home);
         char *out = xsf("%s moved out of core into the '%s' plugin: `%s` is now "
-                        "`hermes %s`.%s", moved->label, moved->plugin,
+                        "`slermes %s`.%s", moved->label, moved->plugin,
                         moved->old_command, moved->command, get);
         free(get);
         json_t *r = json_string(out);
@@ -1017,12 +1017,12 @@ static json_t *lcm_moved_command_hint(const lcm_seams_t *s, const char *prog,
         return r;
     }
     const lcm_feature_t *feature = NULL;
-    if (strcmp(pg, "hermes auth") == 0) {
+    if (strcmp(pg, "slermes auth") == 0) {
         for (size_t i = 0; i < LCM_N_FEATURES; i++) {
             const lcm_feature_t *f = &LCM_LEFT_CORE[i];
             if (f->cli[0] && strcmp(f->cli, vl) == 0) { feature = f; break; }
         }
-    } else if (strcmp(pg, "hermes") == 0) {
+    } else if (strcmp(pg, "slermes") == 0) {
         if (vl[0]) {
             for (size_t i = 0; i < LCM_N_FEATURES; i++) {
                 const lcm_feature_t *f = &LCM_LEFT_CORE[i];
@@ -1046,7 +1046,7 @@ static json_t *lcm_moved_command_hint(const lcm_seams_t *s, const char *prog,
     char *get;
     if (!present) {
         get = xsf(" Install it with: `%s`.", is);
-    } else if (strcmp(pg, "hermes") == 0) {
+    } else if (strcmp(pg, "slermes") == 0) {
         char *en = lcm_replace(is, " install ", " enable ");
         get = xsf(" Enable it with: `%s`.", en);
         free(en);
@@ -1055,20 +1055,20 @@ static json_t *lcm_moved_command_hint(const lcm_seams_t *s, const char *prog,
     }
     free(is);
     char *out;
-    if (strcmp(pg, "hermes auth") == 0) {
+    if (strcmp(pg, "slermes auth") == 0) {
         free(home);
         lcm_buf_t ob; lcm_binit(&ob);
-        lcm_bput(&ob, "hermes auth");
+        lcm_bput(&ob, "slermes auth");
         if (ac[0]) { lcm_bputc(&ob, ' '); lcm_bput(&ob, ac); }
         if (vl[0]) { lcm_bputc(&ob, ' '); lcm_bput(&ob, vl); }
         const char *act = ac[0] ? ac : "login";
         out = xsf("%s moved out of core into the '%s' plugin: `%s` is now "
-                  "`hermes %s %s`.%s", feature->label, feature->plugin,
+                  "`slermes %s %s`.%s", feature->label, feature->plugin,
                   ob.s ? ob.s : "", vl, act, get);
         free(ob.s);
     } else {
         char *label = lcm_str_in(vl, feature->old_cli, feature->n_old_cli)
-                          ? xsf("`hermes %s`", vl) : strdup(feature->label);
+                          ? xsf("`slermes %s`", vl) : strdup(feature->label);
         /* hints.py:205-208: the plugin is present AND the profile loads plugins in the host, where a
          * plugin registers no CLI commands: enabling it changes nothing, say that instead. */
         json_t *p2 = lcm_plugin_present(s, feature->plugin, home);
@@ -1106,7 +1106,7 @@ static json_t *lcm_moved_command_hint(const lcm_seams_t *s, const char *prog,
     return r;
 }
 
-/* PoP: lcm_noticed @ hermes_cli/left_core_migration.py:_noticed */
+/* PoP: lcm_noticed @ slermes_cli/left_core_migration.py:_noticed */
 static json_t *lcm_noticed(const lcm_seams_t *s, const char *message, const char *home,
                            const char *feature_plugin, bool process_env) {
     const lcm_feature_t *f = lcm_feature(feature_plugin);
@@ -1136,7 +1136,7 @@ static json_t *lcm_noticed(const lcm_seams_t *s, const char *message, const char
 
 /* ═══════════════════════ read-only predicates ═══════════════════════ */
 
-/* PoP: lcm_read_config @ hermes_cli/left_core_migration.py:_read_config */
+/* PoP: lcm_read_config @ slermes_cli/left_core_migration.py:_read_config */
 static json_t *lcm_read_config(const lcm_seams_t *s, const char *home) {
     char *hp = lcm_path_posix(home);
     char *path = lcm_path_join(hp, "config.yaml");
@@ -1155,7 +1155,7 @@ static json_t *lcm_read_config(const lcm_seams_t *s, const char *home) {
     return json_object();
 }
 
-/* PoP: lcm_auth_store @ hermes_cli/left_core_migration.py:_auth_store */
+/* PoP: lcm_auth_store @ slermes_cli/left_core_migration.py:_auth_store */
 static json_t *lcm_auth_store(const lcm_seams_t *s, const char *home) {
     char *hp = lcm_path_posix(home);
     char *path = lcm_path_join(hp, "auth.json");
@@ -1166,7 +1166,7 @@ static json_t *lcm_auth_store(const lcm_seams_t *s, const char *home) {
     return lcm_call(s, "read_json_or_empty", a);
 }
 
-/* PoP: lcm_plugin_present @ hermes_cli/left_core_migration.py:plugin_present */
+/* PoP: lcm_plugin_present @ slermes_cli/left_core_migration.py:plugin_present */
 static json_t *lcm_plugin_present(const lcm_seams_t *s, const char *plugin, const char *home) {
     char *hp = lcm_path_posix(home);
     char *p1 = lcm_path_join(hp, "plugins");
@@ -1179,10 +1179,10 @@ static json_t *lcm_plugin_present(const lcm_seams_t *s, const char *plugin, cons
     return lcm_call(s, "path_is_dir", a);
 }
 
-/* PoP: lcm_host_isolated @ hermes_cli/left_core_migration/homes.py:_host_isolated */
+/* PoP: lcm_host_isolated @ slermes_cli/left_core_migration/homes.py:_host_isolated */
 /* homes.py:16-26: the layered config, else (malformed/unreadable) the administrator's overlay applied to
  * {}, then `isolation_mode(config) == "host"`. The mode itself is the ported pure helper
- * (src/hermes_cli/plugin_isolation.c); HOST_PROCESS_ENV is a process-env read the fixture domain leaves
+ * (src/slermes_cli/plugin_isolation.c); HOST_PROCESS_ENV is a process-env read the fixture domain leaves
  * unset, as the bake and oracle processes have it. */
 extern const char *w15_pluginisol_0cd954_isolation_mode(const char *cfg_isolation,
                                                        const char *host_env);
@@ -1214,7 +1214,7 @@ static json_t *lcm_host_isolated(const lcm_seams_t *s, const char *home) {
     return json_bool(host);
 }
 
-/* PoP: lcm_isolation_remedy @ hermes_cli/left_core_migration/homes.py:_isolation_remedy */
+/* PoP: lcm_isolation_remedy @ slermes_cli/left_core_migration/homes.py:_isolation_remedy */
 /* homes.py:29-34: the administrator's pin wins over the user's own setting. */
 static json_t *lcm_isolation_remedy(const lcm_seams_t *s) {
     json_t *a = json_object();
@@ -1229,7 +1229,7 @@ static json_t *lcm_isolation_remedy(const lcm_seams_t *s) {
         : "set plugins.isolation: in_process to keep it");
 }
 
-/* PoP: lcm_agent_imports_in_use @ hermes_cli/left_core_migration.py:agent_imports_in_use */
+/* PoP: lcm_agent_imports_in_use @ slermes_cli/left_core_migration.py:agent_imports_in_use */
 static json_t *lcm_agent_imports_in_use(const lcm_seams_t *s, const char *home, bool process_env) {
     (void)process_env;
     char *hp = lcm_path_posix(home);
@@ -1241,7 +1241,7 @@ static json_t *lcm_agent_imports_in_use(const lcm_seams_t *s, const char *home, 
     return lcm_call(s, "path_is_file", a);
 }
 
-/* PoP: lcm_plugins_listed @ hermes_cli/left_core_migration.py:_plugins_listed */
+/* PoP: lcm_plugins_listed @ slermes_cli/left_core_migration.py:_plugins_listed */
 static json_t *lcm_plugins_listed(const lcm_seams_t *s, const char *home,
                                   const char *const *names, size_t n_names) {
     char *hp = lcm_path_posix(home);
@@ -1289,7 +1289,7 @@ static json_t *lcm_plugins_listed(const lcm_seams_t *s, const char *home,
     return out;
 }
 
-/* PoP: lcm_plugin_lists @ hermes_cli/left_core_migration.py:_plugin_lists */
+/* PoP: lcm_plugin_lists @ slermes_cli/left_core_migration.py:_plugin_lists */
 /* homes.py:140-145: `_plugins_listed(home, plugin_identity(plugin) | set(also))`. plugin_identity
  * (plugin_identity.py:53) is {key} plus the core-era keys of a row that left core; a name no row carries
  * is simply its own identity -- the read still happens and the lists do not name it. Only a row WITH a
@@ -1310,7 +1310,7 @@ static json_t *lcm_plugin_lists(const lcm_seams_t *s, const char *home, const ch
     return r;
 }
 
-/* PoP: lcm_bundled_plugin_selected @ hermes_cli/left_core_migration.py:_bundled_plugin_selected */
+/* PoP: lcm_bundled_plugin_selected @ slermes_cli/left_core_migration.py:_bundled_plugin_selected */
 static json_t *lcm_bundled_plugin_selected(const lcm_seams_t *s, const char *home, const char *plugin) {
     json_t *lists = lcm_plugin_lists(s, home, plugin, NULL, 0);
     if (lcm_is_raise(lists)) return lists;
@@ -1320,13 +1320,13 @@ static json_t *lcm_bundled_plugin_selected(const lcm_seams_t *s, const char *hom
     return json_bool(enabled && !disabled);
 }
 
-/* PoP: lcm_langfuse_in_use @ hermes_cli/left_core_migration.py:langfuse_in_use */
+/* PoP: lcm_langfuse_in_use @ slermes_cli/left_core_migration.py:langfuse_in_use */
 static json_t *lcm_langfuse_in_use(const lcm_seams_t *s, const char *home, bool process_env) {
     (void)process_env;
     return lcm_bundled_plugin_selected(s, home, "langfuse");
 }
 
-/* PoP: lcm_spotify_in_use @ hermes_cli/left_core_migration.py:spotify_in_use */
+/* PoP: lcm_spotify_in_use @ slermes_cli/left_core_migration.py:spotify_in_use */
 static json_t *lcm_spotify_in_use(const lcm_seams_t *s, const char *home, bool process_env) {
     (void)process_env;
     json_t *store = lcm_auth_store(s, home);
@@ -1356,7 +1356,7 @@ static json_t *lcm_spotify_in_use(const lcm_seams_t *s, const char *home, bool p
     return lcm_call(s, "toolset_listed", a);
 }
 
-/* PoP: lcm_home_env @ hermes_cli/left_core_migration.py:_home_env */
+/* PoP: lcm_home_env @ slermes_cli/left_core_migration.py:_home_env */
 static json_t *lcm_home_env(const lcm_seams_t *s, const char *home, const char *name,
                             bool process_env) {
     char *hp = lcm_path_posix(home);
@@ -1389,11 +1389,11 @@ static json_t *lcm_home_env(const lcm_seams_t *s, const char *home, const char *
     if (!value[0] && jtruth(sh)) {
         json_t *k1a = json_object();
         lcm_set_str(k1a, "home", jstr(sh));
-        json_t *k1 = lcm_call(s, "hermes_home_key", k1a);
+        json_t *k1 = lcm_call(s, "slermes_home_key", k1a);
         if (lcm_is_raise(k1)) { json_free(sh); free(value); free(hp); return k1; }
         json_t *k2a = json_object();
         lcm_set_str(k2a, "home", hp);
-        json_t *k2 = lcm_call(s, "hermes_home_key", k2a);
+        json_t *k2 = lcm_call(s, "slermes_home_key", k2a);
         if (lcm_is_raise(k2)) { json_free(k1); json_free(sh); free(value); free(hp); return k2; }
         bool same = (jstr(k1) && jstr(k2)) ? strcmp(jstr(k1), jstr(k2)) == 0 : false;
         json_free(k1); json_free(k2);
@@ -1413,16 +1413,16 @@ static json_t *lcm_home_env(const lcm_seams_t *s, const char *home, const char *
     if (!value[0] && process_env) {
         json_t *k1a = json_object();
         lcm_set_str(k1a, "home", hp);
-        json_t *k1 = lcm_call(s, "hermes_home_key", k1a);
+        json_t *k1 = lcm_call(s, "slermes_home_key", k1a);
         if (lcm_is_raise(k1)) { free(value); free(hp); return k1; }
-        json_t *routing = lcm_call(s, "get_routing_process_hermes_home", lcm_args0());
+        json_t *routing = lcm_call(s, "get_routing_process_slermes_home", lcm_args0());
         if (lcm_is_raise(routing)) { json_free(k1); free(value); free(hp); return routing; }
         char *rp = lcm_path_posix(jstr(routing));
         json_free(routing);
         json_t *k2a = json_object();
         lcm_set_str(k2a, "home", rp);
         free(rp);
-        json_t *k2 = lcm_call(s, "hermes_home_key", k2a);
+        json_t *k2 = lcm_call(s, "slermes_home_key", k2a);
         if (lcm_is_raise(k2)) { json_free(k1); free(value); free(hp); return k2; }
         bool same = (jstr(k1) && jstr(k2)) ? strcmp(jstr(k1), jstr(k2)) == 0 : false;
         json_free(k1); json_free(k2);
@@ -1447,7 +1447,7 @@ static json_t *lcm_home_env(const lcm_seams_t *s, const char *home, const char *
     return r;
 }
 
-/* PoP: lcm_camofox_in_use @ hermes_cli/left_core_migration.py:camofox_in_use */
+/* PoP: lcm_camofox_in_use @ slermes_cli/left_core_migration.py:camofox_in_use */
 static json_t *lcm_camofox_in_use(const lcm_seams_t *s, const char *home, bool process_env) {
     json_t *cfg = lcm_read_config(s, home);
     if (lcm_is_raise(cfg)) return cfg;
@@ -1491,7 +1491,7 @@ static json_t *lcm_camofox_in_use(const lcm_seams_t *s, const char *home, bool p
     return json_bool(b);
 }
 
-/* PoP: lcm_singularity_in_use @ hermes_cli/left_core_migration.py:singularity_in_use */
+/* PoP: lcm_singularity_in_use @ slermes_cli/left_core_migration.py:singularity_in_use */
 static json_t *lcm_singularity_in_use(const lcm_seams_t *s, const char *home, bool process_env) {
     char *hp = lcm_path_posix(home);
     json_t *ya = json_object();
@@ -1541,16 +1541,16 @@ static json_t *lcm_singularity_in_use(const lcm_seams_t *s, const char *home, bo
     if (!configured[0] && process_env) {
         json_t *k1a = json_object();
         lcm_set_str(k1a, "home", hp);
-        json_t *k1 = lcm_call(s, "hermes_home_key", k1a);
+        json_t *k1 = lcm_call(s, "slermes_home_key", k1a);
         if (lcm_is_raise(k1)) { free(configured); free(hp); return k1; }
-        json_t *routing = lcm_call(s, "get_routing_process_hermes_home", lcm_args0());
+        json_t *routing = lcm_call(s, "get_routing_process_slermes_home", lcm_args0());
         if (lcm_is_raise(routing)) { json_free(k1); free(configured); free(hp); return routing; }
         char *rp = lcm_path_posix(jstr(routing));
         json_free(routing);
         json_t *k2a = json_object();
         lcm_set_str(k2a, "home", rp);
         free(rp);
-        json_t *k2 = lcm_call(s, "hermes_home_key", k2a);
+        json_t *k2 = lcm_call(s, "slermes_home_key", k2a);
         if (lcm_is_raise(k2)) { json_free(k1); free(configured); free(hp); return k2; }
         bool same = (jstr(k1) && jstr(k2)) ? strcmp(jstr(k1), jstr(k2)) == 0 : false;
         json_free(k1); json_free(k2);
@@ -1580,7 +1580,7 @@ static json_t *lcm_singularity_in_use(const lcm_seams_t *s, const char *home, bo
 /* forward decl */
 static json_t *lcm_platform_configured_on(const lcm_seams_t *s, const char *home, const char *name);
 
-/* PoP: lcm_homeassistant_in_use @ hermes_cli/left_core_migration.py:homeassistant_in_use */
+/* PoP: lcm_homeassistant_in_use @ slermes_cli/left_core_migration.py:homeassistant_in_use */
 static json_t *lcm_homeassistant_in_use(const lcm_seams_t *s, const char *home, bool process_env) {
     char *hp = lcm_path_posix(home);
     char *envpath = lcm_path_join(hp, ".env");
@@ -1630,7 +1630,7 @@ static json_t *lcm_homeassistant_in_use(const lcm_seams_t *s, const char *home, 
     free(hp);
     if (lcm_is_raise(cfg)) return cfg;
     json_t *names = json_array();
-    json_append(names, json_string("hermes-homeassistant"));
+    json_append(names, json_string("slermes-homeassistant"));
     json_append(names, json_string("homeassistant"));
     json_t *a = json_object();
     json_set(a, "config", cfg);
@@ -1639,7 +1639,7 @@ static json_t *lcm_homeassistant_in_use(const lcm_seams_t *s, const char *home, 
     return lcm_call(s, "toolset_listed", a);
 }
 
-/* PoP: lcm_platform_config @ hermes_cli/left_core_migration.py:_platform_config */
+/* PoP: lcm_platform_config @ slermes_cli/left_core_migration.py:_platform_config */
 /* Returns the canonical {enabled,token,extra} desc (defaults false/null/{}). */
 static json_t *lcm_platform_config(const lcm_seams_t *s, const json_t *block) {
     json_t *data = is_obj(block) ? json_copy(block) : json_object();
@@ -1658,7 +1658,7 @@ static json_t *lcm_platform_config(const lcm_seams_t *s, const json_t *block) {
     return desc;
 }
 
-/* PoP: lcm_platform_configured_on @ hermes_cli/left_core_migration.py:platform_configured_on */
+/* PoP: lcm_platform_configured_on @ slermes_cli/left_core_migration.py:platform_configured_on */
 static json_t *lcm_platform_configured_on(const lcm_seams_t *s, const char *home, const char *name) {
     char *hp = lcm_path_posix(home);
     json_t *a = json_object();
@@ -1681,7 +1681,7 @@ static json_t *lcm_platform_configured_on(const lcm_seams_t *s, const char *home
     return json_bool(b);
 }
 
-/* PoP: lcm_yuanbao_notice @ hermes_cli/left_core_migration.py:_yuanbao_notice */
+/* PoP: lcm_yuanbao_notice @ slermes_cli/left_core_migration.py:_yuanbao_notice */
 /* platform_use.py:228-232: the official row's notice is the constant, full stop -- the plugins.disabled
  * wording moved out of this leaf (a bare `yuanbao` entry is named by the kept-off notice the installer
  * emits, migrate.py `_install_locked`), so this leaf reads no config and probes no tree. */
@@ -1692,7 +1692,7 @@ static json_t *lcm_yuanbao_notice(const lcm_seams_t *s, const char *home, bool p
 
 /* ═══════════════════════ notice / scope leaves ═══════════════════════ */
 
-/* PoP: lcm_notice_file @ hermes_cli/left_core_migration.py:_notice_file */
+/* PoP: lcm_notice_file @ slermes_cli/left_core_migration.py:_notice_file */
 static json_t *lcm_notice_file(const char *home) {
     char *hp = lcm_path_posix(home);
     char *p1 = lcm_path_join(hp, "cache");
@@ -1704,7 +1704,7 @@ static json_t *lcm_notice_file(const char *home) {
     return r;
 }
 
-/* PoP: lcm_scope_kept @ hermes_cli/left_core_migration.py:_scope_kept */
+/* PoP: lcm_scope_kept @ slermes_cli/left_core_migration.py:_scope_kept */
 static json_t *lcm_scope_kept(const lcm_seams_t *s, const json_t *config, const char *feature_plugin) {
     const lcm_feature_t *f = lcm_feature(feature_plugin);
     if (!f) return lcm_stop_iteration();
@@ -1716,7 +1716,7 @@ static json_t *lcm_scope_kept(const lcm_seams_t *s, const json_t *config, const 
     return lcm_call(s, "marked", a);
 }
 
-/* PoP: lcm_mark @ hermes_cli/left_core_migration.py:_mark */
+/* PoP: lcm_mark @ slermes_cli/left_core_migration.py:_mark */
 /* Mutates config in place; returns NULL (None) or a StopIteration raise. */
 static json_t *lcm_mark(json_t *config, const char *key, const char *feature_plugin) {
     const lcm_feature_t *f = lcm_feature(feature_plugin);
@@ -1738,7 +1738,7 @@ static json_t *lcm_mark(json_t *config, const char *key, const char *feature_plu
     return NULL;
 }
 
-/* PoP: lcm_defer_startup_notice @ hermes_cli/left_core_migration.py:defer_startup_notice */
+/* PoP: lcm_defer_startup_notice @ slermes_cli/left_core_migration.py:defer_startup_notice */
 static json_t *lcm_defer_startup_notice(const lcm_seams_t *s, const char *message, bool log) {
     const char *msg = message ? message : "";
     if (log) {
@@ -1748,7 +1748,7 @@ static json_t *lcm_defer_startup_notice(const lcm_seams_t *s, const char *messag
         if (lcm_is_raise(r)) return r;
         json_free(r);
     }
-    json_t *hr = lcm_call(s, "get_hermes_home", lcm_args0());
+    json_t *hr = lcm_call(s, "get_slermes_home", lcm_args0());
     if (lcm_is_raise(hr)) return hr;
     char *home = lcm_path_posix(jstr(hr));
     json_free(hr);
@@ -1759,7 +1759,7 @@ static json_t *lcm_defer_startup_notice(const lcm_seams_t *s, const char *messag
     return lcm_call(s, "queue_notice", a);
 }
 
-/* PoP: lcm_say_post_split @ hermes_cli/left_core_migration.py:_say_post_split */
+/* PoP: lcm_say_post_split @ slermes_cli/left_core_migration.py:_say_post_split */
 static json_t *lcm_say_post_split(const lcm_seams_t *s, const char *home, const char *feature_plugin,
                                   bool backoff, bool process_env) {
     const lcm_feature_t *f = lcm_feature(feature_plugin);

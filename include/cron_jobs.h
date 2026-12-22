@@ -18,7 +18,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── Constants (mirror cron/jobs.py) ──────────────────────────────── */
 #define CRONJOBS_ONESHOT_GRACE_SECONDS 120
@@ -41,7 +41,7 @@ char *cronjobs_job_output_dir(const char *job_id, char **err);
 bool cronjobs_ensure_dirs(void);
 
 /* Current local time as an ISO-8601 string ("YYYY-MM-DD HH:MM:SS"),
- * malloc'd (free()). Mirrors cron/scheduler.py:_hermes_now().isoformat().
+ * malloc'd (free()). Mirrors cron/scheduler.py:_slermes_now().isoformat().
  * Implemented in port_cron_jobs.c (now_iso). */
 char *now_iso(void);
 

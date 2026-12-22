@@ -13,7 +13,7 @@
 #ifndef NOC_W21_REGISTER_55DD31_H
 #define NOC_W21_REGISTER_55DD31_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /*
  * is_connected(extra, env_app_id, env_client_secret) -> bool

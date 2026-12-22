@@ -72,7 +72,7 @@ char *gss_entry_to_dict(const char *entry_json) {
 bool gss_discord_tools_loaded(void) {
     /* Python: discord/discord_admin toolset enabled check.
      * REAL: probe the toolset config flag. */
-    const char *ts = getenv("HERMES_TOOLSETS");
+    const char *ts = getenv("SLERMES_TOOLSETS");
     if (ts && (strstr(ts, "discord") || strstr(ts, "all"))) return true;
     return false;
 }

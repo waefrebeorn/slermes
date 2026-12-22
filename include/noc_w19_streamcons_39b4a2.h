@@ -1,7 +1,7 @@
 /* noc_w19_streamcons_39b4a2.h - public C API for gateway/stream_consumer_fallback.py. */
 #ifndef NOC_W19_STREAMCONS_39B4A2_H
 #define NOC_W19_STREAMCONS_39B4A2_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

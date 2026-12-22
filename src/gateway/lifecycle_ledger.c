@@ -35,10 +35,10 @@
 /* Path helpers                                                        */
 /* ------------------------------------------------------------------ */
 
-/* PoP: llg_process_hermes_home @ gateway/lifecycle_ledger.py:_process_hermes_home */
-char *llg_process_hermes_home(void)
+/* PoP: llg_process_slermes_home @ gateway/lifecycle_ledger.py:_process_slermes_home */
+char *llg_process_slermes_home(void)
 {
-    const char *val = getenv("HERMES_HOME");
+    const char *val = getenv("SLERMES_HOME");
     if (val && val[0]) {
         /* strip trailing whitespace */
         const char *p = val;
@@ -61,7 +61,7 @@ char *llg_process_hermes_home(void)
 /* PoP: llg_get_lifecycle_sentinel_path @ gateway/lifecycle_ledger.py:get_lifecycle_sentinel_path */
 char *llg_get_lifecycle_sentinel_path(const char *home)
 {
-    char *base = home ? strdup(home) : llg_process_hermes_home();
+    char *base = home ? strdup(home) : llg_process_slermes_home();
     if (!base) return NULL;
     size_t need = strlen(base) + 1 + strlen(LLG_STATE_REL) + 1;
     char *path = malloc(need);
@@ -72,7 +72,7 @@ char *llg_get_lifecycle_sentinel_path(const char *home)
 
 static char *llg_join(const char *home, const char *rel)
 {
-    char *base = home ? strdup(home) : llg_process_hermes_home();
+    char *base = home ? strdup(home) : llg_process_slermes_home();
     if (!base) return NULL;
     size_t need = strlen(base) + 1 + strlen(rel) + 1;
     char *path = malloc(need);

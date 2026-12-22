@@ -47,7 +47,7 @@
  * libjson-only (default oracle deps suffice). Self-contained: the harness
  * #includes "agent/transports/codex_transport_flow.c".
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -963,7 +963,7 @@ static json_t *cxt_rename_web_search(const json_t *tools) {
         json_t *t = tools->c.items[i];
         json_t *cp = json_copy(t);
         if (cxt_is_client_web_search(t))
-            json_set(cp, "name", json_string("hermes_web_search"));
+            json_set(cp, "name", json_string("slermes_web_search"));
         json_append(nt, cp);
     }
     return nt;
@@ -1011,7 +1011,7 @@ static json_t *cxt_alias_wire_tools(cxt_ctx *ctx, json_t *response_tools, json_t
         } else {
             json_t *nt = cxt_rename_web_search(tools);
             json_free(tools); tools = nt;
-            json_set(wire_aliases, "hermes_web_search", json_string("web_search"));
+            json_set(wire_aliases, "slermes_web_search", json_string("web_search"));
         }
     }
     if (codex && cxt_truthy(tools) && cxt_any_client_web_search(tools)) {

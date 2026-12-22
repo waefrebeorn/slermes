@@ -1,5 +1,5 @@
 /*
- * turn_loop_errors.c — C port of upstream Hermes agent/turn_loop_errors.py.
+ * turn_loop_errors.c — C port of upstream Slermes agent/turn_loop_errors.py.
  *
  * PoP: turnlooper_handle_outer_loop_error @ agent/turn_loop_errors.py:handle_outer_loop_error
  *
@@ -10,7 +10,7 @@
  */
 #include "noc_w8_turnlooper_2ee1aa.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -93,7 +93,7 @@ json_t *turnlooper_handle_outer_loop_error(
         out_failed = 1;
         treason = xstrdup("interpreter_shutdown");
         if (session_id && session_id[0])
-            fresp = xfmt("interpreter_shutdown|resume= (CLI: `hermes --resume %s`)", session_id);
+            fresp = xfmt("interpreter_shutdown|resume= (CLI: `slermes --resume %s`)", session_id);
         else
             fresp = xstrdup("interpreter_shutdown|resume=");
         action = xstrdup("break");

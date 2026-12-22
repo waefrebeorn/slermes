@@ -2,7 +2,7 @@
  * port_cron_notepad.c — Port of Python: cron/notepad.py
  *
  * SQLite KV store with the same table, caps and error text as the Python
- * module. The Python opens through hermes_cli.sqlite_util.open_db (WAL,
+ * module. The Python opens through slermes_cli.sqlite_util.open_db (WAL,
  * busy timeout, schema init); this port opens the same file with WAL and a
  * busy timeout and runs the identical CREATE TABLE.
  */
@@ -94,7 +94,7 @@ static json_t *set_error(char **err, const char *message)
     return NULL;
 }
 
-/* Python: _hermes_now().isoformat() — an AWARE local datetime, so the string
+/* Python: _slermes_now().isoformat() — an AWARE local datetime, so the string
  * carries microseconds and the UTC offset ("2026-11-05T04:19:35.411299-05:00").
  * Dropping either one is a real fidelity bug: the value is stored and echoed
  * back to the model through the prompt section. */
@@ -358,8 +358,8 @@ char *cn_render_notepad_section(const char *db_path, const char *job_id)
              "## Job notepad (persistent across runs)\n"
              "This durable scratchpad survives between scheduled runs of this "
              "job. Update it via the CLI, e.g.:\n"
-             "`hermes cron notepad %s set <key> <value>` "
-             "(also: get/delete/list; `hermes cron notepad %s delete "
+             "`slermes cron notepad %s set <key> <value>` "
+             "(also: get/delete/list; `slermes cron notepad %s delete "
              "<key>` removes an entry).\n\n",
              job_id ? job_id : "", job_id ? job_id : "");
     size_t o = strlen(out);

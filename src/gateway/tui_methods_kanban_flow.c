@@ -71,10 +71,10 @@
  *   path.resolve             Path.resolve(strict=) -> POSIX str [monkeypatched
  *                            live; the fixture domain is POSIX paths]
  *   path.as_uri              Path.as_uri() -> scripted URI string
- *   resolve_profile_env      hermes_cli.profiles.resolve_profile_env(profile)
+ *   resolve_profile_env      slermes_cli.profiles.resolve_profile_env(profile)
  *   build_policy             gateway.session_policy.build_policy(params,
  *                            config, private_secrets=private) -> policy double
- *   task_model               hermes_cli.kanban_worker_preflight.task_model(
+ *   task_model               slermes_cli.kanban_worker_preflight.task_model(
  *                            task, config) -> [model, unresolved]  [the live
  *                            body's card-model resolver; unported, so seamed]
  *   load_gateway_config      gateway.run._load_gateway_config()
@@ -102,7 +102,7 @@
  *                            [submission projects to its 4 fields; receipt
  *                            script is the asdict() projection]
  *   psutil.Process           psutil.Process() -> process marker
- *   worker_birth             hermes_cli.process_identity.worker_birth(proc)
+ *   worker_birth             slermes_cli.process_identity.worker_birth(proc)
  *   os.getpid                os.getpid()
  *   os.chdir                 os.chdir(workspace)
  *   os._exit                 os._exit(1) [models the hard exit as SystemExit(1)
@@ -122,9 +122,9 @@
  *   worker_display_kwargs    gateway.session_display.worker_display_kwargs()
  *   agent.run_conversation   agent.run_conversation(text, conversation_history=,
  *                            **kwargs) [kwargs in live evaluation order]
- *   turn_exit_code           hermes_cli.turn_exit.turn_exit_code(result,
+ *   turn_exit_code           slermes_cli.turn_exit.turn_exit_code(result,
  *                            kanban_worker=True, **flags)
- *   credential_failure_flags hermes_cli.turn_exit.credential_failure_flags(exc)
+ *   credential_failure_flags slermes_cli.turn_exit.credential_failure_flags(exc)
  *   log.exception            logging.getLogger(__name__).exception(fmt)
  *                            [getLogger is a silent factory]
  *   worker_claim_is_live     agent.kanban_turn_recovery.worker_claim_is_live(
@@ -144,7 +144,7 @@
  *                            does NOT drive the callbacks; recover/status/
  *                            block/turn have their own direct cases; the
  *                            lambdas project to "<lambda>"]
- *   run_kanban_goal_loop     hermes_cli.goals.run_kanban_goal_loop(task_id=,
+ *   run_kanban_goal_loop     slermes_cli.goals.run_kanban_goal_loop(task_id=,
  *                            goal_text=, run_turn=turn, task_status_fn=status,
  *                            block_fn=block, max_turns=, first_response=)
  *   served_profile_name      gateway.session_authorities.served_profile_name(home)
@@ -196,7 +196,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1323,40 +1323,40 @@ static json_t *tmk_bind_worker_context(tmk_ctx_t *ctx, const json_t *args) {
     json_t *ret = NULL;
     const json_t *tid = tmk_sub(context, "task_id", &err);
     if (err) { ret = err; goto fail; }
-    tmk_asets(env, "HERMES_KANBAN_TASK", tmk_str(tid));
+    tmk_asets(env, "SLERMES_KANBAN_TASK", tmk_str(tid));
     const json_t *board = tmk_sub(context, "board", &err);
     if (err) { ret = err; goto fail; }
-    tmk_asets(env, "HERMES_KANBAN_BOARD", tmk_str(board));
+    tmk_asets(env, "SLERMES_KANBAN_BOARD", tmk_str(board));
     const json_t *db = tmk_sub(context, "db", &err);
     if (err) { ret = err; goto fail; }
-    tmk_asets(env, "HERMES_KANBAN_DB", tmk_str(db));
+    tmk_asets(env, "SLERMES_KANBAN_DB", tmk_str(db));
     const json_t *rid = tmk_sub(context, "run_id", &err);
     if (err) { ret = err; goto fail; }
     char *rid_str = tmk_pystr(rid);
-    tmk_asets(env, "HERMES_KANBAN_RUN_ID", rid_str);
+    tmk_asets(env, "SLERMES_KANBAN_RUN_ID", rid_str);
     free(rid_str);
     const json_t *claim = tmk_sub(context, "claim_lock", &err);
     if (err) { ret = err; goto fail; }
-    tmk_asets(env, "HERMES_KANBAN_CLAIM_LOCK", tmk_str(claim));
+    tmk_asets(env, "SLERMES_KANBAN_CLAIM_LOCK", tmk_str(claim));
     const json_t *ws = tmk_sub(context, "workspace", &err);
     if (err) { ret = err; goto fail; }
-    tmk_asets(env, "HERMES_KANBAN_WORKSPACE", tmk_str(ws));
+    tmk_asets(env, "SLERMES_KANBAN_WORKSPACE", tmk_str(ws));
     const json_t *wsr = tmk_sub(context, "workspaces_root", &err);
     if (err) { ret = err; goto fail; }
-    tmk_asets(env, "HERMES_KANBAN_WORKSPACES_ROOT", tmk_str(wsr));
+    tmk_asets(env, "SLERMES_KANBAN_WORKSPACES_ROOT", tmk_str(wsr));
     const json_t *profile = tmk_sub(context, "profile", &err);
     if (err) { ret = err; goto fail; }
-    tmk_asets(env, "HERMES_PROFILE", tmk_str(profile));
-    tmk_asets(env, "HERMES_SESSION_SOURCE", "kanban");
+    tmk_asets(env, "SLERMES_PROFILE", tmk_str(profile));
+    tmk_asets(env, "SLERMES_SESSION_SOURCE", "kanban");
     const json_t *branch = tmk_sub(context, "branch", &err);
     if (err) { ret = err; goto fail; }
-    if (tmk_truthy(branch)) tmk_asets(env, "HERMES_KANBAN_BRANCH", tmk_str(branch));
+    if (tmk_truthy(branch)) tmk_asets(env, "SLERMES_KANBAN_BRANCH", tmk_str(branch));
     const json_t *tenant = tmk_sub(context, "tenant", &err);
     if (err) { ret = err; goto fail; }
-    if (tmk_truthy(tenant)) tmk_asets(env, "HERMES_TENANT", tmk_str(tenant));
+    if (tmk_truthy(tenant)) tmk_asets(env, "SLERMES_TENANT", tmk_str(tenant));
     const json_t *goal_mode = tmk_sub(context, "goal_mode", &err);
     if (err) { ret = err; goto fail; }
-    if (tmk_truthy(goal_mode)) tmk_asets(env, "HERMES_KANBAN_GOAL_MODE", "1");
+    if (tmk_truthy(goal_mode)) tmk_asets(env, "SLERMES_KANBAN_GOAL_MODE", "1");
     for (int i = 0; i < 2; i++) {
         const char *key = i == 0 ? "TERMINAL_TIMEOUT" : "TERMINAL_MAX_FOREGROUND_TIMEOUT";
         const json_t *mrs = tmk_sub(context, "max_runtime_seconds", &err);
@@ -1497,7 +1497,7 @@ static json_t *tmk_bind_worker_context(tmk_ctx_t *ctx, const json_t *args) {
         double ttl = diff > 1 ? diff : 1;
         char ttl_str[64];
         snprintf(ttl_str, sizeof ttl_str, "%lld", (long long)ttl);
-        tmk_asets(env, "HERMES_KANBAN_CLAIM_TTL_SECONDS", ttl_str);
+        tmk_asets(env, "SLERMES_KANBAN_CLAIM_TTL_SECONDS", ttl_str);
     }
     json_free(expires);
     json_free(created_at);
@@ -2171,7 +2171,7 @@ try_end:
         json_free(pp);
         if (tmk_is_raise(policy)) { json_free(private); ret = policy; goto cleanup; }
         /* if policy.model is None: model, unresolved = task_model(task, config)
-           (hermes_cli/kanban_worker_preflight.py:7 — the pre-44af047a88 body
+           (slermes_cli/kanban_worker_preflight.py:7 — the pre-44af047a88 body
            resolved through _profile_model(policy.config()) / _resolve_gateway_model,
            which no longer exists upstream). The resolver lives in another module
            and is unported here, so it rides the universal seam: Task + config in,
@@ -2188,12 +2188,12 @@ try_end:
             const json_t *unresolved = json_get(tm, 1);
             if (unresolved && tmk_truthy(unresolved)) {
                 /* raise AuthorityRefusal('invalid_params', field='model',
-                   detail=missing_model_detail(task.assignee, get_hermes_home())):
+                   detail=missing_model_detail(task.assignee, get_slermes_home())):
                    str(exc) is the reason alone, so the detail rides the seam
                    trace rather than the raise spec. */
                 const json_t *assignee = tmk_attr(task, "assignee", TMK_NS, &err);
                 if (err) { json_free(tm); json_free(policy); json_free(private); ret = err; goto cleanup; }
-                json_t *home = tmk_call(ctx, "get_hermes_home", tmk_args0());
+                json_t *home = tmk_call(ctx, "get_slermes_home", tmk_args0());
                 if (tmk_is_raise(home)) {
                     json_free(tm); json_free(policy); json_free(private); ret = home; goto cleanup;
                 }

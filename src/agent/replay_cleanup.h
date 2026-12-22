@@ -1,7 +1,7 @@
 #ifndef AGENT_REPLAY_CLEANUP_H
 #define AGENT_REPLAY_CLEANUP_H
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Pure replay-history sanitization (agent/replay_cleanup.py). */
 bool agent_replay_cleanup_is_interrupted_tool_result(const char *content);

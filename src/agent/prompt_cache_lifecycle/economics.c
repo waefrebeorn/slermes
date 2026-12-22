@@ -1,6 +1,6 @@
 /*
  * economics.c -- real C11 port of the prompt-cache warm-or-stop economics of
- * upstream Hermes agent/prompt_cache_lifecycle/economics.py.
+ * upstream Slermes agent/prompt_cache_lifecycle/economics.py.
  *
  * PoP: w20_economics_90c7dd_evaluate @ agent/prompt_cache_lifecycle/economics.py:evaluate_economics
  * PoP: w20_economics_90c7dd_stop_reason @ agent/prompt_cache_lifecycle/economics.py:CacheWarmingDecision.stop_reason

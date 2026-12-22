@@ -1,5 +1,5 @@
 /*
- * adapter.c — C11 home for upstream Hermes plugins/platforms/photon/adapter.py
+ * adapter.c — C11 home for upstream Slermes plugins/platforms/photon/adapter.py
  *             (gates w27_adapter_878564_p1 .. p5).
  *
  * The pure decision core of the Photon/iMessage adapter: markdown→plain text
@@ -81,7 +81,7 @@
 #include <ctype.h>
 #include <limits.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w27_adapter_878564_p1.h"
 #include "noc_w27_adapter_878564_p2.h"
 #include "noc_w27_adapter_878564_p3.h"
@@ -1387,8 +1387,8 @@ json_t *w27_adapter_878564_p4_constants(void) {
     for (i = 0; i < sizeof(k_photon_retryable) / sizeof(k_photon_retryable[0]); i++)
         json_append(pats, json_string(k_photon_retryable[i]));
     json_set(o, "retryable_patterns", pats);
-    json_append(mentions, json_string("(?<![\\w@])@?hermes\\s+agent\\b[,:\\-]?"));
-    json_append(mentions, json_string("(?<![\\w@])@?hermes\\b[,:\\-]?"));
+    json_append(mentions, json_string("(?<![\\w@])@?slermes\\s+agent\\b[,:\\-]?"));
+    json_append(mentions, json_string("(?<![\\w@])@?slermes\\b[,:\\-]?"));
     json_set(o, "default_mention_patterns", mentions);
     return o;
 }
@@ -1503,8 +1503,8 @@ json_t *w27_adapter_878564_p4_parse_timestamp(const char *ts, const char *now_is
 /* ------------------------------------------------------------------------- */
 
 static const char *const k_default_mention_patterns[2] = {
-    "(?<![\\w@])@?hermes\\s+agent\\b[,:\\-]?",
-    "(?<![\\w@])@?hermes\\b[,:\\-]?"
+    "(?<![\\w@])@?slermes\\s+agent\\b[,:\\-]?",
+    "(?<![\\w@])@?slermes\\b[,:\\-]?"
 };
 
 /* compile_mention_patterns' normalization ladder, wakeword style (no platform

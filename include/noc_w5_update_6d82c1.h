@@ -1,8 +1,8 @@
 #ifndef NOC_W5_UPDATE_6D82C1_H
 #define NOC_W5_UPDATE_6D82C1_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes pm/update.py (gate w5_update_6d82c1).
+/* C home for upstream Slermes pm/update.py (gate w5_update_6d82c1).
  * The four pure helpers called out in the module (version parsing, minor
  * selection and per-target resolution) are ported. All network/index helpers
  * and the real re-pin install stay in Python. */

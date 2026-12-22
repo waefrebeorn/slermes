@@ -1,5 +1,5 @@
 /*
- * terminal_tool_config.c — C port of upstream Hermes tools/terminal_tool_config.py.
+ * terminal_tool_config.c — C port of upstream Slermes tools/terminal_tool_config.py.
  * Gate: w14_terminalto_e936fa
  *
  * PoP: w14_terminalto_e936fa_profile_container_key @ tools/terminal_tool_config.py:profile_container_key
@@ -19,7 +19,7 @@
  */
 #include "noc_w14_terminalto_e936fa.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

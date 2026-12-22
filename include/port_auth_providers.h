@@ -1,6 +1,6 @@
 /*
  * port_auth_providers.h — pure provider-resolution helpers from
- * hermes_cli/auth_commands.py. The config/auth-store reads stay unported;
+ * slermes_cli/auth_commands.py. The config/auth-store reads stay unported;
  * these take the resolved facts as parameters.
  */
 #ifndef PORT_AUTH_PROVIDERS_H

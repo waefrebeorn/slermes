@@ -1,7 +1,7 @@
 /* noc_w19_backend_308e86.h - public C API for persistence/sqlite/_backend.py port. */
 #ifndef NOC_W19_BACKEND_308E86_H
 #define NOC_W19_BACKEND_308E86_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -31,7 +31,7 @@ json_t *w19_backend_308e86_register_repository(json_t *already_registered, const
 
 /* PoP: w19_backend_308e86_open_plan @ persistence/sqlite/_backend.py:SQLiteBackend.open
  * A handle bound to scope's store, or the refusal open() raises: an unheld profile first
- * (ValueError), then a closed backend (RuntimeError). store_keys lists the hermes_home_keys held. */
+ * (ValueError), then a closed backend (RuntimeError). store_keys lists the slermes_home_keys held. */
 json_t *w19_backend_308e86_open_plan(json_t *store_keys, const char *scope_key,
                                     const char *profile_dir, int closed);
 

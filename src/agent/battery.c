@@ -8,7 +8,7 @@
  */
 
 #include "battery.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>

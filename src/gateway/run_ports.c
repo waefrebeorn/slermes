@@ -55,7 +55,7 @@ char *gwr_init(const char *config_json) {
 /* PoP: gwr_load_prefill_messages @ gateway/run.py:_load_prefill_messages */
 char *gwr_load_prefill_messages(void) {
     /* Python: ephemeral prefill from config or env. */
-    const char *v = getenv("HERMES_PREFILL_MESSAGES");
+    const char *v = getenv("SLERMES_PREFILL_MESSAGES");
     if (v && *v) return strdup(v);
     printf("prefill messages loaded from config\n");
     return strdup("[]");

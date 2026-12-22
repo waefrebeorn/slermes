@@ -1,6 +1,6 @@
 /*
  * noc_w26_modelsetup_cfaac9.h - C surface for upstream
- * hermes_cli/model_setup_flows_azure.py (gate w26_modelsetup_cfaac9).
+ * slermes_cli/model_setup_flows_azure.py (gate w26_modelsetup_cfaac9).
  *
  * The Azure Foundry wizard's decisions: which transport label a mode carries,
  * the active settings shown as prompt defaults, the model/deployment the user
@@ -12,7 +12,7 @@
 #define NOC_W26_MODELSETUP_CFAAC9_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

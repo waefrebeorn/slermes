@@ -1,5 +1,5 @@
 /*
- * keyboards.c — C home for upstream Hermes plugins/platforms/qqbot/keyboards.py.
+ * keyboards.c — C home for upstream Slermes plugins/platforms/qqbot/keyboards.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: plugins_platforms_qqbot_keyboards_pending @ plugins/platforms/qqbot/keyboards.py:<module>

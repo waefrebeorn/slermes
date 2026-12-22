@@ -1,5 +1,5 @@
 /*
- * mcp_tool_scope.c — C home for upstream Hermes tools/mcp_tool_scope.py.
+ * mcp_tool_scope.c — C home for upstream Slermes tools/mcp_tool_scope.py.
  * PoP: w7_mcptoolsco_6bf440_key_name @ tools/mcp_tool_scope.py:_key_name
  * PoP: w7_mcptoolsco_6bf440_key_scope @ tools/mcp_tool_scope.py:_key_scope
  * PoP: w7_mcptoolsco_6bf440_key_visible_in_scope @ tools/mcp_tool_scope.py:_key_visible_in_scope

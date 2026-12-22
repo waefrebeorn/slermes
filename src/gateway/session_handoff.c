@@ -1,5 +1,5 @@
 /*
- * session_handoff.c — C home for upstream Hermes gateway/session_handoff.py.
+ * session_handoff.c — C home for upstream Slermes gateway/session_handoff.py.
  *
  * PoP: w9_sessionhand_e737d5_unsettled   @ gateway/session_handoff.py:_unsettled
  * PoP: w9_sessionhand_e737d5_destination @ gateway/session_handoff.py:_destination
@@ -11,7 +11,7 @@
  */
 #include "noc_w9_sessionhand_e737d5.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,7 +39,7 @@ struct json_t *w9_sessionhand_e737d5_unsettled(const char *reason) {
                        "wait for the current turn to finish, then retry the handoff", 0, NULL);
     if (!strcmp(r, "unknown_execution"))
         return refusal("unknown_execution",
-                       "a turn of this session did not finish when Hermes restarted; "
+                       "a turn of this session did not finish when Slermes restarted; "
                        "send /discard in it (or resume it) first, then retry the handoff", 0, NULL);
     return key_error();
 }

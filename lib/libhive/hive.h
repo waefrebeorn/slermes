@@ -20,8 +20,8 @@
  * Pure C11. No templates, no macros for the user, opaque struct.
  */
 
-#ifndef HERMES_HIVE_H
-#define HERMES_HIVE_H
+#ifndef SLERMES_HIVE_H
+#define SLERMES_HIVE_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -122,4 +122,4 @@ size_t hive_max_contiguous(const hive_t *h);
 }
 #endif
 
-#endif /* HERMES_HIVE_H */
+#endif /* SLERMES_HIVE_H */

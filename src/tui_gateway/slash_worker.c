@@ -1,5 +1,5 @@
 /*
- * slash_worker.c — C home for upstream Hermes tui_gateway/slash_worker.py.
+ * slash_worker.c — C home for upstream Slermes tui_gateway/slash_worker.py.
  *
  * PoP: w11_slashworke_1620bb_slash_base @ tui_gateway/slash_worker.py:_slash_base
  * PoP: w11_slashworke_1620bb_parse_line @ tui_gateway/slash_worker.py:main
@@ -7,7 +7,7 @@
  * PoP: w11_slashworke_1620bb_skill_refused_message @ tui_gateway/slash_worker.py:SkillSlashRefused
  *
  * Pure protocol helpers of the persistent slash-command worker. The heavy
- * HermesCLI process loop is out of scope; the JSON-line protocol and command
+ * SlermesCLI process loop is out of scope; the JSON-line protocol and command
  * normalization are ported verbatim.
  */
 #include "noc_w11_slashworke_1620bb.h"

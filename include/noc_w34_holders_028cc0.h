@@ -5,13 +5,13 @@
  * holders.py answers one question: does a foreign process still hold the
  * active (or unlinked) state.db / -wal / -shm generation?  Everything that
  * touches the machine -- /proc, psutil, the Windows Restart Manager, the
- * sqlite lock probe, hermes_constants' profile layout, the profile selector
+ * sqlite lock probe, slermes_constants' profile layout, the profile selector
  * and the recovery-docs URL -- stays in the caller as a seam.  This file owns
  * only what the values decide:
  *
  *   * argv predicates  - which interpreter/script/module an argv runs, hence
- *                        whether it is a Hermes process at all;
- *   * argv selection   - --hermes-home / HERMES_HOME= / --profile / -p, token
+ *                        whether it is a Slermes process at all;
+ *   * argv selection   - --slermes-home / SLERMES_HOME= / --profile / -p, token
  *                        exact, last wins;
  *   * path identity    - normcase/normpath/abspath identity, the DB family,
  *                        and the /proc " (deleted)" suffix;
@@ -26,7 +26,7 @@
  * testable and identical on both sides:
  *
  *   install_root / our_profile  <- _store_install_layout(this_home)
- *                                  (hermes_constants.named_profile_home)
+ *                                  (slermes_constants.named_profile_home)
  *   argv                        <- _read_proc_argv(pid) / psutil
  *
  * A NULL const char * argument means Python's None.
@@ -35,7 +35,7 @@
 #define NOC_W34_HOLDERS_028CC0_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -47,13 +47,13 @@ int w34_holders_028cc0_looks_like_python_executable(const char *program);
 /* _python_execution_target: {"kind": "module"|"script", "value": str} or null. */
 json_t *w34_holders_028cc0_python_execution_target(const json_t *argv);
 
-/* _looks_like_hermes: argv runs a supported Hermes executable/module/script. */
-int w34_holders_028cc0_looks_like_hermes(const json_t *argv);
+/* _looks_like_slermes: argv runs a supported Slermes executable/module/script. */
+int w34_holders_028cc0_looks_like_slermes(const json_t *argv);
 
 /* _argv_flag_value: last "--flag X" / "--flag=X" value for one of *flags*. */
 json_t *w34_holders_028cc0_argv_flag_value(const json_t *argv, const json_t *flags);
 
-/* _argv_env_home: last "HERMES_HOME=<path>" argv token, or null. */
+/* _argv_env_home: last "SLERMES_HOME=<path>" argv token, or null. */
 json_t *w34_holders_028cc0_argv_env_home(const json_t *argv);
 
 /* _sqlite_family: [base, base-wal, base-shm]. */
@@ -85,7 +85,7 @@ int w34_holders_028cc0_argv_scoped_to_other_home(const json_t *argv,
                                                  const char *install_root,
                                                  const char *our_profile);
 
-/* describe_holder_pid: "PID 123 (hermes gateway run)"; argv null -> unavailable. */
+/* describe_holder_pid: "PID 123 (slermes gateway run)"; argv null -> unavailable. */
 json_t *w34_holders_028cc0_describe_holder_pid(long pid, const json_t *argv);
 
 /* held_store_refusal: the refusal block for *holders*, or null when empty.

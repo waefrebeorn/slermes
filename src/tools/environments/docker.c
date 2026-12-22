@@ -674,7 +674,7 @@ bool def_is_idle_workspace_container(const char *docker_exe, const char *contain
     def_push_str(argv, docker_exe);
     def_push_str(argv, "inspect");
     def_push_str(argv, "--format");
-    def_push_str(argv, "{{index .Config.Labels \"hermes-workspace\"}}");
+    def_push_str(argv, "{{index .Config.Labels \"slermes-workspace\"}}");
     def_push_str(argv, container_id);
     json_t *fail_args = json_array();
     json_append(fail_args, json_string(cid12 ? cid12 : ""));
@@ -857,7 +857,7 @@ json_t *def_docker_run(json_t *self, const char *cwd, const def_seams_t *s, json
     char *first8 = def_first_n(hex->str_val, 8);
     json_free(hex);
     def_sb_t nb; def_sb_init(&nb);
-    def_sb_add(&nb, "hermes-");
+    def_sb_add(&nb, "slermes-");
     def_sb_add(&nb, first8);
     free(first8);
     char *container_name = def_sb_take(&nb);
@@ -1492,7 +1492,7 @@ bool def_attach_existing_container(json_t *self, const char *task_label,
             if (!def_log(s, exc, "warning",
                          "Existing container %s runs image %s; the default docker_image is now %s. "
                          "Keeping the existing sandbox \xe2\x80\x94" " approve the switch with "
-                         "`hermes config set terminal.docker_image %s` (files in /root and /workspace "
+                         "`slermes config set terminal.docker_image %s` (files in /root and /workspace "
                          "carry over) or pin the current image to stop this notice (task=%s, profile=%s).",
                          la))
                 goto out;

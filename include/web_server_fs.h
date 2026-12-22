@@ -1,9 +1,9 @@
 /*
- * web_server_fs.h — /api/fs endpoint cluster of the Hermes dashboard
- * (faithful C11 port of hermes_cli/web_server.py fs_list / fs_read_text /
+ * web_server_fs.h — /api/fs endpoint cluster of the Slermes dashboard
+ * (faithful C11 port of slermes_cli/web_server.py fs_list / fs_read_text /
  * fs_write_text / fs_read_data_url / fs_git_root / fs_default_cwd).
  *
- * Reuses hermes_web_server_pure.h (ws_fs_path, ws_fs_regular_file,
+ * Reuses slermes_web_server_pure.h (ws_fs_path, ws_fs_regular_file,
  * ws_fs_mime_type, ws_fs_looks_binary, ws_fs_find_git_root).
  */
 

@@ -7,7 +7,7 @@
 
 #include "budget_tracker.h"
 #include "provider_metadata.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -92,7 +92,7 @@ bool budget_tracker_is_exceeded(const budget_tracker_t *bt) {
     return false;
 }
 
-/* PoP: budget_tracker_get_warning @ hermes_cli/mcp_config.py:_warning */
+/* PoP: budget_tracker_get_warning @ slermes_cli/mcp_config.py:_warning */
 const char *budget_tracker_get_warning(budget_tracker_t *bt) {
     if (!bt) return NULL;
 

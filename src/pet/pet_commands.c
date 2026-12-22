@@ -2,14 +2,14 @@
  * pet_commands.c — Pet CLI commands and global pet state management
  *
  * Port of Python: agent/pet/store.py, agent/pet/state.py (command layer)
- * Provides the hermes pets subcommand and the global pet state machine.
+ * Provides the slermes pets subcommand and the global pet state machine.
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "pet.h"
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 
 /* ── Global pet state ───────────────────────────────────────────────── */
 static struct {
@@ -65,7 +65,7 @@ void pet_init(const pet_config_t *cfg) {
     );
 
     g_pet.initialized = true;
-    hermes_log(LOG_DEBUG, "pet", "pet system initialized (active=%s, scale=%.2f)",
+    slermes_log(LOG_DEBUG, "pet", "pet system initialized (active=%s, scale=%.2f)",
                g_pet.has_active_pet ? g_pet.active_pet.slug : "none",
                g_pet.scale);
 }
@@ -242,7 +242,7 @@ bool pet_select(const char *slug) {
     if (!pet_load_pet(slug, &pet)) {
         /* Try to install it from manifest */
         if (!pet_install_pet(slug, &pet, false)) {
-            hermes_log(LOG_WARNING, "pet", "cannot select pet '%s': not found", slug);
+            slermes_log(LOG_WARNING, "pet", "cannot select pet '%s': not found", slug);
             return false;
         }
     }
@@ -250,18 +250,18 @@ bool pet_select(const char *slug) {
     g_pet.active_pet = pet;
     g_pet.has_active_pet = true;
     snprintf(g_pet.config.slug, sizeof(g_pet.config.slug), "%s", pet.slug);
-    hermes_log(LOG_DEBUG, "pet", "pet selected: %s (%s)", pet.slug, pet.display_name);
+    slermes_log(LOG_DEBUG, "pet", "pet selected: %s (%s)", pet.slug, pet.display_name);
     return true;
 }
 
 /* PoP: pet_disable @ agent/pet/store.py:disable */
 void pet_disable(void) {
     g_pet.enabled = false;
-    hermes_log(LOG_DEBUG, "pet", "pet disabled");
+    slermes_log(LOG_DEBUG, "pet", "pet disabled");
 }
 
 /* PoP: pet_set_scale @ agent/pet/constants.py:clamp_scale */
-/* PoP: pet_set_scale @ hermes_cli/pets.py:_set_scale */
+/* PoP: pet_set_scale @ slermes_cli/pets.py:_set_scale */
 void pet_set_scale(float scale) {
     g_pet.scale = pet_clamp_scale(scale);
 }

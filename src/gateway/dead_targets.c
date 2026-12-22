@@ -5,7 +5,7 @@
 /* base_platform_is_chat_level_not_found is exported by src/gateway/delivery.c */
 bool base_platform_is_chat_level_not_found(const char *exc, const char *platform, const char *error_text);
 #include "dead_targets.h"
-#include "hermes_gateway_core.h"
+#include "slermes_gateway_core.h"
 #include "slermes_home.h"
 
 #include <stdio.h>

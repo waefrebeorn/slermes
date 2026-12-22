@@ -4,7 +4,7 @@
  * Public C API for the port of agent/conversation_compression_scaffolding.py
  * (gate convscaf). All exported symbols are module-prefixed.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Faithful port of _message_text; returns a malloc'd JSON string (caller frees). */
 json_t *convscaf_message_text(const json_t *message);

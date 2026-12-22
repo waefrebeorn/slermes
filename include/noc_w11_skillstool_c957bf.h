@@ -1,7 +1,7 @@
 #ifndef NOC_W11_SKILLSTOOL_C957BF_H
 #define NOC_W11_SKILLSTOOL_C957BF_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of tools/skills_tool_plugin.py (gate w11_skillstool_c957bf). */
 

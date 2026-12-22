@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "preview_desktop_ui_tools.h"
 
 const char *const ANNOTATE_PREVIEW_ACTIONS[] = { "add", "hold", "remove", "clear" };
@@ -54,7 +54,7 @@ char *annotate_preview_tool(const json_t *args)
     preview_bridge_cb cb = preview_bridge_get(&cb_ctx);
     if (!cb)
         return ap_tool_error(
-            "annotate_preview is only available in the Hermes desktop app.");
+            "annotate_preview is only available in the Slermes desktop app.");
 
     char *verb = strip_lower_dup(json_get_str(args, "action", "add"));
     if (!verb) return ap_tool_error("alloc failed");

@@ -1,12 +1,12 @@
 /*
- * skill_manager_batch.c — C home for upstream Hermes tools/skill_manager_batch.py.
+ * skill_manager_batch.c — C home for upstream Slermes tools/skill_manager_batch.py.
  * PoP: w12_skillmanag_069e36_misplaced_text_hint @ tools/skill_manager_batch.py:_misplaced_text_hint
  * PoP: w12_skillmanag_069e36_op_shape_error @ tools/skill_manager_batch.py:_op_shape_error
  *
  * Pure per-op argument-shape checks from the atomic skill_manage batch path.
  * The filesystem/network application layer stays in Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>

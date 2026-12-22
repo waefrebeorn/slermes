@@ -1,5 +1,5 @@
 /*
- * tools_config_helpers.h — pure helper ports of hermes_cli/tools_config.py
+ * tools_config_helpers.h — pure helper ports of slermes_cli/tools_config.py
  *
  * Faithful C ports of the *pure* display/config helpers in tools_config.py:
  *
@@ -16,8 +16,8 @@
  * Opaque where needed, minimal includes, C11.
  */
 
-#ifndef HERMES_TOOLS_CONFIG_HELPERS_H
-#define HERMES_TOOLS_CONFIG_HELPERS_H
+#ifndef SLERMES_TOOLS_CONFIG_HELPERS_H
+#define SLERMES_TOOLS_CONFIG_HELPERS_H
 
 #include <stdbool.h>
 
@@ -56,4 +56,4 @@ char *format_imagegen_model_row(const char *model_id,
 }
 #endif
 
-#endif /* HERMES_TOOLS_CONFIG_HELPERS_H */
+#endif /* SLERMES_TOOLS_CONFIG_HELPERS_H */

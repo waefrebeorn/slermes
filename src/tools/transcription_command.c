@@ -1,5 +1,5 @@
 /*
- * transcription_command.c - C home for upstream Hermes tools/transcription_command.py.
+ * transcription_command.c - C home for upstream Slermes tools/transcription_command.py.
  * PoP: w15_transcripti_57b86b_enforce_prompt @ tools/transcription_command.py:_enforce_prompt_length_limit
  * PoP: w15_transcripti_57b86b_unregistered_error @ tools/transcription_command.py:_unregistered_stt_provider_error
  *
@@ -7,7 +7,7 @@
  * Process spawning, temp dirs and filesystem reads stay in Python; only the pure
  * truncation/formatting rules are mirrored here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -79,7 +79,7 @@ struct json_t *w15_transcripti_57b86b_unregistered_error(const struct json_t *pr
     char *msg = (char *)malloc(n);
     snprintf(msg, n,
              "stt.provider='%s' is set but no built-in, command, or plugin provider registered that name. "
-             "Run `hermes plugins list` to see installed STT plugins, or configure a command provider under "
+             "Run `slermes plugins list` to see installed STT plugins, or configure a command provider under "
              "`stt.providers.%s.command`.", key, key);
     json_t *r = json_object();
     json_set(r, "success", json_bool(false));

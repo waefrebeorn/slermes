@@ -1,5 +1,5 @@
 /*
- * plan_snapshot_sync.c — C home for upstream Hermes agent/plan_snapshot_sync.py.
+ * plan_snapshot_sync.c — C home for upstream Slermes agent/plan_snapshot_sync.py.
  *
  * PoP: w10_plansnapsh_242594_snapshot_full_ids @ agent/plan_snapshot_sync.py:_snapshot_full_ids
  * PoP: w10_plansnapsh_242594_plan_snapshot_is_stale @ agent/plan_snapshot_sync.py:plan_snapshot_is_stale
@@ -10,7 +10,7 @@
  * so a window with a truthy "seed" field is a window-plan snapshot.
  */
 #include "noc_w10_plansnapsh_242594.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

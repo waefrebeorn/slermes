@@ -1,5 +1,5 @@
 /*
- * session_discovery.c — C port of upstream Hermes gateway/session_discovery.py.
+ * session_discovery.c — C port of upstream Slermes gateway/session_discovery.py.
  *
  * PoP: w12_sessiondis_3b3fbe_discover @ gateway/session_discovery.py:discover_commands
  * PoP: w12_sessiondis_3b3fbe_list_check @ gateway/session_discovery.py:list_plugins
@@ -8,7 +8,7 @@
  * (runtime scope, command catalog, plugin manager) is stubbed in the oracle.
  */
 #include "noc_w12_sessiondis_3b3fbe.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

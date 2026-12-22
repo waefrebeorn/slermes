@@ -1,5 +1,5 @@
 /*
- * port_gw_service_lifecycle.c — Port of Python hermes_cli/gateway.py
+ * port_gw_service_lifecycle.c — Port of Python slermes_cli/gateway.py
  * service-lifecycle FLOW cores + high-value leaves.
  *
  * Decision sequences only: every OS / service / registry / subprocess probe
@@ -99,20 +99,20 @@ static char *str_replace_all(const char *src, const char *from, const char *to) 
 }
 
 /* _print_lines(*lines): one print per line. */
-/* PoP: gwsl_print_lines @ hermes_cli/gateway.py:_print_lines */
+/* PoP: gwsl_print_lines @ slermes_cli/gateway.py:_print_lines */
 static void gwsl_print_lines(const gwsl_seams_t *s, const char *const *lines, size_t n) {
     for (size_t i = 0; i < n; i++) pr(s, lines[i]);
 }
 
 /* _service_mgmt_blocked(): is_termux() or _is_apt_termux_install(). */
-/* PoP: gwsl_service_mgmt_blocked @ hermes_cli/gateway.py:_service_mgmt_blocked */
+/* PoP: gwsl_service_mgmt_blocked @ slermes_cli/gateway.py:_service_mgmt_blocked */
 static bool gwsl_service_mgmt_blocked(const gwsl_seams_t *s) {
     if (s->is_termux(s->ctx)) return true;
     return s->is_apt_termux(s->ctx);
 }
 
 /* _status_host_kind(): termux -> wsl -> windows -> other. */
-/* PoP: gwsl_status_host_kind @ hermes_cli/gateway.py:_status_host_kind */
+/* PoP: gwsl_status_host_kind @ slermes_cli/gateway.py:_status_host_kind */
 static const char *gwsl_status_host_kind(const gwsl_seams_t *s) {
     if (s->is_termux(s->ctx)) return "termux";
     if (s->is_wsl(s->ctx)) return "wsl";
@@ -120,7 +120,7 @@ static const char *gwsl_status_host_kind(const gwsl_seams_t *s) {
 }
 
 /* _running_under_s6(): detect_service_manager() == "s6". */
-/* PoP: gwsl_running_under_s6 @ hermes_cli/gateway.py:_running_under_s6 */
+/* PoP: gwsl_running_under_s6 @ slermes_cli/gateway.py:_running_under_s6 */
 static bool gwsl_running_under_s6(const gwsl_seams_t *s) {
     char *m = s->detect_service_mgr(s->ctx);
     bool r = m && strcmp(m, "s6") == 0;
@@ -130,14 +130,14 @@ static bool gwsl_running_under_s6(const gwsl_seams_t *s) {
 
 /* _refuse_from_inside_gateway(verb, reason): print_error + sys.exit(1) when the
  * current process IS the supervised gateway. */
-/* PoP: gwsl_refuse_from_inside_gateway @ hermes_cli/gateway.py:_refuse_from_inside_gateway */
+/* PoP: gwsl_refuse_from_inside_gateway @ slermes_cli/gateway.py:_refuse_from_inside_gateway */
 static gwsl_verdict_t gwsl_refuse_from_inside_gateway(const char *verb, const char *reason,
                                                       const gwsl_seams_t *s) {
     gwsl_verdict_t v = {false, 0};
     if (s->is_supervised(s->ctx)) {
         char *m = gfmt("Refusing to %s the gateway from inside the gateway process.\n"
                        "This command was blocked to prevent %s.\n"
-                       "Use `hermes gateway %s` from a shell outside the running gateway.",
+                       "Use `slermes gateway %s` from a shell outside the running gateway.",
                        verb, reason, verb);
         s->print_error(s->ctx, m);
         free(m);
@@ -184,7 +184,7 @@ static long parse_int_str(const char *raw, bool *ok) {
     return neg ? -val : val;
 }
 
-/* PoP: gwsl_positive_pid @ hermes_cli/gateway.py:_positive_pid */
+/* PoP: gwsl_positive_pid @ slermes_cli/gateway.py:_positive_pid */
 long gwsl_positive_pid(const json_t *value) {
     /* int(value or 0): falsy -> 0 -> None */
     if (!value || value->type == JSON_NULL) return -1;
@@ -208,7 +208,7 @@ long gwsl_positive_pid(const json_t *value) {
 
 /* ── service backend / kind / call / stop ── */
 
-/* PoP: gwsl_service_backend @ hermes_cli/gateway.py:_service_backend */
+/* PoP: gwsl_service_backend @ slermes_cli/gateway.py:_service_backend */
 const char *gwsl_service_backend(bool windows, const gwsl_seams_t *s) {
     if (s->supports_systemd(s->ctx)) return "systemd";
     if (s->is_macos(s->ctx)) return "launchd";
@@ -216,7 +216,7 @@ const char *gwsl_service_backend(bool windows, const gwsl_seams_t *s) {
     return NULL;
 }
 
-/* PoP: gwsl_installed_service_kind_for @ hermes_cli/gateway.py:_installed_service_kind_for */
+/* PoP: gwsl_installed_service_kind_for @ slermes_cli/gateway.py:_installed_service_kind_for */
 const char *gwsl_installed_service_kind_for(const gwsl_seams_t *s,
                                             bool (*windows_thunk)(void *thunk_ctx),
                                             void *thunk_ctx) {
@@ -242,12 +242,12 @@ static bool is_windows_thunk(void *vctx) {
     return s->is_windows(s->ctx);
 }
 
-/* PoP: gwsl_installed_service_kind @ hermes_cli/gateway.py:_installed_service_kind */
+/* PoP: gwsl_installed_service_kind @ slermes_cli/gateway.py:_installed_service_kind */
 const char *gwsl_installed_service_kind(const gwsl_seams_t *s) {
     return gwsl_installed_service_kind_for(s, kind_windows_thunk, (void *)s);
 }
 
-/* PoP: gwsl_service_call @ hermes_cli/gateway.py:_service_call */
+/* PoP: gwsl_service_call @ slermes_cli/gateway.py:_service_call */
 void gwsl_service_call(const char *backend, const char *verb, int system_tristate,
                        const gwsl_seams_t *s, gwsl_exc_t *exc) {
     /* LIVE resolves the callable through globals()[f"systemd_{verb}"] (and the
@@ -275,7 +275,7 @@ void gwsl_service_call(const char *backend, const char *verb, int system_tristat
     s->systemd_call(s->ctx, verb, system_tristate, exc);
 }
 
-/* PoP: gwsl_stop_installed_service @ hermes_cli/gateway.py:_stop_installed_service */
+/* PoP: gwsl_stop_installed_service @ slermes_cli/gateway.py:_stop_installed_service */
 bool gwsl_stop_installed_service(bool system, const gwsl_seams_t *s, gwsl_exc_t *exc) {
     const char *kind = gwsl_installed_service_kind(s);
     if (!kind) return false;
@@ -356,7 +356,7 @@ static bool service_safe_name(const char *s) {
     return true;
 }
 
-/* PoP: gwsl_profile_name_from_home @ hermes_cli/gateway.py:_profile_name_from_home */
+/* PoP: gwsl_profile_name_from_home @ slermes_cli/gateway.py:_profile_name_from_home */
 char *gwsl_profile_name_from_home(const char *home, const char *default_root) {
     char *ba = NULL, **bp = NULL; size_t bn = path_parts(default_root, &ba, &bp);
     /* base = (default / "profiles").resolve(): absolute, collapsed */
@@ -379,7 +379,7 @@ char *gwsl_profile_name_from_home(const char *home, const char *default_root) {
 }
 
 /* ── unit environment value ── */
-/* PoP: gwsl_unit_environment_value @ hermes_cli/gateway.py:_unit_environment_value */
+/* PoP: gwsl_unit_environment_value @ slermes_cli/gateway.py:_unit_environment_value */
 char *gwsl_unit_environment_value(const char *unit_path, const char *name, const gwsl_seams_t *s) {
     bool raised = false;
     char *text = s->unit_read_text(s->ctx, unit_path, &raised);
@@ -457,38 +457,38 @@ typedef struct nb_entry {
 
 static const char *WSL_HINT[] = {
     "",
-    "  hermes gateway run                              # direct foreground",
-    "  tmux new -s hermes 'hermes gateway run'         # persistent via tmux",
-    "  nohup hermes gateway run > ~/.hermes/logs/gateway.log 2>&1 &  # background",
+    "  slermes gateway run                              # direct foreground",
+    "  tmux new -s slermes 'slermes gateway run'         # persistent via tmux",
+    "  nohup slermes gateway run > ~/.slermes/logs/gateway.log 2>&1 &  # background",
 };
 
 static const nb_entry_t NB_TABLE[] = {
     {"install", "termux", true, 1,
-     {"Gateway service installation is not supported on Termux.", "Run manually: hermes gateway"}, 2},
+     {"Gateway service installation is not supported on Termux.", "Run manually: slermes gateway"}, 2},
     {"install", "wsl", true, 1,
      {"WSL detected but systemd is not running.",
       "Either enable systemd (add systemd=true to /etc/wsl.conf and restart WSL)",
       "or run the gateway in foreground mode:", NULL, NULL, NULL, NULL, NULL}, 3},
     {"install", "s6", false, 0,
      {"Per-profile gateways are auto-registered when you create a profile.", "",
-      "  hermes profile create <name>     # creates the s6 service slot",
-      "  hermes -p <name> gateway start   # bring it up via s6",
-      "  hermes status                    # see currently-supervised gateways"}, 5},
+      "  slermes profile create <name>     # creates the s6 service slot",
+      "  slermes -p <name> gateway start   # bring it up via s6",
+      "  slermes status                    # see currently-supervised gateways"}, 5},
     {"install", "container", true, 0,
      {"Service installation is not needed inside a Docker container.",
       "The container runtime is your service manager \xe2\x80\x94 use Docker restart policies instead:", "",
       "  docker run --restart unless-stopped ...   # auto-restart on crash/reboot",
       "  docker restart <container>                # manual restart", "",
-      "To run the gateway: hermes gateway run"}, 7},
+      "To run the gateway: slermes gateway run"}, 7},
     {"install", "unsupported", true, 1,
-     {"Service installation not supported on this platform.", "Run manually: hermes gateway run"}, 2},
+     {"Service installation not supported on this platform.", "Run manually: slermes gateway run"}, 2},
     {"uninstall", "termux", true, 1,
      {"Gateway service uninstall is not supported on Termux because there is no managed service to remove.",
-      "Stop manual runs with: hermes gateway stop"}, 2},
+      "Stop manual runs with: slermes gateway stop"}, 2},
     {"uninstall", "s6", false, 0,
      {"Per-profile gateways are auto-unregistered when you delete the profile.", "",
-      "  hermes profile delete <name>     # tears down the s6 service slot",
-      "  hermes -p <name> gateway stop    # stop without deleting the profile"}, 4},
+      "  slermes profile delete <name>     # tears down the s6 service slot",
+      "  slermes -p <name> gateway stop    # stop without deleting the profile"}, 4},
     {"uninstall", "container", true, 0,
      {"Service uninstall is not applicable inside a Docker container.",
       "To stop the gateway, stop or remove the container:", "",
@@ -496,10 +496,10 @@ static const nb_entry_t NB_TABLE[] = {
     {"uninstall", "unsupported", true, 1,
      {"Running the gateway as a background service is not available on this platform "
       "(no systemd, launchd or Scheduled Tasks), so there is nothing to uninstall.",
-      "Stop a manually started gateway with: hermes gateway stop"}, 2},
+      "Stop a manually started gateway with: slermes gateway stop"}, 2},
     {"start", "termux", true, 1,
      {"Gateway service start is not supported on Termux because there is no system service manager.",
-      "Run manually: hermes gateway"}, 2},
+      "Run manually: slermes gateway"}, 2},
     {"start", "wsl", true, 1,
      {"WSL detected but systemd is not available.",
       "Run the gateway in foreground mode instead:", NULL, NULL, NULL, NULL, NULL, NULL}, 2},
@@ -508,14 +508,14 @@ static const nb_entry_t NB_TABLE[] = {
       "The gateway runs as the container's main process.", "",
       "  docker start <container>     # start a stopped container",
       "  docker restart <container>   # restart a running container", "",
-      "Or run the gateway directly: hermes gateway run"}, 7},
+      "Or run the gateway directly: slermes gateway run"}, 7},
     {"start", "unsupported", true, 1,
      {"Running the gateway as a background service is not available on this platform "
       "(no systemd, launchd or Scheduled Tasks).",
-      "Run it directly with: hermes gateway run"}, 2},
+      "Run it directly with: slermes gateway run"}, 2},
 };
 
-/* PoP: gwsl_no_backend_exit @ hermes_cli/gateway.py:_no_backend_exit */
+/* PoP: gwsl_no_backend_exit @ slermes_cli/gateway.py:_no_backend_exit */
 gwsl_verdict_t gwsl_no_backend_exit(const char *subcommand, const char *reason,
                                     const gwsl_seams_t *s, bool *key_error) {
     gwsl_verdict_t v = {false, 0};
@@ -544,7 +544,7 @@ gwsl_verdict_t gwsl_no_backend_exit(const char *subcommand, const char *reason,
     return v;
 }
 
-/* PoP: gwsl_handle_no_backend_flow @ hermes_cli/gateway.py:_handle_no_backend */
+/* PoP: gwsl_handle_no_backend_flow @ slermes_cli/gateway.py:_handle_no_backend */
 gwsl_verdict_t gwsl_handle_no_backend_flow(const char *subcommand, bool wsl, bool s6,
                                            const gwsl_seams_t *s, bool *key_error) {
     const char *reason;
@@ -559,7 +559,7 @@ gwsl_verdict_t gwsl_handle_no_backend_flow(const char *subcommand, bool wsl, boo
 }
 
 /* ── graceful systemd restart action ── */
-/* PoP: gwsl_systemd_graceful_restart_action_flow @ hermes_cli/gateway.py:_systemd_graceful_restart_action */
+/* PoP: gwsl_systemd_graceful_restart_action_flow @ slermes_cli/gateway.py:_systemd_graceful_restart_action */
 const char *gwsl_systemd_graceful_restart_action_flow(bool system, int pid, const gwsl_seams_t *s) {
     const char *label = s->scope_label(s->ctx, system);
     /* .capitalize(): first char upper, rest lower */
@@ -606,7 +606,7 @@ const char *gwsl_systemd_graceful_restart_action_flow(bool system, int pid, cons
 }
 
 /* ── _restart_all_as_host ── */
-/* PoP: gwsl_restart_all_as_host_flow @ hermes_cli/gateway.py:_restart_all_as_host */
+/* PoP: gwsl_restart_all_as_host_flow @ slermes_cli/gateway.py:_restart_all_as_host */
 gwsl_verdict_t gwsl_restart_all_as_host_flow(const json_t *owner, bool system, bool detach,
                                              const gwsl_seams_t *s, gwsl_exc_t *exc) {
     gwsl_verdict_t v = {false, 0};
@@ -652,7 +652,7 @@ gwsl_verdict_t gwsl_restart_all_as_host_flow(const json_t *owner, bool system, b
         if (exc_stop(exc, &v)) return v;
         return v;
     }
-    /* detach or named_profile_home(get_routing_process_hermes_home()) is not None */
+    /* detach or named_profile_home(get_routing_process_slermes_home()) is not None */
     bool detached_route = detach;
     if (!detached_route) {
         const char *rh = s->routing_home(s->ctx);
@@ -673,7 +673,7 @@ gwsl_verdict_t gwsl_restart_all_as_host_flow(const json_t *owner, bool system, b
 }
 
 /* ── _restart_all ── */
-/* PoP: gwsl_restart_all_flow @ hermes_cli/gateway.py:_restart_all */
+/* PoP: gwsl_restart_all_flow @ slermes_cli/gateway.py:_restart_all */
 gwsl_verdict_t gwsl_restart_all_flow(bool system, bool detach, const gwsl_seams_t *s, gwsl_exc_t *exc) {
     gwsl_verdict_t v = {false, 0};
     json_t *owner = s->host_owner(s->ctx);
@@ -684,7 +684,7 @@ gwsl_verdict_t gwsl_restart_all_flow(bool system, bool detach, const gwsl_seams_
         prf(s, "  %s", s->owner_describe(s->ctx, owner));
         pr(s, "  `--all` restarts the one host multiplexer, and this profile is not its owner.");
         pr(s, "");
-        prf(s, "    hermes -p %s gateway restart --all", pl);
+        prf(s, "    slermes -p %s gateway restart --all", pl);
         json_free(owner);
         v.exited = true; v.exit_code = 78;   /* GATEWAY_FATAL_CONFIG_EXIT_CODE */
         return v;
@@ -697,7 +697,7 @@ gwsl_verdict_t gwsl_restart_all_flow(bool system, bool detach, const gwsl_seams_
 }
 
 /* ── _cmd_install ── */
-/* PoP: gwsl_cmd_install_flow @ hermes_cli/gateway.py:_cmd_install */
+/* PoP: gwsl_cmd_install_flow @ slermes_cli/gateway.py:_cmd_install */
 gwsl_verdict_t gwsl_cmd_install_flow(const json_t *args, const gwsl_seams_t *s, gwsl_exc_t *exc) {
     gwsl_verdict_t v = {false, 0};
     if (s->is_managed(s->ctx)) {
@@ -705,7 +705,7 @@ gwsl_verdict_t gwsl_cmd_install_flow(const json_t *args, const gwsl_seams_t *s, 
         return v;
     }
     /* gateway.py:5102-5105 --
-     *     from hermes_cli.gateway_setup_service import install_after_setup
+     *     from slermes_cli.gateway_setup_service import install_after_setup
      *     if getattr(args, "if_missing", False) and not install_after_setup(args):
      *         return
      * The port replaced this with its own "already installed" test, which is only the FIRST branch
@@ -760,7 +760,7 @@ gwsl_verdict_t gwsl_cmd_install_flow(const json_t *args, const gwsl_seams_t *s, 
 }
 
 /* ── _cmd_uninstall ── */
-/* PoP: gwsl_cmd_uninstall_flow @ hermes_cli/gateway.py:_cmd_uninstall */
+/* PoP: gwsl_cmd_uninstall_flow @ slermes_cli/gateway.py:_cmd_uninstall */
 gwsl_verdict_t gwsl_cmd_uninstall_flow(const json_t *args, const gwsl_seams_t *s, gwsl_exc_t *exc) {
     gwsl_verdict_t v = gwsl_refuse_from_inside_gateway("uninstall", "the gateway from terminating itself", s);
     if (v.exited) return v;
@@ -815,7 +815,7 @@ static gwsl_verdict_t cmd_start_body(const json_t *args, bool start_all, bool sy
     return v;
 }
 
-/* PoP: gwsl_cmd_start_flow @ hermes_cli/gateway.py:_cmd_start */
+/* PoP: gwsl_cmd_start_flow @ slermes_cli/gateway.py:_cmd_start */
 gwsl_verdict_t gwsl_cmd_start_flow(const json_t *args, const gwsl_seams_t *s, gwsl_exc_t *exc) {
     gwsl_verdict_t v = {false, 0};
     if (s->profile_lifecycle(s->ctx, "start", args)) return v;
@@ -851,7 +851,7 @@ gwsl_verdict_t gwsl_cmd_start_flow(const json_t *args, const gwsl_seams_t *s, gw
 }
 
 /* ── _cmd_stop ── */
-/* PoP: gwsl_cmd_stop_flow @ hermes_cli/gateway.py:_cmd_stop */
+/* PoP: gwsl_cmd_stop_flow @ slermes_cli/gateway.py:_cmd_stop */
 gwsl_verdict_t gwsl_cmd_stop_flow(const json_t *args, const gwsl_seams_t *s, gwsl_exc_t *exc) {
     gwsl_verdict_t v = gwsl_refuse_from_inside_gateway("stop", "restart loops", s);
     if (v.exited) return v;
@@ -876,8 +876,8 @@ gwsl_verdict_t gwsl_cmd_stop_flow(const json_t *args, const gwsl_seams_t *s, gws
                 pr(s, "  Stop or restart the host gateway instead:");
                 pr(s, "");
                 char *of = owner ? gfmt("-p %s ", json_get_str(owner, "profile_label", "")) : strdup("");
-                prf(s, "    hermes %sgateway stop      # takes every served profile offline", of);
-                prf(s, "    hermes %sgateway restart", of);
+                prf(s, "    slermes %sgateway stop      # takes every served profile offline", of);
+                prf(s, "    slermes %sgateway restart", of);
                 free(of); json_free(owner); json_free(a);
                 v.exited = true; v.exit_code = 78;
                 return v;
@@ -922,7 +922,7 @@ gwsl_verdict_t gwsl_cmd_stop_flow(const json_t *args, const gwsl_seams_t *s, gws
 }
 
 /* ── _cmd_restart ── */
-/* PoP: gwsl_cmd_restart_flow @ hermes_cli/gateway.py:_cmd_restart */
+/* PoP: gwsl_cmd_restart_flow @ slermes_cli/gateway.py:_cmd_restart */
 gwsl_verdict_t gwsl_cmd_restart_flow(const json_t *args, const gwsl_seams_t *s, gwsl_exc_t *exc) {
     gwsl_verdict_t v = gwsl_refuse_from_inside_gateway("restart", "restart loops", s);
     if (v.exited) return v;
@@ -989,7 +989,7 @@ gwsl_verdict_t gwsl_cmd_restart_flow(const json_t *args, const gwsl_seams_t *s, 
             const char *lines[] = {
                 "", "\xe2\x9a\xa0 Cannot restart gateway as a service \xe2\x80\x94 linger is not enabled.",
                 "  The gateway user service requires linger to function on headless servers.", "",
-                runline, "", "  Then restart the gateway:", "    hermes gateway restart",
+                runline, "", "  Then restart the gateway:", "    slermes gateway restart",
             };
             gwsl_print_lines(s, lines, 8);
             free(runline);
@@ -1000,7 +1000,7 @@ gwsl_verdict_t gwsl_cmd_restart_flow(const json_t *args, const gwsl_seams_t *s, 
         const char *lines[] = {
             "", "\xe2\x9c\x97 Gateway service restart failed.",
             "  The service definition exists, but the service manager did not recover it.",
-            "  Fix the service, then retry: hermes gateway start",
+            "  Fix the service, then retry: slermes gateway start",
         };
         gwsl_print_lines(s, lines, 4);
         v.exited = true; v.exit_code = 1;
@@ -1030,7 +1030,7 @@ static bool snapshot_running(const json_t *snap) {
     return pids && pids->type == JSON_ARRAY && pids->c.count > 0;
 }
 
-/* PoP: gwsl_cmd_status_flow @ hermes_cli/gateway.py:_cmd_status */
+/* PoP: gwsl_cmd_status_flow @ slermes_cli/gateway.py:_cmd_status */
 gwsl_verdict_t gwsl_cmd_status_flow(const json_t *args, const gwsl_seams_t *s, gwsl_exc_t *exc) {
     gwsl_verdict_t v = {false, 0};
     bool deep = json_get_bool(args, "deep", false);
@@ -1040,12 +1040,12 @@ gwsl_verdict_t gwsl_cmd_status_flow(const json_t *args, const gwsl_seams_t *s, g
     bool running = snapshot_running(snap);
     if (s->print_parked_status(s->ctx) && !running) { json_free(snap); return v; }
     /* active_standalone = ((get_active_profile_name() or "default") != "default"
-     *                      and profile_is_standalone(get_hermes_home())) */
+     *                      and profile_is_standalone(get_slermes_home())) */
     const char *apn = s->active_profile_name(s->ctx);
     const char *name = (apn && *apn) ? apn : "default";
     bool active_standalone = false;
     if (strcmp(name, "default") != 0) {
-        const char *hh = s->get_hermes_home(s->ctx);
+        const char *hh = s->get_slermes_home(s->ctx);
         active_standalone = s->profile_is_standalone(s->ctx, hh);
     }
     if (active_standalone) {
@@ -1063,7 +1063,7 @@ gwsl_verdict_t gwsl_cmd_status_flow(const json_t *args, const gwsl_seams_t *s, g
     }
     if (!active_standalone && !running && s->named_served(s->ctx)) {
         pr(s, "\xe2\x9c\x93 Gateway is running via the default-profile multiplexer");
-        pr(s, "  Manage it from the default profile: hermes gateway status");
+        pr(s, "  Manage it from the default profile: slermes gateway status");
         s->print_served_urls(s->ctx, s->active_profile_name(s->ctx));
         s->print_unserved_urls(s->ctx, s->active_profile_name(s->ctx));
     } else {
@@ -1130,10 +1130,10 @@ gwsl_verdict_t gwsl_cmd_status_flow(const json_t *args, const gwsl_seams_t *s, g
                                               "  Use tmux or screen for persistence across terminal closes."};
                     hints = h; nh = 3;
                 } else if (strcmp(hk, "windows") == 0) {
-                    static const char *h[] = {"To install as a Windows Scheduled Task (auto-start on login):", "  hermes gateway install"};
+                    static const char *h[] = {"To install as a Windows Scheduled Task (auto-start on login):", "  slermes gateway install"};
                     hints = h; nh = 2;
                 } else {
-                    static const char *h[] = {"To install as a service:", "  hermes gateway install", "  sudo hermes gateway install --system"};
+                    static const char *h[] = {"To install as a service:", "  slermes gateway install", "  sudo slermes gateway install --system"};
                     hints = h; nh = 3;
                 }
                 gwsl_print_lines(s, hints, nh);
@@ -1147,22 +1147,22 @@ gwsl_verdict_t gwsl_cmd_status_flow(const json_t *args, const gwsl_seams_t *s, g
                 s->print_runtime_health(s->ctx);
                 pr(s, "");
                 pr(s, "To start:");
-                pr(s, "  hermes gateway run      # Run in foreground");
+                pr(s, "  slermes gateway run      # Run in foreground");
                 const char *hk = gwsl_status_host_kind(s);
                 const char *const *hints; size_t nh;
                 if (strcmp(hk, "termux") == 0) {
-                    static const char *h[] = {"  nohup hermes gateway run > ~/.hermes/logs/gateway.log 2>&1 &  # Best-effort background start"};
+                    static const char *h[] = {"  nohup slermes gateway run > ~/.slermes/logs/gateway.log 2>&1 &  # Best-effort background start"};
                     hints = h; nh = 1;
                 } else if (strcmp(hk, "wsl") == 0) {
-                    static const char *h[] = {"  tmux new -s hermes 'hermes gateway run'         # persistent via tmux",
-                                              "  nohup hermes gateway run > ~/.hermes/logs/gateway.log 2>&1 &  # background"};
+                    static const char *h[] = {"  tmux new -s slermes 'slermes gateway run'         # persistent via tmux",
+                                              "  nohup slermes gateway run > ~/.slermes/logs/gateway.log 2>&1 &  # background"};
                     hints = h; nh = 2;
                 } else if (strcmp(hk, "windows") == 0) {
-                    static const char *h[] = {"  hermes gateway install  # Install as Windows Scheduled Task (auto-start on login)"};
+                    static const char *h[] = {"  slermes gateway install  # Install as Windows Scheduled Task (auto-start on login)"};
                     hints = h; nh = 1;
                 } else {
-                    static const char *h[] = {"  hermes gateway install  # Install as user service",
-                                              "  sudo hermes gateway install --system  # Install as boot-time system service"};
+                    static const char *h[] = {"  slermes gateway install  # Install as user service",
+                                              "  sudo slermes gateway install --system  # Install as boot-time system service"};
                     hints = h; nh = 2;
                 }
                 gwsl_print_lines(s, hints, nh);

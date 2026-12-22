@@ -1,5 +1,5 @@
-#ifndef HERMES_VOICE_CLIENT_CONFIG_H
-#define HERMES_VOICE_CLIENT_CONFIG_H
+#ifndef SLERMES_VOICE_CLIENT_CONFIG_H
+#define SLERMES_VOICE_CLIENT_CONFIG_H
 
 /*
  * voice_client_config.h — client-direct voice config resolver (pure core).
@@ -44,4 +44,4 @@ const char *vcc_stt_relay_reason(const char *provider, bool stt_enabled,
                                  bool is_local, bool in_builtin,
                                  bool has_credentials);
 
-#endif /* HERMES_VOICE_CLIENT_CONFIG_H */
+#endif /* SLERMES_VOICE_CLIENT_CONFIG_H */

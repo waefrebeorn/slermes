@@ -7,12 +7,12 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w8_statusauth_924779_qwen_expiry @ hermes_cli/status_auth.py:_qwen_expiry
+/* PoP: w8_statusauth_924779_qwen_expiry @ slermes_cli/status_auth.py:_qwen_expiry
  * expires_at_ms is a decimal STRING (int64). Returns the UTC ISO-8601 instant
  * datetime.fromtimestamp(int(ms)/1000, tz=UTC).isoformat(). */
 struct json_t *w8_statusauth_924779_qwen_expiry(const char *expires_at_ms);
 
-/* PoP: w8_statusauth_924779_format_iso_timestamp @ hermes_cli/status_auth.py:_format_iso_timestamp
+/* PoP: w8_statusauth_924779_format_iso_timestamp @ slermes_cli/status_auth.py:_format_iso_timestamp
  * Non-str / empty-after-strip -> "(unknown)"; unparseable -> the ORIGINAL value;
  * else "%Y-%m-%d %H:%M:%S %Z" in local time (UTC when built with TZ=UTC). */
 struct json_t *w8_statusauth_924779_format_iso_timestamp(const struct json_t *value);

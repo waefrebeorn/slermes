@@ -6,8 +6,8 @@
  * the JSON emit transport, and repo/build identity.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,7 +22,7 @@ long long cg_now_ns(void) {
 
 /* PoP: cg_repo_root @ tui_gateway/host_supervisor.py:_repo_root */
 char *cg_repo_root(void) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     char cmd[1024], *out = NULL;
     snprintf(cmd, sizeof cmd,
@@ -41,7 +41,7 @@ char *cg_repo_root(void) {
 
 /* PoP: cg_build_sha @ tui_gateway/host_supervisor.py:_build_sha */
 char *cg_build_sha(void) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     char cmd[1024], *out = NULL;
     snprintf(cmd, sizeof cmd,

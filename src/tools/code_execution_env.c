@@ -1,5 +1,5 @@
 /*
- * code_execution_env.c — C port of upstream Hermes tools/code_execution_env.py.
+ * code_execution_env.c — C port of upstream Slermes tools/code_execution_env.py.
  *
  * PoP: w11_codeexecut_132ad4_is_secret @ tools/code_execution_env.py:is_secret_env_name
  * PoP: w11_codeexecut_132ad4_cache_probe @ tools/code_execution_env.py:_cache_probe_result
@@ -11,14 +11,14 @@
  * os.environ[name]="" keeps it.
  */
 #include "noc_w11_codeexecut_132ad4.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
 #define PROBE_CACHE_MAX 32
-#define ENV_MARKER "HERMES_DELEGATED_CHILD_CONTEXT"
+#define ENV_MARKER "SLERMES_DELEGATED_CHILD_CONTEXT"
 
 static const char *const SECRET_SUBSTRINGS[] = {
     "KEY", "TOKEN", "SECRET", "PASSWORD", "CREDENTIAL", "PASSWD", "AUTH", "DSN",
@@ -32,10 +32,10 @@ static const char *const SAFE_PREFIXES[] = {
 };
 static const size_t N_SAFE = sizeof(SAFE_PREFIXES) / sizeof(SAFE_PREFIXES[0]);
 
-static const char *const HERMES_ALLOWED[] = {
-    "HERMES_HOME", "HERMES_PROFILE", "HERMES_CONFIG", "HERMES_ENV", ENV_MARKER,
+static const char *const SLERMES_ALLOWED[] = {
+    "SLERMES_HOME", "SLERMES_PROFILE", "SLERMES_CONFIG", "SLERMES_ENV", ENV_MARKER,
 };
-static const size_t N_HALLOWED = sizeof(HERMES_ALLOWED) / sizeof(HERMES_ALLOWED[0]);
+static const size_t N_HALLOWED = sizeof(SLERMES_ALLOWED) / sizeof(SLERMES_ALLOWED[0]);
 
 static const char *const WIN_ESSENTIAL[] = {
     "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "OS",
@@ -47,8 +47,8 @@ static const char *const WIN_ESSENTIAL[] = {
 static const size_t N_WIN = sizeof(WIN_ESSENTIAL) / sizeof(WIN_ESSENTIAL[0]);
 
 static const char *const KANBAN_KEYS[] = {
-    "HERMES_KANBAN_TASK", "HERMES_KANBAN_RUN_ID", "HERMES_KANBAN_CLAIM_LOCK",
-    "HERMES_KANBAN_GOAL_MODE", "HERMES_KANBAN_GOAL_MAX_TURNS",
+    "SLERMES_KANBAN_TASK", "SLERMES_KANBAN_RUN_ID", "SLERMES_KANBAN_CLAIM_LOCK",
+    "SLERMES_KANBAN_GOAL_MODE", "SLERMES_KANBAN_GOAL_MAX_TURNS",
 };
 static const size_t N_KANBAN = sizeof(KANBAN_KEYS) / sizeof(KANBAN_KEYS[0]);
 
@@ -122,7 +122,7 @@ static json_t *delegated_transform(const json_t *env, int delegated, const char 
             const char *k = json_object_get_key_at(env, i);
             json_t *v = json_object_get_at(env, i);
             if (v && v->type == JSON_STRING && v->str_val && *v->str_val &&
-                (!strcmp(k, "HERMES_KANBAN_TASK") || !strcmp(k, ENV_MARKER))) {
+                (!strcmp(k, "SLERMES_KANBAN_TASK") || !strcmp(k, ENV_MARKER))) {
                 forced = 1;
                 break;
             }
@@ -136,7 +136,7 @@ static json_t *delegated_transform(const json_t *env, int delegated, const char 
         json_t *v = json_object_get_at(env, i);
         if (!k) continue;
         if (in_list(KANBAN_KEYS, N_KANBAN, k)) continue;
-        if (!strcmp(k, "HERMES_SESSION_SOURCE") && v && v->type == JSON_STRING &&
+        if (!strcmp(k, "SLERMES_SESSION_SOURCE") && v && v->type == JSON_STRING &&
             v->str_val && !strcmp(v->str_val, "kanban")) continue;
         json_set(out, k, json_copy(v));
     }
@@ -175,10 +175,10 @@ json_t *w11_codeexecut_132ad4_scrub(const json_t *source_env, const json_t *pass
                 strstr(up, "COOKIE"))
                 continue; /* is_secret_env_name */
             int safe = starts_with_any(k, SAFE_PREFIXES, N_SAFE) ||
-                       array_has(toolchain, k) || in_list(HERMES_ALLOWED, N_HALLOWED, k) ||
+                       array_has(toolchain, k) || in_list(SLERMES_ALLOWED, N_HALLOWED, k) ||
                        (is_windows && in_list(WIN_ESSENTIAL, N_WIN, up));
             if (safe) json_set(scrubbed, k, json_copy(v));
-            /* else if k.startswith("HERMES_"): logged drop (no output effect) */
+            /* else if k.startswith("SLERMES_"): logged drop (no output effect) */
         }
     }
 
@@ -193,7 +193,7 @@ json_t *w11_codeexecut_132ad4_scrub(const json_t *source_env, const json_t *pass
     json_t *scoped = delegated_transform(source_env, delegated, os_task, fence_root);
     json_t *mk = json_obj_get(scoped, ENV_MARKER);
     if (mk && mk->type == JSON_STRING && mk->str_val && *mk->str_val) {
-        const char *keys[3] = {ENV_MARKER, "HERMES_KANBAN_DB", "HERMES_KANBAN_BOARD"};
+        const char *keys[3] = {ENV_MARKER, "SLERMES_KANBAN_DB", "SLERMES_KANBAN_BOARD"};
         for (int i = 0; i < 3; i++) {
             json_t *sv = json_obj_get(scoped, keys[i]);
             if (sv) {

@@ -1,12 +1,12 @@
-#ifndef HERMES_SKILL_USAGE_H
-#define HERMES_SKILL_USAGE_H
+#ifndef SLERMES_SKILL_USAGE_H
+#define SLERMES_SKILL_USAGE_H
 
 /*
  * skill_usage.h — Skill usage telemetry + provenance tracking.
  * Port of Python tools/skill_usage.py.
  *
  * Tracks per-skill usage metadata in a sidecar JSON file
- * (~/.hermes/skills/.usage.json) keyed by skill name. Counters are
+ * (~/.slermes/skills/.usage.json) keyed by skill name. Counters are
  * bumped by skill_view/skill_manage; the curator reads activity
  * timestamps to decide lifecycle transitions.
  */
@@ -17,7 +17,7 @@ extern "C" {
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /** Maximum skill name length */
 #define SKILL_USAGE_MAX_NAME 128
@@ -68,32 +68,32 @@ typedef struct {
 
 /**
  * Get the path to the .usage.json sidecar file.
- * @param hermes_home  Path to HERMES_HOME.
+ * @param slermes_home  Path to SLERMES_HOME.
  * @param out_path     Buffer for the resulting path (SKILL_USAGE_MAX_PATH).
  * @return out_path.
  */
-const char *skill_usage_file_path(const char *hermes_home, char *out_path);
+const char *skill_usage_file_path(const char *slermes_home, char *out_path);
 
 /**
  * Get the path to the skills archive directory.
- * @param hermes_home  Path to HERMES_HOME.
+ * @param slermes_home  Path to SLERMES_HOME.
  * @param out_path     Buffer for the resulting path (SKILL_USAGE_MAX_PATH).
  * @return out_path.
  */
-const char *skill_usage_archive_dir(const char *hermes_home, char *out_path);
+const char *skill_usage_archive_dir(const char *slermes_home, char *out_path);
 
 /**
  * Load the entire .usage.json map.
  * Returns empty map on missing/corrupt file.
  * @param out_map  [out] Populated skill_usage_map_t.
  */
-void skill_usage_load(const char *hermes_home, skill_usage_map_t *out_map);
+void skill_usage_load(const char *slermes_home, skill_usage_map_t *out_map);
 
 /**
  * Save the usage map atomically (tempfile + rename).
  * @return 0 on success, -1 on error.
  */
-int skill_usage_save(const char *hermes_home, const skill_usage_map_t *map);
+int skill_usage_save(const char *slermes_home, const skill_usage_map_t *map);
 
 /**
  * Get a record for a skill name, creating a fresh empty one if missing.
@@ -120,65 +120,65 @@ int skill_usage_is_protected_builtin(const char *skill_name);
  * Loads, mutates, saves atomically.
  * @return 0 on success, -1 on error.
  */
-int skill_usage_bump_view(const char *hermes_home, const char *skill_name);
+int skill_usage_bump_view(const char *slermes_home, const char *skill_name);
 
 /**
  * Bump use_count and last_used_at for a skill.
  * @return 0 on success, -1 on error.
  */
-int skill_usage_bump_use(const char *hermes_home, const char *skill_name);
+int skill_usage_bump_use(const char *slermes_home, const char *skill_name);
 
 /**
  * Bump patch_count and last_patched_at for a skill.
  * @return 0 on success, -1 on error.
  */
-int skill_usage_bump_patch(const char *hermes_home, const char *skill_name);
+int skill_usage_bump_patch(const char *slermes_home, const char *skill_name);
 
 /**
  * Mark a skill as agent-created (opts into curator management).
  * @return 0 on success, -1 on error.
  */
-int skill_usage_mark_agent_created(const char *hermes_home, const char *skill_name);
+int skill_usage_mark_agent_created(const char *slermes_home, const char *skill_name);
 
 /**
  * Set lifecycle state for a skill.
  * Valid states: SKILL_USAGE_STATE_ACTIVE, _STALE, _ARCHIVED.
  * @return 0 on success, -1 on error/invalid state.
  */
-int skill_usage_set_state(const char *hermes_home, const char *skill_name,
+int skill_usage_set_state(const char *slermes_home, const char *skill_name,
                            const char *state);
 
 /**
  * Set pinned flag for a skill.
  * @return 0 on success, -1 on error.
  */
-int skill_usage_set_pinned(const char *hermes_home, const char *skill_name,
+int skill_usage_set_pinned(const char *slermes_home, const char *skill_name,
                             bool pinned);
 
 /**
  * Drop a skill's usage entry entirely.
  * @return 0 on success, -1 on error.
  */
-int skill_usage_forget(const char *hermes_home, const char *skill_name);
+int skill_usage_forget(const char *slermes_home, const char *skill_name);
 
 /**
  * Move a skill directory to the archive.
- * @param hermes_home  Path to HERMES_HOME.
+ * @param slermes_home  Path to SLERMES_HOME.
  * @param skill_name   Skill name to archive.
  * @param out_msg      Buffer for result message (SKILL_USAGE_MAX_VALUE).
  * @return 0 on success, -1 on error.
  */
-int skill_usage_archive(const char *hermes_home, const char *skill_name,
+int skill_usage_archive(const char *slermes_home, const char *skill_name,
                          char *out_msg);
 
 /**
- * Restore a skill from the archive back to ~/.hermes/skills/.
- * @param hermes_home  Path to HERMES_HOME.
+ * Restore a skill from the archive back to ~/.slermes/skills/.
+ * @param slermes_home  Path to SLERMES_HOME.
  * @param skill_name   Skill name to restore.
  * @param out_msg      Buffer for result message (SKILL_USAGE_MAX_VALUE).
  * @return 0 on success, -1 on error.
  */
-int skill_usage_restore(const char *hermes_home, const char *skill_name,
+int skill_usage_restore(const char *slermes_home, const char *skill_name,
                           char *out_msg);
 
 /**
@@ -203,37 +203,37 @@ void skill_usage_now_iso(char *out_buf);
 
 /* Additional tools/skill_usage.py ports */
 double skill_usage_latest_activity_at(const skill_usage_record_t *record);
-json_t *skill_usage_read_bundled_manifest_names(const char *hermes_home);
-json_t *skill_usage_read_hub_installed_names(const char *hermes_home);
+json_t *skill_usage_read_bundled_manifest_names(const char *slermes_home);
+json_t *skill_usage_read_hub_installed_names(const char *slermes_home);
 bool skill_usage_prune_builtins_enabled(void);
-const char *skill_usage_suppressed_file(const char *hermes_home, char *out, size_t sz);
-void skill_usage_write_suppressed_names(const char *hermes_home, json_t *names);
-void skill_usage_add_suppressed_name(const char *hermes_home, const char *name);
-void skill_usage_remove_suppressed_name(const char *hermes_home, const char *name);
-json_t *skill_usage_list_agent_created_names(const char *hermes_home);
-json_t *skill_usage_list_archived_names(const char *hermes_home);
+const char *skill_usage_suppressed_file(const char *slermes_home, char *out, size_t sz);
+void skill_usage_write_suppressed_names(const char *slermes_home, json_t *names);
+void skill_usage_add_suppressed_name(const char *slermes_home, const char *name);
+void skill_usage_remove_suppressed_name(const char *slermes_home, const char *name);
+json_t *skill_usage_list_agent_created_names(const char *slermes_home);
+json_t *skill_usage_list_archived_names(const char *slermes_home);
 bool skill_usage_is_agent_created(const skill_usage_record_t *record);
 bool skill_usage_is_hub_installed(const skill_usage_record_t *record);
 bool skill_usage_is_bundled(const skill_usage_record_t *record);
 const char *skill_usage_external_read_only_message(const char *skill_name);
 bool skill_usage_is_curation_eligible(const skill_usage_record_t *record);
 bool skill_usage_is_curator_managed_record(const skill_usage_record_t *record);
-char *skill_usage_find_external_skill_dir(const char *hermes_home, const char *name);
-json_t *skill_usage_agent_created_report(const char *hermes_home);
-json_t *skill_usage_usage_report(const char *hermes_home);
-int skill_usage_archive_skill_by_name(const char *hermes_home, const char *name);
-int skill_usage_restore_skill_by_name(const char *hermes_home, const char *name);
-int skill_usage_set_sync(const char *hermes_home, const char *name, bool sync);
-bool skill_usage_is_sync_enabled(const char *hermes_home, const char *name);
+char *skill_usage_find_external_skill_dir(const char *slermes_home, const char *name);
+json_t *skill_usage_agent_created_report(const char *slermes_home);
+json_t *skill_usage_usage_report(const char *slermes_home);
+int skill_usage_archive_skill_by_name(const char *slermes_home, const char *name);
+int skill_usage_restore_skill_by_name(const char *slermes_home, const char *name);
+int skill_usage_set_sync(const char *slermes_home, const char *name, bool sync);
+bool skill_usage_is_sync_enabled(const char *slermes_home, const char *name);
 
 /* Name-based provenance lookups (port of tools/skill_usage.py helpers) */
-bool skill_usage_is_hub_installed_by_name(const char *hermes_home, const char *name);
-bool skill_usage_is_bundled_by_name(const char *hermes_home, const char *name);
-const char *skill_usage_provenance_by_name(const char *hermes_home, const char *name);
-json_t *skill_usage_list_unmanaged_names(const char *hermes_home);
+bool skill_usage_is_hub_installed_by_name(const char *slermes_home, const char *name);
+bool skill_usage_is_bundled_by_name(const char *slermes_home, const char *name);
+const char *skill_usage_provenance_by_name(const char *slermes_home, const char *name);
+json_t *skill_usage_list_unmanaged_names(const char *slermes_home);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* HERMES_SKILL_USAGE_H */
+#endif /* SLERMES_SKILL_USAGE_H */

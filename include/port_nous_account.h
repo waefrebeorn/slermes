@@ -1,5 +1,5 @@
 /*
- * port_nous_account.h -- pure helpers ported from hermes_cli/nous_account.py.
+ * port_nous_account.h -- pure helpers ported from slermes_cli/nous_account.py.
  *
  * The module's JWT decoding, urllib calls and dataclass construction stay in
  * Python; only the dependency-free decisions are here.

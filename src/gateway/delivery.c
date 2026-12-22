@@ -3,14 +3,14 @@
  *
  * Real implementation home for the Python module it ports (no longer a
  * name-parity stub). Public prototypes stay in include/gateway_helpers.h
- * (or hermes_gateway.h); callers are unchanged.
+ * (or slermes_gateway.h); callers are unchanged.
  */
 
 #include "gateway_helpers.h"
-#include "hermes_json.h"
-#include "hermes_gateway_delivery.h"
-#include "hermes_system_prompt.h"
-#include "hermes_yaml.h"
+#include "slermes_json.h"
+#include "slermes_gateway_delivery.h"
+#include "slermes_system_prompt.h"
+#include "slermes_yaml.h"
 #include "gateway/platforms/base.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -221,12 +221,12 @@ char *classify_dead_from_error_text(const char *error_text) {
 
 /* Whether the outbound silence-narration filter is active.
  * Port of Python gateway/delivery.py:_filter_silence_narration_enabled.
- * HERMES_FILTER_SILENCE_NARRATION env var overrides config when set;
+ * SLERMES_FILTER_SILENCE_NARRATION env var overrides config when set;
  * otherwise gateway.filter_silence_narration config flag wins (default true).
  * config_path may be NULL (falls back to env-only / default true). */
 /* PoP: filter_silence_narration_enabled @ gateway/delivery.py:_filter_silence_narration_enabled */
 bool filter_silence_narration_enabled(const char *config_path) {
-    const char *env = getenv("HERMES_FILTER_SILENCE_NARRATION");
+    const char *env = getenv("SLERMES_FILTER_SILENCE_NARRATION");
     if (env && *env) {
         char buf[16];
         snprintf(buf, sizeof(buf), "%s", env);
@@ -364,7 +364,7 @@ char *gw_delivery_parse_target(const char *target)
  * port_gateway_delivery.c — C port of gateway/delivery.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -396,7 +396,7 @@ int cli_gateway_delivery_deliver(
     }
     (void)platform;
     /* CLI port: delivery requires gateway adapter. */
-    hermes_log(LOG_DEBUG, "delivery", "deliver to %s: %.50s", target, message);
+    slermes_log(LOG_DEBUG, "delivery", "deliver to %s: %.50s", target, message);
     return 0;
 }
 
@@ -410,7 +410,7 @@ int cli_gateway_delivery__deliver_local(
     if (!message || !output_dir) {
         return -1;
     }
-    hermes_log(LOG_DEBUG, "delivery", "local delivery to %s", output_dir);
+    slermes_log(LOG_DEBUG, "delivery", "local delivery to %s", output_dir);
     return 0;
 }
 

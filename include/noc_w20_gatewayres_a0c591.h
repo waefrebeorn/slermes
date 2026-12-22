@@ -1,13 +1,13 @@
 #ifndef NOC_W20_GATEWAYRES_A0C591_H
 #define NOC_W20_GATEWAYRES_A0C591_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/gateway_restart_watcher.py (gate w20_gatewayres_a0c591).
+/* Port of slermes_cli/gateway_restart_watcher.py (gate w20_gatewayres_a0c591).
  *
  * The module renders the ``python -c`` program the updater detaches to respawn
  * the gateway after the old one exits. Both of its products are pure strings,
@@ -19,12 +19,12 @@ extern "C" {
  * start_time_literal. */
 #define W20_GATEWAYRES_A0C591_FIELD_COUNT 5
 
-/* PoP: w20_gatewayres_a0c591_source_template @ hermes_cli/gateway_restart_watcher.py:_SOURCE
+/* PoP: w20_gatewayres_a0c591_source_template @ slermes_cli/gateway_restart_watcher.py:_SOURCE
  * The module-level dedented template, byte for byte, still carrying its
  * ``{name}`` fields and str.format's doubled braces. Malloc'd; caller frees. */
 char *w20_gatewayres_a0c591_source_template(void);
 
-/* PoP: w20_gatewayres_a0c591_watcher_source @ hermes_cli/gateway_restart_watcher.py:watcher_source
+/* PoP: w20_gatewayres_a0c591_watcher_source @ slermes_cli/gateway_restart_watcher.py:watcher_source
  * ``_SOURCE.format(...)``: every field replaced by its json.dumps/repr literal
  * and the doubled braces collapsed. ``respawn_env_overlay`` is the parsed
  * mapping (NULL reads as {}), ``timeout_s`` is json.dumps'd as a float, and

@@ -1,7 +1,7 @@
 #ifndef NOC_W18_SESSIONHOS_6FBEB0_H
 #define NOC_W18_SESSIONHOS_6FBEB0_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

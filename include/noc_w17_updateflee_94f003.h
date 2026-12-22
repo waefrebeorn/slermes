@@ -1,9 +1,9 @@
 #ifndef NOC_W17_UPDATEFLEE_94F003_H
 #define NOC_W17_UPDATEFLEE_94F003_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of hermes_cli/update_fleet_scope.py (gate w17_updateflee_94f003).
+/* C port of slermes_cli/update_fleet_scope.py (gate w17_updateflee_94f003).
  * Returned char* values are malloc'd, caller-owned; NULL = Python None. */
 
 /* describe_skipped_runtime(kind, name, home, checkout=None) -> notice line.

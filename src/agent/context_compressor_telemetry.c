@@ -1,5 +1,5 @@
 /*
- * context_compressor_telemetry.c - real C11 port of upstream Hermes
+ * context_compressor_telemetry.c - real C11 port of upstream Slermes
  *   agent/context_compressor_telemetry.py (CompressionTelemetryMixin).
  * Pure dict/coercion work: one telemetry dict is seeded, filled phase by phase, and
  * replaced with the committed shape. The message-token estimator is the seam: the caller
@@ -13,7 +13,7 @@
  * PoP: w19_contextcom_da88c1_record_regions @ agent/context_compressor_telemetry.py:CompressionTelemetryMixin._record_compression_regions
  * PoP: w19_contextcom_da88c1_begin_telemetry @ agent/context_compressor_telemetry.py:CompressionTelemetryMixin._begin_compression_telemetry
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w19_contextcom_da88c1.h"
 

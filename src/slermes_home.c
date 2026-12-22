@@ -25,17 +25,17 @@ static const char *slermes_temp_dir_cached(void) {
 static char s_slermes_home[1024] = {0};
 static bool s_initialized = false;
 
-/* Resolve the default (pre-profile) home — byte-parity with hermes's
- * get_default_hermes_root():
+/* Resolve the default (pre-profile) home — byte-parity with slermes's
+ * get_default_slermes_root():
  *
- *   1. Native home is <HOME>/.hermes (POSIX) — the slermes identity uses
+ *   1. Native home is <HOME>/.slermes (POSIX) — the slermes identity uses
  *      SLERMES_HOME as its native-home override (test/container shims).
- *   2. If HERMES_HOME is unset            -> native home.
- *   3. If HERMES_HOME is under native home -> native home (profile mode:
- *      HERMES_HOME may be <native>/profiles/<name>; the root is native).
+ *   2. If SLERMES_HOME is unset            -> native home.
+ *   3. If SLERMES_HOME is under native home -> native home (profile mode:
+ *      SLERMES_HOME may be <native>/profiles/<name>; the root is native).
  *   4. Else (Docker/custom):
- *        - if HERMES_HOME's parent dir is "profiles" -> grandparent
- *        - else HERMES_HOME itself is the root.
+ *        - if SLERMES_HOME's parent dir is "profiles" -> grandparent
+ *        - else SLERMES_HOME itself is the root.
  */
 static const char *resolve_home(void) {
     if (s_slermes_home[0]) return s_slermes_home;
@@ -56,13 +56,13 @@ static const char *resolve_home(void) {
             snprintf(native, sizeof(native), "%s/%s", slermes_temp_dir_cached(), SLERMES_HOME_DEFAULT);
     }
 
-    const char *env_home = getenv("HERMES_HOME");
+    const char *env_home = getenv("SLERMES_HOME");
     if (!env_home || !env_home[0]) {
         snprintf(s_slermes_home, sizeof(s_slermes_home), "%s", native);
         return s_slermes_home;
     }
 
-    /* HERMES_HOME set: is it under the native home? (profile mode) */
+    /* SLERMES_HOME set: is it under the native home? (profile mode) */
     size_t nl = strlen(native);
     if (strncmp(env_home, native, nl) == 0 &&
         (env_home[nl] == '\0' || env_home[nl] == '/')) {
@@ -71,13 +71,13 @@ static const char *resolve_home(void) {
         return s_slermes_home;
     }
 
-    /* SLERMES IDENTITY (hard rule): HERMES_HOME is the PYTHON PROJECT's home
-     * (~/.hermes) — it must NEVER become the slermes root. The Python dev
-     * environment exports HERMES_HOME, and honoring it here made slermes
+    /* SLERMES IDENTITY (hard rule): SLERMES_HOME is the PYTHON PROJECT's home
+     * (~/.slermes) — it must NEVER become the slermes root. The Python dev
+     * environment exports SLERMES_HOME, and honoring it here made slermes
      * read/write its state (state.db, sessions, gateway.pid, cron, kanban,
      * config.yaml, .env) inside the Python project's home, colliding with a
-     * live hermes install. Containers set SLERMES_HOME explicitly
-     * (Dockerfile: ENV SLERMES_HOME=/opt/data), so no HERMES_HOME fallback
+     * live slermes install. Containers set SLERMES_HOME explicitly
+     * (Dockerfile: ENV SLERMES_HOME=/opt/data), so no SLERMES_HOME fallback
      * is needed. */
     snprintf(s_slermes_home, sizeof(s_slermes_home), "%s", native);
     return s_slermes_home;
@@ -156,7 +156,7 @@ const char *slermes_default_config(void) {
         "\n"
         "provider: nous\n"
         "model:\n"
-        "  default: hermes-4-flash\n"
+        "  default: slermes-4-flash\n"
         "  base_url: https://inference-api.nousresearch.com/v1\n"
         "\n"
         "skills:\n"

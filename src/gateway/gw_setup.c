@@ -1,19 +1,19 @@
 /*
  * gw_setup.c -- extracted from gateway/server.c monolith.
  * Real implementation of one gateway-lifecycle concern. Public
- * gw_* protos stay in include/hermes_gateway.h; promoted cross-
+ * gw_* protos stay in include/slermes_gateway.h; promoted cross-
  * module statics are in include/gw_server_internals.h.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_gateway_core.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_gateway_core.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include "gateway_helpers.h"
-#include "hermes_skill_commands.h"
-#include "hermes_logger.h"
-#include "hermes_telegram_filter.h"
+#include "slermes_skill_commands.h"
+#include "slermes_logger.h"
+#include "slermes_telegram_filter.h"
 #include "gw_server_internals.h"
 #include <pthread.h>
 #include <errno.h>
@@ -29,19 +29,19 @@
 #include <dirent.h>
 
 bool setup_telegram(void) {
-    const hermes_platform_cfg_t *pc = hermes_config_get_platform("telegram");
+    const slermes_platform_cfg_t *pc = slermes_config_get_platform("telegram");
     const char *token = NULL;
     if (pc && pc->token[0]) token = pc->token;
     if (!token) token = pc && pc->api_key[0] ? pc->api_key : NULL;
     if (!token) token = getenv("TELEGRAM_BOT_TOKEN");
-    if (!token) token = getenv("HERMES_TELEGRAM_TOKEN");
+    if (!token) token = getenv("SLERMES_TELEGRAM_TOKEN");
     if (!token) { fprintf(stderr, "Warning: TELEGRAM_BOT_TOKEN not set (set gateway.platforms.telegram.token in config.yaml or TELEGRAM_BOT_TOKEN env)\\n"); return false; }
     telegram_set_token(token);
     return true;
 }
 
 bool setup_discord(void) {
-    const hermes_platform_cfg_t *pc = hermes_config_get_platform("discord");
+    const slermes_platform_cfg_t *pc = slermes_config_get_platform("discord");
     const char *token = NULL;
     if (pc && pc->token[0]) token = pc->token;
     if (!token) token = pc && pc->api_key[0] ? pc->api_key : NULL;
@@ -57,7 +57,7 @@ bool setup_discord(void) {
 }
 
 bool setup_slack(void) {
-    const hermes_platform_cfg_t *pc = hermes_config_get_platform("slack");
+    const slermes_platform_cfg_t *pc = slermes_config_get_platform("slack");
     const char *token = NULL;
     if (pc && pc->token[0]) token = pc->token;
     if (!token) token = pc && pc->api_key[0] ? pc->api_key : NULL;
@@ -74,7 +74,7 @@ bool setup_slack(void) {
 
 bool setup_matrix(void) {
     const char *hs = getenv("MATRIX_HOMESERVER");
-    const hermes_platform_cfg_t *pc = hermes_config_get_platform("matrix");
+    const slermes_platform_cfg_t *pc = slermes_config_get_platform("matrix");
     const char *token = NULL;
     if (pc && pc->token[0]) token = pc->token;
     if (!token) token = pc && pc->api_key[0] ? pc->api_key : NULL;
@@ -113,7 +113,7 @@ bool setup_webhook(void) {
 }
 
 bool setup_whatsapp(void) {
-    const hermes_platform_cfg_t *pc = hermes_config_get_platform("whatsapp");
+    const slermes_platform_cfg_t *pc = slermes_config_get_platform("whatsapp");
     const char *token = NULL;
     if (pc && pc->token[0]) token = pc->token;
     if (!token) token = pc && pc->api_key[0] ? pc->api_key : NULL;
@@ -159,7 +159,7 @@ bool setup_signal(void) {
 }
 
 bool setup_api_server(void) {
-    const hermes_platform_cfg_t *pc = hermes_config_get_platform("api_server");
+    const slermes_platform_cfg_t *pc = slermes_config_get_platform("api_server");
     const char *api_key = NULL;
     if (pc && pc->api_key[0]) api_key = pc->api_key;
     if (!api_key) api_key = getenv("API_SERVER_KEY");
@@ -271,7 +271,7 @@ int get_webhook_port(void) {
         return g_gw.config.webhook_port;
     /* 2. Env vars */
     const char *port_str = getenv("SLERMES_WEBHOOK_PORT");
-    if (!port_str) port_str = getenv("HERMES_WEBHOOK_PORT");
+    if (!port_str) port_str = getenv("SLERMES_WEBHOOK_PORT");
     if (!port_str) port_str = getenv("WEBHOOK_PORT");
     int port = port_str ? atoi(port_str) : 8080;
     if (port <= 0 || port > 65535) port = 8080;
@@ -311,8 +311,8 @@ bool setup_yuanbao(void) {
 }
 
 int cmd_gateway_status(void) {
-    hermes_config_t cfg;
-    if (!hermes_config_load(&cfg, NULL)) {
+    slermes_config_t cfg;
+    if (!slermes_config_load(&cfg, NULL)) {
         printf("No config loaded\n");
         return 1;
     }
@@ -325,8 +325,8 @@ int cmd_gateway_status(void) {
     else
         printf("(none in config)\n");
 
-    printf("Env HERMES_GATEWAY_PLATFORMS: ");
-    const char *env = getenv("HERMES_GATEWAY_PLATFORMS");
+    printf("Env SLERMES_GATEWAY_PLATFORMS: ");
+    const char *env = getenv("SLERMES_GATEWAY_PLATFORMS");
     if (env) printf("%s\n", env); else printf("(not set)\n");
 
     printf("Default platform: telegram\n");

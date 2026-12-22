@@ -159,8 +159,8 @@ json_t *w24_health_c83367_log_message(const json_t *req) {
     json_t *out;
 
     need = strlen("state.db at  is structurally corrupt (); session storage is reported "
-                  "as corrupt until Hermes restarts on a recovered or restored file. Stop "
-                  "Hermes, then run `hermes sessions recover --source ` --inspect-only` or "
+                  "as corrupt until Slermes restarts on a recovered or restored file. Stop "
+                  "Slermes, then run `slermes sessions recover --source ` --inspect-only` or "
                   "restore a snapshot.")
            + 2 * strlen(path) + strlen(reason) + 1;
     buf = (char *)malloc(need);
@@ -171,8 +171,8 @@ json_t *w24_health_c83367_log_message(const json_t *req) {
     }
     snprintf(buf, need,
              "state.db at %s is structurally corrupt (%s); session storage is reported as "
-             "corrupt until Hermes restarts on a recovered or restored file. Stop Hermes, "
-             "then run `hermes sessions recover --source %s --inspect-only` or restore a "
+             "corrupt until Slermes restarts on a recovered or restored file. Stop Slermes, "
+             "then run `slermes sessions recover --source %s --inspect-only` or restore a "
              "snapshot.",
              path, reason, path);
     out = json_string(buf);

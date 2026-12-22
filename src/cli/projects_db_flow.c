@@ -1,5 +1,5 @@
 /*
- * projects_db_flow.c — FLOW + leaf port of hermes_cli/projects_db.py
+ * projects_db_flow.c — FLOW + leaf port of slermes_cli/projects_db.py
  * (per-profile first-class Project store), watercup worst-tier remainder.
  *
  * Self-contained, libjson-only. Every function is static (pdb_*); the harness
@@ -24,7 +24,7 @@
  *   _upsert_meta_locked, _get_meta, _clear_repos_locked,
  *   get_discovery_policy_key, reconcile_discovered_repos_policy,
  *   clear_discovered_repos, owns (nested closure in project_for_path).
- * (The tail of src/hermes_cli/projects_db.c claims projects_db_path / _now /
+ * (The tail of src/slermes_cli/projects_db.c claims projects_db_path / _now /
  * connect_closing / get_discovery_policy_key / reconcile / clear_discovered /
  * _primary_path_key with printf/strdup SENTINELS, and projects_db_ports.c
  * claims connect / _slugify / to_dict with partial bodies — no 64-cap, no
@@ -34,7 +34,7 @@
  * symbols in projects_db_ports.c.)
  *
  * Seam model:
- *   get_hermes_home {} -> home str (hermes_constants; PathDouble join).
+ *   get_slermes_home {} -> home str (slermes_constants; PathDouble join).
  *   path.resolve {path} -> resolved str (Path.resolve; lexical POSIX).
  *   open_db {path, db_label, foreign_keys, initialize} -> conn token
  *       (sqlite_util). The initialize callback runs INSIDE open_db: the
@@ -109,7 +109,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -794,10 +794,10 @@ static json_t *pdb_write_txn(pdb_io_t *io, pdb_txn_body_fn body, void *ctx) {
  * PoP-ported functions (19 UNCLAIMED + sentinel/partial-claimed targets)
  * ═══════════════════════════════════════════════════════════════════════════ */
 
-/* PoP: pdb_projects_db_path @ hermes_cli/projects_db.py:projects_db_path */
+/* PoP: pdb_projects_db_path @ slermes_cli/projects_db.py:projects_db_path */
 static json_t *pdb_projects_db_path(pdb_io_t *io) {
-    /* return get_hermes_home() / "projects.db" */
-    json_t *home = pdb_seam(io, "get_hermes_home", json_object());
+    /* return get_slermes_home() / "projects.db" */
+    json_t *home = pdb_seam(io, "get_slermes_home", json_object());
     if (pdb_raised(home)) return home;
     const char *hs = pdb_str(home);
     if (!hs) {
@@ -820,7 +820,7 @@ static json_t *pdb_projects_db_path(pdb_io_t *io) {
     return r;
 }
 
-/* PoP: pdb_slugify @ hermes_cli/projects_db.py:_slugify */
+/* PoP: pdb_slugify @ slermes_cli/projects_db.py:_slugify */
 static json_t *pdb_slugify(pdb_io_t *io, const json_t *name) {
     (void)io;
     /* s = re.sub(r"[^a-z0-9]+", "-", str(name or "").strip().lower()).strip("-_") */
@@ -863,7 +863,7 @@ static json_t *pdb_slugify(pdb_io_t *io, const json_t *name) {
     return r;
 }
 
-/* PoP: pdb_now @ hermes_cli/projects_db.py:_now */
+/* PoP: pdb_now @ slermes_cli/projects_db.py:_now */
 static json_t *pdb_now(pdb_io_t *io) {
     /* return int(time.time()) */
     json_t *t = pdb_seam(io, "time.time", json_object());
@@ -891,7 +891,7 @@ static json_t *pdb_now(pdb_io_t *io) {
     return json_number(v);
 }
 
-/* PoP: pdb_initialize @ hermes_cli/projects_db.py:_initialize */
+/* PoP: pdb_initialize @ slermes_cli/projects_db.py:_initialize */
 static json_t *pdb_initialize(pdb_io_t *io, const json_t *conn, const char *resolved) {
     (void)conn;
     /* if resolved in _INITIALIZED_PATHS: return */
@@ -952,7 +952,7 @@ static json_t *pdb_initialize(pdb_io_t *io, const json_t *conn, const char *reso
     return json_null();
 }
 
-/* PoP: pdb_connect @ hermes_cli/projects_db.py:connect */
+/* PoP: pdb_connect @ slermes_cli/projects_db.py:connect */
 static json_t *pdb_connect(pdb_io_t *io, const json_t *db_path) {
     /* path = db_path if db_path is not None else projects_db_path() */
     char *path_str = NULL;
@@ -1009,7 +1009,7 @@ static json_t *pdb_connect(pdb_io_t *io, const json_t *db_path) {
     return conn;
 }
 
-/* PoP: pdb_connect_closing @ hermes_cli/projects_db.py:connect_closing */
+/* PoP: pdb_connect_closing @ slermes_cli/projects_db.py:connect_closing */
 static json_t *pdb_connect_closing(pdb_io_t *io, const json_t *db_path, const json_t *body) {
     /* conn = connect(db_path=db_path); try: yield conn; finally:
      * with contextlib.suppress(Exception): conn.close() */
@@ -1038,7 +1038,7 @@ static json_t *pdb_connect_closing(pdb_io_t *io, const json_t *db_path, const js
     return json_null();
 }
 
-/* PoP: pdb_folder_to_dict @ hermes_cli/projects_db.py:to_dict */
+/* PoP: pdb_folder_to_dict @ slermes_cli/projects_db.py:to_dict */
 static json_t *pdb_folder_to_dict(pdb_io_t *io, const json_t *self, const char *cls) {
     (void)io;
     /* {"path": self.path, "label": self.label,
@@ -1062,7 +1062,7 @@ static json_t *pdb_folder_to_dict(pdb_io_t *io, const json_t *self, const char *
     return out;
 }
 
-/* PoP: pdb_project_to_dict @ hermes_cli/projects_db.py:to_dict */
+/* PoP: pdb_project_to_dict @ slermes_cli/projects_db.py:to_dict */
 static json_t *pdb_project_to_dict(pdb_io_t *io, const json_t *self) {
     /* d = {k: getattr(self, k) for k in ("id","slug","name",*_OPTIONAL_ROW_FIELDS)}
      * return {**d, "archived": bool(self.archived), "created_at": self.created_at,
@@ -1116,7 +1116,7 @@ static json_t *pdb_project_to_dict(pdb_io_t *io, const json_t *self) {
     return out;
 }
 
-/* PoP: pdb_load_project @ hermes_cli/projects_db.py:_load_project */
+/* PoP: pdb_load_project @ slermes_cli/projects_db.py:_load_project */
 static json_t *pdb_load_project(pdb_io_t *io, const json_t *row) {
     /* keys = row.keys(); folders = conn.execute(..., (row["id"],)).fetchall();
      * return Project(id=..., slug=..., name=..., created_at=...,
@@ -1203,7 +1203,7 @@ static json_t *pdb_load_project(pdb_io_t *io, const json_t *row) {
     return out;
 }
 
-/* PoP: pdb_primary_path_key @ hermes_cli/projects_db.py:_primary_path_key */
+/* PoP: pdb_primary_path_key @ slermes_cli/projects_db.py:_primary_path_key */
 static json_t *pdb_primary_path_key(pdb_io_t *io, const json_t *path) {
     /* return os.path.normcase(_normalize_path(path)) — _normalize_path is a
      * CLAIMED sibling seam; normcase is the POSIX double (identity on str,
@@ -1223,7 +1223,7 @@ static json_t *pdb_primary_path_key(pdb_io_t *io, const json_t *path) {
     return norm;
 }
 
-/* PoP: pdb_find_by_primary_path @ hermes_cli/projects_db.py:find_by_primary_path */
+/* PoP: pdb_find_by_primary_path @ slermes_cli/projects_db.py:find_by_primary_path */
 static json_t *pdb_find_by_primary_path(pdb_io_t *io, const json_t *path, bool include_archived) {
     /* key = _primary_path_key(path)
      * for proj in list_projects(conn, include_archived=...) if key else ():
@@ -1343,7 +1343,7 @@ static json_t *pdb_er_body(pdb_io_t *io, void *vctx) {
     return r;
 }
 
-/* PoP: pdb_execute_rowcount @ hermes_cli/projects_db.py:_execute_rowcount */
+/* PoP: pdb_execute_rowcount @ slermes_cli/projects_db.py:_execute_rowcount */
 static json_t *pdb_execute_rowcount(pdb_io_t *io, const json_t *sql, const json_t *params) {
     /* with write_txn(conn): cur = conn.execute(sql, params)
      * return cur.rowcount */
@@ -1357,7 +1357,7 @@ static json_t *pdb_execute_rowcount(pdb_io_t *io, const json_t *sql, const json_
     return rc;
 }
 
-/* PoP: pdb_upsert_meta_locked @ hermes_cli/projects_db.py:_upsert_meta_locked */
+/* PoP: pdb_upsert_meta_locked @ slermes_cli/projects_db.py:_upsert_meta_locked */
 static json_t *pdb_upsert_meta_locked(pdb_io_t *io, const json_t *key, const json_t *value) {
     /* conn.execute("INSERT INTO project_meta (key, value) VALUES (?, ?)
      *   ON CONFLICT(key) DO UPDATE SET value = excluded.value", (key, value)) */
@@ -1372,7 +1372,7 @@ static json_t *pdb_upsert_meta_locked(pdb_io_t *io, const json_t *key, const jso
     return json_null();
 }
 
-/* PoP: pdb_get_meta @ hermes_cli/projects_db.py:_get_meta */
+/* PoP: pdb_get_meta @ slermes_cli/projects_db.py:_get_meta */
 static json_t *pdb_get_meta(pdb_io_t *io, const json_t *key) {
     /* row = conn.execute("SELECT value FROM project_meta WHERE key = ?",
      *                    (key,)).fetchone()
@@ -1391,7 +1391,7 @@ static json_t *pdb_get_meta(pdb_io_t *io, const json_t *key) {
     return v;
 }
 
-/* PoP: pdb_clear_repos_locked @ hermes_cli/projects_db.py:_clear_repos_locked */
+/* PoP: pdb_clear_repos_locked @ slermes_cli/projects_db.py:_clear_repos_locked */
 static json_t *pdb_clear_repos_locked(pdb_io_t *io, bool clear, const json_t *policy_key) {
     /* if clear: conn.execute("DELETE FROM discovered_repos")
      * if policy_key is not None:
@@ -1410,7 +1410,7 @@ static json_t *pdb_clear_repos_locked(pdb_io_t *io, bool clear, const json_t *po
     return json_null();
 }
 
-/* PoP: pdb_get_discovery_policy_key @ hermes_cli/projects_db.py:get_discovery_policy_key */
+/* PoP: pdb_get_discovery_policy_key @ slermes_cli/projects_db.py:get_discovery_policy_key */
 static json_t *pdb_get_discovery_policy_key(pdb_io_t *io) {
     /* return _get_meta(conn, _DISCOVERY_POLICY_META_KEY) */
     json_t *mk = json_string(PDB_DISCOVERY_POLICY_META_KEY);
@@ -1426,7 +1426,7 @@ static json_t *pdb_cr_body(pdb_io_t *io, void *vctx) {
     return pdb_clear_repos_locked(io, c->clear, c->policy_key);
 }
 
-/* PoP: pdb_reconcile_discovered_repos_policy @ hermes_cli/projects_db.py:reconcile_discovered_repos_policy */
+/* PoP: pdb_reconcile_discovered_repos_policy @ slermes_cli/projects_db.py:reconcile_discovered_repos_policy */
 static json_t *pdb_reconcile_discovered_repos_policy(pdb_io_t *io, const json_t *policy_key,
                                                      bool preserve_unversioned) {
     /* current = get_discovery_policy_key(conn)
@@ -1449,7 +1449,7 @@ static json_t *pdb_reconcile_discovered_repos_policy(pdb_io_t *io, const json_t 
     return json_bool(cleared);
 }
 
-/* PoP: pdb_clear_discovered_repos @ hermes_cli/projects_db.py:clear_discovered_repos */
+/* PoP: pdb_clear_discovered_repos @ slermes_cli/projects_db.py:clear_discovered_repos */
 static json_t *pdb_clear_discovered_repos(pdb_io_t *io, const json_t *policy_key) {
     /* with write_txn(conn): _clear_repos_locked(conn, True, policy_key) */
     pdb_cr_ctx_t ctx = { true, policy_key };
@@ -1459,7 +1459,7 @@ static json_t *pdb_clear_discovered_repos(pdb_io_t *io, const json_t *policy_key
     return json_null();
 }
 
-/* PoP: pdb_owns @ hermes_cli/projects_db.py:owns */
+/* PoP: pdb_owns @ slermes_cli/projects_db.py:owns */
 static json_t *pdb_owns(pdb_io_t *io, const char *folder, const char *target) {
     (void)io;
     /* stem = folder.rstrip("/\\")

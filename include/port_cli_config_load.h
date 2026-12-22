@@ -1,5 +1,5 @@
 /*
- * port_cli_config_load.h — pure helpers from hermes_cli/cli_config_load.py.
+ * port_cli_config_load.h — pure helpers from slermes_cli/cli_config_load.py.
  *
  * _parse_service_tier_config reuses the fast_mode parsing table; the config
  * file IO in load_cli_config is the unported half, and _merge_file_config
@@ -8,7 +8,7 @@
 #ifndef PORT_CLI_CONFIG_LOAD_H
 #define PORT_CLI_CONFIG_LOAD_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* cli_config_load._parse_service_tier_config(raw): delegates to the fast_mode
  * parser (agent/fast_mode.py parse_service_tier). Returns a malloc'd tier

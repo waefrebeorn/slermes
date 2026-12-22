@@ -1,5 +1,5 @@
 /*
- * slash_commands_branch_thread.c — C11 port of upstream Hermes
+ * slash_commands_branch_thread.c — C11 port of upstream Slermes
  * gateway/slash_commands_branch_thread.py (gate w25_slashcomma_2c9db9).
  * STATUS: real behaviour port of the pure helpers; the adapter that creates
  *         the hand-off thread is a seam and never exists here.

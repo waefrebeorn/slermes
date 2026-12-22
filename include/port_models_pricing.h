@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 
-/* hermes_cli/models_pricing.py pure helpers. String outputs go into a
+/* slermes_cli/models_pricing.py pure helpers. String outputs go into a
  * caller-supplied buffer (64 bytes is ample for any price string). */
 
 void mp_strip_v1(const char *url, char *out, size_t outsz);

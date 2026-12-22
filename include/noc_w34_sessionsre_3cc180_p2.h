@@ -1,6 +1,6 @@
 /*
  * noc_w34_sessionsre_3cc180_p2.h - C surface for upstream
- * hermes_cli/sessions_repair_profiles.py (gate w34_sessionsre_3cc180_p2).
+ * slermes_cli/sessions_repair_profiles.py (gate w34_sessionsre_3cc180_p2).
  *
  * The verdict/report half: the json-file scans whose evidence is the file's own
  * content (voice modes, the sessions.json mirror), the batch ordering a move
@@ -48,7 +48,7 @@
 #define NOC_W34_SESSIONSRE_3CC180_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -2,9 +2,9 @@
  * delivery_ledger.c — canonical C11 port of gateway/delivery_ledger.py.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,12 +15,12 @@
 /* === dissolved from ports_wrappers.c === */
 /* PoP: gateway_delivery_ledger_u_db_path @ gateway/delivery_ledger.py:_db_path */
 int gateway_delivery_ledger_u_db_path(const char *arg) {
-    /* Python: get_hermes_home() / "state.db". */
+    /* Python: get_slermes_home() / "state.db". */
     (void)arg;
-    const char *hh = getenv("HERMES_HOME");
+    const char *hh = getenv("SLERMES_HOME");
     char base[1024];
     if (hh && *hh) snprintf(base, sizeof(base), "%s", hh);
-    else snprintf(base, sizeof(base), "%s/.hermes", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(base, sizeof(base), "%s/.slermes", getenv("HOME") ? getenv("HOME") : ".");
     printf("%s/state.db\n", base);
     return 0;
 }

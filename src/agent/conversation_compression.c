@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ---- batch102: conversation compression text helpers ---- */
 

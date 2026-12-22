@@ -1,6 +1,6 @@
 /*
  * run_inbound_unauthorized.c -- real C11 port of the copy and owner-side
- * signalling of upstream Hermes gateway/run_inbound_unauthorized.py.
+ * signalling of upstream Slermes gateway/run_inbound_unauthorized.py.
  *
  * PoP: w21_runinbound_92c923_profile_arg @ gateway/run_inbound_unauthorized.py:pairing_profile_arg
  * PoP: w21_runinbound_92c923_code_reply @ gateway/run_inbound_unauthorized.py:pairing_code_reply
@@ -12,7 +12,7 @@
  * The English catalogue is rendered inline (keys named at each constant); the
  * home-channel post (`notify`) stays upstream -- it drives live transports.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_runinbound_92c923.h"
 
@@ -43,7 +43,7 @@ static const char RI_HINT_GENERIC[] =
 static const char RI_OWNER_NOTICE[] =
     "Dropped a message from unrecognized %s user %s. If that is you or someone you trust, %s;"
     " or set `unauthorized_dm_behavior: pair` for %s in %s/config.yaml so unknown senders receive"
-    " a pairing code you can approve with `hermes pairing approve %s <code>`.";
+    " a pairing code you can approve with `slermes pairing approve %s <code>`.";
 
 /* gateway/pairing.py: CODE_TTL_SECONDS */
 static const long RI_CODE_TTL_SECONDS = 3600;
@@ -184,8 +184,8 @@ char *w21_runinbound_92c923_code_reply(const char *platform_name, const char *co
     size_t need;
     if (hours < 1) hours = 1;                       /* max(1, CODE_TTL_SECONDS // 3600) */
     snprintf(validity, sizeof(validity), hours == 1 ? RI_VALIDITY_ONE : RI_VALIDITY_MANY, hours);
-    /* f"hermes {profile_arg}pairing approve {platform_name} {code}" */
-    approve_cmd = ri_cat4("hermes ", profile_arg ? profile_arg : "", "pairing approve ", NULL);
+    /* f"slermes {profile_arg}pairing approve {platform_name} {code}" */
+    approve_cmd = ri_cat4("slermes ", profile_arg ? profile_arg : "", "pairing approve ", NULL);
     {
         char *tail = ri_cat4(platform_name ? platform_name : "", " ", code ? code : "", NULL);
         char *joined = ri_cat4(approve_cmd, tail, NULL, NULL);
@@ -260,7 +260,7 @@ static char *ri_neutralize(const char *value, long max_chars) {
 }
 
 char *w21_runinbound_92c923_owner_hint(const char *platform_name, const char *user_id,
-                                       const char *user_name, const char *hermes_home) {
+                                       const char *user_name, const char *slermes_home) {
     static const char SIGILS[] = "@<>[]()`*_~#";
     char *neutral = ri_neutralize(user_name ? user_name : "", RI_MAX_SENDER_NAME_CHARS);
     char *safe;
@@ -270,7 +270,7 @@ char *w21_runinbound_92c923_owner_hint(const char *platform_name, const char *us
     char *allowlist;
     char *out;
     size_t need;
-    const char *home = hermes_home ? hermes_home : "";
+    const char *home = slermes_home ? slermes_home : "";
 
     if (!neutral) return NULL;
     safe = (char *)malloc(strlen(neutral) + 1);

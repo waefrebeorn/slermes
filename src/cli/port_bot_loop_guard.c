@@ -7,7 +7,7 @@
  */
 
 #include "port_bot_loop_guard.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <math.h>

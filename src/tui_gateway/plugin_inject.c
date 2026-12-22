@@ -1,5 +1,5 @@
 /*
- * plugin_inject.c — C home for upstream Hermes tui_gateway/plugin_inject.py.
+ * plugin_inject.c — C home for upstream Slermes tui_gateway/plugin_inject.py.
  *
  * PoP: plugininj_inject_tui_session_message @
  *      tui_gateway/plugin_inject.py:inject_tui_session_message
@@ -7,7 +7,7 @@
  */
 #include "noc_w13_plugininje_70086e.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <string.h>
 

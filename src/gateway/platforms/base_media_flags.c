@@ -1,9 +1,9 @@
 /*
- * base_media_flags.c — C port of upstream Hermes gateway/platforms/base_media_flags.py.
+ * base_media_flags.c — C port of upstream Slermes gateway/platforms/base_media_flags.py.
  * PoP: mediapl_pad_inline_flags @ gateway/platforms/base_media_flags.py:pad_inline_flags
  */
 #include "noc_mediapl.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 json_t *mediapl_pad_inline_flags(json_t *flags, json_t *media_urls) {
     json_t *out = json_array();

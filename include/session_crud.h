@@ -3,7 +3,7 @@
  *
  * Public handler surface consumed by the command dispatcher (commands.c,
  * cli_cmd_session.c, web_dashboard.c). Faithful extraction from the god
- * header so callers no longer include hermes.h transitively.
+ * header so callers no longer include slermes.h transitively.
  */
 
 #ifndef SESSION_CRUD_H

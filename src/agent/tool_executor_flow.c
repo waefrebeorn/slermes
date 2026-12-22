@@ -33,7 +33,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -50,13 +50,13 @@
 #define TEF_SEQUENTIAL_INTERRUPT_POLL_SECONDS 1.0
 #define TEF_PRUNED_TOOL_ARGUMENTS_ERROR "suspected_pruned_tool_arguments"
 /* _PRUNED_TOOL_ARGUMENTS_MESSAGE: f-string over
- * _COMPRESSION_MARKER_PREFIX.strip('⟪:') == "HERMES-CONTEXT-COMPRESSION". */
+ * _COMPRESSION_MARKER_PREFIX.strip('⟪:') == "SLERMES-CONTEXT-COMPRESSION". */
 #define TEF_PRUNED_TOOL_ARGUMENTS_MESSAGE \
-    "Tool was not executed because effect-capable arguments contain a Hermes " \
+    "Tool was not executed because effect-capable arguments contain a Slermes " \
     "context-compression artifact. Recover the exact content from its durable " \
     "source or re-read it, then issue a complete new call; do not retry these " \
     "arguments. To remove a marker that already landed in a file, match it by " \
-    "its HERMES-CONTEXT-COMPRESSION prefix (e.g. a terminal sed on that line) " \
+    "its SLERMES-CONTEXT-COMPRESSION prefix (e.g. a terminal sed on that line) " \
     "instead of quoting the full marker."
 
 /* ── universal seam ── */
@@ -846,7 +846,7 @@ json_t *tef_blocked_tool_result(const json_t *in, const tef_io_t *io, json_t *st
 
 /* ── 9. _pre_tool_block ─────────────────────────────────────────────────────
  *   try:
- *       from hermes_cli.plugins import _dispatch_pre_tool_call_hooks
+ *       from slermes_cli.plugins import _dispatch_pre_tool_call_hooks
  *       block_msg, modified_args = _dispatch_pre_tool_call_hooks(
  *           ref.name, ref.args, **tool_hook_ids(agent, ref.task_id, ref.call_id),
  *           middleware_trace=list(ref.trace))
@@ -1143,7 +1143,7 @@ json_t *tef_parse_tool_call(const json_t *in, const tef_io_t *io, json_t *state,
 }
 
 /* ── 12. _dispatch_authorized_once ──────────────────────────────────────────
- * Hermes policy (scope → plugin pre-hooks → pruned-arg check → guardrails)
+ * Slermes policy (scope → plugin pre-hooks → pruned-arg check → guardrails)
  * then the one real dispatch; begin_execution advanced exactly once on every
  * path. Transcribed seam-by-seam; see the live body for the commentary.
  */

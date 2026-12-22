@@ -1,5 +1,5 @@
 /*
- * noc_w34_webhostter_a3f534_p1.h - C surface for hermes_cli/
+ * noc_w34_webhostter_a3f534_p1.h - C surface for slermes_cli/
  * web_host_terminal_sessions.py, part 1 (gate w34_webhostter_a3f534_p1):
  * registry shaping and admission decisions.
  *
@@ -19,7 +19,7 @@
 #define NOC_W34_WEBHOSTTER_A3F534_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

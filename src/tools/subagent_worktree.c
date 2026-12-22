@@ -33,7 +33,7 @@
 
 const int subagent_worktree_GIT_TIMEOUT = 30;
 const char *subagent_worktree_WORKTREES_DIRNAME = ".worktrees";
-const char *subagent_worktree_BRANCH_NAMESPACE = "hermes-subagent";
+const char *subagent_worktree_BRANCH_NAMESPACE = "slermes-subagent";
 
 /* Injectability: tests replace these hooks to make git deterministic. */
 subagent_worktree_run_git_fn subagent_worktree_run_git_hook =

@@ -1,11 +1,11 @@
 /*
- * redact.c — P159: Secrets redaction for Hermes C.
+ * redact.c — P159: Secrets redaction for Slermes C.
  *
  * Pattern-based redaction (API keys, tokens, passwords, JWTs)
  * from tool output and logs. Uses pattern matching with wildcards.
  */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -690,16 +690,16 @@ static void redact_url_userinfo(char *text) {
 }
 
 /* ================================================================
- *  Enable/disable check (HERMES_REDACT_SECRETS env var)
+ *  Enable/disable check (SLERMES_REDACT_SECRETS env var)
  * ================================================================ */
 
 /* Check if redaction is enabled via env var.
- * HERMES_REDACT_SECRETS=true (default) enables; false disables.
+ * SLERMES_REDACT_SECRETS=true (default) enables; false disables.
  * Cached after first call. */
 static bool redact_is_enabled(void) {
     static int cached = -1; /* -1 = uninitialized, 0 = disabled, 1 = enabled */
     if (cached == -1) {
-        const char *env = getenv("HERMES_REDACT_SECRETS");
+        const char *env = getenv("SLERMES_REDACT_SECRETS");
         if (env && (strcasecmp(env, "false") == 0 ||
                     strcasecmp(env, "0") == 0 ||
                     strcasecmp(env, "no") == 0)) {
@@ -1034,7 +1034,7 @@ int agent_redact_u_redact_strict_url_credentials(const char *arg) {
 }
 
 /* PoP: _plugin_patterns @ plugins/platforms/bluebubbles/adapter.py:_plugin_patterns */
-json_t *hermes_agent_redact_plugin_patterns(void) {
+json_t *slermes_agent_redact_plugin_patterns(void) {
     /* Python: return [p for patterns in _PLUGIN_PREFIX_PATTERNS.values() for p in patterns] */
     return json_new_array();
 }

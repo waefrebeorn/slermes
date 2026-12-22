@@ -1,7 +1,7 @@
 #ifndef NOC_W6_IDLESCHEDUL_B709D3_H
 #define NOC_W6_IDLESCHEDUL_B709D3_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: w6_idleschedul_b709d3_parse_iso_ok @ agent/idle_schedule.py:parse_iso
  * Returns 1 when datetime.fromisoformat(ts) succeeds (ts truthy), else 0. */

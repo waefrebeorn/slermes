@@ -16,10 +16,10 @@
  *   context_breakdown_compute           <- compute_session_context_breakdown
  */
 
-#include "hermes_json.h"
-#include "hermes_core_types.h"
-#include "hermes_memory.h"
-#include "hermes_system_prompt.h"
+#include "slermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_memory.h"
+#include "slermes_system_prompt.h"
 #include "context_breakdown.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -282,7 +282,7 @@ char *context_breakdown_compute(const char *messages_json,
 /* Extract (memory_block, user_block) from the agent for breakdown accounting.
  * memory_block = the memory manager's system-prompt snapshot (when a memory
  * store is attached); user_block = the USER.md profile content under
- * hermes_home (when present). Both out params receive malloc'd strings (caller
+ * slermes_home (when present). Both out params receive malloc'd strings (caller
  * frees); each is set to a malloc'd "" when the corresponding source is empty
  * or absent. Fail-open: any error leaves the block empty rather than raising. */
 void context_breakdown__memory_blocks(const agent_state_t *agent,
@@ -298,10 +298,10 @@ void context_breakdown__memory_blocks(const agent_state_t *agent,
             char *snap = memory_format_snapshot(agent->memory, agent->memory->search_limit);
             if (snap) memory_block = snap;
         }
-        /* user scope: read USER.md from hermes_home. */
-        if (agent->hermes_home[0]) {
-            char path[HERMES_PATH_MAX + 16];
-            snprintf(path, sizeof(path), "%s/USER.md", agent->hermes_home);
+        /* user scope: read USER.md from slermes_home. */
+        if (agent->slermes_home[0]) {
+            char path[SLERMES_PATH_MAX + 16];
+            snprintf(path, sizeof(path), "%s/USER.md", agent->slermes_home);
             struct stat st;
             if (stat(path, &st) == 0 && st.st_size > 0) {
                 FILE *fp = fopen(path, "rb");
@@ -622,7 +622,7 @@ char **context_breakdown_render_lines(const char *payload_json, const char *deta
 
 /* ---- compute_context_details ---- */
 
-/* Declarations for the prompt_size sub-helpers (ported in port_hermes_cli_prompt_size.c). */
+/* Declarations for the prompt_size sub-helpers (ported in port_slermes_cli_prompt_size.c). */
 extern char *psize_compute_skills_breakdown(const char *skills_block);
 extern char *psize_compute_toolsets_breakdown(const char *tools_json);
 

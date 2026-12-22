@@ -1,5 +1,5 @@
 /*
- * api_helpers.c — P51: Tool backend helpers for Hermes C.
+ * api_helpers.c — P51: Tool backend helpers for Slermes C.
  *
  * Standardized HTTP/API call pattern with auth, retry, error handling,
  * and JSON response parsing. Intended as the foundation for all
@@ -9,7 +9,7 @@
  * HTTP/API helpers used across multiple Python tool modules).
  */
 
-#include "hermes_tool_helpers.h"
+#include "slermes_tool_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

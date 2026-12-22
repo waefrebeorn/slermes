@@ -1,5 +1,5 @@
 /*
- * memory_caller_scope.c - C home for upstream Hermes agent/memory_caller_scope.py.
+ * memory_caller_scope.c - C home for upstream Slermes agent/memory_caller_scope.py.
  * PoP: w11_memorycall_6310dc_refused_tool_message @ agent/memory_caller_scope.py:refused_tool_message
  * PoP: w11_memorycall_6310dc_bound_scope @ agent/memory_caller_scope.py:bound_scope
  * PoP: w11_memorycall_6310dc_caller_scope @ agent/memory_caller_scope.py:caller_scope
@@ -10,10 +10,10 @@
  *
  * Env/filesystem-dependent collaborators are injected as explicit seams from the
  * fixture (PORT-KIT: never mutate the process environment): caller_home models
- * _explicit_caller_home(), process_home models get_hermes_home(), multiplexed
+ * _explicit_caller_home(), process_home models get_slermes_home(), multiplexed
  * models is_multiplex_active(), and `keys` models the _home_key() result per home.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,11 +22,11 @@
 static const char *const W11MC_CALLER_PROFILE_REFUSAL = "memory_caller_profile_unresolved";
 static const char *const W11MC_SHARED_INSTANCE_REFUSAL = "memory_provider_instance_shared";
 char *w11_memorycall_6310dc_refused_tool_message(const char *tool_name) {
-    /* "Memory tool '<name>' refused. Ask the operator to check `hermes logs errors`." */
-    size_t n = strlen("Memory tool '' refused. Ask the operator to check `hermes logs errors`.")
+    /* "Memory tool '<name>' refused. Ask the operator to check `slermes logs errors`." */
+    size_t n = strlen("Memory tool '' refused. Ask the operator to check `slermes logs errors`.")
              + (tool_name ? strlen(tool_name) : 0) + 8;
     char *o=(char *)malloc(n);
-    snprintf(o,n,"Memory tool '%s' refused. Ask the operator to check `hermes logs errors`.",
+    snprintf(o,n,"Memory tool '%s' refused. Ask the operator to check `slermes logs errors`.",
              tool_name ? tool_name : "");
     return o;
 }
@@ -40,7 +40,7 @@ static int w11mc_truthy(json_t *v) {
 }
 json_t *w11_memorycall_6310dc_bound_scope(json_t *home, json_t *identity, json_t *home_key) {
     json_t *o=json_object();
-    json_set(o,"hermes_home", home ? json_copy(home) : json_null());
+    json_set(o,"slermes_home", home ? json_copy(home) : json_null());
     json_set(o,"agent_identity", identity ? json_copy(identity) : json_null());
     json_set(o,"home_key", home_key ? json_copy(home_key) : json_null());
     return o;
@@ -55,19 +55,19 @@ static char *w11mc_key_for(const char *home, json_t *keys) {
 json_t *w11_memorycall_6310dc_caller_scope(json_t *bound, const char *caller_home,
                                            const char *process_home, int multiplexed, json_t *keys) {
     json_t *b = (bound && bound->type==JSON_OBJECT) ? bound : NULL;  /* bound or {} */
-    json_t *bound_home = b ? json_obj_get(b,"hermes_home") : NULL;
+    json_t *bound_home = b ? json_obj_get(b,"slermes_home") : NULL;
     int has_home = w11mc_truthy(bound_home);
     const char *ch = caller_home;                 /* explicit caller profile, or NULL */
     char *ch_owned=NULL;
     if (!ch) {
         if (multiplexed) return NULL;             /* refused: no profile named on a multiplexed process */
-        ch = process_home ? process_home : "";    /* single-profile: str(get_hermes_home()) */
+        ch = process_home ? process_home : "";    /* single-profile: str(get_slermes_home()) */
         (void)ch_owned;
     }
     if (!has_home) {
         if (multiplexed) return NULL;             /* refused: manager recorded no profile */
         json_t *o=json_object();
-        json_set(o,"hermes_home", json_string(ch));
+        json_set(o,"slermes_home", json_string(ch));
         return o;
     }
     const char *home_str = (bound_home->type==JSON_STRING) ? bound_home->str_val : NULL;
@@ -86,7 +86,7 @@ json_t *w11_memorycall_6310dc_caller_scope(json_t *bound, const char *caller_hom
     }
     free(caller_key); free(bound_key_owned);
     json_t *o=json_object();
-    json_set(o,"hermes_home", json_copy(bound_home));
+    json_set(o,"slermes_home", json_copy(bound_home));
     json_t *ident = json_obj_get(b,"agent_identity");
     if (w11mc_truthy(ident)) json_set(o,"agent_identity", json_copy(ident));
     return o;

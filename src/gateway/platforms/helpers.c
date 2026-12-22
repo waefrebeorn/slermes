@@ -5,9 +5,9 @@
 
 #include "gateway_helpers.h"
 #include "gateway_run_pure.h"
-#include "hermes_json.h"
-#include "hermes_gateway_core.h"
-#include "hermes_system_prompt.h"
+#include "slermes_json.h"
+#include "slermes_gateway_core.h"
+#include "slermes_system_prompt.h"
 #include "slermes_redact.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -787,7 +787,7 @@ json_node_t *expand_whatsapp_aliases(const char *identifier) {
     json_array_append(result, json_new_string(norm));
 
     /* Try to read lid-mapping files */
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (home) {
         char path[1024];

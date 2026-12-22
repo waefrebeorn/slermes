@@ -9,9 +9,9 @@
 #include <pthread.h>
 #include <sys/stat.h>
 #include <errno.h>
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libjson/json.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* stub_shadowed defines (auto) */
 #define agent_backend_identity_build stub_shadowed_agent_backend_identity_build
@@ -51,7 +51,7 @@
 #define g_session_token stub_shadowed_g_session_token
 #define g_gw stub_shadowed_g_gw
 #define sched_create_job_with_scheduler_registration stub_shadowed_sched_create_job_with_scheduler_registration
-#define hermes_cron_main stub_shadowed_hermes_cron_main
+#define slermes_cron_main stub_shadowed_slermes_cron_main
 #define yuanbao_send_dm stub_shadowed_yuanbao_send_dm
 #define voice_recorder_stop stub_shadowed_voice_recorder_stop
 #define voice_close_stream_with_timeout stub_shadowed_voice_close_stream_with_timeout
@@ -101,17 +101,17 @@
 #define is_container stub_shadowed_is_container
 #define init_agent stub_shadowed_init_agent
 #define hub_validate_skill_name stub_shadowed_hub_validate_skill_name
-#define hermes_secrets_init stub_shadowed_hermes_secrets_init
-#define hermes_gateway_main stub_shadowed_hermes_gateway_main
-#define hermes_config_setup_interactive stub_shadowed_hermes_config_setup_interactive
-#define hermes_config_migrate stub_shadowed_hermes_config_migrate
-#define hermes_config_load_env stub_shadowed_hermes_config_load_env
-#define hermes_config_load stub_shadowed_hermes_config_load
-#define hermes_config_init stub_shadowed_hermes_config_init
-#define hermes_cli_lifecycle_invoke_hook stub_shadowed_hermes_cli_lifecycle_invoke_hook
-#define hermes_cli_lifecycle_has_hook stub_shadowed_hermes_cli_lifecycle_has_hook
-#define hermes_cli_kanban_specify_specify_task stub_shadowed_hermes_cli_kanban_specify_specify_task
-#define hermes_cli_browser_connect_try_launch_chrome_debug stub_shadowed_hermes_cli_browser_connect_try_launch_chrome_debug
+#define slermes_secrets_init stub_shadowed_slermes_secrets_init
+#define slermes_gateway_main stub_shadowed_slermes_gateway_main
+#define slermes_config_setup_interactive stub_shadowed_slermes_config_setup_interactive
+#define slermes_config_migrate stub_shadowed_slermes_config_migrate
+#define slermes_config_load_env stub_shadowed_slermes_config_load_env
+#define slermes_config_load stub_shadowed_slermes_config_load
+#define slermes_config_init stub_shadowed_slermes_config_init
+#define slermes_cli_lifecycle_invoke_hook stub_shadowed_slermes_cli_lifecycle_invoke_hook
+#define slermes_cli_lifecycle_has_hook stub_shadowed_slermes_cli_lifecycle_has_hook
+#define slermes_cli_kanban_specify_specify_task stub_shadowed_slermes_cli_kanban_specify_specify_task
+#define slermes_cli_browser_connect_try_launch_chrome_debug stub_shadowed_slermes_cli_browser_connect_try_launch_chrome_debug
 #define gwstatus_write_planned_stop_marker stub_shadowed_gwstatus_write_planned_stop_marker
 #define gwstatus_terminate_pid stub_shadowed_gwstatus_terminate_pid
 #define gwstatus_remove_pid_file stub_shadowed_gwstatus_remove_pid_file
@@ -121,7 +121,7 @@
 #define gwstatus_looks_like_gateway_command_line stub_shadowed_gwstatus_looks_like_gateway_command_line
 #define gwstatus_get_running_pid stub_shadowed_gwstatus_get_running_pid
 #define get_registry stub_shadowed_get_registry
-#define get_hermes_home stub_shadowed_get_hermes_home
+#define get_slermes_home stub_shadowed_get_slermes_home
 #define get_approval_mode stub_shadowed_get_approval_mode
 #define gateway_config_load stub_shadowed_gateway_config_load
 #define gateway_config_get_unauthorized_dm_behavior_global stub_shadowed_gateway_config_get_unauthorized_dm_behavior_global
@@ -156,8 +156,8 @@
 #define cli_main stub_shadowed_cli_main
 #define cli_load_worktree_merge_cache stub_shadowed_cli_load_worktree_merge_cache
 #define cli_is_ghostty_terminal stub_shadowed_cli_is_ghostty_terminal
-#define cli_hermes_cli_voice_format_voice_record_key_for_status stub_shadowed_cli_hermes_cli_voice_format_voice_record_key_for_status
-#define cli_hermes_cli_dashboard_auth_prefix_resolve_public_url stub_shadowed_cli_hermes_cli_dashboard_auth_prefix_resolve_public_url
+#define cli_slermes_cli_voice_format_voice_record_key_for_status stub_shadowed_cli_slermes_cli_voice_format_voice_record_key_for_status
+#define cli_slermes_cli_dashboard_auth_prefix_resolve_public_url stub_shadowed_cli_slermes_cli_dashboard_auth_prefix_resolve_public_url
 #define cli_get_tui_terminal_width stub_shadowed_cli_get_tui_terminal_width
 #define cdp_get_url stub_shadowed_cdp_get_url
 #define browser_url_is_private stub_shadowed_browser_url_is_private
@@ -270,41 +270,41 @@
 
 /* ── Home directory ── */
 /* Home resolution is owned by src/slermes_home.c (resolve_home()/slermes_home()). Its comment states
- * the hard rule this stub broke: HERMES_HOME is the PYTHON project's home (~/.hermes) and must never
+ * the hard rule this stub broke: SLERMES_HOME is the PYTHON project's home (~/.slermes) and must never
  * become the slermes root, or slermes reads and writes state.db / sessions / gateway.pid / cron /
- * kanban / config.yaml inside a live hermes install. The stub put HERMES_HOME first, and it was the
+ * kanban / config.yaml inside a live slermes install. The stub put SLERMES_HOME first, and it was the
  * definition in the binary, so the real resolver never ran. These helpers now delegate to it. */
 extern const char *slermes_home(void);
-const char *stub_shadowed_get_hermes_home(void) { return slermes_home(); }
-/* hermes_home_dir is NOT defined here: the real signature is
- * `char *hermes_home_dir(char *out, size_t sz)` (src/util_str.c). A `const char *(void)` delegate
+const char *stub_shadowed_get_slermes_home(void) { return slermes_home(); }
+/* slermes_home_dir is NOT defined here: the real signature is
+ * `char *slermes_home_dir(char *out, size_t sz)` (src/util_str.c). A `const char *(void)` delegate
  * bound to those call sites would ignore (out, sz) and hand back a static pointer -- the same
  * wrong-signature lie in the other direction. */
-const char *stub_shadowed_hermes_get_home(void) { return slermes_home(); }
+const char *stub_shadowed_slermes_get_home(void) { return slermes_home(); }
 
-/* ── Hermes config ── */
+/* ── Slermes config ── */
 static char g_config_path[4096] = "";
 static char g_raw_config[65536] = "";
 static bool g_config_loaded = false;
 
-int stub_shadowed_hermes_config_init(void) {
+int stub_shadowed_slermes_config_init(void) {
     if (g_config_loaded) return 0;
-    snprintf(g_config_path, sizeof(g_config_path), "%s/config.yaml", get_hermes_home());
+    snprintf(g_config_path, sizeof(g_config_path), "%s/config.yaml", get_slermes_home());
     g_config_loaded = true;
     return 0;
 }
 
-int stub_shadowed_hermes_config_load(void) { if (!g_config_loaded) hermes_config_init(); return 0; }
-int stub_shadowed_hermes_config_load_env(void) { return 0; }
-int stub_shadowed_hermes_config_setup_interactive(void) { return 0; }
+int stub_shadowed_slermes_config_load(void) { if (!g_config_loaded) slermes_config_init(); return 0; }
+int stub_shadowed_slermes_config_load_env(void) { return 0; }
+int stub_shadowed_slermes_config_setup_interactive(void) { return 0; }
 
 const char *stub_shadowed_config_py_get_config_path(void) {
-    if (!g_config_loaded) hermes_config_init();
+    if (!g_config_loaded) slermes_config_init();
     return g_config_path;
 }
 
 char *stub_shadowed_config_py_load_config_readonly(void) {
-    if (!g_config_loaded) hermes_config_init();
+    if (!g_config_loaded) slermes_config_init();
     FILE *f = fopen(g_config_path, "r");
     if (!f) return strdup("");
     fseek(f, 0, SEEK_END);
@@ -323,7 +323,7 @@ int stub_shadowed_config_py_save_value(const char *key, const char *val) { (void
 char *stub_shadowed_config_py_normalize_extra_headers(const char *h) { return h ? strdup(h) : strdup(""); }
 int stub_shadowed_config_py_atomic_config_write(const char *data) { (void)data; return 0; }
 
-/* ── Provider registry: real port in src/hermes_cli/provider_registry.c ──
+/* ── Provider registry: real port in src/slermes_cli/provider_registry.c ──
  * The stubs that lived here were wrong-shape facades: strstr host matching
  * (matched lookalike domains and path substrings), an int returned where
  * callers read a char* hostname, a 4-entry provider_entry_t table where
@@ -341,8 +341,8 @@ char *billing_format_money(double amount) {
 }
 
 /* ── Tool config ── */
-const char *stub_shadowed_tool_config_get_api_key(const char *tool) { (void)tool; return getenv("HERMES_TOOL_API_KEY"); }
-const char *stub_shadowed_tool_config_get(const char *key) { (void)key; return getenv("HERMES_TOOL_CONFIG"); }
+const char *stub_shadowed_tool_config_get_api_key(const char *tool) { (void)tool; return getenv("SLERMES_TOOL_API_KEY"); }
+const char *stub_shadowed_tool_config_get(const char *key) { (void)key; return getenv("SLERMES_TOOL_CONFIG"); }
 
 /* ── Profile management ── */
 char *stub_shadowed_profile_normalize_name(const char *name) {
@@ -354,12 +354,12 @@ char *stub_shadowed_profile_normalize_name(const char *name) {
 
 const char *stub_shadowed_profile_profiles_root(void) {
     static char path[4096];
-    if (!path[0]) snprintf(path, sizeof(path), "%s/profiles", get_hermes_home());
+    if (!path[0]) snprintf(path, sizeof(path), "%s/profiles", get_slermes_home());
     return path;
 }
 
 const char *stub_shadowed_profile_get_active_name(void) { return "default"; }
-const char *stub_shadowed_profile_default_home(void) { return get_hermes_home(); }
+const char *stub_shadowed_profile_default_home(void) { return get_slermes_home(); }
 int stub_shadowed_profile_dir_exists(const char *name) { (void)name; return 0; }
 int stub_shadowed_profile_count_skills(const char *p) { (void)p; return 0; }
 char *stub_shadowed_profile_read_config_model(const char *p) { (void)p; return strdup(""); }
@@ -367,7 +367,7 @@ char *stub_shadowed_profile_read_profile_meta(const char *p) { (void)p; return s
 
 /* ── i18n ── */
 /* i18n_t / i18n_t_fmt are NOT stubbed here. The real ones are src/agent/i18n.c:206/:... and return
- * `char *` (include/hermes_i18n.h:70). The stubs returned `const char *` and echoed the key, so
+ * `char *` (include/slermes_i18n.h:70). The stubs returned `const char *` and echoed the key, so
  * every translated string was the key itself -- text that looks like a label, never translated --
  * while the real catalogue compiled into src/agent/i18n.o was dead code. */
 
@@ -376,12 +376,12 @@ typedef struct { char name[128]; int (*cb)(void *); } hook_t;
 static hook_t g_hooks[32];
 static int g_hook_count = 0;
 
-int stub_shadowed_hermes_cli_lifecycle_has_hook(const char *name) {
+int stub_shadowed_slermes_cli_lifecycle_has_hook(const char *name) {
     for (int i = 0; i < g_hook_count; i++) if (strcmp(g_hooks[i].name, name) == 0) return 1;
     return 0;
 }
 
-int stub_shadowed_hermes_cli_lifecycle_invoke_hook(const char *name, void *ctx) {
+int stub_shadowed_slermes_cli_lifecycle_invoke_hook(const char *name, void *ctx) {
     for (int i = 0; i < g_hook_count; i++) {
         if (strcmp(g_hooks[i].name, name) == 0) return g_hooks[i].cb ? g_hooks[i].cb(ctx) : 0;
     }
@@ -408,7 +408,7 @@ int stub_shadowed_relay_runtime_retain_managed_execution(const char *sid) {
         if (strcmp(g_relay_rts[i].sid, sid) == 0) { g_relay_rts[i].ref++; return 0; }
     }
     if (g_relay_rt_count < 32) {
-        hermes_strlcpy(g_relay_rts[g_relay_rt_count].sid, sid, 63);
+        slermes_strlcpy(g_relay_rts[g_relay_rt_count].sid, sid, 63);
         g_relay_rts[g_relay_rt_count].ref = 1;
         g_relay_rt_count++;
     }
@@ -428,7 +428,7 @@ int stub_shadowed_relay_runtime_subscribers_flush(void) { return 0; }
 
 /* ── Kanban ── */
 /* The kanban entry points are NOT stubbed here. Real ones, with the real signatures from
- * include/hermes_kanban.h: src/tools/kanban_adapter.c:44 `char *kanban_create_task(const
+ * include/slermes_kanban.h: src/tools/kanban_adapter.c:44 `char *kanban_create_task(const
  * kanban_task_spec_t *spec)`, :320 `json_t *kanban_read_task(const char *tid)`, :129 `bool
  * kanban_add_comment(const char *tid, const char *author, const char *body)`.
  *
@@ -479,7 +479,7 @@ int stub_shadowed_mcp_add_stdio_server(const char *n, const char *cmd, const cha
 int stub_shadowed_mcp_remove_server(const char *n) { (void)n; return 0; }
 
 /* ── Kanban swarm ── */
-int stub_shadowed_hermes_cli_kanban_specify_specify_task(const char *a) { (void)a; return 0; }
+int stub_shadowed_slermes_cli_kanban_specify_specify_task(const char *a) { (void)a; return 0; }
 int kanban_stop_session_called_kanban_terminal(void *s) { (void)s; return 0; }
 char *kanban_classify_worker_exit(int ec) { (void)ec; return strdup("unknown"); }
 
@@ -510,9 +510,9 @@ int stub_shadowed_relay_active_turn(void) { return 0; }
 
 /* ── main.c + agent lifecycle ── */
 int stub_shadowed_cmd_update(int argc, char **argv) { (void)argc; (void)argv; return 0; }
-int stub_shadowed_hermes_secrets_init(void) { return 0; }
+int stub_shadowed_slermes_secrets_init(void) { return 0; }
 /* tools_init_all() is NOT stubbed here. The real one is src/tools/tool_init.c (void return,
- * include/hermes_agent.h:51) and it registers the tool table: a stub `int tools_init_all(void)
+ * include/slermes_agent.h:51) and it registers the tool table: a stub `int tools_init_all(void)
  * { return 0; }` at this spot won the link by name and made every tools_init_all() call a no-op
  * that reported success. Signatures disagree (int vs void), which is the same defect shape as the
  * kanban "task_id" stub. Removed so the real initializer is the one in the binary. */
@@ -527,7 +527,7 @@ int stub_shadowed_cli_main(int argc, char **argv) { (void)argc; (void)argv; retu
 int stub_shadowed_is_seen(const char *id) { (void)id; return 0; }
 int stub_shadowed_mark_seen(const char *id) { (void)id; return 0; }
 /* The api_server_* and acp_server_* lifecycles are NOT stubbed here. The real implementations are
- * src/hermes_cli/api_server.c (bool api_server_is_running(void) :1521, void api_server_stop(void)
+ * src/slermes_cli/api_server.c (bool api_server_is_running(void) :1521, void api_server_stop(void)
  * :1502) and src/acp/server.c (acp_server_t *acp_server_new(void) :964, acp_server_free,
  * acp_server_run). The stubs disagreed with all of them -- `int` returns for a `void`/`bool` API, and
  * acp_server_new handed back calloc(1, 64) for a struct that is far larger, so any caller touching
@@ -606,7 +606,7 @@ char *send_message_target_telegram_retry_delay(void) { return strdup("1"); }
 /* ── WS helpers ── */
 int ws_u_create_cron_job_sync(void) { return 0; }
 /* ws_load_configured_gateway_platforms is NOT stubbed here. The real one is
- * src/hermes_cli/web_server_wrappers.c; the stub returned 0 (= "nothing configured") for every
+ * src/slermes_cli/web_server_wrappers.c; the stub returned 0 (= "nothing configured") for every
  * gateway, which is a plausible-looking answer that hides the config. */
 
 /* ── Time ── */
@@ -644,11 +644,11 @@ int memory_tool_pure_get_builtin_memory_store_flags(void) { return 0; }
 const char *memory_tool_get_memory_dir(void) { return ""; }
 int memory_tool_apply_batch(void) { return 0; }
 
-/* Hermes redact */
+/* Slermes redact */
 char *stub_shadowed_slermes_redact(const char *text) { (void)text; return strdup("***"); }
 
 /* Config migrate */
-int stub_shadowed_hermes_config_migrate(void) { return 0; }
+int stub_shadowed_slermes_config_migrate(void) { return 0; }
 int stub_shadowed_config_py_is_provider_enabled(const char *name) { (void)name; return 1; }
 char *stub_shadowed_config_py_get_custom_provider_tls_settings(void) { return strdup("{}"); }
 char *stub_shadowed_config_py_get_config_value(const char *key) { (void)key; return strdup(""); }
@@ -671,7 +671,7 @@ const char *stub_shadowed_credential_pool_select(void) { return NULL; }
 int control_socket_identify_gateway(void) { return 0; }
 
 /* Dashboard auth prefix */
-char *stub_shadowed_cli_hermes_cli_dashboard_auth_prefix_resolve_public_url(void) { return strdup(""); }
+char *stub_shadowed_cli_slermes_cli_dashboard_auth_prefix_resolve_public_url(void) { return strdup(""); }
 int stub_shadowed_cli_get_tui_terminal_width(void) { return 80; }
 
 /* Browser */
@@ -744,7 +744,7 @@ char *file_text_ops_strip_terminal_fence_leaks(const char *text)
         const char *line_start = p;
         const char *nl = strchr(p, '\n');
         size_t line_len = nl ? (size_t)(nl - p) : strlen(p);
-        int had_wrapper = (strncmp(line_start, "__HERMES_FENCE_", 15) == 0) ||
+        int had_wrapper = (strncmp(line_start, "__SLERMES_FENCE_", 15) == 0) ||
                           (line_len >= 2 && line_start[0] == '\033' && line_start[1] == ']');
 
         /* clean the line into a temp buffer */
@@ -768,7 +768,7 @@ char *file_text_ops_strip_terminal_fence_leaks(const char *text)
                 continue;
             }
             if (c == '\007') continue;  /* bell */
-            if (strncmp(line_start + i, "__HERMES_FENCE_", 15) == 0) {
+            if (strncmp(line_start + i, "__SLERMES_FENCE_", 15) == 0) {
                 i += 15;
                 size_t j = i;
                 while (i < line_len && ((line_start[i] >= 'A' && line_start[i] <= 'Z') ||
@@ -780,7 +780,7 @@ char *file_text_ops_strip_terminal_fence_leaks(const char *text)
                 if (i > j && i + 1 < line_len && line_start[i] == '_' && line_start[i + 1] == '_') {
                     i += 1;  /* past first '_'; loop's i++ lands after '__' */
                 } else {
-                    memcpy(clean + ci, "__HERMES_FENCE_", 15);
+                    memcpy(clean + ci, "__SLERMES_FENCE_", 15);
                     ci += 15;
                     i = j - 1;  /* loop re-processes the alnum tail, no rewind */
                 }
@@ -947,7 +947,7 @@ int stub_shadowed_config_py_require_readable_config_before_write(void) { return 
 int stub_shadowed_config_py_is_container(void) { return 0; }
 char *stub_shadowed_config_py_get_env_value_prefer_dotenv(const char *key) { (void)key; return strdup(""); }
 char *stub_shadowed_config_py_get_compatible_custom_providers(void) { return strdup("[]"); }
-char *stub_shadowed_cli_hermes_cli_voice_format_voice_record_key_for_status(void) { return strdup(""); }
+char *stub_shadowed_cli_slermes_cli_voice_format_voice_record_key_for_status(void) { return strdup(""); }
 char *stub_shadowed_cdp_get_url(void) { return strdup(""); }
 char *build_proposals(void) { return strdup("[]"); }
 int build_billing_state(void) { return 0; }

@@ -1,7 +1,7 @@
 /*
  * slermes_redact.h — Public API for the secret/token redaction engine.
  *
- * Slermes-owned header (renamed from hermes_redact.h in the identity
+ * Slermes-owned header (renamed from slermes_redact.h in the identity
  * burn-down; the old header remains as a forwarder during the transition).
  * The redaction engine lives in src/plugins/platforms/bluebubbles/redact.c.
  */

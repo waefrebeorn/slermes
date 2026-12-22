@@ -1,11 +1,11 @@
 /*
  * update_cmd_flow.c — FLOW port of the UNCLAIMED update-pipeline surface of
- * hermes_cli/update_cmd.py (LIVE authority). Self-contained: libjson only. All
+ * slermes_cli/update_cmd.py (LIVE authority). Self-contained: libjson only. All
  * functions static uc_*; the harness (#include "cli/update_cmd_flow.c") wires
  * the universal seam to scripted results and records the ordered trace.
  *
  * Covered flows (PoP per function):
- *   retired shims: get_default_hermes_root, _ensure_venv_pip, _pip_install_prefix
+ *   retired shims: get_default_slermes_root, _ensure_venv_pip, _pip_install_prefix
  *   config/receipt leaves: _updates_config, _record_update_step,
  *     _record_update_skip, _record_pre_update_backup_outcome,
  *     _record_snapshot_stage, _finalize_receipt
@@ -561,28 +561,28 @@ static json_t *uc_stdout_strip(const json_t *result, bool or_empty) {
  * retired shims  (update_cmd.py:126 / 136 / 141)
  * =================================================================== */
 
-/* PoP: uc_get_default_hermes_root @ hermes_cli/update_cmd.py:get_default_hermes_root */
-static json_t *uc_get_default_hermes_root(const uc_seams_t *sp) {
+/* PoP: uc_get_default_slermes_root @ slermes_cli/update_cmd.py:get_default_slermes_root */
+static json_t *uc_get_default_slermes_root(const uc_seams_t *sp) {
     json_t *a = json_object();
-    uc_aset_s(a, "hook", "hermes_cli.update_cmd.get_default_hermes_root");
+    uc_aset_s(a, "hook", "slermes_cli.update_cmd.get_default_slermes_root");
     json_t *r = uc_call(sp, "stop_historical_updater", a);
     json_free(a);
     return r;  /* NoReturn live: a scripted raise propagates; null otherwise */
 }
 
-/* PoP: uc_ensure_venv_pip @ hermes_cli/update_cmd.py:_ensure_venv_pip */
+/* PoP: uc_ensure_venv_pip @ slermes_cli/update_cmd.py:_ensure_venv_pip */
 static json_t *uc_ensure_venv_pip(const uc_seams_t *sp) {
     json_t *a = json_object();
-    uc_aset_s(a, "hook", "hermes_cli.update_cmd._ensure_venv_pip");
+    uc_aset_s(a, "hook", "slermes_cli.update_cmd._ensure_venv_pip");
     json_t *r = uc_call(sp, "stop_historical_updater", a);
     json_free(a);
     return r;
 }
 
-/* PoP: uc_pip_install_prefix @ hermes_cli/update_cmd.py:_pip_install_prefix */
+/* PoP: uc_pip_install_prefix @ slermes_cli/update_cmd.py:_pip_install_prefix */
 static json_t *uc_pip_install_prefix(const uc_seams_t *sp) {
     json_t *a = json_object();
-    uc_aset_s(a, "hook", "hermes_cli.update_cmd._pip_install_prefix");
+    uc_aset_s(a, "hook", "slermes_cli.update_cmd._pip_install_prefix");
     json_t *r = uc_call(sp, "stop_historical_updater", a);
     json_free(a);
     return r;
@@ -591,7 +591,7 @@ static json_t *uc_pip_install_prefix(const uc_seams_t *sp) {
 /* ===================================================================
  * _updates_config  (update_cmd.py:173)
  * =================================================================== */
-/* PoP: uc_updates_config @ hermes_cli/update_cmd.py:_updates_config */
+/* PoP: uc_updates_config @ slermes_cli/update_cmd.py:_updates_config */
 static json_t *uc_updates_config(const uc_seams_t *sp) {
     json_t *cfg = uc_call0(sp, "load_config");
     if (uc_is_raise(cfg)) return cfg;
@@ -615,7 +615,7 @@ static json_t *uc_updates_config(const uc_seams_t *sp) {
 /* ===================================================================
  * _record_update_step  (update_cmd.py:218)  — suppress(Exception)
  * =================================================================== */
-/* PoP: uc_record_update_step @ hermes_cli/update_cmd.py:_record_update_step */
+/* PoP: uc_record_update_step @ slermes_cli/update_cmd.py:_record_update_step */
 static json_t *uc_record_update_step(const uc_seams_t *sp, const char *step, bool ok, const char *detail) {
     json_t *a = json_object();
     uc_aset_s(a, "step", step);
@@ -634,7 +634,7 @@ static json_t *uc_record_update_step(const uc_seams_t *sp, const char *step, boo
 /* ===================================================================
  * _record_update_skip  (update_cmd.py:231)  — suppress(Exception)
  * =================================================================== */
-/* PoP: uc_record_update_skip @ hermes_cli/update_cmd.py:_record_update_skip */
+/* PoP: uc_record_update_skip @ slermes_cli/update_cmd.py:_record_update_skip */
 static json_t *uc_record_update_skip(const uc_seams_t *sp, const char *step, const char *reason) {
     json_t *a = json_object();
     uc_aset_s(a, "step", step);
@@ -652,7 +652,7 @@ static json_t *uc_record_update_skip(const uc_seams_t *sp, const char *step, con
 /* ===================================================================
  * _record_pre_update_backup_outcome  (update_cmd.py:238)
  * =================================================================== */
-/* PoP: uc_record_pre_update_backup_outcome @ hermes_cli/update_cmd.py:_record_pre_update_backup_outcome */
+/* PoP: uc_record_pre_update_backup_outcome @ slermes_cli/update_cmd.py:_record_pre_update_backup_outcome */
 static json_t *uc_record_pre_update_backup_outcome(const uc_seams_t *sp, const json_t *args, const json_t *snapshot_id) {
     if (uc_jtruth(snapshot_id)) {
         char *sid = uc_pystr(snapshot_id);
@@ -683,7 +683,7 @@ static json_t *uc_record_pre_update_backup_outcome(const uc_seams_t *sp, const j
 /* ===================================================================
  * _record_snapshot_stage  (update_cmd.py:259)
  * =================================================================== */
-/* PoP: uc_record_snapshot_stage @ hermes_cli/update_cmd.py:_record_snapshot_stage */
+/* PoP: uc_record_snapshot_stage @ slermes_cli/update_cmd.py:_record_snapshot_stage */
 static json_t *uc_record_snapshot_stage(const uc_seams_t *sp, const json_t *args, const json_t *snapshot_id) {
     bool skipped = false;
     if (!uc_jtruth(snapshot_id)) {
@@ -710,7 +710,7 @@ static json_t *uc_record_snapshot_stage(const uc_seams_t *sp, const json_t *args
 /* ===================================================================
  * _finalize_receipt  (update_cmd.py:1696)  — _best_effort CM
  * =================================================================== */
-/* PoP: uc_finalize_receipt @ hermes_cli/update_cmd.py:_finalize_receipt */
+/* PoP: uc_finalize_receipt @ slermes_cli/update_cmd.py:_finalize_receipt */
 static json_t *uc_finalize_receipt(const uc_seams_t *sp, const char *status, const char *debug_message) {
     (void)debug_message;  /* _best_effort's logger.debug is silent */
     json_t *a = json_object();
@@ -728,7 +728,7 @@ static json_t *uc_finalize_receipt(const uc_seams_t *sp, const char *status, con
 /* ===================================================================
  * _git_run  (update_cmd.py:265)
  * =================================================================== */
-/* PoP: uc_git_run @ hermes_cli/update_cmd.py:_git_run */
+/* PoP: uc_git_run @ slermes_cli/update_cmd.py:_git_run */
 static json_t *uc_git_run(const uc_seams_t *sp, const json_t *git_cmd, const json_t *args,
                           const json_t *cwd, bool check, bool network) {
     json_t *spawn = json_object();
@@ -810,7 +810,7 @@ static json_t *uc_git_run(const uc_seams_t *sp, const json_t *git_cmd, const jso
 /* ===================================================================
  * _base_git_cmd  (update_cmd.py:674)
  * =================================================================== */
-/* PoP: uc_base_git_cmd @ hermes_cli/update_cmd.py:_base_git_cmd */
+/* PoP: uc_base_git_cmd @ slermes_cli/update_cmd.py:_base_git_cmd */
 static json_t *uc_base_git_cmd(const char *platform) {
     json_t *r = json_array();
     json_append(r, json_string("git"));
@@ -824,7 +824,7 @@ static json_t *uc_base_git_cmd(const char *platform) {
 /* ===================================================================
  * _is_shallow_checkout  (update_cmd.py:682)
  * =================================================================== */
-/* PoP: uc_is_shallow_checkout @ hermes_cli/update_cmd.py:_is_shallow_checkout */
+/* PoP: uc_is_shallow_checkout @ slermes_cli/update_cmd.py:_is_shallow_checkout */
 static json_t *uc_is_shallow_checkout(const uc_seams_t *sp, const json_t *git_cmd) {
     json_t *args = json_array();
     json_append(args, json_string("rev-parse"));
@@ -844,7 +844,7 @@ static json_t *uc_is_shallow_checkout(const uc_seams_t *sp, const json_t *git_cm
 /* ===================================================================
  * _tip_shas  (update_cmd.py:686)
  * =================================================================== */
-/* PoP: uc_tip_shas @ hermes_cli/update_cmd.py:_tip_shas */
+/* PoP: uc_tip_shas @ slermes_cli/update_cmd.py:_tip_shas */
 static json_t *uc_tip_shas(const uc_seams_t *sp, const json_t *git_cmd, const char *target_ref, const char *base) {
     const char *refs[2] = { base, target_ref };
     json_t *out = json_array();
@@ -866,7 +866,7 @@ static json_t *uc_tip_shas(const uc_seams_t *sp, const json_t *git_cmd, const ch
 /* ===================================================================
  * _resolved_commit  (update_cmd.py:1012)
  * =================================================================== */
-/* PoP: uc_resolved_commit @ hermes_cli/update_cmd.py:_resolved_commit */
+/* PoP: uc_resolved_commit @ slermes_cli/update_cmd.py:_resolved_commit */
 static json_t *uc_resolved_commit(const uc_seams_t *sp, const json_t *git_cmd, const char *ref) {
     char *spec = uc_xsf("%s^{commit}", ref ? ref : "");
     json_t *args = json_array();
@@ -886,7 +886,7 @@ static json_t *uc_resolved_commit(const uc_seams_t *sp, const json_t *git_cmd, c
 /* ===================================================================
  * _current_branch_name  (update_cmd.py:1653)
  * =================================================================== */
-/* PoP: uc_current_branch_name @ hermes_cli/update_cmd.py:_current_branch_name */
+/* PoP: uc_current_branch_name @ slermes_cli/update_cmd.py:_current_branch_name */
 static json_t *uc_current_branch_name(const uc_seams_t *sp, const json_t *git_cmd, bool check) {
     json_t *args = json_array();
     json_append(args, json_string("rev-parse"));
@@ -903,7 +903,7 @@ static json_t *uc_current_branch_name(const uc_seams_t *sp, const json_t *git_cm
 /* ===================================================================
  * _landed_off_target  (update_cmd.py:974)
  * =================================================================== */
-/* PoP: uc_landed_off_target @ hermes_cli/update_cmd.py:_landed_off_target */
+/* PoP: uc_landed_off_target @ slermes_cli/update_cmd.py:_landed_off_target */
 static json_t *uc_landed_off_target(const uc_seams_t *sp, const json_t *git_cmd, const char *target_sha, bool merged) {
     json_t *args = json_array();
     json_append(args, json_string("rev-parse"));
@@ -943,7 +943,7 @@ static json_t *uc_landed_off_target(const uc_seams_t *sp, const json_t *git_cmd,
 /* ===================================================================
  * _update_movement_baseline  (update_cmd.py:999)
  * =================================================================== */
-/* PoP: uc_update_movement_baseline @ hermes_cli/update_cmd.py:_update_movement_baseline */
+/* PoP: uc_update_movement_baseline @ slermes_cli/update_cmd.py:_update_movement_baseline */
 static json_t *uc_update_movement_baseline(const uc_seams_t *sp, const json_t *git_cmd,
                                            const json_t *pre_pull_sha, const json_t *pre_sync_sha,
                                            const json_t *rollback_branch, const json_t *target_sha) {
@@ -969,7 +969,7 @@ static json_t *uc_update_movement_baseline(const uc_seams_t *sp, const json_t *g
 /* ===================================================================
  * _missing_branch_stop  (update_cmd.py:1275)
  * =================================================================== */
-/* PoP: uc_missing_branch_stop @ hermes_cli/update_cmd.py:_missing_branch_stop */
+/* PoP: uc_missing_branch_stop @ slermes_cli/update_cmd.py:_missing_branch_stop */
 static json_t *uc_missing_branch_stop(const uc_seams_t *sp, const json_t *git_cmd, const char *branch) {
     char *ref1 = uc_xsf("refs/heads/%s", branch ? branch : "");
     char *ref2 = uc_xsf("origin/%s", branch ? branch : "");
@@ -994,7 +994,7 @@ static json_t *uc_missing_branch_stop(const uc_seams_t *sp, const json_t *git_cm
 /* ===================================================================
  * _refuse_unselected_head  (update_cmd.py:984)
  * =================================================================== */
-/* PoP: uc_refuse_unselected_head @ hermes_cli/update_cmd.py:_refuse_unselected_head */
+/* PoP: uc_refuse_unselected_head @ slermes_cli/update_cmd.py:_refuse_unselected_head */
 static json_t *uc_refuse_unselected_head(const uc_seams_t *sp, const json_t *git_cmd,
                                          const char *target_sha, const json_t *unmoved) {
     json_t *landed = uc_landed_off_target(sp, git_cmd, target_sha, true);
@@ -1023,7 +1023,7 @@ static json_t *uc_refuse_unselected_head(const uc_seams_t *sp, const json_t *git
 /* ===================================================================
  * _verify_head_after_pull  (update_cmd.py:1608)
  * =================================================================== */
-/* PoP: uc_verify_head_after_pull @ hermes_cli/update_cmd.py:_verify_head_after_pull */
+/* PoP: uc_verify_head_after_pull @ slermes_cli/update_cmd.py:_verify_head_after_pull */
 static json_t *uc_verify_head_after_pull(const uc_seams_t *sp, const json_t *git_cmd, const char *branch,
                                          const json_t *pre_pull_sha, bool in_place_update,
                                          const json_t *resume_token) {
@@ -1051,7 +1051,7 @@ static json_t *uc_verify_head_after_pull(const uc_seams_t *sp, const json_t *git
         if (uc_is_raise(pr)) { json_free(post); return pr; } json_free(pr);
         json_t *root2 = uc_project_root(sp);
         if (uc_is_raise(root2)) { json_free(post); return root2; }
-        char *m3 = uc_xsf("  Reattach to the branch and retry: git -C %s checkout %s && hermes update", uc_jstr_def(root2, ""), branch ? branch : "");
+        char *m3 = uc_xsf("  Reattach to the branch and retry: git -C %s checkout %s && slermes update", uc_jstr_def(root2, ""), branch ? branch : "");
         json_free(root2);
         pr = uc_print(sp, m3); free(m3);
         if (uc_is_raise(pr)) { json_free(post); return pr; } json_free(pr);
@@ -1081,7 +1081,7 @@ static json_t *uc_verify_head_after_pull(const uc_seams_t *sp, const json_t *git
         if (uc_is_raise(pr)) { json_free(br); json_free(post); return pr; } json_free(pr);
         json_t *root2 = uc_project_root(sp);
         if (uc_is_raise(root2)) { json_free(br); json_free(post); return root2; }
-        char *m2 = uc_xsf("  Switch to the target branch and retry: git -C %s checkout %s && hermes update", uc_jstr_def(root2, ""), branch ? branch : "");
+        char *m2 = uc_xsf("  Switch to the target branch and retry: git -C %s checkout %s && slermes update", uc_jstr_def(root2, ""), branch ? branch : "");
         json_free(root2);
         pr = uc_print(sp, m2); free(m2);
         if (uc_is_raise(pr)) { json_free(br); json_free(post); return pr; } json_free(pr);
@@ -1102,7 +1102,7 @@ static json_t *uc_verify_head_after_pull(const uc_seams_t *sp, const json_t *git
 /* ===================================================================
  * _map_ssl_cert_file_for_git  (update_cmd.py:180)
  * =================================================================== */
-/* PoP: uc_map_ssl_cert_file_for_git @ hermes_cli/update_cmd.py:_map_ssl_cert_file_for_git */
+/* PoP: uc_map_ssl_cert_file_for_git @ slermes_cli/update_cmd.py:_map_ssl_cert_file_for_git */
 static json_t *uc_map_ssl_cert_file_for_git(const uc_seams_t *sp, const json_t *git_cmd) {
     json_t *a1 = json_object();
     uc_aset_s(a1, "name", "SSL_CERT_FILE");
@@ -1173,7 +1173,7 @@ static char *uc_exc_str(const json_t *r) {
     }
     return strdup(msg);
 }
-/* PoP: uc_heal_stale_shallow_checkout @ hermes_cli/update_cmd.py:_heal_stale_shallow_checkout */
+/* PoP: uc_heal_stale_shallow_checkout @ slermes_cli/update_cmd.py:_heal_stale_shallow_checkout */
 static json_t *uc_heal_stale_shallow_checkout(const uc_seams_t *sp, const char *repo_root, const char *branch) {
     json_t *np = uc_call0(sp, "no_prompt_git_kwargs");
     if (uc_is_raise(np)) return np;
@@ -1226,7 +1226,7 @@ static json_t *uc_heal_stale_shallow_checkout(const uc_seams_t *sp, const char *
 /* ===================================================================
  * _source_update_channel  (update_cmd.py:593)
  * =================================================================== */
-/* PoP: uc_source_update_channel @ hermes_cli/update_cmd.py:_source_update_channel */
+/* PoP: uc_source_update_channel @ slermes_cli/update_cmd.py:_source_update_channel */
 static json_t *uc_source_update_channel(const uc_seams_t *sp, const json_t *args,
                                         const json_t *channel, bool branch_explicit) {
     const json_t *branchn = uc_field(args, "branch");
@@ -1264,7 +1264,7 @@ static json_t *uc_source_update_channel(const uc_seams_t *sp, const json_t *args
 /* ===================================================================
  * _update_run_channel  (update_cmd.py:1766)
  * =================================================================== */
-/* PoP: uc_update_run_channel @ hermes_cli/update_cmd.py:_update_run_channel */
+/* PoP: uc_update_run_channel @ slermes_cli/update_cmd.py:_update_run_channel */
 static json_t *uc_update_run_channel(const uc_seams_t *sp, const json_t *args) {
     json_t *r = uc_source_update_channel(sp, args, NULL, false);
     if (uc_is_raise(r)) {
@@ -1282,7 +1282,7 @@ static json_t *uc_update_run_channel(const uc_seams_t *sp, const json_t *args) {
 /* ===================================================================
  * _settle_windows_resume  (update_cmd.py:710)  — mutates request
  * =================================================================== */
-/* PoP: uc_settle_windows_resume @ hermes_cli/update_cmd.py:_settle_windows_resume */
+/* PoP: uc_settle_windows_resume @ slermes_cli/update_cmd.py:_settle_windows_resume */
 static json_t *uc_settle_windows_resume(const uc_seams_t *sp, json_t *request) {
     json_t *a1 = json_object();
     uc_aset_s(a1, "fn", "m._resume_windows_gateways_after_update");
@@ -1309,7 +1309,7 @@ static json_t *uc_settle_windows_resume(const uc_seams_t *sp, json_t *request) {
 /* ===================================================================
  * _resume_paused_gateways_at_exit  (update_cmd.py:726)
  * =================================================================== */
-/* PoP: uc_resume_paused_gateways_at_exit @ hermes_cli/update_cmd.py:_resume_paused_gateways_at_exit */
+/* PoP: uc_resume_paused_gateways_at_exit @ slermes_cli/update_cmd.py:_resume_paused_gateways_at_exit */
 static json_t *uc_resume_paused_gateways_at_exit(const uc_seams_t *sp, const json_t *token, const json_t *request) {
     /* if not token or not token.get("resume_needed") or (request or {}).get("windows_resume_settled"): return */
     if (!uc_jtruth(token)) return NULL;
@@ -1361,7 +1361,7 @@ static json_t *uc_resume_paused_gateways_at_exit(const uc_seams_t *sp, const jso
 /* ===================================================================
  * _pause_gateways_for_update  (update_cmd.py:1756)
  * =================================================================== */
-/* PoP: uc_pause_gateways_for_update @ hermes_cli/update_cmd.py:_pause_gateways_for_update */
+/* PoP: uc_pause_gateways_for_update @ slermes_cli/update_cmd.py:_pause_gateways_for_update */
 static json_t *uc_pause_gateways_for_update(const uc_seams_t *sp, const json_t *opts) {
     json_t *r = uc_call0(sp, "pause_windows_gateways_for_update");
     if (uc_is_raise(r)) {
@@ -1399,7 +1399,7 @@ static json_t *uc_pause_gateways_for_update(const uc_seams_t *sp, const json_t *
 /* ===================================================================
  * _upstream_broken_header  (update_cmd.py:995)
  * =================================================================== */
-/* PoP: uc_upstream_broken_header @ hermes_cli/update_cmd.py:_upstream_broken_header */
+/* PoP: uc_upstream_broken_header @ slermes_cli/update_cmd.py:_upstream_broken_header */
 static json_t *uc_upstream_broken_header(const json_t *broken) {
     const json_t *sha = uc_field(broken, "sha");
     if (!sha) {

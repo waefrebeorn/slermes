@@ -1,9 +1,9 @@
 /*
- * constants.c — real C port of upstream Hermes plugins/platforms/qqbot/constants.py constant tables.
+ * constants.c — real C port of upstream Slermes plugins/platforms/qqbot/constants.py constant tables.
  * PoP: cn_5f6deb5549_constants @ plugins/platforms/qqbot/constants.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_5f6deb5549.h"
 
 json_t *cn_5f6deb5549_constants(void) {
@@ -14,7 +14,7 @@ json_t *cn_5f6deb5549_constants(void) {
     json_set(out, "GATEWAY_URL_PATH", json_string("/gateway"));
     json_set(out, "ONBOARD_CREATE_PATH", json_string("/lite/create_bind_task"));
     json_set(out, "ONBOARD_POLL_PATH", json_string("/lite/poll_bind_result"));
-    json_set(out, "QR_URL_TEMPLATE", json_string("https://q.qq.com/qqbot/openclaw/connect.html?task_id={task_id}&_wv=2&source=hermes"));
+    json_set(out, "QR_URL_TEMPLATE", json_string("https://q.qq.com/qqbot/openclaw/connect.html?task_id={task_id}&_wv=2&source=slermes"));
     json_set(out, "DEFAULT_API_TIMEOUT", json_number(30));
     json_set(out, "FILE_UPLOAD_TIMEOUT", json_number(120));
     json_set(out, "CONNECT_TIMEOUT_SECONDS", json_number(20));

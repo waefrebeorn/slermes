@@ -1,5 +1,5 @@
 /*
- * turn_stop_gates.c — C port of upstream Hermes agent/turn_stop_gates.py.
+ * turn_stop_gates.c — C port of upstream Slermes agent/turn_stop_gates.py.
  *
  * PoP: turnstopga_apply @ agent/turn_stop_gates.py:apply_stop_gates
  * PoP: turnstopga_apply @ agent/turn_stop_gates.py:_continue
@@ -14,7 +14,7 @@
  * agent effects are recorded as counters for the differential oracle.
  */
 #include "noc_w7_turnstopga_8193c5.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>

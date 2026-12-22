@@ -184,8 +184,8 @@ bool grun_flow_cron_profile_gate(const char *name, const char *home,
  * Seams stand in for:
  *   multiplex_homes -> gateway/run.py:_multiplex_profile_homes (borrowed array
  *                      of [name, home] pairs; Path homes modeled as strings)
- *   active_profile  -> hermes_cli.profiles.get_active_profile_name (malloc'd or NULL)
- *   profile_dir     -> hermes_cli.profiles.get_profile_dir (malloc'd; *raised
+ *   active_profile  -> slermes_cli.profiles.get_active_profile_name (malloc'd or NULL)
+ *   profile_dir     -> slermes_cli.profiles.get_profile_dir (malloc'd; *raised
  *                      models the except -> homes fallback)
  * Returns a NEW array of [name, home] pairs (caller frees). */
 typedef struct grun_cron_tick_seams {
@@ -214,7 +214,7 @@ json_t *grun_flow_handoff_watch_scopes(const json_t *runner, const grun_handoff_
 
 /* ── 11. Host-gateway claim: lock race arbitration sequence ─────────────────
  * Every rendezvous/attach/profile call is a seam; each records its event.
- *   hermes_home            -> hermes_constants.get_hermes_home (malloc'd)
+ *   slermes_home            -> slermes_constants.get_slermes_home (malloc'd)
  *   attach_decision        -> gateway.host_attach.standalone_attach_decision;
  *                             borrowed {"outcome","message"} or NULL; called
  *                             pre-lock with owner=NULL and again on the
@@ -229,7 +229,7 @@ json_t *grun_flow_handoff_watch_scopes(const json_t *runner, const grun_handoff_
  *                             owner object or NULL; *raised on exception
  *   describe               -> hr.describe (malloc'd)
  *   launched_by_other_tenant -> gateway.host_attach.launched_by_other_tenant
- *   profile_is_standalone  -> hermes_cli.profiles.profile_is_standalone
+ *   profile_is_standalone  -> slermes_cli.profiles.profile_is_standalone
  *   host_gateway           -> gateway.host_attach.host_gateway(wait_for_channel)
  *                             borrowed owner or NULL
  *   owner_is_standalone    -> gateway/run.py:_owner_is_standalone
@@ -241,7 +241,7 @@ json_t *grun_flow_handoff_watch_scopes(const json_t *runner, const grun_handoff_
  * (GATEWAY_SERVICE_RESTART_EXIT_CODE). */
 typedef struct grun_claim_seams {
     void *ctx;
-    char *(*hermes_home)(void *ctx);
+    char *(*slermes_home)(void *ctx);
     json_t *(*attach_decision)(void *ctx, const char *home, const json_t *owner);
     bool (*claim_host_lock)(void *ctx, const char *role, char **outcome, char **error);
     void (*publish_record)(void *ctx, const char *role, const json_t *profiles, const char *home);
@@ -263,14 +263,14 @@ int grun_flow_claim_host_gateway_role(bool force, const grun_claim_seams_t *s);
 
 /* ── 12. Standalone-owner probe on the lock-losing path ─────────────────────
  * Seams stand in for gateway.host_attach.host_gateway / profile_name_for_home /
- * request_serve_profile, hermes_constants.get_hermes_home and os.getpid()
+ * request_serve_profile, slermes_constants.get_slermes_home and os.getpid()
  * (self_pid). Any seam may set *raised (live except -> debug log + False).
  * request_serve_profile returns borrowed {"standalone": bool} or NULL. */
 typedef struct grun_owner_seams {
     void *ctx;
     json_t *(*host_gateway)(void *ctx, bool *raised);
     long long self_pid;
-    char *(*hermes_home)(void *ctx, bool *raised);
+    char *(*slermes_home)(void *ctx, bool *raised);
     char *(*profile_name_for_home)(void *ctx, const char *home, bool *raised);
     json_t *(*request_serve_profile)(void *ctx, const char *name, const json_t *owner, bool *raised);
     void (*log_debug)(void *ctx, const char *msg);
@@ -297,13 +297,13 @@ int grun_flow_refuse_second_host_gateway(const json_t *owner, const grun_refuse_
 /* ── 14. Host record refresh with the settled served set ────────────────────
  * runner JSON model: "config" key ABSENT models AttributeError (except path);
  * config null models getattr(None, "multiplex_profiles", False) == False.
- * Seams: owns_host_lock (hr.owns_host_lock), hermes_home, served_profile_names
+ * Seams: owns_host_lock (hr.owns_host_lock), slermes_home, served_profile_names
  * (runner.served_profile_names, borrowed array), profile_name_for_home
  * (host_attach), publish_record, log_debug. Any *raised -> except path. */
 typedef struct grun_refresh_seams {
     void *ctx;
     bool (*owns_host_lock)(void *ctx, const char *role, bool *raised);
-    char *(*hermes_home)(void *ctx, bool *raised);
+    char *(*slermes_home)(void *ctx, bool *raised);
     json_t *(*served_profile_names)(void *ctx, bool *raised);
     char *(*profile_name_for_home)(void *ctx, const char *home, bool *raised);
     void (*publish_record)(void *ctx, const char *role, const json_t *profiles, const char *home);

@@ -38,7 +38,7 @@
  *   _is_unsupported_parameter_error  agent/auxiliary_client.py (claimed port)
  *   is_reasoning_field_rejection  agent/error_classifier.py
  *   is_reasoning_required_rejection  agent/error_classifier.py
- *   parse_reasoning_effort        hermes_constants.py
+ *   parse_reasoning_effort        slermes_constants.py
  *   _get_auxiliary_task_config    agent/auxiliary_task_config.py (config read)
  *   _get_task_extra_body          agent/auxiliary_client.py (config read)
  *   _effective_aux_timeout        agent/auxiliary_client.py (config read)
@@ -62,10 +62,10 @@
  *   base_url_path                 utils/urls.py
  *   base_url_host_matches         utils/urls.py
  *   profile_for_host              providers (registry read)
- *   get_provider                  hermes_cli.providers (catalog read)
+ *   get_provider                  slermes_cli.providers (catalog read)
  *   get_provider_profile          providers (registry read)
- *   _get_named_custom_provider    hermes_cli.runtime_provider (config read)
- *   nous_api_mode                 hermes_cli.providers (catalog read)
+ *   _get_named_custom_provider    slermes_cli.runtime_provider (config read)
+ *   nous_api_mode                 slermes_cli.providers (catalog read)
  *   is_native_gemini_base_url     agent/gemini_native_adapter.py
  *   _is_anthropic_compat_endpoint agent/auxiliary_client.py
  *   _is_managed_local_endpoint    agent/auxiliary_managed_local.py
@@ -75,8 +75,8 @@
  *   clamp_reasoning_config        agent/reasoning_effort.py
  *   _nous_portal_tags             agent/auxiliary_client.py (portal tags)
  *   get_conversation_context      agent/portal_tags.py
- *   load_config_readonly          hermes_cli.config (config read)
- *   get_compatible_custom_providers hermes_cli.config
+ *   load_config_readonly          slermes_cli.config (config read)
+ *   get_compatible_custom_providers slermes_cli.config
  *   _custom_provider_extra_body_for_agent agent/agent_init.py
  *   with_prompt_progress          agent/local_prompt_progress.py
  *   _aux_stream_total_ceiling     agent/auxiliary_client.py
@@ -112,8 +112,8 @@
  * Data model (json_t mirrors of the live shapes)
  * ----------------------------------------------
  *   client    {"id": <str>, "base_url"?: <str>, "api_key"?: <str>,
- *              "_hermes_aux_backend_provider"?: <str>,
- *              "_hermes_aux_effective_provider"?: <str>, "kind"?: <str>}
+ *              "_slermes_aux_backend_provider"?: <str>,
+ *              "_slermes_aux_effective_provider"?: <str>, "kind"?: <str>}
  *             Identity (`is`) compares "id". "kind" in {"codex","async_codex"}
  *             models isinstance(client, CodexAuxiliaryClient/Async...).
  *             An ABSENT "base_url" key models a missing attribute (getattr
@@ -140,7 +140,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

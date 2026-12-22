@@ -1,5 +1,5 @@
 /*
- * tts_tool_delivery.c -- faithful C11 port of upstream Hermes
+ * tts_tool_delivery.c -- faithful C11 port of upstream Slermes
  * tools/tts_tool_delivery.py (gate w10_ttstoolde_5650bd).
  *
  * PoP: w10_ttstoolde_5650bd_section              @ tools/tts_tool_delivery.py:_section

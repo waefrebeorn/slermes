@@ -24,7 +24,7 @@
 static const char *const MS_TRUTHY_STRINGS[] = { "1", "true", "yes", "on" };
 #define MS_TRUTHY_N (sizeof(MS_TRUTHY_STRINGS) / sizeof(MS_TRUTHY_STRINGS[0]))
 
-/* hermes_state_sessions.py:INTERNAL_LISTING_SOURCES */
+/* slermes_state_sessions.py:INTERNAL_LISTING_SOURCES */
 static const char *const MS_INTERNAL_SOURCES[] = { "kanban", "tool", "oneshot" };
 #define MS_INTERNAL_N (sizeof(MS_INTERNAL_SOURCES) / sizeof(MS_INTERNAL_SOURCES[0]))
 

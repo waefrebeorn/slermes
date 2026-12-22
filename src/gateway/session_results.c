@@ -6,7 +6,7 @@
  * and return the input unchanged. Here `captured` is passed explicitly; each
  * export returns {"ret": <unchanged input>, "captured": <mutated dict|null>}.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w9_sessionresu_9c104c.h"
 #include <stdio.h>
 #include <stdlib.h>

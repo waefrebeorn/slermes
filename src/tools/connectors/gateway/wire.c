@@ -1,13 +1,13 @@
 
 /*
- * wire.c - real C11 port of upstream Hermes tools/connectors/gateway/wire.py.
+ * wire.c - real C11 port of upstream Slermes tools/connectors/gateway/wire.py.
  * Only the module's pure helper and its module-level tables are behaviour; every
  * other name in the module is a pydantic wire-shape model with no logic of its own.
  * PoP: w19_wire_cd861d_execute_error_family @ tools/connectors/gateway/wire.py:execute_error_family
  * PoP: w19_wire_cd861d_execute_error_status @ tools/connectors/gateway/wire.py:EXECUTE_ERROR_CODES
  * PoP: w19_wire_cd861d_file_max_bytes @ tools/connectors/gateway/wire.py:CONNECTOR_FILE_MAX_BYTES
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_wire_cd861d.h"
 #include <string.h>
 

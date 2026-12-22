@@ -1,4 +1,4 @@
-/* port_prompt_stash.h — C11 port of hermes_cli/prompt_stash.py
+/* port_prompt_stash.h — C11 port of slermes_cli/prompt_stash.py
  *
  * Ctrl+S prompt stash: a pure, in-memory state machine for the classic CLI
  * composer. Newest-first stack of parked drafts with a browse-panel cursor.

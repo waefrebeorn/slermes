@@ -17,10 +17,10 @@
  */
 
 #include "auxiliary_client.h"
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "moa_config.h"
 #include "yaml.h"
 #include "hash.h"
@@ -31,14 +31,14 @@
 #include <time.h>
 
 /* From port_provider_registry.c (its header's provider_config_t clashes with
- * hermes_core_types.h — declare just the two helpers we reuse). */
+ * slermes_core_types.h — declare just the two helpers we reuse). */
 char *provider_base_url_hostname(const char *base_url);
 bool  provider_base_url_host_matches(const char *base_url, const char *domain);
 
 /* From auxiliary_client.c (subsystem-internal, not yet in the header). */
-const char *read_main_model(const hermes_config_t *cfg);
-const char *read_main_provider(const hermes_config_t *cfg);
-int get_task_timeout(const hermes_config_t *cfg, const char *task,
+const char *read_main_model(const slermes_config_t *cfg);
+const char *read_main_provider(const slermes_config_t *cfg);
+int get_task_timeout(const slermes_config_t *cfg, const char *task,
                      int default_val);
 json_node_t *auxiliary_normalize_main_runtime(json_node_t *main_runtime);
 
@@ -332,8 +332,8 @@ json_t *aux__scoped_runtime_main(const json_t *main_runtime)
 /* Read model.<key> from config.yaml. Returns malloc'd stripped value or "". */
 static char *aux_rt_cfg_model_str(const char *key)
 {
-    hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-    if (!hermes_config_load(&cfg, NULL)) return strdup("");
+    slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+    if (!slermes_config_load(&cfg, NULL)) return strdup("");
     const char *v = "";
     if (strcmp(key, "api_key") == 0) v = cfg.api_key;
     else if (strcmp(key, "base_url") == 0) v = cfg.base_url;
@@ -379,8 +379,8 @@ int aux__resolve_moa_aggregator(const char *preset_name,
     if (provider_out) *provider_out = NULL;
     if (model_out) *model_out = NULL;
     /* Load config.yaml's `moa` section as JSON for moa_resolve_preset. */
-    hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-    if (!hermes_config_load(&cfg, NULL)) return 0;
+    slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+    if (!slermes_config_load(&cfg, NULL)) return 0;
     char *err = NULL;
     yaml_doc_t *doc = yaml_parse_file(cfg.config_path, &err);
     if (!doc) { free(err); return 0; }
@@ -418,8 +418,8 @@ int aux__resolve_moa_aggregator(const char *preset_name,
  * sending a preset name that 400s). */
 char *aux__read_main_model_for_aux(void)
 {
-    hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+    slermes_config_load(&cfg, NULL);
     const char *model = read_main_model(&cfg);
     const char *prov = read_main_provider(&cfg);
     char pl[64]; size_t j = 0;
@@ -459,8 +459,8 @@ char *aux__read_main_api_key_if_same_host(const char *aux_base_url)
 int aux__transient_retry_count(void)
 {
     enum { AUX_DEFAULT_TRANSIENT_RETRIES = 2 };
-    hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-    if (!hermes_config_load(&cfg, NULL)) return AUX_DEFAULT_TRANSIENT_RETRIES;
+    slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+    if (!slermes_config_load(&cfg, NULL)) return AUX_DEFAULT_TRANSIENT_RETRIES;
     char *err = NULL;
     yaml_doc_t *doc = yaml_parse_file(cfg.config_path, &err);
     if (!doc) { free(err); return AUX_DEFAULT_TRANSIENT_RETRIES; }
@@ -509,8 +509,8 @@ double aux__fallback_entry_timeout(const char *task, const char *fb_label)
     const char *p = fb_label + 15;
     if (!isdigit((unsigned char)*p)) return -1.0;
     long idx = strtol(p, NULL, 10);
-    hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-    if (!hermes_config_load(&cfg, NULL)) return -1.0;
+    slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+    if (!slermes_config_load(&cfg, NULL)) return -1.0;
     char *err = NULL;
     yaml_doc_t *doc = yaml_parse_file(cfg.config_path, &err);
     if (!doc) { free(err); return -1.0; }
@@ -543,8 +543,8 @@ double aux__effective_aux_timeout(const char *task, double timeout)
 {
     enum { AUX_COMPRESSION_FLOOR = 300 };
     if (timeout >= 0) return timeout;
-    hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+    slermes_config_load(&cfg, NULL);
     double effective = (double)get_task_timeout(&cfg, task,
                                                 AUX_TASK_CONFIG_DEFAULT_TIMEOUT);
     if (task && strcmp(task, "compression") == 0 &&
@@ -671,8 +671,8 @@ int aux__provider_requires_stream(const char *provider, const char *base_url)
     for (const char *p = base_url; *p && j + 1 < sizeof(lowurl); p++)
         lowurl[j++] = (char)tolower((unsigned char)*p);
     lowurl[j] = '\0';
-    hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-    if (!hermes_config_load(&cfg, NULL)) return 0;
+    slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+    if (!slermes_config_load(&cfg, NULL)) return 0;
     char *err = NULL;
     yaml_doc_t *doc = yaml_parse_file(cfg.config_path, &err);
     if (!doc) { free(err); return 0; }
@@ -970,7 +970,7 @@ json_t *aux__call_fallback_candidate_sync(llm_config_t *fb_cfg,
     if (!fb_cfg) return NULL;
     double fb_timeout = aux__fallback_entry_timeout(task, fb_label);
     if (fb_timeout > 0 && fb_timeout != effective_timeout) {
-        hermes_log(LOG_INFO, "auxiliary",
+        slermes_log(LOG_INFO, "auxiliary",
                    "Auxiliary %s: %s using its configured timeout %.0fs "
                    "(task-level was %.0fs)",
                    task && task[0] ? task : "call", fb_label ? fb_label : "",
@@ -1019,7 +1019,7 @@ json_t *aux__call_fallback_candidate_sync(llm_config_t *fb_cfg,
     mark_provider_unhealthy(
         (fb_provider && fb_provider[0]) ? fb_provider
                                         : (fb_label ? fb_label : ""), 300);
-    hermes_log(LOG_WARNING, "auxiliary",
+    slermes_log(LOG_WARNING, "auxiliary",
                "Auxiliary %s: fallback candidate %s has a stale/unrefreshable "
                "credential — skipping to next fallback",
                task && task[0] ? task : "call", fb_label ? fb_label : "");

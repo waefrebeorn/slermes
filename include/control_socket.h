@@ -10,7 +10,7 @@
 #ifndef SLERMES_CONTROL_SOCKET_H
 #define SLERMES_CONTROL_SOCKET_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stddef.h>
 
 #ifdef __cplusplus

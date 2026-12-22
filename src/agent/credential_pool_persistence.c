@@ -9,8 +9,8 @@ No god headers — only the minimal includes each module requires. C11 only.
 #include "credential_pool.h"
 #include "credential_pool_internals.h"
 #include "credential_persistence.h"
-#include "hermes_json.h"
-#include "hermes_yaml.h"
+#include "slermes_json.h"
+#include "slermes_yaml.h"
 
 /* The two credential-persistence primitives that used to be duplicated HERE were removed.
  *
@@ -26,7 +26,7 @@ No god headers — only the minimal includes each module requires. C11 only.
  * are reused via credential_persistence.h -- they are NOT duplicated here". Now that is true.
  */
 
-#include "hermes_auth.h"
+#include "slermes_auth.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -43,9 +43,9 @@ No god headers — only the minimal includes each module requires. C11 only.
  * credential_persistence.h — they are NOT duplicated here.
  */
 
-/* Sources Hermes owns and can intentionally persist in auth.json */
+/* Sources Slermes owns and can intentionally persist in auth.json */
 static const char *PERSISTABLE_SOURCES[][2] = {
-    {"anthropic", "hermes_pkce"},
+    {"anthropic", "slermes_pkce"},
     {"minimax-oauth", "oauth"},
     {"nous", "device_code"},
     {"openai-codex", "device_code"},
@@ -53,7 +53,7 @@ static const char *PERSISTABLE_SOURCES[][2] = {
     {NULL, NULL}
 };
 
-/* Check if a source is borrowed (not owned by Hermes) */
+/* Check if a source is borrowed (not owned by Slermes) */
 /* Port of Python agent/credential_persistence.py:is_borrowed_credential_source(). */
 /* Sanitize a credential payload for disk writing. Name parity: Python calls this
  * sanitize_borrowed_credential_payload(). */

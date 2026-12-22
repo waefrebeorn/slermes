@@ -1,6 +1,6 @@
 /*
  * adapter_html.c -- real C11 port of the Matrix outbound HTML layer of
- * upstream Hermes plugins/platforms/matrix/adapter_html.py.
+ * upstream Slermes plugins/platforms/matrix/adapter_html.py.
  *
  * PoP: w20_adapterhtm_fd926b_latex_to_tokens @ plugins/platforms/matrix/adapter_html.py:_latex_to_tokens
  * PoP: w20_adapterhtm_fd926b_tokens_to_mx_maths @ plugins/platforms/matrix/adapter_html.py:_tokens_to_mx_maths
@@ -109,8 +109,8 @@ static char *ada_strip_range(const char *s, size_t n) {
 
 /* --- TeX sentinel tokens -------------------------------------------------- */
 
-#define ADA_TOKEN_HEAD "HERMESTEX"
-#define ADA_TOKEN_TAIL "HERMESTEXEND"
+#define ADA_TOKEN_HEAD "SLERMESTEX"
+#define ADA_TOKEN_TAIL "SLERMESTEXEND"
 
 /* Match a sentinel token at s[i]; returns 1 and fills idx/length. */
 static int ada_token_at(const char *s, size_t i, size_t n, size_t *idx, size_t *length) {
@@ -190,7 +190,7 @@ json_t *w20_adapterhtm_fd926b_latex_to_tokens(const char *text) {
                 json_set(entry, "tag", json_string("div"));
                 json_set(entry, "tex", json_string(tex ? tex : ""));
                 json_append(store, entry);
-                snprintf(token, sizeof(token), "HERMESTEXDISPLAY%uHERMESTEXEND",
+                snprintf(token, sizeof(token), "SLERMESTEXDISPLAY%uSLERMESTEXEND",
                          (unsigned)(store->c.count - 1));
                 ada_sb_add(&first, token);
                 free(tex);
@@ -219,7 +219,7 @@ json_t *w20_adapterhtm_fd926b_latex_to_tokens(const char *text) {
                     json_set(entry, "tag", json_string("span"));
                     json_set(entry, "tex", json_string(tex ? tex : ""));
                     json_append(store, entry);
-                    snprintf(token, sizeof(token), "HERMESTEXINLINE%uHERMESTEXEND",
+                    snprintf(token, sizeof(token), "SLERMESTEXINLINE%uSLERMESTEXEND",
                              (unsigned)(store->c.count - 1));
                     ada_sb_add(&second, token);
                     free(tex);

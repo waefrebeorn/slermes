@@ -1,9 +1,9 @@
 #ifndef NOC_W13_AUTHERROR_74A9BF_H
 #define NOC_W13_AUTHERROR_74A9BF_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of hermes_cli/auth_error_copy.py (gate w13_autherror_74a9bf).
+/* C port of slermes_cli/auth_error_copy.py (gate w13_autherror_74a9bf).
  * char/json are new refs; int predicates return 1/0 for Python True/False. */
 
 /* device_flow_error(code, description, retry_command) -> {"str":..,"oauth_error_code":..} */

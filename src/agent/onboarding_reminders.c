@@ -9,7 +9,7 @@
  */
 #include "onboarding_reminders.h"
 #include "onboarding_task_catalog.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -271,7 +271,7 @@ static const char *HOW_TO_WORK[] = {
     "Real data only: this computer, their connected apps, the live web. Never mock or invent data.",
     "First reply: one line, then a tool call. At most two checks and one question before you start. "
     "Something visible within a minute, finished within five.",
-    "Save every file in ~/hermes-first-task/ and say where. No test files.",
+    "Save every file in ~/slermes-first-task/ and say where. No test files.",
     "Install or connect anything once, with exact ids. Never search the whole disk.",
     "Write the words they read with humanizer: short, plain, specific.",
     NULL
@@ -316,7 +316,7 @@ static const char *ARM_WINDOWS =
     "an app is x64 only.";
 static const char *SPARK_LINE = "This machine is built for local models; say so once when it fits what they asked.";
 static const char *REMOTE_LINE =
-    "Hermes runs on another computer than the user's: say which machine anything is installed on.";
+    "Slermes runs on another computer than the user's: say which machine anything is installed on.";
 
 static const char *PREVIEW_CALL =
     "tool_call {\"calls\":[{\"name\":\"desktop_preview\",\"arguments\":{\"action\":\"open\",\"url\":\"<file>\"}}]}";
@@ -402,7 +402,7 @@ static void sb_task_prompt(sb_t *b, const onboarding_task_t *task, const char *l
 
 static char *build_guidance(const char *option, const json_t *facts, const char *label) {
     static const char *const PAGE_TASKS[] = {
-        "hermes", "explain", "brief", "week", "youtube", "site", "repo", "own", NULL
+        "slermes", "explain", "brief", "week", "youtube", "site", "repo", "own", NULL
     };
     static const char *const CONNECTOR_TASKS[] = { "brief", "week", NULL };
 

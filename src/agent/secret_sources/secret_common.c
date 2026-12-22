@@ -2,13 +2,13 @@
  * secret_common.c — port of agent/secret_sources/{base,registry,command}.py.
  *
  *
- * Self-contained: depends only on POSIX process spawn + hermes_json. No
+ * Self-contained: depends only on POSIX process spawn + slermes_json. No
  * providers/* dependency. Directly serves dynamic startup secret resolution.
  */
 #define _POSIX_C_SOURCE 200809L
 #include "secret_common.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>

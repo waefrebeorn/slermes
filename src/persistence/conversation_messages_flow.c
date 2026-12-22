@@ -59,7 +59,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <math.h>
@@ -1100,8 +1100,8 @@ static json_t *cm_resume_too_large_init(cm_ctx_t *ctx, const json_t *args) {
     snprintf(msg, sizeof msg,
              "This session is too long to reload safely (%.0f messages; limit %.0f). "
              "Start a fresh chat and keep a copy with the dashboard Sessions page's Export action or "
-             "`hermes sessions export --format md --session-id <id>` (neither is capped), or raise the limit "
-             "with `hermes config set sessions.max_resume_messages 0`.",
+             "`slermes sessions export --format md --session-id <id>` (neither is capped), or raise the limit "
+             "with `slermes config set sessions.max_resume_messages 0`.",
              mc, limit);
     json_t *out = json_object();
     json_set_hdr(out, "class", "ResumeTooLarge");

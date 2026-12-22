@@ -16,7 +16,7 @@
  * (clamped to the vendor's 20-result cap, keeping the caller's operand type as
  * Python's min does), the two normalizers that produce the shared
  * search/extract shapes in their contract key order, the missing-key text, the
- * auth triple, and the `hermes tools` entry.  httpx.post is the seam -- it is
+ * auth triple, and the `slermes tools` entry.  httpx.post is the seam -- it is
  * not ported; ``_auth``'s env reads arrive as the api_key argument and the
  * keyless flag.
  */
@@ -329,7 +329,7 @@ json_t *w24_provider_4aa510_missing_key_error(const json_t *action) {
     if (!buf) { free(a); return json_string(""); }
     snprintf(buf, need,
              "TAVILY_API_KEY is not set. Get a key at https://app.tavily.com/home "
-             "or select Tavily in `hermes tools` for opt-in keyless %s.",
+             "or select Tavily in `slermes tools` for opt-in keyless %s.",
              a ? a : "");
     out = json_string(buf);
     free(buf);

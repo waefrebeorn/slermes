@@ -1,5 +1,5 @@
-#ifndef HERMES_CREDENTIAL_H
-#define HERMES_CREDENTIAL_H
+#ifndef SLERMES_CREDENTIAL_H
+#define SLERMES_CREDENTIAL_H
 
 /*
  * credential.h — File passthrough registry for remote terminal backends.
@@ -11,7 +11,7 @@
  * directories, and cache directories that should be mounted into those
  * sandboxes so the agent can access them.
  *
- * Security: paths are validated against HERMES_HOME to prevent traversal
+ * Security: paths are validated against SLERMES_HOME to prevent traversal
  * attacks via malicious skill declarations.
  */
 
@@ -34,7 +34,7 @@ extern "C" {
 #define CREDENTIAL_CACHE_DIRS 4
 
 /** Default container mount base */
-#define CREDENTIAL_DEFAULT_BASE "/root/.hermes"
+#define CREDENTIAL_DEFAULT_BASE "/root/.slermes"
 
 /* ─── Mount entry ────────────────────────────────────────────────────── */
 
@@ -50,8 +50,8 @@ typedef struct {
 /**
  * Register a single credential file for mounting into remote sandboxes.
  *
- * @param relative_path  Path relative to HERMES_HOME (e.g. "google_token.json")
- * @param container_base Base path in the container (default: "/root/.hermes")
+ * @param relative_path  Path relative to SLERMES_HOME (e.g. "google_token.json")
+ * @param container_base Base path in the container (default: "/root/.slermes")
  * @return true if the file exists and was registered, false otherwise.
  */
 bool register_credential_file(const char *relative_path,
@@ -91,7 +91,7 @@ int credential_get_mounts(credential_mount_t *mounts, int cap);
  * If the skills directory contains symlinks, creates a sanitized copy in
  * a temp directory and returns that path instead.
  *
- * @param container_base Base path in the container (default: "/root/.hermes")
+ * @param container_base Base path in the container (default: "/root/.slermes")
  * @param mounts         [out] Array to receive mount entries (at most 1).
  * @param cap            Capacity of the mounts array.
  * @return Number of mount entries written (0 or 1).
@@ -163,4 +163,4 @@ void credential_shutdown(void);
 }
 #endif
 
-#endif /* HERMES_CREDENTIAL_H */
+#endif /* SLERMES_CREDENTIAL_H */

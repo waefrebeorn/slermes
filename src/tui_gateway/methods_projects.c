@@ -1,5 +1,5 @@
 /*
- * methods_projects.c - C home for upstream Hermes tui_gateway/methods_projects.py.
+ * methods_projects.c - C home for upstream Slermes tui_gateway/methods_projects.py.
  * PoP: w16_methodspro_3121a4_pick @ tui_gateway/methods_projects.py:_pick
  * PoP: w16_methodspro_3121a4_messaging_sources @ tui_gateway/methods_projects.py:_MESSAGING_SESSION_SOURCES
  * PoP: w16_methodspro_3121a4_tree_excluded_sources @ tui_gateway/methods_projects.py:_PROJECT_TREE_EXCLUDED_SOURCES
@@ -9,7 +9,7 @@
  * tables. The registered projects RPCs own live projects.db state and stay
  * with the live Python owner.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w16_methodspro_3121a4.h"

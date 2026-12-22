@@ -1,7 +1,7 @@
 /*
  * dotenv.c — .env file parser for C.
  * Parses KEY=VALUE lines, handles quotes, comments, exports.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "dotenv.h"

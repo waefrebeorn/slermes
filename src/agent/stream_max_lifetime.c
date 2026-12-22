@@ -1,5 +1,5 @@
 /*
- * stream_max_lifetime.c — C home for upstream Hermes agent/stream_max_lifetime.py.
+ * stream_max_lifetime.c — C home for upstream Slermes agent/stream_max_lifetime.py.
  *
  * Faithful C11 ports of the stream-lifetime cap resolution and the
  * StreamLifetimeExceeded user-facing message.  Config values and the stale

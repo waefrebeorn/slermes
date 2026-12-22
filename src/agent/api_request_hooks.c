@@ -1,5 +1,5 @@
 /*
- * api_request_hooks.c — C home for upstream Hermes agent/api_request_hooks.py.
+ * api_request_hooks.c — C home for upstream Slermes agent/api_request_hooks.py.
  *
  * Faithful C11 ports of the JSON-safe, secret-redacting, size-capped helpers
  * used to build API-request lifecycle hook payloads. Every exported function

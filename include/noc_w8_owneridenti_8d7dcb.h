@@ -8,7 +8,7 @@
  * owner_worker_subject(), extra_logins is list_session_providers(), and `rule`
  * is the OwnerRule the live owner_rule() builder would supply.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: owneridenti_login_provider @ gateway/owner_identity.py:_login_provider */
 json_t *owneridenti_login_provider(const char *provider, const json_t *extra_logins);

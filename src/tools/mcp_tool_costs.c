@@ -16,7 +16,7 @@
  * Validation failures render as {"error": true} (the oracle does the same
  * for a raised ValueError), so exact Python exception text is not required.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>

@@ -1,6 +1,6 @@
 /*
  * telegram_resolved_prompt.c -- real C11 port of the pure shaping/decision
- * logic of upstream Hermes
+ * logic of upstream Slermes
  *   plugins/platforms/telegram/telegram_resolved_prompt.py.
  *
  * PoP: w22_telegramre_8bc0fe_escape @ plugins/platforms/telegram/telegram_resolved_prompt.py:edit_keeping_prompt
@@ -12,7 +12,7 @@
  * `adapter._edit_md_quiet(...)` -- is the live transport: those stay upstream.
  * Everything the function decides about the edited text is here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w22_telegramre_8bc0fe.h"
 

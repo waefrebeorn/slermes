@@ -1,5 +1,5 @@
 /*
- * activity_tracking.c — C home for upstream Hermes agent/activity_tracking.py.
+ * activity_tracking.c — C home for upstream Slermes agent/activity_tracking.py.
  *
  * Faithful C11 models of ActivityTrackingMixin's observable state transitions.
  * Time, description binding, provenance normalisation and store availability

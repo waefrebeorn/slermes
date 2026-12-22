@@ -7,7 +7,7 @@
 #define _GNU_SOURCE
 /* shlex.quote port (gated 20/20): these build rm/cp/mv for system(), so an unquoted
  * path with a space deletes or moves the wrong tree. */
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,8 +28,8 @@ static char *lowerdup(const char *s) {
     return d;
 }
 
-static const char *hermes_home_dir(void) {
-    const char *h = getenv("HERMES_HOME");
+static const char *slermes_home_dir(void) {
+    const char *h = getenv("SLERMES_HOME");
     if (h && *h) return h;
     h = getenv("SLERMES_HOME");
     if (h && *h) return h;
@@ -42,21 +42,21 @@ static const char *hermes_home_dir(void) {
 char *cub_backups_dir(void) {
     /* Python: <home>/skills/.curator_backups. */
     char *out = NULL;
-    asprintf(&out, "%s/skills/.curator_backups", hermes_home_dir());
+    asprintf(&out, "%s/skills/.curator_backups", slermes_home_dir());
     return out;
 }
 
 /* PoP: cub_skills_dir @ agent/curator_backup.py:_skills_dir */
 char *cub_skills_dir(void) {
     char *out = NULL;
-    asprintf(&out, "%s/skills", hermes_home_dir());
+    asprintf(&out, "%s/skills", slermes_home_dir());
     return out;
 }
 
 /* PoP: cub_cron_jobs_file @ agent/curator_backup.py:_cron_jobs_file */
 char *cub_cron_jobs_file(void) {
     char *out = NULL;
-    asprintf(&out, "%s/cron/jobs.json", hermes_home_dir());
+    asprintf(&out, "%s/cron/jobs.json", slermes_home_dir());
     return out;
 }
 
@@ -275,7 +275,7 @@ bool cub_is_enabled(const char *config_yaml) {
  * OSError on the base walk yields 0 like Python's guard. */
 static const char *cub_excluded_dirs[] = {
     ".git", ".github", ".hub", ".archive", ".curator_backups", ".locks",
-    ".hermes-dist", ".venv", "venv", "node_modules", "site-packages",
+    ".slermes-dist", ".venv", "venv", "node_modules", "site-packages",
     "__pycache__", ".tox", ".nox", ".pytest_cache", ".mypy_cache", ".ruff_cache"
 };
 
@@ -352,7 +352,7 @@ static long cub_count_walk(const char *dir) {
         if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0) continue;
         char *sub = NULL;
         if (asprintf(&sub, "%s/%s", dir, e->d_name) < 0) continue;
-        if (hermes_dirent_is_dir(dir, e->d_name)) {
+        if (slermes_dirent_is_dir(dir, e->d_name)) {
             count += cub_count_walk(sub);
         } else if (cub_ascii_ieq(e->d_name, "SKILL.md")) {
             if (!cub_is_excluded_skill_path(sub)) count++;

@@ -24,7 +24,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "pngdec.h"             /* lib/libpngdec — from-scratch PNG decoder */
 
 /* ────────────────────────── color quantization ────────────────────────── */

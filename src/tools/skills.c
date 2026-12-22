@@ -1,17 +1,17 @@
 /*
- * skills.c — Skills system for Hermes C (P179-P188).
+ * skills.c — Skills system for Slermes C (P179-P188).
  * Implements scanning, validation, provenance, sync, bundles,
  * usage tracking, caching, search, curator, and dependencies.
  */
 
-#include "hermes_core_types.h"
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
-#include "hermes_agent.h"
-#include "hermes_skills.h"
-#include "hermes_json.h"
-#include "hermes_yaml.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
+#include "slermes_agent.h"
+#include "slermes_skills.h"
+#include "slermes_json.h"
+#include "slermes_yaml.h"
+#include "slermes_http.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,7 +23,7 @@ static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_u
 #include <errno.h>
 #include <ctype.h>
 #include "port_utils_ports.h"
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* ================================================================
  *  Internal constants
@@ -52,57 +52,57 @@ static int             g_curator_stale_days = SKILL_CURATOR_DEFAULT_STALE_DAYS;
 
 /* PoP: skills_dir @ plugins/platforms/weixin/adapter.py:_skills_dir
  *
- * Exported: skill_mgmt.c carried its own copy of this (hermes_home/.hermes/skills, no Windows
+ * Exported: skill_mgmt.c carried its own copy of this (slermes_home/.slermes/skills, no Windows
  * profile), so skills_list walked 232 skills while skill_view answered "Skill not found" for every
  * one of them. One resolver, or the two halves disagree again. */
-void hermes_skills_dir(char *buf, size_t sz);
-void hermes_skills_dir(char *buf, size_t sz) {
+void slermes_skills_dir(char *buf, size_t sz);
+void slermes_skills_dir(char *buf, size_t sz) {
     struct stat st;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (home && home[0]) {
-        snprintf(buf, sz, "%s/.hermes/skills", home);
+        snprintf(buf, sz, "%s/.slermes/skills", home);
         if (stat(buf, &st) == 0 && S_ISDIR(st.st_mode)) return;
         snprintf(buf, sz, "%s/skills", home);
         if (stat(buf, &st) == 0 && S_ISDIR(st.st_mode)) return;
     }
 
-    /* The Hermes profile keeps its skills at %LOCALAPPDATA%\hermes\skills, and the user profile is
+    /* The Slermes profile keeps its skills at %LOCALAPPDATA%\slermes\skills, and the user profile is
      * not getenv("HOME") on Windows. Standalone (no wrapper) the old code answered /home/<user>/
      * skills -- a directory that does not exist -- so skills_list said 0 while 232 sat on disk. */
 #ifdef _WIN32
     const char *lad = getenv("LOCALAPPDATA");
     if (!lad || !lad[0]) {
-        char hb[HERMES_PATH_MAX];
-        extern void hermes_user_home(char *, size_t);
-        hermes_user_home(hb, sizeof(hb));
-        snprintf(buf, sz, "%s/AppData/Local/hermes/skills", hb);
+        char hb[SLERMES_PATH_MAX];
+        extern void slermes_user_home(char *, size_t);
+        slermes_user_home(hb, sizeof(hb));
+        snprintf(buf, sz, "%s/AppData/Local/slermes/skills", hb);
     } else {
-        snprintf(buf, sz, "%s/hermes/skills", lad);
+        snprintf(buf, sz, "%s/slermes/skills", lad);
     }
     if (stat(buf, &st) == 0 && S_ISDIR(st.st_mode)) return;
 #endif
 
     {
-        char hb[HERMES_PATH_MAX];
-        extern void hermes_user_home(char *, size_t);
-        hermes_user_home(hb, sizeof(hb));
-        snprintf(buf, sz, "%s/.hermes/skills", hb);
+        char hb[SLERMES_PATH_MAX];
+        extern void slermes_user_home(char *, size_t);
+        slermes_user_home(hb, sizeof(hb));
+        snprintf(buf, sz, "%s/.slermes/skills", hb);
         if (stat(buf, &st) == 0 && S_ISDIR(st.st_mode)) return;
         snprintf(buf, sz, "%s/skills", hb);
     }
 }
 
-static void skills_dir(char *buf, size_t sz) { hermes_skills_dir(buf, sz); }
+static void skills_dir(char *buf, size_t sz) { slermes_skills_dir(buf, sz); }
 
 static void skills_bundles_dir(char *buf, size_t sz) {
-    char sd[HERMES_PATH_MAX];
+    char sd[SLERMES_PATH_MAX];
     skills_dir(sd, sizeof(sd));
     snprintf(buf, sz, "%s/%s", sd, SKILL_BUNDLES_SUBDIR);
 }
 
 /* Port of Python plugins/platforms/weixin/adapter.py:_path(). */
 static void skill_path(const char *name, char *buf, size_t sz) {
-    char sd[HERMES_PATH_MAX];
+    char sd[SLERMES_PATH_MAX];
     skills_dir(sd, sizeof(sd));
     snprintf(buf, sz, "%s/%s", sd, name);
 }
@@ -113,10 +113,10 @@ static bool file_exists(const char *path);
  * level down (apple/apple-notes/SKILL.md). The flat assumption made every nested skill invisible:
  * skill_view("apple-notes") answered "Skill not found" while the directory sat there with its body. */
 static bool resolve_skill_dir(const char *name, char *buf, size_t sz) {
-    char sd[HERMES_PATH_MAX];
+    char sd[SLERMES_PATH_MAX];
     skills_dir(sd, sizeof(sd));
 
-    char sk[HERMES_PATH_MAX + 16];
+    char sk[SLERMES_PATH_MAX + 16];
     snprintf(buf, sz, "%s/%s", sd, name);
     snprintf(sk, sizeof(sk), "%s/SKILL.md", buf);
     if (file_exists(sk)) return true;
@@ -127,7 +127,7 @@ static bool resolve_skill_dir(const char *name, char *buf, size_t sz) {
     struct dirent *ent;
     while (!found && (ent = readdir(d)) != NULL) {
         if (ent->d_name[0] == '.' || strcmp(ent->d_name, "..") == 0) continue;
-        char cat[HERMES_PATH_MAX];
+        char cat[SLERMES_PATH_MAX];
         snprintf(cat, sizeof(cat), "%s/%s", sd, ent->d_name);
         struct stat st;
         if (stat(cat, &st) != 0 || !S_ISDIR(st.st_mode)) continue;
@@ -140,25 +140,25 @@ static bool resolve_skill_dir(const char *name, char *buf, size_t sz) {
 }
 
 static void skill_sk_path(const char *name, char *buf, size_t sz) {
-    char dir[HERMES_PATH_MAX];
+    char dir[SLERMES_PATH_MAX];
     if (resolve_skill_dir(name, dir, sizeof(dir)))
         snprintf(buf, sz, "%s/SKILL.md", dir);
     else {
-        char sd[HERMES_PATH_MAX];
+        char sd[SLERMES_PATH_MAX];
         skills_dir(sd, sizeof(sd));
         snprintf(buf, sz, "%s/%s/SKILL.md", sd, name);
     }
 }
 
 static void skill_prov_path(const char *name, char *buf, size_t sz) {
-    char sd[HERMES_PATH_MAX];
+    char sd[SLERMES_PATH_MAX];
     skills_dir(sd, sizeof(sd));
     snprintf(buf, sz, "%s/%s/%s", sd, name, SKILL_PROVENANCE_FILE);
 }
 
 /* Port of Python: bundle_path_for */
 static void bundle_path(const char *bundle, char *buf, size_t sz) {
-    char bd[HERMES_PATH_MAX];
+    char bd[SLERMES_PATH_MAX];
     skills_bundles_dir(bd, sizeof(bd));
     snprintf(buf, sz, "%s/%s.bundle", bd, bundle);
 }
@@ -272,7 +272,7 @@ static void scan_add_skill(skill_list_t *list, const char *name, const char *ful
     snprintf(m->path, sizeof(m->path), "%s", fullpath);
 
     /* Read SKILL.md and extract frontmatter */
-    char skpath[HERMES_PATH_MAX];
+    char skpath[SLERMES_PATH_MAX];
     snprintf(skpath, sizeof(skpath), "%s/SKILL.md", fullpath);
     char *content = read_file(skpath);
     if (content) {
@@ -358,7 +358,7 @@ static void scan_add_skill(skill_list_t *list, const char *name, const char *ful
     }
 
     /* Load provenance file */
-    char provpath[HERMES_PATH_MAX];
+    char provpath[SLERMES_PATH_MAX];
     snprintf(provpath, sizeof(provpath), "%s/%s", fullpath, SKILL_PROVENANCE_FILE);
     char *prov = read_file(provpath);
     if (prov) {
@@ -373,7 +373,7 @@ static void scan_add_skill(skill_list_t *list, const char *name, const char *ful
     }
 
     /* Load usage data */
-    char usage_path[HERMES_PATH_MAX];
+    char usage_path[SLERMES_PATH_MAX];
     snprintf(usage_path, sizeof(usage_path), "%s/.usage", fullpath);
     char *usage = read_file(usage_path);
     if (usage) {
@@ -402,7 +402,7 @@ static void scan_dir_recursive(skill_list_t *list, const char *dir_path) {
             strcmp(entry->d_name, SKILL_BUNDLES_SUBDIR) == 0)
             continue;
 
-        char fullpath[HERMES_PATH_MAX];
+        char fullpath[SLERMES_PATH_MAX];
         snprintf(fullpath, sizeof(fullpath), "%s/%s", dir_path, entry->d_name);
 
         struct stat st;
@@ -410,7 +410,7 @@ static void scan_dir_recursive(skill_list_t *list, const char *dir_path) {
 
         if (S_ISDIR(st.st_mode)) {
             /* Check if this directory has a SKILL.md */
-            char skpath[HERMES_PATH_MAX];
+            char skpath[SLERMES_PATH_MAX];
             snprintf(skpath, sizeof(skpath), "%s/SKILL.md", fullpath);
             if (file_exists(skpath)) {
                 scan_add_skill(list, entry->d_name, fullpath);
@@ -430,7 +430,7 @@ skill_list_t *skills_scan_all(void) {
     skill_list_t *list = (skill_list_t *)calloc(1, sizeof(skill_list_t));
     if (!list) return NULL;
 
-    char sd[HERMES_PATH_MAX];
+    char sd[SLERMES_PATH_MAX];
     skills_dir(sd, sizeof(sd));
 
     if (dir_exists(sd)) {
@@ -461,7 +461,7 @@ static bool is_valid_version(const char *v) {
 bool skill_validate(const char *skill_name, char *error_out, size_t err_sz) {
     if (error_out) error_out[0] = '\0';
 
-    char skpath[HERMES_PATH_MAX];
+    char skpath[SLERMES_PATH_MAX];
     skill_sk_path(skill_name, skpath, sizeof(skpath));
 
     if (!file_exists(skpath)) {
@@ -534,7 +534,7 @@ bool skill_validate_all(void) {
  * ================================================================ */
 
 skill_origin_t skill_get_origin(const char *skill_name) {
-    char prov_path[HERMES_PATH_MAX];
+    char prov_path[SLERMES_PATH_MAX];
     skill_prov_path(skill_name, prov_path, sizeof(prov_path));
 
     char *content = read_file(prov_path);
@@ -552,11 +552,11 @@ skill_origin_t skill_get_origin(const char *skill_name) {
 }
 
 bool skill_set_origin(const char *skill_name, skill_origin_t origin) {
-    char spath[HERMES_PATH_MAX];
+    char spath[SLERMES_PATH_MAX];
     skill_path(skill_name, spath, sizeof(spath));
     ensure_dir(spath);
 
-    char prov_path[HERMES_PATH_MAX];
+    char prov_path[SLERMES_PATH_MAX];
     skill_prov_path(skill_name, prov_path, sizeof(prov_path));
 
     const char *origin_str;
@@ -579,16 +579,16 @@ bool skill_sync_from_hub(const char *hub_url, const char *branch, char *log_out,
         return false;
     }
 
-    char sd[HERMES_PATH_MAX];
+    char sd[SLERMES_PATH_MAX];
     skills_dir(sd, sizeof(sd));
 
     /* Use the hub subdirectory for the clone */
-    char hub_dir[HERMES_PATH_MAX];
+    char hub_dir[SLERMES_PATH_MAX];
     snprintf(hub_dir, sizeof(hub_dir), "%s/.hub", sd);
     ensure_dir(hub_dir);
 
     /* Check if already cloned */
-    char git_dir[HERMES_PATH_MAX];
+    char git_dir[SLERMES_PATH_MAX];
     snprintf(git_dir, sizeof(git_dir), "%s/.git", hub_dir);
 
     FILE *log = NULL;
@@ -666,7 +666,7 @@ bool skill_sync_from_hub(const char *hub_url, const char *branch, char *log_out,
             if (strcmp(entry->d_name, ".git") == 0)
                 continue;
 
-            char src_path[HERMES_PATH_MAX];
+            char src_path[SLERMES_PATH_MAX];
             snprintf(src_path, sizeof(src_path), "%s/%s", hub_dir, entry->d_name);
 
             struct stat st;
@@ -674,12 +674,12 @@ bool skill_sync_from_hub(const char *hub_url, const char *branch, char *log_out,
                 continue;
 
             /* Check for SKILL.md */
-            char sk_src[HERMES_PATH_MAX];
+            char sk_src[SLERMES_PATH_MAX];
             snprintf(sk_src, sizeof(sk_src), "%s/SKILL.md", src_path);
             if (!file_exists(sk_src))
                 continue;
 
-            char dst_path[HERMES_PATH_MAX];
+            char dst_path[SLERMES_PATH_MAX];
             snprintf(dst_path, sizeof(dst_path), "%s/%s", sd, entry->d_name);
 
             if (dir_exists(dst_path)) {
@@ -687,7 +687,7 @@ bool skill_sync_from_hub(const char *hub_url, const char *branch, char *log_out,
                 if (log) fprintf(log, "  Merging: %s (already exists locally)\n", entry->d_name);
                 /* Copy individual files that don't exist locally */
                 /* For now, just copy the SKILL.md if local is older */
-                char sk_dst[HERMES_PATH_MAX];
+                char sk_dst[SLERMES_PATH_MAX];
                 snprintf(sk_dst, sizeof(sk_dst), "%s/SKILL.md", dst_path);
                 time_t src_mtime = file_mtime(sk_src);
                 time_t dst_mtime = file_mtime(sk_dst);
@@ -695,7 +695,7 @@ bool skill_sync_from_hub(const char *hub_url, const char *branch, char *log_out,
                     /* Hub version is newer — overwrite */
                     char *hub_content = read_file(sk_src);
                     if (hub_content) {
-                        char backup[HERMES_PATH_MAX];
+                        char backup[SLERMES_PATH_MAX];
                         snprintf(backup, sizeof(backup), "%s/SKILL.md.local_backup", dst_path);
                         util_rename_replace(sk_dst, backup);
                         write_file(sk_dst, hub_content);
@@ -730,7 +730,7 @@ bool skill_bundle_create(const char *bundle_name, const char *skills_csv) {
     if (!bundle_name || !*bundle_name) return false;
     if (!skills_csv) skills_csv = "";
 
-    char bd[HERMES_PATH_MAX];
+    char bd[SLERMES_PATH_MAX];
     skills_bundles_dir(bd, sizeof(bd));
     ensure_dir(bd);
 
@@ -756,7 +756,7 @@ bool skill_bundle_create(const char *bundle_name, const char *skills_csv) {
     }
     json_set(j, "skills", arr);
 
-    char bp[HERMES_PATH_MAX];
+    char bp[SLERMES_PATH_MAX];
     bundle_path(bundle_name, bp, sizeof(bp));
     char *serialized = json_serialize(j);
     bool ok = write_file(bp, serialized);
@@ -768,7 +768,7 @@ bool skill_bundle_create(const char *bundle_name, const char *skills_csv) {
 /* Port of Python: delete_bundle */
 bool skill_bundle_delete(const char *bundle_name) {
     if (!bundle_name || !*bundle_name) return false;
-    char bp[HERMES_PATH_MAX];
+    char bp[SLERMES_PATH_MAX];
     bundle_path(bundle_name, bp, sizeof(bp));
     return unlink(bp) == 0;
 }
@@ -777,7 +777,7 @@ skill_list_t *skill_bundle_get_skills(const char *bundle_name) {
     skill_list_t *result = (skill_list_t *)calloc(1, sizeof(skill_list_t));
     if (!result) return NULL;
 
-    char bp[HERMES_PATH_MAX];
+    char bp[SLERMES_PATH_MAX];
     bundle_path(bundle_name, bp, sizeof(bp));
 
     char *content = read_file(bp);
@@ -835,11 +835,11 @@ skill_list_t *skill_bundle_get_skills(const char *bundle_name) {
 void skill_record_usage(const char *skill_name) {
     if (!skill_name || !*skill_name) return;
 
-    char spath[HERMES_PATH_MAX];
+    char spath[SLERMES_PATH_MAX];
     skill_path(skill_name, spath, sizeof(spath));
     if (!dir_exists(spath)) return;
 
-    char usage_path[HERMES_PATH_MAX];
+    char usage_path[SLERMES_PATH_MAX];
     snprintf(usage_path, sizeof(usage_path), "%s/.usage", spath);
 
     int count = 0;
@@ -872,9 +872,9 @@ void skill_record_usage(const char *skill_name) {
 }
 
 int skill_get_usage_count(const char *skill_name) {
-    char spath[HERMES_PATH_MAX];
+    char spath[SLERMES_PATH_MAX];
     skill_path(skill_name, spath, sizeof(spath));
-    char usage_path[HERMES_PATH_MAX];
+    char usage_path[SLERMES_PATH_MAX];
     snprintf(usage_path, sizeof(usage_path), "%s/.usage", spath);
 
     char *content = read_file(usage_path);
@@ -892,9 +892,9 @@ int skill_get_usage_count(const char *skill_name) {
 }
 
 time_t skill_get_last_used(const char *skill_name) {
-    char spath[HERMES_PATH_MAX];
+    char spath[SLERMES_PATH_MAX];
     skill_path(skill_name, spath, sizeof(spath));
-    char usage_path[HERMES_PATH_MAX];
+    char usage_path[SLERMES_PATH_MAX];
     snprintf(usage_path, sizeof(usage_path), "%s/.usage", spath);
 
     char *content = read_file(usage_path);
@@ -1029,12 +1029,12 @@ bool skill_cache_preload(const char *skill_name) {
     }
 
     /* Read the skill content */
-    char skpath[HERMES_PATH_MAX];
+    char skpath[SLERMES_PATH_MAX];
     skill_sk_path(skill_name, skpath, sizeof(skpath));
     char *content = read_file(skpath);
     if (!content) {
         /* Try as standalone .md file */
-        char sd[HERMES_PATH_MAX];
+        char sd[SLERMES_PATH_MAX];
         skills_dir(sd, sizeof(sd));
         snprintf(skpath, sizeof(skpath), "%s/%s.md", sd, skill_name);
         content = read_file(skpath);
@@ -1212,7 +1212,7 @@ skill_search_result_t *skill_search(const char *query, const char *tag_filter,
             /* Always read the body: gating this on "metadata already matched" hid every skill that only
              * mentions the term in its text (12 SKILL.md files contain "vault"; two matched by name). */
             {
-                char sk_path[HERMES_PATH_MAX];
+                char sk_path[SLERMES_PATH_MAX];
                 snprintf(sk_path, sizeof(sk_path), "%s/SKILL.md", sk->path);
                 char *body = read_file(sk_path);
                 if (body) {
@@ -1310,7 +1310,7 @@ bool skill_curator_run(char *report_out, size_t report_sz) {
             }
         }
 
-        /* Check version age vs current Hermes version for local skills */
+        /* Check version age vs current Slermes version for local skills */
         if (sk->origin == SKILL_ORIGIN_LOCAL && sk->version[0]) {
             if (report) {
                 fprintf(report, "  [OK]      %s v%s (%.0f days old)\n",
@@ -1611,7 +1611,7 @@ char *skills_scan_handler(const char *args_json, const char *task_id) {
 
     json_node_t *result = json_new_object();
     json_node_t *skills_arr = json_new_array();
-    char sd[HERMES_PATH_MAX];
+    char sd[SLERMES_PATH_MAX];
     skills_dir(sd, sizeof(sd));
     json_set(result, "skills_dir", json_new_string(sd));
     json_set(result, "count", json_new_number((double)list->count));
@@ -1866,7 +1866,7 @@ char *skills_bundle_handler(const char *args_json, const char *task_id) {
         }
     } else {
         /* List all bundles */
-        char bd[HERMES_PATH_MAX];
+        char bd[SLERMES_PATH_MAX];
         skills_bundles_dir(bd, sizeof(bd));
         ensure_dir(bd);
 
@@ -2311,11 +2311,11 @@ char *skills_view_handler(const char *args_json, const char *task_id) {
         return out;
     }
 
-    char skill_dir[HERMES_PATH_MAX];
+    char skill_dir[SLERMES_PATH_MAX];
     skills_dir(skill_dir, sizeof(skill_dir));
 
     /* Check if skill exists with qualified name handling */
-    char target_path[HERMES_PATH_MAX];
+    char target_path[SLERMES_PATH_MAX];
     if (file_path) {
         snprintf(target_path, sizeof(target_path), "%s/%s/%s", skill_dir, name, file_path);
     } else {
@@ -2352,7 +2352,7 @@ char *skills_list_handler(const char *args_json, const char *task_id) {
 
     skill_list_t *list = skills_scan_all();
 
-    char sd[HERMES_PATH_MAX];
+    char sd[SLERMES_PATH_MAX];
     skills_dir(sd, sizeof(sd));
 
     json_node_t *result = json_new_object();
@@ -2474,7 +2474,7 @@ static json_node_t *hub_fetch(const char *url) {
     if (!h) return NULL;
     http_response_t *resp = http_get(h, url,
         "Accept: application/json\r\n"
-        "User-Agent: Hermes-C/1.0");
+        "User-Agent: Slermes-C/1.0");
     if (!resp || resp->status != 200) {
         if (resp) http_response_free(resp);
         http_client_free(h);
@@ -2491,7 +2491,7 @@ static json_node_t *hub_fetch(const char *url) {
 static char *hub_fetch_raw(const char *url) {
     http_client_t *h = http_client_new(BROWSE_SH_TIMEOUT);
     if (!h) return NULL;
-    http_response_t *resp = http_get(h, url, "User-Agent: Hermes-C/1.0");
+    http_response_t *resp = http_get(h, url, "User-Agent: Slermes-C/1.0");
     if (!resp || resp->status != 200) {
         if (resp) http_response_free(resp);
         http_client_free(h);
@@ -2613,15 +2613,15 @@ bool skill_install_from_hub(const char *slug, char *error_out, size_t err_sz) {
         return false;
     }
 
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
 
-    char skills_dir[HERMES_PATH_MAX];
-    snprintf(skills_dir, sizeof(skills_dir), "%s/.hermes/skills/%s", home, name);
+    char skills_dir[SLERMES_PATH_MAX];
+    snprintf(skills_dir, sizeof(skills_dir), "%s/.slermes/skills/%s", home, name);
     ensure_dir(skills_dir);
 
-    char skillmd_path[HERMES_PATH_MAX];
+    char skillmd_path[SLERMES_PATH_MAX];
     snprintf(skillmd_path, sizeof(skillmd_path), "%s/SKILL.md", skills_dir);
     FILE *f = fopen(skillmd_path, "w");
     if (!f) {
@@ -2633,7 +2633,7 @@ bool skill_install_from_hub(const char *slug, char *error_out, size_t err_sz) {
     fclose(f);
     free(content);
 
-    char prov_path[HERMES_PATH_MAX];
+    char prov_path[SLERMES_PATH_MAX];
     snprintf(prov_path, sizeof(prov_path), "%s/.provenance", skills_dir);
     FILE *pf = fopen(prov_path, "w");
     if (pf) { fprintf(pf, "hub\n"); fclose(pf); }
@@ -2702,7 +2702,7 @@ void registry_init_skills(void) {
 
     /* Original backward-compatible skills_list */
     registry_register("skills_list",
-        "List available Hermes skills. Returns array of skill names from the skills directory.",
+        "List available Slermes skills. Returns array of skill names from the skills directory.",
         SCHEMA_LIST, skills_list_handler);
 
     /* L12: Browse.sh skills hub */

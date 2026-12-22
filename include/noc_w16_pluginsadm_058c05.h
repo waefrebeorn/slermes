@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w16_pluginsadm_058c05_dependency_conflict_message @ hermes_cli/plugins_admission.py:DependencyConflict.__init__ */
+/* PoP: w16_pluginsadm_058c05_dependency_conflict_message @ slermes_cli/plugins_admission.py:DependencyConflict.__init__ */
 struct json_t *w16_pluginsadm_058c05_dependency_conflict_message(const struct json_t *cause,
                                                                 const struct json_t *plugin);
 

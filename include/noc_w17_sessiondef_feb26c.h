@@ -1,11 +1,11 @@
 /*
  * noc_w17_sessiondef_feb26c.h — public C API for the faithful C11 port of
- * upstream Hermes gateway/session_deferred_pick.py (gate w17_sessiondef_feb26c).
+ * upstream Slermes gateway/session_deferred_pick.py (gate w17_sessiondef_feb26c).
  */
 #ifndef NOC_W17_SESSIONDEF_FEB26C_H
 #define NOC_W17_SESSIONDEF_FEB26C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

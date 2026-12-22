@@ -1,5 +1,5 @@
 /*
- * onboarding_flow.c — C port of upstream Hermes session_rules/onboarding_flow.py.
+ * onboarding_flow.c — C port of upstream Slermes session_rules/onboarding_flow.py.
  *
  * PoP: w17_onboarding_4983bc_next_beat @ session_rules/onboarding_flow.py:next_beat
  * PoP: w17_onboarding_4983bc_is_active @ session_rules/onboarding_flow.py:is_active
@@ -18,7 +18,7 @@
 #include <string.h>
 
 /* FIXED_ID / OWN_ID come from session_rules/onboarding_first_tasks.py. */
-static const char *const FIXED_ID = "hermes";
+static const char *const FIXED_ID = "slermes";
 static const char *const OWN_ID = "own";
 
 static const char *const BEAT_IDS[] = {

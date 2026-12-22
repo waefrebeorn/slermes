@@ -1191,7 +1191,7 @@ static const char *infer_provider_static(const char *base_url)
     return NULL;
 }
 
-/* hermes_constants.openrouter_variant_base: last-colon partition, suffix in
+/* slermes_constants.openrouter_variant_base: last-colon partition, suffix in
  * {nitro, floor, exacto, online} (case-insensitive), non-empty base. */
 static char *openrouter_variant_base_dup(const char *model)
 {
@@ -1237,7 +1237,7 @@ char *mm_strip_openrouter_routing_variant(const char *model, const char *base_ur
     return base;
 }
 
-/* --- Codex route identity (hermes_cli.route_identity slice) --------------- */
+/* --- Codex route identity (slermes_cli.route_identity slice) --------------- */
 
 /* normalize_route_base_url: canonicalize proven-equivalent URL components;
  * any control/space character, missing scheme/host or bad port returns raw. */
@@ -1295,7 +1295,7 @@ static char *normalize_route_url(const char *base_url)
     return strdup(out);
 }
 
-/* hermes_cli.config_providers._canonical_api_mode: alias spellings map to
+/* slermes_cli.config_providers._canonical_api_mode: alias spellings map to
  * canonical transports; unknown values pass through stripped, case kept. */
 static void canonical_api_mode(const char *value, char *out, size_t cap)
 {

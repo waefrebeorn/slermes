@@ -1,5 +1,5 @@
 /*
- * gateway_commands.c — C home for upstream Hermes acp_adapter/gateway_commands.py.
+ * gateway_commands.c — C home for upstream Slermes acp_adapter/gateway_commands.py.
  *
  * PoP: w15_gatewaycom_6e4e92_deferred_pick_text @ acp_adapter/gateway_commands.py:deferred_pick_text
  * PoP: w15_gatewaycom_6e4e92_refused_pick_text @ acp_adapter/gateway_commands.py:refused_pick_text
@@ -12,7 +12,7 @@
  */
 #include "noc_w15_gatewaycom_6e4e92.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdarg.h>
 #include <stdio.h>

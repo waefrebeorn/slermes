@@ -1,11 +1,11 @@
 /*
- * session_local_route.c — C home for upstream Hermes gateway/session_local_route.py.
+ * session_local_route.c — C home for upstream Slermes gateway/session_local_route.py.
  *
  * PoP: localroute_resolve_launch_route @ gateway/session_local_route.py:resolve_launch_route
  *
  * resolve_launch_route decodes an explicit `-m` launch model using the owning
  * profile's config.  The heavy resolution is delegated upstream to
- * hermes_cli.model_switch.resolve_startup_model_route; this port reproduces
+ * slermes_cli.model_switch.resolve_startup_model_route; this port reproduces
  * that call's control flow for the startup forms it accepts (plain model ids,
  * provider:model and provider/model, plus the no-route guards), then performs
  * the identical result assembly.
@@ -13,7 +13,7 @@
 #include "noc_localroute.h"
 #include "slermes_py_helpers.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -64,7 +64,7 @@ static void lower_ascii(char *s) {
     for (; *s; ++s) *s = (char)tolower((unsigned char)*s);
 }
 
-/* Subset of hermes_cli.providers.normalize_provider used by startup routing:
+/* Subset of slermes_cli.providers.normalize_provider used by startup routing:
  * the OpenAI label is an alias of the openrouter aggregator; everything else
  * falls back to its lowercased id here. */
 static void normalize_provider(const char *name, char *out, size_t n) {
@@ -86,7 +86,7 @@ static int is_aggregator_norm(const char *norm) {
 }
 
 /* Set of provider ids for which `provider:model` is a known qualified form.
- * Mirrors hermes_cli.models._KNOWN_PROVIDER_NAMES (the bare "openai" is
+ * Mirrors slermes_cli.models._KNOWN_PROVIDER_NAMES (the bare "openai" is
  * intentionally absent upstream -- it is an aggregator alias). */
 static const char *const kKnownProviders[] = {
     "aci","actual","actual-computer","actualcomputer","ai-gateway","aigateway",

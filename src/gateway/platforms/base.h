@@ -8,13 +8,13 @@
  * and the BasePlatformAdapter vtable.
  */
 
-#ifndef HERMES_GATEWAY_PLATFORMS_BASE_H
-#define HERMES_GATEWAY_PLATFORMS_BASE_H
+#ifndef SLERMES_GATEWAY_PLATFORMS_BASE_H
+#define SLERMES_GATEWAY_PLATFORMS_BASE_H
 
-#include "hermes_gateway.h"
-#include "hermes_gateway_config.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_gateway.h"
+#include "slermes_gateway_config.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include <stddef.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -457,4 +457,4 @@ gw_send_result_t gw_play_tts(gw_base_platform_adapter_t *adapter,
 }
 #endif
 
-#endif /* HERMES_GATEWAY_PLATFORMS_BASE_H */
+#endif /* SLERMES_GATEWAY_PLATFORMS_BASE_H */

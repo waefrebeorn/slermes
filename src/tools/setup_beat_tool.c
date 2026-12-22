@@ -1,19 +1,19 @@
 /*
- * setup_beat_tool.c — C home for upstream Hermes tools/setup_beat_tool.py.
+ * setup_beat_tool.c — C home for upstream Slermes tools/setup_beat_tool.py.
  *
  * PoP: w8_setupbeatt_cca545_suggest_from @ tools/setup_beat_tool.py:_suggest_from
  * PoP: w8_setupbeatt_cca545_unlisted_suggestions @ tools/setup_beat_tool.py:_unlisted_suggestions
  */
 #include "noc_w8_setupbeatt_cca545.h"
-#include "hermes_json.h"
-#include "hermes_core_types.h"
-#include "hermes_state_db.h"
+#include "slermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_state_db.h"
 #include "onboarding_flow_apply.h"
 #include "onboarding_reminders.h"
 #include "onboarding_task_catalog.h"
 #include "noc_w7_onboardingt_01579d.h"
 #include "registry.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdbool.h>
 #include <time.h>
 #include <ctype.h>
@@ -237,23 +237,23 @@ static json_t *onb_direct_event(const char *beat, const json_t *args) {
     return NULL;
 }
 
-static hermes_state_db_t *onb_open_db(void) {
+static slermes_state_db_t *onb_open_db(void) {
     char home[1024], path[1200];
-    hermes_get_home(home, sizeof home);
+    slermes_get_home(home, sizeof home);
     if (!home[0]) return NULL;
     snprintf(path, sizeof path, "%s/state.db", home);
-    return hermes_state_db_open(path);
+    return slermes_state_db_open(path);
 }
 
 /* records.advance's save: patch the session's model_config with the new record. */
-static bool onb_save_record(hermes_state_db_t *db, const char *session_id, const json_t *record) {
+static bool onb_save_record(slermes_state_db_t *db, const char *session_id, const json_t *record) {
     if (!db || !session_id || !*session_id || !record) return false;
     json_t *patch = json_object();
     json_set(patch, ONB_KEY, json_copy(record));
     char *text = json_serialize(patch);
     json_free(patch);
     if (!text) return false;
-    bool ok = hermes_state_patch_session_model_config(db, session_id, text);
+    bool ok = slermes_state_patch_session_model_config(db, session_id, text);
     free(text);
     return ok;
 }
@@ -267,7 +267,7 @@ char *setup_beat_tool(const char *args_json, const char *session_id) {
                          "build, done.");
     }
 
-    hermes_state_db_t *db = onb_open_db();
+    slermes_state_db_t *db = onb_open_db();
     if (!db) {
         json_free(args);
         return onb_error("could not open the state database");
@@ -275,7 +275,7 @@ char *setup_beat_tool(const char *args_json, const char *session_id) {
 
     json_t *record = NULL;
     if (session_id && *session_id) {
-        char *raw = hermes_state_get_session_model_config_value(db, session_id, ONB_KEY, "null");
+        char *raw = slermes_state_get_session_model_config_value(db, session_id, ONB_KEY, "null");
         if (raw) {
             record = json_parse(raw, NULL);
             free(raw);
@@ -283,7 +283,7 @@ char *setup_beat_tool(const char *args_json, const char *session_id) {
     }
     if (!record || record->type != JSON_OBJECT) {
         json_free(record);
-        hermes_state_db_close(db);
+        slermes_state_db_close(db);
         json_free(args);
         return onb_error("Onboarding is not running in this chat.");
     }
@@ -299,7 +299,7 @@ char *setup_beat_tool(const char *args_json, const char *session_id) {
         if (!applied) {
             json_free(seam);
             json_free(record);
-            hermes_state_db_close(db);
+            slermes_state_db_close(db);
             json_free(args);
             return onb_error("could not apply the onboarding event");
         }
@@ -319,7 +319,7 @@ char *setup_beat_tool(const char *args_json, const char *session_id) {
         json_free(applied);
         json_free(seam);
         json_free(record);
-        hermes_state_db_close(db);
+        slermes_state_db_close(db);
         json_free(args);
         return ser;
     }
@@ -331,7 +331,7 @@ char *setup_beat_tool(const char *args_json, const char *session_id) {
         if (!active) {
             json_free(seam);
             json_free(record);
-            hermes_state_db_close(db);
+            slermes_state_db_close(db);
             json_free(args);
             return onb_error("Onboarding is over in this chat; it is a normal chat now.");
         }
@@ -352,7 +352,7 @@ char *setup_beat_tool(const char *args_json, const char *session_id) {
         json_free(out);
         json_free(seam);
         json_free(record);
-        hermes_state_db_close(db);
+        slermes_state_db_close(db);
         json_free(args);
         return ser;
     }
@@ -360,9 +360,9 @@ char *setup_beat_tool(const char *args_json, const char *session_id) {
     /* Everything else is a card, and cards need the desktop. */
     json_free(seam);
     json_free(record);
-    hermes_state_db_close(db);
+    slermes_state_db_close(db);
     json_free(args);
-    return onb_error("setup_beat cards show only in the Hermes desktop app.");
+    return onb_error("setup_beat cards show only in the Slermes desktop app.");
 }
 
 /* The registry dispatch has no session, so this wrapper passes the task id the agent loop knows. */

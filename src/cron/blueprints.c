@@ -5,7 +5,7 @@
  * A blueprint is an ordinary skill that declares an automation schedule.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "slermes_home.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,7 +16,7 @@
 
 #include <unistd.h>
 #include <sys/stat.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #define BP_MAX_NAME 128
 #define BP_MAX_SCHED 64
@@ -53,7 +53,7 @@ int cli_tools_blueprints__split_frontmatter(
     memcpy(frontmatter_out, after_open, len);
     frontmatter_out[len] = '\0';
 
-    hermes_log(LOG_DEBUG, "blueprints", "split_frontmatter: %zu chars", len);
+    slermes_log(LOG_DEBUG, "blueprints", "split_frontmatter: %zu chars", len);
     return 0;
 }
 
@@ -96,7 +96,7 @@ int cli_tools_blueprints_parse_blueprint(
         name_out[0] = '\0';
     }
 
-    /* Extract schedule from metadata.hermes.blueprint.schedule */
+    /* Extract schedule from metadata.slermes.blueprint.schedule */
     const char *sched_line = strstr(fm, "schedule:");
     if (sched_line) {
         sched_line += 9;
@@ -148,7 +148,7 @@ int cli_tools_blueprints_parse_blueprint(
         *no_agent_out = 1;
     }
 
-    hermes_log(LOG_DEBUG, "blueprints", "parse_blueprint: name=%s schedule=%s",
+    slermes_log(LOG_DEBUG, "blueprints", "parse_blueprint: name=%s schedule=%s",
                name_out, schedule_out);
     return 0;
 }
@@ -175,7 +175,7 @@ int cli_tools_blueprints_blueprint_spec_for_installed(
         /* Try category subdirectory */
         snprintf(path, sizeof(path), "%s/*/%s/SKILL.md", skills_dir, skill_name);
         /* For the port, we just report not found */
-        hermes_log(LOG_DEBUG, "blueprints", "spec_for_installed: %s not found", skill_name);
+        slermes_log(LOG_DEBUG, "blueprints", "spec_for_installed: %s not found", skill_name);
         return -1;
     }
 
@@ -192,7 +192,7 @@ int cli_tools_blueprints_blueprint_spec_for_installed(
 
     if (schedule_out[0]) {
         *found_out = 1;
-        hermes_log(LOG_INFO, "blueprints", "Found blueprint: %s schedule=%s",
+        slermes_log(LOG_INFO, "blueprints", "Found blueprint: %s schedule=%s",
                    skill_name, schedule_out);
     }
 
@@ -222,7 +222,7 @@ int cli_tools_blueprints_blueprint_to_job_spec(
         snprintf(job_deliver_out, deliver_size, "%s", deliver ? deliver : "origin");
     }
 
-    hermes_log(LOG_DEBUG, "blueprints", "blueprint_to_job: %s schedule=%s",
+    slermes_log(LOG_DEBUG, "blueprints", "blueprint_to_job: %s schedule=%s",
                skill_name, schedule);
     return 0;
 }
@@ -257,7 +257,7 @@ int cli_tools_blueprints_create_blueprint_job(
         fields++;
     }
     if (fields != 5) {
-        hermes_log(LOG_WARNING, "blueprints",
+        slermes_log(LOG_WARNING, "blueprints",
                    "create_job: schedule '%s' is not a 5-field crontab expression", schedule);
     }
 
@@ -287,10 +287,10 @@ int cli_tools_blueprints_create_blueprint_job(
             job_id_out, skill_name, schedule, deliver ? deliver : "origin",
             no_agent, esc);
         fclose(f);
-        hermes_log(LOG_INFO, "blueprints", "create_job: wrote %s (%s schedule=%s)",
+        slermes_log(LOG_INFO, "blueprints", "create_job: wrote %s (%s schedule=%s)",
                    path, job_id_out, schedule);
     } else {
-        hermes_log(LOG_ERROR, "blueprints", "create_job: cannot write %s", path);
+        slermes_log(LOG_ERROR, "blueprints", "create_job: cannot write %s", path);
         free(esc);
         free(uuid);
         return -1;
@@ -466,7 +466,7 @@ int cli_tools_blueprints_export_blueprint(
         "version: 1.0.0\n"
         "license: MIT\n"
         "metadata:\n"
-        "  hermes:\n"
+        "  slermes:\n"
         "    tags: [blueprint, automation]\n"
         "    blueprint:\n"
         "      schedule: %s\n",
@@ -488,7 +488,7 @@ int cli_tools_blueprints_export_blueprint(
         strncat(skill_md_out + pos, body, md_size - pos - 1);
     }
 
-    hermes_log(LOG_INFO, "blueprints", "export_blueprint: %s (%zu chars)", name, strlen(skill_md_out));
+    slermes_log(LOG_INFO, "blueprints", "export_blueprint: %s (%zu chars)", name, strlen(skill_md_out));
     return 0;
 }
 

@@ -2,7 +2,7 @@
 #ifndef SLERMES_SUBAGENT_WORKTREE_H
 #define SLERMES_SUBAGENT_WORKTREE_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <time.h>
 
 #ifdef __cplusplus

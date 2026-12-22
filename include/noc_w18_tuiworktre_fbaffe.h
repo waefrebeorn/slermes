@@ -1,15 +1,15 @@
 #ifndef NOC_W18_TUIWORKTRE_FBAAFE_H
 #define NOC_W18_TUIWORKTRE_FBAAFE_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* C port of hermes_cli/tui_worktree_resume.py path/record decision logic.
- * PoP: w18_tuiworktre_fbaffe_key @ hermes_cli/tui_worktree_resume.py:_key
- * PoP: w18_tuiworktre_fbaffe_recorded @ hermes_cli/tui_worktree_resume.py:_recorded_tree_for
+/* C port of slermes_cli/tui_worktree_resume.py path/record decision logic.
+ * PoP: w18_tuiworktre_fbaffe_key @ slermes_cli/tui_worktree_resume.py:_key
+ * PoP: w18_tuiworktre_fbaffe_recorded @ slermes_cli/tui_worktree_resume.py:_recorded_tree_for
  */
 
 /* -> os.path.normcase(os.path.realpath(str(path))) as a JSON string. */

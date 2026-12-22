@@ -1,4 +1,4 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 /*
  * pairing.c — DM pairing system (faithful C11 port of gateway/pairing.py).
@@ -7,9 +7,9 @@
 
 #include "pairing.h"
 #include "pairing_util.h"
-#include "hermes_gateway_pairing.h"
+#include "slermes_gateway_pairing.h"
 #include "crypto.h"
-#include "hermes_encode.h"
+#include "slermes_encode.h"
 /* forward-declare the existing whatsapp normalizer (defined in gateway/helpers.c) */
 extern char *normalize_whatsapp_identifier(const char *value);
 #include <stdlib.h>
@@ -200,7 +200,7 @@ static char *path_for(pairing_store_t *st, const char *name) {
     return p;
 }
 
-/* PoP: load_json @ hermes_cli/status.py:_load_json */
+/* PoP: load_json @ slermes_cli/status.py:_load_json */
 static pj_val_t *load_json(pairing_store_t *st, const char *name) {
     char *path = path_for(st, name);
     FILE *f = fopen(path, "rb");
@@ -878,7 +878,7 @@ static void migrate_split_pairing_dirs(pairing_store_t *st) {
      * Alternate is the one that isn't active. */
     char home[4096];
     const char *hh = getenv("SLERMES_HOME");
-    if (!hh) hh = getenv("HERMES_HOME");
+    if (!hh) hh = getenv("SLERMES_HOME");
     if (!hh) return;
     snprintf(home, sizeof(home), "%s", hh);
     char old_dir[4200], new_dir[4200];
@@ -1000,7 +1000,7 @@ static char *pairing_purge_allowlist_entries(const char *entries_csv,
     return out;
 }
 
-#ifdef HERMES_GATEWAY_RUNNING
+#ifdef SLERMES_GATEWAY_RUNNING
 /* filled in by gateway/link layer when a runner is active */
 extern void **gateway_adapters_iter(int *out_count);
 #endif
@@ -1009,7 +1009,7 @@ static void iter_live_gateway_adapters(const char *platform,
                                                void (*fn)(void *adapter, const char *platform),
                                                void *ctx) {
     (void)ctx; (void)fn; (void)platform;
-#ifdef HERMES_GATEWAY_RUNNING
+#ifdef SLERMES_GATEWAY_RUNNING
     int n = 0; void **adapters = gateway_adapters_iter(&n);
     for (int i = 0; i < n; i++) fn(adapters[i], platform);
 #endif
@@ -1029,7 +1029,7 @@ static const char *pairing_adapter_platform_name(void *adapter) {
 /* PoP: sync_live_adapter_allowlist_remove @ gateway/pairing.py:_sync_live_adapter_allowlist_remove */
 static void sync_live_adapter_allowlist_remove(const char *platform, const char *user_id) {
     (void)platform; (void)user_id;
-#ifdef HERMES_GATEWAY_RUNNING
+#ifdef SLERMES_GATEWAY_RUNNING
     /* Mirror into adapter._allow_from snapshot (best-effort). When the gateway
      * isn't linked, the env-var path already handled by _sync_allowlist_remove
      * keeps the authz union authoritative. */

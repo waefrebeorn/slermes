@@ -11,7 +11,7 @@
  * process; only the deterministic CDP URL classification (no I/O) and the
  * scheme literal are ported. The caller passes the raw URL string.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* URL string -> the exact result of _is_default_local_cdp(urlparse(url)).
  * Invalid ports (ValueError in .port) yield 0. */

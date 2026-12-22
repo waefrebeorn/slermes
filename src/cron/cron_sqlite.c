@@ -1,5 +1,5 @@
 /*
- * cron_sqlite.c — P169: SQLite job store for Hermes C cron.
+ * cron_sqlite.c — P169: SQLite job store for Slermes C cron.
  *
  * Persistent job definitions using embedded libdb pattern.
  * Replaces in-memory job list in scheduler.c.
@@ -8,11 +8,11 @@
 
 /* PoP: cron SQLite storage (port of cron/scheduler) */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "path.h"
-#include "hermes_cron.h"
-#include "hermes_skills.h"
-#include "hermes_json.h"
+#include "slermes_cron.h"
+#include "slermes_skills.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

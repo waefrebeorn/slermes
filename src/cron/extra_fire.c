@@ -1,5 +1,5 @@
 /*
- * extra_fire.c — real C11 port of upstream Hermes cron/extra_fire.py.
+ * extra_fire.c — real C11 port of upstream Slermes cron/extra_fire.py.
  *
  * PoP: extrafire_queued @ cron/extra_fire.py:queued
  * PoP: extrafire_restore_target @ cron/extra_fire.py:restore_target

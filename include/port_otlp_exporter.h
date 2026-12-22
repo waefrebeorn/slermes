@@ -36,7 +36,7 @@ bool otlp_exporter_is_enabled(const char *config_json);
  * through the redaction layer and capped at 500 chars. malloc'd JSON string. */
 char *otlp_exporter_span_attrs(const char *event_json);
 
-/* Internal: redact_for_export — hermes_redact_force + regex passes. */
+/* Internal: redact_for_export — slermes_redact_force + regex passes. */
 char *otlp_exporter_redact_for_export(const char *text);
 
 /* ── OTel SDK seam (C has no OTel runtime; these mirror Python's lazy-import

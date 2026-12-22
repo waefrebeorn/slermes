@@ -1,5 +1,5 @@
 /*
- * base.c - C11 port of upstream Hermes tools/environments/base.py
+ * base.c - C11 port of upstream Slermes tools/environments/base.py
  * (gates w30_base_0c99d4_p1, w30_base_0c99d4_p2).
  *
  * PoP: w30_base_0c99d4_sandbox_dir            @ tools/environments/base.py:get_sandbox_dir
@@ -550,7 +550,7 @@ json_t *w30_base_0c99d4_sandbox_dir(const json_t *in) {
         root = posix_norm(custom);
         append = 0;
     } else {
-        const char *hh = env ? jstr_or(env, "HERMES_HOME", "") : "";
+        const char *hh = env ? jstr_or(env, "SLERMES_HOME", "") : "";
         char *stripped = s_strip(hh ? hh : "");
         int blank = (!stripped || !stripped[0]);
         free(stripped);
@@ -558,12 +558,12 @@ json_t *w30_base_0c99d4_sandbox_dir(const json_t *in) {
             root = posix_norm(hh);
         } else {
             const char *la = env ? jstr_or(env, "LOCALAPPDATA", "") : "";
-            const char *suffix = env ? jstr_or(env, "HERMES_DATA_DIR_SUFFIX", "") : "";
+            const char *suffix = env ? jstr_or(env, "SLERMES_DATA_DIR_SUFFIX", "") : "";
             char *ls = s_strip(la ? la : "");
             sb b;
             sb_init(&b);
             sb_add(&b, (ls && ls[0]) ? ls : ".");   /* Path.home() is a host seam */
-            sb_add(&b, "/hermes");
+            sb_add(&b, "/slermes");
             sb_add(&b, suffix ? suffix : "");
             free(ls);
             root = posix_norm(sb_take(&b));
@@ -752,28 +752,28 @@ json_t *w30_base_0c99d4_init_paths(const json_t *in) {
     sb b;
     sb_init(&b);
     sb_add(&b, root ? root : "/");
-    sb_add(&b, "/hermes-snap-");
+    sb_add(&b, "/slermes-snap-");
     sb_add(&b, sid);
     sb_add(&b, ".sh");
     json_set(out, "snapshot_path", json_string(sb_take(&b)));
     sb_init(&b);
     sb_add(&b, root ? root : "/");
-    sb_add(&b, "/hermes-cwd-");
+    sb_add(&b, "/slermes-cwd-");
     sb_add(&b, sid);
     sb_add(&b, ".txt");
     json_set(out, "cwd_file", json_string(sb_take(&b)));
     sb_init(&b);
-    sb_add(&b, "__HERMES_CWD_");
+    sb_add(&b, "__SLERMES_CWD_");
     sb_add(&b, sid);
     sb_add(&b, "__");
     json_set(out, "cwd_marker", json_string(sb_take(&b)));
     sb_init(&b);
-    sb_add(&b, "__HERMES_PIPE_");
+    sb_add(&b, "__SLERMES_PIPE_");
     sb_add(&b, sid);
     sb_add(&b, "__");
     json_set(out, "pipe_marker", json_string(sb_take(&b)));
     sb_init(&b);
-    sb_add(&b, "__HERMES_CWDFB_");
+    sb_add(&b, "__SLERMES_CWDFB_");
     sb_add(&b, sid);
     sb_add(&b, "__");
     json_set(out, "cwd_fallback_marker", json_string(sb_take(&b)));
@@ -782,14 +782,14 @@ json_t *w30_base_0c99d4_init_paths(const json_t *in) {
 }
 
 /* _cwd_marker -- terminal_backends/environment_session_env.py (upstream
- * tools/environments/base.py): f"__HERMES_CWD_{session_id}__". The same text is built inline
+ * tools/environments/base.py): f"__SLERMES_CWD_{session_id}__". The same text is built inline
  * by w30_base_0c99d4_session_markers below; this is the single-value entry the gate calls. */
 char *_cwd_marker(const char *session_id) {
     const char *sid = session_id ? session_id : "";
     size_t n = strlen(sid);
-    char *out = (char *)malloc(n + 15);   /* "__HERMES_CWD_" + sid + "__" + NUL */
+    char *out = (char *)malloc(n + 15);   /* "__SLERMES_CWD_" + sid + "__" + NUL */
     if (!out) return NULL;
-    memcpy(out, "__HERMES_CWD_", 13);
+    memcpy(out, "__SLERMES_CWD_", 13);
     memcpy(out + 13, sid, n);
     memcpy(out + 13 + n, "__", 3);
     return out;
@@ -800,13 +800,13 @@ json_t *w30_base_0c99d4_session_markers(const json_t *in) {
     json_t *out = json_object();
     sb b;
     sb_init(&b);
-    sb_add(&b, "__HERMES_CWD_"); sb_add(&b, sid); sb_add(&b, "__");
+    sb_add(&b, "__SLERMES_CWD_"); sb_add(&b, sid); sb_add(&b, "__");
     json_set(out, "cwd", json_string(sb_take(&b)));
     sb_init(&b);
-    sb_add(&b, "__HERMES_CWDFB_"); sb_add(&b, sid); sb_add(&b, "__");
+    sb_add(&b, "__SLERMES_CWDFB_"); sb_add(&b, sid); sb_add(&b, "__");
     json_set(out, "cwd_fallback", json_string(sb_take(&b)));
     sb_init(&b);
-    sb_add(&b, "__HERMES_PIPE_"); sb_add(&b, sid); sb_add(&b, "__");
+    sb_add(&b, "__SLERMES_PIPE_"); sb_add(&b, sid); sb_add(&b, "__");
     json_set(out, "pipe", json_string(sb_take(&b)));
     return out;
 }
@@ -997,11 +997,11 @@ json_t *w30_base_0c99d4_stdin_heredoc(const json_t *in) {
     sb_init(&b);
     sb_add(&b, "{\n");
     sb_add(&b, command);
-    sb_add(&b, "\n} << 'HERMES_STDIN_");
+    sb_add(&b, "\n} << 'SLERMES_STDIN_");
     sb_add(&b, token);
     sb_add(&b, "' < <(IFS= read -r -d '' s || :; printf '%s' \"${s%?}\")\n");
     sb_add(&b, data);
-    sb_add(&b, "\nHERMES_STDIN_");
+    sb_add(&b, "\nSLERMES_STDIN_");
     sb_add(&b, token);
     o = sb_take(&b);
     {
@@ -1017,7 +1017,7 @@ json_t *w30_base_0c99d4_staged_stdin_path(const json_t *in) {
     char *o;
     sb_init(&b);
     sb_add(&b, root ? root : "/");
-    sb_add(&b, "/.hermes-stdin-");
+    sb_add(&b, "/.slermes-stdin-");
     sb_add(&b, jstr_or(in, "token", ""));
     o = sb_take(&b);
     free(root);
@@ -1084,11 +1084,11 @@ static char *dump_text(const char *tmp_path, const json_t *names) {
     char **kept = NULL;
     size_t nk = 0, cap = 0, i, j;
     sb_init(&b);
-    sb_add(&b, "{ ( unset ${!HERMES_SESSION_*} ${!HERMES_CRON_AUTO_DELIVER_*} "
-               "AI_AGENT HERMES_AGENT "
-               "HERMES_DELEGATED_CHILD_CONTEXT HERMES_CRON_SESSION "
-               "${!HERMES_RPC_*} HERMES_KERNEL_DIR "
-               "HERMES_UI_SESSION_ID");
+    sb_add(&b, "{ ( unset ${!SLERMES_SESSION_*} ${!SLERMES_CRON_AUTO_DELIVER_*} "
+               "AI_AGENT SLERMES_AGENT "
+               "SLERMES_DELEGATED_CHILD_CONTEXT SLERMES_CRON_SESSION "
+               "${!SLERMES_RPC_*} SLERMES_KERNEL_DIR "
+               "SLERMES_UI_SESSION_ID");
     if (names && names->type == JSON_ARRAY) {
         size_t k, n = json_len(names);
         for (k = 0; k < n; k++) {
@@ -1146,12 +1146,12 @@ static char *cd_with_fallback(const char *quoted_cwd, const char *marker) {
     }
     sb_add(&b, "builtin cd -- ");
     sb_add(&b, quoted_cwd);
-    sb_add(&b, " 2>/dev/null || { __hermes_d=");
+    sb_add(&b, " 2>/dev/null || { __slermes_d=");
     sb_add(&b, quoted_cwd);
-    sb_add(&b, "\nwhile [ -n \"$__hermes_d\" ] && ! builtin cd -- \"$__hermes_d\" 2>/dev/null; do\n"
-               "  case $__hermes_d in /*/*|[!/]*/*) __hermes_d=${__hermes_d%/*};; /?*) __hermes_d=/;; *) __hermes_d=;; esac\n"
+    sb_add(&b, "\nwhile [ -n \"$__slermes_d\" ] && ! builtin cd -- \"$__slermes_d\" 2>/dev/null; do\n"
+               "  case $__slermes_d in /*/*|[!/]*/*) __slermes_d=${__slermes_d%/*};; /?*) __slermes_d=/;; *) __slermes_d=;; esac\n"
                "done\n"
-               "[ -n \"$__hermes_d\" ] || builtin cd -- \"$HOME\" 2>/dev/null || builtin cd / || exit 126\n");
+               "[ -n \"$__slermes_d\" ] || builtin cd -- \"$HOME\" 2>/dev/null || builtin cd / || exit 126\n");
     sb_add(&b, "printf '\\n");
     sb_add(&b, marker);
     sb_add(&b, "%s");
@@ -1165,7 +1165,7 @@ static char *eval_capturing(const char *escaped) {
     sb_init(&b);
     sb_add(&b, "eval '");
     sb_add(&b, escaped);
-    sb_add(&b, "\n\n__hermes_rc=$? __hermes_ps=(\"${PIPESTATUS[@]}\"); (exit $__hermes_rc) && :'");
+    sb_add(&b, "\n\n__slermes_rc=$? __slermes_ps=(\"${PIPESTATUS[@]}\"); (exit $__slermes_rc) && :'");
     return sb_take(&b);
 }
 
@@ -1187,7 +1187,7 @@ static char *pipe_marker_printf(const char *marker) {
     sb_add(&b, marker);
     sb_add(&b, "%s");
     sb_add(&b, marker);
-    sb_add(&b, "\\n' \"${__hermes_ps[*]-}\"");
+    sb_add(&b, "\\n' \"${__slermes_ps[*]-}\"");
     return sb_take(&b);
 }
 
@@ -1276,14 +1276,14 @@ json_t *w30_base_0c99d4_wrap_command(const json_t *in) {
         sb b;
         if (!name) continue;
         sb_init(&b);
-        sb_add(&b, "_HERMES_RUNTIME_PASSTHROUGH_");
+        sb_add(&b, "_SLERMES_RUNTIME_PASSTHROUGH_");
         sb_add(&b, name);
         sb_add(&b, "_PRESENT=${");
         sb_add(&b, name);
         sb_add(&b, "+x}");
         pv_push(&P, sb_take(&b));
         sb_init(&b);
-        sb_add(&b, "_HERMES_RUNTIME_PASSTHROUGH_");
+        sb_add(&b, "_SLERMES_RUNTIME_PASSTHROUGH_");
         sb_add(&b, name);
         sb_add(&b, "_VALUE=${");
         sb_add(&b, name);
@@ -1295,13 +1295,13 @@ json_t *w30_base_0c99d4_wrap_command(const json_t *in) {
     if (ready && nseeds > 0) {
         sb b;
         sb_init(&b);
-        sb_add(&b, "for __hermes_s in ");
+        sb_add(&b, "for __slermes_s in ");
         sb_add(&b, quoted_snap ? quoted_snap : "");
         for (i = 0; i < nseeds; i++) {
             sb_addc(&b, ' ');
             sb_add(&b, seeds[i]);
         }
-        sb_add(&b, "; do if [ -f \"$__hermes_s\" ]; then source \"$__hermes_s\" >/dev/null 2>&1 || true; break; fi; done");
+        sb_add(&b, "; do if [ -f \"$__slermes_s\" ]; then source \"$__slermes_s\" >/dev/null 2>&1 || true; break; fi; done");
         pv_push(&P, sb_take(&b));
     } else if (ready) {
         sb b;
@@ -1318,26 +1318,26 @@ json_t *w30_base_0c99d4_wrap_command(const json_t *in) {
         sb b;
         if (!name) continue;
         sb_init(&b);
-        sb_add(&b, "if [ \"$_HERMES_RUNTIME_PASSTHROUGH_");
+        sb_add(&b, "if [ \"$_SLERMES_RUNTIME_PASSTHROUGH_");
         sb_add(&b, name);
         sb_add(&b, "_PRESENT\" = x ]; then export ");
         sb_add(&b, name);
-        sb_add(&b, "=\"$_HERMES_RUNTIME_PASSTHROUGH_");
+        sb_add(&b, "=\"$_SLERMES_RUNTIME_PASSTHROUGH_");
         sb_add(&b, name);
         sb_add(&b, "_VALUE\"; else unset ");
         sb_add(&b, name);
         sb_add(&b, "; fi");
         pv_push(&P, sb_take(&b));
         sb_init(&b);
-        sb_add(&b, "unset _HERMES_RUNTIME_PASSTHROUGH_");
+        sb_add(&b, "unset _SLERMES_RUNTIME_PASSTHROUGH_");
         sb_add(&b, name);
-        sb_add(&b, "_PRESENT _HERMES_RUNTIME_PASSTHROUGH_");
+        sb_add(&b, "_PRESENT _SLERMES_RUNTIME_PASSTHROUGH_");
         sb_add(&b, name);
         sb_add(&b, "_VALUE");
         pv_push(&P, sb_take(&b));
     }
 
-    pv_push(&P, xdup("export AI_AGENT=\"${AI_AGENT:-slermes-agent}\" HERMES_AGENT=\"${HERMES_AGENT:-true}\""));
+    pv_push(&P, xdup("export AI_AGENT=\"${AI_AGENT:-slermes-agent}\" SLERMES_AGENT=\"${SLERMES_AGENT:-true}\""));
     pv_push(&P, xdup("export GIT_PAGER=\"${GIT_PAGER:-cat}\" PAGER=\"${PAGER:-cat}\""));
 
     pv_push(&P, cd_with_fallback(quoted_cwd ? quoted_cwd : "", fb_marker));
@@ -1356,27 +1356,27 @@ json_t *w30_base_0c99d4_wrap_command(const json_t *in) {
         sb_add(&b, "'");
         pv_push(&P, sb_take(&b));
     }
-    pv_push(&P, xdup("__hermes_ec=$?"));
+    pv_push(&P, xdup("__slermes_ec=$?"));
     pv_push(&P, xdup("umask 077"));
 
     if (ready && persist) {
         sb b;
         char *dump;
         sb_init(&b);
-        sb_add(&b, "__hermes_snap_tmp=$(mktemp ");
+        sb_add(&b, "__slermes_snap_tmp=$(mktemp ");
         sb_add(&b, quoted_tmpl ? quoted_tmpl : "");
         sb_add(&b, ") && { ");
-        dump = dump_text("\"$__hermes_snap_tmp\"", names);
+        dump = dump_text("\"$__slermes_snap_tmp\"", names);
         sb_add(&b, dump ? dump : "");
-        sb_add(&b, " && mv -f \"$__hermes_snap_tmp\" ");
+        sb_add(&b, " && mv -f \"$__slermes_snap_tmp\" ");
         sb_add(&b, quoted_snap ? quoted_snap : "");
-        sb_add(&b, "; } 2>/dev/null || rm -f \"$__hermes_snap_tmp\" 2>/dev/null || true");
+        sb_add(&b, "; } 2>/dev/null || rm -f \"$__slermes_snap_tmp\" 2>/dev/null || true");
         pv_push(&P, sb_take(&b));
         free(dump);
     }
     if (capture) pv_push(&P, pipe_marker_printf(pipe_marker));
     pv_push(&P, cwd_marker_printf(cwd_marker));
-    pv_push(&P, xdup("exit $__hermes_ec"));
+    pv_push(&P, xdup("exit $__slermes_ec"));
 
     script = pv_join(&P);
     for (i = 0; i < nseeds; i++) free(seeds[i]);
@@ -1418,20 +1418,20 @@ json_t *w30_base_0c99d4_bootstrap_script(const json_t *in) {
     quoted_tmpl = sh_quote(tmpl ? tmpl : "");
 
     sb_init(&b);
-    sb_add(&b, "umask 077\n__hermes_snap_tmp=$(mktemp ");
+    sb_add(&b, "umask 077\n__slermes_snap_tmp=$(mktemp ");
     sb_add(&b, quoted_tmpl ? quoted_tmpl : "");
     sb_add(&b, ") || exit 1\n");
-    dump = dump_text("\"$__hermes_snap_tmp\"", names);
+    dump = dump_text("\"$__slermes_snap_tmp\"", names);
     sb_add(&b, dump ? dump : "");
-    sb_add(&b, "\n__hermes_fns=$(declare -F | awk '{print $3}' | grep -vE '^_[^_]') || true\n");
-    sb_add(&b, "[ -n \"$__hermes_fns\" ] && declare -f $__hermes_fns >> \"$__hermes_snap_tmp\" 2>/dev/null || true\n");
-    sb_add(&b, "alias -p >> \"$__hermes_snap_tmp\"\n");
-    sb_add(&b, "echo 'shopt -s expand_aliases' >> \"$__hermes_snap_tmp\"\n");
-    sb_add(&b, "echo 'set +e' >> \"$__hermes_snap_tmp\"\n");
-    sb_add(&b, "echo 'set +u' >> \"$__hermes_snap_tmp\"\n");
-    sb_add(&b, "mv -f \"$__hermes_snap_tmp\" ");
+    sb_add(&b, "\n__slermes_fns=$(declare -F | awk '{print $3}' | grep -vE '^_[^_]') || true\n");
+    sb_add(&b, "[ -n \"$__slermes_fns\" ] && declare -f $__slermes_fns >> \"$__slermes_snap_tmp\" 2>/dev/null || true\n");
+    sb_add(&b, "alias -p >> \"$__slermes_snap_tmp\"\n");
+    sb_add(&b, "echo 'shopt -s expand_aliases' >> \"$__slermes_snap_tmp\"\n");
+    sb_add(&b, "echo 'set +e' >> \"$__slermes_snap_tmp\"\n");
+    sb_add(&b, "echo 'set +u' >> \"$__slermes_snap_tmp\"\n");
+    sb_add(&b, "mv -f \"$__slermes_snap_tmp\" ");
     sb_add(&b, quoted_snap ? quoted_snap : "");
-    sb_add(&b, " || rm -f \"$__hermes_snap_tmp\"\n");
+    sb_add(&b, " || rm -f \"$__slermes_snap_tmp\"\n");
     sb_add(&b, "builtin cd -- ");
     sb_add(&b, quoted_cwd ? quoted_cwd : "");
     sb_add(&b, " 2>/dev/null || true\n");

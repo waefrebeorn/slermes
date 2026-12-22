@@ -1,7 +1,7 @@
 #ifndef NOC_W7_APPROVALWMI_9D4DD1_H
 #define NOC_W7_APPROVALWMI_9D4DD1_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stddef.h>
 
 #ifdef __cplusplus

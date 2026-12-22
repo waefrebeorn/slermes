@@ -1,5 +1,5 @@
 /*
- * cache_bounds.c — C home for upstream Hermes agent/cache_bounds.py.
+ * cache_bounds.c — C home for upstream Slermes agent/cache_bounds.py.
  *
  * PoP: w6_cachebounds_876475_drop_expired @ agent/cache_bounds.py:drop_expired
  * PoP: w6_cachebounds_876475_evict_oldest @ agent/cache_bounds.py:evict_oldest
@@ -12,7 +12,7 @@
  * deterministic.
  */
 #include "noc_w6_cachebounds_876475.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

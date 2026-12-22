@@ -7,7 +7,7 @@ extern "C" {
 
 struct json_t;
 
-/* PoP: w9_maindesktop_b77781_macos_signing_downgrade_error @ hermes_cli/main_desktop.py:_macos_signing_downgrade_error
+/* PoP: w9_maindesktop_b77781_macos_signing_downgrade_error @ slermes_cli/main_desktop.py:_macos_signing_downgrade_error
  * installed/rebuilt are {team, identifier, verified} objects; rebuilt == NULL
  * means Python None. Returns a JSON string with the refusal reason, or JSON
  * null when the swap is allowed. */

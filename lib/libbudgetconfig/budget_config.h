@@ -1,5 +1,5 @@
-#ifndef HERMES_BUDGET_CONFIG_H
-#define HERMES_BUDGET_CONFIG_H
+#ifndef SLERMES_BUDGET_CONFIG_H
+#define SLERMES_BUDGET_CONFIG_H
 
 /*
  * budget_config.h — Configurable budget constants for tool result persistence.
@@ -62,4 +62,4 @@ const budget_config_t *budget_config_default(void);
 }
 #endif
 
-#endif /* HERMES_BUDGET_CONFIG_H */
+#endif /* SLERMES_BUDGET_CONFIG_H */

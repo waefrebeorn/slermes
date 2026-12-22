@@ -20,7 +20,7 @@
  * (recent telemetry lists, counters, load_stamp, platform, marker).
  *
  * Documented projections (deterministic subset):
- *  - datetimes are ISO strings; .isoformat() is identity. _hermes_now returns
+ *  - datetimes are ISO strings; .isoformat() is identity. _slermes_now returns
  *    the scripted ISO string directly (the oracle wraps it in a double whose
  *    .isoformat() yields the same string).
  *  - paths are POSIX strings; Path `/` join and `.parent` are pure helpers
@@ -46,7 +46,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── live module constants (byte-pinned to cron/jobs.py) ───────────────── */
 #define CJF_TELEMETRY_RECENT_HISTORY 20
@@ -645,7 +645,7 @@ json_t *cjf_record_timezone_migration_catchup(cjf_io_t *io, json_t *job,
     json_set(entry, "expr", expr ? json_copy(expr) : json_null());
     json_set(entry, "stored_next_run_at", json_string(raw_iso ? raw_iso : ""));
     json_set(entry, "normalized_next_run_at", json_string(norm_iso ? norm_iso : ""));
-    json_t *now = cjf_seam(io, "_hermes_now", cjf_args());
+    json_t *now = cjf_seam(io, "_slermes_now", cjf_args());
     if (cjf_raised(now)) { json_free(entry); return now; }
     json_set(entry, "fired_at", json_copy(now));
     json_free(now);
@@ -837,8 +837,8 @@ json_t *cjf_stage_jobs_payload(cjf_io_t *io, const char *jobs_file, json_t *jobs
     if (cjf_raised(fo)) { exc = fo; goto cleanup; }
     json_free(fo);
     in_with = true;
-    /* payload = {"jobs": jobs, "updated_at": _hermes_now().isoformat()} */
-    json_t *now = cjf_seam(io, "_hermes_now", cjf_args());
+    /* payload = {"jobs": jobs, "updated_at": _slermes_now().isoformat()} */
+    json_t *now = cjf_seam(io, "_slermes_now", cjf_args());
     if (cjf_raised(now)) { exc = now; goto cleanup; }
     json_t *payload = json_object();
     json_set(payload, "jobs", jobs ? json_copy(jobs) : json_array());
@@ -1011,7 +1011,7 @@ json_t *cjf_refresh_claim(cjf_io_t *io, json_t *jobs, json_t *claim,
     const char *eo = expected_owner ? expected_owner : "";
     if (!by || by->type != JSON_STRING || strcmp(by->str_val ? by->str_val : "", eo) != 0)
         return json_bool(false);
-    json_t *now = cjf_seam(io, "_hermes_now", cjf_args());
+    json_t *now = cjf_seam(io, "_slermes_now", cjf_args());
     if (cjf_raised(now)) return now;
     json_set(claim, "at", json_copy(now));
     json_free(now);

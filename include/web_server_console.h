@@ -1,6 +1,6 @@
 /*
  * web_server_console.h — /api/console frame protocol engine (faithful C11
- * port of the console WS layer in hermes_cli/web_server.py).
+ * port of the console WS layer in slermes_cli/web_server.py).
  *
  * The Python endpoint is an async WS loop; the portable core is the frame
  * protocol itself: JSON frame decode (_console_json_payload), result → wire
@@ -14,14 +14,14 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /* _CONSOLE_PROMPT / limits (web_server.py module constants). */
-#define WS_CONSOLE_PROMPT "hermes> "
+#define WS_CONSOLE_PROMPT "slermes> "
 #define WS_CONSOLE_COMMAND_TIMEOUT_SECONDS 60.0
 #define WS_CONSOLE_OUTPUT_LIMIT 50000
 #define WS_CONSOLE_EXECUTOR_MAX_WORKERS 4

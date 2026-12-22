@@ -1,6 +1,6 @@
 /*
  * web_profiles_flow2.c — FLOW port of the UNCLAIMED remainder of
- * hermes_cli/web_routers/profiles.py (LIVE authority). Self-contained: libjson
+ * slermes_cli/web_routers/profiles.py (LIVE authority). Self-contained: libjson
  * only. Every function is a static wp2_*; the harness (#include
  * "cli/web_profiles_flow2.c") wires ONE universal seam to scripted results and
  * records the ordered trace.
@@ -35,7 +35,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── universal seam ── */
 typedef struct wp2_seams {
@@ -180,7 +180,7 @@ static void wp2_aset_s(json_t *a, const char *k, const char *v) {
 }
 
 /* ═══════════════════════ WP2 FLOW 1: _recency ═══════════════════════ */
-/* PoP: wp2_recency @ hermes_cli/web_routers/profiles.py:_recency */
+/* PoP: wp2_recency @ slermes_cli/web_routers/profiles.py:_recency */
 static json_t *wp2_recency(const json_t *s) {
     const json_t *a = wp2_get(s, "last_active", NULL);
     if (wp2_jtruth(a)) return json_copy(a);
@@ -190,7 +190,7 @@ static json_t *wp2_recency(const json_t *s) {
 }
 
 /* ═══════════════════════ WP2 FLOW 2: _csv_list ═══════════════════════ */
-/* PoP: wp2_csv_list @ hermes_cli/web_routers/profiles.py:_csv_list */
+/* PoP: wp2_csv_list @ slermes_cli/web_routers/profiles.py:_csv_list */
 static json_t *wp2_csv_list(const json_t *value) {
     json_t *out = json_array();
     const char *s = wp2_jstr(value);
@@ -213,7 +213,7 @@ static json_t *wp2_csv_list(const json_t *value) {
 }
 
 /* ═══════════════════════ WP2 FLOW 3: _slice_has_rows ═══════════════════════ */
-/* PoP: wp2_slice_has_rows @ hermes_cli/web_routers/profiles.py:_slice_has_rows */
+/* PoP: wp2_slice_has_rows @ slermes_cli/web_routers/profiles.py:_slice_has_rows */
 static json_t *wp2_slice_has_rows(const json_t *slices) {
     static const char *const KEYS[] = { "recents", "cron", "messaging", NULL };
     bool any = false;
@@ -224,7 +224,7 @@ static json_t *wp2_slice_has_rows(const json_t *slices) {
 }
 
 /* ═══════════════════════ WP2 FLOW 4: _failed_load_slice ═══════════════════════ */
-/* PoP: wp2_failed_load_slice @ hermes_cli/web_routers/profiles.py:_failed_load_slice */
+/* PoP: wp2_failed_load_slice @ slermes_cli/web_routers/profiles.py:_failed_load_slice */
 static json_t *wp2_failed_load_slice(const json_t *errors, const json_t *extra) {
     json_t *out = json_object();
     json_set(out, "failed", json_bool(true));
@@ -245,7 +245,7 @@ static json_t *wp2_failed_load_slice(const json_t *errors, const json_t *extra) 
 }
 
 /* ═══════════════════════ WP2 FLOW 5: _profiles_failed ═══════════════════════ */
-/* PoP: wp2_profiles_failed @ hermes_cli/web_routers/profiles.py:_profiles_failed */
+/* PoP: wp2_profiles_failed @ slermes_cli/web_routers/profiles.py:_profiles_failed */
 static json_t *wp2_profiles_failed(const json_t *errors) {
     json_t *out = json_object();
     if (!wp2_is_arr(errors)) return out;
@@ -269,7 +269,7 @@ static json_t *wp2_profiles_failed(const json_t *errors) {
 }
 
 /* ═══════════════════════ WP2 FLOW 6: _no_store_file ═══════════════════════ */
-/* PoP: wp2_no_store_file @ hermes_cli/web_routers/profiles.py:_no_store_file */
+/* PoP: wp2_no_store_file @ slermes_cli/web_routers/profiles.py:_no_store_file */
 static json_t *wp2_no_store_file(const char *name, const json_t *errors) {
     if (wp2_is_null(errors)) return json_null();   /* errors is None -> no-op */
     json_t *out = wp2_is_arr(errors) ? json_copy(errors) : json_array();
@@ -282,7 +282,7 @@ static json_t *wp2_no_store_file(const char *name, const json_t *errors) {
 }
 
 /* ═══════════════════════ WP2 FLOW 7: _tag_rows ═══════════════════════ */
-/* PoP: wp2_tag_rows @ hermes_cli/web_routers/profiles.py:_tag_rows */
+/* PoP: wp2_tag_rows @ slermes_cli/web_routers/profiles.py:_tag_rows */
 static json_t *wp2_tag_rows(const json_t *rows, const char *name, double now) {
     json_t *out = wp2_is_arr(rows) ? json_copy(rows) : json_array();
     bool is_default = name && !strcmp(name, "default");
@@ -305,7 +305,7 @@ static json_t *wp2_tag_rows(const json_t *rows, const char *name, double now) {
 }
 
 /* ═══════════════════════ WP2 FLOW 8: _pinned_window ═══════════════════════ */
-/* PoP: wp2_pinned_window @ hermes_cli/web_routers/profiles.py:_pinned_window */
+/* PoP: wp2_pinned_window @ slermes_cli/web_routers/profiles.py:_pinned_window */
 static json_t *wp2_pinned_window(const json_t *rows, long offset, long cap) {
     json_t *out = json_array();
     long n = wp2_is_arr(rows) ? (long)rows->c.count : 0L;
@@ -328,7 +328,7 @@ static json_t *wp2_pinned_window(const json_t *rows, long offset, long cap) {
 }
 
 /* ═══════════════════════ WP2 FLOW 9: _linux_terminal_commands ═══════════════════════ */
-/* PoP: wp2_linux_terminal_commands @ hermes_cli/web_routers/profiles.py:_linux_terminal_commands */
+/* PoP: wp2_linux_terminal_commands @ slermes_cli/web_routers/profiles.py:_linux_terminal_commands */
 static json_t *wp2_linux_terminal_commands(const char *command) {
     /* (exe, flag): 0 => None, 1 => truthy flag, 2 => "" (falsy) */
     static const struct { const char *exe; int kind; const char *flag; } TERMS[] = {
@@ -365,7 +365,7 @@ static json_t *wp2_linux_terminal_commands(const char *command) {
 }
 
 /* ═══════════════════════ WP2 FLOW 10: _profile_state_db ═══════════════════════ */
-/* PoP: wp2_profile_state_db @ hermes_cli/web_routers/profiles.py:_profile_state_db */
+/* PoP: wp2_profile_state_db @ slermes_cli/web_routers/profiles.py:_profile_state_db */
 static json_t *wp2_profile_state_db(const wp2_seams_t *sp, const char *home) {
     json_t *a = json_object();
     wp2_aset_s(a, "home", home);
@@ -375,7 +375,7 @@ static json_t *wp2_profile_state_db(const wp2_seams_t *sp, const char *home) {
 }
 
 /* ═══════════════════════ WP2 FLOW 11: _corrupt_profile_stores ═══════════════════════ */
-/* PoP: wp2_corrupt_profile_stores @ hermes_cli/web_routers/profiles.py:_corrupt_profile_stores */
+/* PoP: wp2_corrupt_profile_stores @ slermes_cli/web_routers/profiles.py:_corrupt_profile_stores */
 static json_t *wp2_corrupt_profile_stores(const wp2_seams_t *sp, const json_t *targets) {
     json_t *out = json_object();
     if (!wp2_is_arr(targets)) return out;
@@ -400,7 +400,7 @@ static json_t *wp2_corrupt_profile_stores(const wp2_seams_t *sp, const json_t *t
 }
 
 /* ═══════════════════════ WP2 FLOW 12: _retryable_profile_errors ═══════════════════════ */
-/* PoP: wp2_retryable_profile_errors @ hermes_cli/web_routers/profiles.py:_retryable_profile_errors */
+/* PoP: wp2_retryable_profile_errors @ slermes_cli/web_routers/profiles.py:_retryable_profile_errors */
 static json_t *wp2_retryable_profile_errors(const wp2_seams_t *sp,
                                             const json_t *errors, const json_t *scanned) {
     json_t *corrupt = wp2_corrupt_profile_stores(sp, scanned);
@@ -420,7 +420,7 @@ static json_t *wp2_retryable_profile_errors(const wp2_seams_t *sp,
 }
 
 /* ═══════════════════════ WP2 FLOW 13: _scoped_profile_targets ═══════════════════════ */
-/* PoP: wp2_scoped_profile_targets @ hermes_cli/web_routers/profiles.py:_scoped_profile_targets */
+/* PoP: wp2_scoped_profile_targets @ slermes_cli/web_routers/profiles.py:_scoped_profile_targets */
 static json_t *wp2_scoped_profile_targets(const wp2_seams_t *sp,
                                           const char *log_label, const char *profile) {
     const char *raw = (profile && *profile) ? profile : "all";
@@ -447,7 +447,7 @@ static json_t *wp2_scoped_profile_targets(const wp2_seams_t *sp,
 }
 
 /* ═══════════════════════ WP2 FLOW 14: _best_effort ═══════════════════════ */
-/* PoP: wp2_best_effort @ hermes_cli/web_routers/profiles.py:_best_effort */
+/* PoP: wp2_best_effort @ slermes_cli/web_routers/profiles.py:_best_effort */
 static json_t *wp2_best_effort(const wp2_seams_t *sp, const char *log_msg,
                                const json_t *args, const json_t *default_val) {
     json_t *a = json_object();

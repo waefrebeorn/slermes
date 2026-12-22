@@ -9,7 +9,7 @@
 
 /* Port of Python: _AUTHORING_STANDARDS */
 const char *learn_prompt_authoring_standards =
-    "Follow the Hermes skill-authoring standards exactly:\n\n"
+    "Follow the Slermes skill-authoring standards exactly:\n\n"
     "Frontmatter:\n"
     "- name: lowercase-hyphenated, <=64 chars, no spaces.\n"
     "- description: ONE sentence, <=60 characters, ends with a period. State the\n"
@@ -17,18 +17,18 @@ const char *learn_prompt_authoring_standards =
     "  comprehensive, seamless, advanced). Do NOT repeat the skill name. If the\n"
     "  description contains a colon, wrap the whole value in double quotes.\n"
     "- version: 0.1.0\n"
-    "- metadata.hermes.tags: a few Capitalized, Relevant, Tags.\n\n"
+    "- metadata.slermes.tags: a few Capitalized, Relevant, Tags.\n\n"
     "Body section order (omit a section only if it genuinely has no content):\n"
     "1. \"# <Human Title>\" then a 2-3 sentence intro: what it does, what it does NOT\n"
     "   do, and the key dependency stance (e.g. \"stdlib only\").\n"
     "2. \"## When to Use\" — bullet list of concrete trigger phrases.\n"
     "3. \"## Prerequisites\" — exact env vars, install steps, credentials.\n"
-    "4. \"## How to Run\" — the canonical invocation, framed through Hermes tools.\n"
+    "4. \"## How to Run\" — the canonical invocation, framed through Slermes tools.\n"
     "5. \"## Quick Reference\" — a flat command/endpoint list, no narration.\n"
     "6. \"## Procedure\" — numbered steps with copy-paste-exact commands.\n"
     "7. \"## Pitfalls\" — known limits, rate limits, things that look broken but aren't.\n"
     "8. \"## Verification\" — a single command/check that proves the skill worked.\n\n"
-    "Hermes-tool framing (this is what makes it a skill, not shell docs):\n"
+    "Slermes-tool framing (this is what makes it a skill, not shell docs):\n"
     "- Frame running scripts as \"invoke through the `terminal` tool\".\n"
     "- Use `read_file` (not cat/head/tail), `search_files` (not grep/find/ls),\n"
     "  `patch` (not sed/awk), `web_extract` (not curl-to-scrape),\n"
@@ -70,7 +70,7 @@ char *build_learn_prompt(const char *user_request) {
     
     pos += snprintf(prompt + pos, sizeof(prompt) - pos,
         "reasonable assumption and proceed.\n"
-        "2. Author a single `SKILL.md` via `skill_manage` that follows the Hermes "
+        "2. Author a single `SKILL.md` via `skill_manage` that follows the Slermes "
         "skill-authoring standards embedded below. Use `skill_manage` action "
         "create/write_file with the skill name and the complete markdown content.\n\n"
         "STANDARDS:\n%s\n\n"

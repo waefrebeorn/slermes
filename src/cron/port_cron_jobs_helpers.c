@@ -16,14 +16,14 @@
  */
 
 #include <stdio.h>
-#include "hermes_strutil.h"
+#include "slermes_strutil.h"
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 #include <stdbool.h>
 #include <ctype.h>
 #include <time.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ---- lowercase helper ---- */
 

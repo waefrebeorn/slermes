@@ -1,5 +1,5 @@
 /*
- * scheduler_worker_failure.c — real C11 port of upstream Hermes
+ * scheduler_worker_failure.c — real C11 port of upstream Slermes
  * cron/scheduler_worker_failure.py (gate w17_schedulerw_4c800d).
  *
  * PoP: w17_schedulerw_4c800d_external_worker_exited_reason @ cron/scheduler_worker_failure.py:external_worker_exited_reason

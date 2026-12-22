@@ -3,11 +3,11 @@
  * Supports: OpenAI, DeepSeek, OpenRouter, Groq, Together AI, etc.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include "provider.h"
-#include "hermes_portal_tags.h"
+#include "slermes_portal_tags.h"
 #include "provider_metadata.h"
 #include "provider_profile.h"
 #include "api_error_summary.h"
@@ -112,7 +112,7 @@ static char *openai_build_request_body(const provider_t *p,
         json_object_set(root, "top_p", json_new_number(p->config.top_p));
     if (p->config.stop_count > 0) {
         json_t *stop_arr = json_new_array();
-        for (int i = 0; i < p->config.stop_count && i < HERMES_STOP_SEQUENCES_MAX; i++) {
+        for (int i = 0; i < p->config.stop_count && i < SLERMES_STOP_SEQUENCES_MAX; i++) {
             if (p->config.stop_sequences[i][0])
                 json_array_append(stop_arr, json_new_string(p->config.stop_sequences[i]));
         }

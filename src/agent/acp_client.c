@@ -1,5 +1,5 @@
 /*
- * acp_client.c -- faithful C11 port of upstream Hermes agent/acp_client.py.
+ * acp_client.c -- faithful C11 port of upstream Slermes agent/acp_client.py.
  *
  * PoP: w6_acpclient_6f530e_jsonrpc_result @ agent/acp_client.py:_jsonrpc_result
  * PoP: w6_acpclient_6f530e_jsonrpc_error @ agent/acp_client.py:_jsonrpc_error

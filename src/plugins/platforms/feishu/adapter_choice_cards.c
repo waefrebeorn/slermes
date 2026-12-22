@@ -1,9 +1,9 @@
 /*
- * adapter_choice_cards.c — real C port of upstream Hermes plugins/platforms/feishu/adapter_choice_cards.py constant tables.
+ * adapter_choice_cards.c — real C port of upstream Slermes plugins/platforms/feishu/adapter_choice_cards.py constant tables.
  * PoP: cn_1978b51517_constants @ plugins/platforms/feishu/adapter_choice_cards.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_1978b51517.h"
 
 json_t *cn_1978b51517_constants(void) {

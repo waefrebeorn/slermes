@@ -1,5 +1,5 @@
 /*
- * libatomic.c — faithful C11 port of upstream Hermes pm/libatomic.py.
+ * libatomic.c — faithful C11 port of upstream Slermes pm/libatomic.py.
  *
  * PoP: w5_libatomic_4bd942_manager_order @ pm/libatomic.py:_manager_order
  * PoP: w5_libatomic_4bd942_host_install_command @ pm/libatomic.py:_host_install_command
@@ -11,7 +11,7 @@
  * logic and shell quoting are ported verbatim.
  */
 #include "noc_w5_libatomic_4bd942.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

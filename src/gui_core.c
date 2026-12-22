@@ -10,7 +10,7 @@
  * cache. Those three are exactly what this file now takes from the OS, so two DLLs leave the import
  * table and rendering stops being "ask a library to draw for us".
  *
- * Hermes Electron Desktop exact dark theme palette:
+ * Slermes Electron Desktop exact dark theme palette:
  *   Chrome/chat bg:  #0d0d0e
  *   Sidebar bg:      #0a0a0b
  *   Card bg:         #161618
@@ -36,7 +36,7 @@
 #include "vbe_win32.h"
 
 /* ══════════════════════════════════════════════════════════════════════
- *  Themes — Hermes Electron Desktop Exact Palette
+ *  Themes — Slermes Electron Desktop Exact Palette
  * ══════════════════════════════════════════════════════════════════════ */
 gc_theme_t gc_theme_dark = {
     .bg             = GC_RGB(0x0d, 0x0d, 0x0e),  /* chrome/chat bg — Neutral #0d0d0e */

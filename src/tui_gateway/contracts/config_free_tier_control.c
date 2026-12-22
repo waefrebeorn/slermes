@@ -1,28 +1,28 @@
 /*
- * config_free_tier_control.c — C port of upstream Hermes
+ * config_free_tier_control.c — C port of upstream Slermes
  * tui_gateway/contracts/config_free_tier_control.py (gate w33_configfree_3f224a).
  *
  * The contracts module fixes the wire shape; the values behind it are decided by
  * the pure bodies this file ports:
  *
  * PoP: w33_configfree_3f224a_status_payload @ tui_gateway/methods_free_tier.py:free_tier.status
- * PoP: w33_configfree_3f224a_guest_state @ hermes_cli/anon_auth.py:is_guest_state
- * PoP: w33_configfree_3f224a_free_inference @ hermes_cli/anon_auth.py:free_inference_active
- * PoP: w33_configfree_3f224a_guest_without_tier @ hermes_cli/anon_auth.py:guest_without_free_tier
- * PoP: w33_configfree_3f224a_notice_pending @ hermes_cli/anon_auth.py:guest_notice_pending
- * PoP: w33_configfree_3f224a_failure_copy @ hermes_cli/anon_auth.py:anon_failure_copy
- * PoP: w33_configfree_3f224a_mint_payload @ hermes_cli/anon_auth.py:MintFailure.as_payload
- * PoP: w33_configfree_3f224a_challenge_parse @ hermes_cli/anon_challenge.py:parse_browser_challenge
- * PoP: w33_configfree_3f224a_challenge_payload @ hermes_cli/anon_challenge.py:pending_challenge
- * PoP: w33_configfree_3f224a_challenge_outcome @ hermes_cli/anon_challenge.py:record_host_outcome
- * PoP: w33_configfree_3f224a_claim_blocker @ hermes_cli/welcome_trial.py:claim_blocker
+ * PoP: w33_configfree_3f224a_guest_state @ slermes_cli/anon_auth.py:is_guest_state
+ * PoP: w33_configfree_3f224a_free_inference @ slermes_cli/anon_auth.py:free_inference_active
+ * PoP: w33_configfree_3f224a_guest_without_tier @ slermes_cli/anon_auth.py:guest_without_free_tier
+ * PoP: w33_configfree_3f224a_notice_pending @ slermes_cli/anon_auth.py:guest_notice_pending
+ * PoP: w33_configfree_3f224a_failure_copy @ slermes_cli/anon_auth.py:anon_failure_copy
+ * PoP: w33_configfree_3f224a_mint_payload @ slermes_cli/anon_auth.py:MintFailure.as_payload
+ * PoP: w33_configfree_3f224a_challenge_parse @ slermes_cli/anon_challenge.py:parse_browser_challenge
+ * PoP: w33_configfree_3f224a_challenge_payload @ slermes_cli/anon_challenge.py:pending_challenge
+ * PoP: w33_configfree_3f224a_challenge_outcome @ slermes_cli/anon_challenge.py:record_host_outcome
+ * PoP: w33_configfree_3f224a_claim_blocker @ slermes_cli/welcome_trial.py:claim_blocker
  *
  * Seams are fixture-fed: the auth-store state, the `nous.guest` switch, the mint
  * memo, the install probe, the monotonic clock and the offer schedule.  No file,
  * clock or network is read here.
  */
 #include "noc_w33_configfree_3f224a.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -76,7 +76,7 @@ static double as_py_float(const json_t *v, int *ok) {
     return 0.0;
 }
 
-/* hermes_cli/anon_auth.py::friendly_wait — a rounded spoken duration. */
+/* slermes_cli/anon_auth.py::friendly_wait — a rounded spoken duration. */
 static void friendly_wait_num(double s, char *out, size_t n) {
     if (!(s > 0.0)) s = 0.0;               /* max(0.0, s); NaN reads as 0.0 */
     if (s <= 15.0) { snprintf(out, n, "a few seconds"); return; }
@@ -110,7 +110,7 @@ static const char *failure_template(const char *code) {
     if (!strcmp(code, CF_GATE_CLOSED))
         return "This version can't be used without a Nous account. Signing in is free.";
     if (!strcmp(code, CF_GATE_PAUSED))
-        return "Using Hermes without signing in is paused for a moment. Signing in is free.";
+        return "Using Slermes without signing in is paused for a moment. Signing in is free.";
     if (!strcmp(code, CF_RATE_LIMITED))
         return "Lots of people are getting started right now. Try again in {wait}. "
                "Signing in is free and skips the wait.";
@@ -423,7 +423,7 @@ json_t *w33_configfree_3f224a_claim_blocker(const json_t *ask) {
     if (is_configured) return json_string("a provider is configured");
     if (!assume_fresh && truthy(json_obj_get(ask, "machine_used"))
         && !truthy(json_obj_get(ask, "trial_reserved")))
-        return json_string("Hermes was used on this machine");
+        return json_string("Slermes was used on this machine");
     return json_null();
 }
 

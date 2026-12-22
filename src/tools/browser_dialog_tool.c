@@ -1,11 +1,11 @@
 /*
- * browser_dialog_tool.c — C home for upstream Hermes tools/browser_dialog_tool.py.
+ * browser_dialog_tool.c — C home for upstream Slermes tools/browser_dialog_tool.py.
  * PoP: w12_browserdia_3b0b37_browser_dialog @ tools/browser_dialog_tool.py:browser_dialog
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w12_browserdia_3b0b37.h"
 
 static int w12_py_truthy(const json_t *v) {

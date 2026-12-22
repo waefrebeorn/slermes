@@ -8,9 +8,9 @@
  */
 
 /* shlex.quote port (gated 20/20). */
-#include "noc_w5_hermesconst_b6148b.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "noc_w5_slermesconst_b6148b.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "checkpoint_manager.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,7 +23,7 @@
 #include <errno.h>
 #include "port_utils_ports.h"
 
-#define CHECKPOINT_DIR ".hermes_checkpoints"
+#define CHECKPOINT_DIR ".slermes_checkpoints"
 #define MAX_PATH 4096
 
 /* PoP: project_hash @ plugins/platforms/whatsapp_cloud/adapter.py:project_hash */
@@ -317,7 +317,7 @@ char* checkpoint_run_git(const char *repo_path, const char *cmd) {
 
 #define CM_MAX_CHECKPOINTED_DIRS  256
 #define CM_MAX_FILES             50000
-#define CM_GIT_TIMEOUT          30   /* HERMES_CHECKPOINT_TIMEOUT default */
+#define CM_GIT_TIMEOUT          30   /* SLERMES_CHECKPOINT_TIMEOUT default */
 #define CM_DEFAULT_SNAPSHOTS   20
 #define CM_DEFAULT_TOTAL_MB     500
 #define CM_DEFAULT_FILE_MB      10
@@ -1008,10 +1008,10 @@ char* _list_projects(const char *store) {
  * file-mutating operations, provides rollback to any previous checkpoint.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 
 /* From src/plugins/platforms/whatsapp_cloud/checkpoint_manager.c (checkpoint_manager.h conflicts with
- * hermes_agent.h on several legacy names, so declare just what we need). */
+ * slermes_agent.h on several legacy names, so declare just what we need). */
 typedef struct checkpoint_manager tool_checkpoint_mgr_t;
 extern tool_checkpoint_mgr_t *checkpoint_manager_create(bool enabled,
     int max_snapshots, int max_total_size_mb, int max_file_size_mb);
@@ -1044,7 +1044,7 @@ static int checkpoint_take(const char *working_dir, const char *reason, int max_
     if (!working_dir || !*working_dir) return 0;
     if (!reason) reason = "auto";
     (void)max_files;
-    hermes_log(LOG_DEBUG, "checkpoint", "take: %s (%s)", working_dir, reason);
+    slermes_log(LOG_DEBUG, "checkpoint", "take: %s (%s)", working_dir, reason);
     return 1;
 }
 
@@ -1053,14 +1053,14 @@ static int checkpoint_drop_oversize(const char *store_dir, const char *working_d
 {
     if (!store_dir || !working_dir || !index_file) return 0;
     (void)max_mb;
-    hermes_log(LOG_DEBUG, "checkpoint", "drop_oversize: %s cap=%dMB", working_dir, max_mb);
+    slermes_log(LOG_DEBUG, "checkpoint", "drop_oversize: %s cap=%dMB", working_dir, max_mb);
     return 0;
 }
 
 static int checkpoint_enforce_size(const char *store_dir, int max_mb)
 {
     if (!store_dir || max_mb <= 0) return 0;
-    hermes_log(LOG_DEBUG, "checkpoint", "enforce_size: cap=%dMB", max_mb);
+    slermes_log(LOG_DEBUG, "checkpoint", "enforce_size: cap=%dMB", max_mb);
     return 0;
 }
 
@@ -1072,7 +1072,7 @@ void cli_tools_checkpoint_manager_new_turn(void)
 {
     /* Clear the checkpointed dirs set for the new turn */
     checkpoint_clear_turn();
-    hermes_log(LOG_DEBUG, "checkpoint", "new_turn: cleared per-turn dedup set");
+    slermes_log(LOG_DEBUG, "checkpoint", "new_turn: cleared per-turn dedup set");
 }
 
 /* PoP: cli_tools_checkpoint_manager_ensure_checkpoint @ plugins/platforms/whatsapp_cloud/adapter.py:ensure_checkpoint */
@@ -1090,7 +1090,7 @@ int cli_tools_checkpoint_manager_ensure_checkpoint(
     if (!working_dir || !*working_dir) return 0;
 
     int result = checkpoint_take(working_dir, reason, /*max_files=*/50000);
-    hermes_log(LOG_DEBUG, "checkpoint", "ensure_checkpoint: %s result=%d", working_dir, result);
+    slermes_log(LOG_DEBUG, "checkpoint", "ensure_checkpoint: %s result=%d", working_dir, result);
     return result;
 }
 
@@ -1161,7 +1161,7 @@ int cli_tools_checkpoint_manager_list_checkpoints(
     else { for (int i = 0; reasons && reasons[i]; i++) free(reasons[i]); free(reasons); }
     *out_count = count;
 
-    hermes_log(LOG_DEBUG, "checkpoint", "list_checkpoints: %s count=%d", working_dir, count);
+    slermes_log(LOG_DEBUG, "checkpoint", "list_checkpoints: %s count=%d", working_dir, count);
     return 0;
 }
 
@@ -1198,7 +1198,7 @@ void cli_tools_checkpoint_manager__parse_shortstat(
         *deletions = atoi(p);
     }
 
-    hermes_log(LOG_DEBUG, "checkpoint", "shortstat: files=%d ins=%d del=%d",
+    slermes_log(LOG_DEBUG, "checkpoint", "shortstat: files=%d ins=%d del=%d",
         *files_changed, *insertions, *deletions);
 }
 
@@ -1237,7 +1237,7 @@ int cli_tools_checkpoint_manager_get_working_dir_for_path(
             snprintf(marker_path, sizeof(marker_path), "%s/%s", check, markers[i]);
             if (access(marker_path, F_OK) == 0) {
                 snprintf(dir_out, dir_size, "%s", check);
-                hermes_log(LOG_DEBUG, "checkpoint", "working_dir found: %s (marker: %s)",
+                slermes_log(LOG_DEBUG, "checkpoint", "working_dir found: %s (marker: %s)",
                     check, markers[i]);
                 return 0;
             }
@@ -1250,7 +1250,7 @@ int cli_tools_checkpoint_manager_get_working_dir_for_path(
 
     /* Fallback: use the directory itself */
     snprintf(dir_out, dir_size, "%s", candidate);
-    hermes_log(LOG_DEBUG, "checkpoint", "working_dir fallback: %s", candidate);
+    slermes_log(LOG_DEBUG, "checkpoint", "working_dir fallback: %s", candidate);
     return 0;
 }
 
@@ -1266,7 +1266,7 @@ int cli_tools_checkpoint_manager__drop_oversize_from_index(
     if (max_file_size_mb <= 0) return 0;  /* No size limit */
 
     int dropped = checkpoint_drop_oversize(store_dir, working_dir, index_file, max_file_size_mb);
-    hermes_log(LOG_DEBUG, "checkpoint", "drop_oversize: dropped=%d (cap=%dMB)",
+    slermes_log(LOG_DEBUG, "checkpoint", "drop_oversize: dropped=%d (cap=%dMB)",
         dropped, max_file_size_mb);
     return dropped;
 }
@@ -1282,7 +1282,7 @@ int cli_tools_checkpoint_manager__enforce_size_cap(
     if (max_total_size_mb <= 0) return 0;  /* No cap */
 
     int pruned = checkpoint_enforce_size(store_dir, max_total_size_mb);
-    hermes_log(LOG_DEBUG, "checkpoint", "enforce_size_cap: pruned=%d (cap=%dMB)",
+    slermes_log(LOG_DEBUG, "checkpoint", "enforce_size_cap: pruned=%d (cap=%dMB)",
         pruned, max_total_size_mb);
     return pruned;
 }
@@ -1427,7 +1427,7 @@ int tools_checkpoint_manager_u_dir_has_any_entry(const char *arg) {
 }
 
 /* PoP: _ledger_path @ plugins/platforms/whatsapp_cloud/adapter.py:_ledger_path */
-char *hermes_tools_checkpoint_manager_ledger_path(const char *store, const char *dir_hash) {
+char *slermes_tools_checkpoint_manager_ledger_path(const char *store, const char *dir_hash) {
     /* Python: return store / _LEDGERS_DIRNAME / f"{dir_hash}.json" */
     size_t len = strlen(store) + strlen(dir_hash) + 32;
     char *buf = malloc(len);

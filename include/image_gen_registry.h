@@ -1,5 +1,5 @@
 /*
- * image_gen_registry.h — Image Generation Provider Registry for Hermes C.
+ * image_gen_registry.h — Image Generation Provider Registry for Slermes C.
  * Port of Python agent/image_gen_registry.py (145 lines).
  *
  * Central map of registered providers. Populated at init-time via
@@ -67,13 +67,13 @@ char *image_gen_error_response(const char *error, const char *error_type,
                                 const char *provider, const char *model,
                                 const char *prompt, const char *aspect_ratio);
 
-/* Save a base64-encoded image to ~/.hermes/cache/images/<prefix>_<timestamp>_<rand>.<ext>.
+/* Save a base64-encoded image to ~/.slermes/cache/images/<prefix>_<timestamp>_<rand>.<ext>.
  * Returns malloc'd absolute path string, or NULL on failure.
  * Port of Python image_gen_provider.py:save_b64_image(). */
 char *image_gen_save_b64_image(const char *b64_data, const char *prefix,
                                 const char *extension);
 
-/* Download an image URL and save to ~/.hermes/cache/images/<prefix>_<timestamp>_<rand>.<ext>.
+/* Download an image URL and save to ~/.slermes/cache/images/<prefix>_<timestamp>_<rand>.<ext>.
  * Infers extension from Content-Type header or URL suffix.
  * max_bytes: maximum body size to accept (0 = use 25MB default).
  * Returns malloc'd absolute path string, or NULL on failure.

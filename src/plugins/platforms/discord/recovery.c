@@ -1,9 +1,9 @@
 /*
- * recovery.c — real C port of upstream Hermes plugins/platforms/discord/recovery.py constant tables.
+ * recovery.c — real C port of upstream Slermes plugins/platforms/discord/recovery.py constant tables.
  * PoP: cn_3145e44260_constants @ plugins/platforms/discord/recovery.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_3145e44260.h"
 
 json_t *cn_3145e44260_constants(void) {

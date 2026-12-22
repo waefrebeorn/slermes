@@ -10,7 +10,7 @@
 #ifndef CREDENTIAL_SOURCES_H
 #define CREDENTIAL_SOURCES_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
 #ifdef __cplusplus
@@ -74,7 +74,7 @@ void credential_sources_init(void);
  * ================================================================ */
 void suppress_credential_source(const char *provider, const char *source);
 
-/* Helper: remove an env var from ~/.hermes/.env and process environment */
+/* Helper: remove an env var from ~/.slermes/.env and process environment */
 bool remove_env_value(const char *env_var);
 
 #ifdef __cplusplus

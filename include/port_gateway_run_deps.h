@@ -9,8 +9,8 @@
 #define PORT_GATEWAY_RUN_DEPS_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
-#include "hermes_gateway_config.h"
+#include "slermes_json.h"
+#include "slermes_gateway_config.h"
 
 /* run.py _active_profile_name — profile name this gateway represents.
  * Wraps profiles.get_active_profile_name(); "default" on any failure.

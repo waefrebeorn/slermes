@@ -7,8 +7,8 @@
 #include <stdint.h>
 #include <pthread.h>
 #include <time.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "gateway_lifecycle_flow.h"
 
 /*
@@ -132,7 +132,7 @@ int hygiene_wait_should_extend(float idle, float timeout, float waited, float ce
 
 /* PoP: startup_warmup_timeout_secs @ gateway/run.py:_startup_warmup_timeout_secs */
 float startup_warmup_timeout_secs(void) {
-    const char *raw = getenv("HERMES_STARTUP_WARMUP_TIMEOUT");
+    const char *raw = getenv("SLERMES_STARTUP_WARMUP_TIMEOUT");
     if (!raw || !*raw) return 30.0f;
     float val = (float)atof(raw);
     return val > 0 ? val : 30.0f;
@@ -1064,11 +1064,11 @@ json_t *drain_restart_safe_cron_deliveries(const json_t *adapters, const json_t 
             profile_adapters = name_s ? grg_oget(pa_map, name_s) : NULL;
         }
         if (gflow_is_null(profile_adapters)) continue;
-        /* with _profile_runtime_scope(profile_home or get_hermes_home()): */
+        /* with _profile_runtime_scope(profile_home or get_slermes_home()): */
         const json_t *ph = home;
         json_t *gh = NULL;
         if (!gflow_truth(home)) {
-            gh = grg_call(s, "get_hermes_home", grg_args());
+            gh = grg_call(s, "get_slermes_home", grg_args());
             if (grg_raised(gh)) { ret = gh; goto done; }
             ph = gh;
         }

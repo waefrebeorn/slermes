@@ -1,5 +1,5 @@
 /*
- * provenance.c -- C home for upstream Hermes acp_adapter/provenance.py
+ * provenance.c -- C home for upstream Slermes acp_adapter/provenance.py
  * (wave8 gate w8_provenance_7265b6).
  *
  * PoP: w8_provenance_7265b6_build @ acp_adapter/provenance.py:build_session_provenance
@@ -8,7 +8,7 @@
  * The persistence handle is injected as a JSON object of session rows, so the
  * parent walk / compression-depth logic is reproduced without any database.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w8_provenance_7265b6.h"
@@ -69,13 +69,13 @@ static json_t *prov_build(const json_t *sessions, const char *acp_id,
 
     json_t *out = json_object();
     json_set(out, "acpSessionId", json_string(acp_id ? acp_id : ""));
-    json_set(out, "currentHermesSessionId", json_string(current_id ? current_id : ""));
-    json_set(out, "rootHermesSessionId", json_string(root_id ? root_id : ""));
-    json_set(out, "parentHermesSessionId", parent_id ? json_string(parent_id) : json_null());
+    json_set(out, "currentSlermesSessionId", json_string(current_id ? current_id : ""));
+    json_set(out, "rootSlermesSessionId", json_string(root_id ? root_id : ""));
+    json_set(out, "parentSlermesSessionId", parent_id ? json_string(parent_id) : json_null());
     json_set(out, "sessionKind", json_string(is_continuation ? "continuation" : "root"));
     json_set(out, "compressionDepth", json_number((double)depth));
     if (previous && previous[0]) {
-        json_set(out, "previousHermesSessionId", json_string(previous));
+        json_set(out, "previousSlermesSessionId", json_string(previous));
         if (strcmp(previous, current_id ? current_id : "") != 0) {
             json_set(out, "reason", json_string("compression"));
             json_set(out, "creatorKind", json_string("compression"));
@@ -96,6 +96,6 @@ json_t *w8_provenance_7265b6_meta(const json_t *sessions, const char *acp_id,
     json_t *inner = json_object();
     json_set(inner, "sessionProvenance", provenance);
     json_t *out = json_object();
-    json_set(out, "hermes", inner);
+    json_set(out, "slermes", inner);
     return out;
 }

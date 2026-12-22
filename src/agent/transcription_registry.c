@@ -10,7 +10,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_transcription.h"
+#include "slermes_transcription.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;

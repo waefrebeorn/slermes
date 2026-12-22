@@ -16,7 +16,7 @@
 #define NOC_W30_MESSAGES_29CF8F_P3_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,5 +1,5 @@
 /*
- * port_sizefmt.c — pure helpers from hermes_cli/sizefmt.py.
+ * port_sizefmt.c — pure helpers from slermes_cli/sizefmt.py.
  */
 
 #include "port_sizefmt.h"
@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* PoP: format_bytes @ hermes_cli/sizefmt.py:format_bytes */
+/* PoP: format_bytes @ slermes_cli/sizefmt.py:format_bytes */
 char *format_bytes(const char *n)
 {
     if (!n)

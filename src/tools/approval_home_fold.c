@@ -1,5 +1,5 @@
 /*
- * approval_home_fold.c — C port of upstream Hermes tools/approval_home_fold.py.
+ * approval_home_fold.c — C port of upstream Slermes tools/approval_home_fold.py.
  *
  * PoP: w11_approvalho_875e9d_msys_drive_spellings @ tools/approval_home_fold.py:_msys_drive_spellings
  * PoP: w11_approvalho_875e9d_path_below @ tools/approval_home_fold.py:_path_below
@@ -11,7 +11,7 @@
  * CRT setenv(name,"") pitfall), mirroring the port-kit's _ex seam convention.
  */
 #include "noc_w11_approvalho_875e9d.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

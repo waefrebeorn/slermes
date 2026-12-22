@@ -14,8 +14,8 @@
  */
 
 #include "credential_persistence.h"
-#include "hermes_json.h"
-#include "hermes_crypto.h"
+#include "slermes_json.h"
+#include "slermes_crypto.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -294,7 +294,7 @@ char *agent_credential_persistence_u_fingerprint_secret_value(const char *arg) {
 /* _PERSISTABLE_PROVIDER_SOURCES — (provider, source) pairs that own their secret. */
 static const char *const CRED_PERSISTABLE[][2] = {
     { "xai-oauth",     "device_code" },
-    { "anthropic",     "hermes_pkce" },
+    { "anthropic",     "slermes_pkce" },
     { "openai-codex",  "device_code" },
     { "nous",          "device_code" },
     { "minimax-oauth", "oauth" },

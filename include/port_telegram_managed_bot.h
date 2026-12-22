@@ -1,6 +1,6 @@
 /*
  * port_telegram_managed_bot.h -- pure helpers ported from
- * hermes_cli/telegram_managed_bot.py.
+ * slermes_cli/telegram_managed_bot.py.
  *
  * The httpx onboarding calls stay in Python.
  */

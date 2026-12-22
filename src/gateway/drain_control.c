@@ -1,8 +1,8 @@
 /* Slermes C port — gateway/drain_control.py (marker contract, pure FS helpers) */
 
 #include <stdbool.h>
-#include "hermes_gateway_core.h"
-#include "hermes_json.h"
+#include "slermes_gateway_core.h"
+#include "slermes_json.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -72,7 +72,7 @@ static void current_instantiation_epoch(char *out, size_t outsz)
 /* PoP: drain_request_path @ gateway/drain_control.py:drain_request_path */
 static const char *drain_request_path(char *out, size_t outsz, const char *home)
 {
-    const char *h = home ? home : getenv("HERMES_HOME");
+    const char *h = home ? home : getenv("SLERMES_HOME");
     if (!h) h = ".";
     snprintf(out, outsz, "%s/.drain_request.json", h);
     return out;

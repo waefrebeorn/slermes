@@ -197,7 +197,7 @@ json_t *w24_utils_e39793_coerce_list(const json_t *value) {
 }
 
 json_t *w24_utils_e39793_build_user_agent(const json_t *req) {
-    const char *qqbot, *os_name, *hermes;
+    const char *qqbot, *os_name, *slermes;
     long long major = 0, minor = 0, micro = 0;
     char *buf;
     size_t need;
@@ -206,12 +206,12 @@ json_t *w24_utils_e39793_build_user_agent(const json_t *req) {
     if (!req || req->type != JSON_OBJECT) return json_null();
     qqbot = json_get_str(req, "qqbot_version", QQBOT_VERSION);
     os_name = json_get_str(req, "os_name", "");
-    hermes = json_get_str(req, "hermes_version", "");
+    slermes = json_get_str(req, "slermes_version", "");
     if (json_obj_get(req, "py_major")) major = (long long)json_get_num(req, "py_major", 0);
     if (json_obj_get(req, "py_minor")) minor = (long long)json_get_num(req, "py_minor", 0);
     if (json_obj_get(req, "py_micro")) micro = (long long)json_get_num(req, "py_micro", 0);
 
-    need = strlen(qqbot) + strlen(os_name) + strlen(hermes) + 96;
+    need = strlen(qqbot) + strlen(os_name) + strlen(slermes) + 96;
     buf = (char *)malloc(need);
     if (!buf) return json_null();
     {
@@ -223,8 +223,8 @@ json_t *w24_utils_e39793_build_user_agent(const json_t *req) {
             lowered[i] = (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
         }
         lowered[ln] = '\0';
-        snprintf(buf, need, "QQBotAdapter/%s (Python/%lld.%lld.%lld; %s; Hermes/%s)",
-                 qqbot, major, minor, micro, lowered, hermes);
+        snprintf(buf, need, "QQBotAdapter/%s (Python/%lld.%lld.%lld; %s; Slermes/%s)",
+                 qqbot, major, minor, micro, lowered, slermes);
     }
     out = json_string(buf);
     free(buf);

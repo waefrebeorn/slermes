@@ -1,4 +1,4 @@
-/* port_main_desktop_flow.c — FLOW-core port of hermes_cli/main_desktop.py
+/* port_main_desktop_flow.c — FLOW-core port of slermes_cli/main_desktop.py
  * (desktop launch/lifecycle decision chains). See include/port_main_desktop_flow.h
  * for the seam table and the representation contract. libjson-only; no real
  * I/O inside the decision core.
@@ -255,7 +255,7 @@ static const char *platform_of(json_t *in) {
 }
 
 /* ── _site_packages_install_kind ───────────────────────────────────────── */
-/* PoP: mdf_site_packages_install_kind @ hermes_cli/main_desktop.py:_site_packages_install_kind */
+/* PoP: mdf_site_packages_install_kind @ slermes_cli/main_desktop.py:_site_packages_install_kind */
 json_t *mdf_site_packages_install_kind(mdf_io_t *io, json_t *in) {
     (void)io;
     const char *root = json_get_str(in, "project_root", "");
@@ -265,7 +265,7 @@ json_t *mdf_site_packages_install_kind(mdf_io_t *io, json_t *in) {
 }
 
 /* ── _explicit_profile_args ────────────────────────────────────────────── */
-/* PoP: mdf_explicit_profile_args @ hermes_cli/main_desktop.py:_explicit_profile_args */
+/* PoP: mdf_explicit_profile_args @ slermes_cli/main_desktop.py:_explicit_profile_args */
 json_t *mdf_explicit_profile_args(mdf_io_t *io, json_t *in) {
     (void)in;
     json_t *p = mdf_call(io, "explicit_cli_profile", NULL);
@@ -280,7 +280,7 @@ json_t *mdf_explicit_profile_args(mdf_io_t *io, json_t *in) {
 }
 
 /* ── _diagnose_esbuild_ignore_scripts ──────────────────────────────────── */
-/* PoP: mdf_diagnose_esbuild_ignore_scripts @ hermes_cli/main_desktop.py:_diagnose_esbuild_ignore_scripts */
+/* PoP: mdf_diagnose_esbuild_ignore_scripts @ slermes_cli/main_desktop.py:_diagnose_esbuild_ignore_scripts */
 json_t *mdf_diagnose_esbuild_ignore_scripts(mdf_io_t *io, json_t *in) {
     json_t *output = json_obj_get(in, "output");
     const char *text = jtruth(output) ? jstr(output) : NULL;
@@ -315,7 +315,7 @@ static json_t *dict_req(json_t *obj, const char *key, json_t **out) {
     *out = v;
     return NULL;
 }
-/* PoP: mdf_macos_signing_downgrade_error @ hermes_cli/main_desktop.py:_macos_signing_downgrade_error */
+/* PoP: mdf_macos_signing_downgrade_error @ slermes_cli/main_desktop.py:_macos_signing_downgrade_error */
 json_t *mdf_macos_signing_downgrade_error(mdf_io_t *io, json_t *in) {
     (void)io;
     json_t *installed = json_obj_get(in, "installed");
@@ -384,7 +384,7 @@ json_t *mdf_macos_signing_downgrade_error(mdf_io_t *io, json_t *in) {
 }
 
 /* ── _sandbox_helper_is_setuid_root ────────────────────────────────────── */
-/* PoP: mdf_sandbox_helper_is_setuid_root @ hermes_cli/main_desktop.py:_sandbox_helper_is_setuid_root */
+/* PoP: mdf_sandbox_helper_is_setuid_root @ slermes_cli/main_desktop.py:_sandbox_helper_is_setuid_root */
 json_t *mdf_sandbox_helper_is_setuid_root(mdf_io_t *io, json_t *in) {
     (void)io;
     json_t *st = json_obj_get(in, "st");
@@ -396,7 +396,7 @@ json_t *mdf_sandbox_helper_is_setuid_root(mdf_io_t *io, json_t *in) {
 }
 
 /* ── _windows_native_machine ───────────────────────────────────────────── */
-/* PoP: mdf_windows_native_machine @ hermes_cli/main_desktop.py:_windows_native_machine */
+/* PoP: mdf_windows_native_machine @ slermes_cli/main_desktop.py:_windows_native_machine */
 json_t *mdf_windows_native_machine(mdf_io_t *io, json_t *in) {
     const char *plat = platform_of(in);
     if (strcmp(plat, "win32") == 0) {
@@ -431,7 +431,7 @@ json_t *mdf_windows_native_machine(mdf_io_t *io, json_t *in) {
 #define MDF_PE_I386  0x014C
 #define MDF_PE_AMD64 0x8664
 #define MDF_PE_ARM64 0xAA64
-/* PoP: mdf_windows_user_runnable_pe_machines @ hermes_cli/main_desktop.py:_windows_user_runnable_pe_machines */
+/* PoP: mdf_windows_user_runnable_pe_machines @ slermes_cli/main_desktop.py:_windows_user_runnable_pe_machines */
 json_t *mdf_windows_user_runnable_pe_machines(mdf_io_t *io, json_t *in) {
     (void)in;
     json_t *k = mdf_call(io, "_kernel32", NULL);
@@ -479,7 +479,7 @@ static json_t *pe_set(int a, int b, int c) {
     for (size_t i = 0; i < n; i++) json_append(out, json_number(v[i]));
     return out;
 }
-/* PoP: mdf_expected_windows_pe_machines @ hermes_cli/main_desktop.py:_expected_windows_pe_machines */
+/* PoP: mdf_expected_windows_pe_machines @ slermes_cli/main_desktop.py:_expected_windows_pe_machines */
 json_t *mdf_expected_windows_pe_machines(mdf_io_t *io, json_t *in) {
     const char *plat = platform_of(in);
     if (strcmp(plat, "win32") == 0) {
@@ -584,7 +584,7 @@ static json_t *pe_seek(mdf_io_t *io, const char *path, unsigned long long pos) {
     json_free(a);
     return r;
 }
-/* PoP: mdf_parse_pe_machine @ hermes_cli/main_desktop.py:_parse_pe_machine */
+/* PoP: mdf_parse_pe_machine @ slermes_cli/main_desktop.py:_parse_pe_machine */
 json_t *mdf_parse_pe_machine(mdf_io_t *io, json_t *in) {
     const char *path = json_get_str(in, "path", "");
     unsigned char *head = NULL, *pe_head = NULL, *sec = NULL;
@@ -683,7 +683,7 @@ done:
 }
 
 /* ── _packaged_node_pty_missing ────────────────────────────────────────── */
-/* PoP: mdf_packaged_node_pty_missing @ hermes_cli/main_desktop.py:_packaged_node_pty_missing */
+/* PoP: mdf_packaged_node_pty_missing @ slermes_cli/main_desktop.py:_packaged_node_pty_missing */
 json_t *mdf_packaged_node_pty_missing(mdf_io_t *io, json_t *in) {
     const char *dist = json_get_str(in, "dist_dir", "");
     const char *plat = platform_of(in);
@@ -752,7 +752,7 @@ json_t *mdf_packaged_node_pty_missing(mdf_io_t *io, json_t *in) {
 }
 
 /* ── _packaged_desktop_current_for_head ────────────────────────────────── */
-/* PoP: mdf_packaged_desktop_current_for_head @ hermes_cli/main_desktop.py:_packaged_desktop_current_for_head */
+/* PoP: mdf_packaged_desktop_current_for_head @ slermes_cli/main_desktop.py:_packaged_desktop_current_for_head */
 json_t *mdf_packaged_desktop_current_for_head(mdf_io_t *io, json_t *in) {
     const char *dd = json_get_str(in, "desktop_dir", "");
     const char *pr = json_get_str(in, "project_root", "");
@@ -852,7 +852,7 @@ static json_t *prefer_wsl_env(mdf_io_t *io, json_t *env) {
     }
     return NULL;
 }
-/* PoP: mdf_prefer_wsl_d3d12 @ hermes_cli/main_desktop.py:_prefer_wsl_d3d12 */
+/* PoP: mdf_prefer_wsl_d3d12 @ slermes_cli/main_desktop.py:_prefer_wsl_d3d12 */
 json_t *mdf_prefer_wsl_d3d12(mdf_io_t *io, json_t *in) {
     json_t *env = json_obj_get(in, "env");
     if (!env) return json_null();
@@ -862,17 +862,17 @@ json_t *mdf_prefer_wsl_d3d12(mdf_io_t *io, json_t *in) {
 
 /* ── _desktop_launch_env ───────────────────────────────────────────────── */
 #define MDF_TMPDIR_MAX_BYTES 74   /* 107 - len("/scoped_dirXXXXXX/SingletonSocket") */
-/* PoP: mdf_desktop_launch_env @ hermes_cli/main_desktop.py:_desktop_launch_env */
+/* PoP: mdf_desktop_launch_env @ slermes_cli/main_desktop.py:_desktop_launch_env */
 json_t *mdf_desktop_launch_env(mdf_io_t *io, json_t *in) {
     const char *plat = platform_of(in);
-    json_t *env = mdf_call(io, "with_hermes_node_path", NULL);
+    json_t *env = mdf_call(io, "with_slermes_node_path", NULL);
     if (mdf_raised(env)) return propagate(env);
     if (!j_is_obj(env)) { json_free(env); env = json_object(); }
     json_t *result = NULL;
 
     const char *tmpdir = json_get_str(env, "TMPDIR", "");   /* plain dict.get */
     if (strcmp(plat, "linux") == 0 && utf8_len(tmpdir) > MDF_TMPDIR_MAX_BYTES) {
-        json_set_hdr(env, "HERMES_DESKTOP_TMPDIR", tmpdir);
+        json_set_hdr(env, "SLERMES_DESKTOP_TMPDIR", tmpdir);
         json_t *sst = mdf_call(io, "socket_safe_tmpdir", NULL);
         if (mdf_raised(sst)) { result = propagate(sst); goto fail; }
         json_set(env, "TMPDIR", sst);
@@ -880,11 +880,11 @@ json_t *mdf_desktop_launch_env(mdf_io_t *io, json_t *in) {
     result = prefer_wsl_env(io, env);
     if (result) goto fail;
 
-    if (arg_truthy(in, "fake_boot")) json_set_hdr(env, "HERMES_DESKTOP_BOOT_FAKE", "1");
-    if (arg_truthy(in, "ignore_existing")) json_set_hdr(env, "HERMES_DESKTOP_IGNORE_EXISTING", "1");
+    if (arg_truthy(in, "fake_boot")) json_set_hdr(env, "SLERMES_DESKTOP_BOOT_FAKE", "1");
+    if (arg_truthy(in, "ignore_existing")) json_set_hdr(env, "SLERMES_DESKTOP_IGNORE_EXISTING", "1");
 
     json_t *args = json_obj_get(in, "args");
-    json_t *hr = json_obj_get(args, "hermes_root");
+    json_t *hr = json_obj_get(args, "slermes_root");
     if (jtruth(hr)) {
         json_t *a = field_str("path", jstr(hr) ? jstr(hr) : "");
         json_t *eu = mdf_call(io, "path.expanduser", a);
@@ -895,7 +895,7 @@ json_t *mdf_desktop_launch_env(mdf_io_t *io, json_t *in) {
         json_t *rs = mdf_call(io, "path.resolve", a);
         json_free(a);
         if (mdf_raised(rs)) { result = propagate(rs); goto fail; }
-        json_set(env, "HERMES_DESKTOP_HERMES_ROOT", rs);
+        json_set(env, "SLERMES_DESKTOP_SLERMES_ROOT", rs);
     }
     json_t *cwd = json_obj_get(args, "cwd");
     if (jtruth(cwd)) {
@@ -908,11 +908,11 @@ json_t *mdf_desktop_launch_env(mdf_io_t *io, json_t *in) {
         json_t *rs = mdf_call(io, "path.resolve", a);
         json_free(a);
         if (mdf_raised(rs)) { result = propagate(rs); goto fail; }
-        json_set(env, "HERMES_DESKTOP_CWD", rs);
+        json_set(env, "SLERMES_DESKTOP_CWD", rs);
     } else {
         json_t *gc = mdf_call(io, "os.getcwd", NULL);
         if (mdf_raised(gc)) { result = propagate(gc); goto fail; }
-        json_set(env, "HERMES_DESKTOP_CWD", gc);
+        json_set(env, "SLERMES_DESKTOP_CWD", gc);
     }
 
     json_t *opts = mdf_call(io, "_desktop_launch_options", NULL);
@@ -939,9 +939,9 @@ json_t *mdf_desktop_launch_env(mdf_io_t *io, json_t *in) {
     bool raised = false;
     json_t *raise_r = NULL;
     if (strcmp(gpu, "auto") != 0) {
-        bool has = env_contains(io, "HERMES_DESKTOP_DISABLE_GPU", &raised, &raise_r);
+        bool has = env_contains(io, "SLERMES_DESKTOP_DISABLE_GPU", &raised, &raise_r);
         if (raised) { result = propagate(raise_r); json_free(flags); goto fail2; }
-        if (!has) json_set_hdr(env, "HERMES_DESKTOP_DISABLE_GPU", gpu);
+        if (!has) json_set_hdr(env, "SLERMES_DESKTOP_DISABLE_GPU", gpu);
     }
     if (strcmp(ozone, "auto") != 0) {
         bool has = env_contains(io, "ELECTRON_OZONE_PLATFORM_HINT", &raised, &raise_r);
@@ -949,12 +949,12 @@ json_t *mdf_desktop_launch_env(mdf_io_t *io, json_t *in) {
         if (!has) json_set_hdr(env, "ELECTRON_OZONE_PLATFORM_HINT", ozone);
     }
     if (!a11y) {
-        bool has = env_contains(io, "HERMES_DESKTOP_RENDERER_ACCESSIBILITY", &raised, &raise_r);
+        bool has = env_contains(io, "SLERMES_DESKTOP_RENDERER_ACCESSIBILITY", &raised, &raise_r);
         if (raised) { result = propagate(raise_r); json_free(flags); goto fail2; }
-        if (!has) json_set_hdr(env, "HERMES_DESKTOP_RENDERER_ACCESSIBILITY", "0");
+        if (!has) json_set_hdr(env, "SLERMES_DESKTOP_RENDERER_ACCESSIBILITY", "0");
     }
     if (strcmp(plat, "linux") == 0) {
-        bool has = env_contains(io, "HERMES_DESKTOP_PASSWORD_STORE", &raised, &raise_r);
+        bool has = env_contains(io, "SLERMES_DESKTOP_PASSWORD_STORE", &raised, &raise_r);
         if (raised) { result = propagate(raise_r); json_free(flags); goto fail2; }
         if (!has) {
             const char *ps = NULL;
@@ -970,7 +970,7 @@ json_t *mdf_desktop_launch_env(mdf_io_t *io, json_t *in) {
                 }
                 ps = jstr(ps_owned);
             }
-            if (ps && ps[0]) json_set_hdr(env, "HERMES_DESKTOP_PASSWORD_STORE", ps);
+            if (ps && ps[0]) json_set_hdr(env, "SLERMES_DESKTOP_PASSWORD_STORE", ps);
             json_free(ps_owned);
         }
     }
@@ -991,7 +991,7 @@ fail:
 }
 
 /* ── _check_desktop_skip_build ─────────────────────────────────────────── */
-/* PoP: mdf_check_desktop_skip_build @ hermes_cli/main_desktop.py:_check_desktop_skip_build */
+/* PoP: mdf_check_desktop_skip_build @ slermes_cli/main_desktop.py:_check_desktop_skip_build */
 json_t *mdf_check_desktop_skip_build(mdf_io_t *io, json_t *in) {
     const char *dd = json_get_str(in, "desktop_dir", "");
     const char *pr = json_get_str(in, "project_root", "");
@@ -1096,7 +1096,7 @@ json_t *mdf_check_desktop_skip_build(mdf_io_t *io, json_t *in) {
 }
 
 /* ── _packaged_desktop_launch_command ──────────────────────────────────── */
-/* PoP: mdf_packaged_desktop_launch_command @ hermes_cli/main_desktop.py:_packaged_desktop_launch_command */
+/* PoP: mdf_packaged_desktop_launch_command @ slermes_cli/main_desktop.py:_packaged_desktop_launch_command */
 json_t *mdf_packaged_desktop_launch_command(mdf_io_t *io, json_t *in) {
     const char *pe = json_get_str(in, "packaged_executable", "");
     json_t *cmd = json_array();
@@ -1145,7 +1145,7 @@ json_t *mdf_packaged_desktop_launch_command(mdf_io_t *io, json_t *in) {
 }
 
 /* ── _run_desktop_one_shot ─────────────────────────────────────────────── */
-/* PoP: mdf_run_desktop_one_shot @ hermes_cli/main_desktop.py:_run_desktop_one_shot */
+/* PoP: mdf_run_desktop_one_shot @ slermes_cli/main_desktop.py:_run_desktop_one_shot */
 json_t *mdf_run_desktop_one_shot(mdf_io_t *io, json_t *in) {
     const char *dd = json_get_str(in, "desktop_dir", "");
     bool bundled = json_get_bool(in, "bundled", false);
@@ -1153,7 +1153,7 @@ json_t *mdf_run_desktop_one_shot(mdf_io_t *io, json_t *in) {
 
     if (arg_truthy(in, "setup_tcc_identity")) {
         json_t *idn = json_obj_get(args, "identity");
-        const char *identity = jtruth(idn) && jstr(idn) ? jstr(idn) : "Hermes Local Signing";
+        const char *identity = jtruth(idn) && jstr(idn) ? jstr(idn) : "Slermes Local Signing";
         json_t *a = field_str("identity", identity);
         json_t *r = mdf_call(io, "_desktop_macos_setup_tcc_identity", a);
         json_free(a);
@@ -1190,7 +1190,7 @@ json_t *mdf_run_desktop_one_shot(mdf_io_t *io, json_t *in) {
             size_t cap = strlen(rel) + 128;
             char *msg = malloc(cap);
             snprintf(msg, cap,
-                     "\xe2\x9c\x97 No packaged Hermes Desktop found under %s; run `hermes desktop` first.", rel);
+                     "\xe2\x9c\x97 No packaged Slermes Desktop found under %s; run `slermes desktop` first.", rel);
             json_t *r = do_print(io, msg);
             free(msg); free(rel);
             if (mdf_raised(r)) { json_free(exe); return propagate(r); }
@@ -1234,7 +1234,7 @@ static char *join_strings(json_t *arr, const char *sep) {
     }
     return out;
 }
-/* PoP: mdf_launch_bundled_desktop @ hermes_cli/main_desktop.py:_launch_bundled_desktop */
+/* PoP: mdf_launch_bundled_desktop @ slermes_cli/main_desktop.py:_launch_bundled_desktop */
 json_t *mdf_launch_bundled_desktop(mdf_io_t *io, json_t *in) {
     json_t *args = json_obj_get(in, "args");
     static const char *FLAGS[3] = { "--source", "--build-only", "--force-build" };
@@ -1246,7 +1246,7 @@ json_t *mdf_launch_bundled_desktop(mdf_io_t *io, json_t *in) {
         char *joined = join_strings(refused, ", ");
         size_t cap = strlen(joined) + 96;
         char *msg = malloc(cap);
-        snprintf(msg, cap, "\xe2\x9c\x97 %s cannot apply to a bundled Hermes install.", joined);
+        snprintf(msg, cap, "\xe2\x9c\x97 %s cannot apply to a bundled Slermes install.", joined);
         json_t *r = do_print(io, msg);
         free(msg); free(joined);
         if (mdf_raised(r)) { json_free(refused); return propagate(r); }
@@ -1269,12 +1269,12 @@ json_t *mdf_launch_bundled_desktop(mdf_io_t *io, json_t *in) {
         size_t cap = strlen(es) + 128;
         char *msg = malloc(cap);
         snprintf(msg, cap,
-                 "\xe2\x9c\x97 This Hermes is stamped as a bundled desktop install, but %s.", es);
+                 "\xe2\x9c\x97 This Slermes is stamped as a bundled desktop install, but %s.", es);
         json_t *r = do_print(io, msg);
         free(msg); free(es);
         if (mdf_raised(r)) { json_free(layout); return propagate(r); }
         json_free(r);
-        r = do_print(io, "  The install is damaged \xe2\x80\x94 reinstall Hermes from the website.");
+        r = do_print(io, "  The install is damaged \xe2\x80\x94 reinstall Slermes from the website.");
         if (mdf_raised(r)) { json_free(layout); return propagate(r); }
         json_free(r);
         json_free(layout);
@@ -1285,12 +1285,12 @@ json_t *mdf_launch_bundled_desktop(mdf_io_t *io, json_t *in) {
     if (!launcher) {
         size_t cap = strlen(app_root) + 96;
         char *msg = malloc(cap);
-        snprintf(msg, cap, "\xe2\x9c\x97 Found no Hermes Desktop launcher in %s.", app_root);
+        snprintf(msg, cap, "\xe2\x9c\x97 Found no Slermes Desktop launcher in %s.", app_root);
         json_t *r = do_print(io, msg);
         free(msg);
         if (mdf_raised(r)) { json_free(layout); return propagate(r); }
         json_free(r);
-        r = do_print(io, "  The install is damaged \xe2\x80\x94 reinstall Hermes from the website.");
+        r = do_print(io, "  The install is damaged \xe2\x80\x94 reinstall Slermes from the website.");
         if (mdf_raised(r)) { json_free(layout); return propagate(r); }
         json_free(r);
         json_free(layout);
@@ -1333,7 +1333,7 @@ json_t *mdf_launch_bundled_desktop(mdf_io_t *io, json_t *in) {
     char *joined = join_strings(cmd, " ");
     size_t cap = strlen(joined) + strlen(pidbuf) + 96;
     char *msg = malloc(cap);
-    snprintf(msg, cap, "\xe2\x86\x92 Launched Hermes Desktop: %s (pid %s)", joined, pidbuf);
+    snprintf(msg, cap, "\xe2\x86\x92 Launched Slermes Desktop: %s (pid %s)", joined, pidbuf);
     json_t *r = do_print(io, msg);
     free(msg); free(joined);
     json_free(cmd);
@@ -1344,7 +1344,7 @@ json_t *mdf_launch_bundled_desktop(mdf_io_t *io, json_t *in) {
 }
 
 /* ── _rename_riding_out_file_lock ──────────────────────────────────────── */
-/* PoP: mdf_rename_riding_out_file_lock @ hermes_cli/main_desktop.py:_rename_riding_out_file_lock */
+/* PoP: mdf_rename_riding_out_file_lock @ slermes_cli/main_desktop.py:_rename_riding_out_file_lock */
 json_t *mdf_rename_riding_out_file_lock(mdf_io_t *io, json_t *in) {
     const char *src = json_get_str(in, "src", "");
     const char *dst = json_get_str(in, "dst", "");

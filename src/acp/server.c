@@ -1,8 +1,8 @@
 /*
- * server.c — ACP (Agent Communication Protocol) server for Hermes C.
+ * server.c — ACP (Agent Communication Protocol) server for Slermes C.
  *
  * JSON-RPC 2.0 over stdio with Content-Length framing.
- * Session management backed by Hermes agent_state_t.
+ * Session management backed by Slermes agent_state_t.
  * Tool discovery via existing tool registry.
  *
  * B01 Session 2/4: full session CRUD + tool dispatch.
@@ -16,8 +16,8 @@
 #include "acp/events.h"
 #include "acp/permissions.h"
 #include "acp/resource.h"
-#include "hermes_json.h"
-#include "hermes_agent.h"   /* init_agent, agent_state_t, tool registry */
+#include "slermes_json.h"
+#include "slermes_agent.h"   /* init_agent, agent_state_t, tool registry */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -32,7 +32,7 @@
 typedef struct {
     char            id[64];
     char            name[128];
-    agent_state_t   agent;            /* Hermes agent state */
+    agent_state_t   agent;            /* Slermes agent state */
     bool            active;
     time_t          created_at;
     int             message_count;
@@ -138,7 +138,7 @@ json_node_t *acp_make_response(const char *id, json_node_t *result) {
     return resp;
 }
 
-/* PoP: error @ hermes_cli/plugin_dev.py:error */
+/* PoP: error @ slermes_cli/plugin_dev.py:error */
 json_node_t *acp_make_error(const char *id, int code, const char *message, json_node_t *data) {
     json_node_t *err = json_new_object();
     json_object_set(err, "code", json_new_number((double)code));
@@ -240,7 +240,7 @@ static json_node_t *handle_initialize(const char *id, json_node_t *params, acp_s
     json_object_set(agent_auth, "description", json_new_string("Authenticate using a bearer token"));
     json_array_append(auth_methods, agent_auth);
     json_node_t *setup_auth = json_new_object();
-    json_object_set(setup_auth, "id", json_new_string("hermes-setup"));
+    json_object_set(setup_auth, "id", json_new_string("slermes-setup"));
     json_object_set(setup_auth, "name", json_new_string("Configure Slermes provider"));
     json_object_set(setup_auth, "description", json_new_string("Open Slermes interactive provider setup"));
     json_object_set(setup_auth, "type", json_new_string("terminal"));
@@ -617,13 +617,13 @@ static json_node_t *handle_permission_response(const char *id, json_node_t *para
     /* Build allowed option IDs list for validation */
     char allowed_ids[512] = "allow_once,allow_session,allow_always,deny,deny_always";
 
-    /* Map outcome to Hermes approval string */
-    const char *hermes_result = acp_map_outcome_to_hermes(option_id, allowed_ids);
+    /* Map outcome to Slermes approval string */
+    const char *slermes_result = acp_map_outcome_to_slermes(option_id, allowed_ids);
 
     json_node_t *result = json_new_object();
     json_object_set(result, "status", json_new_string("ok"));
     json_object_set(result, "command", json_new_string(srv->pending_permission_command));
-    json_object_set(result, "hermes_result", json_new_string(hermes_result));
+    json_object_set(result, "slermes_result", json_new_string(slermes_result));
     json_object_set(result, "option_id", json_new_string(option_id));
     if (session_id)
         json_object_set(result, "session_id", json_new_string(session_id));
@@ -817,7 +817,7 @@ static json_node_t *handle_authenticate(const char *id, json_node_t *params, acp
     json_node_t *result = json_new_object();
     if (strcmp(method_id, "acp-bearer") == 0) {
         json_object_set(result, "authenticated", json_new_bool(true));
-    } else if (strcmp(method_id, "hermes-setup") == 0) {
+    } else if (strcmp(method_id, "slermes-setup") == 0) {
         json_object_set(result, "authenticated", json_new_bool(true));
         json_object_set(result, "note", json_new_string("Setup via slermes model command"));
     } else {

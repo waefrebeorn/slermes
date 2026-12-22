@@ -1,5 +1,5 @@
 /*
- * skills_hub_skillssh.c — C home for upstream Hermes tools/skills_hub_skillssh.py.
+ * skills_hub_skillssh.c — C home for upstream Slermes tools/skills_hub_skillssh.py.
  * PoP: w12_skillshub_a4dffc_strip_html @ tools/skills_hub_skillssh.py:_strip_html
  * PoP: w12_skillshub_a4dffc_extract_repo_slug @ tools/skills_hub_skillssh.py:SkillsShSource._extract_repo_slug
  * PoP: w12_skillshub_a4dffc_normalize_identifier @ tools/skills_hub_skillssh.py:SkillsShSource._normalize_identifier
@@ -10,7 +10,7 @@
  * Pure HTML/identifier/token helpers from the skills.sh adapter. All HTTP
  * discovery/detail fetches remain in Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

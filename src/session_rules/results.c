@@ -1,11 +1,11 @@
 /*
- * results.c — faithful C11 port of upstream Hermes session_rules/results.py.
+ * results.c — faithful C11 port of upstream Slermes session_rules/results.py.
  * PoP: w8_results_38308c_reanchor @ session_rules/results.py:reanchor_current_turn_user_idx
  * PoP: w8_results_38308c_compact @ session_rules/results.py:compact_result
  * The user-originated-turn projection needed by the anchor search is inlined
  * (session_rules.turns.user_originated_turn_view) for the shapes the port covers.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w8_results_38308c.h"
 #include <math.h>
 #include <stdio.h>

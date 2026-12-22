@@ -1,9 +1,9 @@
 /*
  * projects_db.h — Per-profile first-class Project store (faithful C11 port of
- * hermes_cli/projects_db.py).
+ * slermes_cli/projects_db.py).
  *
  * A Project is a human-named, multi-folder workspace persisted at
- * $HERMES_HOME/projects.db (per-profile). Mirrors sessions/config/cron.
+ * $SLERMES_HOME/projects.db (per-profile). Mirrors sessions/config/cron.
  *
  * This is the pure store layer: slug/id/path helpers, CRUD (create/list/get/
  * update/add_folder/remove_folder/set_primary/archive/restore/delete), the

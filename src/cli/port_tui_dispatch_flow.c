@@ -1,4 +1,4 @@
-/* port_tui_dispatch_flow.c — FLOW + leaf port of hermes_cli/cli_tui_mixin.py
+/* port_tui_dispatch_flow.c — FLOW + leaf port of slermes_cli/cli_tui_mixin.py
  * TUI command dispatch: the Enter routing chain (overlay -> backslash
  * continuation -> burst -> submit), the submit chain (inline command ->
  * busy routing -> pending queue), the busy_input_mode steer/queue/interrupt
@@ -35,7 +35,7 @@
  *   (response_queue rides as a list), _secret_state, _approval_state,
  *   _slash_confirm_state, _connection_state, _model_picker_state,
  *   _command_palette_state, _gateway_command_wait {id, set}, busy_input_mode,
- *   config, _tui_multiline_shortcuts, CLI_CONFIG, _hermes_home, _accent.
+ *   config, _tui_multiline_shortcuts, CLI_CONFIG, _slermes_home, _accent.
  *
  * Ownership: seam args are OWNED by ctd_seam (moved into the trace event or
  * freed); seam results are caller-owned (json_free). io->trace / io->state
@@ -51,7 +51,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── seam dispatcher + trace + state ───────────────────────────────────── */
 typedef struct ctd_io_t {
@@ -61,7 +61,7 @@ typedef struct ctd_io_t {
     void   *ctx;
 } ctd_io_t;
 
-/* live module constants (byte-pinned to hermes_cli/cli_render.py via cli.py) */
+/* live module constants (byte-pinned to slermes_cli/cli_render.py via cli.py) */
 #define CTD_DIM "\x1b[2;3m"
 #define CTD_RST "\x1b[0m"
 /* agent/onboarding.py BUSY_INPUT_FLAG */
@@ -487,7 +487,7 @@ static void ctd_set_filter(json_t *st, const char *value) {
 
 /* ── Enter routing chain ───────────────────────────────────────────────── */
 
-/* PoP: ctd_handle_enter_flow @ hermes_cli/cli_tui_mixin.py:_tui_handle_enter */
+/* PoP: ctd_handle_enter_flow @ slermes_cli/cli_tui_mixin.py:_tui_handle_enter */
 json_t *ctd_handle_enter_flow(ctd_io_t *io) {
     /* from cli import _apply_backslash_line_continuation, _is_backslash_line_continuation */
     json_t *imp = ctd_import_check(io, "import:cli");
@@ -527,8 +527,8 @@ json_t *ctd_handle_enter_flow(ctd_io_t *io) {
         }
     }
     free(raw_text);
-    /* from hermes_cli.cli_enter_burst import handle_burst_enter */
-    imp = ctd_import_check(io, "import:hermes_cli.cli_enter_burst");
+    /* from slermes_cli.cli_enter_burst import handle_burst_enter */
+    imp = ctd_import_check(io, "import:slermes_cli.cli_enter_burst");
     if (imp) return imp;
     json_t *args = json_object();
     json_set(args, "text", json_string(ctd_buf_text(io)));
@@ -546,7 +546,7 @@ json_t *ctd_handle_enter_flow(ctd_io_t *io) {
     return json_null();
 }
 
-/* PoP: ctd_submit_buffer_flow @ hermes_cli/cli_tui_mixin.py:_tui_submit_buffer */
+/* PoP: ctd_submit_buffer_flow @ slermes_cli/cli_tui_mixin.py:_tui_submit_buffer */
 json_t *ctd_submit_buffer_flow(ctd_io_t *io) {
     /* from cli import _looks_like_slash_command */
     json_t *imp = ctd_import_check(io, "import:cli");
@@ -608,7 +608,7 @@ json_t *ctd_submit_buffer_flow(ctd_io_t *io) {
     return json_null();
 }
 
-/* PoP: ctd_enter_inline_command_flow @ hermes_cli/cli_tui_mixin.py:_tui_enter_inline_command */
+/* PoP: ctd_enter_inline_command_flow @ slermes_cli/cli_tui_mixin.py:_tui_enter_inline_command */
 json_t *ctd_enter_inline_command_flow(ctd_io_t *io, const char *text, bool has_images) {
     json_t *args = json_object();
     json_set(args, "text", json_string(text));
@@ -678,11 +678,11 @@ json_t *ctd_enter_inline_command_flow(ctd_io_t *io, const char *text, bool has_i
     return json_bool(true);
 }
 
-/* PoP: ctd_enter_while_busy_flow @ hermes_cli/cli_tui_mixin.py:_tui_enter_while_busy */
+/* PoP: ctd_enter_while_busy_flow @ slermes_cli/cli_tui_mixin.py:_tui_enter_while_busy */
 json_t *ctd_enter_while_busy_flow(ctd_io_t *io, const char *text,
                                   const json_t *images, const json_t *payload,
                                   const char *mode) {
-    /* from cli import CLI_CONFIG, _ACCENT, _DIM, _RST, _cprint, _hermes_home */
+    /* from cli import CLI_CONFIG, _ACCENT, _DIM, _RST, _cprint, _slermes_home */
     json_t *imp = ctd_import_check(io, "import:cli");
     if (imp) return imp;
     if (!text) text = "";
@@ -887,7 +887,7 @@ json_t *ctd_enter_while_busy_flow(ctd_io_t *io, const char *text,
         free(msg);
         if (ctd_raised(r)) { json_free(r); return json_null(); }
         json_free(r);
-        char *path = ctd_path_join(ctd_st_str(io, "_hermes_home", ""), "config.yaml");
+        char *path = ctd_path_join(ctd_st_str(io, "_slermes_home", ""), "config.yaml");
         json_t *a3 = json_object();
         json_set(a3, "path", json_string(path));
         json_set(a3, "flag", json_string(CTD_BUSY_FLAG));
@@ -911,7 +911,7 @@ json_t *ctd_enter_while_busy_flow(ctd_io_t *io, const char *text,
 
 /* ── modal overlay Enter priority chain ────────────────────────────────── */
 
-/* PoP: ctd_enter_overlay_flow @ hermes_cli/cli_tui_mixin.py:_tui_enter_overlay */
+/* PoP: ctd_enter_overlay_flow @ slermes_cli/cli_tui_mixin.py:_tui_enter_overlay */
 json_t *ctd_enter_overlay_flow(ctd_io_t *io) {
     /* from cli import _cprint */
     json_t *imp = ctd_import_check(io, "import:cli");
@@ -1006,7 +1006,7 @@ json_t *ctd_enter_overlay_flow(ctd_io_t *io) {
     }
     if (ctd_truthy(ctd_st(io, "_model_picker_state"))) {
         /* try: import resolve_persist_behavior; handle selection; except: report+close */
-        imp = ctd_import_check(io, "import:hermes_cli.model_switch");
+        imp = ctd_import_check(io, "import:slermes_cli.model_switch");
         r = NULL;
         if (imp) {
             r = imp;
@@ -1067,7 +1067,7 @@ json_t *ctd_enter_overlay_flow(ctd_io_t *io) {
     return json_bool(false);
 }
 
-/* PoP: ctd_enter_clarify_freetext_flow @ hermes_cli/cli_tui_mixin.py:_tui_enter_clarify_freetext */
+/* PoP: ctd_enter_clarify_freetext_flow @ slermes_cli/cli_tui_mixin.py:_tui_enter_clarify_freetext */
 json_t *ctd_enter_clarify_freetext_flow(ctd_io_t *io) {
     char *text = ctd_strip(ctd_buf_text(io));
     json_t *state = ctd_st(io, "_clarify_state");
@@ -1135,7 +1135,7 @@ json_t *ctd_enter_clarify_freetext_flow(ctd_io_t *io) {
     return json_null();
 }
 
-/* PoP: ctd_enter_clarify_choice_flow @ hermes_cli/cli_tui_mixin.py:_tui_enter_clarify_choice */
+/* PoP: ctd_enter_clarify_choice_flow @ slermes_cli/cli_tui_mixin.py:_tui_enter_clarify_choice */
 json_t *ctd_enter_clarify_choice_flow(ctd_io_t *io) {
     json_t *args = json_object();
     json_set(args, "state", ctd_copy_or_null(ctd_st(io, "_clarify_state")));
@@ -1158,7 +1158,7 @@ json_t *ctd_enter_clarify_choice_flow(ctd_io_t *io) {
 
 /* ── Ctrl+C / Ctrl+Q priority chains ───────────────────────────────────── */
 
-/* PoP: ctd_handle_ctrl_c_flow @ hermes_cli/cli_tui_mixin.py:_tui_handle_ctrl_c */
+/* PoP: ctd_handle_ctrl_c_flow @ slermes_cli/cli_tui_mixin.py:_tui_handle_ctrl_c */
 json_t *ctd_handle_ctrl_c_flow(ctd_io_t *io) {
     json_t *now = ctd_seam(io, "time.time", json_object());
     if (ctd_raised(now)) return now;
@@ -1220,7 +1220,7 @@ json_t *ctd_handle_ctrl_c_flow(ctd_io_t *io) {
     return json_null();
 }
 
-/* PoP: ctd_handle_ctrl_q_flow @ hermes_cli/cli_tui_mixin.py:_tui_handle_ctrl_q */
+/* PoP: ctd_handle_ctrl_q_flow @ slermes_cli/cli_tui_mixin.py:_tui_handle_ctrl_q */
 json_t *ctd_handle_ctrl_q_flow(ctd_io_t *io) {
     json_t *r = ctd_seam(io, "self._tui_cancel_voice_recording", json_object());
     if (ctd_raised(r)) return r;
@@ -1263,7 +1263,7 @@ json_t *ctd_handle_ctrl_q_flow(ctd_io_t *io) {
     return json_null();
 }
 
-/* PoP: ctd_handle_escape_modal_flow @ hermes_cli/cli_tui_mixin.py:_tui_handle_escape_modal */
+/* PoP: ctd_handle_escape_modal_flow @ slermes_cli/cli_tui_mixin.py:_tui_handle_escape_modal */
 json_t *ctd_handle_escape_modal_flow(ctd_io_t *io) {
     json_t *r;
     if (ctd_truthy(ctd_st(io, "_connection_state"))) {
@@ -1294,7 +1294,7 @@ json_t *ctd_handle_escape_modal_flow(ctd_io_t *io) {
     return json_null();
 }
 
-/* PoP: ctd_handle_ctrl_d_flow @ hermes_cli/cli_tui_mixin.py:_tui_handle_ctrl_d */
+/* PoP: ctd_handle_ctrl_d_flow @ slermes_cli/cli_tui_mixin.py:_tui_handle_ctrl_d */
 json_t *ctd_handle_ctrl_d_flow(ctd_io_t *io) {
     if (ctd_buf_text(io)[0] != '\0') {
         ctd_buf_delete(io);
@@ -1309,7 +1309,7 @@ json_t *ctd_handle_ctrl_d_flow(ctd_io_t *io) {
 
 /* ── clear / cancel leaves of the Ctrl+C chain ─────────────────────────── */
 
-/* PoP: ctd_clear_or_exit_flow @ hermes_cli/cli_tui_mixin.py:_tui_clear_or_exit */
+/* PoP: ctd_clear_or_exit_flow @ slermes_cli/cli_tui_mixin.py:_tui_clear_or_exit */
 json_t *ctd_clear_or_exit_flow(ctd_io_t *io) {
     json_t *attached = ctd_st(io, "_attached_images");
     if (ctd_buf_text(io)[0] != '\0' || ctd_truthy(attached)) {
@@ -1323,7 +1323,7 @@ json_t *ctd_clear_or_exit_flow(ctd_io_t *io) {
     return json_null();
 }
 
-/* PoP: ctd_clear_blocking_overlays_flow @ hermes_cli/cli_tui_mixin.py:_tui_clear_blocking_overlays */
+/* PoP: ctd_clear_blocking_overlays_flow @ slermes_cli/cli_tui_mixin.py:_tui_clear_blocking_overlays */
 json_t *ctd_clear_blocking_overlays_flow(ctd_io_t *io) {
     if (!(ctd_truthy(ctd_st(io, "_sudo_state")) ||
           ctd_truthy(ctd_st(io, "_secret_state")) ||
@@ -1340,7 +1340,7 @@ json_t *ctd_clear_blocking_overlays_flow(ctd_io_t *io) {
     return json_bool(true);
 }
 
-/* PoP: ctd_cancel_foreground_ui_flow @ hermes_cli/cli_tui_mixin.py:_tui_cancel_foreground_ui */
+/* PoP: ctd_cancel_foreground_ui_flow @ slermes_cli/cli_tui_mixin.py:_tui_cancel_foreground_ui */
 json_t *ctd_cancel_foreground_ui_flow(ctd_io_t *io, const json_t *closers) {
     if (closers && closers->type == JSON_ARRAY) {
         for (size_t i = 0; i < json_len(closers); i++) {
@@ -1367,7 +1367,7 @@ json_t *ctd_cancel_foreground_ui_flow(ctd_io_t *io, const json_t *closers) {
 
 /* ── connection field navigation ───────────────────────────────────────── */
 
-/* PoP: ctd_connection_move_flow @ hermes_cli/cli_tui_mixin.py:_tui_connection_move */
+/* PoP: ctd_connection_move_flow @ slermes_cli/cli_tui_mixin.py:_tui_connection_move */
 json_t *ctd_connection_move_flow(ctd_io_t *io, int delta) {
     json_t *conn = ctd_st(io, "_connection_state");
     if (!ctd_truthy(conn)) return json_null();
@@ -1415,7 +1415,7 @@ json_t *ctd_connection_move_flow(ctd_io_t *io, int delta) {
     return json_null();
 }
 
-/* PoP: ctd_model_picker_escape_flow @ hermes_cli/cli_tui_mixin.py:_tui_model_picker_escape */
+/* PoP: ctd_model_picker_escape_flow @ slermes_cli/cli_tui_mixin.py:_tui_model_picker_escape */
 json_t *ctd_model_picker_escape_flow(ctd_io_t *io) {
     json_t *st = ctd_st(io, "_model_picker_state");
     const char *stage = (st && st->type == JSON_OBJECT) ? json_get_str(st, "stage", "") : "";
@@ -1443,7 +1443,7 @@ json_t *ctd_model_picker_escape_flow(ctd_io_t *io) {
 
 /* ── leaves ────────────────────────────────────────────────────────────── */
 
-/* PoP: ctd_paste_over_threshold @ hermes_cli/cli_tui_mixin.py:_tui_paste_over_threshold */
+/* PoP: ctd_paste_over_threshold @ slermes_cli/cli_tui_mixin.py:_tui_paste_over_threshold */
 json_t *ctd_paste_over_threshold(ctd_io_t *io, const char *text,
                                  long long line_count, const char *threshold_key) {
     json_t *cfg = ctd_st(io, "config");
@@ -1469,7 +1469,7 @@ static bool ctd_oserror_family(const char *type) {
     return false;
 }
 
-/* PoP: ctd_suppress_closed_loop_errors_flow @ hermes_cli/cli_tui_mixin.py:_tui_suppress_closed_loop_errors */
+/* PoP: ctd_suppress_closed_loop_errors_flow @ slermes_cli/cli_tui_mixin.py:_tui_suppress_closed_loop_errors */
 json_t *ctd_suppress_closed_loop_errors_flow(ctd_io_t *io, const json_t *context) {
     json_t *exc = (context && context->type == JSON_OBJECT)
                   ? json_obj_get(context, "exception") : NULL;

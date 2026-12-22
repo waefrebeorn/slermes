@@ -118,7 +118,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1066,7 +1066,7 @@ static json_t *tmst__start_session_services(tmst_ctx_t *ctx, const json_t *args)
 /* ── build / wait flows ── */
 
 #define TMST_AGENT_STILL_STARTING \
-    "Hermes is still starting this session (loading tools), so this command could not run yet. " \
+    "Slermes is still starting this session (loading tools), so this command could not run yet. " \
     "Wait for the status bar to show ready and try again."
 #define TMST_SESS_NOWAIT_FMT \
     "session-scoped RPC rejected: method=%s session_id=%r not in memory " \

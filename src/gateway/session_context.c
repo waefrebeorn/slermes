@@ -3,13 +3,13 @@
  *
  * Real implementation home for the Python module it ports (no longer a
  * name-parity stub). Public prototypes stay in include/gateway_helpers.h
- * (or hermes_gateway.h); callers are unchanged.
+ * (or slermes_gateway.h); callers are unchanged.
  */
 
 #include "gateway_helpers.h"
-#include "hermes_json.h"
-#include "hermes_gateway_session_context.h"
-#include "hermes_system_prompt.h"
+#include "slermes_json.h"
+#include "slermes_gateway_session_context.h"
+#include "slermes_system_prompt.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -46,7 +46,7 @@ static void session_key_init(void) {
 void set_current_session_id(const char *session_id) {
     if (!session_id) return;
     pthread_once(&g_session_once, session_key_init);
-    setenv("HERMES_SESSION_ID", session_id, 1);
+    setenv("SLERMES_SESSION_ID", session_id, 1);
     char *old = pthread_getspecific(g_session_key);
     free(old);
     pthread_setspecific(g_session_key, strdup(session_id));
@@ -92,13 +92,13 @@ void set_session_vars(const char *platform, const char *chat_id,
                        const char *chat_name, const char *thread_id,
                        const char *user_id, const char *user_name,
                        const char *session_key) {
-    if (platform && *platform) setenv("HERMES_SESSION_PLATFORM", platform, 1);
-    if (chat_id && *chat_id) setenv("HERMES_SESSION_CHAT_ID", chat_id, 1);
-    if (chat_name && *chat_name) setenv("HERMES_SESSION_CHAT_NAME", chat_name, 1);
-    if (thread_id && *thread_id) setenv("HERMES_SESSION_THREAD_ID", thread_id, 1);
-    if (user_id && *user_id) setenv("HERMES_SESSION_USER_ID", user_id, 1);
-    if (user_name && *user_name) setenv("HERMES_SESSION_USER_NAME", user_name, 1);
-    if (session_key && *session_key) setenv("HERMES_SESSION_KEY", session_key, 1);
+    if (platform && *platform) setenv("SLERMES_SESSION_PLATFORM", platform, 1);
+    if (chat_id && *chat_id) setenv("SLERMES_SESSION_CHAT_ID", chat_id, 1);
+    if (chat_name && *chat_name) setenv("SLERMES_SESSION_CHAT_NAME", chat_name, 1);
+    if (thread_id && *thread_id) setenv("SLERMES_SESSION_THREAD_ID", thread_id, 1);
+    if (user_id && *user_id) setenv("SLERMES_SESSION_USER_ID", user_id, 1);
+    if (user_name && *user_name) setenv("SLERMES_SESSION_USER_NAME", user_name, 1);
+    if (session_key && *session_key) setenv("SLERMES_SESSION_KEY", session_key, 1);
 }
 
 
@@ -107,14 +107,14 @@ void set_session_vars(const char *platform, const char *chat_id,
  * AG26: Port of Python gateway/session_context.py:clear_session_vars().
  */
 void clear_session_vars(void) {
-    unsetenv("HERMES_SESSION_PLATFORM");
-    unsetenv("HERMES_SESSION_CHAT_ID");
-    unsetenv("HERMES_SESSION_CHAT_NAME");
-    unsetenv("HERMES_SESSION_THREAD_ID");
-    unsetenv("HERMES_SESSION_USER_ID");
-    unsetenv("HERMES_SESSION_USER_NAME");
-    unsetenv("HERMES_SESSION_KEY");
-    unsetenv("HERMES_SESSION_MESSAGE_ID");
+    unsetenv("SLERMES_SESSION_PLATFORM");
+    unsetenv("SLERMES_SESSION_CHAT_ID");
+    unsetenv("SLERMES_SESSION_CHAT_NAME");
+    unsetenv("SLERMES_SESSION_THREAD_ID");
+    unsetenv("SLERMES_SESSION_USER_ID");
+    unsetenv("SLERMES_SESSION_USER_NAME");
+    unsetenv("SLERMES_SESSION_KEY");
+    unsetenv("SLERMES_SESSION_MESSAGE_ID");
     pthread_once(&g_session_once, session_key_init);
     char *old = pthread_getspecific(g_session_key);
     free(old);
@@ -131,14 +131,14 @@ void clear_session_vars(void) {
  * the freshly-spawned-task baseline that prevents cross-session ContextVar
  * inheritance leaks (see the Python docstring / test_session_context_inheritance). */
 void reset_session_vars(void) {
-    unsetenv("HERMES_SESSION_PLATFORM");
-    unsetenv("HERMES_SESSION_CHAT_ID");
-    unsetenv("HERMES_SESSION_CHAT_NAME");
-    unsetenv("HERMES_SESSION_THREAD_ID");
-    unsetenv("HERMES_SESSION_USER_ID");
-    unsetenv("HERMES_SESSION_USER_NAME");
-    unsetenv("HERMES_SESSION_KEY");
-    unsetenv("HERMES_SESSION_MESSAGE_ID");
+    unsetenv("SLERMES_SESSION_PLATFORM");
+    unsetenv("SLERMES_SESSION_CHAT_ID");
+    unsetenv("SLERMES_SESSION_CHAT_NAME");
+    unsetenv("SLERMES_SESSION_THREAD_ID");
+    unsetenv("SLERMES_SESSION_USER_ID");
+    unsetenv("SLERMES_SESSION_USER_NAME");
+    unsetenv("SLERMES_SESSION_KEY");
+    unsetenv("SLERMES_SESSION_MESSAGE_ID");
     pthread_once(&g_session_once, session_key_init);
     char *old = pthread_getspecific(g_session_key);
     free(old);
@@ -158,8 +158,8 @@ void reset_session_vars(void) {
 char *get_session_env(const char *name, const char *default_value) {
     if (!name || !*name) return default_value ? strdup(default_value) : strdup("");
 
-    /* Check thread-local for HERMES_SESSION_ID */
-    if (strcmp(name, "HERMES_SESSION_ID") == 0) {
+    /* Check thread-local for SLERMES_SESSION_ID */
+    if (strcmp(name, "SLERMES_SESSION_ID") == 0) {
         pthread_once(&g_session_once, session_key_init);
         char *val = pthread_getspecific(g_session_key);
         if (val) return strdup(val);
@@ -236,13 +236,13 @@ static bool _is_non_messaging_surface(const char *s)
 /* PoP: gw_session_is_messaging_surface @ gateway/session_context.py:session_is_messaging_surface */
 bool gw_session_is_messaging_surface(void)
 {
-    const char *platform = getenv("HERMES_PLATFORM");
+    const char *platform = getenv("SLERMES_PLATFORM");
     if (platform && *platform) {
         const char *id = platform;
         while (*id == ' ' || *id == '\t') id++;
         if (!_is_non_messaging_surface(id)) return true;
     }
-    platform = getenv("HERMES_SESSION_PLATFORM");
+    platform = getenv("SLERMES_SESSION_PLATFORM");
     if (platform && *platform) {
         if (!_is_non_messaging_surface(platform)) return true;
     }

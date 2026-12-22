@@ -72,15 +72,15 @@
  *   first_match.verdict             a callable rule verdict(error_msg)
  *   pick                            _from_cause_chain's pick(exc) callable
  *   response.json                   exc.response.json()
- *   get_plugin_error_classification hermes_cli.plugins.get_plugin_error_classification(**kw)
+ *   get_plugin_error_classification slermes_cli.plugins.get_plugin_error_classification(**kw)
  *   get_provider_profile            providers.get_provider_profile(provider_slug)
  *   profile.classify_api_error      profile.classify_api_error(error, **kw)
- *   welcome_route_refusal           hermes_cli.anon_auth.welcome_route_refusal(status, msg, base_url)
- *   route_is_welcome_host           hermes_cli.anon_auth.route_is_welcome_host(base_url)
- *   parse_welcome_refusal           hermes_cli.anon_auth.parse_welcome_refusal(body)
+ *   welcome_route_refusal           slermes_cli.anon_auth.welcome_route_refusal(status, msg, base_url)
+ *   route_is_welcome_host           slermes_cli.anon_auth.route_is_welcome_host(base_url)
+ *   parse_welcome_refusal           slermes_cli.anon_auth.parse_welcome_refusal(body)
  *   welcome_refusal_from_headers    agent.nous_rate_guard.welcome_refusal_from_headers(headers, body_wait=...)
  *   get_reasoning_stale_timeout_floor agent.reasoning_timeouts.get_reasoning_stale_timeout_floor(model)
- *   provider_owns_route             hermes_cli.route_identity.provider_owns_route(provider_slug, base_url)
+ *   provider_owns_route             slermes_cli.route_identity.provider_owns_route(provider_slug, base_url)
  *   base_url_hostname               utils.base_url_hostname(url)
  *   base_url_host_matches           utils.base_url_host_matches(base_url, host)
  *   time.time                       time.time()
@@ -119,7 +119,7 @@
  *     stay unported; _by_message which needs them is not ported).
  * =========================================================================== */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>

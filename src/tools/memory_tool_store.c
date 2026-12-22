@@ -1,5 +1,5 @@
 /*
- * memory_tool_store.c — C home for upstream Hermes tools/memory_tool_store.py.
+ * memory_tool_store.c — C home for upstream Slermes tools/memory_tool_store.py.
  * PoP: w10_memorytool_0052c2_normalize_for_match @ tools/memory_tool_store.py:_normalize_for_match
  * PoP: w10_memorytool_0052c2_span_occurrences @ tools/memory_tool_store.py:_span_occurrences
  * PoP: w10_memorytool_0052c2_repeated_span_message @ tools/memory_tool_store.py:_repeated_span_message
@@ -12,7 +12,7 @@
  *   PATCH_DROP_HINT = "To drop text inside an entry, patch a longer span that contains it;
  *                      'remove' deletes the whole entry."
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

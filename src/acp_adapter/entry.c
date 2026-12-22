@@ -1,10 +1,10 @@
 /*
- * entry.c — C home for upstream Hermes acp_adapter/entry.py.
+ * entry.c — C home for upstream Slermes acp_adapter/entry.py.
  * PoP: w6_entry_b16419_parse_args @ acp_adapter/entry.py:_parse_args
  * PoP: w6_entry_b16419_is_benign_probe @ acp_adapter/entry.py:_BENIGN_PROBE_METHODS
  */
 #include "noc_w6_entry_b16419.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 static const char *const BENIGN[] = {"ping", "health", "healthcheck"};

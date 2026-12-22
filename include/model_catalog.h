@@ -2,7 +2,7 @@
  * model_catalog.h — opaque model-catalog API.
  *
  * Faithful C11 port of the static provider/model catalog and the pure
- * provider-resolution helpers from hermes_cli/models.py. The catalog itself
+ * provider-resolution helpers from slermes_cli/models.py. The catalog itself
  * (PROVIDER_MODELS, PROVIDER_ALIASES, PROVIDER_GROUPS, PROVIDER_LABELS) lives
  * in model_catalog.c and is never exposed here — callers go through the
  * documented functions only.
@@ -23,7 +23,7 @@ extern "C" {
 
 /* ── Provider normalization / labels ─────────────────────────────────── */
 
-/* Normalize a provider alias to Hermes' canonical provider id.
+/* Normalize a provider alias to Slermes' canonical provider id.
  * "auto" passes through unchanged. Result is a static string (do not free). */
 const char *model_normalize_provider(const char *provider);
 

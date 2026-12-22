@@ -1,5 +1,5 @@
 /*
- * plugin_eviction.c — real C11 port of upstream Hermes pm/plugin_eviction.py.
+ * plugin_eviction.c — real C11 port of upstream Slermes pm/plugin_eviction.py.
  *
  * PoP: pluginevict_discard @ pm/plugin_eviction.py:_discard
  * PoP: pluginevict_list @ pm/plugin_eviction.py:_list
@@ -162,12 +162,12 @@ json_t *pluginevict_notices(const json_t *facts) {
             if (reason) {
                 snprintf(buf, sizeof(buf),
                     "Disabled plugin '%s' in %s: %s; %s and turns it back on once it fits, "
-                    "or run `hermes plugins enable %s` sooner",
+                    "or run `slermes plugins enable %s` sooner",
                     name, parent, reason, RETRY_TEXT, name);
             } else if (wait) {
                 snprintf(buf, sizeof(buf),
                     "Left plugin '%s' in %s out of this update: %s; it stays enabled and "
-                    "rejoins once Hermes reports a version it accepts",
+                    "rejoins once Slermes reports a version it accepts",
                     name, parent, wait);
             } else {
                 continue;
@@ -190,7 +190,7 @@ json_t *pluginevict_notices(const json_t *facts) {
             parent_of(arr_str(entry, 0, ""), parent, sizeof(parent));
             if (joined && jcontains(joined, entry)) {
                 snprintf(buf, sizeof(buf),
-                         "Turned plugin '%s' in %s back on: it fits this Hermes again",
+                         "Turned plugin '%s' in %s back on: it fits this Slermes again",
                          name, parent);
             } else {
                 why = map_get_str(reasons, pldir);

@@ -1,15 +1,15 @@
 /*
- * provider.c — Provider registry and factory for Hermes C.
+ * provider.c — Provider registry and factory for Slermes C.
  * Manages provider implementations and instance creation.
  */
 
 
 /* PoP: provider base (port of plugins/model-providers/base) */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "provider.h"
 #include "provider_profile.h"
-#include "hermes_http.h"
+#include "slermes_http.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

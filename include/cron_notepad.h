@@ -10,7 +10,7 @@
 
 #include <stdbool.h>
 
-#include "hermes_json.h"   /* json_t */
+#include "slermes_json.h"   /* json_t */
 
 /* PoP: set_note @ cron/notepad.py:set_note */
 /* Upsert one key (coerced via str()). Returns a JSON object

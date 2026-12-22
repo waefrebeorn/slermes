@@ -1,6 +1,6 @@
 /* shlex.quote port (gated 20/20 against live python); unquoted paths are injection here */
-#include "noc_w5_hermesconst_b6148b.h"
-#include "hermes_posix_compat.h"
+#include "noc_w5_slermesconst_b6148b.h"
+#include "slermes_posix_compat.h"
 /* Slermes C port — agent/verify/runner.py (dataclass methods + standalone helpers) */
 
 #include <stdbool.h>
@@ -15,7 +15,7 @@
 #include <errno.h>
 #include "verify_recipes.h"
 #include <time.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── _TAIL_CHARS constant (matches Python default) ── */
 #define RUNNER_TAIL_CHARS 4000
@@ -38,10 +38,10 @@ char *runner_tail(const char *text, int limit)
 
 /* killpg(2) has no Windows equivalent, and a child started through the platform seam has no
  * process group there; the closest correct action is to kill that pid. */
-static int hermes_killpg(int pid, int sig) {
+static int slermes_killpg(int pid, int sig) {
 #ifdef _WIN32
     (void)sig;
-    return hermes_kill((hermes_pid_t)pid);
+    return slermes_kill((slermes_pid_t)pid);
 #else
     return killpg(pid, sig);
 #endif
@@ -302,7 +302,7 @@ void runner_terminate_process_group(pid_t pid)
     if (pid <= 0) return;
 
     /* Try SIGTERM on the process group (pid is the group leader via start_new_session) */
-    hermes_killpg(pid, SIGTERM);
+    slermes_killpg(pid, SIGTERM);
 
     /* Wait up to 10 seconds */
     int status;
@@ -315,7 +315,7 @@ void runner_terminate_process_group(pid_t pid)
     }
 
     /* SIGKILL fallback */
-    hermes_killpg(pid, SIGKILL);
+    slermes_killpg(pid, SIGKILL);
     for (int i = 0; i < 50; i++) {
         pid_t ret = waitpid(pid, &status, WNOHANG);
         if (ret == pid) return;

@@ -1,6 +1,6 @@
 /*
- * port_gateway_migrate_flow.h — hermes_cli/gateway_migrate.py migration FLOW
- * cores and leaves (LIVE authority: hermes_cli/gateway_migrate.py (quarry)).
+ * port_gateway_migrate_flow.h — slermes_cli/gateway_migrate.py migration FLOW
+ * cores and leaves (LIVE authority: slermes_cli/gateway_migrate.py (quarry)).
  *
  * Ports the DECISION sequences of the multiplex convergence command: the
  * service-record leaves (_service_label, _remove_verb, _service_from_dict,
@@ -49,17 +49,17 @@
  *   path_exists              Path.exists()                    args{path} ret bool
  *   read_text                Path.read_text(encoding=)        args{path,encoding} ret str
  *   path_unlink              Path.unlink(missing_ok=)         args{path,missing_ok}
- *   profile_is_parked        hermes_cli.profiles.profile_is_parked(home) args{home} ret bool
+ *   profile_is_parked        slermes_cli.profiles.profile_is_parked(home) args{home} ret bool
  *   live_gateway_pid_for_home gateway.status.live_gateway_pid_for_home(home) args{home} ret pid|null
  *   host_gateway             gateway.host_attach.host_gateway() args{} ret {pid,home}|null
- *   same_hermes_home         gateway.status._same_hermes_home(l,r) args{left,right} ret bool
- *   require_readable_config  hermes_cli.config.require_readable_config_before_write(path) args{path}
+ *   same_slermes_home         gateway.status._same_slermes_home(l,r) args{left,right} ret bool
+ *   require_readable_config  slermes_cli.config.require_readable_config_before_write(path) args{path}
  *   require_root             gw._require_root_for_system_service(ctx) args{context}
  *   system_service_identity  gw._system_service_identity()    args{}
  *   getpwnam                 pwd.getpwnam(name)               args{name}
- *   recorded_served_profiles hermes_cli.gateway_multiplex_served.recorded_served_profiles(home) args{default_home}
+ *   recorded_served_profiles slermes_cli.gateway_multiplex_served.recorded_served_profiles(home) args{default_home}
  *   installed_services       _installed_services(home)        args{home} ret [[kind,system],...]
- *   get_default_hermes_root  hermes_constants.get_default_hermes_root() args{} ret path
+ *   get_default_slermes_root  slermes_constants.get_default_slermes_root() args{} ret path
  *   monotonic                time.monotonic()                 args{} ret seconds
  *   sleep                    time.sleep(s)                    args{seconds}
  *   strftime                 time.strftime(fmt)               args{fmt} ret str
@@ -98,80 +98,80 @@ const char *gmf_raise_class(const json_t *r);
 bool gmf_is_raise(const json_t *r);
 
 /* _service_label(service) -> str */
-/* PoP: gmf_flow_service_label @ hermes_cli/gateway_migrate.py:_service_label */
+/* PoP: gmf_flow_service_label @ slermes_cli/gateway_migrate.py:_service_label */
 json_t *gmf_flow_service_label(const json_t *service);
 
 /* _remove_verb(service) -> str */
-/* PoP: gmf_flow_remove_verb @ hermes_cli/gateway_migrate.py:_remove_verb */
+/* PoP: gmf_flow_remove_verb @ slermes_cli/gateway_migrate.py:_remove_verb */
 json_t *gmf_flow_remove_verb(const json_t *service);
 
 /* _service_from_dict(service) -> (kind, system) | None */
-/* PoP: gmf_flow_service_from_dict @ hermes_cli/gateway_migrate.py:_service_from_dict */
+/* PoP: gmf_flow_service_from_dict @ slermes_cli/gateway_migrate.py:_service_from_dict */
 json_t *gmf_flow_service_from_dict(const json_t *service);
 
 /* _recorded_services(rec) -> [(kind, system), ...] */
-/* PoP: gmf_flow_recorded_services @ hermes_cli/gateway_migrate.py:_recorded_services */
+/* PoP: gmf_flow_recorded_services @ slermes_cli/gateway_migrate.py:_recorded_services */
 json_t *gmf_flow_recorded_services(const json_t *rec);
 
 /* _manifest_secondaries(manifest) -> [rec, ...] | None */
-/* PoP: gmf_flow_manifest_secondaries @ hermes_cli/gateway_migrate.py:_manifest_secondaries */
+/* PoP: gmf_flow_manifest_secondaries @ slermes_cli/gateway_migrate.py:_manifest_secondaries */
 json_t *gmf_flow_manifest_secondaries(const json_t *manifest);
 
 /* _target_from_manifest(manifest) -> (target, run_as_user) */
-/* PoP: gmf_flow_target_from_manifest @ hermes_cli/gateway_migrate.py:_target_from_manifest */
+/* PoP: gmf_flow_target_from_manifest @ slermes_cli/gateway_migrate.py:_target_from_manifest */
 json_t *gmf_flow_target_from_manifest(const json_t *manifest);
 
 /* _manifest_not_yet_served(manifest, live_served) -> bool */
-/* PoP: gmf_flow_manifest_not_yet_served @ hermes_cli/gateway_migrate.py:_manifest_not_yet_served */
+/* PoP: gmf_flow_manifest_not_yet_served @ slermes_cli/gateway_migrate.py:_manifest_not_yet_served */
 json_t *gmf_flow_manifest_not_yet_served(const json_t *manifest, const json_t *live_served,
                                          const gmf_seams_t *s);
 
 /* _read_manifest(default_home) -> dict | None */
-/* PoP: gmf_flow_read_manifest @ hermes_cli/gateway_migrate.py:_read_manifest */
+/* PoP: gmf_flow_read_manifest @ slermes_cli/gateway_migrate.py:_read_manifest */
 json_t *gmf_flow_read_manifest(const char *default_home, const gmf_seams_t *s);
 
 /* _own_gateway_pid(home, owner) -> pid | None */
-/* PoP: gmf_flow_own_gateway_pid @ hermes_cli/gateway_migrate.py:_own_gateway_pid */
+/* PoP: gmf_flow_own_gateway_pid @ slermes_cli/gateway_migrate.py:_own_gateway_pid */
 json_t *gmf_flow_own_gateway_pid(const char *home, const json_t *owner, const gmf_seams_t *s);
 
 /* _preflight_apply(plan, target, run_as_user) -> refusal str | None */
-/* PoP: gmf_flow_preflight_apply @ hermes_cli/gateway_migrate.py:_preflight_apply */
+/* PoP: gmf_flow_preflight_apply @ slermes_cli/gateway_migrate.py:_preflight_apply */
 json_t *gmf_flow_preflight_apply(const json_t *plan, const json_t *target,
                                  const char *run_as_user, const gmf_seams_t *s);
 
 /* _restart_default(plan_default, target, default_home, run_as_user=) -> str */
-/* PoP: gmf_flow_restart_default @ hermes_cli/gateway_migrate.py:_restart_default */
+/* PoP: gmf_flow_restart_default @ slermes_cli/gateway_migrate.py:_restart_default */
 json_t *gmf_flow_restart_default(const json_t *plan_default, const json_t *target,
                                  const char *default_home, const char *run_as_user,
                                  const gmf_seams_t *s);
 
 /* _enable_default_at_boot(plan) -> failure str | None */
-/* PoP: gmf_flow_enable_default_at_boot @ hermes_cli/gateway_migrate.py:_enable_default_at_boot */
+/* PoP: gmf_flow_enable_default_at_boot @ slermes_cli/gateway_migrate.py:_enable_default_at_boot */
 json_t *gmf_flow_enable_default_at_boot(const json_t *plan, const gmf_seams_t *s);
 
 /* _remove_secondary_gateways(plan) -> None */
-/* PoP: gmf_flow_remove_secondary_gateways @ hermes_cli/gateway_migrate.py:_remove_secondary_gateways */
+/* PoP: gmf_flow_remove_secondary_gateways @ slermes_cli/gateway_migrate.py:_remove_secondary_gateways */
 json_t *gmf_flow_remove_secondary_gateways(const json_t *plan, const gmf_seams_t *s);
 
 /* _resume_target(plan) -> (target, run_as_user) */
-/* PoP: gmf_flow_resume_target @ hermes_cli/gateway_migrate.py:_resume_target */
+/* PoP: gmf_flow_resume_target @ slermes_cli/gateway_migrate.py:_resume_target */
 json_t *gmf_flow_resume_target(const json_t *plan);
 
 /* _resume_findings(plan, target, run_as_user) -> [str, ...] */
-/* PoP: gmf_flow_resume_findings @ hermes_cli/gateway_migrate.py:_resume_findings */
+/* PoP: gmf_flow_resume_findings @ slermes_cli/gateway_migrate.py:_resume_findings */
 json_t *gmf_flow_resume_findings(const json_t *plan, const json_t *target,
                                  const char *run_as_user, const gmf_seams_t *s);
 
 /* _signalled_gateways(plan) -> [str, ...] */
-/* PoP: gmf_flow_signalled_gateways @ hermes_cli/gateway_migrate.py:_signalled_gateways */
+/* PoP: gmf_flow_signalled_gateways @ slermes_cli/gateway_migrate.py:_signalled_gateways */
 json_t *gmf_flow_signalled_gateways(const json_t *plan);
 
 /* apply_migration(plan, served_wait=) -> bool */
-/* PoP: gmf_flow_apply_migration @ hermes_cli/gateway_migrate.py:apply_migration */
+/* PoP: gmf_flow_apply_migration @ slermes_cli/gateway_migrate.py:apply_migration */
 json_t *gmf_flow_apply_migration(const json_t *plan, double served_wait, const gmf_seams_t *s);
 
 /* rollback_migration(default_home=None) -> bool */
-/* PoP: gmf_flow_rollback_migration @ hermes_cli/gateway_migrate.py:rollback_migration */
+/* PoP: gmf_flow_rollback_migration @ slermes_cli/gateway_migrate.py:rollback_migration */
 json_t *gmf_flow_rollback_migration(const char *default_home, const gmf_seams_t *s);
 
 #ifdef __cplusplus

@@ -12,7 +12,7 @@
  * PoP: sessclose_closed_idle_unviewed @ gateway/session_local_close.py:closed_idle_unviewed
  * PoP: sessclose_closed_and_unviewed  @ gateway/session_local_close.py:closed_and_unviewed
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 #include "noc_sessclose.h"
 

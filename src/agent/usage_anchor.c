@@ -1,5 +1,5 @@
 /*
- * usage_anchor.c — faithful C11 port of upstream Hermes agent/usage_anchor.py.
+ * usage_anchor.c — faithful C11 port of upstream Slermes agent/usage_anchor.py.
  *
  * PoP: usageanchor_fingerprint @ agent/usage_anchor.py:message_fingerprint
  * PoP: usageanchor_capture @ agent/usage_anchor.py:capture_usage_anchor

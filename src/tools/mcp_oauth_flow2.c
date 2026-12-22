@@ -18,7 +18,7 @@
  * unclaimed siblings (_parse_redirect_query, _seconds, the %-format render,
  * html.escape, the URL/query parser) are ported directly and perform no I/O.
  * io->state is a json_t OBJECT mirroring the storage attributes
- * (_server_name, _hermes_home, _bound_issuer, ...).
+ * (_server_name, _slermes_home, _bound_issuer, ...).
  *
  * Seam name -> live call (args informational; the trace records names only):
  *   sys.stdin.isatty / sys.stdin.fileno   sys.stdin.<m>()
@@ -26,7 +26,7 @@
  *   ctypes.c_ulong / c_void_p / byref     ctypes constructors
  *   ctypes.windll.kernel32.GetConsoleMode GetConsoleMode(handle, &mode)
  *   model_dump                            model.model_dump(mode="json", exclude_none=True)
- *   get_token_dir                         _get_token_dir(self._hermes_home)  [claimed]
+ *   get_token_dir                         _get_token_dir(self._slermes_home)  [claimed]
  *   storage._tokens_path / _client_info_path / _meta_path  partialmethods [claimed]
  *   path.stat                             path.stat() -> {st_mtime_ns, st_size, st_ino}
  *   claim_result                          _claim_result(result, lock, **values) [claimed]
@@ -95,7 +95,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── live module constants (byte-pinned to tools/mcp_oauth.py) ─────────── */
 static const char MO2_SSH_HINT_PROXY[] =
@@ -116,7 +116,7 @@ static const char MO2_SSH_HINT_LOOPBACK[] =
     "         ssh -N -L {port}:127.0.0.1:{port} <user>@<this-host>\n"
     "       then open the URL above and let it redirect normally.\n"
     "\n"
-    "  See: https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh\n";
+    "  See: https://slermes-agent.nousresearch.com/docs/guides/oauth-over-ssh\n";
 static const char MO2_REDIRECT_LEAD[] =
     "MCP OAuth requires browser authorization but no interactive session is available "
     "(non-interactive/background context).";
@@ -1025,11 +1025,11 @@ static json_t *mo2_model_json(mo2_io_t *io, const json_t *model) {
 
 /* ══ PoP: mo2_path @ tools/mcp_oauth.py:_path ═════════════════════════════ */
 static json_t *mo2_path(mo2_io_t *io, const char *suffix) {
-    /* _get_token_dir(self._hermes_home) / f"{self._server_name}{suffix}" */
-    if (!json_has(io->state, "_hermes_home"))
-        return mo2_attr_raise("HermesTokenStorage", "_hermes_home");
-    json_t *home = mo2_state_get(io, "_hermes_home");
-    json_t *dir = mo2_seam(io, "get_token_dir", mo2_args1("hermes_home", json_copy(home)));
+    /* _get_token_dir(self._slermes_home) / f"{self._server_name}{suffix}" */
+    if (!json_has(io->state, "_slermes_home"))
+        return mo2_attr_raise("SlermesTokenStorage", "_slermes_home");
+    json_t *home = mo2_state_get(io, "_slermes_home");
+    json_t *dir = mo2_seam(io, "get_token_dir", mo2_args1("slermes_home", json_copy(home)));
     if (mo2_raised(dir)) return dir;
     if (!mo2_not_none(dir)) {
         json_free(dir);
@@ -1045,7 +1045,7 @@ static json_t *mo2_path(mo2_io_t *io, const char *suffix) {
     }
     if (!json_has(io->state, "_server_name")) {
         json_free(dir);
-        return mo2_attr_raise("HermesTokenStorage", "_server_name");
+        return mo2_attr_raise("SlermesTokenStorage", "_server_name");
     }
     char *sn = mo2_pystr(mo2_state_get(io, "_server_name"));
     mo2_sb name; mo2_sb_init(&name);
@@ -1198,10 +1198,10 @@ static json_t *mo2_do_get(mo2_io_t *io, const char *path) {
         json_free(cr);
         if (!won) {
             body = strdup("<h2>Authorization already received</h2>"
-                          "<p>You can close this tab and return to Hermes.</p>");
+                          "<p>You can close this tab and return to Slermes.</p>");
         } else if (mo2_truthy(code)) {
             body = strdup("<h2>Authorization Successful</h2>"
-                          "<p>You can close this tab and return to Hermes.</p>");
+                          "<p>You can close this tab and return to Slermes.</p>");
         } else {
             const char *errstr = mo2_truthy(error) ? error->str_val : "unknown";
             char *esc = mo2_html_escape(errstr);

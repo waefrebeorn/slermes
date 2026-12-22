@@ -840,7 +840,7 @@ bool mcp_server_connect(mcp_server_t *srv) {
         /* Send initialize request */
         json_t *params = json_object();
         json_t *client_info = json_object();
-        json_set(client_info, "name", json_string("hermes-c"));
+        json_set(client_info, "name", json_string("slermes-c"));
         json_set(client_info, "version", json_string("0.14.1"));
         json_set(params, "protocolVersion", json_string(MCP_PROTOCOL_VERSION));
 
@@ -909,7 +909,7 @@ bool mcp_server_connect(mcp_server_t *srv) {
         /* Make initial POST to establish session */
         json_t *init_params = json_object();
         json_t *client_info = json_object();
-        json_set(client_info, "name", json_string("hermes-c"));
+        json_set(client_info, "name", json_string("slermes-c"));
         json_set(client_info, "version", json_string("0.14.1"));
         json_set(init_params, "protocolVersion", json_string(MCP_PROTOCOL_VERSION));
 
@@ -1024,7 +1024,7 @@ bool mcp_server_connect(mcp_server_t *srv) {
         /* Send initialize request */
         json_t *init_params = json_object();
         json_t *client_info = json_object();
-        json_set(client_info, "name", json_string("hermes-c"));
+        json_set(client_info, "name", json_string("slermes-c"));
         json_set(client_info, "version", json_string("0.14.1"));
         json_set(init_params, "protocolVersion", json_string(MCP_PROTOCOL_VERSION));
 
@@ -1092,7 +1092,7 @@ bool mcp_server_connect(mcp_server_t *srv) {
         bool init_ok = false;
         json_t *init_params = json_object();
         json_t *http_client_info = json_object();
-        json_set(http_client_info, "name", json_string("hermes-c"));
+        json_set(http_client_info, "name", json_string("slermes-c"));
         json_set(http_client_info, "version", json_string("0.14.1"));
         json_set(init_params, "protocolVersion", json_string(MCP_PROTOCOL_VERSION));
         {

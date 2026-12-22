@@ -29,7 +29,7 @@
  * raise spec for a MISSING or EMPTY-ARRAY script (recorded before propagate).
  *
  * Seam name -> live call (args keys; ret):
- *   current_scope               hermes_scope.current_scope {}; scope|null
+ *   current_scope               slermes_scope.current_scope {}; scope|null
  *   bind_state                  agent.runtime_scope.bind_state {owner}; CM
  *                               marker (enter/exit are silent no-ops on both
  *                               sides; a scripted raise fires at the call)

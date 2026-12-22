@@ -1,11 +1,11 @@
 /*
  * noc_w17_sessioncla_88fd4f.h — public C API for the faithful C11 port of
- * upstream Hermes gateway/session_clarify_batch.py (gate w17_sessioncla_88fd4f).
+ * upstream Slermes gateway/session_clarify_batch.py (gate w17_sessioncla_88fd4f).
  */
 #ifndef NOC_W17_SESSIONCLA_88FD4F_H
 #define NOC_W17_SESSIONCLA_88FD4F_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

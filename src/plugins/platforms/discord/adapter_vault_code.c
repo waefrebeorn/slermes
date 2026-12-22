@@ -1,5 +1,5 @@
 /*
- * adapter_vault_code.c -- real C11 port of upstream Hermes
+ * adapter_vault_code.c -- real C11 port of upstream Slermes
  * plugins/platforms/discord/adapter_vault_code.py: the Discord card for the
  * browser vault's one-time-code prompt.
  *
@@ -9,20 +9,20 @@
  * PoP: w20_adaptervau_8ec608_submit_plan @ plugins/platforms/discord/adapter_vault_code.py:VaultCodeView.submit_code
  * PoP: w20_adaptervau_8ec608_prompt_content @ plugins/platforms/discord/adapter_vault_code.py:DiscordVaultCodeMixin.send_vault_code_prompt
  *
- * discord.py (Modal/TextInput/Embed), the shared _HermesView base and the i18n
+ * discord.py (Modal/TextInput/Embed), the shared _SlermesView base and the i18n
  * catalog stay upstream: the base admission answer, the submit callback's answer
  * and the translated body text are injected, and the card's own policy -- who
  * may open the modal, what a blank code does, which notice/footer key is
  * selected, and the UTF-16 field budget -- is reproduced here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_adaptervau_8ec608.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define AVC608_INPUT_ID "hermes_vault_code_value"
+#define AVC608_INPUT_ID "slermes_vault_code_value"
 #define AVC608_MODAL_TEXT_LIMIT 45
 #define AVC608_HINT_LIMIT 300
 #define AVC608_NOTICE_SUBMITTED "platform.shared.vault_code.submitted"

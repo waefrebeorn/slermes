@@ -11,7 +11,7 @@
  * PoP: w6_runtopics_d5aa88_is_relay_discord_channel_lane @ gateway/run_topics.py:_is_relay_discord_channel_lane
  * PoP: w6_runtopics_d5aa88_topic_restore_steps @ gateway/run_topics.py:_topic_restore_steps
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -19,11 +19,11 @@
 #include <string.h>
 #include "noc_w6_runtopics_d5aa88.h"
 
-/* The live value of t("gateway.topic.default_title") is "Hermes Chat" (measured: importing
+/* The live value of t("gateway.topic.default_title") is "Slermes Chat" (measured: importing
  * gateway.run_topics and calling t() returns it). The port emitted the literal "DEFAULT_TITLE" -- the
  * KEY, not the string -- so every blank-title fixture answered DEFAULT_TITLE where Python answers
- * "Hermes Chat". */
-#define DEFAULT_TITLE "Hermes Chat"
+ * "Slermes Chat". */
+#define DEFAULT_TITLE "Slermes Chat"
 
 static char *dupstr(const char *s) { return slermes_strdup(s); }
 static int nonempty(const char *s) { return s && s[0]; }

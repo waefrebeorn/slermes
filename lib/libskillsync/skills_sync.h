@@ -1,12 +1,12 @@
-#ifndef HERMES_SKILLS_SYNC_H
-#define HERMES_SKILLS_SYNC_H
+#ifndef SLERMES_SKILLS_SYNC_H
+#define SLERMES_SKILLS_SYNC_H
 
 /*
  * skills_sync.h — Manifest-based seeding and updating of bundled skills.
  * Port of Python tools/skills_sync.py.
  *
  * Copies bundled skills from the repo's skills/ directory into
- * ~/.hermes/skills/ and uses a manifest to track which skills have
+ * ~/.slermes/skills/ and uses a manifest to track which skills have
  * been synced and their origin hash.
  *
  * Manifest format: each line is "skill_name:origin_hash" where
@@ -73,25 +73,25 @@ typedef struct {
 
 /**
  * Get the path to the manifest file (.bundled_manifest).
- * @param hermes_home  Path to HERMES_HOME.
+ * @param slermes_home  Path to SLERMES_HOME.
  * @param out_path     Buffer for result (SKILLS_SYNC_MAX_PATH).
  * @return out_path.
  */
-const char *skills_sync_manifest_path(const char *hermes_home, char *out_path);
+const char *skills_sync_manifest_path(const char *slermes_home, char *out_path);
 
 /**
  * Read the manifest file into memory.
  * Handles both v1 (plain names) and v2 (name:hash) formats.
  * @param manifest  [out] Populated manifest struct.
  */
-void skills_sync_read_manifest(const char *hermes_home,
+void skills_sync_read_manifest(const char *slermes_home,
                                 skills_sync_manifest_t *manifest);
 
 /**
  * Write the manifest file atomically (tempfile + rename) in v2 format.
  * @return 0 on success, -1 on error.
  */
-int skills_sync_write_manifest(const char *hermes_home,
+int skills_sync_write_manifest(const char *slermes_home,
                                 const skills_sync_manifest_t *manifest);
 
 /**
@@ -136,15 +136,15 @@ int skills_sync_copy_tree(const char *src, const char *dest);
 int skills_sync_remove_tree(const char *path);
 
 /**
- * Sync bundled skills into ~/.hermes/skills/ using the manifest.
+ * Sync bundled skills into ~/.slermes/skills/ using the manifest.
  *
- * @param hermes_home   Path to HERMES_HOME.
+ * @param slermes_home   Path to SLERMES_HOME.
  * @param bundled_dir   Path to bundled skills directory (from repo).
  * @param quiet         If true, no output to stdout.
  * @param out_result    [out] Sync result (caller must free with skills_sync_free_result).
  * @return 0 on success, -1 on error.
  */
-int skills_sync(const char *hermes_home,
+int skills_sync(const char *slermes_home,
                  const char *bundled_dir,
                  bool quiet,
                  skills_sync_result_t *out_result);
@@ -157,7 +157,7 @@ void skills_sync_free_result(skills_sync_result_t *result);
 /**
  * Reset a bundled skill's manifest tracking so future syncs work normally.
  *
- * @param hermes_home   Path to HERMES_HOME.
+ * @param slermes_home   Path to SLERMES_HOME.
  * @param bundled_dir   Path to bundled skills directory.
  * @param name          Skill name to reset.
  * @param restore       If true, also delete user copy and re-sync from bundled.
@@ -165,7 +165,7 @@ void skills_sync_free_result(skills_sync_result_t *result);
  * @param out_action    [out] Action string: "manifest_cleared", "restored", or error.
  * @return 0 on success, -1 on error.
  */
-int skills_sync_reset(const char *hermes_home,
+int skills_sync_reset(const char *slermes_home,
                        const char *bundled_dir,
                        const char *name,
                        bool restore,
@@ -194,4 +194,4 @@ void discover_skills_in_dir(const char *dir_path, discover_ctx_t *ctx);
 }
 #endif
 
-#endif /* HERMES_SKILLS_SYNC_H */
+#endif /* SLERMES_SKILLS_SYNC_H */

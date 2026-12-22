@@ -6,8 +6,8 @@
 extern "C" {
 #endif
 
-/* Observable surface of the trivial Hermes plugins/__init__.py shim.
- * The upstream module is a single comment ("# Hermes plugins package"):
+/* Observable surface of the trivial Slermes plugins/__init__.py shim.
+ * The upstream module is a single comment ("# Slermes plugins package"):
  * it binds no public names and declares no docstring.  Its whole observable
  * contract is therefore an empty public namespace and a null docstring. */
 

@@ -9,7 +9,7 @@
 #ifndef SLERMES_SUGGESTION_CATALOG_H
 #define SLERMES_SUGGESTION_CATALOG_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stddef.h>
 
 #ifdef __cplusplus
@@ -33,7 +33,7 @@ const catalog_entry_t *suggestion_catalog(size_t *count);
 /* classify_items_script_path: absolute path to the urgency classifier script
  * shipped with cron/. Writes into `buf` (bufsz) and returns buf. Resolves
  * <install-root>/cron/scripts/classify_items.py, where install-root is
- * $HERMES_ROOT if set, else the current working directory's parent context. */
+ * $SLERMES_ROOT if set, else the current working directory's parent context. */
 char *classify_items_script_path(char *buf, size_t bufsz);
 
 /* add_fn signature matching cron_sugg_add: returns a new record (json_t*, owned

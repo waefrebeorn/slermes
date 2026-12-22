@@ -1,11 +1,11 @@
 /*
  * noc_w20_gatewayrun_1cb73c.h -- C11 port of the adaptive startup deadline of
- * upstream hermes_cli/gateway_runtime_progress.py.
+ * upstream slermes_cli/gateway_runtime_progress.py.
  */
 #ifndef NOC_W20_GATEWAYRUN_1CB73C_H
 #define NOC_W20_GATEWAYRUN_1CB73C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* The module's tuned constants. */
 json_t *w20_gatewayrun_1cb73c_constants(void);

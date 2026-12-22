@@ -23,7 +23,7 @@
 
 /* Module constant mirrored from the Python source (docs link quoted in its messages). */
 #define STORAGE_RECOVERY_DOCS_URL \
-    "https://hermes-agent.nousresearch.com/docs/user-guide/session-storage-recovery"
+    "https://slermes-agent.nousresearch.com/docs/user-guide/session-storage-recovery"
 
 static char *dupstr(const char *s) { return slermes_strdup(s); }
 

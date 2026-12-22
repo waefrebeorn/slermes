@@ -1,5 +1,5 @@
 /*
- * cli_command_registry.h — pure data-model + walk port of hermes_cli/commands.py
+ * cli_command_registry.h — pure data-model + walk port of slermes_cli/commands.py
  *
  * Faithful C port of the command-registry slice that backs both the gateway's
  * COMMANDS dict and the shell-completion _walk():
@@ -34,7 +34,7 @@ extern "C" {
 #endif
 
 /* A command definition (mirrors CommandDef). Distinct name from the live
- * dispatch's command_def_t (hermes_cli.h) so both can coexist in one TU:
+ * dispatch's command_def_t (slermes_cli.h) so both can coexist in one TU:
  * this is the faithful data-model port (aliases array, no handler). */
 typedef struct cli_command_def_t {
     const char *name;          /* canonical, no slash: "background" */
@@ -48,7 +48,7 @@ typedef struct cli_command_def_t {
     const char *busy_handler;  /* handler key when busy_policy != "dispatch" */
 } cli_command_def_t;
 
-/* PoP: is_interrupt_then_dispatch @ hermes_cli/commands.py:is_interrupt_then_dispatch */
+/* PoP: is_interrupt_then_dispatch @ slermes_cli/commands.py:is_interrupt_then_dispatch */
 /* Return true when command_name must interrupt a running agent first.
  * True for commands whose busy_policy is "interrupt_then_dispatch"
  * (the /stop, /new, /reset class). Accepts aliases. */

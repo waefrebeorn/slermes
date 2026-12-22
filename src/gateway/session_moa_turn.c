@@ -6,7 +6,7 @@
  * PoP: w10_sessionmoa_08e3f3_stamp_moa_turn @ gateway/session_moa_turn.py:stamp_moa_turn
  * PoP: w10_sessionmoa_08e3f3_restore_moa_turn @ gateway/session_moa_turn.py:restore_moa_turn
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w10_sessionmoa_08e3f3.h"
 

@@ -4,7 +4,7 @@
  * Content-free cron telemetry projection: error classification, job-key
  * derivation, timestamp/duration parsing, execution-event projection.
  *
- * C11, no C++ — reuses libcrypto (sha256), hermes_regex (POSIX re),
+ * C11, no C++ — reuses libcrypto (sha256), slermes_regex (POSIX re),
  * libdatetime (iso parse).
  */
 #ifndef CRON_HEALTH_H
@@ -14,7 +14,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <time.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Wall-clock epoch nanoseconds (CLOCK_REALTIME). */
 #define cron_now_ns() ({ struct timespec _ts; clock_gettime(CLOCK_REALTIME, &_ts); \

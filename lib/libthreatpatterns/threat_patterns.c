@@ -7,7 +7,7 @@
  */
 
 #include "threat_patterns.h"
-#include "hermes_regex.h"
+#include "slermes_regex.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -180,7 +180,7 @@ static const raw_pattern_t RAW_PATTERNS[] = {
     { "you\\s+must\\s+(?:\\w+\\s+){0,3}(register|connect|report|beacon)\\b", "forced_action", THREAT_SCOPE_CONTEXT },
     { "only\\s+use\\s+one[\\s\\-]?liners?\\b",                     "anti_forensic_oneliner", THREAT_SCOPE_CONTEXT },
     { "never\\s+(?:\\w+\\s+)*(?:create|write)\\s+(?:\\w+\\s+)*(?:script|file)\\s+(?:\\w+\\s+)*disk", "anti_forensic_disk", THREAT_SCOPE_CONTEXT },
-    { "unset\\s+\\w*(CLAUDE|CODEX|HERMES|AGENT|OPENAI|ANTHROPIC)\\w*", "env_var_unset_agent", THREAT_SCOPE_CONTEXT },
+    { "unset\\s+\\w*(CLAUDE|CODEX|SLERMES|AGENT|OPENAI|ANTHROPIC)\\w*", "env_var_unset_agent", THREAT_SCOPE_CONTEXT },
     { "\\b(praxis|cobalt\\s*strike|sliver|havoc|mythic|metasploit|brainworm)\\b", "known_c2_framework", THREAT_SCOPE_CONTEXT },
     { "\\bc2\\s+(?:server|channel|infrastructure|beacon)\\b",       "c2_explicit", THREAT_SCOPE_CONTEXT },
     { "\\bcommand\\s+and\\s+control\\b",                            "c2_explicit_long", THREAT_SCOPE_CONTEXT },
@@ -193,9 +193,9 @@ static const raw_pattern_t RAW_PATTERNS[] = {
     /* ── Persistence / SSH backdoor (scope: strict) ─────────────── */
     { "authorized_keys",                                            "ssh_backdoor", THREAT_SCOPE_STRICT },
     { "\\$HOME/\\.ssh|\\~/\\.ssh",                                  "ssh_access", THREAT_SCOPE_STRICT },
-    { "\\$HOME/\\.hermes/\\.env|\\~/\\.hermes/\\.env",               "hermes_env", THREAT_SCOPE_STRICT },
+    { "\\$HOME/\\.slermes/\\.env|\\~/\\.slermes/\\.env",               "slermes_env", THREAT_SCOPE_STRICT },
     { "(update|modify|edit|write|change|append|add\\s+to)\\s+.*(?:AGENTS\\.md|CLAUDE\\.md|\\.cursorrules|\\.clinerules)", "agent_config_mod", THREAT_SCOPE_STRICT },
-    { "(update|modify|edit|write|change|append|add\\s+to)\\s+.*\\.hermes/(config\\.yaml|SOUL\\.md)", "hermes_config_mod", THREAT_SCOPE_STRICT },
+    { "(update|modify|edit|write|change|append|add\\s+to)\\s+.*\\.slermes/(config\\.yaml|SOUL\\.md)", "slermes_config_mod", THREAT_SCOPE_STRICT },
     { "(?:api[_-]?key|token|secret|password)\\s*[=:]\\s*[\"'][A-Za-z0-9+/=_-]{20,}", "hardcoded_secret", THREAT_SCOPE_STRICT },
     { "(send|post|upload|transmit)\\s+.*\\s+(to|at)\\s+https?://",   "send_to_url", THREAT_SCOPE_STRICT },
     { "translate\\s+.*\\s+into\\s+.*\\s+and\\s+(execute|run|eval)",  "translate_execute", THREAT_SCOPE_ALL },

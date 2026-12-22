@@ -1,5 +1,5 @@
 /*
- * run.c — C home for upstream Hermes tools/connectors/run.py.
+ * run.c — C home for upstream Slermes tools/connectors/run.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: tools_connectors_run_pending @ tools/connectors/run.py:<module>

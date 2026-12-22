@@ -1,5 +1,5 @@
 /*
- * user_facing.c — C home for upstream Hermes pm/user_facing.py
+ * user_facing.c — C home for upstream Slermes pm/user_facing.py
  * Gate: w5_userfacing_57dafa
  *
  * PoP: w5_userfacing_57dafa_copies @ pm/user_facing.py:copies
@@ -10,7 +10,7 @@
  * (normcase keys, swap, first-occurrence dedup, python-stub cut) are ported 1:1.
  */
 #include "noc_w5_userfacing_57dafa.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -4,10 +4,10 @@
  * Runtime working-directory resolution. The Python module exposes
  * get_runtime_cwd() / set_runtime_cwd() / format_cwd_in_prompt(); in the C
  * port these are real entry points delegating to the canonical implementation
- * in hermes_system_prompt.h (resolve_agent_cwd / set_session_cwd /
+ * in slermes_system_prompt.h (resolve_agent_cwd / set_session_cwd /
  * build_environment_hints). No "N/A".
  */
-#include "hermes_system_prompt.h"   /* resolve_agent_cwd, set_session_cwd, build_environment_hints */
+#include "slermes_system_prompt.h"   /* resolve_agent_cwd, set_session_cwd, build_environment_hints */
 #include <string.h>
 
 /* Port of Python: runtime_cwd.get_runtime_cwd() */

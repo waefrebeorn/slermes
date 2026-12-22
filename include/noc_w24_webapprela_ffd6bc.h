@@ -1,6 +1,6 @@
 /*
  * noc_w24_webapprela_ffd6bc.h - C surface for upstream
- * hermes_cli/webapp_relay_target.py (gate w24_webapprela_ffd6bc).
+ * slermes_cli/webapp_relay_target.py (gate w24_webapprela_ffd6bc).
  *
  * The relay's value layer: the Target bearer parse, what a saved connection
  * names today (url, else host, else id), the resolve decision (none / target /
@@ -12,7 +12,7 @@
 #define W24_WEBAPPRELA_FFD6BC_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

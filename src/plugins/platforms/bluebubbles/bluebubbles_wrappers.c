@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: bb_check_bluebubbles_requirements @ plugins/platforms/bluebubbles/adapter.py:check_bluebubbles_requirements */
 int bb_check_bluebubbles_requirements(const char *arg) { /* Python default is also a no-op */

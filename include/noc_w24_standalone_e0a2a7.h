@@ -12,7 +12,7 @@
 #define W24_STANDALONE_E0A2A7_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

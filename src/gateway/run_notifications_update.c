@@ -366,7 +366,7 @@ static char *win_path_join(const char *home, const char *name) {
 }
 
 /* ---- _update_paths() ---- */
-json_t *w19_runnotific_6abf1f_update_paths(const char *hermes_home) {
+json_t *w19_runnotific_6abf1f_update_paths(const char *slermes_home) {
     static const char *const names[] = {"pending", "claimed", "output", "exit_code",
                                         "prompt", "response"};
     static const char *const files[] = {".update_pending.json", ".update_pending.claimed.json",
@@ -375,7 +375,7 @@ json_t *w19_runnotific_6abf1f_update_paths(const char *hermes_home) {
     json_t *out = json_object();
     size_t i;
     for (i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
-        char *p = win_path_join(hermes_home ? hermes_home : "", files[i]);
+        char *p = win_path_join(slermes_home ? slermes_home : "", files[i]);
         json_set(out, names[i], json_string(p ? p : ""));
         free(p);
     }

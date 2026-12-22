@@ -1,5 +1,5 @@
 /*
- * native_build.c — C home for upstream Hermes pm/native_build.py.
+ * native_build.c — C home for upstream Slermes pm/native_build.py.
  *
  * PoP: w5_nativebuild_671b76_prepare_validate @ pm/native_build.py:prepare_windows_environment
  * PoP: w5_nativebuild_671b76_source_build_environment @ pm/native_build.py:source_build_environment
@@ -9,7 +9,7 @@
  * Exported symbols are w5_nativebuild_671b76_ prefixed.
  */
 #include "noc_w5_nativebuild_671b76.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

@@ -1,6 +1,6 @@
 /*
  * port_codex_models.h -- pure Codex catalog helpers ported from
- * hermes_cli/codex_models.py.
+ * slermes_cli/codex_models.py.
  *
  * The API fetch, the on-disk cache and the -900k variant synthesis stay in
  * Python.

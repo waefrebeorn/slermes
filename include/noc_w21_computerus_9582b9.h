@@ -1,8 +1,8 @@
 /*
- * noc_w21_computerus_9582b9.h -- public C API for the C11 port of upstream Hermes
- *   hermes_cli/subcommands/computer_use_screen.py
+ * noc_w21_computerus_9582b9.h -- public C API for the C11 port of upstream Slermes
+ *   slermes_cli/subcommands/computer_use_screen.py
  *
- * `hermes computer-use screen` status/start/stop/install. The handlers read a
+ * `slermes computer-use screen` status/start/stop/install. The handlers read a
  * live Bot Desktop runtime (tools.bot_desktop.runtime/lease/install), so the
  * port takes that state as an injected JSON object -- the same seam the Python
  * code pulls through module attributes -- and reproduces the printed report and
@@ -13,7 +13,7 @@
 #ifndef NOC_W21_COMPUTERUS_9582B9_H
 #define NOC_W21_COMPUTERUS_9582B9_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

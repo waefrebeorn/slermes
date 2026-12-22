@@ -6,7 +6,7 @@
  * fingerprinting (start-time + cmdline identity), runtime health JSON, and
  * the --replace takeover / planned-stop marker protocol.
  *
- * The Python module lives at ``{HERMES_HOME}/gateway.pid`` etc.; this port
+ * The Python module lives at ``{SLERMES_HOME}/gateway.pid`` etc.; this port
  * uses the Slermes home (``slermes_home()`` — SLERMES_HOME or ~/.slermes) as
  * the faithful equivalent so separate homes get separate PID files.
  *
@@ -19,7 +19,7 @@
 #define SLERMES_GATEWAY_STATUS_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stddef.h>
 #include <sys/types.h>   /* pid_t */
 
@@ -59,8 +59,8 @@ bool gwstatus_resolve_gateway_liveness(
     gwstatus_liveness_t *out);
 
 /* PoP: profile_label_for_home @ gateway/status.py:profile_label_for_home
- * Best-effort profile label for a HERMES_HOME path (see status.c).
- * default_root = deployment root home (get_default_hermes_root analog). */
+ * Best-effort profile label for a SLERMES_HOME path (see status.c).
+ * default_root = deployment root home (get_default_slermes_root analog). */
 char *profile_label_for_home(const char *home, const char *default_root);
 
 /* PoP: scoped_lock_owner_label @ gateway/status.py:scoped_lock_owner_label
@@ -93,7 +93,7 @@ bool gwstatus_pid_exists(pid_t pid);
 bool gwstatus_looks_like_gateway_command_line(const char *command);
 
 /* Broader matcher: accepts ``run`` and ``restart`` (no-supervisor fallback
- * runtime). Use only for Hermes-owned runtime records / cleanup scans. */
+ * runtime). Use only for Slermes-owned runtime records / cleanup scans. */
 bool gwstatus_looks_like_gateway_runtime_command_line(const char *command);
 
 /* ── Runtime lock ────────────────────────────────────────────────────── */

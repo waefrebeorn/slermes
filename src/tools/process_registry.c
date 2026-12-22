@@ -7,9 +7,9 @@
  * PoP annotations link each C function to its Python counterpart.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "ansi_strip.h"
 #include "browser_redact.h"
 #include "gateway_status.h"
@@ -559,8 +559,8 @@ static void *env_poller_loop(void *arg) {
     char temp_dir[512];
     _env_temp_dir(s->env_ref, temp_dir, sizeof(temp_dir));
     char log_path[640], exit_path[640];
-    snprintf(log_path, sizeof(log_path), "%s/hermes_bg_%s.log", temp_dir, s->id);
-    snprintf(exit_path, sizeof(exit_path), "%s/hermes_bg_%s.exit", temp_dir, s->id);
+    snprintf(log_path, sizeof(log_path), "%s/slermes_bg_%s.log", temp_dir, s->id);
+    snprintf(exit_path, sizeof(exit_path), "%s/slermes_bg_%s.exit", temp_dir, s->id);
     long last_size = 0;
     while (s->running) {
         if (!g_env_exec || !s->env_ref) break;
@@ -656,7 +656,7 @@ static double _daemon_term_grace_seconds(void) {
 static void terminate_host_pid(pid_t pid, long expected_start) {
     if (pid <= 0) return;
     if (!host_pid_is_ours(pid, expected_start)) {
-        hermes_log(LOG_WARNING, "process_registry",
+        slermes_log(LOG_WARNING, "process_registry",
             "Refusing to terminate host pid %d: start-time mismatch -- PID was recycled",
             (int)pid);
         return;
@@ -674,7 +674,7 @@ static void terminate_host_pid(pid_t pid, long expected_start) {
     if (proc_alive(pid)) {
         if (pgid > 0) kill(-pgid, SIGKILL);
         else kill(pid, SIGKILL);
-        hermes_log(LOG_INFO, "process_registry",
+        slermes_log(LOG_INFO, "process_registry",
             "Escalated to SIGKILL for pid %d (ignored SIGTERM within %.1fs grace)",
             (int)pid, grace);
     }
@@ -782,9 +782,9 @@ ProcessSession* spawn_via_env(const char *command,
     char temp_dir[512];
     _env_temp_dir(env_ref, temp_dir, sizeof(temp_dir));
     char log_path[640], pid_path[640], exit_path[640];
-    snprintf(log_path, sizeof(log_path), "%s/hermes_bg_%s.log", temp_dir, s->id);
-    snprintf(pid_path, sizeof(pid_path), "%s/hermes_bg_%s.pid", temp_dir, s->id);
-    snprintf(exit_path, sizeof(exit_path), "%s/hermes_bg_%s.exit", temp_dir, s->id);
+    snprintf(log_path, sizeof(log_path), "%s/slermes_bg_%s.log", temp_dir, s->id);
+    snprintf(pid_path, sizeof(pid_path), "%s/slermes_bg_%s.pid", temp_dir, s->id);
+    snprintf(exit_path, sizeof(exit_path), "%s/slermes_bg_%s.exit", temp_dir, s->id);
     char bg_cmd[2048];
     snprintf(bg_cmd, sizeof(bg_cmd),
         "mkdir -p %s && nohup sh -lc '%s' > %s 2>&1; rc=$?; printf '%%s\\n' \"$rc\" > %s",
@@ -1040,7 +1040,7 @@ char* process_registry_list(const char *task_id_filter, const char *session_key)
         char uptime_buf[64];
         format_uptime_short((int)(time(NULL) - s->started_at), uptime_buf, sizeof(uptime_buf));
         pthread_mutex_lock(&s->lock);
-        char cmd[2048]; hermes_strlcpy(cmd, s->command, 200); cmd[200]='\0';
+        char cmd[2048]; slermes_strlcpy(cmd, s->command, 200); cmd[200]='\0';
         char cwd[512]; strncpy(cwd, s->cwd, sizeof(cwd)-1); cwd[sizeof(cwd)-1]='\0';
         bool exited = !s->running;
         int exit_code = s->exit_code;
@@ -1766,7 +1766,7 @@ char* format_process_notification(const char *json_evt) {
         else if (exit_code == 0) status = "completed normally";
         else status = "exited";
         if (strcmp(reason, "killed") == 0) {
-            const char *killer = (src && *src) ? src : "Hermes";
+            const char *killer = (src && *src) ? src : "Slermes";
             asprintf(&out,
                 "[IMPORTANT: Background process %s terminated by %s (exit code %ld%s).\nCommand: %s\nOutput:\n%s]\n",
                 sid, killer, exit_code, sig, cmd, o);
@@ -1892,7 +1892,7 @@ char *process_registry_build_systemd_scope_argv(const char *shell_argv_json, con
     json_append(result, json_string("--quiet"));
     json_append(result, json_string("--unit"));
     char *unit_name = NULL;
-    asprintf(&unit_name, "hermes-worker-%s", unit_suffix ? unit_suffix : "default");
+    asprintf(&unit_name, "slermes-worker-%s", unit_suffix ? unit_suffix : "default");
     json_append(result, json_string(unit_name));
     free(unit_name);
     json_append(result, json_string("--collect"));
@@ -2099,7 +2099,7 @@ long process_registry_worker_memory_max_bytes(void) {
             if (parsed >= PR_MIN_WORKER_MEMORY_MAX_BYTES) override_bound = parsed;
         }
         if (!override_bound)
-            hermes_log(LOG_WARNING, "process_registry",
+            slermes_log(LOG_WARNING, "process_registry",
                        "Ignoring invalid TERMINAL_LOCAL_MEMORY_MAX_MB=%s; "
                        "expected an integer representing at least %ld MiB",
                        override, PR_MIN_WORKER_MEMORY_MAX_BYTES / (1024L * 1024L));
@@ -2205,7 +2205,7 @@ bool process_registry_systemd_run_user_scope_available(void) {
                  process_registry_worker_memory_max_bytes());
         char unit[96];
         unsigned rnd = (unsigned)(getpid() ^ time(NULL));
-        snprintf(unit, sizeof(unit), "hermes-probe-scope-%d-%08x", (int)getpid(), rnd);
+        snprintf(unit, sizeof(unit), "slermes-probe-scope-%d-%08x", (int)getpid(), rnd);
         char *argv[] = {binary, "--user", "--scope", "--quiet",
                         "--unit", unit, "--collect",
                         "--property", (char *)"MemoryAccounting=yes",
@@ -2216,7 +2216,7 @@ bool process_registry_systemd_run_user_scope_available(void) {
         if (pr_run_argv(argv, 3, &prc, &stderr_tail) == 0)
             available = (prc == 0);
         if (!available)
-            hermes_log(LOG_DEBUG, "process_registry",
+            slermes_log(LOG_DEBUG, "process_registry",
                        "systemd-run --user --scope probe failed (rc=%d): %s",
                        prc, stderr_tail ? stderr_tail : "");
         free(stderr_tail);
@@ -2231,20 +2231,20 @@ bool process_registry_systemd_run_user_scope_available(void) {
 
 /* PoP: process_registry_is_supervised_gateway_process @ tools/process_registry.py:_is_supervised_gateway_process */
 bool process_registry_is_supervised_gateway_process(void) {
-    const char *marker = getenv("_HERMES_GATEWAY");
+    const char *marker = getenv("_SLERMES_GATEWAY");
     if (!marker || strcmp(marker, "1") != 0) return false;
     /* Supervisor markers (INVOCATION_ID / s6 / XPC / EXTERNAL) are inherited
      * by every descendant — mirror is_gateway_supervisor_process(). */
     bool supervised = false;
     static const char *markers[] =
-        {"INVOCATION_ID", "S6_VERSION", "XPC_SERVICE_NAME", "HERMES_EXTERNAL", NULL};
+        {"INVOCATION_ID", "S6_VERSION", "XPC_SERVICE_NAME", "SLERMES_EXTERNAL", NULL};
     for (int i = 0; markers[i]; i++) {
         const char *v = getenv(markers[i]);
         if (v && *v) { supervised = true; break; }
     }
     if (!supervised) return false;
     /* This process must own the live gateway PID file. */
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     if (!home || !*home) return false;
     char *pid_path = NULL;
@@ -2272,7 +2272,7 @@ bool process_registry_stop_systemd_unit(const char *unit_name) {
         bool gone = strstr(low, "not loaded") || strstr(low, "not found") ||
                     strstr(low, "does not exist");
         if (!gone) {
-            hermes_log(LOG_DEBUG, "process_registry",
+            slermes_log(LOG_DEBUG, "process_registry",
                        "systemctl --user stop %s exited %d: %s",
                        unit_name, rc, stderr_tail ? stderr_tail : "");
             free(stderr_tail);

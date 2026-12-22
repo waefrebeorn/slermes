@@ -1,6 +1,6 @@
 /*
- * port_secrets_cli.h -- pure helpers ported from hermes_cli/secrets_cli.py and
- * hermes_cli/_secrets_common.py.
+ * port_secrets_cli.h -- pure helpers ported from slermes_cli/secrets_cli.py and
+ * slermes_cli/_secrets_common.py.
  *
  * The bws subprocess, rich rendering, prompting and .env persistence stay in
  * Python.
@@ -9,7 +9,7 @@
 #define PORT_SECRETS_CLI_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* _secrets_common.py:section_cfg -- cfg["secrets"][section] or {}.
  * Returns the section (borrowed) or a NEW empty object; *created says which. */

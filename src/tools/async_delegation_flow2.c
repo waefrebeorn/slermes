@@ -47,7 +47,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1036,13 +1036,13 @@ static json_t *ad2_note_reoffers(ad2_io_t *io, const json_t *in, json_t *st)
 /* ── PoP: ad2_maybe_sweep_orphaned_completions @ tools/async_delegation.py:maybe_sweep_orphaned_completions ── */
 static json_t *ad2_maybe_sweep_orphaned_completions(ad2_io_t *io, const json_t *in, json_t *st)
 {
-    /* home = hermes_home_key(get_hermes_home()) */
-    json_t *hh = ad2_call(io, "get_hermes_home", json_object());
+    /* home = slermes_home_key(get_slermes_home()) */
+    json_t *hh = ad2_call(io, "get_slermes_home", json_object());
     if (ad2_is_raise(hh)) return hh;
     json_t *ha = json_object();
     json_set(ha, "path", json_copy(hh));
     json_free(hh);
-    json_t *home = ad2_call(io, "hermes_home_key", ha);
+    json_t *home = ad2_call(io, "slermes_home_key", ha);
     if (ad2_is_raise(home)) return home;
     const char *h = ad2_str(home);
     const json_t *nj = ad2_get(in, "now");

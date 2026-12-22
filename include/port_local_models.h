@@ -1,6 +1,6 @@
 /*
  * port_local_models.h -- pure helpers ported from
- * hermes_cli/web_routers/local_models.py.
+ * slermes_cli/web_routers/local_models.py.
  *
  * The FastAPI / asyncio half stays in Python.
  */

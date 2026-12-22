@@ -39,10 +39,10 @@ char *moa_from_dict(const char *data_json) {
 
 /* PoP: moa_cache_init @ tools/moa_performance.py:__init__ */
 char *moa_cache_init(const char *base_path) {
-    /* Python: ~/.hermes cache path default. */
+    /* Python: ~/.slermes cache path default. */
     if (base_path) return strdup(base_path);
     char *out = NULL;
-    asprintf(&out, "%s/.hermes/cache/moa", getenv("HOME") ? getenv("HOME") : ".");
+    asprintf(&out, "%s/.slermes/cache/moa", getenv("HOME") ? getenv("HOME") : ".");
     return out;
 }
 
@@ -58,10 +58,10 @@ char *moa_cache_get(const char *query, const char *intent, const char *project_i
 int moa_cache_set(const char *query, const char *intent, const char *project_id, const char *results_json) {
     /* Python: sqlite INSERT with TTL — REAL fs-backed cache write. */
     if (!query || !results_json) return -1;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char dir[1200];
     if (home) snprintf(dir, sizeof(dir), "%s/cache/moa", home);
-    else snprintf(dir, sizeof(dir), "%s/.hermes/cache/moa", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(dir, sizeof(dir), "%s/.slermes/cache/moa", getenv("HOME") ? getenv("HOME") : ".");
     if (mkdir(dir, 0755) != 0 && errno != EEXIST) return -1;
     char path[1400];
     snprintf(path, sizeof(path), "%s/cache.json", dir);

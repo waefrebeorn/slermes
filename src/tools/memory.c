@@ -1,5 +1,5 @@
 /*
- * memory.c — Memory system depth for Hermes C.
+ * memory.c — Memory system depth for Slermes C.
  * P151-P158: Storage abstraction, TTL, prioritization, dedup, search,
  *            auto-save, import/export, compression.
  *
@@ -12,11 +12,11 @@
  * MIT License — WuBu Slermes Project
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_memory.h"
-#include "hermes_json.h"
-#include "hermes_db.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_memory.h"
+#include "slermes_json.h"
+#include "slermes_db.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,9 +26,9 @@
 #include <time.h>
 #include "sqlite3.h"
 #include "memory_store.h"  /* faithful tools/memory_tool.py port (singleton store) */
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* ================================================================
  *  Forward declarations of built-in backend vtables
@@ -470,10 +470,10 @@ bool memory_storage_plugin_init(memory_storage_t *st, void *plugin_reg, const ch
 
 /* Default memory path for file storage */
 static void get_default_memory_path(char *buf, size_t sz) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
-    snprintf(buf, sz, "%s/.hermes/memory.json", home);
+    snprintf(buf, sz, "%s/.slermes/memory.json", home);
 }
 
 bool memory_init(memory_t *mem, memory_storage_type_t type, const char *uri) {
@@ -953,7 +953,7 @@ void memory_set_plugin_registry(void *reg) {
 static memory_t *get_global_memory(void) {
     if (!g_memory_initialized) {
         char path[512];
-        const char *home = getenv("HERMES_HOME");
+        const char *home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
         if (!home) home = slermes_home_fallback();
 
@@ -961,7 +961,7 @@ static memory_t *get_global_memory(void) {
         if (g_plugin_registry) {
             memory_init(&g_memory, MEMORY_STORAGE_PLUGIN, NULL);
         } else {
-            snprintf(path, sizeof(path), "%s/.hermes/memory.json", home);
+            snprintf(path, sizeof(path), "%s/.slermes/memory.json", home);
             memory_init(&g_memory, MEMORY_STORAGE_FILE, path);
         }
         g_memory.dedup_enabled = true;

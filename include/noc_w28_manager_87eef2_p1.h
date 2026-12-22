@@ -11,7 +11,7 @@
 #define NOC_W28_MANAGER_87EEF2_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,7 +20,7 @@ extern "C" {
 /* _validate_commit_hash: null when valid, else the error string. */
 json_t *w28_manager_87eef2_p1_validate_commit_hash(const char *commit_hash);
 
-/* _ref_name: "refs/hermes/<dir_hash>". */
+/* _ref_name: "refs/slermes/<dir_hash>". */
 json_t *w28_manager_87eef2_p1_ref_name(const char *dir_hash);
 
 /* _gitlink_paths: records of `git ls-tree -r -z` -> gitlink paths. */

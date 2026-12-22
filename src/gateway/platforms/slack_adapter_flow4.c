@@ -52,7 +52,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -786,7 +786,7 @@ static json_t *sa4_feedback_block(sa4_ctx_t *ctx, const json_t *args) {
     for (int i = 0; i < 4; i++) free(tr[i]);
     json_t *el = json_object();
     json_set(el, "type", json_string("feedback_buttons"));
-    json_set(el, "action_id", json_string("hermes_feedback"));
+    json_set(el, "action_id", json_string("slermes_feedback"));
     json_set(el, "positive_button", pos);
     json_set(el, "negative_button", neg);
     json_t *els = json_array();
@@ -1176,7 +1176,7 @@ static json_t *sa4_session_thread_ts(sa4_ctx_t *ctx, const json_t *args) {
         }
         return tts;
     }
-    json_t *nothread = sa4_get(event, "_hermes_no_thread_response", NULL);
+    json_t *nothread = sa4_get(event, "_slermes_no_thread_response", NULL);
     if (sa4_truthy(nothread)) {
         json_t *tts = sa4_get(event, "thread_ts", NULL);
         json_free(nothread);

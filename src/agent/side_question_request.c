@@ -1,5 +1,5 @@
 /*
- * side_question_request.c — C port of upstream Hermes agent/side_question_request.py.
+ * side_question_request.c — C port of upstream Slermes agent/side_question_request.py.
  *
  * PoP: w14_sidequesti_c37fa3_has_server_side_tools @ agent/side_question_request.py:has_server_side_tools
  * PoP: w14_sidequesti_c37fa3_runtime_key @ agent/side_question_request.py:runtime_key
@@ -9,7 +9,7 @@
  * runtime_key mirrors tuple(getattr(agent, n, None) for n in (...)).
  */
 #include "noc_w14_sidequesti_c37fa3.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <string.h>
 

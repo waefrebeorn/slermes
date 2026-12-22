@@ -1,5 +1,5 @@
 /*
- * uv_cache_health.c — real C11 port of upstream Hermes pm/uv_cache_health.py.
+ * uv_cache_health.c — real C11 port of upstream Slermes pm/uv_cache_health.py.
  *
  * PoP: uvcachehea_normalize @ pm/uv_cache_health.py:normalize
  * PoP: uvcachehea_valid @ pm/uv_cache_health.py:_valid

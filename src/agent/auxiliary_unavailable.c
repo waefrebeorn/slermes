@@ -91,7 +91,7 @@ char *w14_auxiliaryu_c855f2_missing_provider_credentials_message_ex(
     char *first_env = NULL;
     char *auth_s = NULL;
     char *upper = NULL;
-    static const char *SWITCH = "switch to a different provider with `hermes model`.";
+    static const char *SWITCH = "switch to a different provider with `slermes model`.";
     strbuf b;
 
     if (cooldown && cooldown->type == JSON_STRING && cooldown->str_val && cooldown->str_val[0]) {
@@ -119,7 +119,7 @@ char *w14_auxiliaryu_c855f2_missing_provider_credentials_message_ex(
         if (!strncmp(auth_s, "oauth", 5)) {
             problem = "no credentials were found";
             remedy = (char *)malloc(strlen(pid) + 60);
-            if (remedy) snprintf(remedy, strlen(pid) + 60, "Run `hermes auth add %s` to sign in", pid);
+            if (remedy) snprintf(remedy, strlen(pid) + 60, "Run `slermes auth add %s` to sign in", pid);
         } else {
             problem = "no credentials were found";
         }
@@ -137,7 +137,7 @@ char *w14_auxiliaryu_c855f2_missing_provider_credentials_message_ex(
         sb_add(&b, SWITCH);
     } else {
         /* str.capitalize(): first char uppercase, rest lowercase. */
-        sb_add(&b, "Switch to a different provider with `hermes model`.");
+        sb_add(&b, "Switch to a different provider with `slermes model`.");
     }
     free(first_env); free(auth_s); free(upper); free(remedy);
     return b.p;

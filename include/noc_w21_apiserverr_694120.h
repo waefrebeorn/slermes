@@ -1,7 +1,7 @@
 #ifndef NOC_W21_APISERVERR_694120_H
 #define NOC_W21_APISERVERR_694120_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -77,6 +77,6 @@ int mpr_save_config(const char *config_json) {
 
 /* PoP: mpr_backup_paths @ agent/memory_provider.py:backup_paths */
 char *mpr_backup_paths(void) {
-    /* Python: paths outside HERMES_HOME. */
+    /* Python: paths outside SLERMES_HOME. */
     return strdup("[]");
 }

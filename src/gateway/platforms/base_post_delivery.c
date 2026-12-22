@@ -1,6 +1,6 @@
 /*
  * base_post_delivery.c -- real C11 port of the two pure decisions in upstream
- * Hermes gateway/platforms/base_post_delivery.py.
+ * Slermes gateway/platforms/base_post_delivery.py.
  *
  * PoP: w22_basepostde_1b117c_turn_run_generation @ gateway/platforms/base_post_delivery.py:turn_run_generation
  * PoP: w22_basepostde_1b117c_callback_outcome @ gateway/platforms/base_post_delivery.py:run_post_delivery_callback
@@ -9,7 +9,7 @@
  * asyncio.wait_for), so the loop stays upstream: what is ported is the
  * bounded-and-swallowed contract that loop implements.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_basepostde_1b117c.h"
 
 #include <math.h>
@@ -44,7 +44,7 @@ static int bp117c_is_py_int(const json_t *v) {
 json_t *w22_basepostde_1b117c_turn_run_generation(const json_t *event) {
     const json_t *gen = NULL;
     if (event && event->type == JSON_OBJECT) {
-        gen = json_obj_get(event, "_hermes_run_generation");
+        gen = json_obj_get(event, "_slermes_run_generation");
     }
     if (!bp117c_is_py_int(gen)) return json_null();
     return json_number(gen->num_val);

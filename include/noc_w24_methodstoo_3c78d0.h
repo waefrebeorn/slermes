@@ -3,7 +3,7 @@
  * tui_gateway/methods_tools_plugin_commands.py (gate w24_methodstoo_3c78d0).
  *
  * The plugin slash-command RPC path as pure session-shaping decisions: the
- * HERMES_SESSION_* binding key/cwd a plugin handler reads, the context dict
+ * SLERMES_SESSION_* binding key/cwd a plugin handler reads, the context dict
  * handed to invoke_plugin_command, and the profile-scope ladder that decides
  * whether a dispatch runs, returns None, or re-raises.  The plugin registry,
  * the secret scope, the clarify asker and the handler call itself are seams:
@@ -13,7 +13,7 @@
 #define W24_METHODSTOO_3C78D0_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

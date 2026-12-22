@@ -1,12 +1,12 @@
 /*
- * skill_manager_scan.c — C home for upstream Hermes tools/skill_manager_scan.py.
+ * skill_manager_scan.c — C home for upstream Slermes tools/skill_manager_scan.py.
  * PoP: w11_skillmanag_a7fbdd_finding_keys @ tools/skill_manager_scan.py:_finding_keys
  *
  * Self-contained SHA-256 (in-process, no libcrypto dependency) so the harness
  * links with only libjson. File bytes are injected by the caller; the C side
  * never touches the filesystem.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>

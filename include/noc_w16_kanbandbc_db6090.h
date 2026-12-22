@@ -1,13 +1,13 @@
 #ifndef NOC_W16_KANBANDBC_DB6090_H
 #define NOC_W16_KANBANDBC_DB6090_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* PoP port of hermes_cli/kanban_db_connect.py (gate w16_kanbandbc_db6090). */
+/* PoP port of slermes_cli/kanban_db_connect.py (gate w16_kanbandbc_db6090). */
 
 /* _looks_like_tls_record_at(data, offset): TLS record header probe. */
 json_t *w16_kanbandbc_db6090_looks_like_tls_record_at(const json_t *data, int offset);

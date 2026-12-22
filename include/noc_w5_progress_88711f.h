@@ -1,8 +1,8 @@
 #ifndef NOC_W5_PROGRESS_88711F_H
 #define NOC_W5_PROGRESS_88711F_H
 
-/* C home for upstream Hermes pm/progress.py — gate w5_progress_88711f. */
-#include "hermes_json.h"
+/* C home for upstream Slermes pm/progress.py — gate w5_progress_88711f. */
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

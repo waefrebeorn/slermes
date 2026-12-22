@@ -6,8 +6,8 @@
  * tool schemas, and conversation history.
  */
 
-#ifndef HERMES_CONTEXT_BREAKDOWN_H
-#define HERMES_CONTEXT_BREAKDOWN_H
+#ifndef SLERMES_CONTEXT_BREAKDOWN_H
+#define SLERMES_CONTEXT_BREAKDOWN_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -94,4 +94,4 @@ char *context_breakdown_compute_details(const system_prompt_config_t *cfg);
 }
 #endif
 
-#endif /* HERMES_CONTEXT_BREAKDOWN_H */
+#endif /* SLERMES_CONTEXT_BREAKDOWN_H */

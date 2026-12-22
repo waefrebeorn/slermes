@@ -1,9 +1,9 @@
 #ifndef NOC_W16_RUNTIMEREA_133542_H
 #define NOC_W16_RUNTIMEREA_133542_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of selected helpers in hermes_cli/runtime_readiness.py.
+/* C port of selected helpers in slermes_cli/runtime_readiness.py.
  * Returned json_t* / char* values are caller-owned. */
 
 /* missing_credentials_suffix(provider): the leading-space hint suffix, "".

@@ -5,7 +5,7 @@
  * Tests the deterministic string/selection helpers; subprocess-driven functions
  * (immature_picks/prune_excludes) are deliberately out of scope for this gate.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* is_release_age_failure(output) */
 json_t *w7_pnpmrelease_is_release_age_failure(const char *output);

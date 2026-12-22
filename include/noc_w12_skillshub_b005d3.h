@@ -1,7 +1,7 @@
 #ifndef NOC_W12_SKILLSHUB_B005D3_H
 #define NOC_W12_SKILLSHUB_B005D3_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of tools/skills_hub_official.py (gate w12_skillshub_b005d3). */
 

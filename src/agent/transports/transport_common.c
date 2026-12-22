@@ -9,7 +9,7 @@
  */
 #include "transport_common.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -77,7 +77,7 @@ char *map_finish_reason(const char *raw_reason, const char *const *mapping)
 }
 
 /* ── transport_map_finish_reason / transport_normalize_role ──────────────── */
-/* Provider-aware finish-reason map (fulfils hermes_transport_common.h, used
+/* Provider-aware finish-reason map (fulfils slermes_transport_common.h, used
  * by provider_google.c etc). Returns static strings. */
 /* PoP: transport_map_finish_reason @ agent/transports/types.py:map_finish_reason */
 const char *transport_map_finish_reason(const char *provider, const char *raw_reason)

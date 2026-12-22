@@ -13,7 +13,7 @@
 #define W24_HEALTH_C83367_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

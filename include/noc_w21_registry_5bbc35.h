@@ -17,16 +17,16 @@
 #ifndef NOC_W21_REGISTRY_5BBC35_H
 #define NOC_W21_REGISTRY_5BBC35_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* _default_path() with the HERMES_HOME value injected (the env seam):
- * Path(hermes_home) / "workspace" / "meetings" / "nodes.json", or the platform
+/* _default_path() with the SLERMES_HOME value injected (the env seam):
+ * Path(slermes_home) / "workspace" / "meetings" / "nodes.json", or the platform
  * default when the injected value is empty. Returns a string. */
-json_t *w21_registry_5bbc35_default_path(const json_t *hermes_home_env);
+json_t *w21_registry_5bbc35_default_path(const json_t *slermes_home_env);
 
 /* Each op takes the registry file path. Results:
  *   get     -> the {name, ...entry} dict, or null

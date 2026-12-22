@@ -49,7 +49,7 @@ char *obd_tool_progress_hint_cli(void) {
 
 /* PoP: obd_openclaw_residue_hint_cli @ agent/onboarding.py:openclaw_residue_hint_cli */
 char *obd_openclaw_residue_hint_cli(void) {
-    return strdup("(tip) Found ~/.openclaw/ from a previous assistant — Hermes won't touch it.");
+    return strdup("(tip) Found ~/.openclaw/ from a previous assistant — Slermes won't touch it.");
 }
 
 /* PoP: obd_detect_openclaw_residue @ agent/onboarding.py:detect_openclaw_residue */

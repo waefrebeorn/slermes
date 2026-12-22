@@ -2,7 +2,7 @@
  * gateway_command_sanitize.h — opaque API for gateway slash-command name
  * sanitization, length clamping, and Telegram menu prioritization.
  *
- * Faithful C11 port of the *pure* helpers in hermes_cli/commands.py:
+ * Faithful C11 port of the *pure* helpers in slermes_cli/commands.py:
  *   _sanitize_telegram_name, _sanitize_slack_name, _clamp_command_names,
  *   _dedupe_sanitized_names, _requires_argument, _nested_mapping,
  *   _telegram_command_menu_config, telegram_menu_max_commands,
@@ -57,21 +57,21 @@ void cmd_entry_free(cmd_entry_t *e);
 /* Telegram: 1-32 chars, lowercase a-z, digits, underscores only.
  * Lowercase → '-'→'_' → strip invalid → collapse '__' → strip leading/trailing
  * '_'. Returns malloc'd string (may be empty). Caller frees.
- * (PoP: hermes_cli/commands.py:_sanitize_telegram_name) */
+ * (PoP: slermes_cli/commands.py:_sanitize_telegram_name) */
 char *commands_sanitize_telegram_name(const char *raw);
 
 /* Slack: lowercase a-z, digits, hyphens, underscores; up to 32 chars.
  * Strips invalid chars, trims leading/trailing '-'/'_'. Returns malloc'd
  * string (may be empty). Caller frees.
- * (PoP: hermes_cli/commands.py:_sanitize_slack_name) */
+ * (PoP: slermes_cli/commands.py:_sanitize_slack_name) */
 char *commands_sanitize_slack_name(const char *raw);
 
 /* True when selecting the command without text would be incomplete, i.e. the
- * args hint begins with '<'. (PoP: hermes_cli/commands.py:_requires_argument) */
+ * args hint begins with '<'. (PoP: slermes_cli/commands.py:_requires_argument) */
 bool commands_requires_argument(const char *args_hint);
 
 /* Human-readable file size label ("512B", "2K", "1.0M", "1.4G").
- * (PoP: hermes_cli/commands.py:_file_size_label). Caller frees. */
+ * (PoP: slermes_cli/commands.py:_file_size_label). Caller frees. */
 char *commands_file_size_label(long size);
 
 /* ── Tuple helpers ──────────────────────────────────────────────────── */
@@ -89,12 +89,12 @@ char **commands_dedupe_sanitized_telegram(const char *const *names, int n, int *
  * module clear of the deep nesting the bundled libjson cannot parse.
  * Returns a malloc'd JSON object {"max_commands":N,"priority_mode":"..",
  * "priority":[...]}. Caller frees.
- * (PoP: hermes_cli/commands.py:_telegram_command_menu_config +
- *       hermes_cli/commands.py:_nested_mapping) */
+ * (PoP: slermes_cli/commands.py:_telegram_command_menu_config +
+ *       slermes_cli/commands.py:_nested_mapping) */
 char *commands_telegram_menu_config_json(const char *menu_cfg_json);
 
 /* Returns the configured Telegram BotCommand menu cap, safe-bounded to [1,100],
- * defaulting to 60. (PoP: hermes_cli/commands.py:telegram_menu_max_commands) */
+ * defaulting to 60. (PoP: slermes_cli/commands.py:telegram_menu_max_commands) */
 int commands_telegram_menu_max_commands(const char *menu_cfg_json);
 
 /* Effective Telegram priority list: sanitized configured priority merged with
@@ -103,7 +103,7 @@ int commands_telegram_menu_max_commands(const char *menu_cfg_json);
 char **commands_telegram_effective_priority(const char *menu_cfg_json, int *out_n);
 
 /* Reorder entries in place so priority-named commands lead (stable within
- * each tier by original position). (PoP: hermes_cli/commands.py:
+ * each tier by original position). (PoP: slermes_cli/commands.py:
  * _prioritize_telegram_menu_commands) */
 void commands_prioritize_telegram_menu(cmd_entry_t *entries, int n,
                                        const char *menu_cfg_json);
@@ -116,7 +116,7 @@ void commands_prioritize_telegram_menu(cmd_entry_t *entries, int n,
  * slots are taken the entry is dropped. Survivors are written into out[] (the
  * caller must allocate out_cap >= n entries and free each with cmd_entry_free),
  * and the survivor count is returned. *out_dropped receives the number dropped.
- * (PoP: hermes_cli/commands.py:_clamp_command_names) */
+ * (PoP: slermes_cli/commands.py:_clamp_command_names) */
 int commands_clamp_names(const cmd_entry_t *in, int n,
                          const char *const *reserved, int n_reserved,
                          cmd_entry_t *out, int out_cap, int *out_dropped);

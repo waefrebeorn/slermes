@@ -6,8 +6,8 @@
  * No file-scope state.
  */
 #include "api_server_http.h"
-#include "hermes_json.h"
-#include "hermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_agent.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,7 +19,7 @@
 #include <signal.h>
 #include <errno.h>
 #include "registry.h"
-#include "hermes_skills.h"
+#include "slermes_skills.h"
 
 
 /* ── HTTP response helpers ──────────────────────────────────────── */

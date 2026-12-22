@@ -11,7 +11,7 @@
 #ifndef NOC_W20_WINDOWSPRO_18C6A5_H
 #define NOC_W20_WINDOWSPRO_18C6A5_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Shape of one raised exception, as the gate can model it. */
 typedef struct {

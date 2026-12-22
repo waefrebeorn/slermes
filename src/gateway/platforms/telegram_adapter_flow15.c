@@ -28,7 +28,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <math.h>
@@ -800,7 +800,7 @@ static json_t *ta15_handle_update_prompt_callback(ta15_ctx_t *ctx, const json_t 
         free(s1); free(s2); free(s3);
         if (ta15_is_raise(r)) return r; json_free(r); return json_null();
     }
-    json_t *home = ta15_call(ctx, "get_hermes_home", json_object());
+    json_t *home = ta15_call(ctx, "get_slermes_home", json_object());
     if (ta15_is_raise(home)) { free(s1); free(s2); free(s3); return home; }
     const char *h = ta15_str(home);
     char *tmp = ta15_fmt("%s/.update_response.tmp", h ? h : "");
@@ -1092,7 +1092,7 @@ static json_t *ta15_initialize_app_with_retries(ta15_ctx_t *ctx, const json_t *a
         json_set(ctx->state, "_app", app0);
     }
     json_t *ea = json_object();
-    json_set(ea, "key", json_string("HERMES_TELEGRAM_INIT_TIMEOUT"));
+    json_set(ea, "key", json_string("SLERMES_TELEGRAM_INIT_TIMEOUT"));
     json_set(ea, "default", json_number(30.0));
     json_t *to = ta15_call(ctx, "env_float", ea);
     if (ta15_is_raise(to)) return to;
@@ -1407,7 +1407,7 @@ static json_t *ta15_handle_polling_conflict(ta15_ctx_t *ctx, const json_t *args)
     json_set(ea, "error", json_copy(err)); json_set(ea, "proxy", json_null());
     json_t *red = ta15_call(ctx, "redact_telegram_error_text", ea);
     if (ta15_is_raise(red)) { json_free(err); return red; }
-    char *msg = ta15_fmt("Telegram polling could not recover after 5 retries (200s total wait). The previous gateway session is still held open on Telegram's servers, or another process is using the same bot token. Retrying in the background; it reconnects automatically once the competing getUpdates session expires. If it never recovers, check for another Hermes or OpenClaw instance using this token.");
+    char *msg = ta15_fmt("Telegram polling could not recover after 5 retries (200s total wait). The previous gateway session is still held open on Telegram's servers, or another process is using the same bot token. Retrying in the background; it reconnects automatically once the competing getUpdates session expires. If it never recovers, check for another Slermes or OpenClaw instance using this token.");
     json_t *arr = json_array();
     json_append(arr, json_string("[%s] %s Original error: %s"));
     json_append(arr, json_string("bot")); json_append(arr, json_string(msg));

@@ -345,7 +345,7 @@ json_t *w28_repair_1f5388_scratch_space_error(const char *parent, double snapsho
 
 json_t *w28_repair_1f5388_manual_hint(const char *db_path) {
     char *t = rp_fmt("Free disk space, then retry (or recover manually with "
-                     "`hermes sessions recover --source %s --inspect-only` first).", rp_s(db_path));
+                     "`slermes sessions recover --source %s --inspect-only` first).", rp_s(db_path));
     json_t *r = json_string(t);
     free(t);
     return r;
@@ -358,7 +358,7 @@ json_t *w28_repair_1f5388_backup_free_space_error(const char *parent, double nee
     json_t *r;
     if (free_bytes - need_bytes >= headroom_bytes) return json_null();
     hint = rp_fmt("Free disk space, then retry (or recover manually with "
-                  "`hermes sessions recover --source %s --inspect-only` first).", rp_s(db_path));
+                  "`slermes sessions recover --source %s --inspect-only` first).", rp_s(db_path));
     t = rp_fmt("only %.2fGB free on %s; copying the damaged DB needs %.2fGB and must leave "
                "%.2fGB headroom. %s",
                free_bytes / 1e9, rp_s(parent), need_bytes / 1e9, headroom_bytes / 1e9, hint);
@@ -910,8 +910,8 @@ json_t *w28_repair_1f5388_repair_flow(const char *scenario, const char *db_path,
         char *t = rp_fmt(
             "automatic repair has already failed 3 times on this exact file \xe2\x80\x94 the "
             "corruption is beyond the schema/FTS repair strategies (likely b-tree page damage). Manual recovery "
-            "required: restore a backup, or salvage with `hermes %ssessions recover --source %s "
-            "--inspect-only`, then (if it reports recoverable) `hermes %ssessions recover --source %s "
+            "required: restore a backup, or salvage with `slermes %ssessions recover --source %s "
+            "--inspect-only`, then (if it reports recoverable) `slermes %ssessions recover --source %s "
             "--output recovered-state.db` (recovery snapshots the damaged file first, then runs the page-level "
             "`.recover` lane on the copy; do NOT point a raw `sqlite3` shell at the live database). "
             "Delete %s to force another automatic attempt.",
@@ -935,7 +935,7 @@ json_t *w28_repair_1f5388_repair_flow(const char *scenario, const char *db_path,
     if (strcmp(s, "live_writer") == 0) {
         json_set(rep, "error", json_string(
             "a live writer still holds state.db; skipped schema surgery to avoid tearing "
-            "b-tree pages under a concurrent writer. Stop the gateway (hermes gateway stop) and retry."));
+            "b-tree pages under a concurrent writer. Stop the gateway (slermes gateway stop) and retry."));
         return rep;
     }
     return rep;
@@ -958,7 +958,7 @@ json_t *w28_repair_1f5388_preflight_error(const char *db_label, const char *path
         ? " Do NOT delete the -wal file \xe2\x80\x94 it contains committed data that "
           "will be merged into the database once it is writable."
         : "";
-    char *t = rp_fmt("%s is not writable: %s %s is read-only for this user. Hermes "
+    char *t = rp_fmt("%s is not writable: %s %s is read-only for this user. Slermes "
                      "needs read-write access to open the database. Fix with: chmod u+rw%s '%s' "
                      "(files owned by another user may need sudo/chown).%s",
                      rp_s(db_label), is_dir ? "directory" : "file", rp_s(path),

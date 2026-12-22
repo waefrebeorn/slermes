@@ -6,7 +6,7 @@
  * PoP: w8_statusserve_cfb190_served_profile_mirror_platforms @ gateway/status_served.py:served_profile_mirror_platforms
  */
 #include "noc_w8_statusserve_cfb190.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,7 +1,7 @@
 #ifndef NOC_W10_MACOSSIGNI_A9CF03_H
 #define NOC_W10_MACOSSIGNI_A9CF03_H
 
-/* PoP port of hermes_cli/macos_signing.py — managed interpreter identity.
+/* PoP port of slermes_cli/macos_signing.py — managed interpreter identity.
  * sign_managed_python is environment/subprocess driven; the *_ex seam makes every
  * external input explicit so the C port can be differentially tested.
  * Returns 1 (True) / 0 (False), matching the Python bool. */

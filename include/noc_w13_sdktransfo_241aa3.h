@@ -14,7 +14,7 @@ int w13_sdktransfo_241aa3_is_plain_json_data(const struct json_t *value);
 /* PoP: w13_sdktransfo_241aa3_bypass @ agent/sdk_transform_bypass.py:bypass_sdk_request_transform
  * Move wire-format bulk fields into extra_body. `fields` is an array of field
  * names (NULL => the module's RESPONSES_BYPASS_FIELDS = ["input","tools"]);
- * `env_value` is the injected HERMES_CODEX_SDK_TRANSFORM value (escape hatch). */
+ * `env_value` is the injected SLERMES_CODEX_SDK_TRANSFORM value (escape hatch). */
 struct json_t *w13_sdktransfo_241aa3_bypass(const struct json_t *request_kwargs,
                                            const struct json_t *fields, int keep_slots,
                                            const char *env_value);

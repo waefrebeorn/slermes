@@ -8,7 +8,7 @@
  * leaking the internal layout into every consumer.
  *
  * Reuses existing C helpers (no reimplementation):
- *   - url_host_matches()            (include/hermes_url_safety.h)
+ *   - url_host_matches()            (include/slermes_url_safety.h)
  *   - is_nous_inference_route()     (src/agent/conversation_loop.c)
  */
 

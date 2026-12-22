@@ -1,7 +1,7 @@
 #ifndef NOC_W9_TURNFAILURE_A171E6_H
 #define NOC_W9_TURNFAILURE_A171E6_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* agent/turn_failure_copy.py — user-facing failure copy + verdict stamping. */
 json_t *w9_turnfailure_a171e6_stamp_failure(json_t *result, const char *reason, int retryable);

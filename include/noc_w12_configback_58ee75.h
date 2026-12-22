@@ -1,13 +1,13 @@
 #ifndef NOC_W12_CONFIGBACK_58EE75_H
 #define NOC_W12_CONFIGBACK_58EE75_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* PoP port of hermes_cli/config_backups.py (gate w12_configback_58ee75). */
+/* PoP port of slermes_cli/config_backups.py (gate w12_configback_58ee75). */
 
 /* backups_dir(config_path) -> the <home>/backups/config directory, POSIX form. */
 json_t *w12_configback_58ee75_backups_dir(const char *config);

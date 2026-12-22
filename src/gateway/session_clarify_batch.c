@@ -1,5 +1,5 @@
 /*
- * session_clarify_batch.c — faithful C11 port of upstream Hermes
+ * session_clarify_batch.c — faithful C11 port of upstream Slermes
  * gateway/session_clarify_batch.py (gate w17_sessioncla_88fd4f).
  *
  * PoP: w17_sessioncla_88fd4f_ask_clarify_batch @ gateway/session_clarify_batch.py:ask_clarify_batch

@@ -1,7 +1,7 @@
 /* noc_w19_hostedroom_e90a2b.h - public C API for tui_gateway/hosted_room_peer_transport.py port. */
 #ifndef NOC_W19_HOSTEDROOM_E90A2B_H
 #define NOC_W19_HOSTEDROOM_E90A2B_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

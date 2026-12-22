@@ -9,9 +9,9 @@ No god headers — only the minimal includes each module requires. C11 only.
 #include "credential_pool.h"
 #include "port_auth_store.h"
 #include "credential_pool_internals.h"
-#include "hermes_json.h"
-#include "hermes_yaml.h"
-#include "hermes_auth.h"
+#include "slermes_json.h"
+#include "slermes_yaml.h"
+#include "slermes_auth.h"
 #include "auth_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -183,11 +183,11 @@ void normalize_custom_pool_name(const char *name, char *out, size_t out_size) {
  * that swallows all exceptions and returns None. Returns whole-doc JSON via
  * yaml_to_json_string(doc, "") (empty path navigates to root). */
 json_t *credential_pool_load_config_safe(void) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !home[0]) home = getenv("HOME");
     if (!home) return NULL;
     char path[1024];
-    snprintf(path, sizeof(path), "%s/.hermes/config.yaml", home);
+    snprintf(path, sizeof(path), "%s/.slermes/config.yaml", home);
     char *err = NULL;
     yaml_doc_t *doc = yaml_parse_file(path, &err);
     if (err) { free(err); return NULL; }
@@ -292,10 +292,10 @@ const char *get_custom_provider_pool_key(const char *base_url, const char *provi
     return result; /* "custom:" prefix; caller appends name — simplified */
 }
 
-/* Resolve the auth.json path under HERMES_HOME (falling back to $HOME). */
+/* Resolve the auth.json path under SLERMES_HOME (falling back to $HOME). */
 char *cp_auth_json_path(void)
 {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !home[0]) home = getenv("HOME");
     if (!home) return NULL;
     size_t need = strlen(home) + 16;
@@ -386,7 +386,7 @@ static int cp_norm_cmp_manual(const void *a, const void *b) {
 static int cp_norm_source_rank(const char *source) {
     static const char *const ranks[] = {
         "env:ANTHROPIC_TOKEN", "env:CLAUDE_CODE_OAUTH_TOKEN",
-        "hermes_pkce", "claude_code", "env:ANTHROPIC_API_KEY",
+        "slermes_pkce", "claude_code", "env:ANTHROPIC_API_KEY",
     };
     for (int i = 0; i < 5; i++)
         if (strcmp(source, ranks[i]) == 0) return i;
@@ -533,10 +533,10 @@ static bool is_prunable(const credential_entry_t *entry) {
     if (entry->source[0] && strncmp(entry->source, "env:", 4) == 0) {
         return credential_pool_prune_env_sources_enabled;
     }
-    /* File-backed singletons (device-code OAuth, claude_code) and Hermes
+    /* File-backed singletons (device-code OAuth, claude_code) and Slermes
      * PKCE should disappear from the pool when their backing file is gone. */
     if (is_borrowed_credential_source(entry->source, NULL)
-        || strcmp(entry->source, "hermes_pkce") == 0) {
+        || strcmp(entry->source, "slermes_pkce") == 0) {
         return true;
     }
     return false;
@@ -548,7 +548,7 @@ bool credential_pool_is_prunable(const credential_entry_t *entry) {
 }
 
 /* Port of Python agent/credential_pool.py:_is_suppressed(). */
-/* Python imports hermes_cli.auth.is_source_suppressed as _is_suppressed (the
+/* Python imports slermes_cli.auth.is_source_suppressed as _is_suppressed (the
  * same check under a second name at a different call site); both read the
  * auth store's suppressed_sources[provider] list. */
 bool _is_source_suppressed(const char *provider, const char *source);
@@ -557,7 +557,7 @@ static bool _is_suppressed(const char *provider, const char *source) {
 }
 
 /* Port of Python agent/credential_pool.py:_is_source_suppressed(). */
-/* Real port of hermes_cli/auth.py:is_source_suppressed — load the active
+/* Real port of slermes_cli/auth.py:is_source_suppressed — load the active
  * auth store and test membership in suppressed_sources.<provider>[]. */
 bool _is_source_suppressed(const char *provider, const char *source) {
     if (!provider || !source) return false;
@@ -688,7 +688,7 @@ char *cpool_get_env_prefer_dotenv(const char *key)
     if (op_reference) {
         /* prefer the already-resolved value from the active secret scope
          * (legacy single-profile mode resolves via environ, set by
-         * load_hermes_dotenv -> apply_onepassword_secrets) */
+         * load_slermes_dotenv -> apply_onepassword_secrets) */
         const char *env_resolved = getenv(key);
         char *scoped = (env_resolved && *env_resolved) ? strdup(env_resolved) : NULL;
         free(dotenv_val);

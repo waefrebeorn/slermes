@@ -1,5 +1,5 @@
 /*
- * telegram_held_inbound.c - real C11 port of upstream Hermes
+ * telegram_held_inbound.c - real C11 port of upstream Slermes
  *   plugins/platforms/telegram/telegram_held_inbound.py.
  *
  * The hold queue is the module's state machine: arrival ordering, the cap that drops
@@ -12,7 +12,7 @@
  * PoP: w19_telegramhe_c40f34_note_arrival @ plugins/platforms/telegram/telegram_held_inbound.py:_note_arrival
  * PoP: w19_telegramhe_c40f34_hold_event @ plugins/platforms/telegram/telegram_held_inbound.py:_hold_inbound_event
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_telegramhe_c40f34.h"
 #include <stdio.h>
 #include <stdlib.h>

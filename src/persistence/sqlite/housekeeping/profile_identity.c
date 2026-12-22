@@ -1,5 +1,5 @@
 /*
- * profile_identity.c - real C11 port of the pure rekey decision helpers in upstream Hermes
+ * profile_identity.c - real C11 port of the pure rekey decision helpers in upstream Slermes
  * persistence/sqlite/housekeeping/profile_identity.py. The repository's SQL _do bodies
  * (sqlite_master probes, UPDATE/rowcount settlement) stay Python-side; every decision the
  * transaction makes about a key/entry is here.

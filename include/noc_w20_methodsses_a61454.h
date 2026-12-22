@@ -1,7 +1,7 @@
 #ifndef NOC_W20_METHODSSES_A61454_H
 #define NOC_W20_METHODSSES_A61454_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

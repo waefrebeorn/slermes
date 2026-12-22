@@ -1,5 +1,5 @@
 /*
- * run_heartbeat_restore.c — C port of upstream Hermes gateway/run_heartbeat_restore.py.
+ * run_heartbeat_restore.c — C port of upstream Slermes gateway/run_heartbeat_restore.py.
  *
  * PoP: w17_runheartbe_1de6c4_watched_homes @ gateway/run_heartbeat_restore.py:_watched_homes
  *
@@ -9,7 +9,7 @@
  * empty -> ".").
  */
 #include "noc_w17_runheartbe_1de6c4.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

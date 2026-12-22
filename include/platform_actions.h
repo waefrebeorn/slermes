@@ -1,5 +1,5 @@
 /*
- * platform_actions.h — Port of hermes_cli/platform_actions.py.
+ * platform_actions.h — Port of slermes_cli/platform_actions.py.
  *
  * Capability-gated platform action facade for plugins (#64176, action half).
  * Every verb checks the "gateway.platform_actions" capability at call time
@@ -16,7 +16,7 @@
 #ifndef PLATFORM_ACTIONS_H
 #define PLATFORM_ACTIONS_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -55,7 +55,7 @@ typedef struct pa_adapter {
  * plugin id; the gateway runner and adapters resolve at call time. */
 typedef struct platform_actions {
     const char *plugin_id;
-    /* PoP: hermes_cli.plugin_capabilities.plugin_capability_granted */
+    /* PoP: slermes_cli.plugin_capabilities.plugin_capability_granted */
     int (*capability_granted)(const char *plugin_id, const char *cap_id,
                               void *ctx);
     void *cap_ctx;

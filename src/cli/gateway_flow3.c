@@ -1,6 +1,6 @@
 /*
  * gateway_flow3.c -- FLOW port of the UNCLAIMED-remainder of
- * hermes_cli/gateway.py (LIVE authority) beyond the flow2 PoP wave.
+ * slermes_cli/gateway.py (LIVE authority) beyond the flow2 PoP wave.
  * Self-contained: libjson only. All functions static gf3_*; the harness
  * (#include "cli/gateway_flow3.c") wires the universal seam to scripted
  * results and records the ordered trace.
@@ -347,7 +347,7 @@ static bool gf3_isdigit_ascii(const char *s) {
  * FLOW cores (all static gf3_*)
  * ======================================================================== */
 
-/* PoP: gf3_parse_ps_line @ hermes_cli/gateway.py:_parse_ps_line */
+/* PoP: gf3_parse_ps_line @ slermes_cli/gateway.py:_parse_ps_line */
 static json_t *gf3_parse_ps_line(const json_t *in) {
     const char *line = json_get_str(in, "line", "");
     char *s = gf3_strip(line);
@@ -397,7 +397,7 @@ static json_t *gf3_parse_ps_line(const json_t *in) {
     return json_null();
 }
 
-/* PoP: gf3_iter_windows_list_processes @ hermes_cli/gateway.py:_iter_windows_list_processes */
+/* PoP: gf3_iter_windows_list_processes @ slermes_cli/gateway.py:_iter_windows_list_processes */
 static json_t *gf3_iter_windows_list_processes(const json_t *in) {
     const char *listing = json_get_str(in, "listing", "");
     json_t *out = json_array();
@@ -432,7 +432,7 @@ static json_t *gf3_iter_windows_list_processes(const json_t *in) {
     return out;
 }
 
-/* PoP: gf3_scm_service_field @ hermes_cli/gateway.py:_scm_service_field */
+/* PoP: gf3_scm_service_field @ slermes_cli/gateway.py:_scm_service_field */
 static json_t *gf3_scm_service_field(const json_t *in, const gf3_seams_t *s) {
     const char *field = json_get_str(in, "field", "");
     const char *tag = json_get_str(in, "service", "");
@@ -464,10 +464,10 @@ static json_t *gf3_scm_service_field(const json_t *in, const gf3_seams_t *s) {
     return out;
 }
 
-/* PoP: gf3_gateway_detached_env @ hermes_cli/gateway.py:_gateway_detached_env */
+/* PoP: gf3_gateway_detached_env @ slermes_cli/gateway.py:_gateway_detached_env */
 static json_t *gf3_gateway_detached_env(const gf3_seams_t *s) {
     json_t *a = json_object();
-    json_set(a, "name", json_string("HERMES_GATEWAY_DETACHED"));
+    json_set(a, "name", json_string("SLERMES_GATEWAY_DETACHED"));
     json_t *v = gf3_call(s, "getenv", a);
     json_free(a);
     if (gf3_is_raise(v)) return v;
@@ -479,7 +479,7 @@ static json_t *gf3_gateway_detached_env(const gf3_seams_t *s) {
     return r;
 }
 
-/* PoP: gf3_stdin_is_tty @ hermes_cli/gateway.py:_stdin_is_tty */
+/* PoP: gf3_stdin_is_tty @ slermes_cli/gateway.py:_stdin_is_tty */
 static json_t *gf3_stdin_is_tty(const json_t *in, const gf3_seams_t *s) {
     const json_t *present = json_obj_get(in, "stdin_present");
     if (present && !gf3_jtruth(present)) return json_bool(false);
@@ -494,7 +494,7 @@ static json_t *gf3_stdin_is_tty(const json_t *in, const gf3_seams_t *s) {
     return json_bool(gf3_jtruth(r));
 }
 
-/* PoP: gf3_home_owns_bare_service_name @ hermes_cli/gateway.py:_home_owns_bare_service_name */
+/* PoP: gf3_home_owns_bare_service_name @ slermes_cli/gateway.py:_home_owns_bare_service_name */
 static json_t *gf3_home_owns_bare_service_name(const json_t *in, const gf3_seams_t *s) {
     const char *home = json_get_str(in, "home", "");
     json_t *homes = gf3_call0(s, "native_service_homes");
@@ -521,7 +521,7 @@ static json_t *gf3_home_owns_bare_service_name(const json_t *in, const gf3_seams
     return json_bool(eq);
 }
 
-/* PoP: gf3_cmd_setup @ hermes_cli/gateway.py:_cmd_setup */
+/* PoP: gf3_cmd_setup @ slermes_cli/gateway.py:_cmd_setup */
 static json_t *gf3_cmd_setup(const gf3_seams_t *s) {
     json_t *r = gf3_call0(s, "gateway_setup");
     if (gf3_is_raise(r)) return r;   /* no except site: propagate */
@@ -529,7 +529,7 @@ static json_t *gf3_cmd_setup(const gf3_seams_t *s) {
     return json_null();             /* live returns None */
 }
 
-/* PoP: gf3_cmd_list @ hermes_cli/gateway.py:_cmd_list */
+/* PoP: gf3_cmd_list @ slermes_cli/gateway.py:_cmd_list */
 static json_t *gf3_cmd_list(const gf3_seams_t *s) {
     json_t *r = gf3_call0(s, "gateway_list");
     if (gf3_is_raise(r)) return r;   /* no except site: propagate */
@@ -537,7 +537,7 @@ static json_t *gf3_cmd_list(const gf3_seams_t *s) {
     return json_null();             /* live returns None */
 }
 
-/* PoP: gf3_cmd_migrate_legacy @ hermes_cli/gateway.py:_cmd_migrate_legacy */
+/* PoP: gf3_cmd_migrate_legacy @ slermes_cli/gateway.py:_cmd_migrate_legacy */
 static json_t *gf3_cmd_migrate_legacy(const json_t *in, const gf3_seams_t *s) {
     const json_t *args = json_obj_get(in, "args");
     bool dry = args ? gf3_jtruth(json_obj_get(args, "dry_run")) : false;
@@ -562,12 +562,12 @@ static json_t *gf3_cmd_migrate_legacy(const json_t *in, const gf3_seams_t *s) {
     json_t *ra = json_object();
     json_set(ra, "interactive", json_bool(!yes));
     json_set(ra, "dry_run", json_bool(dry));
-    json_t *rr = gf3_call(s, "remove_legacy_hermes_units", ra);
+    json_t *rr = gf3_call(s, "remove_legacy_slermes_units", ra);
     json_free(ra); json_free(rr);
     return json_null();
 }
 
-/* PoP: gf3_print_unserved_shared_ingress @ hermes_cli/gateway.py:_print_unserved_shared_ingress */
+/* PoP: gf3_print_unserved_shared_ingress @ slermes_cli/gateway.py:_print_unserved_shared_ingress */
 static json_t *gf3_print_unserved_shared_ingress(const json_t *in, const gf3_seams_t *s) {
     const char *prof = gf3_jstr(json_obj_get(in, "profile"));
     json_t *a = json_object();
@@ -609,7 +609,7 @@ static json_t *gf3_print_unserved_shared_ingress(const json_t *in, const gf3_sea
     return json_null();
 }
 
-/* PoP: gf3_print_duplicate_credential_warnings @ hermes_cli/gateway.py:_print_duplicate_credential_warnings */
+/* PoP: gf3_print_duplicate_credential_warnings @ slermes_cli/gateway.py:_print_duplicate_credential_warnings */
 static json_t *gf3_print_duplicate_credential_warnings(const gf3_seams_t *s) {
     json_t *lines = gf3_call0(s, "duplicate_credential_findings");
     if (gf3_is_raise(lines)) {
@@ -633,7 +633,7 @@ static json_t *gf3_print_duplicate_credential_warnings(const gf3_seams_t *s) {
     return json_null();
 }
 
-/* PoP: gf3_absorb_windows_console_controls @ hermes_cli/gateway.py:_absorb_windows_console_controls */
+/* PoP: gf3_absorb_windows_console_controls @ slermes_cli/gateway.py:_absorb_windows_console_controls */
 static json_t *gf3_absorb_windows_console_controls(const gf3_seams_t *s) {
     json_t *a = json_object();
     json_set(a, "sig", json_string("SIGINT"));
@@ -672,7 +672,7 @@ static json_t *gf3_absorb_windows_console_controls(const gf3_seams_t *s) {
     return json_null();
 }
 
-/* PoP: gf3_ping_loop_tick_witness @ hermes_cli/gateway.py:_ping_loop_tick_witness */
+/* PoP: gf3_ping_loop_tick_witness @ slermes_cli/gateway.py:_ping_loop_tick_witness */
 static json_t *gf3_ping_loop_tick_witness(const json_t *in, const gf3_seams_t *s) {
     long long fam = (long long)json_get_num(in, "family", 0);
     const json_t *address = json_obj_get(in, "address");
@@ -741,7 +741,7 @@ static json_t *gf3_ping_loop_tick_witness(const json_t *in, const gf3_seams_t *s
     return json_bool(result);
 }
 
-/* PoP: gf3_iter_proc_cmdlines @ hermes_cli/gateway.py:_iter_proc_cmdlines */
+/* PoP: gf3_iter_proc_cmdlines @ slermes_cli/gateway.py:_iter_proc_cmdlines */
 static json_t *gf3_iter_proc_cmdlines(const json_t *in, const gf3_seams_t *s) {
     json_t *mp = gf3_call0(s, "getpid");
     if (gf3_is_raise(mp)) return mp;
@@ -805,7 +805,7 @@ static json_t *gf3_iter_proc_cmdlines(const json_t *in, const gf3_seams_t *s) {
     return out;
 }
 
-/* PoP: gf3_wait_for_tcp_port_free @ hermes_cli/gateway.py:_wait_for_tcp_port_free */
+/* PoP: gf3_wait_for_tcp_port_free @ slermes_cli/gateway.py:_wait_for_tcp_port_free */
 static json_t *gf3_wait_for_tcp_port_free(const json_t *in, const gf3_seams_t *s) {
     const char *host = json_get_str(in, "host", "");
     double port = json_get_num(in, "port", 0);
@@ -821,7 +821,7 @@ static json_t *gf3_wait_for_tcp_port_free(const json_t *in, const gf3_seams_t *s
     return r;
 }
 
-/* PoP: gf3_restart_argv_is_host_gateway @ hermes_cli/gateway.py:_restart_argv_is_host_gateway */
+/* PoP: gf3_restart_argv_is_host_gateway @ slermes_cli/gateway.py:_restart_argv_is_host_gateway */
 static json_t *gf3_restart_argv_is_host_gateway(const json_t *in, const gf3_seams_t *s) {
     const json_t *argv = json_obj_get(in, "argv");
     size_t n = (argv && argv->type == JSON_ARRAY) ? argv->c.count : 0;
@@ -883,12 +883,12 @@ static json_t *gf3_restart_argv_is_host_gateway(const json_t *in, const gf3_seam
         json_free(rec);
     }
     /* try 3: default-root comparison */
-    json_t *h = gf3_call0(s, "get_hermes_home");
+    json_t *h = gf3_call0(s, "get_slermes_home");
     if (gf3_is_raise(h)) {
         if (!gf3_is_exception(h)) return h;
         json_free(h); return json_bool(false);
     }
-    json_t *d = gf3_call0(s, "get_default_hermes_root");
+    json_t *d = gf3_call0(s, "get_default_slermes_root");
     if (gf3_is_raise(d)) {
         if (!gf3_is_exception(d)) { json_free(h); return d; }
         json_free(d); json_free(h); return json_bool(false);
@@ -899,7 +899,7 @@ static json_t *gf3_restart_argv_is_host_gateway(const json_t *in, const gf3_seam
     return json_bool(eq);
 }
 
-/* PoP: gf3_gw_windows @ hermes_cli/gateway.py:_gw_windows */
+/* PoP: gf3_gw_windows @ slermes_cli/gateway.py:_gw_windows */
 static json_t *gf3_gw_windows(const gf3_seams_t *s) {
     return gf3_call0(s, "import_gateway_windows");
 }

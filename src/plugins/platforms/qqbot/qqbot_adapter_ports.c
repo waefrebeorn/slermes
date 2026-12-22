@@ -11,7 +11,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* secret_scope_* helpers live in src/agent/port_agent_secret_scope.c
  * (port of agent/secret_scope.py). Exported there; declare here. */

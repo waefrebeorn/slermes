@@ -1,5 +1,5 @@
 /*
- * environment.c — faithful C11 port of upstream Hermes pm/environment.py.
+ * environment.c — faithful C11 port of upstream Slermes pm/environment.py.
  *
  * PoP: w5_environment_032cbd_is_bytecode_compile_failure @ pm/environment.py:_is_bytecode_compile_failure
  * PoP: w5_environment_032cbd_classify_uv_failure        @ pm/environment.py:classify_uv_failure
@@ -20,12 +20,12 @@
 #define UNDATED_FILE_A  "is missing an upload date"
 #define UNDATED_FILE_B  "was filtered by `exclude-newer"
 #define BUILD_MARKER    "the build backend returned an error"
-#define DEFAULT_REMEDY  "retry, or run `hermes pm doctor`"
+#define DEFAULT_REMEDY  "retry, or run `slermes pm doctor`"
 static const char *const RESOLVER_MARKERS[] = {
     "no solution found", "conflicting requirements", "conflicting urls",
     "because only the following versions", "and your pyproject depends on",
 };
-#define UNDATED_HINT "the package index did not report upload times, which locking Hermes's " \
+#define UNDATED_HINT "the package index did not report upload times, which locking Slermes's " \
                      "dependencies needs for its 3-day release-age check. Use https://pypi.org/simple " \
                      "or a mirror that serves upload times (pip.conf index-url / UV_INDEX_URL), then retry."
 

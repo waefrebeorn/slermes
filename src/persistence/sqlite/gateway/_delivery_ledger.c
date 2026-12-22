@@ -1,5 +1,5 @@
 /*
- * _delivery_ledger.c - real C11 port of upstream Hermes
+ * _delivery_ledger.c - real C11 port of upstream Slermes
  *   persistence/sqlite/gateway/_delivery_ledger.py.
  *
  * The obligation verbs are SQL transactions; this port keeps their decision table and
@@ -14,7 +14,7 @@
  * PoP: w19_deliveryle_311300_runtime_candidates @ persistence/sqlite/gateway/_delivery_ledger.py:list_runtime_retry_candidates
  * PoP: w19_deliveryle_311300_prune @ persistence/sqlite/gateway/_delivery_ledger.py:_prune_unlocked
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_deliveryle_311300.h"
 #include <ctype.h>
 #include <math.h>

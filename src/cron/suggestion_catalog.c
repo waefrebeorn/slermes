@@ -82,8 +82,8 @@ const catalog_entry_t *suggestion_catalog(size_t *count) {
 /* PoP: classify_items_script_path @ cron/suggestion_catalog.py:classify_items_script_path */
 char *classify_items_script_path(char *buf, size_t bufsz) {
     /* Python resolves <cron package dir>/scripts/classify_items.py. In the C
-     * runtime the install root is $HERMES_ROOT (fallback: current directory). */
-    const char *root = getenv("HERMES_ROOT");
+     * runtime the install root is $SLERMES_ROOT (fallback: current directory). */
+    const char *root = getenv("SLERMES_ROOT");
     if (root && root[0])
         snprintf(buf, bufsz, "%s/cron/scripts/classify_items.py", root);
     else

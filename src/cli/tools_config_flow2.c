@@ -1,5 +1,5 @@
 /* tools_config_flow2.c — FLOW-core port of the UNCLAIMED platform-toolsets
- * resolution/configuration remainder of hermes_cli/tools_config.py.
+ * resolution/configuration remainder of slermes_cli/tools_config.py.
  *
  * Sibling of config_flow2.c / config_flow2b.c: same universal seam dispatcher.
  * Every collaborator / I/O call goes through tc2_seam(io, name, args); the
@@ -26,7 +26,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── seam dispatcher + trace + state ───────────────────────────────────── */
 typedef struct tc2_flow_io_t {
@@ -268,7 +268,7 @@ static json_t *tc2_toolsets_needing_setup(tc2_flow_io_t *io, json_t *new_enabled
 /* ==================================================================== */
 /* 1. _coerce_platform_toolsets_value                                     */
 /* ==================================================================== */
-/* PoP: tc2_coerce @ hermes_cli/tools_config.py:_coerce_platform_toolsets_value */
+/* PoP: tc2_coerce @ slermes_cli/tools_config.py:_coerce_platform_toolsets_value */
 static json_t *tc2_coerce(tc2_flow_io_t *io, json_t *value, const char *platform) {
     if (tc2_is_null(value)) return json_null();
     json_t *a = json_object(); json_set(a, "value", json_copy(value));
@@ -283,7 +283,7 @@ static json_t *tc2_coerce(tc2_flow_io_t *io, json_t *value, const char *platform
         json_set(wa, "fmt", json_string(
             "platform_toolsets.%s is %r, expected a YAML list of toolset names "
             "(e.g. [terminal, file, web]) - falling back to the platform default. "
-            "Run `hermes tools` to reconfigure."));
+            "Run `slermes tools` to reconfigure."));
         json_t *args = json_array();
         json_append(args, json_string(platform ? platform : ""));
         json_append(args, json_copy(value));
@@ -298,7 +298,7 @@ static json_t *tc2_coerce(tc2_flow_io_t *io, json_t *value, const char *platform
 /* ==================================================================== */
 /* 2. _platform_toolsets_explicitly_saved                                 */
 /* ==================================================================== */
-/* PoP: tc2_platform_toolsets_explicitly_saved @ hermes_cli/tools_config.py:_platform_toolsets_explicitly_saved */
+/* PoP: tc2_platform_toolsets_explicitly_saved @ slermes_cli/tools_config.py:_platform_toolsets_explicitly_saved */
 json_t *tc2_platform_toolsets_explicitly_saved(tc2_flow_io_t *io, json_t *config, const char *platform) {
     json_t *pts = json_obj_get(config, "platform_toolsets");
     json_t *raw = (pts && pts->type == JSON_OBJECT) ? json_obj_get(pts, platform) : NULL;
@@ -312,7 +312,7 @@ json_t *tc2_platform_toolsets_explicitly_saved(tc2_flow_io_t *io, json_t *config
 /* ==================================================================== */
 /* 3. _default_off_toolsets                                               */
 /* ==================================================================== */
-/* PoP: tc2_default_off_toolsets @ hermes_cli/tools_config.py:_default_off_toolsets */
+/* PoP: tc2_default_off_toolsets @ slermes_cli/tools_config.py:_default_off_toolsets */
 static json_t *tc2_default_off_toolsets(tc2_flow_io_t *io, const char *platform, bool explicit, json_t *constants) {
     (void)io;
     json_t *src = json_obj_get(constants, "default_off_toolsets");
@@ -336,7 +336,7 @@ static json_t *tc2_default_off_toolsets(tc2_flow_io_t *io, const char *platform,
 /* ==================================================================== */
 /* 4. _configurable_subset_of                                             */
 /* ==================================================================== */
-/* PoP: tc2_configurable_subset_of @ hermes_cli/tools_config.py:_configurable_subset_of */
+/* PoP: tc2_configurable_subset_of @ slermes_cli/tools_config.py:_configurable_subset_of */
 static json_t *tc2_configurable_subset_of(tc2_flow_io_t *io, json_t *tool_names, const char *platform, json_t *constants) {
     json_t *out = json_array();
     json_t *cfg = json_obj_get(constants, "configurable_toolsets");
@@ -367,7 +367,7 @@ static json_t *tc2_configurable_subset_of(tc2_flow_io_t *io, json_t *tool_names,
 /* ==================================================================== */
 /* 5. _composite_toolsets                                                 */
 /* ==================================================================== */
-/* PoP: tc2_composite_toolsets @ hermes_cli/tools_config.py:_composite_toolsets */
+/* PoP: tc2_composite_toolsets @ slermes_cli/tools_config.py:_composite_toolsets */
 json_t *tc2_composite_toolsets(tc2_flow_io_t *io, json_t *toolset_names, const char *platform,
                                bool explicit, json_t *constants) {
     json_t *all = json_array();
@@ -406,7 +406,7 @@ json_t *tc2_composite_toolsets(tc2_flow_io_t *io, json_t *toolset_names, const c
 /* ==================================================================== */
 /* 6. _enabled_plugin_toolsets                                            */
 /* ==================================================================== */
-/* PoP: tc2_plugin_toolset_default_platforms @ hermes_cli/tools_config.py:_plugin_toolset_default_platforms */
+/* PoP: tc2_plugin_toolset_default_platforms @ slermes_cli/tools_config.py:_plugin_toolset_default_platforms */
 json_t *tc2_plugin_toolset_default_platforms(tc2_flow_io_t *io) {
     json_t *projected = tc2_projected_plugin_toolsets(io);
     if (tc2_raised(projected)) return projected;
@@ -421,7 +421,7 @@ json_t *tc2_plugin_toolset_default_platforms(tc2_flow_io_t *io) {
     return tc2_seam(io, "get_plugin_toolset_default_platforms_nowait", NULL);
 }
 
-/* PoP: tc2_enabled_plugin_toolsets @ hermes_cli/tools_config.py:_enabled_plugin_toolsets */
+/* PoP: tc2_enabled_plugin_toolsets @ slermes_cli/tools_config.py:_enabled_plugin_toolsets */
 json_t *tc2_enabled_plugin_toolsets(tc2_flow_io_t *io, json_t *config, const char *platform,
                                     json_t *toolset_names, json_t *plugin_ts_keys, json_t *constants) {
     json_t *out = json_array();
@@ -462,7 +462,7 @@ json_t *tc2_enabled_plugin_toolsets(tc2_flow_io_t *io, json_t *config, const cha
 /* ==================================================================== */
 /* 7. _context_engine_active                                              */
 /* ==================================================================== */
-/* PoP: tc2_context_engine_active @ hermes_cli/tools_config.py:_context_engine_active */
+/* PoP: tc2_context_engine_active @ slermes_cli/tools_config.py:_context_engine_active */
 json_t *tc2_context_engine_active(tc2_flow_io_t *io, json_t *config) {
     (void)io;
     const char *name = "compressor";
@@ -483,7 +483,7 @@ json_t *tc2_context_engine_active(tc2_flow_io_t *io, json_t *config) {
 /* ==================================================================== */
 /* 8. _merge_mcp_servers                                                  */
 /* ==================================================================== */
-/* PoP: tc2_merge_mcp_servers @ hermes_cli/tools_config.py:_merge_mcp_servers */
+/* PoP: tc2_merge_mcp_servers @ slermes_cli/tools_config.py:_merge_mcp_servers */
 json_t *tc2_merge_mcp_servers(tc2_flow_io_t *io, json_t *config, json_t *toolset_names,
                               json_t *explicit_passthrough, bool include_default) {
     json_t *ma = json_object(); json_set(ma, "config", json_copy(config));
@@ -528,7 +528,7 @@ json_t *tc2_merge_mcp_servers(tc2_flow_io_t *io, json_t *config, json_t *toolset
 /* ==================================================================== */
 /* 9. _prune_toolsets_stripped_by_disabled                                */
 /* ==================================================================== */
-/* PoP: tc2_prune_toolsets_stripped_by_disabled @ hermes_cli/tools_config.py:_prune_toolsets_stripped_by_disabled */
+/* PoP: tc2_prune_toolsets_stripped_by_disabled @ slermes_cli/tools_config.py:_prune_toolsets_stripped_by_disabled */
 json_t *tc2_prune_toolsets_stripped_by_disabled(tc2_flow_io_t *io, json_t *enabled, json_t *disabled) {
     json_t *remaining = tc2_diff(enabled, disabled);
     json_t *resolved = json_object();
@@ -579,7 +579,7 @@ json_t *tc2_prune_toolsets_stripped_by_disabled(tc2_flow_io_t *io, json_t *enabl
 /* ==================================================================== */
 /* 10. _disabled_entry_tools                                              */
 /* ==================================================================== */
-/* PoP: tc2_disabled_entry_tools @ hermes_cli/tools_config.py:_disabled_entry_tools */
+/* PoP: tc2_disabled_entry_tools @ slermes_cli/tools_config.py:_disabled_entry_tools */
 json_t *tc2_disabled_entry_tools(tc2_flow_io_t *io, const char *name) {
     json_t *d = json_array(); json_append(d, json_string(name ? name : ""));
     json_t *a1 = json_object();
@@ -607,7 +607,7 @@ json_t *tc2_disabled_entry_tools(tc2_flow_io_t *io, const char *name) {
 /* ==================================================================== */
 /* 11. _platform_default_toolset                                          */
 /* ==================================================================== */
-/* PoP: tc2_platform_default_toolset @ hermes_cli/tools_config.py:_platform_default_toolset */
+/* PoP: tc2_platform_default_toolset @ slermes_cli/tools_config.py:_platform_default_toolset */
 json_t *tc2_platform_default_toolset(tc2_flow_io_t *io, const char *platform, json_t *constants) {
     (void)io;
     json_t *platforms = json_obj_get(constants, "platforms");
@@ -618,7 +618,7 @@ json_t *tc2_platform_default_toolset(tc2_flow_io_t *io, const char *platform, js
             return d ? json_copy(d) : json_null();
         }
     }
-    char *s = tc2_join("hermes-", platform ? platform : "");
+    char *s = tc2_join("slermes-", platform ? platform : "");
     json_t *out = json_string(s); free(s);
     return out;
 }
@@ -626,7 +626,7 @@ json_t *tc2_platform_default_toolset(tc2_flow_io_t *io, const char *platform, js
 /* ==================================================================== */
 /* 12. _is_configurable                                                   */
 /* ==================================================================== */
-/* PoP: tc2_is_configurable @ hermes_cli/tools_config.py:_is_configurable */
+/* PoP: tc2_is_configurable @ slermes_cli/tools_config.py:_is_configurable */
 json_t *tc2_is_configurable(tc2_flow_io_t *io, const char *ts_key, json_t *constants) {
     (void)io;
     json_t *cats = json_obj_get(constants, "tool_categories");
@@ -639,7 +639,7 @@ json_t *tc2_is_configurable(tc2_flow_io_t *io, const char *ts_key, json_t *const
 /* ==================================================================== */
 /* 13. _toolset_label                                                     */
 /* ==================================================================== */
-/* PoP: tc2_toolset_label @ hermes_cli/tools_config.py:_toolset_label */
+/* PoP: tc2_toolset_label @ slermes_cli/tools_config.py:_toolset_label */
 static json_t *tc2_toolset_label(tc2_flow_io_t *io, const char *ts_key) {
     json_t *r = tc2_seam(io, "get_effective_configurable_toolsets", NULL);
     if (tc2_raised(r)) return r;
@@ -659,7 +659,7 @@ static json_t *tc2_toolset_label(tc2_flow_io_t *io, const char *ts_key) {
 /* ==================================================================== */
 /* 14. _configurable_keys                                                 */
 /* ==================================================================== */
-/* PoP: tc2_configurable_keys @ hermes_cli/tools_config.py:_configurable_keys */
+/* PoP: tc2_configurable_keys @ slermes_cli/tools_config.py:_configurable_keys */
 json_t *tc2_configurable_keys(tc2_flow_io_t *io, json_t *constants) {
     (void)io;
     json_t *out = json_array();
@@ -672,7 +672,7 @@ json_t *tc2_configurable_keys(tc2_flow_io_t *io, json_t *constants) {
 /* ==================================================================== */
 /* 15. _platform_default_keys                                             */
 /* ==================================================================== */
-/* PoP: tc2_platform_default_keys @ hermes_cli/tools_config.py:_platform_default_keys */
+/* PoP: tc2_platform_default_keys @ slermes_cli/tools_config.py:_platform_default_keys */
 json_t *tc2_platform_default_keys(tc2_flow_io_t *io, json_t *constants) {
     (void)io;
     json_t *out = json_array();
@@ -689,7 +689,7 @@ json_t *tc2_platform_default_keys(tc2_flow_io_t *io, json_t *constants) {
 /* ==================================================================== */
 /* 16. _provider_env_ready                                                */
 /* ==================================================================== */
-/* PoP: tc2_provider_env_ready @ hermes_cli/tools_config.py:_provider_env_ready */
+/* PoP: tc2_provider_env_ready @ slermes_cli/tools_config.py:_provider_env_ready */
 json_t *tc2_provider_env_ready(tc2_flow_io_t *io, json_t *provider) {
     json_t *env = json_obj_get(provider, "env_vars");
     size_t n = (env && env->type == JSON_ARRAY) ? json_len(env) : 0;
@@ -707,7 +707,7 @@ json_t *tc2_provider_env_ready(tc2_flow_io_t *io, json_t *provider) {
 /* ==================================================================== */
 /* 17. _projected_plugin_toolsets                                         */
 /* ==================================================================== */
-/* PoP: tc2_projected_plugin_toolsets @ hermes_cli/tools_config.py:_projected_plugin_toolsets */
+/* PoP: tc2_projected_plugin_toolsets @ slermes_cli/tools_config.py:_projected_plugin_toolsets */
 json_t *tc2_projected_plugin_toolsets(tc2_flow_io_t *io) {
     json_t *has = tc2_state_get(io, "gateway_provider");
     if (!tc2_truthy(has)) return json_null();
@@ -717,7 +717,7 @@ json_t *tc2_projected_plugin_toolsets(tc2_flow_io_t *io) {
 /* ==================================================================== */
 /* 18. _print_toolset_diff                                                */
 /* ==================================================================== */
-/* PoP: tc2_print_toolset_diff @ hermes_cli/tools_config.py:_print_toolset_diff */
+/* PoP: tc2_print_toolset_diff @ slermes_cli/tools_config.py:_print_toolset_diff */
 json_t *tc2_print_toolset_diff(tc2_flow_io_t *io, json_t *added, json_t *removed, const char *indent) {
     json_t *add = tc2_sorted(added), *rem = tc2_sorted(removed);
     for (int phase = 0; phase < 2; phase++) {
@@ -744,7 +744,7 @@ json_t *tc2_print_toolset_diff(tc2_flow_io_t *io, json_t *added, json_t *removed
 /* ==================================================================== */
 /* 19. _checklist_diff                                                    */
 /* ==================================================================== */
-/* PoP: tc2_checklist_diff @ hermes_cli/tools_config.py:_checklist_diff */
+/* PoP: tc2_checklist_diff @ slermes_cli/tools_config.py:_checklist_diff */
 json_t *tc2_checklist_diff(tc2_flow_io_t *io, json_t *new_enabled, json_t *prev, const char *platform) {
     json_t *a = json_object(); json_set(a, "platform", json_string(platform ? platform : ""));
     json_t *r = tc2_seam(io, "checklist_toolset_keys", a);
@@ -762,7 +762,7 @@ json_t *tc2_checklist_diff(tc2_flow_io_t *io, json_t *new_enabled, json_t *prev,
 /* ==================================================================== */
 /* 20. _current_platform_tools                                            */
 /* ==================================================================== */
-/* PoP: tc2_current_platform_tools @ hermes_cli/tools_config.py:_current_platform_tools */
+/* PoP: tc2_current_platform_tools @ slermes_cli/tools_config.py:_current_platform_tools */
 json_t *tc2_current_platform_tools(tc2_flow_io_t *io, json_t *config, const char *pkey) {
     json_t *a = json_object();
     json_set(a, "config", json_copy(config));
@@ -777,7 +777,7 @@ json_t *tc2_current_platform_tools(tc2_flow_io_t *io, json_t *config, const char
 /* ==================================================================== */
 /* 21. _toolsets_needing_setup                                            */
 /* ==================================================================== */
-/* PoP: tc2_toolsets_needing_setup @ hermes_cli/tools_config.py:_toolsets_needing_setup */
+/* PoP: tc2_toolsets_needing_setup @ slermes_cli/tools_config.py:_toolsets_needing_setup */
 static json_t *tc2_toolsets_needing_setup(tc2_flow_io_t *io, json_t *new_enabled, json_t *config) {
     json_t *out = json_array();
     json_t *sorted = tc2_sorted(new_enabled);
@@ -804,7 +804,7 @@ static json_t *tc2_toolsets_needing_setup(tc2_flow_io_t *io, json_t *new_enabled
 /* ==================================================================== */
 /* 22. _configure_newly_added                                             */
 /* ==================================================================== */
-/* PoP: tc2_configure_newly_added @ hermes_cli/tools_config.py:_configure_newly_added */
+/* PoP: tc2_configure_newly_added @ slermes_cli/tools_config.py:_configure_newly_added */
 json_t *tc2_configure_newly_added(tc2_flow_io_t *io, json_t *added, json_t *already, json_t *config) {
     json_t *d = tc2_diff(added, already);
     json_t *need = tc2_toolsets_needing_setup(io, d, config);

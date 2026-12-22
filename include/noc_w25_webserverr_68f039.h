@@ -1,6 +1,6 @@
 /*
  * noc_w25_webserverr_68f039.h - C surface for upstream
- * hermes_cli/web_server_remote_media.py (gate w25_webserverr_68f039).
+ * slermes_cli/web_server_remote_media.py (gate w25_webserverr_68f039).
  *
  * Inline audio/video served out of a profile's SSH workspace: the one byte
  * range a media element asks for, read as a slice through the workspace
@@ -12,7 +12,7 @@
 #define NOC_W25_WEBSERVERR_68F039_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

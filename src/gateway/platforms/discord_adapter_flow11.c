@@ -39,7 +39,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdbool.h>
@@ -251,7 +251,7 @@ static json_t *da11_bot_tag_debounce_key(da11_ctx_t *ctx, const json_t *args) {
 static json_t *da11_discord_ready_timeout_seconds(da11_ctx_t *ctx, const json_t *args) {
     (void)args;
     json_t *ga = da11_args();
-    da11_set_s(ga, "key", "HERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT");
+    da11_set_s(ga, "key", "SLERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT");
     da11_set_s(ga, "default", "");
     json_t *r = da11_call(ctx, "getenv", ga);
     if (da11_is_raise(r)) return r;
@@ -268,7 +268,7 @@ static json_t *da11_discord_ready_timeout_seconds(da11_ctx_t *ctx, const json_t 
             return json_number(v);
         }
         json_t *wa = da11_args();
-        da11_set_s(wa, "fmt", "Ignoring invalid HERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT=%r");
+        da11_set_s(wa, "fmt", "Ignoring invalid SLERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT=%r");
         json_t *lst = json_array();
         json_append(lst, json_string(raw));
         json_set(wa, "args", lst);

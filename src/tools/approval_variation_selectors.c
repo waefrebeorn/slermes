@@ -1,9 +1,9 @@
 /*
- * approval_variation_selectors.c — real C port of upstream Hermes tools/approval_variation_selectors.py constant tables.
+ * approval_variation_selectors.c — real C port of upstream Slermes tools/approval_variation_selectors.py constant tables.
  * PoP: cn_d6a5548205_constants @ tools/approval_variation_selectors.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_d6a5548205.h"
 
 json_t *cn_d6a5548205_constants(void) {

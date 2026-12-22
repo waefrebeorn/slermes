@@ -1,8 +1,8 @@
 /*
- * free_tier_task_done.c -- real C11 port of upstream Hermes
+ * free_tier_task_done.c -- real C11 port of upstream Slermes
  *   tui_gateway/free_tier_task_done.py.
  *
- * PoP: w22_freetierta_e95c57_is_anonymous_agent @ hermes_cli/anon_auth.py:is_anonymous_agent
+ * PoP: w22_freetierta_e95c57_is_anonymous_agent @ slermes_cli/anon_auth.py:is_anonymous_agent
  * PoP: w22_freetierta_e95c57_is_clean_task @ tui_gateway/free_tier_task_done.py:is_clean_task
  * PoP: w22_freetierta_e95c57_should_record @ tui_gateway/free_tier_task_done.py:note_task_done
  *
@@ -11,7 +11,7 @@
  * `is_anonymous_agent` read it ends with, including the JWT payload claim --
  * is computed here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_freetierta_e95c57.h"
 
 #include <stdio.h>

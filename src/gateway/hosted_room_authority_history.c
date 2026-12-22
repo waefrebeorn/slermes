@@ -1,6 +1,6 @@
 /*
  * hosted_room_authority_history.c -- real C11 port of the pure half of upstream
- * Hermes gateway/hosted_room_authority_history.py.
+ * Slermes gateway/hosted_room_authority_history.py.
  *
  * PoP: w21_hostedroom_3970cb_validate_history @ gateway/hosted_room_authority_history.py:validate_history
  * PoP: w21_hostedroom_3970cb_at_sequence @ gateway/hosted_room_authority_history.py:at_sequence

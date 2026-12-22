@@ -5,7 +5,7 @@
  * PoP: w10_sessiontui_131199_abandoned @ gateway/session_tui_side.py:_abandoned
  * PoP: w10_sessiontui_131199_admit_valid @ gateway/session_tui_side.py:_admit
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w10_sessiontui_131199.h"
 #include <ctype.h>

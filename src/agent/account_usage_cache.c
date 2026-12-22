@@ -1,6 +1,6 @@
 /*
  * account_usage_cache.c - faithful C11 port of pure helpers from upstream
- * Hermes agent/account_usage_cache.py (gate w11_accountusa_57bd53).
+ * Slermes agent/account_usage_cache.py (gate w11_accountusa_57bd53).
  *
  * PoP: w11_accountusa_57bd53_key @ agent/account_usage_cache.py:_key
  * PoP: w11_accountusa_57bd53_identity_id @ agent/account_usage_cache.py:_identity_id_for

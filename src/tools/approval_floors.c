@@ -1,5 +1,5 @@
 /*
- * approval_floors.c — faithful C11 port of upstream Hermes tools/approval_floors.py.
+ * approval_floors.c — faithful C11 port of upstream Slermes tools/approval_floors.py.
  * PoP: w8_approvalflo_1e3a51_user_deny_block_result @ tools/approval_floors.py:_user_deny_block_result
  * PoP: w8_approvalflo_1e3a51_sudo_stdin_block_result @ tools/approval_floors.py:_sudo_stdin_block_result
  * PoP: w8_approvalflo_1e3a51_hardline_block_result @ tools/approval_floors.py:_hardline_block_result
@@ -9,7 +9,7 @@
  * The ANSI-C expansion step is inlined (static copy of tools/approval_ansi_c.py port)
  * so this translation unit is self-contained for the allowlist operator scan.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w8_approvalflo_1e3a51.h"
 #include <ctype.h>

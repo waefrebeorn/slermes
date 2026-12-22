@@ -1,5 +1,5 @@
 /*
- * shell.c — C port of upstream Hermes pm/shell.py (gate w5_shell_7b6f0b).
+ * shell.c — C port of upstream Slermes pm/shell.py (gate w5_shell_7b6f0b).
  *
  * PoP: w5_shell_7b6f0b_windows_bash_candidates @ pm/shell.py:windows_bash_candidates
  *
@@ -143,7 +143,7 @@ char **w5_shell_7b6f0b_windows_bash_candidates(
 
     const char *pf = env_get(env, env_count, "ProgramFiles");
     if (!pf) pf = DEFAULT_PROGRAM_FILES;
-    const char *override = env_get(env, env_count, "HERMES_GIT_BASH_PATH");
+    const char *override = env_get(env, env_count, "SLERMES_GIT_BASH_PATH");
     if (override && *override) push(&res, &n, &cap, dupstr(override));
 
     char *roots[4];
@@ -153,7 +153,7 @@ char **w5_shell_7b6f0b_windows_bash_candidates(
     if (pf86 && *pf86) roots[nr++] = nt_join2(pf86, "Git");
     const char *la = env_get(env, env_count, "LOCALAPPDATA");
     if (la && *la) {
-        roots[nr++] = nt_join3(la, "hermes", "git");
+        roots[nr++] = nt_join3(la, "slermes", "git");
         roots[nr++] = nt_join3(la, "Programs", "Git");
     }
     for (size_t i = 0; i < nr; i++) {

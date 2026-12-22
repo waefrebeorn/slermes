@@ -1,11 +1,11 @@
 /* gateway_windows_pure.c — C11 ports of the pure string helpers in
- * hermes_cli/gateway_windows.py.  These are the leaf primitives shared by
+ * slermes_cli/gateway_windows.py.  These are the leaf primitives shared by
  * every Windows launcher/task renderer: path normalisation, cmd/VBS quoting,
  * Windows filename sanitising, the gateway argv builder and the two schtasks
  * failure classifiers.  All return freshly allocated json_t values; raises
  * are represented as {"__raise__": <type>, "message": <str>}.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +17,7 @@ static json_t *gwp_raise(const char *kind, const char *message) {
     return e;
 }
 
-/* PoP: _normalize_windows_path @ hermes_cli/gateway_windows.py */
+/* PoP: _normalize_windows_path @ slermes_cli/gateway_windows.py */
 json_t *gwp_normalize_windows_path(const char *value) {
     if (!value) value = "";
     size_t n = strlen(value);
@@ -68,7 +68,7 @@ static json_t *gw_reject_newline(const char *value, const char *label) {
     return e;
 }
 
-/* PoP: _quote_cmd_script_arg @ hermes_cli/gateway_windows.py */
+/* PoP: _quote_cmd_script_arg @ slermes_cli/gateway_windows.py */
 json_t *gwp_quote_cmd_script_arg(const char *value) {
     json_t *bad = gw_reject_newline(value, "value");
     if (bad) return bad;
@@ -86,7 +86,7 @@ json_t *gwp_quote_cmd_script_arg(const char *value) {
     json_t *r = json_string(out); free(out); return r;
 }
 
-/* PoP: _quote_vbs_string @ hermes_cli/gateway_windows.py */
+/* PoP: _quote_vbs_string @ slermes_cli/gateway_windows.py */
 json_t *gwp_quote_vbs_string(const char *value) {
     json_t *bad = gw_reject_newline(value, "VBScript value");
     if (bad) return bad;
@@ -103,7 +103,7 @@ json_t *gwp_quote_vbs_string(const char *value) {
     json_t *r = json_string(out); free(out); return r;
 }
 
-/* PoP: _sanitize_filename @ hermes_cli/gateway_windows.py */
+/* PoP: _sanitize_filename @ slermes_cli/gateway_windows.py */
 json_t *gwp_sanitize_filename(const char *value) {
     const char *s = value ? value : "";
     size_t n = strlen(s);
@@ -117,12 +117,12 @@ json_t *gwp_sanitize_filename(const char *value) {
     json_t *r = json_string(out); free(out); return r;
 }
 
-/* PoP: _gateway_run_argv @ hermes_cli/gateway_windows.py */
+/* PoP: _gateway_run_argv @ slermes_cli/gateway_windows.py */
 json_t *gwp_gateway_run_argv(const char *python_exe, const char *profile_arg) {
     json_t *a = json_array();
     json_append(a, json_string(python_exe ? python_exe : ""));
     json_append(a, json_string("-m"));
-    json_append(a, json_string("hermes_cli.main"));
+    json_append(a, json_string("slermes_cli.main"));
     if (profile_arg && *profile_arg) {
         /* str.split(): whitespace runs, no empty fields */
         const char *p = profile_arg;
@@ -165,7 +165,7 @@ static const char *gw_denied_words[] = {
     "\uc561\uc138\uc2a4\uac00 \uac70\ubd80\ub418\uc5c8\uc2b5\ub2c8\ub2e4", NULL
 };
 
-/* PoP: _is_access_denied @ hermes_cli/gateway_windows.py */
+/* PoP: _is_access_denied @ slermes_cli/gateway_windows.py */
 json_t *gwp_is_access_denied(const char *detail) {
     if (!detail) detail = "";
     for (int i = 0; gw_denied_words[i]; i++)
@@ -173,7 +173,7 @@ json_t *gwp_is_access_denied(const char *detail) {
     return json_bool(0);
 }
 
-/* PoP: _should_fall_back @ hermes_cli/gateway_windows.py */
+/* PoP: _should_fall_back @ slermes_cli/gateway_windows.py */
 json_t *gwp_should_fall_back(long code, const char *detail) {
     if (code == 124) return json_bool(1);
     if (!detail) detail = "";

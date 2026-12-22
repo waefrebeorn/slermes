@@ -1,5 +1,5 @@
 /*
- * adapter.c — C home for upstream Hermes plugins/platforms/signal/adapter.py.
+ * adapter.c — C home for upstream Slermes plugins/platforms/signal/adapter.py.
  *
  * One port file shared by the three differential gates
  *   w29_adapter_d36d4e_p1 / _p2 / _p3.
@@ -33,7 +33,7 @@
 #include <stdint.h>
 #include <ctype.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w29_adapter_d36d4e_p1.h"
 #include "noc_w29_adapter_d36d4e_p2.h"
 #include "noc_w29_adapter_d36d4e_p3.h"

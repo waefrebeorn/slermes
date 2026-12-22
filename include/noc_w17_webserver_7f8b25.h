@@ -1,9 +1,9 @@
 #ifndef NOC_W17_WEBSERVER_7F8B25_H
 #define NOC_W17_WEBSERVER_7F8B25_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of hermes_cli/web_server_surface.py (gate w17_webserver_7f8b25).
+/* C port of slermes_cli/web_server_surface.py (gate w17_webserver_7f8b25).
  * All exported symbols carry the verbatim gate key prefix.
  * Returned char* is malloc'd and caller-owned; NULL represents Python None. */
 

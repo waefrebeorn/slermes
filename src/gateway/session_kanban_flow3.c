@@ -6,7 +6,7 @@
  * src/gateway/tui_methods_kanban_flow.c (all 22 defs incl. the six nested
  * closures). session_kanban_flow2.c already ported the turn-recovery engine
  * (agent/kanban_turn_recovery.py) and the worker exit policy
- * (hermes_cli/turn_exit.py). The unclaimed REMAINDER of the flow is the
+ * (slermes_cli/turn_exit.py). The unclaimed REMAINDER of the flow is the
  * kanban DB / dispatch / process-identity / session-key collaborator cluster
  * that session_kanban.py drives but tmk + flow2 SEAM. Those are the REAL
  * defining modules; every PoP below credits them (the scanner only credits
@@ -15,13 +15,13 @@
  *
  * Ports the DECISION SEQUENCES — branch order, seam call order, exception
  * paths and fail-closed returns — of:
- *   hermes_cli/kanban_db.py: _normalize_board_slug, _require_slug, _board_path,
+ *   slermes_cli/kanban_db.py: _normalize_board_slug, _require_slug, _board_path,
  *     kanban_db_path, workspaces_root, get_task, _json_or, _json_or_null,
  *     _append_event, _current_run_id, _latest_event, _json_dict, _row_get,
  *     _retry_status_for_run, goal_run_status.
- *   hermes_cli/kanban_db_dispatch.py: _worker_terminal_timeout_env,
+ *   slermes_cli/kanban_db_dispatch.py: _worker_terminal_timeout_env,
  *     _process_fingerprint, _pid_recycled, _worker_alive.
- *   hermes_cli/process_identity.py: process_birth, worker_birth.
+ *   slermes_cli/process_identity.py: process_birth, worker_birth.
  *   session_keys.py: profile_from_session_key.
  *
  * Every live external call enters through ONE universal seam:
@@ -119,7 +119,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -943,9 +943,9 @@ static const char *sk3_terminal_status(const char *outcome) {
     return NULL;
 }
 
-/* ════════════════ hermes_cli/kanban_db.py ════════════════ */
+/* ════════════════ slermes_cli/kanban_db.py ════════════════ */
 
-/* PoP: sk3_normalize_board_slug @ hermes_cli/kanban_db.py:_normalize_board_slug */
+/* PoP: sk3_normalize_board_slug @ slermes_cli/kanban_db.py:_normalize_board_slug */
 static json_t *sk3_normalize_board_slug(sk3_ctx_t *ctx, const json_t *args) {
     (void)ctx;
     static const char *req[] = { "slug" };
@@ -982,7 +982,7 @@ static json_t *sk3_normalize_board_slug(sk3_ctx_t *ctx, const json_t *args) {
     return r;
 }
 
-/* PoP: sk3_require_slug @ hermes_cli/kanban_db.py:_require_slug */
+/* PoP: sk3_require_slug @ slermes_cli/kanban_db.py:_require_slug */
 static json_t *sk3_require_slug(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "slug" };
     json_t *miss = sk3_missing_args(args, "_require_slug", req, 1);
@@ -998,7 +998,7 @@ static json_t *sk3_require_slug(sk3_ctx_t *ctx, const json_t *args) {
     return normed;
 }
 
-/* PoP: sk3_board_path @ hermes_cli/kanban_db.py:_board_path */
+/* PoP: sk3_board_path @ slermes_cli/kanban_db.py:_board_path */
 static json_t *sk3_board_path(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "env_var", "board", "default_parts", "leaf" };
     json_t *miss = sk3_missing_args(args, "_board_path", req, 4);
@@ -1077,11 +1077,11 @@ static json_t *sk3_board_path(sk3_ctx_t *ctx, const json_t *args) {
     return r;
 }
 
-/* PoP: sk3_kanban_db_path @ hermes_cli/kanban_db.py:kanban_db_path */
+/* PoP: sk3_kanban_db_path @ slermes_cli/kanban_db.py:kanban_db_path */
 static json_t *sk3_kanban_db_path(sk3_ctx_t *ctx, const json_t *args) {
     const json_t *board = json_obj_get(args, "board");
     json_t *a = sk3_args0();
-    sk3_astr(a, "env_var", "HERMES_KANBAN_DB");
+    sk3_astr(a, "env_var", "SLERMES_KANBAN_DB");
     sk3_aset(a, "board", board);
     json_t *parts = json_array();
     json_append(parts, json_string("kanban.db"));
@@ -1090,11 +1090,11 @@ static json_t *sk3_kanban_db_path(sk3_ctx_t *ctx, const json_t *args) {
     return sk3_call(ctx, "_board_path", a);
 }
 
-/* PoP: sk3_workspaces_root @ hermes_cli/kanban_db.py:workspaces_root */
+/* PoP: sk3_workspaces_root @ slermes_cli/kanban_db.py:workspaces_root */
 static json_t *sk3_workspaces_root(sk3_ctx_t *ctx, const json_t *args) {
     const json_t *board = json_obj_get(args, "board");
     json_t *a = sk3_args0();
-    sk3_astr(a, "env_var", "HERMES_KANBAN_WORKSPACES_ROOT");
+    sk3_astr(a, "env_var", "SLERMES_KANBAN_WORKSPACES_ROOT");
     sk3_aset(a, "board", board);
     json_t *parts = json_array();
     json_append(parts, json_string("kanban"));
@@ -1104,7 +1104,7 @@ static json_t *sk3_workspaces_root(sk3_ctx_t *ctx, const json_t *args) {
     return sk3_call(ctx, "_board_path", a);
 }
 
-/* PoP: sk3_get_task @ hermes_cli/kanban_db.py:get_task */
+/* PoP: sk3_get_task @ slermes_cli/kanban_db.py:get_task */
 static json_t *sk3_get_task(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "task_id" };
     json_t *miss = sk3_missing_args(args, "get_task", req, 1);
@@ -1123,7 +1123,7 @@ static json_t *sk3_get_task(sk3_ctx_t *ctx, const json_t *args) {
     return sk3_call(ctx, "task.from_row", a2);
 }
 
-/* PoP: sk3_json_or @ hermes_cli/kanban_db.py:_json_or */
+/* PoP: sk3_json_or @ slermes_cli/kanban_db.py:_json_or */
 static json_t *sk3_json_or(sk3_ctx_t *ctx, const json_t *args) {
     (void)ctx;
     static const char *req[] = { "value" };
@@ -1145,7 +1145,7 @@ static json_t *sk3_json_or(sk3_ctx_t *ctx, const json_t *args) {
     return parsed;
 }
 
-/* PoP: sk3_json_or_null @ hermes_cli/kanban_db.py:_json_or_null */
+/* PoP: sk3_json_or_null @ slermes_cli/kanban_db.py:_json_or_null */
 static json_t *sk3_json_or_null(sk3_ctx_t *ctx, const json_t *args) {
     (void)ctx;
     static const char *req[] = { "obj" };
@@ -1156,7 +1156,7 @@ static json_t *sk3_json_or_null(sk3_ctx_t *ctx, const json_t *args) {
     return sk3_py_dumps(obj);
 }
 
-/* PoP: sk3_append_event @ hermes_cli/kanban_db.py:_append_event */
+/* PoP: sk3_append_event @ slermes_cli/kanban_db.py:_append_event */
 static json_t *sk3_append_event(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "task_id", "kind" };
     json_t *miss = sk3_missing_args(args, "_append_event", req, 2);
@@ -1198,7 +1198,7 @@ static json_t *sk3_append_event(sk3_ctx_t *ctx, const json_t *args) {
     return json_null();
 }
 
-/* PoP: sk3_current_run_id @ hermes_cli/kanban_db.py:_current_run_id */
+/* PoP: sk3_current_run_id @ slermes_cli/kanban_db.py:_current_run_id */
 static json_t *sk3_current_run_id(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "task_id" };
     json_t *miss = sk3_missing_args(args, "_current_run_id", req, 1);
@@ -1223,7 +1223,7 @@ static json_t *sk3_current_run_id(sk3_ctx_t *ctx, const json_t *args) {
     return json_number(v);
 }
 
-/* PoP: sk3_latest_event @ hermes_cli/kanban_db.py:_latest_event */
+/* PoP: sk3_latest_event @ slermes_cli/kanban_db.py:_latest_event */
 static json_t *sk3_latest_event(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "task_id", "kind" };
     json_t *miss = sk3_missing_args(args, "_latest_event", req, 2);
@@ -1255,7 +1255,7 @@ static json_t *sk3_latest_event(sk3_ctx_t *ctx, const json_t *args) {
     return row;   /* .fetchone() */
 }
 
-/* PoP: sk3_json_dict @ hermes_cli/kanban_db.py:_json_dict */
+/* PoP: sk3_json_dict @ slermes_cli/kanban_db.py:_json_dict */
 static json_t *sk3_json_dict(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "value" };
     json_t *miss = sk3_missing_args(args, "_json_dict", req, 1);
@@ -1272,7 +1272,7 @@ static json_t *sk3_json_dict(sk3_ctx_t *ctx, const json_t *args) {
     return json_object();
 }
 
-/* PoP: sk3_row_get @ hermes_cli/kanban_db.py:_row_get */
+/* PoP: sk3_row_get @ slermes_cli/kanban_db.py:_row_get */
 static json_t *sk3_row_get(sk3_ctx_t *ctx, const json_t *args) {
     (void)ctx;
     static const char *req[] = { "row", "col" };
@@ -1291,7 +1291,7 @@ static json_t *sk3_row_get(sk3_ctx_t *ctx, const json_t *args) {
     return json_copy(v);
 }
 
-/* PoP: sk3_retry_status_for_run @ hermes_cli/kanban_db.py:_retry_status_for_run */
+/* PoP: sk3_retry_status_for_run @ slermes_cli/kanban_db.py:_retry_status_for_run */
 static json_t *sk3_retry_status_for_run(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "task_id" };
     json_t *miss = sk3_missing_args(args, "_retry_status_for_run", req, 1);
@@ -1344,7 +1344,7 @@ static json_t *sk3_retry_status_for_run(sk3_ctx_t *ctx, const json_t *args) {
     return json_string(review ? "review" : "ready");
 }
 
-/* PoP: sk3_goal_run_status @ hermes_cli/kanban_db.py:goal_run_status */
+/* PoP: sk3_goal_run_status @ slermes_cli/kanban_db.py:goal_run_status */
 static json_t *sk3_goal_run_status(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "task_id" };
     json_t *miss = sk3_missing_args(args, "goal_run_status", req, 1);
@@ -1432,9 +1432,9 @@ static json_t *sk3_goal_run_status(sk3_ctx_t *ctx, const json_t *args) {
     return r;
 }
 
-/* ════════════════ hermes_cli/kanban_db_dispatch.py ════════════════ */
+/* ════════════════ slermes_cli/kanban_db_dispatch.py ════════════════ */
 
-/* PoP: sk3_worker_terminal_timeout_env @ hermes_cli/kanban_db_dispatch.py:_worker_terminal_timeout_env */
+/* PoP: sk3_worker_terminal_timeout_env @ slermes_cli/kanban_db_dispatch.py:_worker_terminal_timeout_env */
 static json_t *sk3_worker_terminal_timeout_env(sk3_ctx_t *ctx, const json_t *args) {
     (void)ctx;
     static const char *req[] = { "max_runtime_seconds", "current_timeout" };
@@ -1486,7 +1486,7 @@ static json_t *sk3_worker_terminal_timeout_env(sk3_ctx_t *ctx, const json_t *arg
     return json_string(buf);
 }
 
-/* PoP: sk3_process_fingerprint @ hermes_cli/kanban_db_dispatch.py:_process_fingerprint */
+/* PoP: sk3_process_fingerprint @ slermes_cli/kanban_db_dispatch.py:_process_fingerprint */
 static json_t *sk3_process_fingerprint(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "pid" };
     json_t *miss = sk3_missing_args(args, "_process_fingerprint", req, 1);
@@ -1514,7 +1514,7 @@ static json_t *sk3_process_fingerprint(sk3_ctx_t *ctx, const json_t *args) {
     return r;
 }
 
-/* PoP: sk3_pid_recycled @ hermes_cli/kanban_db_dispatch.py:_pid_recycled */
+/* PoP: sk3_pid_recycled @ slermes_cli/kanban_db_dispatch.py:_pid_recycled */
 static json_t *sk3_pid_recycled(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "pid", "started_at" };
     json_t *miss = sk3_missing_args(args, "_pid_recycled", req, 2);
@@ -1566,7 +1566,7 @@ static json_t *sk3_pid_recycled(sk3_ctx_t *ctx, const json_t *args) {
     return json_bool(not_agree);
 }
 
-/* PoP: sk3_worker_alive @ hermes_cli/kanban_db_dispatch.py:_worker_alive */
+/* PoP: sk3_worker_alive @ slermes_cli/kanban_db_dispatch.py:_worker_alive */
 static json_t *sk3_worker_alive(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "pid", "started_at" };
     json_t *miss = sk3_missing_args(args, "_worker_alive", req, 2);
@@ -1593,9 +1593,9 @@ static json_t *sk3_worker_alive(sk3_ctx_t *ctx, const json_t *args) {
     return json_bool(not_rec);
 }
 
-/* ════════════════ hermes_cli/process_identity.py ════════════════ */
+/* ════════════════ slermes_cli/process_identity.py ════════════════ */
 
-/* PoP: sk3_process_birth @ hermes_cli/process_identity.py:process_birth */
+/* PoP: sk3_process_birth @ slermes_cli/process_identity.py:process_birth */
 static json_t *sk3_process_birth(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "proc" };
     json_t *miss = sk3_missing_args(args, "process_birth", req, 1);
@@ -1638,7 +1638,7 @@ static json_t *sk3_process_birth(sk3_ctx_t *ctx, const json_t *args) {
     return json_number(f);
 }
 
-/* PoP: sk3_worker_birth @ hermes_cli/process_identity.py:worker_birth */
+/* PoP: sk3_worker_birth @ slermes_cli/process_identity.py:worker_birth */
 static json_t *sk3_worker_birth(sk3_ctx_t *ctx, const json_t *args) {
     static const char *req[] = { "proc" };
     json_t *miss = sk3_missing_args(args, "worker_birth", req, 1);

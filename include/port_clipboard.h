@@ -1,5 +1,5 @@
 /*
- * port_clipboard.h -- pure predicates ported from hermes_cli/clipboard.py.
+ * port_clipboard.h -- pure predicates ported from slermes_cli/clipboard.py.
  *
  * The platform clipboard backends (subprocess probes, PowerShell, pngpaste)
  * stay in Python.

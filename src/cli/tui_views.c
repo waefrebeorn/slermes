@@ -5,9 +5,9 @@
  * renders one modal pane. No file-scope state of its own.
  */
 #include "tui_views.h"
-#include "hermes_cli.h"
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
+#include "slermes_cli.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
 #include <curses.h>
 #include <string.h>
 #include <stdlib.h>
@@ -26,7 +26,7 @@
 #include <locale.h>
 #include "budget_tracker.h"
 #include "provider_metadata.h"
-#include "hermes_plugin.h"
+#include "slermes_plugin.h"
 #include "plugin.h"
 #include "tui_eventpub.h"
 #include "tui_slash_worker.h"
@@ -254,7 +254,7 @@ void tui_fullscreen_config_edit(void) {
     mvwprintw(win, y++, 0, " Poll Interval:  %ds", 60);
     y++;
     mvwprintw(win, y++, 0, " Use /cron list or cron CLI to manage jobs");
-    mvwprintw(win, y++, 0, " Use hermes cron:add <name> <schedule> <cmd>");
+    mvwprintw(win, y++, 0, " Use slermes cron:add <name> <schedule> <cmd>");
 
     wattron(win, A_DIM | COLOR_PAIR(10));
     mvwprintw(win, w_rows - 1, 0, " Press any key to close ");
@@ -452,14 +452,14 @@ void tui_fullscreen_config_edit(void) {
         while ((entry = readdir(d)) != NULL && y < w_rows - 3) {
             /* Skip hidden and non-directory entries */
             if (entry->d_name[0] == '.') continue;
-            if (!hermes_dirent_is_dir(skill_dir, entry->d_name) && !hermes_dirent_is_file(skill_dir, entry->d_name)) continue;
+            if (!slermes_dirent_is_dir(skill_dir, entry->d_name) && !slermes_dirent_is_file(skill_dir, entry->d_name)) continue;
             /* Only show .md files and directories */
             size_t nlen = strlen(entry->d_name);
-            if (hermes_dirent_is_file(skill_dir, entry->d_name) && (nlen < 3 || strcmp(entry->d_name + nlen - 3, ".md") != 0))
+            if (slermes_dirent_is_file(skill_dir, entry->d_name) && (nlen < 3 || strcmp(entry->d_name + nlen - 3, ".md") != 0))
                 continue;
 
             char display[256];
-            if (hermes_dirent_is_dir(skill_dir, entry->d_name)) {
+            if (slermes_dirent_is_dir(skill_dir, entry->d_name)) {
                 snprintf(display, sizeof(display), " [%s]", entry->d_name);
             } else {
                 snprintf(display, sizeof(display), "   %s", entry->d_name);
@@ -496,7 +496,7 @@ void tui_draw_help(void) {
     werase(win);
 
     wattron(win, A_BOLD | COLOR_PAIR(1));
-    mvwprintw(win, 0, 0, " HERMES TUI HELP ");
+    mvwprintw(win, 0, 0, " SLERMES TUI HELP ");
     wattroff(win, A_BOLD | COLOR_PAIR(1));
 
     int y = 2;

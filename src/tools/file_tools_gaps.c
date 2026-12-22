@@ -5,13 +5,13 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── tools/file_tools.py: 9 missing functions ── */
 
-/* PoP: get_real_hermes_home @ tools/file_tools_write_guards.py:_get_real_hermes_home */
-char *get_real_hermes_home(void) { return strdup(""); }
+/* PoP: get_real_slermes_home @ tools/file_tools_write_guards.py:_get_real_slermes_home */
+char *get_real_slermes_home(void) { return strdup(""); }
 
 /* PoP: protected_instruction_config @ tools/file_tools_write_guards.py:_protected_instruction_config */
 char *protected_instruction_config(void) { return strdup("{}"); }

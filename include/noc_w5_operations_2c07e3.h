@@ -2,7 +2,7 @@
 #define NOC_W5_OPERATIONS_2C07E3_H
 
 /* Pure name-validation / root-resolution primitive from pm/operations.py.
- * The environment-root branch that consults get_hermes_home() is only reached
+ * The environment-root branch that consults get_slermes_home() is only reached
  * when root is None; the gate always supplies a root (IO-free path). */
 
 /* PoP: w5_operations_2c07e3_environment_root @ pm/operations.py:_environment_root

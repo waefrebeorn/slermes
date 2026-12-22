@@ -1,5 +1,5 @@
 /*
- * plugin_command_choice.c — real C11 port of upstream Hermes
+ * plugin_command_choice.c — real C11 port of upstream Slermes
  * gateway/plugin_command_choice.py (gate w17_plugincomm_d95180).
  *
  * PoP: w17_plugincomm_d95180_ask_viewers @ gateway/plugin_command_choice.py:_ask_viewers

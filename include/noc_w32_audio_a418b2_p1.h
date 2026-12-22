@@ -1,6 +1,6 @@
 /*
  * noc_w32_audio_a418b2_p1.h - C surface for upstream
- * hermes_cli/web_routers/audio.py (gate w32_audio_a418b2_p1).
+ * slermes_cli/web_routers/audio.py (gate w32_audio_a418b2_p1).
  *
  * The audio *payload* half of the dashboard audio router: which file suffix a
  * MIME type maps to, what POST /api/audio/transcribe decides about an uploaded
@@ -16,7 +16,7 @@
 #define NOC_W32_AUDIO_A418B2_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

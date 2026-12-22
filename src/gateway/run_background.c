@@ -1,5 +1,5 @@
 /*
- * run_background.c — C port of upstream Hermes gateway/run_background.py
+ * run_background.c — C port of upstream Slermes gateway/run_background.py
  * (gate w8_runbackgrou_99f3d0).
  *
  * PoP: runbackgrou_bg_prompt_preview @ gateway/run_background.py:_bg_prompt_preview
@@ -7,7 +7,7 @@
  * PoP: runbackgrou_media_image_paths @ gateway/run_background.py:_run_background_task_inner
  */
 #include "noc_w8_runbackgrou_99f3d0.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

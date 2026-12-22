@@ -1,5 +1,5 @@
 /*
- * hosted_room_router.c — C port of upstream Hermes gateway/hosted_room_router.py.
+ * hosted_room_router.c — C port of upstream Slermes gateway/hosted_room_router.py.
  *
  * PoP: w13_hostedroom_d92a93_routed_event_id @ gateway/hosted_room_router.py:routed_event_id
  * PoP: w13_hostedroom_d92a93_continue_count @ gateway/hosted_room_router.py:continue_count
@@ -11,7 +11,7 @@
  * fixture; nothing is routed or sent.
  */
 #include "noc_w13_hostedroom_d92a93.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

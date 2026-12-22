@@ -1,13 +1,13 @@
 
 /*
- * hosted_room_peers.c - real C11 port of the pure helpers of upstream Hermes
+ * hosted_room_peers.c - real C11 port of the pure helpers of upstream Slermes
  * persistence/sqlite/gateway/hosted_room_peers.py. The rest of the module is a
  * SQLite repository (transactions, schema steps, probes) and stays in Python.
  * PoP: w19_hostedroom_5e13e6_reservation_superseded @ persistence/sqlite/gateway/hosted_room_peers.py:_reservation_superseded
  * PoP: w19_hostedroom_5e13e6_reservation_values @ persistence/sqlite/gateway/hosted_room_peers.py:_reservation_values
  * PoP: w19_hostedroom_5e13e6_remote_run_identity @ persistence/sqlite/gateway/hosted_room_peers.py:_remote_run_identity
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_hostedroom_5e13e6.h"
 #include <stdio.h>
 #include <stdlib.h>

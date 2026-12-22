@@ -1,5 +1,5 @@
 /*
- * reasoning_params.c — C port of upstream Hermes agent/reasoning_params.py.
+ * reasoning_params.c — C port of upstream Slermes agent/reasoning_params.py.
  *
  * PoP: w8_reasoningpa_062303_should_sanitize_tool_calls @ agent/reasoning_params.py:ReasoningParamsMixin._should_sanitize_tool_calls
  * PoP: w8_reasoningpa_062303_reasoning_echo_opt_in @ agent/reasoning_params.py:ReasoningParamsMixin._reasoning_echo_opt_in
@@ -15,7 +15,7 @@
  */
 #include "noc_w8_reasoningpa_062303.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

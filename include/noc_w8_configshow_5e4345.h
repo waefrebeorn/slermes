@@ -1,10 +1,10 @@
 #ifndef NOC_W8_CONFIGSHOW_5E4345_H
 #define NOC_W8_CONFIGSHOW_5E4345_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes hermes_cli/config_show.py (gate w8_configshow_5e4345).
+/* C home for upstream Slermes slermes_cli/config_show.py (gate w8_configshow_5e4345).
  *
- * PoP: w8_configshow_show_display_section_ex @ hermes_cli/config_show.py:_show_display_section
+ * PoP: w8_configshow_show_display_section_ex @ slermes_cli/config_show.py:_show_display_section
  *
  * Faithful port of the Display section's value logic.  Under a stubbed
  * `active_personality_name` (raises -> fallback) and an identity `color()`,

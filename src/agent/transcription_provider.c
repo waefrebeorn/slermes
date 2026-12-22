@@ -8,7 +8,7 @@
  * the Python TranscriptionProvider ABC: an opaque handle plus vtable-style
  * accessors backed by libtranscribe.
  */
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -16,7 +16,7 @@
 #include "transcription_provider.h" /* transcription_provider_t */
 #include "transcribe.h"        /* transcribe_audio(), transcribe_supported_formats[] */
 #include "transcribe_helpers.h"/* transcribe_find_whisper_binary(), setup schema helpers */
-#include "hermes_transcription.h" /* transcription_register_provider(), list/get */
+#include "slermes_transcription.h" /* transcription_register_provider(), list/get */
 
 /* Opaque transcription provider handle.
  * Port of Python TranscriptionProvider (the ABC instance). */
@@ -123,7 +123,7 @@ void transcription_provider_register(const char *name, const char *type) {
  * port_agent_transcription_provider.c — C port of agent/transcription_provider.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -141,7 +141,7 @@ const char *cli_agent_transcription_provider_display_name(const char *provider_i
     if (strcmp(provider_id, "assemblyai") == 0) return "AssemblyAI";
     if (strcmp(provider_id, "deepgram") == 0) return "Deepgram";
 
-    hermes_log(LOG_DEBUG, "port",
+    slermes_log(LOG_DEBUG, "port",
                "transcription_provider: unknown provider '%s', using default", provider_id);
     return "Whisper Transcription";
 }
@@ -163,7 +163,7 @@ char *cli_agent_transcription_provider_list_models(const char *provider_id)
         return strdup("[\"whisper-large-v3\",\"whisper-medium\",\"whisper-small\",\"whisper-base\",\"whisper-tiny\"]");
     }
 
-    hermes_log(LOG_DEBUG, "port",
+    slermes_log(LOG_DEBUG, "port",
                "transcription_provider: listing models for provider '%s'", provider_id);
     return strdup("[]");
 }

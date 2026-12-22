@@ -1,7 +1,7 @@
 #ifndef NOC_APPDETECT_H
 #define NOC_APPDETECT_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of selected pure helpers in tools/approval_detection.py.
  * All exports appdetect_-prefixed. Returned char* values are malloc'd and

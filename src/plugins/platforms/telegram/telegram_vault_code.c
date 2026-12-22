@@ -1,5 +1,5 @@
 /*
- * telegram_vault_code.c - real C11 port of upstream Hermes
+ * telegram_vault_code.c - real C11 port of upstream Slermes
  *   plugins/platforms/telegram/telegram_vault_code.py.
  *
  * The code card's decisions: which inbound message answers which card (the author fence and
@@ -11,7 +11,7 @@
  * PoP: w19_telegramva_544569_prompt_text @ plugins/platforms/telegram/telegram_vault_code.py:send_vault_code_prompt
  * PoP: w19_telegramva_544569_filter_allows @ plugins/platforms/telegram/telegram_vault_code.py:_DropPendingCodeUpdates.filter
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w19_telegramva_544569.h"
 #include <math.h>

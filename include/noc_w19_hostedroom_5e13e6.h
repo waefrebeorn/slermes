@@ -1,7 +1,7 @@
 #ifndef NOC_W19_HOSTEDROOM_5E13E6_H
 #define NOC_W19_HOSTEDROOM_5E13E6_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

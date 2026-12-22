@@ -1,5 +1,5 @@
 /*
- * turn_preflight.c — real C11 port of upstream Hermes agent/turn_preflight.py.
+ * turn_preflight.c — real C11 port of upstream Slermes agent/turn_preflight.py.
  *
  * PoP: turnpreflig_run_preflight @ agent/turn_preflight.py:run_preflight_compression
  *

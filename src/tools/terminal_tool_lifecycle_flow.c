@@ -71,7 +71,7 @@ static const char TTLF_HOMEBREW_CI_POLLER_HINT[] =
     "ut capture for line-buffered shell loops.";
 
 static const char TTLF_AUTO_BACKGROUND_NOTE[] =
-    "Ran in the background (the trailing & was converted to background=true; Hermes tracks the "
+    "Ran in the background (the trailing & was converted to background=true; Slermes tracks the "
     "process). Do NOT re-run it. Use process_manage (poll/log/wait/kill, session_id above) to c"
     "heck it.";
 
@@ -835,7 +835,7 @@ char *ttlf_run_foreground_flow(const char *command, const json_t *env,
         json_free(kw);
         if (!exc_type) break;
 
-        /* A backend exception never reached an exit status; Hermes' own
+        /* A backend exception never reached an exit status; Slermes' own
          * deadline arrives as a "timeout" message -> exit 124 envelope. */
         char *low = py_lower(exc_msg ? exc_msg : "");
         bool timed_out = strstr(low, "timeout") != NULL;

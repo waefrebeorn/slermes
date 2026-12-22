@@ -1,7 +1,7 @@
 #ifndef NOC_W20_CONVERSATI_6C3404_H
 #define NOC_W20_CONVERSATI_6C3404_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

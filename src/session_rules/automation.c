@@ -1,5 +1,5 @@
 /*
- * automation.c — C port of upstream Hermes session_rules/automation.py.
+ * automation.c — C port of upstream Slermes session_rules/automation.py.
  *
  * PoP: w11_automation_a6ffec_descriptor @ session_rules/automation.py:automation_descriptor
  * PoP: w11_automation_a6ffec_folded_payload @ session_rules/automation.py:folded_payload
@@ -10,7 +10,7 @@
  */
 #include "noc_w11_automation_a6ffec.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>

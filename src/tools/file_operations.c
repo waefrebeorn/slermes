@@ -9,9 +9,9 @@
 #include "file_fs_ops.h"
 #include "file_pagination_ops.h"
 #include "patch.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
-#include "hermes_file_safety.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_file_safety.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -678,7 +678,7 @@ json_t *file_ops_try_multi_path_search(const char *pattern, const char *path,
  * fuzzy patch replace, file deletion, line ending detection, BOM detection.
  */
 
-#include "hermes.h"
+#include "slermes.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1156,7 +1156,7 @@ static void fo43_strip_osc_fence_line(const char *line, char *out, size_t outsz)
         }
         tmp[pos] = '\0';
     }
-    /* step2: fence marker re sub: '? BEL? __HERMES_FENCE_[A-Za-z0-9]+ __ BEL? '? */
+    /* step2: fence marker re sub: '? BEL? __SLERMES_FENCE_[A-Za-z0-9]+ __ BEL? '? */
     char tmp2[8192];
     {
         size_t pos = 0;
@@ -1166,7 +1166,7 @@ static void fo43_strip_osc_fence_line(const char *line, char *out, size_t outsz)
             if (tmp[j] == '\'') { quote_pre = true; j++; }
             size_t b = j;
             if (tmp[b] == 7) b++;
-            if (strncmp(tmp + b, "__HERMES_FENCE_", 15) == 0) {
+            if (strncmp(tmp + b, "__SLERMES_FENCE_", 15) == 0) {
                 size_t k = b + 15;
                 size_t name_start = k;
                 while ((tmp[k] >= 'A' && tmp[k] <= 'Z') || (tmp[k] >= 'a' && tmp[k] <= 'z') ||
@@ -1212,7 +1212,7 @@ char *fo43_strip_terminal_fence_leaks_json(const json_t *fx) {
         if (llen >= sizeof(line)) llen = sizeof(line) - 1;
         memcpy(line, p, llen);
         line[llen] = '\0';
-        bool had_wrapper = strstr(line, "__HERMES_FENCE_") != NULL ||
+        bool had_wrapper = strstr(line, "__SLERMES_FENCE_") != NULL ||
                            (line[0] == 27 && line[1] == ']') ||
                            strstr(line, "\x1b]") != NULL;
         char cleaned[8192];

@@ -1,10 +1,10 @@
 /*
- * reasoning_promotion.c — C home for upstream Hermes agent/reasoning_promotion.py.
+ * reasoning_promotion.c — C home for upstream Slermes agent/reasoning_promotion.py.
  *
  * Faithful C11 port of the trusted-route decision.  The live Python module
  * reads the route on every call and consults four external seams; the oracle
  * injects each seam result from the fixture, and the same values are consumed
- * here.  custom_provider_slug is reproduced verbatim from hermes_cli.providers.
+ * here.  custom_provider_slug is reproduced verbatim from slermes_cli.providers.
  *
  * PoP: w11_reasoningp_f536f5_capability @ agent/reasoning_promotion.py:answer_in_reasoning_capability
  */
@@ -50,7 +50,7 @@ static void strip_lower_c(const char *s, char *out, size_t cap) {
     out[n] = '\0';
 }
 
-/* Verbatim port of hermes_cli.providers.custom_provider_slug. */
+/* Verbatim port of slermes_cli.providers.custom_provider_slug. */
 static void provider_slug(const char *name, const char *key, char *out, size_t cap) {
     char id[1024];
     strip_lower_c(key ? key : "", id, sizeof(id));

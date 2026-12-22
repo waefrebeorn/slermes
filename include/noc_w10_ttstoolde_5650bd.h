@@ -1,7 +1,7 @@
 #ifndef NOC_W10_TTSTOOLDE_5650BD_H
 #define NOC_W10_TTSTOOLDE_5650BD_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

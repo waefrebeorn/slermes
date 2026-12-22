@@ -1,8 +1,8 @@
 /*
- * mcp_tool_node_abi.c — C home for upstream Hermes tools/mcp_tool_node_abi.py.
+ * mcp_tool_node_abi.c — C home for upstream Slermes tools/mcp_tool_node_abi.py.
  * PoP: w10_mcptoolno_477ad2_package_of @ tools/mcp_tool_node_abi.py:_package_of
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w10_mcptoolno_477ad2.h"

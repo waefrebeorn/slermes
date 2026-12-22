@@ -1,5 +1,5 @@
 /*
- * context_file_sources.c — real C11 port of the pure helpers of upstream Hermes
+ * context_file_sources.c — real C11 port of the pure helpers of upstream Slermes
  * agent/context_file_sources.py (gate w13_contextfil_b3890c).
  *
  * PoP: w13_contextfil_b3890c_estimate_tokens_rough @ agent/context_file_sources.py:estimate_tokens_rough
@@ -105,7 +105,7 @@ static const cf_disp_t CF_DISP[] = {
     {"empty",      "\xE2\x97\x8B", "not loaded \xE2\x80\x94 empty file"},
     {"unreadable", "\xE2\x9C\x97", "not loaded \xE2\x80\x94 could not be read"},
     {"skipped",    "\xE2\x9C\x97", "not loaded \xE2\x80\x94 resolves outside the project or to a protected file"},
-    {"suppressed", "\xE2\x97\x8B", "not loaded \xE2\x80\x94 cwd fell back to the Hermes install tree"},
+    {"suppressed", "\xE2\x97\x8B", "not loaded \xE2\x80\x94 cwd fell back to the Slermes install tree"},
 };
 static void cf_lookup_disp(const char *status, const char **glyph, const char **note) {
     for (size_t i = 0; i < sizeof(CF_DISP) / sizeof(CF_DISP[0]); i++)

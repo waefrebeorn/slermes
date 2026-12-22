@@ -5,8 +5,8 @@
 
 #include "verification_evidence.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
-#include "hermes_util_str.h"
+#include "slermes_json.h"
+#include "slermes_util_str.h"
 #include <dirent.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +17,7 @@ extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
 const char *VERIFY_AD_HOC_PREFIXES[VERIFY_AD_HOC_PREFIX_COUNT] = {
-    "hermes-verify-", "hermes-ad-hoc-"
+    "slermes-verify-", "slermes-ad-hoc-"
 };
 
 /* ── helpers ────────────────────────────────────────────────────── */
@@ -1050,11 +1050,11 @@ static void ve_utc_now(char *out, size_t outsz) {
 /* Exported accessor for the watercup gate (mirrors Python _utc_now). */
 void verify_utc_now(char *out, size_t outsz) { ve_utc_now(out, outsz); }
 
-/* Mirrors Python _db_path(): get_hermes_home() / "verification_evidence.db".
+/* Mirrors Python _db_path(): get_slermes_home() / "verification_evidence.db".
  * Caller frees. */
 char *verify_db_path(void) {
     char home[1024];
-    hermes_home_dir(home, sizeof(home));
+    slermes_home_dir(home, sizeof(home));
     size_t hl = strlen(home);
     while (hl > 1 && (home[hl - 1] == '/' || home[hl - 1] == '\\')) home[--hl] = '\0';
     const char *name = "verification_evidence.db";
@@ -1065,7 +1065,7 @@ char *verify_db_path(void) {
 }
 
 
-/* json_escape_string provided by libjson (hermes_json.h) — shared by all ports. */
+/* json_escape_string provided by libjson (slermes_json.h) — shared by all ports. */
 
 static const char *kind_str(verify_kind_t k) {
     switch (k) {
@@ -1167,7 +1167,7 @@ bool verification_record_result(const char *db_dir, const char *command,
     return ve_insert_evidence(db_dir, out);
 }
 
-/* Mirror record_verify_run: construct the fixed "hermes verify"
+/* Mirror record_verify_run: construct the fixed "slermes verify"
  * evidence directly (canonical is hardcoded regardless of the
  * command argument) and insert it. `root` is the caller's
  * resolved root (facts root applied by the caller). */
@@ -1178,8 +1178,8 @@ bool verification_record_verify_run(const char *db_dir, const char *root,
                                     verification_evidence_t *out) {
     memset(out, 0, sizeof(*out));
     out->valid = true;
-    snprintf(out->command, sizeof(out->command), "%s", command ? command : "hermes verify");
-    snprintf(out->canonical_command, sizeof(out->canonical_command), "%s", "hermes verify");
+    snprintf(out->command, sizeof(out->command), "%s", command ? command : "slermes verify");
+    snprintf(out->canonical_command, sizeof(out->canonical_command), "%s", "slermes verify");
     out->kind = VERIFY_KIND_VERIFY;
     out->scope = (scope && strcmp(scope, "targeted") == 0) ? VERIFY_SCOPE_TARGETED : VERIFY_SCOPE_FULL;
     out->status = ok ? VERIFY_STATUS_PASSED : VERIFY_STATUS_FAILED;

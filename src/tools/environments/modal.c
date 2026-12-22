@@ -2,8 +2,8 @@
  * modal.c — canonical C11 port of tools/environments/modal.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -127,7 +127,7 @@ int tools_environments_modal_u_modal_bulk_upload(const char *arg) {
 
 /* PoP: tools_environments_modal_u_modal_bulk_download @ tools/environments/modal.py:_modal_bulk_download */
 int tools_environments_modal_u_modal_bulk_download(const char *arg) {
-    /* Python: tar cf - /root/.hermes. Arg = "dest\tstate\tsize". */
+    /* Python: tar cf - /root/.slermes. Arg = "dest\tstate\tsize". */
     if (!arg || !*arg) { printf("0\n"); return 1; }
     const char *t1 = strchr(arg, '\t');
     const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;

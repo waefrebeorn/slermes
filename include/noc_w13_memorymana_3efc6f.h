@@ -1,7 +1,7 @@
 #ifndef NOC_W13_MEMORYMANA_3EFC6F_H
 #define NOC_W13_MEMORYMANA_3EFC6F_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

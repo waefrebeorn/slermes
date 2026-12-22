@@ -7,14 +7,14 @@
 
 /* PoP: secrets management (C infrastructure) */
 
-#include "hermes_secrets.h"
-#include "hermes_json.h"
+#include "slermes_secrets.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* Cache of authenticated project ID */
 static char g_project_id[256] = {0};
@@ -48,7 +48,7 @@ static char *popen_read(const char *cmd) {
 }
 
 /* Locate bws on PATH or at configured path */
-static char *find_bws(const hermes_config_t *cfg) {
+static char *find_bws(const slermes_config_t *cfg) {
     if (cfg->secrets.bws_path[0]) {
         struct stat st;
         if (stat(cfg->secrets.bws_path, &st) == 0 && (st.st_mode & S_IXUSR))
@@ -166,7 +166,7 @@ static bool authenticate_bws(const char *bws_path, const char *access_token) {
 
 /* ---------------------------------------------------------------- */
 
-bool hermes_secrets_init(const hermes_config_t *cfg) {
+bool slermes_secrets_init(const slermes_config_t *cfg) {
     if (!cfg) return true; /* no config = not enabled */
     if (!cfg->secrets.enabled) return true; /* not enabled = not an error */
 
@@ -187,7 +187,7 @@ bool hermes_secrets_init(const hermes_config_t *cfg) {
  *  Secret resolution
  * ---------------------------------------------------------------- */
 
-char *hermes_secrets_resolve(const char *ref) {
+char *slermes_secrets_resolve(const char *ref) {
     if (!ref || !ref[0] || !g_authenticated) return NULL;
 
     /* Expect format: ${BSM:secret-name} or secret-name */
@@ -251,7 +251,7 @@ char *hermes_secrets_resolve(const char *ref) {
     return result;
 }
 
-char *hermes_secrets_resolve_string(const char *input, bool strict) {
+char *slermes_secrets_resolve_string(const char *input, bool strict) {
     if (!input || !input[0]) return strdup("");
 
     size_t out_len = strlen(input) * 2 + 1; /* generous */
@@ -297,13 +297,13 @@ char *hermes_secrets_resolve_string(const char *input, bool strict) {
 
         /* Extract reference */
         size_t ref_len = (size_t)(end - start + 1);
-        char ref[HERMES_SECRET_REF_MAX];
+        char ref[SLERMES_SECRET_REF_MAX];
         if (ref_len >= sizeof(ref)) ref_len = sizeof(ref) - 1;
         memcpy(ref, start, ref_len);
         ref[ref_len] = '\0';
 
         /* Resolve */
-        char *resolved = hermes_secrets_resolve(ref);
+        char *resolved = slermes_secrets_resolve(ref);
         if (resolved) {
             size_t rlen = strlen(resolved);
             if (rlen + 1 > remaining) { free(resolved); break; }
@@ -329,9 +329,9 @@ char *hermes_secrets_resolve_string(const char *input, bool strict) {
     *ow = '\0';
     return output;
 }
-/* PoP: hermes_secrets_cleanup @ tools/environments/base.py:cleanup */
+/* PoP: slermes_secrets_cleanup @ tools/environments/base.py:cleanup */
 
-void hermes_secrets_cleanup(void) {
+void slermes_secrets_cleanup(void) {
     g_project_id[0] = '\0';
     g_authenticated = false;
 }

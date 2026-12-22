@@ -1,6 +1,6 @@
 /*
  * noc_w28_webserverd_919ecc_p1.h - C surface for the THEMES + SPA-ASSET
- * partition of upstream hermes_cli/web_server_dashboard.py
+ * partition of upstream slermes_cli/web_server_dashboard.py
  * (gate w28_webserverd_919ecc_p1).
  *
  * What the served bytes are BEFORE any request is routed: the theme wire
@@ -16,7 +16,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -24,8 +24,8 @@ extern "C" {
 
 /* _HEADLESS_MSG — the 404 body/title when the headless backend refuses the SPA. */
 #define W28_WEBSERVERD_919ECC_P1_HEADLESS_MSG \
-    "Headless backend (hermes serve): web UI disabled \xE2\x80\x94 use " \
-    "`hermes dashboard` for the browser UI."
+    "Headless backend (slermes serve): web UI disabled \xE2\x80\x94 use " \
+    "`slermes dashboard` for the browser UI."
 
 /* _THEME_CUSTOM_CSS_MAX */
 #define W28_WEBSERVERD_919ECC_P1_CUSTOM_CSS_MAX (32 * 1024)
@@ -46,7 +46,7 @@ json_t *w28_webserverd_919ecc_p1_layer_hex(const json_t *req);
 json_t *w28_webserverd_919ecc_p1_normalise_theme(const json_t *data);
 
 /* {active, builtins:[name], themes:[normalised theme]} -> the
- * <style id="hermes-theme-bootstrap"> shim for `active`, or "" (builtin,
+ * <style id="slermes-theme-bootstrap"> shim for `active`, or "" (builtin,
  * unset, or not found). */
 json_t *w28_webserverd_919ecc_p1_bootstrap_css(const json_t *req);
 
@@ -56,7 +56,7 @@ json_t *w28_webserverd_919ecc_p1_missing_message(const json_t *req);
 /* {accept} -> "text/html" in Accept (the browser-vs-API branch). */
 json_t *w28_webserverd_919ecc_p1_wants_html(const json_t *req);
 
-/* {value} -> HERMES_SERVE_HEADLESS == "1" exactly. */
+/* {value} -> SLERMES_SERVE_HEADLESS == "1" exactly. */
 json_t *w28_webserverd_919ecc_p1_headless(const json_t *req);
 
 /* {full_path, gated, withheld} -> {serve, status, error}: the headless root

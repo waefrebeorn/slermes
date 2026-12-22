@@ -1,7 +1,7 @@
 #ifndef NOC_W6_SESSION_5810AF_H
 #define NOC_W6_SESSION_5810AF_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Public C API for the pure helpers of acp_adapter/session.py
  * (gate w6_session_5810af). acpsess_ prefix avoids collisions with the many

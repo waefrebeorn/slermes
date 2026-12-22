@@ -1,5 +1,5 @@
 /*
- * session_operator.c — C home for upstream Hermes gateway/session_operator.py.
+ * session_operator.c — C home for upstream Slermes gateway/session_operator.py.
  *
  * PoP: sessop_is_viewer_input @ gateway/session_operator.py:is_viewer_input
  * PoP: sessop_py_str @ gateway/session_operator.py:is_viewer_input
@@ -10,7 +10,7 @@
  */
 #include "noc_sessop.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

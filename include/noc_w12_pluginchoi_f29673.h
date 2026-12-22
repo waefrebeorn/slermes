@@ -1,8 +1,8 @@
-/* noc_w12_pluginchoi_f29673.h — public C API port of hermes_cli/plugin_choices.py */
+/* noc_w12_pluginchoi_f29673.h — public C API port of slermes_cli/plugin_choices.py */
 #ifndef NOC_W12_PLUGINCHOI_F29673_H
 #define NOC_W12_PLUGINCHOI_F29673_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

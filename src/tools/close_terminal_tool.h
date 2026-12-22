@@ -13,7 +13,7 @@ extern "C" {
 #endif
 
 /* check_close_terminal_requirements @ tools/close_terminal_tool.py
- * Returns true only when HERMES_DESKTOP is set to 1/true/yes (matches the
+ * Returns true only when SLERMES_DESKTOP is set to 1/true/yes (matches the
  * Python check_fn gating the tool to the desktop GUI). */
 /* PoP: check_close_terminal_requirements @ tools/close_terminal_tool.py:check_close_terminal_requirements */
 bool check_close_terminal_requirements(void);

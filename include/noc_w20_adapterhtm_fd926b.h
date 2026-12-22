@@ -13,7 +13,7 @@
 #ifndef NOC_W20_ADAPTERHTM_FD926B_H
 #define NOC_W20_ADAPTERHTM_FD926B_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Display ($$...$$) and inline ($...$) TeX become sentinel tokens.
  * Returns {"text": <tokenized>, "store": [{tag,tex}, ...]}. */

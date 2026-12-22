@@ -1,6 +1,6 @@
 /*
  * noc_w28_messaging_ede80b_p1.h — C surface for upstream
- * hermes_cli/web_routers/messaging.py (gate w28_messaging_ede80b_p1).
+ * slermes_cli/web_routers/messaging.py (gate w28_messaging_ede80b_p1).
  *
  * WhatsApp QR onboarding: the value shaping the start/apply handlers do before
  * anything is written (.env mode, allowlist normalization, phone extraction)
@@ -16,7 +16,7 @@
 #define NOC_W28_MESSAGING_EDE80B_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

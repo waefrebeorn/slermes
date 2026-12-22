@@ -1,5 +1,5 @@
 /*
- * port_browser_connect.h -- pure helpers ported from hermes_cli/browser_connect.py.
+ * port_browser_connect.h -- pure helpers ported from slermes_cli/browser_connect.py.
  *
  * See port_browser_connect.c: only the dependency-free decision logic is
  * ported; the module's subprocess/sqlite/socket/registry half stays in Python.

@@ -1,7 +1,7 @@
 #ifndef NOC_W10_SKILLSHUB_742005_H
 #define NOC_W10_SKILLSHUB_742005_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

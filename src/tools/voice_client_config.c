@@ -9,7 +9,7 @@
  */
 
 #include "voice_client_config.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <strings.h>
 #include <stdlib.h>

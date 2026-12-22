@@ -1,6 +1,6 @@
 /*
  * port_shared_metrics_contract.h -- pure helpers ported from
- * hermes_cli/observability/shared_metrics_contract.py.
+ * slermes_cli/observability/shared_metrics_contract.py.
  */
 #ifndef PORT_SHARED_METRICS_CONTRACT_H
 #define PORT_SHARED_METRICS_CONTRACT_H
@@ -49,7 +49,7 @@ const char *smc_client_install_method(const char *value);
 const char *smc_skill_provenance(const char *value);
 
 /* client_resource -- caller owns the returned json_t (json_free). */
-json_t *smc_client_resource(const char *hermes_version, const char *os_name,
+json_t *smc_client_resource(const char *slermes_version, const char *os_name,
                             const char *architecture, const char *install_method);
 int smc_client_resource_is_valid(json_t *resource);
 

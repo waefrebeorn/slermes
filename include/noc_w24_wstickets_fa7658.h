@@ -1,6 +1,6 @@
 /*
  * noc_w24_wstickets_fa7658.h - C surface for upstream
- * hermes_cli/dashboard_auth/ws_tickets.py (gate w24_wstickets_fa7658).
+ * slermes_cli/dashboard_auth/ws_tickets.py (gate w24_wstickets_fa7658).
  *
  * The credential algebra of gated-mode WebSocket auth: the ``info`` dict a
  * minted ticket carries, the accept/expire/unknown decision ``consume_ticket``
@@ -13,7 +13,7 @@
 #define NOC_W24_WSTICKETS_FA7658_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

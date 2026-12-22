@@ -1,11 +1,11 @@
 /*
- * cli_output_flow.c — FLOW cores + leaves of the hermes_cli/cli_output.py
+ * cli_output_flow.c — FLOW cores + leaves of the slermes_cli/cli_output.py
  * rendering cluster (LIVE authority) that NO existing PoP claims:
  *
- *   hermes_cli/cli_output.py : print_truncated            (the only unclaimed
+ *   slermes_cli/cli_output.py : print_truncated            (the only unclaimed
  *       cli_output def; print_info/success/warning/error/header, line_input,
  *       prompt, prompt_yes_no are claimed elsewhere and enter as seams)
- *   hermes_cli/secret_prompt.py : _write                  (masked-prompt emit leaf)
+ *   slermes_cli/secret_prompt.py : _write                  (masked-prompt emit leaf)
  *   agent/i18n.py : _current_home, _config_language, _resolve_language,
  *       supported_languages, resolve_language_id, _load_bundled,
  *       surface_catalog, language_surfaces               (catalog resolution
@@ -90,7 +90,7 @@
  * PurePosixPath subclass, so str()/join keep POSIX separators on Windows).
  * Path.is_file/is_dir/iterdir are seams carrying {"path": str}. iterdir scripts
  * are full path strings in one directory (strcmp sort == PurePosixPath sort
- * there). Numbers in str()-computed positions (more, get_hermes_home /
+ * there). Numbers in str()-computed positions (more, get_slermes_home /
  * _normalize_lang / t results) are ints or strings — integral floats are kept
  * OUT of those positions (JSON cannot distinguish int from float, and live
  * str(5.0) == "5.0"). layered_languages / overlay_surfaces / pack_surfaces /
@@ -104,14 +104,14 @@
  * Seam name table (name -> live call):
  *   t                       agent.i18n.t(key, **kwargs) [claimed]
  *                           args{key, kwargs?}
- *   color                   hermes_cli.colors.color(text, *codes) [claimed]
+ *   color                   slermes_cli.colors.color(text, *codes) [claimed]
  *                           args{text, codes:[...]}
  *   print                   builtin print(*values)  args{args:[...]}
  *   stdout.write            sys.stdout.write(text)  args{text}
  *   stdout.flush            sys.stdout.flush()      args{}
- *   get_hermes_home         hermes_constants.get_hermes_home()  args{}
+ *   get_slermes_home         slermes_constants.get_slermes_home()  args{}
  *   _config_language_cached agent.i18n._config_language_cached(home) [claimed]
- *                           args{hermes_home}
+ *                           args{slermes_home}
  *   _normalize_lang         agent.i18n._normalize_lang(value, home?) [claimed]
  *                           args{value, home?}
  *   get_secret              agent.secret_scope.get_secret(name)  args{name}
@@ -142,7 +142,7 @@
 #include <string.h>
 #include <stdarg.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── universal seam plumbing ── */
 
@@ -646,7 +646,7 @@ static void co2_free_vec(char **v, size_t n) {
 
 /* ── FLOW ports ── */
 
-/* PoP: co2_print_truncated @ hermes_cli/cli_output.py:print_truncated */
+/* PoP: co2_print_truncated @ slermes_cli/cli_output.py:print_truncated */
 static json_t *co2_print_truncated(co2_io_t *io, const json_t *more, const char *hint) {
     json_t *count;
     if (more && more->type != JSON_NULL) {
@@ -685,7 +685,7 @@ static json_t *co2_print_truncated(co2_io_t *io, const json_t *more, const char 
     return pr;   /* NULL (None) on success, raise spec on print failure */
 }
 
-/* PoP: co2_write @ hermes_cli/secret_prompt.py:_write */
+/* PoP: co2_write @ slermes_cli/secret_prompt.py:_write */
 static json_t *co2_write(co2_io_t *io, const char *text) {
     json_t *a = json_object();
     json_set(a, "text", json_string(text ? text : ""));
@@ -700,7 +700,7 @@ static json_t *co2_write(co2_io_t *io, const char *text) {
 
 /* PoP: co2_current_home @ agent/i18n.py:_current_home */
 static json_t *co2_current_home(co2_io_t *io) {
-    json_t *r = co2_call(io, "get_hermes_home", json_object());
+    json_t *r = co2_call(io, "get_slermes_home", json_object());
     if (co2_is_raise(r)) return r;
     char *s = co2_str_of(r);
     json_free(r);
@@ -714,7 +714,7 @@ static json_t *co2_config_language(co2_io_t *io) {
     json_t *home = co2_current_home(io);
     if (co2_is_raise(home)) return home;
     json_t *a = json_object();
-    json_set(a, "hermes_home", json_copy(home));
+    json_set(a, "slermes_home", json_copy(home));
     json_t *r = co2_call(io, "_config_language_cached", a);
     json_free(home);
     return r;
@@ -723,13 +723,13 @@ static json_t *co2_config_language(co2_io_t *io) {
 /* PoP: co2_resolve_language @ agent/i18n.py:_resolve_language */
 static json_t *co2_resolve_language(co2_io_t *io, const char *home) {
     json_t *a = json_object();
-    json_set(a, "name", json_string("HERMES_LANGUAGE"));
+    json_set(a, "name", json_string("SLERMES_LANGUAGE"));
     json_t *env_lang = co2_call(io, "get_secret", a);
     if (co2_is_raise(env_lang)) {
         if (strcmp(co2_raise_kind(env_lang), "UnscopedSecretError") == 0) {
             json_free(env_lang);
             json_t *ea = json_object();
-            json_set(ea, "key", json_string("HERMES_LANGUAGE"));
+            json_set(ea, "key", json_string("SLERMES_LANGUAGE"));
             env_lang = co2_call(io, "environ.get", ea);
             if (co2_is_raise(env_lang)) return env_lang;
         } else {
@@ -744,7 +744,7 @@ static json_t *co2_resolve_language(co2_io_t *io, const char *home) {
         ret = co2_call(io, "_normalize_lang", na);
     } else {
         json_t *ca = json_object();
-        json_set(ca, "hermes_home", json_string(home ? home : ""));
+        json_set(ca, "slermes_home", json_string(home ? home : ""));
         json_t *r = co2_call(io, "_config_language_cached", ca);
         if (co2_is_raise(r)) { json_free(env_lang); return r; }
         if (co2_truthy(r)) {

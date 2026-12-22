@@ -1,5 +1,5 @@
 /* main_desktop_flow2.c — FLOW port of the UNCLAIMED remainder of
- * hermes_cli/main_desktop.py (the claimed siblings live in
+ * slermes_cli/main_desktop.py (the claimed siblings live in
  * port_main_desktop_flow.c and are SEAMED here).
  *
  * Decision-sequence port: stage-and-swap recovery helpers, macOS signing
@@ -12,7 +12,7 @@
  * renames, subprocess, shutil, psutil, plistlib, ctypes, logger, print) rides
  * the injected universal seam md2_call; the harness scripts results and
  * records the ordered trace the oracle diffs against LIVE
- * hermes_cli/main_desktop.py under the same scripts. Ported functions call
+ * slermes_cli/main_desktop.py under the same scripts. Ported functions call
  * each other REAL (internal composition: _desktop_ancestor_in -> _runs_from,
  * _macos_signature_summary -> _codesign_verify, _desktop_macos_local_codesign
  * -> _desktop_macos_bundle_id/_codesign_verify, _install_rebuilt_desktop_app
@@ -97,7 +97,7 @@
  * md2_* (the md2_ prefix is shared with models_flow2.c but both ports are
  * fully static and never co-linked).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -1074,7 +1074,7 @@ static json_t *md2_getpid(md2_io_t *io) {
 #define MD2_PROP(r) do { if (md2_raised(r)) return md2_propagate(r); } while (0)
 
 /* ── _packaged_resources_dir ───────────────────────────────────────────── */
-/* PoP: md2_packaged_resources_dir @ hermes_cli/main_desktop.py:_packaged_resources_dir */
+/* PoP: md2_packaged_resources_dir @ slermes_cli/main_desktop.py:_packaged_resources_dir */
 static json_t *md2_packaged_resources_dir(md2_io_t *io, json_t *in) {
     const char *desktop_dir = json_get_str(in, "desktop_dir", "");
     json_t *a = json_object();
@@ -1101,7 +1101,7 @@ static json_t *md2_packaged_resources_dir(md2_io_t *io, json_t *in) {
 }
 
 /* ── _recover_interrupted_swap ─────────────────────────────────────────── */
-/* PoP: md2_recover_interrupted_swap @ hermes_cli/main_desktop.py:_recover_interrupted_swap */
+/* PoP: md2_recover_interrupted_swap @ slermes_cli/main_desktop.py:_recover_interrupted_swap */
 static json_t *md2_recover_interrupted_swap(md2_io_t *io, json_t *in) {
     const char *live = json_get_str(in, "live", "");
     const char *aside = json_get_str(in, "aside", "");
@@ -1159,7 +1159,7 @@ static json_t *md2_recover_interrupted_swap(md2_io_t *io, json_t *in) {
 /* ── _move_live_app_aside ──────────────────────────────────────────────── */
 /* held_by (in.held_by, array or null) is mutated in place; the harness
  * echoes it as out.state.held_by. */
-/* PoP: md2_move_live_app_aside @ hermes_cli/main_desktop.py:_move_live_app_aside */
+/* PoP: md2_move_live_app_aside @ slermes_cli/main_desktop.py:_move_live_app_aside */
 static json_t *md2_move_live_app_aside(md2_io_t *io, json_t *in) {
     const char *live_root = json_get_str(in, "live_root", "");
     const char *previous = json_get_str(in, "previous", "");
@@ -1224,7 +1224,7 @@ static json_t *md2_move_live_app_aside(md2_io_t *io, json_t *in) {
 }
 
 /* ── _discard_desktop_staging ──────────────────────────────────────────── */
-/* PoP: md2_discard_desktop_staging @ hermes_cli/main_desktop.py:_discard_desktop_staging */
+/* PoP: md2_discard_desktop_staging @ slermes_cli/main_desktop.py:_discard_desktop_staging */
 static json_t *md2_discard_desktop_staging(md2_io_t *io, json_t *in) {
     json_t *rm = md2_rmtree(io, json_get_str(in, "staging_dir", ""));
     MD2_PROP(rm);
@@ -1233,7 +1233,7 @@ static json_t *md2_discard_desktop_staging(md2_io_t *io, json_t *in) {
 }
 
 /* ── _kernel32 ─────────────────────────────────────────────────────────── */
-/* PoP: md2_kernel32 @ hermes_cli/main_desktop.py:_kernel32 */
+/* PoP: md2_kernel32 @ slermes_cli/main_desktop.py:_kernel32 */
 static json_t *md2_kernel32(md2_io_t *io, json_t *in) {
     (void)in;
     json_t *a = json_object();
@@ -1247,7 +1247,7 @@ static json_t *md2_kernel32(md2_io_t *io, json_t *in) {
 }
 
 /* ── _runs_from ────────────────────────────────────────────────────────── */
-/* PoP: md2_runs_from @ hermes_cli/main_desktop.py:_runs_from */
+/* PoP: md2_runs_from @ slermes_cli/main_desktop.py:_runs_from */
 static json_t *md2_runs_from(md2_io_t *io, json_t *in) {
     json_t *proc = json_obj_get(in, "proc");
     const char *pid = json_get_str(proc, "id", "");
@@ -1283,7 +1283,7 @@ static json_t *md2_runs_from(md2_io_t *io, json_t *in) {
 }
 
 /* ── _desktop_ancestor_in ──────────────────────────────────────────────── */
-/* PoP: md2_desktop_ancestor_in @ hermes_cli/main_desktop.py:_desktop_ancestor_in */
+/* PoP: md2_desktop_ancestor_in @ slermes_cli/main_desktop.py:_desktop_ancestor_in */
 static json_t *md2_desktop_ancestor_in(md2_io_t *io, json_t *in) {
     const char *desktop_dir = json_get_str(in, "desktop_dir", "");
     char *rd = md2_pjoin(desktop_dir, "release");
@@ -1345,7 +1345,7 @@ static json_t *md2_desktop_ancestor_in(md2_io_t *io, json_t *in) {
 }
 
 /* ── _sandbox_helper_lstat ─────────────────────────────────────────────── */
-/* PoP: md2_sandbox_helper_lstat @ hermes_cli/main_desktop.py:_sandbox_helper_lstat */
+/* PoP: md2_sandbox_helper_lstat @ slermes_cli/main_desktop.py:_sandbox_helper_lstat */
 static json_t *md2_sandbox_helper_lstat(md2_io_t *io, json_t *in) {
     const char *pe = json_get_str(in, "packaged_executable", "");
     char *par = md2_pparent(pe);
@@ -1369,7 +1369,7 @@ static json_t *md2_sandbox_helper_lstat(md2_io_t *io, json_t *in) {
 }
 
 /* ── _stage_macos_bundle_copy ──────────────────────────────────────────── */
-/* PoP: md2_stage_macos_bundle_copy @ hermes_cli/main_desktop.py:_stage_macos_bundle_copy */
+/* PoP: md2_stage_macos_bundle_copy @ slermes_cli/main_desktop.py:_stage_macos_bundle_copy */
 static json_t *md2_stage_macos_bundle_copy(md2_io_t *io, json_t *in) {
     json_t *argv = json_array();
     json_append(argv, json_string("/usr/bin/ditto"));
@@ -1386,11 +1386,11 @@ static json_t *md2_stage_macos_bundle_copy(md2_io_t *io, json_t *in) {
 }
 
 /* ── _launch_installed_macos_desktop_app ───────────────────────────────── */
-/* PoP: md2_launch_installed_macos_desktop_app @ hermes_cli/main_desktop.py:_launch_installed_macos_desktop_app */
+/* PoP: md2_launch_installed_macos_desktop_app @ slermes_cli/main_desktop.py:_launch_installed_macos_desktop_app */
 static json_t *md2_launch_installed_macos_desktop_app(md2_io_t *io, json_t *in) {
     if (strcmp(json_get_str(in, "platform", "linux"), "darwin") != 0)
         return json_bool(false);
-    const char *executable = "/Applications/Hermes.app/Contents/MacOS/Hermes";
+    const char *executable = "/Applications/Slermes.app/Contents/MacOS/Slermes";
     json_t *isf = md2_path_pred(io, "path.is_file", executable);
     MD2_PROP(isf);
     bool is_file = md2_truth(isf);
@@ -1407,7 +1407,7 @@ static json_t *md2_launch_installed_macos_desktop_app(md2_io_t *io, json_t *in) 
     json_free(a);
     MD2_PROP(pidr);
     md2_sbuf b; md2_sb_init(&b);
-    md2_sb_add(&b, MD2_ARROW " Launched the installed Hermes Desktop app: ");
+    md2_sb_add(&b, MD2_ARROW " Launched the installed Slermes Desktop app: ");
     md2_sb_add(&b, executable);
     md2_sb_add(&b, " (pid ");
     md2_sb_addnum(&b, md2_is_num(pidr) ? pidr->num_val : 0);
@@ -1421,7 +1421,7 @@ static json_t *md2_launch_installed_macos_desktop_app(md2_io_t *io, json_t *in) 
     return json_bool(true);
 }
 /* ── _desktop_macos_bundle_id ──────────────────────────────────────────── */
-/* PoP: md2_desktop_macos_bundle_id @ hermes_cli/main_desktop.py:_desktop_macos_bundle_id */
+/* PoP: md2_desktop_macos_bundle_id @ slermes_cli/main_desktop.py:_desktop_macos_bundle_id */
 static json_t *md2_desktop_macos_bundle_id(md2_io_t *io, json_t *in) {
     const char *bundle = json_get_str(in, "bundle", "");
     char *c1 = md2_pjoin(bundle, "Contents");
@@ -1483,7 +1483,7 @@ static json_t *md2_desktop_macos_bundle_id(md2_io_t *io, json_t *in) {
 }
 
 /* ── _desktop_macos_local_signing_identity ─────────────────────────────── */
-/* PoP: md2_desktop_macos_local_signing_identity @ hermes_cli/main_desktop.py:_desktop_macos_local_signing_identity */
+/* PoP: md2_desktop_macos_local_signing_identity @ slermes_cli/main_desktop.py:_desktop_macos_local_signing_identity */
 static json_t *md2_desktop_macos_local_signing_identity(md2_io_t *io, json_t *in) {
     if (strcmp(json_get_str(in, "platform", "linux"), "darwin") != 0)
         return json_null();
@@ -1542,7 +1542,7 @@ static json_t *md2_desktop_macos_local_signing_identity(md2_io_t *io, json_t *in
 }
 
 /* ── _codesign_verify ──────────────────────────────────────────────────── */
-/* PoP: md2_codesign_verify @ hermes_cli/main_desktop.py:_codesign_verify */
+/* PoP: md2_codesign_verify @ slermes_cli/main_desktop.py:_codesign_verify */
 static json_t *md2_codesign_verify(md2_io_t *io, json_t *in) {
     json_t *argv = json_array();
     json_append(argv, json_string(json_get_str(in, "codesign", "")));
@@ -1579,7 +1579,7 @@ static char *md2_sig_field(json_t *lines, const char *key) {
 }
 
 /* ── _macos_signature_summary ──────────────────────────────────────────── */
-/* PoP: md2_macos_signature_summary @ hermes_cli/main_desktop.py:_macos_signature_summary */
+/* PoP: md2_macos_signature_summary @ slermes_cli/main_desktop.py:_macos_signature_summary */
 static json_t *md2_macos_signature_summary(md2_io_t *io, json_t *in) {
     const char *codesign = json_get_str(in, "codesign", "");
     const char *app = json_get_str(in, "app", "");
@@ -1645,7 +1645,7 @@ static json_t *md2_macos_signature_summary(md2_io_t *io, json_t *in) {
 }
 
 /* ── _desktop_macos_has_valid_real_signature ───────────────────────────── */
-/* PoP: md2_desktop_macos_has_valid_real_signature @ hermes_cli/main_desktop.py:_desktop_macos_has_valid_real_signature */
+/* PoP: md2_desktop_macos_has_valid_real_signature @ slermes_cli/main_desktop.py:_desktop_macos_has_valid_real_signature */
 static json_t *md2_desktop_macos_has_valid_real_signature(md2_io_t *io, json_t *in) {
     const char *app = json_get_str(in, "app", "");
     json_t *w = md2_which(io, "codesign");
@@ -1703,7 +1703,7 @@ static json_t *md2_desktop_macos_has_valid_real_signature(md2_io_t *io, json_t *
 }
 
 /* ── _macos_legacy_adhoc_resign ────────────────────────────────────────── */
-/* PoP: md2_macos_legacy_adhoc_resign @ hermes_cli/main_desktop.py:_macos_legacy_adhoc_resign */
+/* PoP: md2_macos_legacy_adhoc_resign @ slermes_cli/main_desktop.py:_macos_legacy_adhoc_resign */
 static json_t *md2_macos_legacy_adhoc_resign(md2_io_t *io, json_t *in) {
     const char *codesign = json_get_str(in, "codesign", "");
     const char *app = json_get_str(in, "app", "");
@@ -1814,7 +1814,7 @@ static json_t *md2_macos_legacy_adhoc_resign(md2_io_t *io, json_t *in) {
 }
 
 /* ── _app_asar_hash ────────────────────────────────────────────────────── */
-/* PoP: md2_app_asar_hash @ hermes_cli/main_desktop.py:_app_asar_hash */
+/* PoP: md2_app_asar_hash @ slermes_cli/main_desktop.py:_app_asar_hash */
 static json_t *md2_app_asar_hash(md2_io_t *io, json_t *in) {
     const char *app_path = json_get_str(in, "app_path", "");
     char *c1 = md2_pjoin(app_path, "Contents");
@@ -1871,7 +1871,7 @@ static json_t *md2_app_asar_hash(md2_io_t *io, json_t *in) {
 }
 
 /* ── _swap_in_new_macos_bundle ─────────────────────────────────────────── */
-/* PoP: md2_swap_in_new_macos_bundle @ hermes_cli/main_desktop.py:_swap_in_new_macos_bundle */
+/* PoP: md2_swap_in_new_macos_bundle @ slermes_cli/main_desktop.py:_swap_in_new_macos_bundle */
 static json_t *md2_swap_in_new_macos_bundle(md2_io_t *io, json_t *in) {
     const char *tmp = json_get_str(in, "tmp", "");
     const char *target = json_get_str(in, "target", "");
@@ -1942,7 +1942,7 @@ static json_t *md2_swap_in_new_macos_bundle(md2_io_t *io, json_t *in) {
 static int md2_cmp_strp(const void *a, const void *b) {
     return strcmp(*(const char *const *)a, *(const char *const *)b);
 }
-/* PoP: md2_running_macos_app_bundles @ hermes_cli/main_desktop.py:_running_macos_app_bundles */
+/* PoP: md2_running_macos_app_bundles @ slermes_cli/main_desktop.py:_running_macos_app_bundles */
 static json_t *md2_running_macos_app_bundles(md2_io_t *io, json_t *in) {
     (void)in;
     json_t *a = json_object();
@@ -1957,7 +1957,7 @@ static json_t *md2_running_macos_app_bundles(md2_io_t *io, json_t *in) {
         json_t *rec = json_get(pi, i);
         const char *exe = json_get_str(rec, "exe", "");
         if (!exe) exe = "";
-        if (!md2_endswith(exe, "/Contents/MacOS/Hermes")) continue;
+        if (!md2_endswith(exe, "/Contents/MacOS/Slermes")) continue;
         json_t *rs = md2_path_resolve(io, exe);
         if (md2_raised(rs)) { json_free(pi); json_free(bundles); return md2_propagate(rs); }
         json_t *parents = md2_pparents(md2_jstr(rs));
@@ -1992,7 +1992,7 @@ static json_t *md2_running_macos_app_bundles(md2_io_t *io, json_t *in) {
 }
 
 /* ── _update_owned_macos_bundles ───────────────────────────────────────── */
-/* PoP: md2_update_owned_macos_bundles @ hermes_cli/main_desktop.py:_update_owned_macos_bundles */
+/* PoP: md2_update_owned_macos_bundles @ slermes_cli/main_desktop.py:_update_owned_macos_bundles */
 static json_t *md2_update_owned_macos_bundles(md2_io_t *io, json_t *in) {
     json_t *candidates = json_obj_get(in, "candidates");
     json_t *owned = json_array();
@@ -2038,14 +2038,14 @@ static json_t *md2_update_owned_macos_bundles(md2_io_t *io, json_t *in) {
 }
 
 /* ── _owns_installed_desktop_apps ──────────────────────────────────────── */
-/* PoP: md2_owns_installed_desktop_apps @ hermes_cli/main_desktop.py:_owns_installed_desktop_apps */
+/* PoP: md2_owns_installed_desktop_apps @ slermes_cli/main_desktop.py:_owns_installed_desktop_apps */
 static json_t *md2_owns_installed_desktop_apps(md2_io_t *io, json_t *in) {
     if (strcmp(json_get_str(in, "platform", "linux"), "darwin") != 0)
         return json_bool(false);
     json_t *rs1 = md2_path_resolve(io, json_get_str(in, "project_root", "/repo"));
     MD2_PROP(rs1);
     json_t *a = json_object();
-    json_t *root = md2_call(io, "get_default_hermes_root", a);
+    json_t *root = md2_call(io, "get_default_slermes_root", a);
     json_free(a);
     if (md2_raised(root)) { json_free(rs1); return md2_propagate(root); }
     char *j = md2_pjoin(md2_jstr(root), "slermes-agent");
@@ -2059,7 +2059,7 @@ static json_t *md2_owns_installed_desktop_apps(md2_io_t *io, json_t *in) {
     return json_bool(eq);
 }
 /* ── _installed_desktop_apps ───────────────────────────────────────────── */
-/* PoP: md2_installed_desktop_apps @ hermes_cli/main_desktop.py:_installed_desktop_apps */
+/* PoP: md2_installed_desktop_apps @ slermes_cli/main_desktop.py:_installed_desktop_apps */
 static json_t *md2_installed_desktop_apps(md2_io_t *io, json_t *in) {
     json_t *own = md2_owns_installed_desktop_apps(io, in);
     MD2_PROP(own);
@@ -2124,7 +2124,7 @@ static json_t *md2_installed_desktop_apps(md2_io_t *io, json_t *in) {
 }
 
 /* ── _install_rebuilt_macos_bundles ────────────────────────────────────── */
-/* PoP: md2_install_rebuilt_macos_bundles @ hermes_cli/main_desktop.py:_install_rebuilt_macos_bundles */
+/* PoP: md2_install_rebuilt_macos_bundles @ slermes_cli/main_desktop.py:_install_rebuilt_macos_bundles */
 static json_t *md2_install_rebuilt_macos_bundles(md2_io_t *io, json_t *in) {
     const char *rebuilt_app = json_get_str(in, "rebuilt_app", "");
     json_t *candidates = json_obj_get(in, "candidates");
@@ -2163,7 +2163,7 @@ static json_t *md2_install_rebuilt_macos_bundles(md2_io_t *io, json_t *in) {
         char *name = md2_pname(app);
         md2_sbuf sb; md2_sb_init(&sb);
         md2_sb_add(&sb, name);
-        md2_sb_add(&sb, ".hermes-update-old");
+        md2_sb_add(&sb, ".slermes-update-old");
         char *aside1 = md2_pjoin(par, md2_sb_take(&sb));
         md2_sb_init(&sb);
         md2_sb_add(&sb, name);
@@ -2171,11 +2171,11 @@ static json_t *md2_install_rebuilt_macos_bundles(md2_io_t *io, json_t *in) {
         char *aside2 = md2_pjoin(par, md2_sb_take(&sb));
         md2_sb_init(&sb);
         md2_sb_add(&sb, name);
-        md2_sb_add(&sb, ".hermes-update-new");
+        md2_sb_add(&sb, ".slermes-update-new");
         char *tmp = md2_pjoin(par, md2_sb_take(&sb));
         md2_sb_init(&sb);
         md2_sb_add(&sb, name);
-        md2_sb_add(&sb, ".hermes-update-old");
+        md2_sb_add(&sb, ".slermes-update-old");
         char *old = md2_pjoin(par, md2_sb_take(&sb));
         free(name);
 
@@ -2222,8 +2222,8 @@ static json_t *md2_install_rebuilt_macos_bundles(md2_io_t *io, json_t *in) {
         if (in_running) {
             md2_sb_init(&sb);
             md2_sb_add(&sb, app);
-            md2_sb_add(&sb, " is running and was not refreshed; quit Hermes Desktop and run "
-                            "`hermes update` again (or update from inside the app)");
+            md2_sb_add(&sb, " is running and was not refreshed; quit Slermes Desktop and run "
+                            "`slermes update` again (or update from inside the app)");
             json_append(problems, json_string(md2_sb_take(&sb)));
             goto next_app;
         }
@@ -2334,7 +2334,7 @@ static json_t *md2_install_rebuilt_macos_bundles(md2_io_t *io, json_t *in) {
 }
 
 /* ── _install_rebuilt_desktop_app ──────────────────────────────────────── */
-/* PoP: md2_install_rebuilt_desktop_app @ hermes_cli/main_desktop.py:_install_rebuilt_desktop_app */
+/* PoP: md2_install_rebuilt_desktop_app @ slermes_cli/main_desktop.py:_install_rebuilt_desktop_app */
 static json_t *md2_install_rebuilt_desktop_app(md2_io_t *io, json_t *in) {
     json_t *empty_pair = NULL;
     if (strcmp(json_get_str(in, "platform", "linux"), "darwin") != 0) {
@@ -2374,7 +2374,7 @@ static json_t *md2_install_rebuilt_desktop_app(md2_io_t *io, json_t *in) {
 }
 
 /* ── _refresh_installed_desktop_apps ───────────────────────────────────── */
-/* PoP: md2_refresh_installed_desktop_apps @ hermes_cli/main_desktop.py:_refresh_installed_desktop_apps */
+/* PoP: md2_refresh_installed_desktop_apps @ slermes_cli/main_desktop.py:_refresh_installed_desktop_apps */
 static json_t *md2_refresh_installed_desktop_apps(md2_io_t *io, json_t *in) {
     json_t *own = md2_owns_installed_desktop_apps(io, in);
     MD2_PROP(own);
@@ -2411,7 +2411,7 @@ static json_t *md2_refresh_installed_desktop_apps(md2_io_t *io, json_t *in) {
             md2_sb_add(&b, "  " MD2_CHECK " Reinstalled the Desktop app at ");
             md2_sb_add(&b, app);
             md2_sb_add(&b, ": it had been removed, so Finder, "
-                           "the Dock and Spotlight could not find Hermes");
+                           "the Dock and Spotlight could not find Slermes");
         } else {
             md2_sb_add(&b, "  " MD2_CHECK " Installed the rebuilt Desktop app at ");
             md2_sb_add(&b, app);
@@ -2512,7 +2512,7 @@ static json_t *md2_refresh_installed_desktop_apps(md2_io_t *io, json_t *in) {
 }
 
 /* ── _installed_desktop_launch_target ──────────────────────────────────── */
-/* PoP: md2_installed_desktop_launch_target @ hermes_cli/main_desktop.py:_installed_desktop_launch_target */
+/* PoP: md2_installed_desktop_launch_target @ slermes_cli/main_desktop.py:_installed_desktop_launch_target */
 static json_t *md2_installed_desktop_launch_target(md2_io_t *io, json_t *in) {
     const char *pe = json_get_str(in, "packaged_executable", "");
     if (strcmp(json_get_str(in, "platform", "linux"), "darwin") != 0)
@@ -2547,7 +2547,7 @@ static json_t *md2_installed_desktop_launch_target(md2_io_t *io, json_t *in) {
             if (match) {
                 char *c1 = md2_pjoin(app, "Contents");
                 char *c2 = md2_pjoin(c1, "MacOS");
-                char *tgt = md2_pjoin(c2, "Hermes");
+                char *tgt = md2_pjoin(c2, "Slermes");
                 free(c1);
                 free(c2);
                 json_free(ret);
@@ -2562,7 +2562,7 @@ static json_t *md2_installed_desktop_launch_target(md2_io_t *io, json_t *in) {
     return ret;
 }
 /* ── _promote_staged_desktop_app ───────────────────────────────────────── */
-/* PoP: md2_promote_staged_desktop_app @ hermes_cli/main_desktop.py:_promote_staged_desktop_app */
+/* PoP: md2_promote_staged_desktop_app @ slermes_cli/main_desktop.py:_promote_staged_desktop_app */
 static json_t *md2_promote_staged_desktop_app(md2_io_t *io, json_t *in) {
     const char *desktop_dir = json_get_str(in, "desktop_dir", "");
     const char *staging_dir = json_get_str(in, "staging_dir", "");
@@ -2712,7 +2712,7 @@ static json_t *md2_promote_staged_desktop_app(md2_io_t *io, json_t *in) {
 }
 
 /* ── build_prepared_desktop ────────────────────────────────────────────── */
-/* PoP: md2_build_prepared_desktop @ hermes_cli/main_desktop.py:build_prepared_desktop */
+/* PoP: md2_build_prepared_desktop @ slermes_cli/main_desktop.py:build_prepared_desktop */
 static json_t *md2_build_prepared_desktop(md2_io_t *io, json_t *in) {
     const char *desktop_dir = json_get_str(in, "desktop_dir", "");
     bool source_mode = md2_truth(json_obj_get(in, "source_mode"));
@@ -2739,7 +2739,7 @@ static json_t *md2_build_prepared_desktop(md2_io_t *io, json_t *in) {
             if (md2_raised(pr)) { json_free(anc); return md2_propagate(pr); }
             json_free(pr);
             pr = md2_print(io,
-                "    and Windows locks a running app's files. Quit Hermes Desktop and run `hermes desktop`");
+                "    and Windows locks a running app's files. Quit Slermes Desktop and run `slermes desktop`");
             if (md2_raised(pr)) { json_free(anc); return md2_propagate(pr); }
             json_free(pr);
             pr = md2_print(io,
@@ -3029,7 +3029,7 @@ static void md2_sort_parts_desc(json_t *arr) {
     free(paths);
 }
 
-/* PoP: md2_desktop_macos_local_codesign @ hermes_cli/main_desktop.py:_desktop_macos_local_codesign */
+/* PoP: md2_desktop_macos_local_codesign @ slermes_cli/main_desktop.py:_desktop_macos_local_codesign */
 static json_t *md2_desktop_macos_local_codesign(md2_io_t *io, json_t *in) {
     const char *app = json_get_str(in, "app", "");
     const char *desktop_dir = json_get_str(in, "desktop_dir", "");

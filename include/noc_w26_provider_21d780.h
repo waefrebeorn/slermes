@@ -4,7 +4,7 @@
  *
  * The DuckDuckGo provider's value layer: the worker stdout envelope decoder,
  * the search outcome mapping (availability, timeout, interrupt, vendor error)
- * and the `hermes tools` picker entry.  The disposable child process, its
+ * and the `slermes tools` picker entry.  The disposable child process, its
  * pipes and the 30 s wall clock are seams; the envelope text and the exit code
  * arrive here as fixed inputs.
  */
@@ -12,7 +12,7 @@
 #define NOC_W26_PROVIDER_21D780_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

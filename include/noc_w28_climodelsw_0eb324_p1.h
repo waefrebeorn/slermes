@@ -1,6 +1,6 @@
 /*
  * noc_w28_climodelsw_0eb324_p1.h - C surface for upstream
- * hermes_cli/cli_model_switch_mixin.py (gate w28_climodelsw_0eb324_p1).
+ * slermes_cli/cli_model_switch_mixin.py (gate w28_climodelsw_0eb324_p1).
  *
  * Route/value helpers of the /model switch mixin: the model-runtime field
  * set, its one-turn snapshot, the bare-``custom`` provider heal, the
@@ -16,7 +16,7 @@
 #define NOC_W28_CLIMODELSW_0EB324_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

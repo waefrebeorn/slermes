@@ -2,8 +2,8 @@
  * ws_transport.c — canonical C11 port of gateway/relay/ws_transport.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,13 +25,13 @@ int gateway_relay_ws_transport_u_render_relay_context(const char *arg) {
 
 /* PoP: gateway_relay_ws_transport_u_normalize_slack_parent_command @ gateway/relay/ws_transport.py:_normalize_slack_parent_command */
 int gateway_relay_ws_transport_u_normalize_slack_parent_command(const char *arg) {
-    /* Python: /hermes routing. Arg = "text\tstate\tresult\ttype". */
+    /* Python: /slermes routing. Arg = "text\tstate\tresult\ttype". */
     if (!arg || !*arg) { printf("\n"); return 0; }
     const char *t1 = strchr(arg, '\t');
     const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
     const char *t3 = t2 ? strchr(t2 + 1, '\t') : NULL;
     const char *state = t1 ? t1 + 1 : "";
-    if (strcmp(state, "not_hermes") == 0) { printf("%s\n", arg); return 0; }
+    if (strcmp(state, "not_slermes") == 0) { printf("%s\n", arg); return 0; }
     printf("%s\t%s\n", t2 ? t2 + 1 : "/help", t3 ? t3 + 1 : "COMMAND");
     return 0;
 }

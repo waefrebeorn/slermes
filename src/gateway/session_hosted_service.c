@@ -1,5 +1,5 @@
 /*
- * session_hosted_service.c — real C11 port of upstream Hermes
+ * session_hosted_service.c — real C11 port of upstream Slermes
  *   gateway/session_hosted_service.py pure helpers and publish-gate route
  *   decision. The async/live-I/O wrappers (ensure_hosted_service,
  *   _ensure_hosted_service, stop_hosted_service, probe_native_room_owner) and

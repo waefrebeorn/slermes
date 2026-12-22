@@ -1,6 +1,6 @@
 /*
  * telegram_status.c -- real C11 port of the serialized editable-status
- * bookkeeping of upstream Hermes plugins/platforms/telegram/telegram_status.py.
+ * bookkeeping of upstream Slermes plugins/platforms/telegram/telegram_status.py.
  *
  * PoP: w21_telegramst_ddf41d_send_or_update @ plugins/platforms/telegram/telegram_status.py:send_or_update_status
  * PoP: w21_telegramst_ddf41d_py_str @ plugins/platforms/telegram/telegram_status.py:send_or_update_status

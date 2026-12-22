@@ -18,11 +18,11 @@
  *   init_agent                              — agent_loop.c:init_agent() (full agent_state_t bootstrap)
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include "json.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <math.h>
 #include <ctype.h>
 #include <math.h>
@@ -97,7 +97,7 @@ void agent_init_warn_memory_provider_unavailable(const char *name, const char *r
                  "Memory provider '%s' is selected but reports unavailable — "
                  "external memory is disabled for this session.", name);
     }
-    hermes_log(LOG_WARNING, "agent_init", "%s", msg);
+    slermes_log(LOG_WARNING, "agent_init", "%s", msg);
 }
 
 
@@ -359,7 +359,7 @@ int agent_agent_init_u_resolve_compression_threshold(const char *arg) {
 
 /* PoP: agent_agent_init_u_codex_gpt55_autoraise_notice_marker @ agent/agent_init_compression_notice.py:_codex_gpt55_autoraise_notice_marker */
 int agent_agent_init_u_codex_gpt55_autoraise_notice_marker(const char *arg) {
-    /* Python: $HERMES_HOME/.codex_gpt55_autoraise_notice. Arg = hermes_home. */
+    /* Python: $SLERMES_HOME/.codex_gpt55_autoraise_notice. Arg = slermes_home. */
     if (!arg || !*arg) { printf("\n"); return 0; }
     printf("%s/.codex_gpt55_autoraise_notice\n", arg);
     return 0;

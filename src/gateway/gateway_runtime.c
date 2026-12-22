@@ -9,13 +9,13 @@
  * These are loaded at gateway start and consulted per-turn.
  */
 
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_gateway_core.h"
-#include "hermes_gateway_runner.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_gateway_core.h"
+#include "slermes_gateway_runner.h"
 #include "gw_server_internals.h"
-#include "hermes_gateway_runtime.h"
+#include "slermes_gateway_runtime.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -234,22 +234,22 @@ static gw_prefill_msg_t g_prefill_msgs[GW_MAX_PREFILL_MSGS];
 static int g_prefill_count = 0;
 static char g_ephemeral_system_prompt[8192] = "";
 
-/* Load prefill messages from HERMES_PREFILL_MESSAGES_FILE env var or config.
+/* Load prefill messages from SLERMES_PREFILL_MESSAGES_FILE env var or config.
  * File must be a JSON array of {role, content} objects. */
 void gw_load_prefill_messages(void) {
     g_prefill_count = 0;
     memset(g_prefill_msgs, 0, sizeof(g_prefill_msgs));
 
-    const char *file_path = getenv("HERMES_PREFILL_MESSAGES_FILE");
+    const char *file_path = getenv("SLERMES_PREFILL_MESSAGES_FILE");
     if (!file_path || !file_path[0]) {
         /* Try config.yaml's prefill_messages_file key */
         const char *home = getenv("SLERMES_HOME");
-        if (!home) home = getenv("HERMES_HOME");
+        if (!home) home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
         if (home) {
             char cfg_path[1024];
             snprintf(cfg_path, sizeof(cfg_path), "%s/.slermes/config.yaml", home);
-            /* Load from YAML — try hermes_config or just read the file */
+            /* Load from YAML — try slermes_config or just read the file */
             (void)cfg_path; /* Simplification: only env var for now */
         }
         return;
@@ -287,13 +287,13 @@ void gw_load_prefill_messages(void) {
     json_free(j);
 }
 
-/* Load ephemeral system prompt from HERMES_EPHEMERAL_SYSTEM_PROMPT env var
+/* Load ephemeral system prompt from SLERMES_EPHEMERAL_SYSTEM_PROMPT env var
  * or config.yaml agent.system_prompt. */
 /* PoP: gw_load_ephemeral_system_prompt @ gateway/run_config_loaders.py:_load_ephemeral_system_prompt */
 void gw_load_ephemeral_system_prompt(void) {
     g_ephemeral_system_prompt[0] = '\0';
 
-    const char *prompt = getenv("HERMES_EPHEMERAL_SYSTEM_PROMPT");
+    const char *prompt = getenv("SLERMES_EPHEMERAL_SYSTEM_PROMPT");
     if (prompt && prompt[0]) {
         snprintf(g_ephemeral_system_prompt, sizeof(g_ephemeral_system_prompt), "%s", prompt);
         return;
@@ -301,7 +301,7 @@ void gw_load_ephemeral_system_prompt(void) {
 
     /* Read from config.yaml agent.system_prompt (YAML) */
     const char *home = getenv("SLERMES_HOME");
-    if (!home) home = getenv("HERMES_HOME");
+    if (!home) home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return;
 
@@ -375,10 +375,10 @@ void gw_load_provider_routing(void) {
     g_routing.enabled = false;
 
     const char *home = getenv("SLERMES_HOME");
-    if (!home) home = getenv("HERMES_HOME");
+    if (!home) home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return;
-    const char *fallback_env = getenv("HERMES_FALLBACK_PROVIDERS");
+    const char *fallback_env = getenv("SLERMES_FALLBACK_PROVIDERS");
     if (!fallback_env) fallback_env = getenv("FALLBACK_PROVIDERS");
     if (fallback_env && fallback_env[0]) {
         char *dup = strdup(fallback_env);
@@ -425,15 +425,15 @@ static char g_service_tier[64] = "";
 /* PoP: gw_load_service_tier @ gateway/run.py:_load_service_tier */
 void gw_load_service_tier(void) {
     g_service_tier[0] = '\0';
-    const char *env = getenv("HERMES_SERVICE_TIER");
+    const char *env = getenv("SLERMES_SERVICE_TIER");
     if (env) {
         snprintf(g_service_tier, sizeof(g_service_tier), "%s", env);
         return;
     }
     /* Load from config.yaml agent.service_tier */
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_load(&cfg, NULL);
     /* The config struct doesn't have a service_tier field yet,
      * but we can read it from the raw YAML via the platform config */
 }
@@ -449,7 +449,7 @@ const char *gw_service_tier(void) {
 static char g_notify_mode[32] = "normal";  /* "normal", "silent", "mentions_only" */
 
 void gw_load_notification_mode(void) {
-    const char *env = getenv("HERMES_BACKGROUND_NOTIFICATIONS_MODE");
+    const char *env = getenv("SLERMES_BACKGROUND_NOTIFICATIONS_MODE");
     if (env && env[0]) {
         snprintf(g_notify_mode, sizeof(g_notify_mode), "%s", env);
     }
@@ -629,7 +629,7 @@ bool gw_detached_restart(void) {
 
 bool gw_handoff_save_state(void) {
     const char *home = getenv("SLERMES_HOME");
-    if (!home) home = getenv("HERMES_HOME");
+    if (!home) home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return false;
 
@@ -674,7 +674,7 @@ bool gw_handoff_save_state(void) {
 
 bool gw_handoff_restore_state(void) {
     const char *home = getenv("SLERMES_HOME");
-    if (!home) home = getenv("HERMES_HOME");
+    if (!home) home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return false;
 

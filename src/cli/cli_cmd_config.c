@@ -3,10 +3,10 @@
  * Self-contained command-category module.
  */
 
-#include "hermes_agent.h"
+#include "slermes_agent.h"
 #include "cli_cmd_config.h"
 #include "commands_shared.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 #include "cli.h"
 #include <ctype.h>
@@ -37,8 +37,8 @@ const cfg_category_t CFG_CATEGORIES[] = {
 };
 
 /* ── Backup ────────────────────────────────────────────────── */
-/* AG26: Port of Python hermes_cli/main.py:cmd_backup(). */
-/* PoP: cmd_backup @ hermes_cli/curator.py:_cmd_backup */
+/* AG26: Port of Python slermes_cli/main.py:cmd_backup(). */
+/* PoP: cmd_backup @ slermes_cli/curator.py:_cmd_backup */
 void cmd_backup(const char *args, agent_state_t *state) {
     (void)state;
     bool full = false;
@@ -47,10 +47,10 @@ void cmd_backup(const char *args, agent_state_t *state) {
         if (strcmp(args, "full") == 0) full = true;
     }
 
-    const char *home = state->hermes_home;
+    const char *home = state->slermes_home;
     if (!home || !home[0]) {
         home = getenv("SLERMES_HOME");
-        if (!home) home = getenv("HERMES_HOME");
+        if (!home) home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
     }
 
@@ -135,7 +135,7 @@ void cmd_backup(const char *args, agent_state_t *state) {
                 struct dirent *entry;
                 int count = 0;
                 while ((entry = readdir(d)) != NULL) {
-                    if (!hermes_dirent_is_file(sessions_src, entry->d_name)) continue;
+                    if (!slermes_dirent_is_file(sessions_src, entry->d_name)) continue;
                     char sf[1024], df[1024];
                     snprintf(sf, sizeof(sf), "%s/%s", sessions_src, entry->d_name);
                     snprintf(df, sizeof(df), "%s/%s", sessions_dst, entry->d_name);
@@ -171,7 +171,7 @@ void cmd_backup(const char *args, agent_state_t *state) {
                 struct dirent *entry;
                 int count = 0;
                 while ((entry = readdir(d)) != NULL) {
-                    if (!hermes_dirent_is_file(plugins_src, entry->d_name)) continue;
+                    if (!slermes_dirent_is_file(plugins_src, entry->d_name)) continue;
                     char sf[1024], df[1024];
                     snprintf(sf, sizeof(sf), "%s/%s", plugins_src, entry->d_name);
                     snprintf(df, sizeof(df), "%s/%s", plugins_dst, entry->d_name);
@@ -206,8 +206,8 @@ void cmd_backup(const char *args, agent_state_t *state) {
 /* /config: Full command with groups and set support */
 void cmd_config(const char *args, agent_state_t *state) {
     /* Load config to access full config struct */
-    hermes_config_t cfg;
-    if (!hermes_config_load(&cfg, state->hermes_home)) {
+    slermes_config_t cfg;
+    if (!slermes_config_load(&cfg, state->slermes_home)) {
         printf("Failed to load configuration.\n");
         return;
     }
@@ -215,7 +215,7 @@ void cmd_config(const char *args, agent_state_t *state) {
     if (!args || !args[0]) {
         /* Show summary */
         printf("Configuration (config_version: %d):\n",
-               cfg.config_version > 0 ? cfg.config_version : HERMES_CONFIG_VERSION);
+               cfg.config_version > 0 ? cfg.config_version : SLERMES_CONFIG_VERSION);
         printf("  model:          %s\n", cfg.provider_cfg.model);
         printf("  provider:       %s\n", cfg.provider_cfg.provider);
         printf("  base_url:       %s\n", cfg.provider_cfg.base_url);
@@ -235,7 +235,7 @@ void cmd_config(const char *args, agent_state_t *state) {
     /* Subcommands */
     if (strcmp(args, "validate") == 0 || strcmp(args, "-v") == 0) {
         config_validation_t result;
-        bool valid = hermes_config_validate(&cfg, &result);
+        bool valid = slermes_config_validate(&cfg, &result);
         if (valid) {
             printf("Configuration valid.\n");
         } else {
@@ -248,7 +248,7 @@ void cmd_config(const char *args, agent_state_t *state) {
 
     if (strcmp(args, "diff") == 0) {
         cfg_diff_t diff;
-        if (hermes_config_diff(&cfg, &diff)) {
+        if (slermes_config_diff(&cfg, &diff)) {
             printf("Differences from defaults (%d):\n", diff.count);
             for (int i = 0; i < diff.count; i++) {
                 const char *type_str;
@@ -270,17 +270,17 @@ void cmd_config(const char *args, agent_state_t *state) {
     }
 
     if (strcmp(args, "export") == 0) {
-        hermes_config_export(&cfg, NULL);
+        slermes_config_export(&cfg, NULL);
         return;
     }
 
     if (strcmp(args, "migrate") == 0) {
-        if (hermes_config_migrate(&cfg, state->hermes_home)) {
-            printf("Config migrated to v%d.\n", HERMES_CONFIG_VERSION);
+        if (slermes_config_migrate(&cfg, state->slermes_home)) {
+            printf("Config migrated to v%d.\n", SLERMES_CONFIG_VERSION);
             /* Reload from migrated file */
-            hermes_config_load(&cfg, state->hermes_home);
+            slermes_config_load(&cfg, state->slermes_home);
         } else {
-            printf("Config already at v%d. No migration needed.\n", HERMES_CONFIG_VERSION);
+            printf("Config already at v%d. No migration needed.\n", SLERMES_CONFIG_VERSION);
         }
         return;
     }
@@ -291,7 +291,7 @@ void cmd_config(const char *args, agent_state_t *state) {
     }
 
     if (strcmp(args, "schema") == 0) {
-        char *schema = hermes_config_schema();
+        char *schema = slermes_config_schema();
         if (schema) {
             printf("Config schema (JSON Schema draft-07):\n%s\n", schema);
             free(schema);
@@ -305,8 +305,8 @@ void cmd_config(const char *args, agent_state_t *state) {
         const char *profile_name = args + 8;
         if (strcmp(profile_name, "list") == 0) {
             /* List available profiles */
-            char profiles_dir[HERMES_PATH_MAX];
-            hermes_resolve_path("profiles", profiles_dir, sizeof(profiles_dir));
+            char profiles_dir[SLERMES_PATH_MAX];
+            slermes_resolve_path("profiles", profiles_dir, sizeof(profiles_dir));
             DIR *d = opendir(profiles_dir);
             if (!d) {
                 printf("No profiles directory found at %s\n", profiles_dir);
@@ -350,12 +350,12 @@ void cmd_config(const char *args, agent_state_t *state) {
                 return;
             }
 
-            char profiles_dir[HERMES_PATH_MAX];
-            hermes_resolve_path("profiles", profiles_dir, sizeof(profiles_dir));
+            char profiles_dir[SLERMES_PATH_MAX];
+            slermes_resolve_path("profiles", profiles_dir, sizeof(profiles_dir));
 
             /* Determine source profile */
             const char *src = from_name ? from_name : "default";
-            char src_path[HERMES_PATH_MAX];
+            char src_path[SLERMES_PATH_MAX];
             snprintf(src_path, sizeof(src_path), "%s/%s.yaml", profiles_dir, src);
 
             /* Check source exists */
@@ -366,7 +366,7 @@ void cmd_config(const char *args, agent_state_t *state) {
             }
 
             /* Check target doesn't already exist */
-            char dst_path[HERMES_PATH_MAX];
+            char dst_path[SLERMES_PATH_MAX];
             snprintf(dst_path, sizeof(dst_path), "%s/%s.yaml", profiles_dir, clone_name);
             if (stat(dst_path, &st) == 0) {
                 printf("Profile '%s' already exists. Delete it first or use a different name.\n", clone_name);
@@ -403,9 +403,9 @@ void cmd_config(const char *args, agent_state_t *state) {
                 printf("Usage: /config profile delete <name>\n");
                 return;
             }
-            char profiles_dir[HERMES_PATH_MAX];
-            hermes_resolve_path("profiles", profiles_dir, sizeof(profiles_dir));
-            char del_path[HERMES_PATH_MAX];
+            char profiles_dir[SLERMES_PATH_MAX];
+            slermes_resolve_path("profiles", profiles_dir, sizeof(profiles_dir));
+            char del_path[SLERMES_PATH_MAX];
             snprintf(del_path, sizeof(del_path), "%s/%s.yaml", profiles_dir, del_name);
 
             struct stat st;
@@ -422,12 +422,12 @@ void cmd_config(const char *args, agent_state_t *state) {
         }
 
         /* Load named profile */
-        hermes_config_t pcfg;
-        if (!hermes_config_load_profile(&pcfg, profile_name, state->hermes_home)) {
+        slermes_config_t pcfg;
+        if (!slermes_config_load_profile(&pcfg, profile_name, state->slermes_home)) {
             printf("Profile '%s' not found. Use /config profile list to see available profiles.\n", profile_name);
             return;
         }
-        hermes_set_profile(profile_name);
+        slermes_set_profile(profile_name);
         printf("Profile '%s' activated (takes effect on next run).\n", profile_name);
         return;
     }
@@ -668,13 +668,13 @@ void cmd_reasoning(const char *args, agent_state_t *state) {
     printf("Reasoning effort set to: %s\n", value);
 }
 
-/* /setup: Interactive setup wizard — port of Python hermes_cli/setup.py */
+/* /setup: Interactive setup wizard — port of Python slermes_cli/setup.py */
 /* Usage: /setup [model|tts|terminal|gateway|tools|agent] [--quick] [--non-interactive] [--reset] [--reconfigure] [--portal] */
 void cmd_setup(const char *args, agent_state_t *state) {
-    const char *home = state->hermes_home;
+    const char *home = state->slermes_home;
     if (!home || !home[0]) {
         home = getenv("SLERMES_HOME");
-        if (!home) home = getenv("HERMES_HOME");
+        if (!home) home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
     }
 
@@ -715,7 +715,7 @@ void cmd_setup(const char *args, agent_state_t *state) {
 
         /* Handle --portal: one-shot Nous Portal setup */
             if (portal_mode) {
-                hermes_config_setup_portal();
+                slermes_config_setup_portal();
                 return;
             }
 
@@ -741,30 +741,30 @@ void cmd_setup(const char *args, agent_state_t *state) {
 
     /* Handle section-specific setup */
     if (section[0]) {
-        hermes_config_setup_section(home, section);
+        slermes_config_setup_section(home, section);
         return;
     }
 
     /* Handle non-interactive: generate config from env vars */
     if (non_interactive) {
-        hermes_config_setup_noninteractive(home);
+        slermes_config_setup_noninteractive(home);
         return;
     }
 
     /* Handle --quick: only prompt for missing/unset items */
     if (quick_mode) {
-        hermes_config_setup_quick(home);
+        slermes_config_setup_quick(home);
         return;
     }
 
     /* Handle --reconfigure: show current values as defaults */
     if (reconfigure) {
-        hermes_config_setup_interactive(home);
+        slermes_config_setup_interactive(home);
         return;
     }
 
     /* Default: full interactive wizard */
-    hermes_config_setup_interactive(home);
+    slermes_config_setup_interactive(home);
 }
 
 void cmd_topic(const char *args, agent_state_t *state) {
@@ -794,15 +794,15 @@ void cmd_topic(const char *args, agent_state_t *state) {
 }
 
 /* ── Uninstall ───────────────────────────────────────────────── */
-/* AG26: Port of Python hermes_cli/uninstall.py:uninstall().
- * AG26: Port of Python hermes_cli/main.py:cmd_uninstall().
+/* AG26: Port of Python slermes_cli/uninstall.py:uninstall().
+ * AG26: Port of Python slermes_cli/main.py:cmd_uninstall().
  */
 void cmd_uninstall(const char *args, agent_state_t *state) {
     (void)args;
-    const char *home = state->hermes_home;
+    const char *home = state->slermes_home;
     if (!home || !home[0]) {
         home = getenv("SLERMES_HOME");
-        if (!home) home = getenv("HERMES_HOME");
+        if (!home) home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
     }
 
@@ -863,7 +863,7 @@ void cmd_uninstall(const char *args, agent_state_t *state) {
 
     printf("\n=== Uninstall complete ===\n");
     printf("  Skills, plugins, and sessions preserved in %s/\n", home);
-    printf("  To fully remove all data: rm -rf %s/.hermes\n", home);
+    printf("  To fully remove all data: rm -rf %s/.slermes\n", home);
 }
 
 void cmd_voice(const char *args, agent_state_t *state) {
@@ -882,21 +882,21 @@ void cmd_voice(const char *args, agent_state_t *state) {
 
     if (strcmp(sub, "status") == 0 || strcmp(sub, "st") == 0) {
         printf("Voice mode: %s\n", g_voice_mode ? "ENABLED" : "DISABLED");
-        hermes_config_t cfg;
+        slermes_config_t cfg;
         char home_dir[1024];
         memset(home_dir, 0, sizeof(home_dir));
-        if (state->hermes_home[0]) {
-            snprintf(home_dir, sizeof(home_dir), "%s", state->hermes_home);
+        if (state->slermes_home[0]) {
+            snprintf(home_dir, sizeof(home_dir), "%s", state->slermes_home);
         } else {
             const char *home_env = getenv("SLERMES_HOME");
             if (!home_env) home_env = getenv("HOME");
             if (home_env) {
                 snprintf(home_dir, sizeof(home_dir), "%s/.slermes", home_env);
                 if (access(home_dir, F_OK) != 0)
-                    snprintf(home_dir, sizeof(home_dir), "%s/.hermes", home_env);
+                    snprintf(home_dir, sizeof(home_dir), "%s/.slermes", home_env);
             }
         }
-        if (home_dir[0] && access(home_dir, F_OK) == 0 && hermes_config_load(&cfg, home_dir)) {
+        if (home_dir[0] && access(home_dir, F_OK) == 0 && slermes_config_load(&cfg, home_dir)) {
             printf("\nVoice config:\n");
             show_cfg_val("record_key", "str", cfg.voice.record_key);
             char key_buf[64] = "Ctrl+B"; /* Default display */
@@ -936,21 +936,21 @@ void cmd_voice(const char *args, agent_state_t *state) {
         return;
     }
     if (strcmp(sub, "config") == 0) {
-        hermes_config_t cfg;
+        slermes_config_t cfg;
         char home_dir[1024];
         memset(home_dir, 0, sizeof(home_dir));
-        if (state->hermes_home[0]) {
-            snprintf(home_dir, sizeof(home_dir), "%s", state->hermes_home);
+        if (state->slermes_home[0]) {
+            snprintf(home_dir, sizeof(home_dir), "%s", state->slermes_home);
         } else {
             const char *home_env = getenv("SLERMES_HOME");
             if (!home_env) home_env = getenv("HOME");
             if (home_env) {
                 snprintf(home_dir, sizeof(home_dir), "%s/.slermes", home_env);
                 if (access(home_dir, F_OK) != 0)
-                    snprintf(home_dir, sizeof(home_dir), "%s/.hermes", home_env);
+                    snprintf(home_dir, sizeof(home_dir), "%s/.slermes", home_env);
             }
         }
-        if (home_dir[0] && access(home_dir, F_OK) == 0 && hermes_config_load(&cfg, home_dir)) {
+        if (home_dir[0] && access(home_dir, F_OK) == 0 && slermes_config_load(&cfg, home_dir)) {
             show_section_voice(&cfg);
         } else {
             printf("Error: Could not load config\n");
@@ -966,25 +966,25 @@ void cmd_voice(const char *args, agent_state_t *state) {
             printf("  Format: ctrl+<key> or alt+<key>\n");
             return;
         }
-        hermes_config_t cfg;
+        slermes_config_t cfg;
         char home_dir[1024];
         memset(home_dir, 0, sizeof(home_dir));
-        if (state->hermes_home[0]) {
-            snprintf(home_dir, sizeof(home_dir), "%s", state->hermes_home);
+        if (state->slermes_home[0]) {
+            snprintf(home_dir, sizeof(home_dir), "%s", state->slermes_home);
         } else {
             const char *home_env = getenv("SLERMES_HOME");
             if (!home_env) home_env = getenv("HOME");
             if (home_env) {
                 snprintf(home_dir, sizeof(home_dir), "%s/.slermes", home_env);
                 if (access(home_dir, F_OK) != 0)
-                    snprintf(home_dir, sizeof(home_dir), "%s/.hermes", home_env);
+                    snprintf(home_dir, sizeof(home_dir), "%s/.slermes", home_env);
             }
         }
         if (!home_dir[0] || access(home_dir, F_OK) != 0) {
             printf("Error: Cannot determine Slermes home\n");
             return;
         }
-        if (hermes_config_load(&cfg, home_dir)) {
+        if (slermes_config_load(&cfg, home_dir)) {
             printf("To set voice record key to '%s':\n", binding);
             printf("  Edit ~/.slermes/config.yaml:\n");
             printf("    voice:\n");
@@ -1008,7 +1008,7 @@ void cmd_yolo(const char *args, agent_state_t *state) {
 }
 
 /* Set a config key: parse key=value, validate, print new value */
-bool config_set_key(hermes_config_t *cfg, const char *args) {
+bool config_set_key(slermes_config_t *cfg, const char *args) {
     /* Find '=' or space delimiter */
     const char *eq = strchr(args, '=');
     if (!eq) {
@@ -1113,7 +1113,7 @@ bool config_set_key(hermes_config_t *cfg, const char *args) {
     cfg->verbose = cfg->agent.verbose_level;
 
     /* Write updated config back */
-    if (hermes_config_export(cfg, cfg->config_path)) {
+    if (slermes_config_export(cfg, cfg->config_path)) {
         printf("Set %s = %s (written to %s)\n", key, val, cfg->config_path);
     } else {
         printf("Set %s = %s (in-memory only, write failed)\n", key, val);
@@ -1131,7 +1131,7 @@ void list_config_groups(void) {
 }
 
 /* Dispatch show_section by name */
-bool show_config_section(const hermes_config_t *cfg, const char *section) {
+bool show_config_section(const slermes_config_t *cfg, const char *section) {
     if (strcmp(section, "model") == 0 || strcmp(section, "provider") == 0)
         { show_section_model(cfg); return true; }
     if (strcmp(section, "display") == 0)
@@ -1171,7 +1171,7 @@ bool show_config_section(const hermes_config_t *cfg, const char *section) {
     return false;
 }
 
-void show_section_agent(const hermes_config_t *cfg) {
+void show_section_agent(const slermes_config_t *cfg) {
     printf("agent:  Iterations, verbosity, system prompt\n");
     show_cfg_val_int("max_turns", cfg->agent.max_iterations);
     show_cfg_val_int("max_tool_calls_round", cfg->agent.max_tool_calls_round);
@@ -1187,7 +1187,7 @@ void show_section_agent(const hermes_config_t *cfg) {
     show_cfg_val_bool("quiet", cfg->agent.quiet_mode);
 }
 
-void show_section_auxiliary(const hermes_config_t *cfg) {
+void show_section_auxiliary(const slermes_config_t *cfg) {
     printf("auxiliary:  Auxiliary LLM routing\n");
     #define SH_AUX_TASK(task, nm) do {         printf("  " nm ":\n");         show_cfg_val("provider", "str", cfg->auxiliary.task.provider);         show_cfg_val("model", "str", cfg->auxiliary.task.model);         show_cfg_val("base_url", "str", cfg->auxiliary.task.base_url);         show_cfg_val_int("timeout", cfg->auxiliary.task.timeout);     } while(0)
     SH_AUX_TASK(vision, "vision");
@@ -1205,7 +1205,7 @@ void show_section_auxiliary(const hermes_config_t *cfg) {
     #undef SH_AUX_TASK
 }
 
-void show_section_browser(const hermes_config_t *cfg) {
+void show_section_browser(const slermes_config_t *cfg) {
     printf("browser:  CDP engine, viewport, timeout\n");
     show_cfg_val("cdp_url", "str", cfg->browser_cfg.cdp_url);
     show_cfg_val("engine", "str", cfg->browser_cfg.browser_type);
@@ -1216,7 +1216,7 @@ void show_section_browser(const hermes_config_t *cfg) {
     show_cfg_val_int("command_timeout", cfg->browser_cfg.timeout);
 }
 
-void show_section_compression(const hermes_config_t *cfg) {
+void show_section_compression(const slermes_config_t *cfg) {
     printf("compression:  Strategy, threshold, min messages\n");
     show_cfg_val("model", "str", cfg->compression.model);
     show_cfg_val("strategy", "str", cfg->compression.strategy);
@@ -1229,7 +1229,7 @@ void show_section_compression(const hermes_config_t *cfg) {
     show_cfg_val_bool("abort_on_summary_failure", cfg->compression.abort_on_summary_failure);
 }
 
-void show_section_cron(const hermes_config_t *cfg) {
+void show_section_cron(const slermes_config_t *cfg) {
     printf("cron:  Scheduler directory, job limits, retention\n");
     show_cfg_val("dir", "str", cfg->cron.dir);
     show_cfg_val_int("max_concurrent_jobs", cfg->cron.max_concurrent_jobs);
@@ -1239,7 +1239,7 @@ void show_section_cron(const hermes_config_t *cfg) {
 }
 
 /* PoP: show_section_delegation @ agent/memory_manager.py:on_delegation */
-void show_section_delegation(const hermes_config_t *cfg) {
+void show_section_delegation(const slermes_config_t *cfg) {
     printf("delegation:  Subagent spawning and child config\n");
     show_cfg_val_int("max_concurrent_children", cfg->delegation.max_concurrent_children);
     show_cfg_val_int("max_spawn_depth", cfg->delegation.max_spawn_depth);
@@ -1249,7 +1249,7 @@ void show_section_delegation(const hermes_config_t *cfg) {
     show_cfg_val("child_provider", "str", cfg->delegation.child_provider);
 }
 
-void show_section_display(const hermes_config_t *cfg) {
+void show_section_display(const slermes_config_t *cfg) {
     printf("display:  UI theme, skin, streaming, language\n");
     show_cfg_val("skin", "str", cfg->display.skin);
     show_cfg_val("banner", "str", cfg->display.banner);
@@ -1266,7 +1266,7 @@ void show_section_display(const hermes_config_t *cfg) {
     show_cfg_val_bool("statusbar", cfg->display.statusbar);
 }
 
-void show_section_mcp(const hermes_config_t *cfg) {
+void show_section_mcp(const slermes_config_t *cfg) {
     printf("mcp:  Server timeout, auth, max tools\n");
     show_cfg_val_int("timeout", cfg->mcp.timeout);
     show_cfg_val_int("max_tools", cfg->mcp.max_tools);
@@ -1274,7 +1274,7 @@ void show_section_mcp(const hermes_config_t *cfg) {
 }
 
 /* Show all keys in a config group */
-void show_section_model(const hermes_config_t *cfg) {
+void show_section_model(const slermes_config_t *cfg) {
     printf("model:  Provider, model, API connection\n");
     show_cfg_val("default", "str", cfg->provider_cfg.model);
     show_cfg_val("provider", "str", cfg->provider_cfg.provider);
@@ -1290,7 +1290,7 @@ void show_section_model(const hermes_config_t *cfg) {
     show_cfg_val_float("top_p", cfg->provider_cfg.top_p);
 }
 
-void show_section_notification(const hermes_config_t *cfg) {
+void show_section_notification(const slermes_config_t *cfg) {
     printf("notification:  Provider, event triggers\n");
     show_cfg_val("provider", "str", cfg->notification.provider);
     show_cfg_val("sound", "str", cfg->notification.sound);
@@ -1299,13 +1299,13 @@ void show_section_notification(const hermes_config_t *cfg) {
     show_cfg_val_bool("on_approval", cfg->notification.on_approval);
 }
 
-void show_section_plugin(const hermes_config_t *cfg) {
+void show_section_plugin(const slermes_config_t *cfg) {
     printf("plugin:  Directories, enabled plugins\n");
     show_cfg_val("dirs", "str", cfg->plugin.dirs);
     show_cfg_val("enabled", "str", cfg->plugin.enabled);
 }
 
-void show_section_security(const hermes_config_t *cfg) {
+void show_section_security(const slermes_config_t *cfg) {
     printf("security:  Tirith, URL safety, redaction\n");
     show_cfg_val("tirith_path", "str", cfg->security.tirith_path);
     show_cfg_val("redact_patterns", "str", cfg->security.redact_patterns);
@@ -1315,7 +1315,7 @@ void show_section_security(const hermes_config_t *cfg) {
     show_cfg_val_bool("website_blocklist_enabled", cfg->security.website_blocklist_enabled);
 }
 
-void show_section_sessions(const hermes_config_t *cfg) {
+void show_section_sessions(const slermes_config_t *cfg) {
     printf("sessions:  DB path, retention, auto-save\n");
     show_cfg_val("db_path", "str", cfg->session.db_path);
     show_cfg_val_int("retention_days", cfg->session.retention_days);
@@ -1324,8 +1324,8 @@ void show_section_sessions(const hermes_config_t *cfg) {
     show_cfg_val_bool("store_trajectories", cfg->session.store_trajectories);
 }
 
-/* PoP: show_section_stt @ hermes_cli/nous_subscription.py:stt */
-void show_section_stt(const hermes_config_t *cfg) {
+/* PoP: show_section_stt @ slermes_cli/nous_subscription.py:stt */
+void show_section_stt(const slermes_config_t *cfg) {
     printf("stt:  Speech-to-text configuration\n");
     show_cfg_val_bool("enabled", cfg->stt.enabled);
     show_cfg_val("provider", "str", cfg->stt.provider);
@@ -1335,7 +1335,7 @@ void show_section_stt(const hermes_config_t *cfg) {
     show_cfg_val("mistral.model", "str", cfg->stt.mistral_model);
 }
 
-void show_section_tools(const hermes_config_t *cfg) {
+void show_section_tools(const slermes_config_t *cfg) {
     printf("tools:  Terminal, approvals, vision, tool output\n");
     show_cfg_val("approval_mode", "str", cfg->tools.approval_mode);
     show_cfg_val_int("approval_timeout", cfg->tools.approval_timeout);
@@ -1353,7 +1353,7 @@ void show_section_tools(const hermes_config_t *cfg) {
     show_cfg_val_bool("local_process_cleanup", cfg->tools.local_process_cleanup);
 }
 
-void show_section_tts(const hermes_config_t *cfg) {
+void show_section_tts(const slermes_config_t *cfg) {
     printf("tts:  Text-to-speech configuration\n");
     show_cfg_val("provider", "str", cfg->tts.provider);
     show_cfg_val("edge.voice", "str", cfg->tts.edge_voice);
@@ -1375,7 +1375,7 @@ void show_section_tts(const hermes_config_t *cfg) {
 }
 
 
-void show_section_voice(const hermes_config_t *cfg) {
+void show_section_voice(const slermes_config_t *cfg) {
     printf("voice:  Voice input recording settings\n");
     show_cfg_val("record_key", "str", cfg->voice.record_key);
     show_cfg_val_int("max_recording_seconds", cfg->voice.max_recording_seconds);
@@ -1385,7 +1385,7 @@ void show_section_voice(const hermes_config_t *cfg) {
     show_cfg_val_float("silence_duration", cfg->voice.silence_duration);
 }
 
-void show_section_memory(const hermes_config_t *cfg) {
+void show_section_memory(const slermes_config_t *cfg) {
     printf("memory:  Provider, char limits, TTL\n");
     show_cfg_val("provider", "str", cfg->memory.provider);
     show_cfg_val_int("char_limit", cfg->memory.char_limit);

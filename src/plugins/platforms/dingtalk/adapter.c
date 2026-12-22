@@ -536,7 +536,7 @@ json_t *w29_adapter_91f75f_webhook_payload(const json_t *content) {
     out = json_object();
     body = json_object();
     json_set(out, "msgtype", json_string("markdown"));
-    json_set(body, "title", json_string("Hermes"));
+    json_set(body, "title", json_string("Slermes"));
     json_set(body, "text", json_string(md));
     json_set(out, "markdown", body);
     free(md);

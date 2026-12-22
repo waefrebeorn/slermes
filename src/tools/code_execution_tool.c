@@ -12,7 +12,7 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <regex.h>
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
@@ -69,7 +69,7 @@ char *cet_sandbox_failure_hint(const char *stderr_text, const char *enabled_tool
 {
     if (!stderr_text || !*stderr_text) return NULL;
     char window[4001];
-    hermes_strlcpy(window, stderr_text, 4000);
+    slermes_strlcpy(window, stderr_text, 4000);
     window[4000] = '\0';
 
     static const char *ALLOWED[] = {
@@ -79,7 +79,7 @@ char *cet_sandbox_failure_hint(const char *stderr_text, const char *enabled_tool
     regex_t re;
     regmatch_t pm[2];
 
-    if (regcomp(&re, "cannot import name '([A-Za-z0-9_]+)' from 'hermes_tools'", REG_EXTENDED) == 0) {
+    if (regcomp(&re, "cannot import name '([A-Za-z0-9_]+)' from 'slermes_tools'", REG_EXTENDED) == 0) {
         if (regexec(&re, window, 2, pm, 0) == 0 && pm[1].rm_so != -1) {
             int s = pm[1].rm_so, e = pm[1].rm_eo;
             char missing[128]; int n = e - s;

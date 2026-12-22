@@ -10,7 +10,7 @@
 #ifndef NOC_W20_TELEGRAMOV_43149B_H
 #define NOC_W20_TELEGRAMOV_43149B_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct {
     const json_t *adapter;       /* {"name": str, "thread_id": str|null} */

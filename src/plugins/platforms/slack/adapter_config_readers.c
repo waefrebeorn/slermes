@@ -1,5 +1,5 @@
 /*
- * adapter_config_readers.c — C port of upstream Hermes
+ * adapter_config_readers.c — C port of upstream Slermes
  * plugins/platforms/slack/adapter_config_readers.py.
  * PoP: slackcfg_flag_getter_name @ plugins/platforms/slack/adapter_config_readers.py:_extra_or_env_flag_getter
  * PoP: slackcfg_flag_getter_call @ plugins/platforms/slack/adapter_config_readers.py:_extra_or_env_flag_getter

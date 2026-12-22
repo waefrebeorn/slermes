@@ -10,7 +10,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _DEFAULT_SOURCE
 #include "memory_status.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "lifecycle_ledger.h"
 
 #include <stdio.h>
@@ -164,17 +164,17 @@ const char *classify_pressure(const json_t *available_kib, const json_t *total_k
     return "ok";
 }
 
-/* Process HERMES_HOME fallback (mirrors _process_hermes_home). */
+/* Process SLERMES_HOME fallback (mirrors _process_slermes_home). */
 static char *mem_status_home(const char *home)
 {
     if (home && *home)
         return strdup(home);
-    const char *hh = getenv("HERMES_HOME");
+    const char *hh = getenv("SLERMES_HOME");
     if (hh && *hh)
         return strdup(hh);
     const char *h = getenv("HOME");
     char buf[4096];
-    snprintf(buf, sizeof(buf), "%s/.hermes", (h && *h) ? h : ".");
+    snprintf(buf, sizeof(buf), "%s/.slermes", (h && *h) ? h : ".");
     return strdup(buf);
 }
 

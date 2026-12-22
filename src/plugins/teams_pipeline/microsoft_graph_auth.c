@@ -2,8 +2,8 @@
  * port_tools_microsoft_graph_auth.c — C port of tools/microsoft_graph_auth.py
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,18 +20,18 @@ static char  *_msgraph_cached_token = NULL;
 void cli_tools_microsoft_graph_auth_clear_cache(void) {
     free(_msgraph_cached_token);
     _msgraph_cached_token = NULL;
-    hermes_log(LOG_DEBUG, "graph_auth", "clear_cache: cached token dropped");
+    slermes_log(LOG_DEBUG, "graph_auth", "clear_cache: cached token dropped");
 }
 
 /* PoP: cli_tools_microsoft_graph_auth_token_url @ plugins/teams_pipeline/graph_auth.py:token_url */
 int cli_tools_microsoft_graph_auth_token_url(const char *tenant_id, const char *authority, char *buf, size_t bufsize) {
     if (!tenant_id || !buf || bufsize == 0) {
-        hermes_log(LOG_WARNING, "graph_auth", "token_url: invalid args");
+        slermes_log(LOG_WARNING, "graph_auth", "token_url: invalid args");
         return -1;
     }
     if (!authority) authority = "https://login.microsoftonline.com";
     snprintf(buf, bufsize, "%s/%s/oauth2/v2.0/token", authority, tenant_id);
-    hermes_log(LOG_DEBUG, "graph_auth", "token_url: %s", buf);
+    slermes_log(LOG_DEBUG, "graph_auth", "token_url: %s", buf);
     return 0;
 }
 
@@ -42,7 +42,7 @@ int cli_tools_microsoft_graph_auth_from_env(char *tenant_buf, size_t tenant_size
     const char *client = getenv("MSGRAPH_CLIENT_ID");
     const char *secret = getenv("MSGRAPH_CLIENT_SECRET");
     if (!tenant || !client || !secret) {
-        hermes_log(LOG_WARNING, "graph_auth", "from_env: missing env vars");
+        slermes_log(LOG_WARNING, "graph_auth", "from_env: missing env vars");
         return -1;
     }
     strncpy(tenant_buf, tenant, tenant_size - 1);
@@ -51,7 +51,7 @@ int cli_tools_microsoft_graph_auth_from_env(char *tenant_buf, size_t tenant_size
     client_buf[client_size - 1] = '\0';
     strncpy(secret_buf, secret, secret_size - 1);
     secret_buf[secret_size - 1] = '\0';
-    hermes_log(LOG_DEBUG, "graph_auth", "from_env: tenant=%s client=%s", tenant_buf, client_buf);
+    slermes_log(LOG_DEBUG, "graph_auth", "from_env: tenant=%s client=%s", tenant_buf, client_buf);
     return 0;
 }
 
@@ -59,7 +59,7 @@ int cli_tools_microsoft_graph_auth_from_env(char *tenant_buf, size_t tenant_size
 int cli_tools_microsoft_graph_auth_is_expired(time_t expires_at, int skew_seconds) {
     time_t now = time(NULL);
     int expired = (expires_at <= now + skew_seconds);
-    hermes_log(LOG_DEBUG, "graph_auth", "is_expired: expires=%ld now=%ld skew=%d -> %d",
+    slermes_log(LOG_DEBUG, "graph_auth", "is_expired: expires=%ld now=%ld skew=%d -> %d",
                (long)expires_at, (long)now, skew_seconds, expired);
     return expired;
 }
@@ -69,7 +69,7 @@ int cli_tools_microsoft_graph_auth_expires_in_seconds(time_t expires_at) {
     time_t now = time(NULL);
     int remaining = (int)difftime(expires_at, now);
     if (remaining < 0) remaining = 0;
-    hermes_log(LOG_DEBUG, "graph_auth", "expires_in_seconds: %d", remaining);
+    slermes_log(LOG_DEBUG, "graph_auth", "expires_in_seconds: %d", remaining);
     return remaining;
 }
 
@@ -84,17 +84,17 @@ int cli_tools_microsoft_graph_auth_inspect_token_health(char *buf, size_t bufsiz
              tenant && client ? "true" : "false",
              tenant ? tenant : "",
              client ? client : "");
-    hermes_log(LOG_DEBUG, "graph_auth", "inspect_token_health: %s", buf);
+    slermes_log(LOG_DEBUG, "graph_auth", "inspect_token_health: %s", buf);
     return 0;
 }
 
 /* PoP: cli_tools_microsoft_graph_auth_get_access_token @ plugins/teams_pipeline/graph_auth.py:get_access_token */
 int cli_tools_microsoft_graph_auth_get_access_token(const char *tenant_id, const char *client_id, const char *client_secret, char *buf, size_t bufsize) {
     if (!tenant_id || !client_id || !client_secret || !buf || bufsize == 0) {
-        hermes_log(LOG_WARNING, "graph_auth", "get_access_token: invalid args");
+        slermes_log(LOG_WARNING, "graph_auth", "get_access_token: invalid args");
         return -1;
     }
-    hermes_log(LOG_DEBUG, "graph_auth", "get_access_token: tenant=%s client=%s (HTTP fetch not available in C)", tenant_id, client_id);
+    slermes_log(LOG_DEBUG, "graph_auth", "get_access_token: tenant=%s client=%s (HTTP fetch not available in C)", tenant_id, client_id);
     buf[0] = '\0';
     return -1;
 }
@@ -102,10 +102,10 @@ int cli_tools_microsoft_graph_auth_get_access_token(const char *tenant_id, const
 /* PoP: cli_tools_microsoft_graph_auth__fetch_access_token @ plugins/teams_pipeline/graph_auth.py:_fetch_access_token */
 int cli_tools_microsoft_graph_auth__fetch_access_token(const char *token_url, const char *client_id, const char *client_secret, char *buf, size_t bufsize) {
     if (!token_url || !client_id || !client_secret || !buf || bufsize == 0) {
-        hermes_log(LOG_WARNING, "graph_auth", "_fetch_access_token: invalid args");
+        slermes_log(LOG_WARNING, "graph_auth", "_fetch_access_token: invalid args");
         return -1;
     }
-    hermes_log(LOG_DEBUG, "graph_auth", "_fetch_access_token: url=%s (HTTP fetch not available in C)", token_url);
+    slermes_log(LOG_DEBUG, "graph_auth", "_fetch_access_token: url=%s (HTTP fetch not available in C)", token_url);
     buf[0] = '\0';
     return -1;
 }
@@ -126,7 +126,7 @@ int cli_tools_microsoft_graph_auth__extract_error_detail(const char *response_bo
                 buf[j++] = *p++;
             }
             buf[j] = '\0';
-            hermes_log(LOG_DEBUG, "graph_auth", "_extract_error_detail: %s", buf);
+            slermes_log(LOG_DEBUG, "graph_auth", "_extract_error_detail: %s", buf);
             return 0;
         }
     }

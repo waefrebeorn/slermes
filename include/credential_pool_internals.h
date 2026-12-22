@@ -23,7 +23,7 @@ extern bool credential_pool_prune_env_sources_enabled;
 void credential_pool_set_prune_env_sources(bool enable);
 bool credential_pool_get_prune_env_sources(void);
 
-/* Resolve the auth.json path under HERMES_HOME (falls back to $HOME).
+/* Resolve the auth.json path under SLERMES_HOME (falls back to $HOME).
  * Defined in credential_pool_engine.c; used by persistence + sync modules.
  * Caller must free() the returned string. */
 char *cp_auth_json_path(void);

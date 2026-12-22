@@ -11,7 +11,7 @@
 #ifndef SLERMES_BROWSER_EXTENSION_ROUTER_H
 #define SLERMES_BROWSER_EXTENSION_ROUTER_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stddef.h>
 
 #ifdef __cplusplus

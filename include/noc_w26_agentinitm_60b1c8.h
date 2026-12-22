@@ -13,7 +13,7 @@
 #define NOC_W26_AGENTINITM_60B1C8_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -23,7 +23,7 @@ extern "C" {
 #define W26_AGENTINITM_60B1C8_IDENT_PARAMS 8
 
 /* _memory_provider_init_kwargs(agent, platform), with the agent seam as state:
- * {session_id, platform, hermes_home, memory_agent_context, parent_session_id,
+ * {session_id, platform, slermes_home, memory_agent_context, parent_session_id,
  *  have_db, row, count, has_assistant, session_title, session_title_source,
  *  session_cwd, identities{...}, profile_set, profile}.  Callbacks are emitted
  *  as {"__callable__": "<name>"} -- the agent's sinks, not values. */

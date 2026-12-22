@@ -5,8 +5,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── tools/cronjob_tools.py: 12 missing functions ── */
 
@@ -14,7 +14,7 @@
 int validate_bot_chat_deliver(void) { return 1; }
 
 /* ── rest_revive2 shared revival infrastructure ─────────────────────────────
- * Faithful C11 ports of the cronjob_tools / job_args / hermes_cli.cron gap
+ * Faithful C11 ports of the cronjob_tools / job_args / slermes_cli.cron gap
  * stubs. Each port keeps its PoP tag and takes (io, in): io is the seam
  * channel (installed per call by tests/t_port_rest_revive2.c), in is the
  * borrowed argument object. Seam results are NEW json_t (caller frees);
@@ -101,10 +101,10 @@ int validate_bot_chat_deliver(void) { return 1; }
 #define R2_L_FR_NOTE "This job targets a relay-fronted platform; it was dispatched to the running gateway, whose live relay adapter owns that delivery."
 #define R2_L_GW_SUBJ_PLUR "these jobs are saved"
 #define R2_L_GW_SUBJ_SING "this job is saved"
-#define R2_L_GW_WARN_PRE "The Hermes gateway is not running \xe2\x80\x94 "
-#define R2_L_GW_WARN_SUF " but will NOT fire until the gateway is started (hermes gateway install / hermes gateway start). Tell the user the task is scheduled but not active yet."
+#define R2_L_GW_WARN_PRE "The Slermes gateway is not running \xe2\x80\x94 "
+#define R2_L_GW_WARN_SUF " but will NOT fire until the gateway is started (slermes gateway install / slermes gateway start). Tell the user the task is scheduled but not active yet."
 #define R2_L_HINT_ID_DEFAULT "<id>"
-#define R2_L_HINT_PRE "Check the target with `hermes cron status` or change it with `hermes cron edit "
+#define R2_L_HINT_PRE "Check the target with `slermes cron status` or change it with `slermes cron edit "
 #define R2_L_HINT_SUF " --deliver <target>`."
 #define R2_L_KIND_CATCHUP "catch-up after missed fire"
 #define R2_L_KIND_LATE "late"
@@ -114,7 +114,7 @@ int validate_bot_chat_deliver(void) { return 1; }
 #define R2_L_LOG_RUN_FMT "Failed to execute cron job %s immediately: %s"
 #define R2_L_MF_AT_DEFAULT "?"
 #define R2_L_MF_MID1 ": "
-#define R2_L_MF_MID2 ". The messaging gateway was unreachable. Run `hermes gateway restart`, then `hermes cron run "
+#define R2_L_MF_MID2 ". The messaging gateway was unreachable. Run `slermes gateway restart`, then `slermes cron run "
 #define R2_L_MF_PRE "missed scheduled fire at "
 #define R2_L_MF_SUF "` to run it now."
 #define R2_L_MN_DELIVERED " (output was delivered there by the job itself)"
@@ -1045,12 +1045,12 @@ json_t *gateway_liveness_notice(cj_io_t *io, json_t *in) {
 }
 
 /* _creator_target() closure of _resolve_cron_context_deliver: reads the
- * HERMES_CRON_AUTO_DELIVER_* env seams in live order. Returns malloc'd str;
+ * SLERMES_CRON_AUTO_DELIVER_* env seams in live order. Returns malloc'd str;
  * on a seam raise *err carries the spec (caller propagates — no try live). */
 static char *cj_creator_target(cj_io_t *io, json_t **err) {
     *err = NULL;
     json_t *a = json_object();
-    json_set_hdr(a, "name", "HERMES_CRON_AUTO_DELIVER_PLATFORM");
+    json_set_hdr(a, "name", "SLERMES_CRON_AUTO_DELIVER_PLATFORM");
     json_set_hdr(a, "default", "");
     json_t *rp = cj_seam(io, "get_session_env", a);
     if (r2_raise_kind(rp)) { *err = rp; return NULL; }
@@ -1066,7 +1066,7 @@ static char *cj_creator_target(cj_io_t *io, json_t **err) {
     json_free(rp);
 
     a = json_object();
-    json_set_hdr(a, "name", "HERMES_CRON_AUTO_DELIVER_CHAT_ID");
+    json_set_hdr(a, "name", "SLERMES_CRON_AUTO_DELIVER_CHAT_ID");
     json_set_hdr(a, "default", "");
     json_t *rc = cj_seam(io, "get_session_env", a);
     if (r2_raise_kind(rc)) { *err = rc; free(platform); return NULL; }
@@ -1086,7 +1086,7 @@ static char *cj_creator_target(cj_io_t *io, json_t **err) {
         return strdup("local");
     }
     a = json_object();
-    json_set_hdr(a, "name", "HERMES_CRON_AUTO_DELIVER_THREAD_ID");
+    json_set_hdr(a, "name", "SLERMES_CRON_AUTO_DELIVER_THREAD_ID");
     json_set_hdr(a, "default", "");
     json_t *rt = cj_seam(io, "get_session_env", a);
     if (r2_raise_kind(rt)) { *err = rt; free(platform); free(chat); return NULL; }
@@ -1113,7 +1113,7 @@ static char *cj_creator_target(cj_io_t *io, json_t **err) {
 json_t *resolve_cron_context_deliver(cj_io_t *io, json_t *in) {
     json_t *deliver = json_obj_get(in, "deliver");
     json_t *a = json_object();
-    json_set_hdr(a, "name", "HERMES_CRON_SESSION");
+    json_set_hdr(a, "name", "SLERMES_CRON_SESSION");
     json_set_hdr(a, "default", "");
     json_t *sv = cj_seam(io, "get_session_env", a);
     if (r2_raise_kind(sv)) return sv;   /* imports/call outside try: propagate */
@@ -1571,7 +1571,7 @@ json_t *run_claimed_job(cj_io_t *io, json_t *in) {
         adapters = ad ? json_copy(ad) : json_null();
     }
     if (runner && r2_truthy(json_obj_get(runner, "has_adapters_for_profile"))) {
-        r = cj_seam(io, "get_hermes_home", json_object());
+        r = cj_seam(io, "get_slermes_home", json_object());
         kind = r2_raise_kind(r);
         if (kind) {
             if (r2_is_base_exc(kind)) { ret = r; goto finally; }
@@ -2051,7 +2051,7 @@ json_t *try_dispatch_background_run(cj_io_t *io, json_t *in) {
 
     /* origin_ui_session_id (try/except pass) */
     a = json_object();
-    json_set_hdr(a, "name", "HERMES_UI_SESSION_ID");
+    json_set_hdr(a, "name", "SLERMES_UI_SESSION_ID");
     json_set_hdr(a, "default", "");
     r = cj_seam(io, "get_session_env", a);
     kind = r2_raise_kind(r);

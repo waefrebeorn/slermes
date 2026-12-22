@@ -4,13 +4,13 @@
  *
  * Scan session messages for the most recent todo tool response and replay it to
  * reconstruct in-memory todo state on session resume. (GAP 1 from the original
- * hermes_gap_fixes.c monolith — split into a self-contained module.)
+ * slermes_gap_fixes.c monolith — split into a self-contained module.)
  */
 
 #include "todo_hydrate.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 #include <string.h>
 #include <stdlib.h>
@@ -48,10 +48,10 @@ int todo_hydrate_from_context(void *vstate) {
             char *json_str = json_serialize(todos);
             if (json_str) {
                 char todo_path[1024];
-                const char *home = getenv("HERMES_HOME");
+                const char *home = getenv("SLERMES_HOME");
                 if (!home) home = getenv("HOME");
                 if (home) {
-                    snprintf(todo_path, sizeof(todo_path), "%s/.hermes/todos.json", home);
+                    snprintf(todo_path, sizeof(todo_path), "%s/.slermes/todos.json", home);
                     FILE *fp = fopen(todo_path, "w");
                     if (fp) {
                         fprintf(fp, "%s", json_str);
@@ -68,7 +68,7 @@ int todo_hydrate_from_context(void *vstate) {
     }
 
     if (restored > 0) {
-        hermes_log(LOG_INFO, "gap_fixes", "Restored %d todo item(s) from history", restored);
+        slermes_log(LOG_INFO, "gap_fixes", "Restored %d todo item(s) from history", restored);
     }
 
     return restored;

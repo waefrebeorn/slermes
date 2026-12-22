@@ -1,5 +1,5 @@
 /*
- * run_inbound_moa.c — C home for upstream Hermes gateway/run_inbound_moa.py.
+ * run_inbound_moa.c — C home for upstream Slermes gateway/run_inbound_moa.py.
  *
  * PoP: w9_runinbound_bcb6b7_moa_decision @ gateway/run_inbound_moa.py:_hm_cmd_moa
  *
@@ -11,7 +11,7 @@
  */
 #include "noc_w9_runinbound_bcb6b7.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

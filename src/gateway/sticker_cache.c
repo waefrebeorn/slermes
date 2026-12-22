@@ -7,12 +7,12 @@
  * the descriptions keyed by file_unique_id so we don't re-analyze the same
  * sticker image on every send. Descriptions are concise (1-2 sentences).
  *
- * Cache location: ~/.hermes/sticker_cache.json
+ * Cache location: ~/.slermes/sticker_cache.json
  */
 
-#include "hermes_core_types.h"
-#include "hermes_gateway_sticker_cache.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_gateway_sticker_cache.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,7 +29,7 @@
 static const char *sticker_cache_path(void) {
     static char path[1024] = {0};
     if (path[0] == '\0') {
-        const char *home = getenv("HERMES_HOME");
+        const char *home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
         if (home) {
             snprintf(path, sizeof(path), "%s/sticker_cache.json", home);
@@ -211,7 +211,7 @@ char *sticker_build_animated_injection(const char *emoji) {
  * port_gateway_sticker_cache.c — C port of gateway/sticker_cache.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -224,7 +224,7 @@ char *sticker_build_animated_injection(const char *emoji) {
 /* Loads the sticker cache from disk. Returns number of entries loaded. */
 int cli_gateway_sticker_cache__load_cache(char *descriptions[], int max_entries)
 {
-    const char *cache_path = getenv("HERMES_STICKER_CACHE");
+    const char *cache_path = getenv("SLERMES_STICKER_CACHE");
     if (!cache_path || !cache_path[0]) {
         return 0;
     }
@@ -251,7 +251,7 @@ int cli_gateway_sticker_cache__load_cache(char *descriptions[], int max_entries)
 /* Saves the sticker cache to disk. */
 int cli_gateway_sticker_cache__save_cache(const char *descriptions[], int count)
 {
-    const char *cache_path = getenv("HERMES_STICKER_CACHE");
+    const char *cache_path = getenv("SLERMES_STICKER_CACHE");
     if (!cache_path || !cache_path[0]) {
         return -1;
     }
@@ -299,7 +299,7 @@ int cli_gateway_sticker_cache_cache_sticker_description(
     (void)emoji;
     (void)set_name;
     /* In the full implementation, this updates the JSON cache on disk. */
-    hermes_log(LOG_DEBUG, "sticker_cache",
+    slermes_log(LOG_DEBUG, "sticker_cache",
                "sticker cache: caching description for %s", file_unique_id);
     return 0;
 }

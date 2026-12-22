@@ -1,8 +1,8 @@
-/* gw_connections_flow2.c — FLOW / leaves port of hermes_cli/gateway_connections.py
+/* gw_connections_flow2.c — FLOW / leaves port of slermes_cli/gateway_connections.py
  * (the machine's saved gateway-connections registry + OAuth token envelopes).
  *
  * The strict CRLF-aware PoP grep found ZERO annotations crediting the BASE
- * module hermes_cli/gateway_connections.py. Its siblings are claimed by other
+ * module slermes_cli/gateway_connections.py. Its siblings are claimed by other
  * ports (gateway_connections_normalize.py -> gw_conn_normalize_flow2,
  * gateway_connections_ssh_remote.py -> gw_conn_ssh_flow2,
  * gateway_connections_ssh.py -> gw_conn_ssh_local_flow2); none credits this
@@ -41,7 +41,7 @@
 #include <stdarg.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── small value/string helpers ─────────────────────────────────────────── */
 static const char *gco2_sval(const json_t *v) {
@@ -448,15 +448,15 @@ static json_t *gco2_bound_url(const json_t *token_set, const json_t *norm) {
     return gco2_seam_propagate(norm);
 }
 
-/* ── PoP (Proof of Port) credits — defining module hermes_cli/gateway_connections.py ── */
-/* PoP: gco2_revision @ hermes_cli/gateway_connections.py:_revision */
-/* PoP: gco2_plain @ hermes_cli/gateway_connections.py:_plain */
-/* PoP: gco2_kept_envelope @ hermes_cli/gateway_connections.py:_kept_envelope */
-/* PoP: gco2_envelope @ hermes_cli/gateway_connections.py:_envelope */
-/* PoP: gco2_token_preview @ hermes_cli/gateway_connections.py:_token_preview */
-/* PoP: gco2_public_connection @ hermes_cli/gateway_connections.py:_public_connection */
-/* PoP: gco2_public_registry @ hermes_cli/gateway_connections.py:public_registry */
-/* PoP: gco2_incoming_headers @ hermes_cli/gateway_connections.py:_incoming_headers */
-/* PoP: gco2_signed_in_ids_gone @ hermes_cli/gateway_connections.py:_signed_in_ids_gone */
-/* PoP: gco2_entry_url @ hermes_cli/gateway_connections.py:_entry_url */
-/* PoP: gco2_bound_url @ hermes_cli/gateway_connections.py:_bound_url */
+/* ── PoP (Proof of Port) credits — defining module slermes_cli/gateway_connections.py ── */
+/* PoP: gco2_revision @ slermes_cli/gateway_connections.py:_revision */
+/* PoP: gco2_plain @ slermes_cli/gateway_connections.py:_plain */
+/* PoP: gco2_kept_envelope @ slermes_cli/gateway_connections.py:_kept_envelope */
+/* PoP: gco2_envelope @ slermes_cli/gateway_connections.py:_envelope */
+/* PoP: gco2_token_preview @ slermes_cli/gateway_connections.py:_token_preview */
+/* PoP: gco2_public_connection @ slermes_cli/gateway_connections.py:_public_connection */
+/* PoP: gco2_public_registry @ slermes_cli/gateway_connections.py:public_registry */
+/* PoP: gco2_incoming_headers @ slermes_cli/gateway_connections.py:_incoming_headers */
+/* PoP: gco2_signed_in_ids_gone @ slermes_cli/gateway_connections.py:_signed_in_ids_gone */
+/* PoP: gco2_entry_url @ slermes_cli/gateway_connections.py:_entry_url */
+/* PoP: gco2_bound_url @ slermes_cli/gateway_connections.py:_bound_url */

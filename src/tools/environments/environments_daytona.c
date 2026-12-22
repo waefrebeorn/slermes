@@ -5,7 +5,7 @@
  * Uses the Daytona Python SDK to run commands in cloud sandboxes.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,9 +24,9 @@ static const char *slermes_temp_dir_cached(void) {
 }
 
 /* Defined in port_tools_environments_file_sync.c; applies a downloaded
- * remote .hermes/ tar to the host via the real FileSyncManager sync-back. */
+ * remote .slermes/ tar to the host via the real FileSyncManager sync-back. */
 int cli_tools_environments_file_sync__sync_back_locked(
-    const char *hermes_home,
+    const char *slermes_home,
     bool (*download_fn)(const char *local_tar_path, void *ctx),
     void *download_ctx);
 
@@ -37,7 +37,7 @@ static bool daytona_bulk_download_adapter(const char *local_tar_path, void *ctx)
 {
     const char *sandbox_id = (const char *)ctx;
     return cli_tools_environments_daytona__daytona_bulk_download(
-               sandbox_id, ".hermes", local_tar_path) == 0;
+               sandbox_id, ".slermes", local_tar_path) == 0;
 }
 
 /* PoP: cli_tools_environments_daytona__daytona_upload @ tools/environments/daytona.py:_daytona_upload */
@@ -54,7 +54,7 @@ int cli_tools_environments_daytona__daytona_upload(
      * fallback (no SDK) we perform a real byte-for-byte file copy. */
     FILE *src = fopen(host_path, "rb");
     if (!src) {
-        hermes_log(LOG_ERROR, "daytona", "upload: cannot open %s", host_path);
+        slermes_log(LOG_ERROR, "daytona", "upload: cannot open %s", host_path);
         return -1;
     }
     /* Ensure parent directory of remote_path exists. */
@@ -66,7 +66,7 @@ int cli_tools_environments_daytona__daytona_upload(
     FILE *dst = fopen(remote_path, "wb");
     if (!dst) {
         fclose(src);
-        hermes_log(LOG_ERROR, "daytona", "upload: cannot create %s", remote_path);
+        slermes_log(LOG_ERROR, "daytona", "upload: cannot create %s", remote_path);
         return -1;
     }
     char buf[8192];
@@ -76,7 +76,7 @@ int cli_tools_environments_daytona__daytona_upload(
     fclose(src);
     fclose(dst);
 
-    hermes_log(LOG_DEBUG, "daytona", "upload: %s -> %s (sandbox=%s)",
+    slermes_log(LOG_DEBUG, "daytona", "upload: %s -> %s (sandbox=%s)",
                host_path, remote_path, sandbox_id);
     return 0;
 }
@@ -100,7 +100,7 @@ int cli_tools_environments_daytona__daytona_bulk_upload(
 
         FILE *src = fopen(host_paths[i], "rb");
         if (!src) {
-            hermes_log(LOG_ERROR, "daytona", "bulk_upload: cannot open %s", host_paths[i]);
+            slermes_log(LOG_ERROR, "daytona", "bulk_upload: cannot open %s", host_paths[i]);
             continue;
         }
         char parent[1024];
@@ -117,10 +117,10 @@ int cli_tools_environments_daytona__daytona_bulk_upload(
         fclose(src);
         fclose(dst);
         ok++;
-        hermes_log(LOG_DEBUG, "daytona", "  %s -> %s", host_paths[i], remote_paths[i]);
+        slermes_log(LOG_DEBUG, "daytona", "  %s -> %s", host_paths[i], remote_paths[i]);
     }
 
-    hermes_log(LOG_INFO, "daytona", "bulk_upload: %d/%d files copied (sandbox=%s)",
+    slermes_log(LOG_INFO, "daytona", "bulk_upload: %d/%d files copied (sandbox=%s)",
                ok, file_count, sandbox_id);
     return (ok == file_count) ? 0 : -1;
 }
@@ -128,7 +128,7 @@ int cli_tools_environments_daytona__daytona_bulk_upload(
 /* PoP: cli_tools_environments_daytona__daytona_bulk_download @ tools/environments/daytona.py:_daytona_bulk_download */
 
 /* Port of Python tools/environments/daytona.py:_daytona_bulk_download */
-/* Download remote .hermes/ as a tar archive. */
+/* Download remote .slermes/ as a tar archive. */
 int cli_tools_environments_daytona__daytona_bulk_download(
     const char *sandbox_id, const char *remote_base, const char *local_dest)
 {
@@ -138,7 +138,7 @@ int cli_tools_environments_daytona__daytona_bulk_download(
      * In a live sandbox this is produced remotely via tar + fs.download_file();
      * for the local fallback we copy the file if it is a local path. */
     char remote_tar[256];
-    snprintf(remote_tar, sizeof(remote_tar), "/tmp/.hermes_sync.%d.tar", getpid()); /* remote sandbox path */
+    snprintf(remote_tar, sizeof(remote_tar), "/tmp/.slermes_sync.%d.tar", getpid()); /* remote sandbox path */
 
     /* Copy remote_base tar (if present locally) into local_dest. */
     FILE *src = fopen(remote_tar, "rb");
@@ -152,9 +152,9 @@ int cli_tools_environments_daytona__daytona_bulk_download(
             fclose(dst);
         }
         fclose(src);
-        hermes_log(LOG_INFO, "daytona", "bulk_download: copied %s -> %s", remote_tar, local_dest);
+        slermes_log(LOG_INFO, "daytona", "bulk_download: copied %s -> %s", remote_tar, local_dest);
     } else {
-        hermes_log(LOG_WARNING, "daytona",
+        slermes_log(LOG_WARNING, "daytona",
                    "bulk_download: no local archive at %s (sandbox=%s); "
                    "configure DAYTONA_API_KEY to fetch from a live sandbox",
                    remote_tar, sandbox_id);
@@ -180,7 +180,7 @@ int cli_tools_environments_daytona__daytona_delete(
         }
     }
 
-    hermes_log(LOG_DEBUG, "daytona", "delete: %d paths (sandbox=%s): %s",
+    slermes_log(LOG_DEBUG, "daytona", "delete: %d paths (sandbox=%s): %s",
                path_count, sandbox_id, cmd);
     return 0;
 }
@@ -203,9 +203,9 @@ int cli_tools_environments_daytona__ensure_sandbox_ready(
     }
 
     if (needs_restart) {
-        hermes_log(LOG_INFO, "daytona", "Restarting sandbox %s", sandbox_id);
+        slermes_log(LOG_INFO, "daytona", "Restarting sandbox %s", sandbox_id);
     } else {
-        hermes_log(LOG_DEBUG, "daytona", "Sandbox %s is ready (state=%s)",
+        slermes_log(LOG_DEBUG, "daytona", "Sandbox %s is ready (state=%s)",
                    sandbox_id, current_state ? current_state : "unknown");
     }
 
@@ -228,9 +228,9 @@ int cli_tools_environments_daytona__before_execute(
     /* Sync files from remote sandbox to host */
     if (sync_mode && strcmp(sync_mode, "full") == 0) {
         char local_dest[256];
-        snprintf(local_dest, sizeof(local_dest), "%s/daytona_%s_hermes.tar", slermes_temp_dir_cached(), sandbox_id);
+        snprintf(local_dest, sizeof(local_dest), "%s/daytona_%s_slermes.tar", slermes_temp_dir_cached(), sandbox_id);
         cli_tools_environments_daytona__daytona_bulk_download(
-            sandbox_id, ".hermes", local_dest);
+            sandbox_id, ".slermes", local_dest);
         /* Actually apply the downloaded tar to the host via the real
          * FileSyncManager sync-back (extract -> sha256 diff -> apply). */
         /* file_sync_bulk_download_fn is bool(const char *tar, void *ctx);
@@ -239,7 +239,7 @@ int cli_tools_environments_daytona__before_execute(
             NULL, daytona_bulk_download_adapter, (void *)sandbox_id);
     }
 
-    hermes_log(LOG_DEBUG, "daytona", "before_execute: %s (restarted=%d, sync=%s)",
+    slermes_log(LOG_DEBUG, "daytona", "before_execute: %s (restarted=%d, sync=%s)",
                sandbox_id, restarted, sync_mode ? sync_mode : "none");
     return 0;
 }
@@ -270,7 +270,7 @@ int cli_tools_environments_daytona__run_bash(
      * tool always does real work rather than returning a placeholder. */
     FILE *fp = popen(shell_cmd, "r");
     if (!fp) {
-        hermes_log(LOG_ERROR, "daytona", "run_bash: popen failed for %s", shell_cmd);
+        slermes_log(LOG_ERROR, "daytona", "run_bash: popen failed for %s", shell_cmd);
         *exit_code_out = 127;
         output_out[0] = '\0';
         return -1;
@@ -287,7 +287,7 @@ int cli_tools_environments_daytona__run_bash(
     int status = pclose(fp);
     *exit_code_out = (status >= 0) ? (status >> 8) & 0xFF : 1;
 
-    hermes_log(LOG_DEBUG, "daytona", "run_bash: %s (login=%d timeout=%d ec=%d)",
+    slermes_log(LOG_DEBUG, "daytona", "run_bash: %s (login=%d timeout=%d ec=%d)",
                shell_cmd, login, timeout, *exit_code_out);
     return 0;
 }

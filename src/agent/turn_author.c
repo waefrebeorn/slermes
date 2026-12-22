@@ -1,5 +1,5 @@
 /*
- * turn_author.c — C home for upstream Hermes agent/turn_author.py.
+ * turn_author.c — C home for upstream Slermes agent/turn_author.py.
  *
  * PoP: w6_turnauthor_9c0bab_env_key @ agent/turn_author.py:TURN_AUTHOR_ENV
  * PoP: w6_turnauthor_9c0bab_clean_text @ agent/turn_author.py:_clean_text
@@ -15,7 +15,7 @@
  * such as 1.0 passed to _bot_flag would differ; fixtures use ints).
  */
 #include "noc_w6_turnauthor_9c0bab.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -25,7 +25,7 @@
 #define MAX_FIELD_LEN 200
 #define MAX_CHAIN_HOPS 1000
 
-const char *w6_turnauthor_9c0bab_env_key(void) { return "HERMES_TURN_AUTHOR"; }
+const char *w6_turnauthor_9c0bab_env_key(void) { return "SLERMES_TURN_AUTHOR"; }
 
 /* ---- code point helpers ------------------------------------------------ */
 

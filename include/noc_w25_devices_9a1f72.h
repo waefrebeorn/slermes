@@ -1,6 +1,6 @@
 /*
  * noc_w25_devices_9a1f72.h - C surface for upstream
- * hermes_cli/local_runtime/devices.py (gate w25_devices_9a1f72).
+ * slermes_cli/local_runtime/devices.py (gate w25_devices_9a1f72).
  *
  * Which accelerators the installed llama.cpp build reports.  Running the
  * probe is a seam: loading a GPU driver can crash or hang, so upstream forks a
@@ -13,7 +13,7 @@
 #define NOC_W25_DEVICES_9A1F72_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

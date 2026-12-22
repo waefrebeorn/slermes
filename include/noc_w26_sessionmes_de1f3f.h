@@ -12,7 +12,7 @@
 #define NOC_W26_SESSIONMES_DE1F3F_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

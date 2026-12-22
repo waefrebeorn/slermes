@@ -28,7 +28,7 @@
 
 /* ── module constants (browser_launcher.py) ── */
 #define BLF_DEVTOOLS_FILE "DevToolsActivePort"
-#define BLF_LAUNCH_LOG "hermes-chromium.log"
+#define BLF_LAUNCH_LOG "slermes-chromium.log"
 #define BLF_MIN_FIRST_LAUNCH_TIMEOUT_S 120.0
 #define BLF_POLL_INTERVAL_S 0.1
 #define BLF_STDERR_TAIL_CHARS 1500
@@ -825,7 +825,7 @@ json_t *blf_read_devtools_file(const json_t *in, const blf_io_t *io,
 }
 
 /* ── 11. _log_tail ─────────────────────────────────────────────────────────
- *   try: raw = Path(udd, "hermes-chromium.log").read_bytes()[-1500:]
+ *   try: raw = Path(udd, "slermes-chromium.log").read_bytes()[-1500:]
  *   except OSError: return ""
  *   return raw.decode("utf-8", errors="replace").strip()
  * read_bytes seam returns {"b64": ...}; the slice/decode/strip are real.    */
@@ -1248,7 +1248,7 @@ json_t *blf_prepare_dir(const json_t *in, const blf_io_t *io,
  *   with _key_lock(key):
  *       existing = get_browser(key)
  *       if existing is not None: return existing, None
- *       home_key = hermes_home_key()
+ *       home_key = slermes_home_key()
  *       with _lock: _served_homes.add(home_key)
  *       packaged = executable is None
  *       if packaged:
@@ -1311,7 +1311,7 @@ json_t *blf_launch_chromium(const json_t *in, const blf_io_t *io,
     }
     json_free(existing);
 
-    json_t *hk = blf_call(io, "hermes_home_key", json_object(), exc);
+    json_t *hk = blf_call(io, "slermes_home_key", json_object(), exc);
     if (*exc) return NULL;
     const char *home_key = blf_str(hk);
     if (!home_key) home_key = "";

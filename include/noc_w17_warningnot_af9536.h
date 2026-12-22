@@ -1,7 +1,7 @@
 #ifndef NOC_W17_WARNINGNOT_AF9536_H
 #define NOC_W17_WARNINGNOT_AF9536_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Faithful C11 port of gateway/warning_notifications.py (gate w17_warningnot_af9536).
  * Producer-owned DiagnosticText markers and the display resolver are injected

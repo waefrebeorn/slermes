@@ -1,5 +1,5 @@
 /*
- * session_worker_spawn.c — C home for upstream Hermes gateway/session_worker_spawn.py.
+ * session_worker_spawn.c — C home for upstream Slermes gateway/session_worker_spawn.py.
  *
  * PoP: sessworker_acquire_process @ gateway/session_worker_spawn.py:acquire_process
  *

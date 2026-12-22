@@ -1,5 +1,5 @@
 /*
- * auxiliary_reasoning_floor.c — C11 port of upstream Hermes
+ * auxiliary_reasoning_floor.c — C11 port of upstream Slermes
  * agent/auxiliary_reasoning_floor.py (gate w26_auxiliaryr_2d56c8).
  *
  * PoP: w26_auxiliaryr_2d56c8_route_key @ agent/auxiliary_reasoning_floor.py:_route_key

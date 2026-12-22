@@ -1,5 +1,5 @@
 /*
- * browser.c — Browser automation tools for Hermes C.
+ * browser.c — Browser automation tools for Slermes C.
  * Port of Python tools/browser_cdp_tool.py, tools/browser_dialog_tool.py,
  * and tools/browser_supervisor.py. Consolidated single-file port covering
  * browser navigation, dialog handling, and supervision/safety.
@@ -9,13 +9,13 @@
 #define _GNU_SOURCE
 #define _POSIX_C_SOURCE 200809L
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
 #include "browser_tool_cdp.h"
 #include "browser_vault.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_url_safety.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_url_safety.h"
 #include "base64.h"
 #include <websocket.h>
 #include <stdio.h>
@@ -350,7 +350,7 @@ static const char *browser_navigate_to(const char *url) {
     /* Build request */
     char headers[256];
     snprintf(headers, sizeof(headers),
-             "User-Agent: WuBuHermes-C/1.0 (Browser)\r\n"
+             "User-Agent: WuBuSlermes-C/1.0 (Browser)\r\n"
              "Accept: text/html,application/xhtml+xml\r\n"
              "Accept-Language: en-US,en;q=0.5");
 
@@ -589,7 +589,7 @@ static char *cdp_snapshot_js(void) {
     "    for (const e of root.querySelectorAll(sel)) {"
     "      if (!vis(e)) continue;"
     "      const ref = 'e' + (n++);"
-    "      e.setAttribute('data-hermes-ref', ref);"
+    "      e.setAttribute('data-slermes-ref', ref);"
     "      let label = (e.innerText || e.value || e.getAttribute('aria-label') || e.getAttribute('placeholder') || e.getAttribute('name') || '').trim();"
     "      out.push({ ref, tag: e.tagName.toLowerCase(), type: e.getAttribute('type') || '',"
     "                 label: label.slice(0, 120), name: e.getAttribute('name') || '',"
@@ -710,7 +710,7 @@ static char *cdp_click(const char *ref) {
     char *js = (char *)malloc(cap);
     if (!js) return NULL;
     snprintf(js, cap,
-        "(() => { const roots = []; (function walk(r) { roots.push(r); for (const e of r.querySelectorAll('*')) if (e.shadowRoot) walk(e.shadowRoot); })(document); const el = roots.map(r => r.querySelector('[data-hermes-ref=\"%s\"]')).find(Boolean);"
+        "(() => { const roots = []; (function walk(r) { roots.push(r); for (const e of r.querySelectorAll('*')) if (e.shadowRoot) walk(e.shadowRoot); })(document); const el = roots.map(r => r.querySelector('[data-slermes-ref=\"%s\"]')).find(Boolean);"
         " if (!el) return JSON.stringify({error: 'no element with that ref (take a fresh snapshot)'});"
         " el.scrollIntoView({block: 'center'});"
         " el.click();"
@@ -741,7 +741,7 @@ static char *cdp_type(const char *ref, const char *text) {
     char *js = (char *)malloc(cap);
     if (!js) { free(lit); return NULL; }
     snprintf(js, cap,
-        "(() => { const roots = []; (function walk(r) { roots.push(r); for (const e of r.querySelectorAll('*')) if (e.shadowRoot) walk(e.shadowRoot); })(document); const el = roots.map(r => r.querySelector('[data-hermes-ref=\"%s\"]')).find(Boolean);"
+        "(() => { const roots = []; (function walk(r) { roots.push(r); for (const e of r.querySelectorAll('*')) if (e.shadowRoot) walk(e.shadowRoot); })(document); const el = roots.map(r => r.querySelector('[data-slermes-ref=\"%s\"]')).find(Boolean);"
         " if (!el) return JSON.stringify({error: 'no element with that ref (take a fresh snapshot)'});"
         " el.scrollIntoView({block: 'center'}); el.focus();"
         " const proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype"
@@ -974,7 +974,7 @@ char *browser_snapshot_handler(const char *args_json, const char *task_id) {
 
 /* Port of Python tools/browser_tool.py:browser_back(). */
 /* browser_back: Navigate back in history */
-/* PoP: browser_back_handler @ hermes_cli/cli_subagent_monitor.py:back */
+/* PoP: browser_back_handler @ slermes_cli/cli_subagent_monitor.py:back */
 char *browser_back_handler(const char *args_json, const char *task_id) {
     (void)args_json; (void)task_id;
     if (cdp_attached()) {
@@ -2100,7 +2100,7 @@ static char *cdp_generate_pdf(json_node_t *result) {
     }
 
     char pdf_path[256];
-    snprintf(pdf_path, sizeof(pdf_path), "%s/hermes_browser_%ld.pdf", slermes_temp_dir_cached(), (long)time(NULL));
+    snprintf(pdf_path, sizeof(pdf_path), "%s/slermes_browser_%ld.pdf", slermes_temp_dir_cached(), (long)time(NULL));
 
     size_t decoded_len = 0;
     unsigned char *decoded = base64_decode(pdf_data, &decoded_len);
@@ -2123,7 +2123,7 @@ static char *cdp_generate_pdf(json_node_t *result) {
     return NULL;
 }
 
-/* Port of Python hermes_cli/bundles.py:_console(). */
+/* Port of Python slermes_cli/bundles.py:_console(). */
 /* browser_console handler — get console logs via CDP */
 /* PoP: browser_console_handler @ tools/browser_tool.py:browser_console */
 /* PoP: browser_console_handler @ tools/browser_camofox.py:browser_console */
@@ -2367,8 +2367,8 @@ char *browser_tool_get_cdp_override_raw(void) {
 /* PoP: browser_tool_resolve_allow_private_urls @ tools/url_safety.py:_resolve_allow_private_urls */
 int browser_tool_resolve_allow_private_urls(void) {
     /* Python: read browser.allow_private_urls toggle from config scope.
-     * The C core reads HERMES_ALLOW_PRIVATE_URLS env override, else config. */
-    const char *env = getenv("HERMES_ALLOW_PRIVATE_URLS");
+     * The C core reads SLERMES_ALLOW_PRIVATE_URLS env override, else config. */
+    const char *env = getenv("SLERMES_ALLOW_PRIVATE_URLS");
     if (env && env[0]) {
         return (strcmp(env, "1") == 0 || strcasecmp(env, "true") == 0) ? 1 : 0;
     }

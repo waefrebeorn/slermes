@@ -1,5 +1,5 @@
 /*
- * mixture_of_agents.c — Mixture of Agents tool for Hermes C (slermes).
+ * mixture_of_agents.c — Mixture of Agents tool for Slermes C (slermes).
  *
  * MEGA TOTEM POLE EDITION - Dual Implementation Parity
  *
@@ -15,20 +15,20 @@
  * - RESEARCH-BASED MODEL ORDERING (totem poles from benchmark scores)
  * - Parallel reference model queries via pthreads for speed
  * - Uses all 4 API keys simultaneously (NVIDIA_API_KEY, NVIDIA_CLOUD_API_KEY, OPENROUTER_API_KEY, NOUS_API_KEY)
- * - Hermes-agentic benchmark focus: SWE-Bench, Terminal-Bench, LiveCodeBench, AA Coding Agents, FrontierMath, AIME
+ * - Slermes-agentic benchmark focus: SWE-Bench, Terminal-Bench, LiveCodeBench, AA Coding Agents, FrontierMath, AIME
  *
  * NVIDIA NIM hosts 180+ FREE models from: NVIDIA, Meta, Google, Microsoft, Mistral, Cohere,
  * Z.ai, Moonshot, MiniMax, Qwen, DeepSeek, Phi, Gemma, and more.
  *
  * Based on "Mixture-of-Agents Enhances Large Language Model Capabilities"
- * (arXiv:2406.04692v1) with Hermes-specific extensions.
+ * (arXiv:2406.04692v1) with Slermes-specific extensions.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "registry.h"
-#include "hermes_logger.h"
-#include "hermes_http.h"
+#include "slermes_logger.h"
+#include "slermes_http.h"
 #include "online_research.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -512,7 +512,7 @@ static void record_provider_failure(const char *provider_name) {
     int max_failures = MOA_PROVIDERS[idx].max_consecutive_failures;
     if (provider_health[idx].consecutive_failures >= max_failures) {
         provider_health[idx].healthy = 0;
-        hermes_log(LOG_WARNING, "moa", "Provider %s marked unhealthy after %d failures",
+        slermes_log(LOG_WARNING, "moa", "Provider %s marked unhealthy after %d failures",
                    provider_name, provider_health[idx].consecutive_failures);
     }
     pthread_mutex_unlock(&health_mutex);
@@ -623,9 +623,9 @@ static char *moa_call_model(
 
     if (status != 200) {
         if (status == 401) {
-            hermes_log(LOG_WARNING, "moa", "%s auth failed - check %s", provider->name, provider->api_key_env);
+            slermes_log(LOG_WARNING, "moa", "%s auth failed - check %s", provider->name, provider->api_key_env);
         } else {
-            hermes_log(LOG_WARNING, "moa", "%s HTTP %d: %s", provider->name, status, body ? body : "(no body)");
+            slermes_log(LOG_WARNING, "moa", "%s HTTP %d: %s", provider->name, status, body ? body : "(no body)");
         }
         record_provider_failure(provider->name);
         free(body);
@@ -860,7 +860,7 @@ char *handle_mixture_of_agents(const char *args_json, const char *task_id) {
         return strdup("{\"error\":\"No healthy providers available\",\"success\":false}");
     }
 
-    hermes_log(LOG_INFO, "moa", "Querying %d reference models in %s mode...", healthy_count, mode_str);
+    slermes_log(LOG_INFO, "moa", "Querying %d reference models in %s mode...", healthy_count, mode_str);
 
     // Get system prompts
     const char *ref_system = get_system_prompt(mode, 0);
@@ -876,7 +876,7 @@ char *handle_mixture_of_agents(const char *args_json, const char *task_id) {
         if (tasks[i].result) successful_count++;
     }
 
-    hermes_log(LOG_INFO, "moa", "Got %d/%d successful responses", successful_count, healthy_count);
+    slermes_log(LOG_INFO, "moa", "Got %d/%d successful responses", successful_count, healthy_count);
 
     if (successful_count == 0) {
         free(tasks);
@@ -1158,7 +1158,7 @@ void registry_init_mixture_of_agents(void) {
         "Uses FREE models only from NVIDIA NIM (180+ models from NVIDIA/Meta/Google/Microsoft/Mistral/Cohere/Z.ai/Moonshot/MiniMax/Qwen/DeepSeek/Phi/Gemma/etc.), "
         "NVIDIA Cloud/NVCF, OpenRouter, and Nous Portal. "
         "NEVER uses Anthropic/Claude. Implements provider health-aware rollover with auto-recovery. "
-        "Models ordered by Hermes-agentic benchmarks: SWE-Bench, Terminal-Bench, LiveCodeBench, "
+        "Models ordered by Slermes-agentic benchmarks: SWE-Bench, Terminal-Bench, LiveCodeBench, "
         "AA Coding Agents, FrontierMath, AIME, GPQA. "
         "Tandem NVIDIA slam: NIM + Cloud simultaneous for mixed-model throughput. "
         "Best for: complex coding, advanced algorithms, multi-faceted analysis, high-stakes decisions, "

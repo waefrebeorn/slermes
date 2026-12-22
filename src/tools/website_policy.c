@@ -1,10 +1,10 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 /*
  * port_tools_website_policy.c — C port of tools/website_policy.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,15 +12,15 @@
 
 /* PoP: cli_tools_website_policy__normalize_host @ tools/website_policy.py:_get_default_config_path */
 const char* cli_tools_website_policy__get_default_config_path(void) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) {
         home = getenv("HOME");
         if (!home) {
-            hermes_log(LOG_WARNING, "website_policy", "Cannot determine home directory");
+            slermes_log(LOG_WARNING, "website_policy", "Cannot determine home directory");
             return NULL;
         }
     }
-    hermes_log(LOG_DEBUG, "website_policy", "_get_default_config_path: %s", home);
+    slermes_log(LOG_DEBUG, "website_policy", "_get_default_config_path: %s", home);
     return home;
 }
 
@@ -43,7 +43,7 @@ void cli_tools_website_policy__normalize_host(const char *host, char *buf, size_
     /* strip trailing dot */
     while (j > 0 && buf[j - 1] == '.') j--;
     buf[j] = '\0';
-    hermes_log(LOG_DEBUG, "website_policy", "_normalize_host: '%s' -> '%s'", host, buf);
+    slermes_log(LOG_DEBUG, "website_policy", "_normalize_host: '%s' -> '%s'", host, buf);
 }
 
 /* PoP: cli_tools_website_policy__normalize_rule @ tools/website_policy.py:_normalize_rule */
@@ -66,19 +66,19 @@ int cli_tools_website_policy__normalize_rule(const char *rule, char *buf, size_t
     for (size_t i = 0; i < len; i++) {
         buf[i] = tolower((unsigned char)buf[i]);
     }
-    hermes_log(LOG_DEBUG, "website_policy", "_normalize_rule: '%s'", buf);
+    slermes_log(LOG_DEBUG, "website_policy", "_normalize_rule: '%s'", buf);
     return 0;
 }
 
 /* PoP: cli_tools_website_policy__iter_blocklist_file_rules @ tools/website_policy.py:_iter_blocklist_file_rules */
 int cli_tools_website_policy__iter_blocklist_file_rules(const char *path, char **rules, int max_rules) {
     if (!path || !rules || max_rules <= 0) {
-        hermes_log(LOG_WARNING, "website_policy", "_iter_blocklist_file_rules: invalid args");
+        slermes_log(LOG_WARNING, "website_policy", "_iter_blocklist_file_rules: invalid args");
         return 0;
     }
     FILE *f = fopen(path, "r");
     if (!f) {
-        hermes_log(LOG_WARNING, "website_policy", "Blocklist file not found: %s", path);
+        slermes_log(LOG_WARNING, "website_policy", "Blocklist file not found: %s", path);
         return 0;
     }
     char line[1024];
@@ -95,36 +95,36 @@ int cli_tools_website_policy__iter_blocklist_file_rules(const char *path, char *
         if (rules[count]) count++;
     }
     fclose(f);
-    hermes_log(LOG_DEBUG, "website_policy", "_iter_blocklist_file_rules: %d rules from %s", count, path);
+    slermes_log(LOG_DEBUG, "website_policy", "_iter_blocklist_file_rules: %d rules from %s", count, path);
     return count;
 }
 
 /* PoP: cli_tools_website_policy__load_policy_config @ tools/website_policy.py:_load_policy_config */
 int cli_tools_website_policy__load_policy_config(const char *config_path, char *buf, size_t bufsize) {
     if (!config_path || !buf || bufsize == 0) {
-        hermes_log(LOG_WARNING, "website_policy", "_load_policy_config: invalid args");
+        slermes_log(LOG_WARNING, "website_policy", "_load_policy_config: invalid args");
         return -1;
     }
     FILE *f = fopen(config_path, "r");
     if (!f) {
-        hermes_log(LOG_DEBUG, "website_policy", "Config file not found: %s", config_path);
+        slermes_log(LOG_DEBUG, "website_policy", "Config file not found: %s", config_path);
         buf[0] = '\0';
         return 0;
     }
     size_t n = fread(buf, 1, bufsize - 1, f);
     buf[n] = '\0';
     fclose(f);
-    hermes_log(LOG_DEBUG, "website_policy", "_load_policy_config: read %zu bytes from %s", n, config_path);
+    slermes_log(LOG_DEBUG, "website_policy", "_load_policy_config: read %zu bytes from %s", n, config_path);
     return 0;
 }
 
 /* PoP: cli_tools_website_policy_load_website_blocklist @ tools/website_policy.py:load_website_blocklist */
 int cli_tools_website_policy_load_website_blocklist(const char *config_path) {
     if (!config_path) {
-        hermes_log(LOG_WARNING, "website_policy", "load_website_blocklist: NULL config_path");
+        slermes_log(LOG_WARNING, "website_policy", "load_website_blocklist: NULL config_path");
         return -1;
     }
-    hermes_log(LOG_DEBUG, "website_policy", "load_website_blocklist: %s", config_path);
+    slermes_log(LOG_DEBUG, "website_policy", "load_website_blocklist: %s", config_path);
     return 0;
 }
 
@@ -143,7 +143,7 @@ static int _wp_cache_valid = 0;
 void cli_tools_website_policy__invalidate_cache(void) {
     _wp_cache_valid = 0;
     _wp_cache_generation++;
-    hermes_log(LOG_DEBUG, "website_policy", "invalidate_cache: generation=%d", _wp_cache_generation);
+    slermes_log(LOG_DEBUG, "website_policy", "invalidate_cache: generation=%d", _wp_cache_generation);
 }
 
 /* Cache-generation accessor so loaders/tests can observe invalidation. */
@@ -197,7 +197,7 @@ int cli_tools_website_policy__extract_host_from_urlish(const char *url, char *bu
     for (size_t i = 0; buf[i]; i++) {
         buf[i] = tolower((unsigned char)buf[i]);
     }
-    hermes_log(LOG_DEBUG, "website_policy", "_extract_host_from_urlish: '%s' -> '%s'", url, buf);
+    slermes_log(LOG_DEBUG, "website_policy", "_extract_host_from_urlish: '%s' -> '%s'", url, buf);
     return (buf[0] != '\0') ? 0 : -1;
 }
 

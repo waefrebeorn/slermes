@@ -4,14 +4,14 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── tools/code_kernel_remote.py: 7 missing functions ── */
 
 int _is_alive(void) { return 0; }
 
-/* Was `void _kill(void)` -- that name is MinGW's kill(2) shim (hermes_win32.h:385),
+/* Was `void _kill(void)` -- that name is MinGW's kill(2) shim (slermes_win32.h:385),
  * so the stub collided with the platform header. The Python name is kept in a comment and
  * the C symbol is namespaced to the module. */
 void code_kernel_remote_kill(void) {}

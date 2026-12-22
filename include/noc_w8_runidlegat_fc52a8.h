@@ -7,7 +7,7 @@
  * The store facts (availability, store_has_work result, probe failure) are
  * injected via a JSON object exactly as the oracle stubs the goal-cached store.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: runidlegat_gate @ gateway/run_idle_gates.py:_gate
  * facts: {"db": bool, "has_work": bool, "raises": bool}. Fails open. */

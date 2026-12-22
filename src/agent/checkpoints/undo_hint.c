@@ -1,5 +1,5 @@
 /*
- * undo_hint.c — C home for upstream Hermes agent/checkpoints/undo_hint.py.
+ * undo_hint.c — C home for upstream Slermes agent/checkpoints/undo_hint.py.
  * STATUS: PORTED (gate w35_undohint_c4d2a1) — differential oracle green.
  * PoP: w35_undohint_c4d2a1_epoch @ agent/checkpoints/undo_hint.py:_epoch
  * PoP: w35_undohint_c4d2a1_named_files @ agent/checkpoints/undo_hint.py:format_undo_rollback_hint

@@ -1,5 +1,5 @@
 /*
- * session_retirement.c — C port of upstream Hermes gateway/session_retirement.py.
+ * session_retirement.c — C port of upstream Slermes gateway/session_retirement.py.
  *
  * PoP: w13_sessionret_ac44c5_reviewing @ gateway/session_retirement.py:_reviewing
  * PoP: w13_sessionret_ac44c5_pinned @ gateway/session_retirement.py:_pinned
@@ -10,7 +10,7 @@
  * enum's string value ("local" / "api_server").
  */
 #include "noc_w13_sessionret_ac44c5.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 static int jb(const struct json_t *ctx, const char *key) {

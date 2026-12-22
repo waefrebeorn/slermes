@@ -595,7 +595,7 @@ json_t *w33_standalone_9f791b_fallback_ips(const json_t *in) {
     size_t i;
 
     if (env && env->type == JSON_OBJECT) {
-        const json_t *v = json_obj_get(env, "HERMES_TELEGRAM_DISABLE_FALLBACK_IPS");
+        const json_t *v = json_obj_get(env, "SLERMES_TELEGRAM_DISABLE_FALLBACK_IPS");
         if (v && v->type == JSON_STRING) disable = v->str_val;
     }
     {

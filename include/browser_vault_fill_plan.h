@@ -7,10 +7,10 @@
  * both are security decisions, which is why they are separated from the CDP work and verified on
  * their own.
  */
-#ifndef HERMES_BROWSER_VAULT_FILL_PLAN_H
-#define HERMES_BROWSER_VAULT_FILL_PLAN_H
+#ifndef SLERMES_BROWSER_VAULT_FILL_PLAN_H
+#define SLERMES_BROWSER_VAULT_FILL_PLAN_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* tools/browser_vault_tool.py:_bound_page_origin, minus the page lookup.
  *
@@ -30,4 +30,4 @@ json_t *vault_origin_guard(const json_t *saved_origins, const char *page_origin,
 json_t *vault_identifier_fill(const json_t *classified, const json_t *password_fill,
                               const char *identifier);
 
-#endif /* HERMES_BROWSER_VAULT_FILL_PLAN_H */
+#endif /* SLERMES_BROWSER_VAULT_FILL_PLAN_H */

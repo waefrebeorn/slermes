@@ -1,5 +1,5 @@
 /*
- * command_discovery.c — C home for upstream Hermes tui_gateway/command_discovery.py.
+ * command_discovery.c — C home for upstream Slermes tui_gateway/command_discovery.py.
  *
  * PoP: w18_commanddis_8a156e_item @ tui_gateway/command_discovery.py:_item
  * PoP: w18_commanddis_8a156e_details_root_meta @ tui_gateway/command_discovery.py:_details_root_meta

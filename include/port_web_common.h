@@ -1,12 +1,12 @@
 #ifndef PORT_WEB_COMMON_H
 #define PORT_WEB_COMMON_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* plugins/web/_common.py — shared plumbing for the bundled web-search
  * provider plugins: the result shapes (key order is part of the contract, it
  * reaches the model as JSON), the origin-HTTP-status classifiers, and the
- * `hermes tools` picker schemas. Every function returns a NEW json_t the
+ * `slermes tools` picker schemas. Every function returns a NEW json_t the
  * caller owns; string/NULL arguments are borrowed. */
 
 json_t *webc_search_ok(json_t *web_results);

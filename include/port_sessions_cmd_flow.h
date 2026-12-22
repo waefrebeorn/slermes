@@ -1,6 +1,6 @@
-/* port_sessions_cmd_flow.h — hermes_cli/sessions_cmd.py session-management FLOW.
+/* port_sessions_cmd_flow.h — slermes_cli/sessions_cmd.py session-management FLOW.
  *
- * Decision-sequence port of the `hermes sessions` query/filter, export and
+ * Decision-sequence port of the `slermes sessions` query/filter, export and
  * delete/pin/rename flows: the confirmation exit-code chain, the dry-run
  * preview / pinned-skip formatting gates, the flat-export renderer dispatch,
  * the output-path resolution branches and the delete error paths. Every
@@ -18,7 +18,7 @@
  *                                  file is always stdout (omitted)
  *   confirm_prompt                 sessions_cmd._confirm_prompt(prompt)
  *                                  (PoP-claimed sibling; scripted bool/None)
- *   get_hermes_home                sessions_cmd.get_hermes_home() -> Path
+ *   get_slermes_home                sessions_cmd.get_slermes_home() -> Path
  *                                  (script: POSIX home string; oracle wraps
  *                                  in a FakePath double, C joins lexically.
  *                                  The trace ret is the RAW script string;
@@ -39,8 +39,8 @@
  *   set_title                      store.sessions.set_title(session_id, title)
  *   set_pinned                     store.sessions.set_pinned(session_id, pinned)
  *   get_title                      store.sessions.get_title(session_id)
- *   describe_filters               hermes_cli.session_filters.describe_filters(filters)
- *   print_truncated                hermes_cli.cli_output.print_truncated(more, hint="")
+ *   describe_filters               slermes_cli.session_filters.describe_filters(filters)
+ *   print_truncated                slermes_cli.cli_output.print_truncated(more, hint="")
  *   count_prune_matches            store.maintenance.count_prune_matches(
  *                                  **bounds, criteria=criteria, pinned_only=True)
  *                                  args {**bounds, criteria: <25-field dict>,
@@ -50,13 +50,13 @@
  *   stdout_write                   sys.stdout.write(text)
  *   file_write                     open(path,"w",encoding="utf-8") + f.write(text)
  *                                  modeled as ONE effect seam fired at write()
- *   render_sessions_export         hermes_cli.session_export.render_sessions_export(
+ *   render_sessions_export         slermes_cli.session_export.render_sessions_export(
  *                                  sessions, fmt=..., only=...)
- *   export_record_count            hermes_cli.session_export.export_record_count(
+ *   export_record_count            slermes_cli.session_export.export_record_count(
  *                                  sessions, only=...) -> (count, noun)
- *   generate_html_export           hermes_cli.session_export_html.generate_html_export(session)
+ *   generate_html_export           slermes_cli.session_export_html.generate_html_export(session)
  *   generate_multi_session_html_export  ...generate_multi_session_html_export(sessions)
- *   default_save_filename          hermes_cli.session_export.default_save_filename(id, fmt)
+ *   default_save_filename          slermes_cli.session_export.default_save_filename(id, fmt)
  *   render_jsonl                   sessions_cmd._render_jsonl(args, sessions)
  *                                  (PoP-claimed sibling; args {args: vars(args)
  *                                  projection, sessions}; script [lines, summary])
@@ -103,7 +103,7 @@
 #ifndef PORT_SESSIONS_CMD_FLOW_H
 #define PORT_SESSIONS_CMD_FLOW_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
 #ifdef __cplusplus

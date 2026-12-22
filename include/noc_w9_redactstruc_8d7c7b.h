@@ -1,7 +1,7 @@
 #ifndef NOC_W9_REDACTSTRUC_8D7C7B_H
 #define NOC_W9_REDACTSTRUC_8D7C7B_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* agent/redact_structured.py — fail-closed structure-preserving redaction.
  * The external redaction engine (agent.redact.redact_sensitive_text) is a seam:

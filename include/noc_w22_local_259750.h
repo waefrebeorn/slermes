@@ -1,7 +1,7 @@
 #ifndef NOC_W22_LOCAL_259750_H
 #define NOC_W22_LOCAL_259750_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -30,7 +30,7 @@ extern "C" {
 
 /* PoP: w22_local_259750_backend_info @ agent/vault_backends/local.py:LocalLoginBackend
  * The class attributes `backend_for_handle` keys on:
- * {"name":"local","display_name":"Hermes vault","prefix":"vault_",
+ * {"name":"local","display_name":"Slermes vault","prefix":"vault_",
  *  "needs_unlock":false}. */
 json_t *w22_local_259750_backend_info(void);
 

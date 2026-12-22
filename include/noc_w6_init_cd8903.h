@@ -1,6 +1,6 @@
 #ifndef NOC_W6_INIT_CD8903_H
 #define NOC_W6_INIT_CD8903_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -11,7 +11,7 @@ extern "C" {
 json_t *init_host_claims(const char *host, const char *claimed);
 
 /* PoP: init_module_name @ providers/__init__.py:_user_module_name
- * Returns "_hermes_user_provider_<sha1(home_key)[:10]>_<name with '-' -> '_'>".
+ * Returns "_slermes_user_provider_<sha1(home_key)[:10]>_<name with '-' -> '_'>".
  * SHA-1 is computed in-process (no libcrypto dependency). Caller frees. */
 json_t *init_module_name(const char *name, const char *home_key);
 

@@ -1,5 +1,5 @@
 /*
- * media.c -- real C11 port of upstream Hermes gateway/relay/media.py (pure half).
+ * media.c -- real C11 port of upstream Slermes gateway/relay/media.py (pure half).
  *
  * ``RelayMediaClient.upload*`` / ``download*`` are live network wrappers (urllib in a
  * thread executor) and are not ported.  Everything that decides, formats or parses --
@@ -14,7 +14,7 @@
  * PoP: w19_media_dc1e86_content_disposition_filename @ gateway/relay/media.py:_content_disposition_filename
  * PoP: w19_media_dc1e86_warn_foreign_rehost @ gateway/relay/media.py:RelayMediaClient._warn_foreign_rehost
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w19_media_dc1e86.h"
 #include <stdio.h>

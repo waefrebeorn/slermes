@@ -10,8 +10,8 @@
  * context manager (_flock, skill_file_lock) and the archive/restore mover
  * (_relocate).
  *
- * NOTE: the task brief names "hermes_cli/skill_usage.py"; the quarry's defining
- * module is tools/skill_usage.py (hermes_cli/curator.py imports `from tools
+ * NOTE: the task brief names "slermes_cli/skill_usage.py"; the quarry's defining
+ * module is tools/skill_usage.py (slermes_cli/curator.py imports `from tools
  * import skill_usage`). PoPs annotate the REAL defining module verbatim.
  *
  * Self-contained C11, libjson-only. Claimed siblings (_empty_record,
@@ -116,7 +116,7 @@
 #include <stdbool.h>
 #include <math.h>
 #include <errno.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── universal seam plumbing ── */
 

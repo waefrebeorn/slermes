@@ -1,6 +1,6 @@
 /*
  * telegram_media_budget.c -- real C11 port of the size-scaled upload budgets of
- * upstream Hermes plugins/platforms/telegram/telegram_media_budget.py, plus the
+ * upstream Slermes plugins/platforms/telegram/telegram_media_budget.py, plus the
  * two gateway.platforms.helpers() functions it calls.
  *
  * PoP: w21_telegramme_52d000_media_sources @ plugins/platforms/telegram/telegram_media_budget.py:media_sources

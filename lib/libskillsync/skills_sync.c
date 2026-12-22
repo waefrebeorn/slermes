@@ -3,7 +3,7 @@
  * Port of Python tools/skills_sync.py.
  *
  * Copies bundled skills from the repo's skills/ directory into
- * ~/.hermes/skills/ and uses a manifest to track which skills have
+ * ~/.slermes/skills/ and uses a manifest to track which skills have
  * been synced and their origin hash.
  */
 
@@ -27,20 +27,20 @@
 
 /* ─── Path helpers ───────────────────────────────────────── */
 
-const char *skills_sync_manifest_path(const char *hermes_home, char *out_path)
+const char *skills_sync_manifest_path(const char *slermes_home, char *out_path)
 {
-    snprintf(out_path, SKILLS_SYNC_MAX_PATH, "%s/skills/.bundled_manifest", hermes_home);
+    snprintf(out_path, SKILLS_SYNC_MAX_PATH, "%s/skills/.bundled_manifest", slermes_home);
     return out_path;
 }
 
 /* ─── Manifest I/O ───────────────────────────────────────── */
 
-void skills_sync_read_manifest(const char *hermes_home,
+void skills_sync_read_manifest(const char *slermes_home,
                                 skills_sync_manifest_t *manifest)
 {
     memset(manifest, 0, sizeof(*manifest));
     char path[SKILLS_SYNC_MAX_PATH];
-    skills_sync_manifest_path(hermes_home, path);
+    skills_sync_manifest_path(slermes_home, path);
 
     FILE *f = fopen(path, "r");
     if (!f) return;
@@ -73,15 +73,15 @@ void skills_sync_read_manifest(const char *hermes_home,
     fclose(f);
 }
 
-int skills_sync_write_manifest(const char *hermes_home,
+int skills_sync_write_manifest(const char *slermes_home,
                                 const skills_sync_manifest_t *manifest)
 {
     char path[SKILLS_SYNC_MAX_PATH];
-    skills_sync_manifest_path(hermes_home, path);
+    skills_sync_manifest_path(slermes_home, path);
 
     /* Ensure parent dir exists */
     char dir[SKILLS_SYNC_MAX_PATH];
-    snprintf(dir, sizeof(dir), "%s/skills", hermes_home);
+    snprintf(dir, sizeof(dir), "%s/skills", slermes_home);
     mkdir(dir, 0755);
 
     /* Build content in memory */
@@ -379,7 +379,7 @@ static void _compute_relative_dest(const char *skill_dir_path,
 
 /* ─── Main sync function ─────────────────────────────────── */
 
-int skills_sync(const char *hermes_home,
+int skills_sync(const char *slermes_home,
                  const char *bundled_dir,
                  bool quiet,
                  skills_sync_result_t *out_result)
@@ -393,12 +393,12 @@ int skills_sync(const char *hermes_home,
 
     /* Ensure user skills dir exists */
     char skills_dir[SKILLS_SYNC_MAX_PATH];
-    snprintf(skills_dir, sizeof(skills_dir), "%s/skills", hermes_home);
+    snprintf(skills_dir, sizeof(skills_dir), "%s/skills", slermes_home);
     mkdir(skills_dir, 0755);
 
     /* Read manifest */
     skills_sync_manifest_t manifest;
-    skills_sync_read_manifest(hermes_home, &manifest);
+    skills_sync_read_manifest(slermes_home, &manifest);
 
     /* Discover bundled skills */
     discover_ctx_t ctx;
@@ -592,7 +592,7 @@ int skills_sync(const char *hermes_home,
     }
 
     /* Write updated manifest */
-    skills_sync_write_manifest(hermes_home, &manifest);
+    skills_sync_write_manifest(slermes_home, &manifest);
 
     return 0;
 }
@@ -613,7 +613,7 @@ void skills_sync_free_result(skills_sync_result_t *result)
 
 /* ─── Reset function ─────────────────────────────────────── */
 
-int skills_sync_reset(const char *hermes_home,
+int skills_sync_reset(const char *slermes_home,
                        const char *bundled_dir,
                        const char *name,
                        bool restore,
@@ -624,7 +624,7 @@ int skills_sync_reset(const char *hermes_home,
     out_action[0] = '\0';
 
     skills_sync_manifest_t manifest;
-    skills_sync_read_manifest(hermes_home, &manifest);
+    skills_sync_read_manifest(slermes_home, &manifest);
 
     int m_idx = skills_sync_find_manifest(&manifest, name);
     bool in_manifest = (m_idx >= 0);
@@ -656,7 +656,7 @@ int skills_sync_reset(const char *hermes_home,
         for (int i = m_idx; i < manifest.count - 1; i++)
             manifest.entries[i] = manifest.entries[i+1];
         manifest.count--;
-        skills_sync_write_manifest(hermes_home, &manifest);
+        skills_sync_write_manifest(slermes_home, &manifest);
     }
 
     /* Step 2: optionally delete user copy */
@@ -670,7 +670,7 @@ int skills_sync_reset(const char *hermes_home,
             return -1;
         }
         char skills_dir[SKILLS_SYNC_MAX_PATH];
-        snprintf(skills_dir, sizeof(skills_dir), "%s/skills", hermes_home);
+        snprintf(skills_dir, sizeof(skills_dir), "%s/skills", slermes_home);
         char dest[SKILLS_SYNC_MAX_PATH];
         _compute_relative_dest(bundled_src, bundled_dir, skills_dir, dest);
 
@@ -683,7 +683,7 @@ int skills_sync_reset(const char *hermes_home,
 
     /* Step 3: re-run sync */
     skills_sync_result_t sync_result;
-    skills_sync(hermes_home, bundled_dir, true, &sync_result);
+    skills_sync(slermes_home, bundled_dir, true, &sync_result);
     skills_sync_free_result(&sync_result);
 
     if (restore && deleted_user_copy) {

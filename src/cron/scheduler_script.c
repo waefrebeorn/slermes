@@ -30,7 +30,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_home.h"
 #include "cron_jobs.h"                 /* cronjobs_heartbeat_run_claim */
 #include "port_config_py_helpers.h"    /* config_py_load_config_impl */
@@ -40,9 +40,9 @@
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -86,7 +86,7 @@ int scheduler_get_script_timeout(void)
         return g_script_timeout_override;
 
     /* 2. Env override. */
-    const char *env = getenv("HERMES_CRON_SCRIPT_TIMEOUT");
+    const char *env = getenv("SLERMES_CRON_SCRIPT_TIMEOUT");
     if (env) {
         char buf[64];
         snprintf(buf, sizeof(buf), "%s", env);
@@ -194,7 +194,7 @@ static const char *ENV_BLOCKLIST[] = {
     "SIGNAL_IGNORE_STORIES", "HASS_TOKEN", "HASS_URL", "EMAIL_ADDRESS",
     "EMAIL_PASSWORD", "EMAIL_IMAP_HOST", "EMAIL_SMTP_HOST",
     "EMAIL_HOME_ADDRESS", "EMAIL_HOME_ADDRESS_NAME",
-    "HERMES_DASHBOARD_SESSION_TOKEN", "GATEWAY_ALLOWED_USERS",
+    "SLERMES_DASHBOARD_SESSION_TOKEN", "GATEWAY_ALLOWED_USERS",
     "GH_TOKEN", "GITHUB_APP_ID", "GITHUB_APP_PRIVATE_KEY_PATH",
     "GITHUB_APP_INSTALLATION_ID", "MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET",
     "DAYTONA_API_KEY", "GATEWAY_RELAY_ID", "GATEWAY_RELAY_SECRET",
@@ -208,7 +208,7 @@ static const char *ENV_BLOCKLIST[] = {
 /* Active-venv markers that must not leak (#23473). */
 static const char *VENV_MARKERS[] = { "VIRTUAL_ENV", "CONDA_PREFIX", NULL };
 
-/* PoP: env_is_internal_secret @ tools/environments/local_env_policy.py:_is_hermes_internal_secret */
+/* PoP: env_is_internal_secret @ tools/environments/local_env_policy.py:_is_slermes_internal_secret */
 static bool env_is_internal_secret(const char *key)
 {
     char upper[256];
@@ -368,7 +368,7 @@ bool scheduler_run_job_script(const char *script_path, const char *workdir,
         return false;
     }
 
-    /* scripts_dir = HERMES_HOME/scripts (created, resolved) */
+    /* scripts_dir = SLERMES_HOME/scripts (created, resolved) */
     const char *home = slermes_home();
     if (!home) home = home_fallback_dir(".slermes");
     char scripts_dir[PATH_MAX];

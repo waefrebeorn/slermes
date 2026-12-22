@@ -29,7 +29,7 @@
  *   registry.get_schema       -> tools.registry.registry.get_schema(tool_name)
  *   inner_fn                  -> the wrapped handler fn(args)
  *   logger.exception          -> logger.exception(message)
- *   kb.latest_run / kb.get_task -> hermes_cli.kanban_db record reads
+ *   kb.latest_run / kb.get_task -> slermes_cli.kanban_db record reads
  *
  * os.environ is modeled by io->state["env"] (object of string values; an
  * absent key is an unset variable). Already-ported siblings
@@ -65,7 +65,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Live module constants (tools/kanban_tools.py). */
 #define KTF_LIST_DEFAULT_LIMIT 50
@@ -562,7 +562,7 @@ json_t *ktf_visible(ktf_io_t *io, bool to_env_worker) {
     bool delegated = ktf_truthy(dc);
     json_free(dc);
     if (delegated) return json_bool(false);
-    const char *env_tid = ktf_env_str(io, "HERMES_KANBAN_TASK");
+    const char *env_tid = ktf_env_str(io, "SLERMES_KANBAN_TASK");
     if (env_tid && env_tid[0]) {
         json_t *ow = ktf_is_dispatcher_owned_worker(io);
         if (ktf_raised(ow)) return ow;
@@ -801,7 +801,7 @@ json_t *ktf_own_task_env(ktf_io_t *io, const char *task_id, const char *var) {
 
 /* Unclaimed internal helper (PoP claim lives in src/tools/kanban_tools.c). */
 static json_t *ktf_worker_run_id(ktf_io_t *io, const char *tid) {
-    json_t *raw = ktf_own_task_env(io, tid, "HERMES_KANBAN_RUN_ID");
+    json_t *raw = ktf_own_task_env(io, tid, "SLERMES_KANBAN_RUN_ID");
     if (ktf_raised(raw)) return raw;
     if (!ktf_truthy(raw)) {
         json_free(raw);
@@ -830,7 +830,7 @@ json_t *ktf_reject_inherited_task_mutation(ktf_io_t *io, const char *tid,
         eq = env_tid->type == JSON_STRING && env_tid->str_val &&
              strcmp(tid, env_tid->str_val) == 0;
     } else {
-        const char *raw = ktf_env_str(io, "HERMES_KANBAN_TASK");
+        const char *raw = ktf_env_str(io, "SLERMES_KANBAN_TASK");
         stripped = ktf_strip(raw ? raw : "");
         env_truthy = stripped && stripped[0] != '\0';
         eq = env_truthy && strcmp(tid, stripped) == 0;
@@ -880,7 +880,7 @@ static json_t *ktf_default_task_id(ktf_io_t *io, const json_t *args) {
     bool owned = ktf_truthy(ow);
     json_free(ow);
     if (!owned) return json_null();
-    const char *env_tid = ktf_env_str(io, "HERMES_KANBAN_TASK");
+    const char *env_tid = ktf_env_str(io, "SLERMES_KANBAN_TASK");
     if (env_tid && env_tid[0]) {
         char *st = ktf_strip(env_tid);
         if (st && st[0]) {
@@ -899,11 +899,11 @@ json_t *ktf_require_task_id(ktf_io_t *io, const json_t *args) {
     if (ktf_raised(tid)) return tid;
     if (ktf_truthy(tid)) return tid;
     json_free(tid);
-    const char *env_tid = ktf_env_str(io, "HERMES_KANBAN_TASK");
+    const char *env_tid = ktf_env_str(io, "SLERMES_KANBAN_TASK");
     if (env_tid && env_tid[0])
         return ktf_reject(io,
             "task_id is required: this session does not own the inherited "
-            "HERMES_KANBAN_TASK, so it is not a valid default. Pass an explicit "
+            "SLERMES_KANBAN_TASK, so it is not a valid default. Pass an explicit "
             "task_id.");
     return ktf_reject(io,
         "task_id is required: this session has no dispatcher-assigned task to "
@@ -933,7 +933,7 @@ static json_t *ktf_reject_delegated_child_mutation(ktf_io_t *io,
 
 /* Unclaimed internal helper (PoP claim lives in src/tools/kanban_tools.c). */
 static json_t *ktf_enforce_worker_task_ownership(ktf_io_t *io, const char *tid) {
-    const char *raw = ktf_env_str(io, "HERMES_KANBAN_TASK");
+    const char *raw = ktf_env_str(io, "SLERMES_KANBAN_TASK");
     char *env_tid = ktf_strip(raw ? raw : "");
     json_t *out = json_null();
     if (env_tid && env_tid[0]) {
@@ -998,7 +998,7 @@ json_t *ktf_worker_guard(ktf_io_t *io, const char *tool_name, const json_t *args
                 json_free(tid);
                 const char *tail =
                     " refused: this worker cannot resolve its "
-                    "HERMES_KANBAN_RUN_ID, so it cannot prove ownership of the "
+                    "SLERMES_KANBAN_RUN_ID, so it cannot prove ownership of the "
                     "card's current run. A stale or unbound worker must not "
                     "terminate a run a live successor owns. Re-run through the "
                     "dispatcher so the run id is pinned, or use an "

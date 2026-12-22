@@ -1,5 +1,5 @@
 /*
- * session_route_identity.c — C home for upstream Hermes
+ * session_route_identity.c — C home for upstream Slermes
  * gateway/session_route_identity.py.
  *
  * PoP: w18_sessionrou_e77702_resolved_route @ gateway/session_route_identity.py:resolved_route
@@ -13,7 +13,7 @@
 #include "noc_w18_sessionrou_e77702.h"
 #include "slermes_py_helpers.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -44,7 +44,7 @@ static char *custom_prefixed(const char *s) {
     return out;
 }
 
-/* hermes_cli.providers.custom_provider_slug (verbatim). */
+/* slermes_cli.providers.custom_provider_slug (verbatim). */
 static char *custom_provider_slug(const char *display, const char *key) {
     char *ident;
     size_t i;
@@ -63,7 +63,7 @@ static char *custom_provider_slug(const char *display, const char *key) {
     }
 }
 
-/* Subset of hermes_cli.auth._PROVIDER_ALIASES used by normalize_provider. */
+/* Subset of slermes_cli.auth._PROVIDER_ALIASES used by normalize_provider. */
 static const char *ALIAS_KEYS[] = {
     "glm","z-ai","z.ai","zhipu","google","google-gemini","google-ai-studio",
     "x-ai","x.ai","grok","xai-oauth","x-ai-oauth","grok-oauth","xai-grok-oauth",

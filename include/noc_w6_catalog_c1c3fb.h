@@ -1,7 +1,7 @@
 #ifndef NOC_W6_CATALOG_C1C3FB_H
 #define NOC_W6_CATALOG_C1C3FB_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Public C API for the pure catalog projection of acp_adapter/catalog.py
  * (gate w6_catalog_c1c3fb). acpcat_ prefix avoids collisions with the other

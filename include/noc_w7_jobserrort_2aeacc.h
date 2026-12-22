@@ -1,6 +1,6 @@
 #ifndef NOC_W7_JOBSERRORT_2AEACC_H
 #define NOC_W7_JOBSERRORT_2AEACC_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

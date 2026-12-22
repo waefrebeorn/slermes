@@ -1,11 +1,11 @@
 /*
- * webhook_targets.c — faithful C11 port of upstream Hermes
+ * webhook_targets.c — faithful C11 port of upstream Slermes
  * gateway/webhook_targets.py (gate whtarget).
  * PoP: whtarget_is_known_platform @ gateway/webhook_targets.py:is_known_platform
  * PoP: whtarget_is_dispatchable_target @ gateway/webhook_targets.py:is_dispatchable_target
  */
 #include "noc_whtarget.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 /* BUILTIN_DELIVER_PLATFORMS (frozenset) — order immaterial. */
@@ -26,7 +26,7 @@ static int in_set(const char *name, const char *const *set) {
 int whtarget_is_known_platform_ex(const char *name, const whtarget_io_t *io) {
     if (!name) return 0;
     if (in_set(name, BUILTIN)) return 1;
-    /* `from hermes_cli.left_core_migration import LEFT_CORE; any(f.platform == name for f in LEFT_CORE)`: a route saved
+    /* `from slermes_cli.left_core_migration import LEFT_CORE; any(f.platform == name for f in LEFT_CORE)`: a route saved
        while core shipped a platform stays loaded, so a platform that LEFT core is still a known target. The port skipped
        this branch entirely, so such a route read as "unknown platform" and its sends were refused. */
     if (io && io->left_core_has && io->left_core_has(name, io->ud)) return 1;

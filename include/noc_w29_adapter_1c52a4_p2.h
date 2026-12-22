@@ -14,7 +14,7 @@
 #define NOC_W29_ADAPTER_1C52A4_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

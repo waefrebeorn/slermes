@@ -86,9 +86,9 @@ char *tex_execute_tool_calls_sequential(const char *calls_json) {
 #define TEX_MAX_TOOL_WORKERS 8
 #define TEX_DEFAULT_IMAGE_PARALLEL_REQUESTS 4
 
-/* Reuse the config loader + json helpers from hermes_constants/config. */
+/* Reuse the config loader + json helpers from slermes_constants/config. */
 #include <pthread.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "port_config_py_helpers.h"
 #include "libtooldispatch/tool_dispatch_helpers.h"  /* is_destructive_command */
 #include "checkpoint_manager.h"

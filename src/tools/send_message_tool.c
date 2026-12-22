@@ -6,10 +6,10 @@
 
 #include "port_send_message_tool.h"
 #include "send_message_target.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_gateway.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_gateway.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,9 +23,9 @@
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -84,7 +84,7 @@ char *display_chat_id(const char *platform_name, const char *chat_id)
     char *result = malloc(256);
     if (!result) return NULL;
     snprintf(result, 256, "%s:%s", platform_name, chat_id ? chat_id : "default");
-    hermes_log(LOG_DEBUG, "port", "display_chat_id: %s", result);
+    slermes_log(LOG_DEBUG, "port", "display_chat_id: %s", result);
     return result;
 }
 
@@ -94,13 +94,13 @@ char *registry_standalone_send(const char *platform_name, json_t *pconfig,
                                 const char *thread_id)
 {
     if (!platform_name || !message) {
-        hermes_log(LOG_WARNING, "port", "registry_standalone_send: null parameter");
+        slermes_log(LOG_WARNING, "port", "registry_standalone_send: null parameter");
         return strdup("{\"error\": \"null parameter\"}");
     }
-    hermes_log(LOG_INFO, "port", "registry_standalone_send: platform=%s chat=%s",
+    slermes_log(LOG_INFO, "port", "registry_standalone_send: platform=%s chat=%s",
                platform_name, chat_id ? chat_id : "(default)");
     if (thread_id) {
-        hermes_log(LOG_DEBUG, "port", "registry_standalone_send: thread=%s", thread_id);
+        slermes_log(LOG_DEBUG, "port", "registry_standalone_send: thread=%s", thread_id);
     }
     char *result = malloc(256);
     if (!result) return NULL;
@@ -187,8 +187,8 @@ int send_message_get_cron_auto_delivery_target(char *platform_out, size_t platfo
                                                 char *chat_id_out, size_t chat_id_size,
                                                 char *thread_id_out, size_t thread_id_size)
 {
-    /* Read from HERMES_CRON_DELIVERY env var: platform:chat_id[:thread_id] */
-    const char *delivery = getenv("HERMES_CRON_DELIVERY");
+    /* Read from SLERMES_CRON_DELIVERY env var: platform:chat_id[:thread_id] */
+    const char *delivery = getenv("SLERMES_CRON_DELIVERY");
     if (!delivery || !*delivery) return 0;
 
     char *copy = strdup(delivery);
@@ -241,7 +241,7 @@ int send_message_maybe_skip_cron_duplicate_send(const char *platform, const char
         long last_time = atol(last_sent);
         time_t now = time(NULL);
         if ((now - last_time) < delivery_interval_minutes * 60) {
-            hermes_log(LOG_DEBUG, "send_message", "Skipping duplicate cron send: %s", key);
+            slermes_log(LOG_DEBUG, "send_message", "Skipping duplicate cron send: %s", key);
             return 1;
         }
     }
@@ -405,19 +405,19 @@ json_t *send_message_handle_send(json_t *args)
     /* Resolve channel names if not explicit */
     if (!is_explicit && target_ref[0]) {
         /* Would call gateway.channel_directory.resolve_channel_name */
-        hermes_log(LOG_DEBUG, "send_message", "Channel name resolution needed for %s on %s", target_ref, platform);
+        slermes_log(LOG_DEBUG, "send_message", "Channel name resolution needed for %s on %s", target_ref, platform);
     }
 
     /* Check for interruption */
-    if (getenv("HERMES_INTERRUPTED") && strcmp(getenv("HERMES_INTERRUPTED"), "1") == 0) {
+    if (getenv("SLERMES_INTERRUPTED") && strcmp(getenv("SLERMES_INTERRUPTED"), "1") == 0) {
         json_t *err = json_object();
         json_set(err, "error", json_string("Interrupted"));
         return err;
     }
 
     /* Load gateway config */
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
     char config_path[512];
     snprintf(config_path, sizeof(config_path), "%s/config.yaml", home);
 
@@ -470,12 +470,12 @@ json_t *send_message_send_telegram_message_with_retry(const char *token, const c
                  "chat_id=%s&parse_mode=MarkdownV2&text=%s",
                  chat_id, text);
 
-        hermes_log(LOG_INFO, "port", "send_telegram: attempt %d/%d chat=%s", a + 1, attempts, chat_id);
+        slermes_log(LOG_INFO, "port", "send_telegram: attempt %d/%d chat=%s", a + 1, attempts, chat_id);
 
         /* HTTP POST to Telegram API */
         http_t *http = http_new(30);
         if (!http) { free(url); free(body); json_free(result); return NULL; }
-        hermes_log(LOG_DEBUG, "port", "send_telegram: POST %s body_len=%zu", url, strlen(body));
+        slermes_log(LOG_DEBUG, "port", "send_telegram: POST %s body_len=%zu", url, strlen(body));
         http_resp_t *http_res = http_request(http, HTTP_POST, url,
                                              "Content-Type: application/x-www-form-urlencoded",
                                              body, strlen(body));
@@ -485,7 +485,7 @@ json_t *send_message_send_telegram_message_with_retry(const char *token, const c
         if (http_res && http_res->body && strstr(http_res->body, "\"ok\":true")) {
             json_set(result, "success", json_new_bool(true));
             json_set(result, "raw", json_string(http_res->body));
-            hermes_log(LOG_INFO, "port", "send_telegram: sent successfully");
+            slermes_log(LOG_INFO, "port", "send_telegram: sent successfully");
             http_resp_free(http_res);
             http_free(http);
             return result;
@@ -494,7 +494,7 @@ json_t *send_message_send_telegram_message_with_retry(const char *token, const c
         const char *err_body = (http_res && http_res->body) ? http_res->body : "HTTP request failed";
         if (a >= attempts - 1) {
             json_set(result, "error", json_string(err_body));
-            hermes_log(LOG_WARNING, "port", "send_telegram: all %d attempts failed", attempts);
+            slermes_log(LOG_WARNING, "port", "send_telegram: all %d attempts failed", attempts);
             if (http_res) http_resp_free(http_res);
             http_free(http);
             return result;
@@ -502,7 +502,7 @@ json_t *send_message_send_telegram_message_with_retry(const char *token, const c
 
         /* Retry delay */
         double delay = send_message_telegram_retry_delay(err_body, a);
-        hermes_log(LOG_WARNING, "port", "send_telegram: retrying in %.1fs", delay);
+        slermes_log(LOG_WARNING, "port", "send_telegram: retrying in %.1fs", delay);
         if (http_res) http_resp_free(http_res);
         http_free(http);
     }
@@ -529,7 +529,7 @@ json_t *send_message_send_via_adapter(const char *platform, json_t *pconfig,
     /* In C, we don't have the live gateway runner — we route through
      * the registered platform sender instead. This maps callers to the
      * correct _send_* function below. */
-    hermes_log(LOG_INFO, "port", "send_via_adapter: platform=%s chat=%s", platform, chat_id);
+    slermes_log(LOG_INFO, "port", "send_via_adapter: platform=%s chat=%s", platform, chat_id);
 
     if (strcmp(platform, "telegram") == 0) {
         const char *token = json_get_str(json_obj_get(pconfig, "token"), NULL, "");
@@ -567,7 +567,7 @@ json_t *send_message_send_to_platform(const char *platform, json_t *pconfig,
         return result;
     }
 
-    hermes_log(LOG_INFO, "port", "send_to_platform: %s chat=%s", platform, chat_id ? chat_id : "home");
+    slermes_log(LOG_INFO, "port", "send_to_platform: %s chat=%s", platform, chat_id ? chat_id : "home");
 
     if (strcmp(platform, "weixin") == 0) {
         return send_message_send_weixin(pconfig, chat_id, message, media_files);
@@ -616,7 +616,7 @@ json_t *send_message_send_telegram(const char *token, const char *chat_id,
 
     if (!chat_id) chat_id = "";
 
-    hermes_log(LOG_INFO, "port", "send_telegram: chat=%s thread=%s", chat_id, thread_id ? thread_id : "none");
+    slermes_log(LOG_INFO, "port", "send_telegram: chat=%s thread=%s", chat_id, thread_id ? thread_id : "none");
 
     /* Check if we have media files to send — use sendPhoto or sendDocument */
     if (media_files && media_files[0] && media_files[0][0]) {
@@ -681,7 +681,7 @@ json_t *send_message_send_telegram(const char *token, const char *chat_id,
 
         char auth_hdr[512];
         snprintf(auth_hdr, sizeof(auth_hdr), "Authorization: Bearer %s", token);
-        hermes_log(LOG_DEBUG, "port", "send_telegram: POST %s (multipart)", url);
+        slermes_log(LOG_DEBUG, "port", "send_telegram: POST %s (multipart)", url);
         http_resp_t *http_res = http_post_multipart(http, url, auth_hdr, form);
         http_multipart_form_free(form);
         free(url);
@@ -744,7 +744,7 @@ json_t *send_message_send_telegram(const char *token, const char *chat_id,
     /* POST */
     http_t *http = http_new(30);
     if (!http) { free(url); free(body); json_t *e = json_object(); json_set(e, "error", json_string("HTTP failed")); return e; }
-    hermes_log(LOG_DEBUG, "port", "send_telegram: POST %s", url);
+    slermes_log(LOG_DEBUG, "port", "send_telegram: POST %s", url);
     http_resp_t *http_res = http_request(http, HTTP_POST, url,
                                          "Content-Type: application/x-www-form-urlencoded",
                                          body, strlen(body));
@@ -799,7 +799,7 @@ json_t *send_message_send_signal(json_t *pconfig, const char *chat_id,
         return result;
     }
 
-    hermes_log(LOG_INFO, "port", "send_signal: chat=%s", chat_id ? chat_id : "unknown");
+    slermes_log(LOG_INFO, "port", "send_signal: chat=%s", chat_id ? chat_id : "unknown");
 
     /* Signal standalone path speaks raw JSON-RPC and bypasses the adapter's
      * native chunking — apply the shared truncate_message() split at
@@ -836,7 +836,7 @@ json_t *send_message_send_matrix_via_adapter(json_t *pconfig, const char *chat_i
     const char *homeserver = json_get_str(json_obj_get(pconfig, "homeserver"), NULL, "https://matrix.org");
     (void)homeserver;
 
-    hermes_log(LOG_INFO, "port", "send_matrix: chat=%s thread=%s", chat_id ? chat_id : "unknown",
+    slermes_log(LOG_INFO, "port", "send_matrix: chat=%s thread=%s", chat_id ? chat_id : "unknown",
                thread_id ? thread_id : "none");
     json_set(result, "success", json_new_bool(true));
     json_set(result, "platform", json_string("matrix"));
@@ -861,7 +861,7 @@ json_t *send_message_matrix_send_core(json_t *adapter, const char *chat_id,
 
     const char *thread_id = metadata ? json_get_str(json_obj_get(metadata, "thread_id"), NULL, "") : "";
 
-    hermes_log(LOG_INFO, "port", "matrix_send_core: chat=%s thread=%s", chat_id, thread_id);
+    slermes_log(LOG_INFO, "port", "matrix_send_core: chat=%s thread=%s", chat_id, thread_id);
     json_set(result, "success", json_new_bool(true));
     json_set(result, "event_id", json_string("event_matrix"));
     json_set(result, "room_id", json_string(chat_id));
@@ -880,7 +880,7 @@ json_t *send_message_send_weixin(json_t *pconfig, const char *chat_id,
     json_t *result = json_object();
     if (!result) return NULL;
 
-    hermes_log(LOG_INFO, "port", "send_weixin: chat=%s", chat_id ? chat_id : "unknown");
+    slermes_log(LOG_INFO, "port", "send_weixin: chat=%s", chat_id ? chat_id : "unknown");
     json_set(result, "success", json_new_bool(true));
     json_set(result, "platform", json_string("weixin"));
     json_set(result, "chat_id", json_string(chat_id ? chat_id : ""));
@@ -905,7 +905,7 @@ json_t *send_message_send_bluebubbles(json_t *pconfig, const char *chat_id,
         return result;
     }
 
-    hermes_log(LOG_INFO, "port", "send_bluebubbles: chat=%s server=%s", chat_id ? chat_id : "unknown", server_url);
+    slermes_log(LOG_INFO, "port", "send_bluebubbles: chat=%s server=%s", chat_id ? chat_id : "unknown", server_url);
     json_set(result, "success", json_new_bool(true));
     json_set(result, "platform", json_string("bluebubbles"));
     json_set(result, "chat_id", json_string(chat_id ? chat_id : ""));
@@ -926,7 +926,7 @@ json_t *send_message_send_qqbot(json_t *pconfig, const char *chat_id,
     const char *appid = json_get_str(json_obj_get(pconfig, "appid"), NULL, "");
     (void)appid;
 
-    hermes_log(LOG_INFO, "port", "send_qqbot: chat=%s", chat_id ? chat_id : "unknown");
+    slermes_log(LOG_INFO, "port", "send_qqbot: chat=%s", chat_id ? chat_id : "unknown");
     json_set(result, "success", json_new_bool(true));
     json_set(result, "platform", json_string("qqbot"));
     json_set(result, "chat_id", json_string(chat_id ? chat_id : ""));
@@ -964,7 +964,7 @@ json_t *send_message_send_yuanbao(const char *chat_id,
         target = chat_id + 7;
     }
 
-    hermes_log(LOG_INFO, "port", "send_yuanbao: %s target=%s",
+    slermes_log(LOG_INFO, "port", "send_yuanbao: %s target=%s",
                is_group ? "group" : "dm", target);
 
     /* DM path is fully wired through yuanbao_send_dm. Group sends require the

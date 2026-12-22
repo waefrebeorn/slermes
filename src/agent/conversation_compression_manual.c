@@ -434,7 +434,7 @@ static json_t *cc_summary(json_t *before, json_t *after, double before_tokens, d
         snprintf(headline, sizeof(headline), "Compressed with fallback: %s \342\206\222 %s messages",
                  bc ? bc : "0", ac ? ac : "0");
         snprintf(fallback_note, sizeof(fallback_note),
-                 "Summary generation failed; Hermes used limited fallback context "
+                 "Summary generation failed; Slermes used limited fallback context "
                  "and removed %lld message(s).", dropped);
         note = fallback_note;
     } else if (noop) {

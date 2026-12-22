@@ -1,6 +1,6 @@
 /*
  * telegram_live_gates.c -- real C11 port of the pure decisions of upstream
- * Hermes plugins/platforms/telegram/telegram_live_gates.py.
+ * Slermes plugins/platforms/telegram/telegram_live_gates.py.
  *
  * PoP: w22_telegramli_e4312e_keys @ plugins/platforms/telegram/telegram_live_gates.py:_LIVE_GATE_EXTRA_KEYS
  * PoP: w22_telegramli_e4312e_allowlist_decision @ plugins/platforms/telegram/telegram_live_gates.py:env_allowlist_decision
@@ -13,7 +13,7 @@
  * `load_gateway_config()` call, and the adapter's live gate set re-derivation,
  * stay upstream because they need a connected gateway process.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w22_telegramli_e4312e.h"
 

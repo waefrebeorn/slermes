@@ -1,5 +1,5 @@
 /*
- * approval_shell_tokens.c — C home for upstream Hermes tools/approval_shell_tokens.py.
+ * approval_shell_tokens.c — C home for upstream Slermes tools/approval_shell_tokens.py.
  *
  * PoP: w15_approvalsh_f4acbf_backtick_end_from @ tools/approval_shell_tokens.py:_backtick_end_from
  * PoP: w15_approvalsh_f4acbf_shell_tokens_with_spans @ tools/approval_shell_tokens.py:_shell_tokens_with_spans
@@ -10,7 +10,7 @@
  * the live module calls. Tokens carry source spans; no shell expansion occurs.
  */
 #include "noc_w15_approvalsh_f4acbf.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdlib.h>

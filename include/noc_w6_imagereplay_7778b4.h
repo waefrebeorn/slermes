@@ -5,7 +5,7 @@
  * Public C API for the port of agent/image_replay.py (gate w6_imagereplay_7778b4).
  * All exported symbols are imagereplay_-prefixed.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* resolve_replay_recent_images(cfg) -> JSON int. */
 json_t *imagereplay_resolve_recent(const json_t *cfg);

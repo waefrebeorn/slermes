@@ -1,6 +1,6 @@
 /*
  * skills_guard_credentials.c -- real C11 port of the skill-only credential
- * rules of upstream Hermes tools/skills_guard_credentials.py.
+ * rules of upstream Slermes tools/skills_guard_credentials.py.
  *
  * PoP: w21_skillsguar_8a9cfb_pattern_source @ tools/skills_guard_credentials.py:_closed
  * PoP: w21_skillsguar_8a9cfb_dotenv_match @ tools/skills_guard_credentials.py:SKILL_ONLY_PATTERNS
@@ -13,7 +13,7 @@
  * env-read name is the first argument of getenv / environ.get / environ[.
  * `model_provider_key_names` is the config seam and is passed in.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_skillsguar_8a9cfb.h"
 
 #include <ctype.h>
@@ -88,13 +88,13 @@ json_t *w21_skillsguar_8a9cfb_pattern_source(int depth) {
     return out;
 }
 
-/* --- SKILL_ONLY_PATTERNS[0]: the Hermes .env load ------------------------- */
+/* --- SKILL_ONLY_PATTERNS[0]: the Slermes .env load ------------------------- */
 
-/* (?:HERMES_HOME|get_hermes_home|[~/\\"']\.hermes(?:[/\\"']|$)) */
+/* (?:SLERMES_HOME|get_slermes_home|[~/\\"']\.slermes(?:[/\\"']|$)) */
 static int sg_name_alt(const char *p) {
-    if (!strncmp(p, "HERMES_HOME", 11)) return 1;
-    if (!strncmp(p, "get_hermes_home", 15)) return 1;
-    if (*p && strchr("~/\\\"'", *p) && !strncmp(p + 1, ".hermes", 7)) {
+    if (!strncmp(p, "SLERMES_HOME", 11)) return 1;
+    if (!strncmp(p, "get_slermes_home", 15)) return 1;
+    if (*p && strchr("~/\\\"'", *p) && !strncmp(p + 1, ".slermes", 7)) {
         const char *q = p + 8;
         if (!*q) return 1;                                  /* $ */
         if (!strcmp(q, "\n")) return 1;                     /* $ before a final newline */
@@ -292,7 +292,7 @@ json_t *w21_skillsguar_8a9cfb_raise_reads(const json_t *findings, const json_t *
             desc = (char *)malloc(n);
             if (desc) {
                 snprintf(desc, n,
-                         "reads Hermes model-provider key %s; skill scripts never receive it, "
+                         "reads Slermes model-provider key %s; skill scripts never receive it, "
                          "and the skill must not fetch it another way", named);
                 json_set(copy, "description", json_string(desc));
                 free(desc);

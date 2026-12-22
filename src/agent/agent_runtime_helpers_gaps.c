@@ -4,8 +4,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "port_config_py_helpers.h"
 #include "agent_runtime_pure.h"
 #include <limits.h>
@@ -37,10 +37,10 @@ bool fill_empty_non_final_wire_payload(json_t *msg, int is_final) {
 /* PoP: session_id_for_heal_log @ agent/agent_runtime_helpers.py:_session_id_for_heal_log */
 /* Python: str(_session_context.session_id or "") with any failure
  * reading as "". The C logger context is the same surface
- * (hermes_log_set_context / hermes_log_session_id); its fixed
+ * (slermes_log_set_context / slermes_log_session_id); its fixed
  * 64-byte buffer truncates ids over 63 chars, unlike Python. */
 char *session_id_for_heal_log(void) {
-    const char *sid = hermes_log_session_id();
+    const char *sid = slermes_log_session_id();
     return strdup(sid ? sid : "");
 }
 

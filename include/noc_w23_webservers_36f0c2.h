@@ -1,6 +1,6 @@
 /*
  * noc_w23_webservers_36f0c2.h - C surface for upstream
- * hermes_cli/web_server_skew_exit.py (gate w23_webservers_36f0c2).
+ * slermes_cli/web_server_skew_exit.py (gate w23_webservers_36f0c2).
  *
  * Code-skew retirement for a Desktop-owned backend reached over SSH: poll the
  * boot-vs-disk revision pair, require two consecutive reasons, then exit only
@@ -14,7 +14,7 @@
 #define NOC_W23_WEBSERVERS_36F0C2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

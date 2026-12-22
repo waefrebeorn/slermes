@@ -1,5 +1,5 @@
 /*
- * curator_flow.c — FLOW cores + leaves of hermes_cli/curator.py (LIVE authority)
+ * curator_flow.c — FLOW cores + leaves of slermes_cli/curator.py (LIVE authority)
  * that NO existing PoP claims: the timestamp-parse leaf (_parse_ts), the confirm
  * prompt (_confirm), the skill-row / config print leaves (_print_skill_rows,
  * _print_curator_config), the pause/pin/lock setters (_set_paused, _set_pin,
@@ -13,7 +13,7 @@
  * foreign collaborator (agent.curator load_state/is_enabled/set_paused/
  * get_interval_hours/get_stale_after_days/get_archive_after_days/get_consolidate,
  * tools.skill_usage, tools.skill_ledger, tools.skill_manager_tool._find_skill,
- * hermes_cli.config cfg_get/load_config, shutil.rmtree, time.time, builtin
+ * slermes_cli.config cfg_get/load_config, shutil.rmtree, time.time, builtin
  * print/input, pathlib.Path) enter through ONE universal seam:
  *
  *   json_t *(*call)(void *ctx, const char *name, const json_t *args)
@@ -62,7 +62,7 @@
  * Seam name table (name -> live call):
  *   print                     builtin print(*values, end=, sep=)  args{args:[...],end,sep}
  *   input                     builtin input(prompt)               args{prompt}
- *   _fmt_ts                   hermes_cli.curator._fmt_ts [claimed] args{ts}
+ *   _fmt_ts                   slermes_cli.curator._fmt_ts [claimed] args{ts}
  *   load_state / is_enabled / set_paused / get_interval_hours /
  *   get_stale_after_days / get_archive_after_days / get_consolidate
  *                             agent.curator [claimed]
@@ -75,7 +75,7 @@
  *   list_entries / get_entry / rollback_entry / capture_before / append_entry
  *                             tools.skill_ledger
  *   fn                        _as_user's mutation callback        args{skill}
- *   load_config / cfg_get     hermes_cli.config
+ *   load_config / cfg_get     slermes_cli.config
  *   rmtree                    shutil.rmtree                       args{path}
  *   time                      time.time                           args{}
  */
@@ -90,7 +90,7 @@
 #include <stdbool.h>
 #include <math.h>
 #include <errno.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── universal seam plumbing ── */
 
@@ -562,7 +562,7 @@ static json_t *cur_fmt_ts_seam(cur_io_t *io, const json_t *ts) {
 
 /* ── ported leaves ── */
 
-/* PoP: cur_parse_ts @ hermes_cli/curator.py:_parse_ts */
+/* PoP: cur_parse_ts @ slermes_cli/curator.py:_parse_ts */
 static json_t *cur_parse_ts(const json_t *ts) {
     char *iso = cur_iso_parse(ts);
     if (!iso) return NULL;                 /* TypeError/ValueError -> None */
@@ -571,7 +571,7 @@ static json_t *cur_parse_ts(const json_t *ts) {
     return out;
 }
 
-/* PoP: cur_arg @ hermes_cli/curator.py:_arg */
+/* PoP: cur_arg @ slermes_cli/curator.py:_arg */
 static json_t *cur_arg(const json_t *flags, const json_t *kwargs) {
     json_t *out = json_array();
     json_append(out, flags ? json_copy(flags) : json_array());
@@ -579,7 +579,7 @@ static json_t *cur_arg(const json_t *flags, const json_t *kwargs) {
     return out;
 }
 
-/* PoP: cur_freq @ hermes_cli/curator.py:_freq */
+/* PoP: cur_freq @ slermes_cli/curator.py:_freq */
 static json_t *cur_freq(const json_t *r) {
     const json_t *ac = r ? json_obj_get(r, "activity_count") : NULL;
     const json_t *la = r ? json_obj_get(r, "last_activity_at") : NULL;
@@ -594,27 +594,27 @@ static json_t *cur_freq(const json_t *r) {
  * (_usage_key_<sort>); each is the first element of the corresponding
  * _USAGE_SORTS[<sort>] tuple. They are genuine unclaimed callable leaves. */
 
-/* PoP: cur_usage_key_name @ hermes_cli/curator.py:_usage_key_name */
+/* PoP: cur_usage_key_name @ slermes_cli/curator.py:_usage_key_name */
 static json_t *cur_usage_key_name(const json_t *r) {
     const json_t *n = r ? json_obj_get(r, "name") : NULL;
     if (!n) return cur_raise("KeyError", "'name'");
     return json_copy(n);
 }
 
-/* PoP: cur_usage_key_recent @ hermes_cli/curator.py:_usage_key_recent */
+/* PoP: cur_usage_key_recent @ slermes_cli/curator.py:_usage_key_recent */
 static json_t *cur_usage_key_recent(const json_t *r) {
     const json_t *v = r ? json_obj_get(r, "last_activity_at") : NULL;
     return cur_truthy(v) ? json_copy(v) : json_string("");
 }
 
-/* PoP: cur_usage_key_activity @ hermes_cli/curator.py:_usage_key_activity */
+/* PoP: cur_usage_key_activity @ slermes_cli/curator.py:_usage_key_activity */
 static json_t *cur_usage_key_activity(const json_t *r) {
     const json_t *v = r ? json_obj_get(r, "activity_count") : NULL;
     if (!v) return json_number(0);         /* absent -> .get default 0 */
     return json_copy(v);                   /* present (even null) -> value */
 }
 
-/* PoP: cur_report_rollback @ hermes_cli/curator.py:_report_rollback */
+/* PoP: cur_report_rollback @ slermes_cli/curator.py:_report_rollback */
 static json_t *cur_report_rollback(cur_io_t *io, int ok, const char *msg) {
     char *m;
     if (ok) m = cur_fmt("curator: %s", msg ? msg : "");
@@ -625,7 +625,7 @@ static json_t *cur_report_rollback(cur_io_t *io, int ok, const char *msg) {
     return json_number(ok ? 0 : 1);
 }
 
-/* PoP: cur_confirm @ hermes_cli/curator.py:_confirm */
+/* PoP: cur_confirm @ slermes_cli/curator.py:_confirm */
 static json_t *cur_confirm(cur_io_t *io, const char *prompt, const char *cancel,
                            const char *eof_prefix) {
     json_t *ans = cur_input(io, prompt);
@@ -650,7 +650,7 @@ static json_t *cur_confirm(cur_io_t *io, const char *prompt, const char *cancel,
     return json_bool(false);
 }
 
-/* PoP: cur_print_skill_rows @ hermes_cli/curator.py:_print_skill_rows */
+/* PoP: cur_print_skill_rows @ slermes_cli/curator.py:_print_skill_rows */
 static json_t *cur_print_skill_rows(cur_io_t *io, const char *title, const json_t *rows) {
     char *hdr = cur_fmt("\n%s:", title ? title : "");
     json_t *r = cur_print_str(io, hdr);
@@ -688,7 +688,7 @@ static json_t *cur_print_skill_rows(cur_io_t *io, const char *title, const json_
     return NULL;
 }
 
-/* PoP: cur_print_curator_config @ hermes_cli/curator.py:_print_curator_config */
+/* PoP: cur_print_curator_config @ slermes_cli/curator.py:_print_curator_config */
 static json_t *cur_print_curator_config(cur_io_t *io) {
     json_t *state = cur_call(io, "load_state", json_object());
     if (cur_is_raise(state)) return state;
@@ -795,10 +795,10 @@ static json_t *cur_print_curator_config(cur_io_t *io) {
 static const char *CUR_PIN_MSG_TRUE[4] = {
     "cannot pin (only agent-created skills participate in curation)",
     "could not pin '{skill}' " CUR_EMDASH " the skill is not curation-eligible (protected built-in or "
-    "external), or skills/.usage.json is damaged or not writable. `hermes curator list-unmanaged` "
+    "external), or skills/.usage.json is damaged or not writable. `slermes curator list-unmanaged` "
     "shows which skills the curator tracks.",
     "pinned '{skill}' (recorded; this skill is unmanaged " CUR_EMDASH " auto-transitions never consider "
-    "it. Run `hermes curator adopt {skill}` to put it under curator management)",
+    "it. Run `slermes curator adopt {skill}` to put it under curator management)",
     "pinned '{skill}' (will bypass auto-transitions)"};
 static const char *CUR_PIN_MSG_FALSE[4] = {
     "there's nothing to unpin (curator only tracks agent-created skills)",
@@ -810,7 +810,7 @@ static const char *CUR_PIN_MSG_FALSE[4] = {
 
 /* ── ported setter flows ── */
 
-/* PoP: cur_set_paused @ hermes_cli/curator.py:_set_paused */
+/* PoP: cur_set_paused @ slermes_cli/curator.py:_set_paused */
 static json_t *cur_set_paused(cur_io_t *io, int paused) {
     json_t *a = json_object();
     json_set(a, "paused", json_bool(paused ? true : false));
@@ -822,7 +822,7 @@ static json_t *cur_set_paused(cur_io_t *io, int paused) {
     return json_number(0);
 }
 
-/* PoP: cur_set_pin @ hermes_cli/curator.py:_set_pin */
+/* PoP: cur_set_pin @ slermes_cli/curator.py:_set_pin */
 static json_t *cur_set_pin(cur_io_t *io, const char *skill, int pinned) {
     const char **msgs = pinned ? CUR_PIN_MSG_TRUE : CUR_PIN_MSG_FALSE;
     const char *not_agent = msgs[0], *not_eligible = msgs[1];
@@ -865,7 +865,7 @@ static json_t *cur_set_pin(cur_io_t *io, const char *skill, int pinned) {
     return json_number(0);
 }
 
-/* PoP: cur_set_lock @ hermes_cli/curator.py:_set_lock */
+/* PoP: cur_set_lock @ slermes_cli/curator.py:_set_lock */
 static json_t *cur_set_lock(cur_io_t *io, const char *skill, int locked) {
     const char *verb = locked ? "lock" : "unlock";
     json_t *a = json_object();
@@ -874,7 +874,7 @@ static json_t *cur_set_lock(cur_io_t *io, const char *skill, int locked) {
     if (cur_is_raise(existing)) return existing;
     if (!cur_present(existing)) {
         char *m = cur_fmt("curator: no skill named '%s' in the active profile " CUR_EMDASH
-                          " nothing to %s. `hermes skills list` shows the names.", skill, verb);
+                          " nothing to %s. `slermes skills list` shows the names.", skill, verb);
         json_t *r = cur_print_str(io, m); free(m);
         json_free(existing);
         if (cur_is_raise(r)) return r;
@@ -902,7 +902,7 @@ static json_t *cur_set_lock(cur_io_t *io, const char *skill, int locked) {
         m = cur_fmt("curator: locked '%s'. The agent can no longer change it: skill_manage, write_file, "
                     "patch and terminal refuse, in normal turns and the background passes alike, and the "
                     "curator won't archive it. It stays readable and auto-loadable, and you can still edit it "
-                    "yourself. Unlock with `hermes curator unlock %s`.", key, key);
+                    "yourself. Unlock with `slermes curator unlock %s`.", key, key);
     } else {
         m = cur_fmt("curator: unlocked '%s'. The agent may edit it again.", key);
     }
@@ -911,17 +911,17 @@ static json_t *cur_set_lock(cur_io_t *io, const char *skill, int locked) {
     return json_number(0);
 }
 
-/* PoP: cur_cmd_lock @ hermes_cli/curator.py:_cmd_lock */
+/* PoP: cur_cmd_lock @ slermes_cli/curator.py:_cmd_lock */
 static json_t *cur_cmd_lock(cur_io_t *io, const char *skill) {
     return cur_set_lock(io, skill, 1);
 }
 
-/* PoP: cur_cmd_unlock @ hermes_cli/curator.py:_cmd_unlock */
+/* PoP: cur_cmd_unlock @ slermes_cli/curator.py:_cmd_unlock */
 static json_t *cur_cmd_unlock(cur_io_t *io, const char *skill) {
     return cur_set_lock(io, skill, 0);
 }
 
-/* PoP: cur_as_user @ hermes_cli/curator.py:_as_user */
+/* PoP: cur_as_user @ slermes_cli/curator.py:_as_user */
 static json_t *cur_as_user(cur_io_t *io, const char *skill) {
     json_t *a = json_object();
     json_set(a, "actor", json_string("user"));
@@ -953,7 +953,7 @@ static json_t *cur_as_user(cur_io_t *io, const char *skill) {
     return json_number(ok ? 0 : 1);
 }
 
-/* PoP: cur_cmd_ledger @ hermes_cli/curator.py:_cmd_ledger */
+/* PoP: cur_cmd_ledger @ slermes_cli/curator.py:_cmd_ledger */
 static json_t *cur_cmd_ledger(cur_io_t *io, int compact, const char *skill, const json_t *limit) {
     json_t *r;
     char *m;
@@ -1038,13 +1038,13 @@ static json_t *cur_cmd_ledger(cur_io_t *io, int compact, const char *skill, cons
         if (cur_is_raise(r)) { json_free(rows); return r; }
     }
     json_free(rows);
-    r = cur_print_str(io, "\nRoll back a single mutation with `hermes curator rollback <id>`; "
-                          "whole-tree snapshots remain available via `hermes curator rollback --list`.");
+    r = cur_print_str(io, "\nRoll back a single mutation with `slermes curator rollback <id>`; "
+                          "whole-tree snapshots remain available via `slermes curator rollback --list`.");
     if (cur_is_raise(r)) return r;
     return json_number(0);
 }
 
-/* PoP: cur_rollback_ledger_entry @ hermes_cli/curator.py:_rollback_ledger_entry */
+/* PoP: cur_rollback_ledger_entry @ slermes_cli/curator.py:_rollback_ledger_entry */
 static json_t *cur_rollback_ledger_entry(cur_io_t *io, int yes, const char *entry_id) {
     json_t *a = json_object();
     json_set(a, "entry_id", json_string(entry_id));
@@ -1053,7 +1053,7 @@ static json_t *cur_rollback_ledger_entry(cur_io_t *io, int yes, const char *entr
     json_t *r;
     char *m;
     if (!cur_present(entry)) {
-        m = cur_fmt("curator: no ledger entry '%s'. See `hermes curator ledger` for entry ids, or use "
+        m = cur_fmt("curator: no ledger entry '%s'. See `slermes curator ledger` for entry ids, or use "
                     "`--id <snapshot>` for whole-tree snapshot rollback.", entry_id);
         r = cur_print_str(io, m); free(m);
         json_free(entry);
@@ -1138,7 +1138,7 @@ static json_t *cur_sorted_strs(const json_t *arr) {
     return out;
 }
 
-/* PoP: cur_archived_ts @ hermes_cli/curator.py:_archived_ts */
+/* PoP: cur_archived_ts @ slermes_cli/curator.py:_archived_ts */
 static json_t *cur_archived_ts(cur_io_t *io, const char *path, const json_t *usage) {
     char *skillmd = cur_path_join(path, "SKILL.md");
     char *pname = cur_path_name(path);
@@ -1180,7 +1180,7 @@ static json_t *cur_archived_ts(cur_io_t *io, const char *path, const json_t *usa
     return json_number(result);
 }
 
-/* PoP: cur_cmd_purge @ hermes_cli/curator.py:_cmd_purge */
+/* PoP: cur_cmd_purge @ slermes_cli/curator.py:_cmd_purge */
 static json_t *cur_cmd_purge(cur_io_t *io, const json_t *days, int dry_run, int yes) {
     json_t *ret = NULL, *r = NULL;
     char *m = NULL;

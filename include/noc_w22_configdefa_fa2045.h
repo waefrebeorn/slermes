@@ -1,13 +1,13 @@
 #ifndef NOC_W22_CONFIGDEFA_FA2045_H
 #define NOC_W22_CONFIGDEFA_FA2045_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/config_defaults_auxiliary.py (gate w22_configdefa_fa2045).
+/* Port of slermes_cli/config_defaults_auxiliary.py (gate w22_configdefa_fa2045).
  *
  * The module is one pure-data factory: the standard auxiliary-task model block
  * that DEFAULT_CONFIG["auxiliary"] and the MoA slot blocks are built from.
@@ -29,7 +29,7 @@ extern "C" {
  * both report {"ok": false, "error": "TypeError"}.
  */
 
-/* PoP: w22_configdefa_fa2045_aux @ hermes_cli/config_defaults_auxiliary.py:_aux
+/* PoP: w22_configdefa_fa2045_aux @ slermes_cli/config_defaults_auxiliary.py:_aux
  * timeout: the value stored under "timeout" (any JSON value; NULL reads as
  * None). extra: the **extra mapping, or NULL/absent for none.
  * -> {"ok": true, "value": {...}} or {"ok": false, "error": "TypeError"}. */

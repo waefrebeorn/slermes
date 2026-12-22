@@ -1,5 +1,5 @@
 /*
- * auxiliary_async_rebuild.c - C home for upstream Hermes agent/auxiliary_async_rebuild.py.
+ * auxiliary_async_rebuild.c - C home for upstream Slermes agent/auxiliary_async_rebuild.py.
  * PoP: w16_auxiliarya_3c2054_async_key @ agent/auxiliary_async_rebuild.py:async_api_key
  * PoP: w16_auxiliarya_3c2054_headers @ agent/auxiliary_async_rebuild.py:configured_default_headers
  *
@@ -10,7 +10,7 @@
  * is awaited by the oracle and yields str(provider_value) -- mirrored here as
  * the provider value coerced to a string. No real OpenAI SDK is linked.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>

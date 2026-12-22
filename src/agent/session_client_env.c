@@ -1,5 +1,5 @@
 /*
- * session_client_env.c — C home for upstream Hermes agent/session_client_env.py.
+ * session_client_env.c — C home for upstream Slermes agent/session_client_env.py.
  *
  * Faithful C11 ports of the client_env allowlist / normalisation / retry rules.
  * The frozen secret-substring policy (tools.code_execution_env._SECRET_SUBSTRINGS)
@@ -22,11 +22,11 @@
 #define MAX_BYTES (256 * 1024)
 
 static const char *BEHAVIOUR_ENV[] = {
-    "HERMES_EPHEMERAL_SYSTEM_PROMPT", "HERMES_PREFILL_MESSAGES_FILE",
-    "HERMES_INFERENCE_PROVIDER", "HERMES_ENABLE_PROJECT_PLUGINS",
+    "SLERMES_EPHEMERAL_SYSTEM_PROMPT", "SLERMES_PREFILL_MESSAGES_FILE",
+    "SLERMES_INFERENCE_PROVIDER", "SLERMES_ENABLE_PROJECT_PLUGINS",
 };
 static const char *HOST_BEHAVIOUR[] = {
-    "HERMES_PREFILL_MESSAGES_FILE", "HERMES_ENABLE_PROJECT_PLUGINS",
+    "SLERMES_PREFILL_MESSAGES_FILE", "SLERMES_ENABLE_PROJECT_PLUGINS",
 };
 static const char *TOOL_ENV[] = {
     "PATH", "VIRTUAL_ENV", "GOPATH", "GOROOT", "CARGO_HOME", "RUSTUP_HOME", "JAVA_HOME",
@@ -159,7 +159,7 @@ static int travels(const char *name, json_t *secret, int fallback)
     } else {
         hidden = fallback;
     }
-    return !hidden && strncmp(name, "HERMES_", 7) != 0;
+    return !hidden && strncmp(name, "SLERMES_", 7) != 0;
 }
 
 /* PoP: w10_sessioncli_766251_travels @ agent/session_client_env.py:_travels */

@@ -1,5 +1,5 @@
 /*
- * session_detached.c — C home for upstream Hermes gateway/session_detached.py.
+ * session_detached.c — C home for upstream Slermes gateway/session_detached.py.
  *
  * PoP: w10_sessiondet_9727db_detached_key @ gateway/session_detached.py:detached_key
  * PoP: w10_sessiondet_9727db_detached_session_id @ gateway/session_detached.py:detached_session_id
@@ -13,7 +13,7 @@
  */
 #include "noc_w10_sessiondet_9727db.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

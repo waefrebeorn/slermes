@@ -1,5 +1,5 @@
 /*
- * executions.c - real C11 port of upstream Hermes
+ * executions.c - real C11 port of upstream Slermes
  *   persistence/sqlite/workers/executions.py pure helpers and wire-payload builders.
  * The repository itself is SQLite plumbing; what is portable is the key-set fence, the
  * message/record coercion and the exact payload each verb hands its receipt transaction.
@@ -16,7 +16,7 @@
  * PoP: w19_executions_57e1de_payload_boundary @ persistence/sqlite/workers/executions.py:SQLiteWorkerExecutionRepository.compression_boundary
  * PoP: w19_executions_57e1de_payload_activity @ persistence/sqlite/workers/executions.py:SQLiteWorkerExecutionRepository.touch_session_activity
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_executions_57e1de.h"
 
 static json_t *jget(json_t *o, const char *k) {

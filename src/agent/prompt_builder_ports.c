@@ -1,6 +1,6 @@
 /*
  * port_prompt_builder_remaining.c — Port of agent/prompt_builder.py
- * context-file surface. hermes.md discovery, char caps, truncation
+ * context-file surface. slermes.md discovery, char caps, truncation
  * warnings.
  */
 #define _POSIX_C_SOURCE 200809L
@@ -21,13 +21,13 @@ static char *lowerdup(const char *s) {
     return d;
 }
 
-/* PoP: prb_find_hermes_md @ agent/prompt_builder.py:_find_hermes_md */
-char *prb_find_hermes_md(const char *cwd) {
-    /* Python: nearest .hermes.md or HERMES.md, cwd up. */
+/* PoP: prb_find_slermes_md @ agent/prompt_builder.py:_find_slermes_md */
+char *prb_find_slermes_md(const char *cwd) {
+    /* Python: nearest .slermes.md or SLERMES.md, cwd up. */
     if (!cwd) return NULL;
     char *cur = strdup(cwd);
     while (cur) {
-        static const char *names[] = {".hermes.md", "HERMES.md", NULL};
+        static const char *names[] = {".slermes.md", "SLERMES.md", NULL};
         for (int i = 0; names[i]; i++) {
             char *probe = NULL;
             asprintf(&probe, "%s/%s", cur, names[i]);

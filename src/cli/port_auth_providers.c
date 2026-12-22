@@ -1,11 +1,11 @@
 /*
- * port_auth_providers.c — pure helpers from hermes_cli/auth_commands.py.
+ * port_auth_providers.c — pure helpers from slermes_cli/auth_commands.py.
  *
  * CUSTOM_POOL_PREFIX = "custom:"; OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1".
  */
 
 #include "port_auth_providers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdlib.h>

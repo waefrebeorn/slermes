@@ -1,6 +1,6 @@
 /*
  * web_server_managed_files.h — managed-files + media security surface of the
- * Hermes dashboard (faithful C11 port of hermes_cli/web_server.py's
+ * Slermes dashboard (faithful C11 port of slermes_cli/web_server.py's
  * files/media cluster).
  *
  * Heavy security-critical dependency layer the managed-files API and chat-image
@@ -24,7 +24,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "hermes_web_server_pure.h"  /* sibling: ws_decode_data_url,
+#include "slermes_web_server_pure.h"  /* sibling: ws_decode_data_url,
                                        ws_fs_mime_type, ws_fs_looks_binary,
                                        ws_path_is_under, ws_canonical_path,
                                        WS_MANAGED_FILE_MAX_BYTES */
@@ -36,7 +36,7 @@ extern "C" {
 /* ── sensitive-path guard (Python _is_sensitive_filename/_is_sensitive_path) ── */
 
 /* True for a basename the managed-files API must never expose (case-insensitive
- * .env / .env.<suffix> / .envrc variants plus the canonical Hermes credential
+ * .env / .env.<suffix> / .envrc variants plus the canonical Slermes credential
  * basenames). */
 bool ws_is_sensitive_filename(const char *name);
 
@@ -65,8 +65,8 @@ typedef struct {
     bool can_change_path;      /* false when locked / hosted */
 } ws_managed_policy_t;
 
-/* Resolve the managed-files policy. When HERMES_DASHBOARD_FILES_ROOT is set,
- * the root is locked to it. When HERMES_HOME resolves to /opt/data (hosted
+/* Resolve the managed-files policy. When SLERMES_DASHBOARD_FILES_ROOT is set,
+ * the root is locked to it. When SLERMES_HOME resolves to /opt/data (hosted
  * layout), the root is locked to /opt/data. Otherwise browses the user home
  * and can_change_path=true. */
 void ws_managed_files_policy(ws_managed_policy_t *policy);

@@ -1,6 +1,6 @@
 /*
  * telegram_pool.c -- real C11 port of the pool-generation accounting of
- * upstream Hermes plugins/platforms/telegram/telegram_pool.py: the descriptor
+ * upstream Slermes plugins/platforms/telegram/telegram_pool.py: the descriptor
  * budget that caps a transport's connection pool, and the lease that decides
  * when a retired generation may close (idle now, at the last request, or at the
  * 3600 s grace bound). The transport itself and the socket close stay upstream.
@@ -8,7 +8,7 @@
  * PoP: w20_telegrampo_0aa0d4_fd_bounded_limits @ plugins/platforms/telegram/telegram_pool.py:fd_bounded_limits
  * PoP: w20_telegrampo_0aa0d4_lease_ops @ plugins/platforms/telegram/telegram_pool.py:PoolGeneration.retire
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_telegrampo_0aa0d4.h"
 
 #include <stdio.h>

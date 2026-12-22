@@ -1,4 +1,4 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 /*
  * context_breakdown.c — Live session context-window breakdown.
@@ -9,7 +9,7 @@
  */
 
 #include "context_breakdown.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -128,7 +128,7 @@ void context_breakdown_result_free(context_breakdown_result_t *res)
  * port_agent_context_breakdown_gaps.c — C11 port of agent/context_breakdown.py gaps.
  */
 
-#include "hermes.h"
+#include "slermes.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

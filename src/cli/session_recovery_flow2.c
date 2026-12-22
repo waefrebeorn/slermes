@@ -1,5 +1,5 @@
 /*
- * session_recovery_flow2.c — "hermes_cli/session_recovery.py remainder" (the
+ * session_recovery_flow2.c — "slermes_cli/session_recovery.py remainder" (the
  * post-refactor recovery implementation that lives at
  * the upstream/persistence/sqlite/admin/_recovery.py). C11 port of
  * 12 defs NO existing PoP claims (CRLF-aware PoP audit, 2026-11-20).

@@ -3,7 +3,7 @@
  * decision helpers are ported here. */
 #ifndef NOC_W19_PROFILEIDE_35A8D2_H
 #define NOC_W19_PROFILEIDE_35A8D2_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

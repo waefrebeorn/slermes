@@ -1,16 +1,16 @@
 /*
- * storage_limits.c — faithful C11 port of upstream Hermes storage_limits.py
+ * storage_limits.c — faithful C11 port of upstream Slermes storage_limits.py
  * (gate storlim).
  * PoP: storlim_configured_transcript_limit @ storage_limits.py:_configured_transcript_limit
  * PoP: storlim_resolved_max_resume_messages @ storage_limits.py:resolved_max_resume_messages
  * PoP: storlim_resolved_max_export_messages @ storage_limits.py:resolved_max_export_messages
  *
- * The live function reads config.yaml via hermes_cli.config.load_config_readonly()
+ * The live function reads config.yaml via slermes_cli.config.load_config_readonly()
  * (a lazy, circular-import-guarded I/O call). That external read is the caller's
  * responsibility: pass the already-loaded value of config["sessions"] in `sessions`.
  */
 #include "noc_storlim.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,6 +1,6 @@
 /*
  * session_source.c — C11 port of the source-vocabulary core of upstream
- * Hermes agent/session_source.py.
+ * Slermes agent/session_source.py.
  *
  * PoP: w7_sessionsour_f0a029_create_surface @ agent/session_source.py:create_surface
  * PoP: w7_sessionsour_f0a029_session_source_for @ agent/session_source.py:session_source_for

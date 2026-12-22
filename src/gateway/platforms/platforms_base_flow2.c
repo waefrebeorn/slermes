@@ -78,16 +78,16 @@
  * with NO seam event (the oracle sets sys.modules[full] = None, which halts
  * the import before any attribute read); on success the stub module's
  * recorder fires as the named seam. Gates:
- *   config_import_fail    hermes_cli.config (is_managed / _secure_dir)
+ *   config_import_fail    slermes_cli.config (is_managed / _secure_dir)
  *   audio_import_fail     speech.audio_container (sniff_audio_ext)
  *   cred_import_fail      tools.credential_files (get_cache_directory_mounts)
  *   policy_import_fail    gateway.media_policy (trust_recent / seconds)
  *   chunking_import_fail  gateway.platforms.base_chunking (chunk_markdown_message)
  *
  * Seam name -> live call (args keys; ret):
- *   is_managed               hermes_cli.config.is_managed {}; truthy
- *   secure_dir               hermes_cli.config._secure_dir {path}; null
- *   make_user_dir            hermes_dir_acl.make_user_dir
+ *   is_managed               slermes_cli.config.is_managed {}; truthy
+ *   secure_dir               slermes_cli.config._secure_dir {path}; null
+ *   make_user_dir            slermes_dir_acl.make_user_dir
  *                            {path,parents,exist_ok,mode}; null (may raise)
  *   mkdir                    Path.mkdir {path,parents,exist_ok}; null
  *   uuid4_hex                uuid.uuid4().hex {}; str (core slices [:12])
@@ -116,7 +116,7 @@
  *                            container_path},...] (may raise)
  *   media_delivery_trust_recent  gateway.media_policy {}; truthy
  *   media_delivery_trust_recent_seconds  gateway.media_policy {}; str
- *   get_hermes_home          hermes_constants.get_hermes_home {}; str
+ *   get_slermes_home          slermes_constants.get_slermes_home {}; str
  *   mask_protected_spans     BasePlatformAdapter._mask_protected_spans
  *                            {text}; str (claimed sibling)
  *   mask_json_string_media   BasePlatformAdapter._mask_json_string_media
@@ -758,10 +758,10 @@ static json_t *pb2__secure_media_cache_dir(const char *cache_dir, bool cfg_fail,
     const char *cd = cache_dir ? cache_dir : "";
     json_t *caught = NULL;
     bool managed = false;
-    /* inner try: from hermes_cli.config import is_managed; managed = bool(is_managed()) */
+    /* inner try: from slermes_cli.config import is_managed; managed = bool(is_managed()) */
     {
         json_t *ie = NULL;
-        if (cfg_fail) ie = pb2_import_exc("hermes_cli.config");
+        if (cfg_fail) ie = pb2_import_exc("slermes_cli.config");
         else {
             json_t *r = pb2_call_raw(s, "is_managed", json_object());
             if (pb2_raise(r)) ie = r;
@@ -794,9 +794,9 @@ static json_t *pb2__secure_media_cache_dir(const char *cache_dir, bool cfg_fail,
             else { *exc = r; return NULL; }
         } else json_free(r);
         if (!caught) {
-            /* inner try: from hermes_cli.config import _secure_dir; _secure_dir(cache_dir) */
+            /* inner try: from slermes_cli.config import _secure_dir; _secure_dir(cache_dir) */
             json_t *ie = NULL;
-            if (cfg_fail) ie = pb2_import_exc("hermes_cli.config");
+            if (cfg_fail) ie = pb2_import_exc("slermes_cli.config");
             else {
                 json_t *sa = json_object();
                 pb2_arg_str(sa, "path", cd);
@@ -1601,13 +1601,13 @@ static json_t *pb2__parse_docker_volume_mounts(const pb2_seams_t *s, json_t **ex
 }
 
 /* PoP: pb2__profile_dirs @ gateway/platforms/base.py:_profile_dirs */
-static json_t *pb2__profile_dirs(const char *hermes_root, const pb2_seams_t *s, json_t **exc) {
+static json_t *pb2__profile_dirs(const char *slermes_root, const pb2_seams_t *s, json_t **exc) {
     /* PurePosixPath("") == Path("."), so Path("") / "profiles" is the relative
      * "profiles". pb2_posix_norm drops '.' components and pb2_posix_join turns
      * a normalised-empty root into "/profiles", so emit the relative join
      * directly for an empty root. */
-    char *path = (hermes_root && *hermes_root)
-        ? pb2_posix_join(hermes_root, "profiles")
+    char *path = (slermes_root && *slermes_root)
+        ? pb2_posix_join(slermes_root, "profiles")
         : pb2_xstrdup("profiles");
     json_t *a = json_object();
     pb2_arg_str(a, "path", path);
@@ -1646,8 +1646,8 @@ static json_t *pb2__profile_dirs(const char *hermes_root, const pb2_seams_t *s, 
 }
 
 /* PoP: pb2__credential_home_roots @ gateway/platforms/base.py:_credential_home_roots */
-static json_t *pb2__credential_home_roots(const char *hermes_root, const pb2_seams_t *s, json_t **exc) {
-    json_t *hr = pb2_call(s, "get_hermes_home", json_object(), exc);
+static json_t *pb2__credential_home_roots(const char *slermes_root, const pb2_seams_t *s, json_t **exc) {
+    json_t *hr = pb2_call(s, "get_slermes_home", json_object(), exc);
     if (*exc) return NULL;
     char *home = pb2_str_result(hr);
     json_free(hr);
@@ -1655,10 +1655,10 @@ static json_t *pb2__credential_home_roots(const char *hermes_root, const pb2_sea
     char *homen = (home && *home) ? pb2_posix_norm(home) : pb2_xstrdup(".");
     free(home);
     /* str(PurePosixPath("")) == "."; pb2_posix_norm("") would emit "". */
-    char *rootn = (hermes_root && *hermes_root)
-        ? pb2_posix_norm(hermes_root)
+    char *rootn = (slermes_root && *slermes_root)
+        ? pb2_posix_norm(slermes_root)
         : pb2_xstrdup(".");
-    json_t *prof = pb2__profile_dirs(hermes_root, s, exc);
+    json_t *prof = pb2__profile_dirs(slermes_root, s, exc);
     if (*exc) { free(homen); free(rootn); return NULL; }
     /* list(dict.fromkeys((home, root, *profiles))) — order-preserving dedupe */
     json_t *seq = json_array();

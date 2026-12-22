@@ -1,5 +1,5 @@
 /*
- * scheduler_delivery_room.c — C port of upstream Hermes cron/scheduler_delivery_room.py.
+ * scheduler_delivery_room.c — C port of upstream Slermes cron/scheduler_delivery_room.py.
  *
  * PoP: w16_schedulerd_dc3aeb_parse_room_deliver_token @ cron/scheduler_delivery_room.py:parse_room_deliver_token
  * PoP: w16_schedulerd_dc3aeb_resolve_room_target @ cron/scheduler_delivery_room.py:resolve_room_target
@@ -10,7 +10,7 @@
  */
 #include "noc_w16_schedulerd_dc3aeb.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

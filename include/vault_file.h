@@ -10,10 +10,10 @@
  * `vault_meta_of` is the metadata-only view: it must never carry a secret value, because that view is
  * what reaches tool results.
  */
-#ifndef HERMES_VAULT_FILE_H
-#define HERMES_VAULT_FILE_H
+#ifndef SLERMES_VAULT_FILE_H
+#define SLERMES_VAULT_FILE_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Read <base>/vault.key and trim it. Returns 0 on success, -1 with *err set. */
 int vault_key_load(const char *base, char **out_secret, char **err);
@@ -40,4 +40,4 @@ json_t *vault_meta_list(const json_t *doc);
 /* The record with this id, or NULL. Caller does not own the result. */
 json_t *vault_find(const json_t *doc, const char *item_id);
 
-#endif /* HERMES_VAULT_FILE_H */
+#endif /* SLERMES_VAULT_FILE_H */

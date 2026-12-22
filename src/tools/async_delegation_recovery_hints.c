@@ -1,5 +1,5 @@
 /*
- * async_delegation_recovery_hints.c — C home for upstream Hermes tools/async_delegation_recovery_hints.py.
+ * async_delegation_recovery_hints.c — C home for upstream Slermes tools/async_delegation_recovery_hints.py.
  * STATUS: PORTED (gate w25_asyncdeleg_9f3438) — differential oracle green.
  * PoP: w25_asyncdeleg_9f3438_tail_text @ tools/async_delegation_recovery_hints.py:transcript_tail
  * PoP: w25_asyncdeleg_9f3438_tails @ tools/async_delegation_recovery_hints.py:transcript_tails

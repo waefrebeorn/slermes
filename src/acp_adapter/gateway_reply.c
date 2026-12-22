@@ -1,11 +1,11 @@
 /*
- * gateway_reply.c - faithful C11 port of pure helpers from upstream Hermes
+ * gateway_reply.c - faithful C11 port of pure helpers from upstream Slermes
  * acp_adapter/gateway_reply.py (gate w11_gatewayrep_9b4876).
  *
  * PoP: w11_gatewayrep_9b4876_text @ acp_adapter/gateway_reply.py:_text
  * PoP: w11_gatewayrep_9b4876_close_segment @ acp_adapter/gateway_reply.py:GatewayReplyMixin._close_segment
  * PoP: w11_gatewayrep_9b4876_final_remainder @ acp_adapter/gateway_reply.py:GatewayReplyMixin._final_remainder
- * PoP (helper): owed_reply @ hermes_cli/gateway_replay_gap.py:owed_reply
+ * PoP (helper): owed_reply @ slermes_cli/gateway_replay_gap.py:owed_reply
  *
  * Async update projection (session updates, tool cards) needs live ACP conn
  * objects and is intentionally not ported.

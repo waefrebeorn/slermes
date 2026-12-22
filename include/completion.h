@@ -2,7 +2,7 @@
  * completion.h — opaque API for shell-completion script generation.
  *
  * Faithful C port of the pure, deterministic string-generation slice of
- * hermes_cli/completion.py:
+ * slermes_cli/completion.py:
  *   - _clean(text)                 (strip shell-unsafe chars, truncate 60)
  *   - generate_bash(tree)         (bash completion script)
  *   - generate_zsh(tree)          (zsh completion script)
@@ -16,10 +16,10 @@
  * Opaque structs + minimal includes. Generators return heap strings the
  * caller must free.
  *
- * PoP: _clean         @ hermes_cli/completion.py:_clean
- * PoP: generate_bash  @ hermes_cli/completion.py:generate_bash
- * PoP: generate_zsh   @ hermes_cli/completion.py:generate_zsh
- * PoP: generate_fish  @ hermes_cli/completion.py:generate_fish
+ * PoP: _clean         @ slermes_cli/completion.py:_clean
+ * PoP: generate_bash  @ slermes_cli/completion.py:generate_bash
+ * PoP: generate_zsh   @ slermes_cli/completion.py:generate_zsh
+ * PoP: generate_fish  @ slermes_cli/completion.py:generate_fish
  */
 
 #ifndef COMPLETION_H

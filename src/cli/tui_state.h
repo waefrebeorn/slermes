@@ -14,8 +14,8 @@
 #include <string.h>
 #include <time.h>
 #include <dirent.h>       /* DIR / opendir / readdir
-#include "hermes_agent.h"      /* agent_state_t, session_meta_t             */
-#include "hermes_core_types.h"  /* agent_state_t, HERMES_PATH_MAX */
+#include "slermes_agent.h"      /* agent_state_t, session_meta_t             */
+#include "slermes_core_types.h"  /* agent_state_t, SLERMES_PATH_MAX */
 #include "libdb/db.h"             /* session_meta_t */
 
 #include "chat_render.h"      /* chat_rendered_msg_t                        */
@@ -504,7 +504,7 @@ static void tui_load_external_skins(void) {
         if (len < 6 || strcmp(entry->d_name + len - 5, ".json") != 0)
             continue;
 
-        char path[HERMES_PATH_MAX];
+        char path[SLERMES_PATH_MAX];
         snprintf(path, sizeof(path), "%s/%s", skin_dir, entry->d_name);
 
         tui_theme_t *th = (tui_theme_t *)calloc(1, sizeof(tui_theme_t));
@@ -610,7 +610,7 @@ static const tui_slash_cmd_t slash_commands[] = {
     {"/logs",    "Show log viewer", ""},
     {"/skills",  "Browse available skills", ""},
     {"/todos",   "Show todo/kanban board", ""},
-/* PoP: info @ hermes_cli/mcp_config.py:_info */
+/* PoP: info @ slermes_cli/mcp_config.py:_info */
     {"/agent",   "Show agent info (model, provider, tokens)", ""},
     {NULL, NULL, NULL}
 };

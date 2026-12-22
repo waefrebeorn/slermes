@@ -2,10 +2,10 @@
  * credential_pool.c — canonical C11 port of agent/credential_pool.py.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <math.h>
 #include <stdbool.h>
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1122,7 +1122,7 @@ static int cp86_is_manual_source(const char *source) {
 
 static int cp86_source_rank(const char *source) {
     static const char *const names[] = {
-        "env:ANTHROPIC_TOKEN", "env:CLAUDE_CODE_OAUTH_TOKEN", "hermes_pkce",
+        "env:ANTHROPIC_TOKEN", "env:CLAUDE_CODE_OAUTH_TOKEN", "slermes_pkce",
         "claude_code", "env:ANTHROPIC_API_KEY", NULL};
     int n = 0;
     for (int i = 0; names[i]; i++) {

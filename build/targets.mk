@@ -127,7 +127,7 @@ ENTRY_FIX = -@objcopy --globalize-symbol=main --globalize-symbol=WinMain --globa
              [ -f $$o ] && objcopy --localize-symbol=main --localize-symbol=WinMain --localize-symbol=SDL_main $$o 2>/dev/null || true; \
            done
 
-SLERMES_OBJS = $(PHASE5_OBJ) src/main.o $(HERMES_CLI_PORT_OBJ) $(HERMES_CLI_PORT_EXTRA_OBJ) $(PORT_OBJ) $(PET_OBJ) $(DESKTOP_CORE_OBJ) $(LIB_OBJ_FILTERED) $(WHISPER_EXTRA_OBJ)
+SLERMES_OBJS = $(PHASE5_OBJ) src/main.o $(SLERMES_CLI_PORT_OBJ) $(SLERMES_CLI_PORT_EXTRA_OBJ) $(PORT_OBJ) $(PET_OBJ) $(DESKTOP_CORE_OBJ) $(LIB_OBJ_FILTERED) $(WHISPER_EXTRA_OBJ)
 # The recipes below decide the entry point and the duplicate resolution, so a change to this
 # makefile must force a relink -- otherwise an edit to ENTRY_FIX/DEDUP is silently ignored because
 # every object is already newer than the binary.
@@ -165,7 +165,7 @@ print-objs:
 # curses_compat.o defines stdscr/acs_map/LINES, and libncursesw.a defines them too, which ld reports
 # as "multiple definition of `stdscr'" after 1,700 objects have already linked.
 TUI_LIB_OBJ = $(filter-out lib/libcurses_widget/curses_widget.o lib/libcurses/curses_compat.o, $(LIB_OBJ_FILTERED)) lib/libcurses_widget/curses_widget_tui.o
-tui: $(PHASE5_OBJ) $(TUI_OBJ) src/main.o $(HERMES_CLI_PORT_OBJ) $(HERMES_CLI_PORT_EXTRA_OBJ) $(PORT_OBJ) $(PET_OBJ) $(DESKTOP_CORE_OBJ) src/chat_render.o src/chat_composer.o $(TUI_LIB_OBJ) $(WHISPER_EXTRA_OBJ)
+tui: $(PHASE5_OBJ) $(TUI_OBJ) src/main.o $(SLERMES_CLI_PORT_OBJ) $(SLERMES_CLI_PORT_EXTRA_OBJ) $(PORT_OBJ) $(PET_OBJ) $(DESKTOP_CORE_OBJ) src/chat_render.o src/chat_composer.o $(TUI_LIB_OBJ) $(WHISPER_EXTRA_OBJ)
 	@# The object list is ~1700 files and Windows caps a command line at ~32k, so the link died with
 	@# "ccache: Argument list too long" (the slermes link already uses a response file for this). Write
 	@# the objects to one too.
@@ -220,10 +220,10 @@ WS_LIBS := -lws2_32 -lbcrypt -lcrypt32 -lgdi32 -lcomctl32 -lopengl32
 ALSA_LIB := $(firstword $(wildcard /usr/lib/x86_64-linux-gnu/libasound.so* /usr/lib/libasound.so*))
 
 WEB_SERVER_OBJ := src/web_server.o src/slermes_home.o src/skills/skills_parser.o src/cli/paths.o \
-                  src/hermes_cli/web_update.o src/hermes_cli/web_server_paths.o \
-                  src/hermes_cli/web_server.o src/cli/hermes_home_override.o \
-                  src/plugins/platforms/yuanbao/web_git.o src/hermes_cli/web_server_schema_path.o \
-                  src/hermes_constants_scratch_stuck.o src/agent/logger.o
+                  src/slermes_cli/web_update.o src/slermes_cli/web_server_paths.o \
+                  src/slermes_cli/web_server.o src/cli/slermes_home_override.o \
+                  src/plugins/platforms/yuanbao/web_git.o src/slermes_cli/web_server_schema_path.o \
+                  src/slermes_constants_scratch_stuck.o src/agent/logger.o
 web_server: $(WEB_SERVER_OBJ) $(filter-out lib/libtranscribe/transcribe.o, $(LIB_OBJ_FILTERED)) $(WHISPER_EXTRA_OBJ)
 	@# ENTRY_FIX above localizes `main` in src/web_server.o so the slermes binary owns the entry point,
 	@# and objcopy rewrites the FILE -- so after any `make slermes`, linking this target fails with

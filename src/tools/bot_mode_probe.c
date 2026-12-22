@@ -7,7 +7,7 @@
  * point, same capability-epoch fingerprint.
  *
  * PoP (Python -> C):
- *   _hermes_root                       -> bmp_hermes_root
+ *   _slermes_root                       -> bmp_slermes_root
  *   _profile_name                      -> bmp_profile_name
  *   _is_bot_managed                    -> bmp_is_bot_managed
  *   _roster                            -> bmp_roster / bmp_roster_free
@@ -24,8 +24,8 @@
  *   _reset_cache_for_tests             -> bot_mode_probe_reset_cache_for_tests
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "libyaml/yaml.h"
 #include "libcrypto/crypto.h"
 #include <stdio.h>
@@ -158,7 +158,7 @@ const char *bot_mode_probe_resolve_home(const char *home, char *out, size_t n) {
         out[n - 1] = '\0';
         return out;
     }
-    const char *e = getenv("HERMES_HOME");
+    const char *e = getenv("SLERMES_HOME");
     if (e && *e) {
         snprintf(out, n, "%s", e);
         out[n - 1] = '\0';
@@ -166,18 +166,18 @@ const char *bot_mode_probe_resolve_home(const char *home, char *out, size_t n) {
     }
     const char *h = getenv("HOME");
     if (h && *h) {
-        snprintf(out, n, "%s/.hermes", h);
+        snprintf(out, n, "%s/.slermes", h);
         out[n - 1] = '\0';
         return out;
     }
-    snprintf(out, n, "~/.hermes");
+    snprintf(out, n, "~/.slermes");
     out[n - 1] = '\0';
     return out;
 }
 
-/* --- Python _hermes_root / _profile_name -------------------------- */
-/* PoP: bmp_hermes_root @ tools/bot_mode_probe.py:_hermes_root */
-static void bmp_hermes_root(const char *home, char *out, size_t n) {
+/* --- Python _slermes_root / _profile_name -------------------------- */
+/* PoP: bmp_slermes_root @ tools/bot_mode_probe.py:_slermes_root */
+static void bmp_slermes_root(const char *home, char *out, size_t n) {
     char parent[4096];
     dir_name(home, parent, sizeof(parent));
     char pb[1024];
@@ -211,14 +211,14 @@ static void bmp_profile_name(const char *home, char *out, size_t n) {
     char *raw = read_text(meta);
     if (!raw) return 0;
     int found = 0;
-    if (strstr(raw, "hermes-bots") != NULL) {
+    if (strstr(raw, "slermes-bots") != NULL) {
         char *err = NULL;
         yaml_doc_t *doc = yaml_parse(raw, &err);
         if (err) free(err);
         if (doc) {
             char *ui_meta = yaml_to_json_string(doc, "ui_meta");
             if (ui_meta && ui_meta[0] == '{') {
-                char *hb = yaml_to_json_string(doc, "ui_meta.hermes-bots");
+                char *hb = yaml_to_json_string(doc, "ui_meta.slermes-bots");
                 if (hb && hb[0] == '{') found = 1;
                 if (hb) free(hb);
             }
@@ -298,7 +298,7 @@ static void bmp_roster_free(bmp_roster_entry *arr, size_t count) {
 /* --- _handle ------------------------------------------------------ */
 /* PoP: bmp_handle @ tools/bot_mode_probe.py:_handle */
 static void bmp_handle(const char *name, char *out, size_t n) {
-    if (strcmp(name, "default") == 0) snprintf(out, n, "hermes");
+    if (strcmp(name, "default") == 0) snprintf(out, n, "slermes");
     else snprintf(out, n, "%s", name);
     out[n - 1] = '\0';
 }
@@ -379,12 +379,12 @@ static void bmp_peer_paragraph(const char *root, bmp_sb *sb) {
     sb_append(sb, "registered (");
     sb_append(sb, listed.buf ? listed.buf : "");
     sb_append(sb, "). Message an agent on a peer the same way, via ");
-    sb_append(sb, "`hermes peer dm` (same terminal-tool pattern: background=true, ");
+    sb_append(sb, "`slermes peer dm` (same terminal-tool pattern: background=true, ");
     sb_append(sb, "notify_on_complete=true; the reply prints on stdout when it completes):");
     sb_append_nl(sb, "```");
-    sb_append_nl(sb, "hermes peer dm <peer>/<agent-name> \"Message from \xf0\x9f\xa4\x96 <you> (@<you>): your message\"");
+    sb_append_nl(sb, "slermes peer dm <peer>/<agent-name> \"Message from \xf0\x9f\xa4\x96 <you> (@<you>): your message\"");
     sb_append_nl(sb, "```");
-    sb_append(sb, "Use `<peer>` alone for the peer's main agent. Run `hermes peer list` ");
+    sb_append(sb, "Use `<peer>` alone for the peer's main agent. Run `slermes peer list` ");
     sb_append(sb, "for the live peer list.");
     sb_free(&listed);
     bmp_peers_free(peers, pc);
@@ -398,7 +398,7 @@ static void bmp_remote_paragraph(const char *root, bmp_sb *sb);
 /* PoP: bmp_build_section @ tools/bot_mode_probe.py:_build_section */
 static char *bmp_build_section(const char *home) {
     char root[4608];
-    bmp_hermes_root(home, root, sizeof(root));
+    bmp_slermes_root(home, root, sizeof(root));
     char me[1024];
     bmp_profile_name(home, me, sizeof(me));
 
@@ -438,7 +438,7 @@ static char *bmp_build_section(const char *home) {
     sb_init(&bs);
     bmp_remote_paragraph(root, &bs);
     sb_append_nl(&bs, BMP_PROTOCOL_HEADING);
-    sb_append(&bs, "This install runs Bot Mode: each Hermes profile is an agent teammate with ");
+    sb_append(&bs, "This install runs Bot Mode: each Slermes profile is an agent teammate with ");
     sb_append(&bs, "one canonical \"Bot Chat\" conversation. To message a teammate, run on the ");
     sb_append(&bs, "terminal tool (background=true, notify_on_complete=true), then finish your ");
     sb_append(&bs, "turn \xe2\x80\x94 the reply arrives later as a new message:");
@@ -446,7 +446,7 @@ static char *bmp_build_section(const char *home) {
     {
         bmp_sb cmd;
         sb_init(&cmd);
-        sb_append(&cmd, "hermes -p <agent-name> chat --in ~ -c \"Bot Chat\" --create-if-missing -Q -q \"Message from \xf0\x9f\xa4\x96 ");
+        sb_append(&cmd, "slermes -p <agent-name> chat --in ~ -c \"Bot Chat\" --create-if-missing -Q -q \"Message from \xf0\x9f\xa4\x96 ");
         sb_append(&cmd, handle);
         sb_append(&cmd, " (@@");
         sb_append(&cmd, handle);
@@ -464,7 +464,7 @@ static char *bmp_build_section(const char *home) {
     sb_append(&bs, "being messaged by a teammate agent \xe2\x80\x94 address them (not the user) and reply ");
     sb_append(&bs, "concisely. When the user says \"ask <name>\" or \"tell <name> ...\", that is a ");
     sb_append(&bs, "handoff: message that agent, wait for the reply, and report back, saying ");
-    sb_append(&bs, "which agent it came from. Run `hermes profile list` for the LIVE teammate ");
+    sb_append(&bs, "which agent it came from. Run `slermes profile list` for the LIVE teammate ");
     sb_append(&bs, "list before a handoff. Teammates at session start: ");
     sb_append(&bs, teammates.buf ? teammates.buf : "");
     sb_append(&bs, ".");
@@ -695,7 +695,7 @@ char *capability_fingerprint(const char *home) {
     }
 
     char root[4608];
-    bmp_hermes_root(resolved, root, sizeof(root));
+    bmp_slermes_root(resolved, root, sizeof(root));
     char **roster_names = NULL; size_t roster_n = 0;
     {
         size_t rc = 0;
@@ -820,7 +820,7 @@ static void bmp_profile_role(const char *profile_dir, char *out, size_t n) {
     /* parts = [title?, description?]; line = " — ".join(parts); collapse
      * whitespace; cap at 160 chars. Bounded and single-line. Never raises. */
     bmp_sb parts; sb_init(&parts);
-    const char *title = yaml_get_string(doc, "ui_meta.hermes-bots.title");
+    const char *title = yaml_get_string(doc, "ui_meta.slermes-bots.title");
     if (title && *title) {
         sb_append(&parts, title);
     }
@@ -921,7 +921,7 @@ bool bot_mode_probe_is_bot_mode_managed(const char *home) {
     char resolved[4608];
     bot_mode_probe_resolve_home(home, resolved, sizeof(resolved));
     char root[4608];
-    bmp_hermes_root(resolved, root, sizeof(root));
+    bmp_slermes_root(resolved, root, sizeof(root));
     size_t rc = 0;
     bmp_roster_entry *roster = bmp_roster(root, &rc);
     bool any = false;

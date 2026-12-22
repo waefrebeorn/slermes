@@ -1,5 +1,5 @@
 /*
- * browser_session.c — faithful C11 port of upstream Hermes tools/browser_session.py.
+ * browser_session.c — faithful C11 port of upstream Slermes tools/browser_session.py.
  * PoP: w8_browsersess_acacf0_is_local_sidecar_key @ tools/browser_session.py:is_local_sidecar_key
  * PoP: w8_browsersess_acacf0_owner_task_id @ tools/browser_session.py:owner_task_id
  * PoP: w8_browsersess_acacf0_session_record_ex @ tools/browser_session.py:_session_record
@@ -8,7 +8,7 @@
  * PoP: w8_browsersess_acacf0_human_holds_shared_ex @ tools/browser_session.py:human_holds_shared_browser
  * PoP: w8_browsersess_acacf0_constants @ tools/browser_session.py:LOCAL_SUFFIX/BROWSER_ORPHAN_REAP_INTERVAL
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w8_browsersess_acacf0.h"
 #include <stdio.h>
 #include <stdlib.h>

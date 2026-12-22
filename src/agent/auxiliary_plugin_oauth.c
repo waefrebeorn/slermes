@@ -1,5 +1,5 @@
 /*
- * auxiliary_plugin_oauth.c — C home for upstream Hermes agent/auxiliary_plugin_oauth.py.
+ * auxiliary_plugin_oauth.c — C home for upstream Slermes agent/auxiliary_plugin_oauth.py.
  *
  * PoP: w15_auxiliaryp_293888_configured_endpoint @ agent/auxiliary_plugin_oauth.py:_configured_endpoint
  * PoP: w15_auxiliaryp_293888_resolve @ agent/auxiliary_plugin_oauth.py:resolve_plugin_oauth_client
@@ -11,7 +11,7 @@
  */
 #include "noc_w15_auxiliaryp_293888.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

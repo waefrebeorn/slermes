@@ -6,13 +6,13 @@
  *
  * Both operate on json_t* message dicts (json_node_t == json_t), the same
  * representation used by agent/message_sanitization_pure.c.  Reuses libjson
- * (json_copy for the deep copy) + hermes_logger (hermes_log).
+ * (json_copy for the deep copy) + slermes_logger (slermes_log).
  */
 
 #define _POSIX_C_SOURCE 200809L
 #include "agent_runtime_pure.h"
-#include <hermes_json.h>   /* json_t, json_obj_get, json_is_*, json_string, json_copy */
-#include <hermes_logger.h>
+#include <slermes_json.h>   /* json_t, json_obj_get, json_is_*, json_string, json_copy */
+#include <slermes_logger.h>
 
 #include <string.h>
 #include <stdlib.h>
@@ -167,7 +167,7 @@ json_t *repair_empty_non_final_messages(const json_t *messages)
     }
 
     if (healed)
-        hermes_log(LOG_WARNING, "agent_runtime_helpers",
+        slermes_log(LOG_WARNING, "agent_runtime_helpers",
                    "Pre-call sanitizer: healed %d empty non-final message(s) by "
                    "substituting placeholder content — an empty-content turn was in "
                    "the transcript and would 400 the request ('messages must have "

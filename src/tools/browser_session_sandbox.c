@@ -1,5 +1,5 @@
 /*
- * browser_session_sandbox.c — C port of upstream Hermes tools/browser_session_sandbox.py.
+ * browser_session_sandbox.c — C port of upstream Slermes tools/browser_session_sandbox.py.
  *
  * PoP: w17_browserses_dec4eb_shared_key @ tools/browser_session_sandbox.py:_shared_key
  * PoP: w17_browserses_dec4eb_read_devtools @ tools/browser_session_sandbox.py:_read_devtools

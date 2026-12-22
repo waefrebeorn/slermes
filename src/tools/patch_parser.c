@@ -360,7 +360,7 @@ int patch_parser_write_file_accepts_pre_content(void)
  * port_tools_patch_parser.c — C port of tools/patch_parser.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

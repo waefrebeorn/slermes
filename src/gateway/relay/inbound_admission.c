@@ -1,5 +1,5 @@
 /*
- * inbound_admission.c — C home for upstream Hermes gateway/relay/inbound_admission.py.
+ * inbound_admission.c — C home for upstream Slermes gateway/relay/inbound_admission.py.
  * STATUS: BEHAVIOR PORT — value->value admission-decision parity, gate w25_inboundadm_e373aa.
  * PoP: gateway_relay_inbound_admission_pending @ gateway/relay/inbound_admission.py:<module>
  * PoP: w25_inboundadm_e373aa_lane_key @ gateway/relay/inbound_admission.py:admit_relay_delivery

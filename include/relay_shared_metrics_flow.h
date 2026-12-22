@@ -1,6 +1,6 @@
 /*
  * relay_shared_metrics_flow.h — shared-metrics normalization/aggregation
- * FLOW cores of hermes_cli/observability/relay_shared_metrics.py (LIVE
+ * FLOW cores of slermes_cli/observability/relay_shared_metrics.py (LIVE
  * authority).
  *
  * Ports the DECISION sequences (guard chains, branch conditions, emission
@@ -56,27 +56,27 @@ void rsm_flow_trace_free(rsm_flow_trace_t *t);
  * result: the task's return value (any JSON; non-dict reads as {}).
  * `is True` identity gates: JSON true only, never 1/"true".
  * Returns a NEW flags object; caller frees. */
-/* PoP: rsm_flow_terminal_flags @ hermes_cli/observability/relay_shared_metrics.py:_terminal_flags */
+/* PoP: rsm_flow_terminal_flags @ slermes_cli/observability/relay_shared_metrics.py:_terminal_flags */
 json_t *rsm_flow_terminal_flags(const json_t *result, const json_t *error);
 
 /* ── 2. (session_id, event[key]) pair when both are non-empty ───────────────
  * _text semantics: str(event.get(key) or "") — falsy collapses to "" BEFORE
  * str(). Returns a NEW 2-element array or NULL; caller frees. */
-/* PoP: rsm_flow_session_pair @ hermes_cli/observability/relay_shared_metrics.py:_session_pair */
+/* PoP: rsm_flow_session_pair @ slermes_cli/observability/relay_shared_metrics.py:_session_pair */
 json_t *rsm_flow_session_pair(const json_t *event, const char *key);
 
 /* ── 3. Partial hook-context identity compatibility ─────────────────────────
  * candidate/observed: 3-element string arrays (api_request_id, turn_id,
  * tool_call_id). observed[2] falsy or differing -> false; the first two slots
  * match when either side is empty or both equal. Pure. */
-/* PoP: rsm_flow_identities_compatible @ hermes_cli/observability/relay_shared_metrics.py:_identities_compatible */
+/* PoP: rsm_flow_identities_compatible @ slermes_cli/observability/relay_shared_metrics.py:_identities_compatible */
 bool rsm_flow_identities_compatible(const json_t *candidate, const json_t *observed);
 
 /* ── 4. Open tool-call keys compatible with an observed identity ────────────
  * tool_call_keys: array of 4-element arrays (task_id, api_request_id, turn_id,
  * tool_call_id) in session.tool_calls insertion order. Returns a NEW array of
  * the matching keys (copies, order preserved); caller frees. */
-/* PoP: rsm_flow_compatible_tool_call_keys @ hermes_cli/observability/relay_shared_metrics.py:_compatible_tool_call_keys */
+/* PoP: rsm_flow_compatible_tool_call_keys @ slermes_cli/observability/relay_shared_metrics.py:_compatible_tool_call_keys */
 json_t *rsm_flow_compatible_tool_call_keys(const json_t *tool_call_keys,
                                            const char *task_id,
                                            const json_t *identity);
@@ -86,7 +86,7 @@ json_t *rsm_flow_compatible_tool_call_keys(const json_t *tool_call_keys,
  * limit_hit: bool}. Mutates `into` in place; segment borrowed. A limit hit
  * anywhere sticks; the fuller ratio (tokens/window) adopts route/tokens/window.
  * Fixtures keep peak_window non-zero whenever peak_route is set (live divides). */
-/* PoP: rsm_flow_absorb_peak @ hermes_cli/observability/relay_shared_metrics.py:_absorb_peak */
+/* PoP: rsm_flow_absorb_peak @ slermes_cli/observability/relay_shared_metrics.py:_absorb_peak */
 void rsm_flow_absorb_peak(json_t *into, const json_t *segment);
 
 /* ── 6. Admission gate: may this event act on this task? ────────────────────
@@ -96,7 +96,7 @@ void rsm_flow_absorb_peak(json_t *into, const json_t *segment);
  * state.turn_sessions["<sid>\t<turn>"] = session_id). Mutates task/state.
  * Mirrors _event_matches_task_turn / _remember_turn (already-ported helpers;
  * the oracle drives the LIVE defs). */
-/* PoP: rsm_flow_admits @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._admits */
+/* PoP: rsm_flow_admits @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._admits */
 bool rsm_flow_admits(json_t *state, json_t *session, json_t *task,
                      const json_t *event, bool current);
 
@@ -105,10 +105,10 @@ bool rsm_flow_admits(json_t *state, json_t *session, json_t *task,
  * are all None live). announce: False when already expected, else append +
  * evict oldest past 256, True. consume: True when the key was expected
  * (pop(key, False) is None), removing it; False otherwise. Mutate in place. */
-/* PoP: rsm_flow_announce_cold @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._announce_cold */
+/* PoP: rsm_flow_announce_cold @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._announce_cold */
 bool rsm_flow_announce_cold(json_t *expected_keys, const char *key);
 
-/* PoP: rsm_flow_consume_cold @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._consume_cold */
+/* PoP: rsm_flow_consume_cold @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._consume_cold */
 bool rsm_flow_consume_cold(json_t *expected_keys, const char *key);
 
 /* ── 9. Session-level turn aggregation (emitted once at session close) ──────
@@ -120,7 +120,7 @@ typedef struct rsm_clock_seams {
     long long (*monotonic_ns)(void *ctx);
 } rsm_clock_seams_t;
 
-/* PoP: rsm_flow_count_session_turn @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._count_session_turn */
+/* PoP: rsm_flow_count_session_turn @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._count_session_turn */
 void rsm_flow_count_session_turn(json_t *session, const json_t *task,
                                  const char *outcome, const rsm_clock_seams_t *s);
 
@@ -152,7 +152,7 @@ typedef struct rsm_update_seams {
     void (*log_warning)(void *ctx, const char *msg);
 } rsm_update_seams_t;
 
-/* PoP: rsm_flow_update_model_call @ hermes_cli/observability/relay_shared_metrics.py:_Runtime.update_model_call */
+/* PoP: rsm_flow_update_model_call @ slermes_cli/observability/relay_shared_metrics.py:_Runtime.update_model_call */
 void rsm_flow_update_model_call(json_t *session, const json_t *event, bool finish,
                                 const rsm_update_seams_t *s);
 

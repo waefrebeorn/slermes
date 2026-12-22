@@ -1,5 +1,5 @@
 /*
- * gateway_env.c -- real C11 port of upstream Hermes
+ * gateway_env.c -- real C11 port of upstream Slermes
  *   plugins/platforms/matrix/gateway_env.py.
  *
  * PoP: w22_gatewayenv_6bc7a3_e2ee @ plugins/platforms/matrix/gateway_env.py:_e2ee
@@ -12,7 +12,7 @@
  * because it mutates a loaded config. _e2ee is ported end to end with the
  * environment injected instead of read from the process.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w22_gatewayenv_6bc7a3.h"
 

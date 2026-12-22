@@ -1,5 +1,5 @@
 /*
- * hosted_room_attachments.c - C11 port of upstream Hermes gateway/hosted_room_attachments.py
+ * hosted_room_attachments.c - C11 port of upstream Slermes gateway/hosted_room_attachments.py
  * (gate w23_hostedroom_e2fcc7).  The storage repository, the private byte directory, the room
  * log and the wall clock are seams; the argument checks, the magic-byte MIME sniff and the
  * bounded base64 RPC codec are ported here and differentially verified against live Python.

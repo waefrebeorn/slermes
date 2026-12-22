@@ -1,6 +1,6 @@
 /*
  * gateway_env.c -- real C11 port of the pure env -> config shaping of upstream
- * Hermes plugins/platforms/slack/gateway_env.py.
+ * Slermes plugins/platforms/slack/gateway_env.py.
  *
  * PoP: w22_gatewayenv_e84967_home @ plugins/platforms/slack/gateway_env.py:_home
  * PoP: w22_gatewayenv_e84967_authz @ plugins/platforms/slack/gateway_env.py:AUTHZ
@@ -11,7 +11,7 @@
  * the GatewayConfig objects are the seam and are passed in: the platform map,
  * the HomeChannel dataclass and the EnvCred step stay upstream.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_gatewayenv_e84967.h"
 
 #include <stdio.h>

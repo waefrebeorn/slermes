@@ -1,6 +1,6 @@
 /*
  * query_rewrite.c -- real C11 port of the retrieval-question rules of upstream
- * Hermes plugins/memory/query_rewrite.py.
+ * Slermes plugins/memory/query_rewrite.py.
  *
  * PoP: w22_queryrewri_d659a2_bounded_user_message @ plugins/memory/query_rewrite.py:_bounded_user_message
  * PoP: w22_queryrewri_d659a2_extract_response_text @ plugins/memory/query_rewrite.py:_extract_response_text
@@ -14,7 +14,7 @@
  * The regexes are hand-matched: same alternatives, same word boundaries, same
  * case folding, ASCII (plus bytes >= 0x80 counting as word characters).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w22_queryrewri_d659a2.h"
 

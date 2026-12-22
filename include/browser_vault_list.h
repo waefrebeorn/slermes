@@ -10,13 +10,13 @@
  * plugin backends the registry can name. External managers are reported under "locked" rather than
  * silently dropped, which is what upstream does for a manager it cannot unlock here.
  */
-#ifndef HERMES_BROWSER_VAULT_LIST_H
-#define HERMES_BROWSER_VAULT_LIST_H
+#ifndef SLERMES_BROWSER_VAULT_LIST_H
+#define SLERMES_BROWSER_VAULT_LIST_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* base: the vault directory (…/vault). can_prompt: whether this surface can ask the user to unlock a
  * manager, which decides the wording of the "locked" hint. */
 json_t *browser_vault_list_json(const char *base, int can_prompt);
 
-#endif /* HERMES_BROWSER_VAULT_LIST_H */
+#endif /* SLERMES_BROWSER_VAULT_LIST_H */

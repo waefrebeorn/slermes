@@ -9,7 +9,7 @@
  * What is ported is the worker's decision: request normalisation, the
  * env-gated test hooks, and which envelope plus exit code each branch yields.
  * The process seams stay outside: stdin/stdout, the
- * HERMES_DDGS_ALLOW_TEST_HOOKS gate and the provider call.  The provider's
+ * SLERMES_DDGS_ALLOW_TEST_HOOKS gate and the provider call.  The provider's
  * result is the seam value (an echo of the normalised query and limit), and
  * the two hooks that exist to prove a hung child is killable answer their
  * post-sleep envelope immediately instead of blocking for 30 seconds.

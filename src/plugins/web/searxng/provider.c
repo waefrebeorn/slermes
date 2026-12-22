@@ -1,5 +1,5 @@
 /*
- * provider.c — C home for upstream Hermes plugins/web/searxng/provider.py.
+ * provider.c — C home for upstream Slermes plugins/web/searxng/provider.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: plugins_web_searxng_provider_pending @ plugins/web/searxng/provider.py:<module>

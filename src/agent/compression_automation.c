@@ -1,5 +1,5 @@
 /*
- * compression_automation.c — C home for upstream Hermes agent/compression_automation.py.
+ * compression_automation.c — C home for upstream Slermes agent/compression_automation.py.
  *
  * PoP: w15_compression_8bc2d2_carry @ agent/compression_automation.py:carry_compression_automation
  *
@@ -9,7 +9,7 @@
  * callers that pass it and the early return for a RuntimeSessionStore owner.
  */
 #include "noc_w15_compression_8bc2d2.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <string.h>
 

@@ -16,8 +16,8 @@
 
 #include "cron_monitor.h"
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include "cron_jobs.h"   /* cronjobs_job_output_dir, cronjobs_update_job, now_iso */
 #include "hash.h"
 #include "libhttp/http.h"
@@ -81,7 +81,7 @@ char *cron_monitor_hash_output(const char *output) {
     }
     http_t *h = http_new(CRON_MONITOR_URL_TIMEOUT_SEC);
     if (!h) { if (out) *out = NULL; return false; }
-    http_resp_t *r = http_get(h, url, "User-Agent: hermes-cron-monitor");
+    http_resp_t *r = http_get(h, url, "User-Agent: slermes-cron-monitor");
     bool ok = false;
     if (r && r->status >= 200 && r->status < 300 && r->body) {
         /* Cap at MAX_URL_BYTES (matches Python resp.read(MAX_URL_BYTES+1)). */

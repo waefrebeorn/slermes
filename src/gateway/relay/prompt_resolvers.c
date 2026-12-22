@@ -1,5 +1,5 @@
 /*
- * prompt_resolvers.c -- real C11 port of the decisions of upstream Hermes
+ * prompt_resolvers.c -- real C11 port of the decisions of upstream Slermes
  *   gateway/relay/prompt_resolvers.py.
  *
  * PoP: w22_promptreso_7bfabf_actor @ gateway/relay/prompt_resolvers.py:prompt_actor
@@ -15,7 +15,7 @@
  * of `refusal_text` stay upstream: they are the live transport. Every pure
  * decision is here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w22_promptreso_7bfabf.h"
 

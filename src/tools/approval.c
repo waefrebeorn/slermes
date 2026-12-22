@@ -1,14 +1,14 @@
 /*
- * approval.c — Dangerous command approval security for Hermes C.
+ * approval.c — Dangerous command approval security for Slermes C.
  * Phase 91: Intercepts dangerous tool calls, asks user for approval.
  * Mirrors Python's tools/approval.py (~1393 LOC).
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_url_safety.h"
-#include "hermes_tirith.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_url_safety.h"
+#include "slermes_tirith.h"
 #include "approval.h"
 #include "gw_server_internals.h"
 #include "ansi_strip.h"
@@ -91,7 +91,7 @@ static int g_approval_count = 0;
 static bool g_yolo_approval = false;
 
 /* Allowlist file path (set at init) */
-static char g_allowlist_path[HERMES_PATH_MAX] = {0};
+static char g_allowlist_path[SLERMES_PATH_MAX] = {0};
 
 void approval_set_yolo(bool enabled) {
 /* AG26: Port of Python tools/approval.py:enable_session_yolo() / disable_session_yolo(). */
@@ -326,7 +326,7 @@ static bool matches_any(const char *str, const char **patterns) {
  * Port of Python tools/approval.py:_normalize_command_for_detection().
  * Returns a malloc'd normalized copy, or NULL on failure. */
 /* AG26: Port of Python tools/approval.py:_normalize_command_for_detection(). */
-/* PoP: approval_normalize_command @ hermes_cli/approvals_suggest.py:normalize_command */
+/* PoP: approval_normalize_command @ slermes_cli/approvals_suggest.py:normalize_command */
 char *approval_normalize_command(const char *command) {
     if (!command) return NULL;
 
@@ -354,7 +354,7 @@ char *approval_normalize_command(const char *command) {
     /* Note: Unicode NFKC normalization (Python step 3) requires ICU — skipped in C.
      * Step 4: " ".join(folded.split()) — collapse runs of whitespace into single
      * spaces and strip leading/trailing. Also fold resolved home dirs to ~,
-     * matching _rewrite_resolved_user_home / _rewrite_resolved_hermes_home. */
+     * matching _rewrite_resolved_user_home / _rewrite_resolved_slermes_home. */
     {
         char *w = buf;  /* write pointer */
         bool prev_was_space = true;  /* strip leading whitespace */
@@ -379,7 +379,7 @@ char *approval_normalize_command(const char *command) {
 
 /* ── approvals_suggest.py ports ──────────────────────────────── */
 
-/* PoP: approval_parse_apply_indices @ hermes_cli/approvals_suggest.py:parse_apply_indices */
+/* PoP: approval_parse_apply_indices @ slermes_cli/approvals_suggest.py:parse_apply_indices */
 /* Python's int() over a decimal token: an optional sign, digits, and single
  * underscores BETWEEN digits ("1_0" == 10). A leading/trailing/doubled
  * underscore, or any other character, is a ValueError. Values past long long
@@ -529,7 +529,7 @@ static int uc_find_dot(const char *hay, const char *pat)
     return 0;
 }
 
-/* PoP: approval_is_unsafe_class @ hermes_cli/approvals_suggest.py:is_unsafe_class */
+/* PoP: approval_is_unsafe_class @ slermes_cli/approvals_suggest.py:is_unsafe_class */
 bool approval_is_unsafe_class(const char *description) {
     if (!description || !*description) return false;
     for (int i = 0; UNSAFE_CLASS_PATTERNS[i].pat; i++) {
@@ -541,7 +541,7 @@ bool approval_is_unsafe_class(const char *description) {
     return false;
 }
 
-/* PoP: is_unsafe_root_binary @ hermes_cli/approvals_suggest.py:_unsafe_root_binary */
+/* PoP: is_unsafe_root_binary @ slermes_cli/approvals_suggest.py:_unsafe_root_binary */
  bool is_unsafe_root_binary(const char *token) {
     if (!token) return false;
     /* tok = token.lower().rsplit("/", 1)[-1] */
@@ -569,7 +569,7 @@ bool approval_is_unsafe_class(const char *description) {
     return false;
 }
 
-/* PoP: approval_derive_glob @ hermes_cli/approvals_suggest.py:derive_glob */
+/* PoP: approval_derive_glob @ slermes_cli/approvals_suggest.py:derive_glob */
 /* Returns a malloc'd command glob string, or NULL for compound/unsafe commands. */
 char *approval_derive_glob(const char *normalized) {
     if (!normalized || !*normalized) return NULL;
@@ -1063,7 +1063,7 @@ void registry_init_approval(void) {
  * Real C implementations for command approval functions.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1106,10 +1106,10 @@ bool is_yolo_mode_frozen(void)
 bool is_approval_bypass_active(void)
 {
     if (s_yolo_mode_frozen_set && s_yolo_mode_frozen) return true;
-    const char *session_yolo = getenv("HERMES_SESSION_YOLO");
+    const char *session_yolo = getenv("SLERMES_SESSION_YOLO");
     if (session_yolo && (strcmp(session_yolo, "1") == 0 || strcasecmp(session_yolo, "true") == 0)) return true;
     /* Config approvals.mode=off is not exposed in C; rely on env proxy. */
-    const char *approval_mode = getenv("HERMES_APPROVAL_MODE");
+    const char *approval_mode = getenv("SLERMES_APPROVAL_MODE");
     if (approval_mode && strcasecmp(approval_mode, "off") == 0) return true;
     return false;
 }
@@ -1117,7 +1117,7 @@ bool is_approval_bypass_active(void)
 /* PoP: get_approval_mode @ tools/approval_context.py:_get_approval_mode */
 const char *get_approval_mode(void)
 {
-    const char *mode = getenv("HERMES_APPROVAL_MODE");
+    const char *mode = getenv("SLERMES_APPROVAL_MODE");
     return mode ? mode : "ask";
 }
 
@@ -1552,7 +1552,7 @@ json_t *command_detection_variants(const char *command)
 bool command_matches_permanent_allowlist(const char *command)
 {
     if (!command) {
-        hermes_log(LOG_WARNING, "port", "command_matches_permanent_allowlist: null command");
+        slermes_log(LOG_WARNING, "port", "command_matches_permanent_allowlist: null command");
         return false;
     }
     const char *safe_prefixes[] = {
@@ -1564,12 +1564,12 @@ bool command_matches_permanent_allowlist(const char *command)
     };
     for (int i = 0; safe_prefixes[i]; i++) {
         if (strncmp(command, safe_prefixes[i], strlen(safe_prefixes[i])) == 0) {
-            hermes_log(LOG_DEBUG, "port", "command_matches_permanent_allowlist: '%s' matches '%s'",
+            slermes_log(LOG_DEBUG, "port", "command_matches_permanent_allowlist: '%s' matches '%s'",
                        command, safe_prefixes[i]);
             return true;
         }
     }
-    hermes_log(LOG_DEBUG, "port", "command_matches_permanent_allowlist: '%s' not in allowlist",
+    slermes_log(LOG_DEBUG, "port", "command_matches_permanent_allowlist: '%s' not in allowlist",
                command);
     return false;
 }
@@ -1598,7 +1598,7 @@ const char *strip_line_comment(int line)
 {
     static char buf[256];
     snprintf(buf, sizeof(buf), "%d", line);
-    hermes_log(LOG_DEBUG, "port", "strip_line_comment: line=%d", line);
+    slermes_log(LOG_DEBUG, "port", "strip_line_comment: line=%d", line);
     return buf;
 }
 
@@ -1606,7 +1606,7 @@ const char *strip_line_comment(int line)
 char *request_elicitation_consent(const char *message, const char *description)
 {
     if (!message) return strdup("(no message)");
-    hermes_log(LOG_INFO, "port", "request_elicitation_consent: %s",
+    slermes_log(LOG_INFO, "port", "request_elicitation_consent: %s",
                description ? description : message);
     char *response = malloc(4096);
     if (!response) return NULL;
@@ -1634,8 +1634,8 @@ static void make_interactive_key(void)
     pthread_key_create(&s_interactive_key, interactive_key_destructor);
 }
 
-/* PoP: set_hermes_interactive_context @ tools/approval_context.py:set_hermes_interactive_context */
-void *set_hermes_interactive_context(bool interactive)
+/* PoP: set_slermes_interactive_context @ tools/approval_context.py:set_slermes_interactive_context */
+void *set_slermes_interactive_context(bool interactive)
 {
     pthread_once(&s_interactive_key_once, make_interactive_key);
     const char *new_val = interactive ? "1" : "";
@@ -1650,8 +1650,8 @@ void *set_hermes_interactive_context(bool interactive)
     return prev_copy;
 }
 
-/* PoP: reset_hermes_interactive_context @ tools/approval_context.py:reset_hermes_interactive_context */
-void reset_hermes_interactive_context(void *token)
+/* PoP: reset_slermes_interactive_context @ tools/approval_context.py:reset_slermes_interactive_context */
+void reset_slermes_interactive_context(void *token)
 {
     pthread_once(&s_interactive_key_once, make_interactive_key);
     char *prev = token;
@@ -1670,7 +1670,7 @@ bool is_interactive_cli(void)
     if (ctx_val) {
         return (strcmp(ctx_val, "1") == 0 || strcmp(ctx_val, "true") == 0);
     }
-    const char *env = getenv("HERMES_INTERACTIVE");
+    const char *env = getenv("SLERMES_INTERACTIVE");
     if (env && (strcmp(env, "1") == 0 || strcasecmp(env, "true") == 0)) {
         return true;
     }
@@ -1681,7 +1681,7 @@ bool is_interactive_cli(void)
  *  Hardline rm path regex and home prefix folding
  * ================================================================ */
 
-#include "hermes_regex.h"
+#include "slermes_regex.h"
 
 /* PoP: hardline_rm_path @ tools/approval_detection.py:_hardline_rm_path */
 /* The old body built the quoted branch WITHOUT _RM_ROOT_COLLAPSE_TAIL and had no tail
@@ -1926,15 +1926,15 @@ static int au_env_var_enabled(const char *name) {
 
 /* PoP: approval__get_session_platform @ tools/approval_context.py:_get_session_platform */
 const char *approval__get_session_platform(void) {
-    const char *v = getenv("HERMES_SESSION_PLATFORM");
+    const char *v = getenv("SLERMES_SESSION_PLATFORM");
     return v ? v : "";
 }
 
 /* PoP: approval__is_gateway_approval_context @ tools/approval_context.py:_is_gateway_approval_context */
 int approval__is_gateway_approval_context(void) {
     /* Cron jobs are NEVER gateway-approval contexts. */
-    if (au_env_var_enabled("HERMES_CRON_SESSION")) return 0;
-    if (au_env_var_enabled("HERMES_GATEWAY_SESSION")) return 1;
+    if (au_env_var_enabled("SLERMES_CRON_SESSION")) return 0;
+    if (au_env_var_enabled("SLERMES_GATEWAY_SESSION")) return 1;
     return approval__get_session_platform()[0] ? 1 : 0;
 }
 
@@ -1955,16 +1955,16 @@ const char *approval__normalize_approval_mode(const char *mode) {
     buf[i] = '\0';
     if (buf[0] == '\0') return "manual";
     for (int k = 0; k < 3; k++) if (strcmp(buf, valid[k]) == 0) return valid[k];
-    hermes_log(LOG_WARNING, "approval", "Unknown approvals.mode '%s' — defaulting to 'manual'", mode);
+    slermes_log(LOG_WARNING, "approval", "Unknown approvals.mode '%s' — defaulting to 'manual'", mode);
     return "manual";
 }
 
 /* PoP: approval__get_approval_config @ tools/approval_context.py:_get_approval_config */
 /* Read the approvals config block as a JSON object {mode, timeout, ...}. */
 json_t *approval__get_approval_config(void) {
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_load(&cfg, NULL);
     json_t *obj = json_object();
     if (!obj) return NULL;
     json_set(obj, "mode", json_string(cfg.approvals.mode));
@@ -1977,9 +1977,9 @@ json_t *approval__get_approval_config(void) {
 
 /* PoP: approval__get_cron_approval_mode @ tools/approval_context.py:_get_cron_approval_mode */
 const char *approval__get_cron_approval_mode(void) {
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_load(&cfg, NULL);
     return approval__normalize_approval_mode(cfg.approvals.mode);
 }
 
@@ -2052,16 +2052,16 @@ void approval__rewrite_resolved_user_home(const char *command, char *out, size_t
     out[j] = '\0';
 }
 
-/* PoP: approval__rewrite_resolved_hermes_home @ tools/approval_detection.py:_rewrite_resolved_hermes_home */
-/* Fold $HERMES_HOME into the resolved hermes home. */
-void approval__rewrite_resolved_hermes_home(const char *command, char *out, size_t outsz) {
-    const char *home = getenv("HERMES_HOME");
+/* PoP: approval__rewrite_resolved_slermes_home @ tools/approval_detection.py:_rewrite_resolved_slermes_home */
+/* Fold $SLERMES_HOME into the resolved slermes home. */
+void approval__rewrite_resolved_slermes_home(const char *command, char *out, size_t outsz) {
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !home[0]) home = getenv("HOME");
     if (!home || !home[0]) home = "/home/user";
     const char *p = command;
     size_t j = 0;
     while (*p && j < outsz - 1) {
-        if (p[0] == '$' && strncmp(p, "$HERMES_HOME", sizeof("$HERMES_HOME") - 1) == 0) {
+        if (p[0] == '$' && strncmp(p, "$SLERMES_HOME", sizeof("$SLERMES_HOME") - 1) == 0) {
             size_t hl = strlen(home);
             if (j + hl < outsz) { memcpy(out + j, home, hl); j += hl; }
             p += 11; continue;
@@ -2243,7 +2243,7 @@ char *approval__smart_approve(const char *command, const char *description) {
 /* PoP: hook @ tools/approval_context.py:_fire_approval_hook */
 /* Fire the registered approval hook (audit/observability). Best-effort. */
 void approval__fire_approval_hook(const char *event, const char *detail) {
-    hermes_log(LOG_INFO, "approval", "approval_hook: %s %s",
+    slermes_log(LOG_INFO, "approval", "approval_hook: %s %s",
                event ? event : "", detail ? detail : "");
 }
 
@@ -2288,7 +2288,7 @@ int approval_resolve_gateway_approval(const char *platform, const char *chat_id)
         g_pending_acked[j] = g_pending_acked[j + 1];
     }
     g_pending_n--;
-    hermes_log(LOG_INFO, "approval", "gateway approval resolved for %s",
+    slermes_log(LOG_INFO, "approval", "gateway approval resolved for %s",
                chat_id ? chat_id : "(any)");
     return 1;
 }
@@ -2429,10 +2429,10 @@ double approval_clamped_window_seconds(double started, double now, double ceilin
  * Human approval: wait ceiling, state, window, dangerous approval prompt.
  */
 
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -2467,7 +2467,7 @@ int approval_prompt_dangerous_inner(const char *command, char *out_json, size_t 
 /* ── Fixture-shaped approval ports (batch 40) ──────────────────────── */
 
 /* PoP: ap40_is_cron_approval_context_json @ tools/approval.py:_is_cron_approval_context */
-/* fx = {"env": any} — is_truthy_value(_session_env("HERMES_CRON_SESSION")) seam via fx value */
+/* fx = {"env": any} — is_truthy_value(_session_env("SLERMES_CRON_SESSION")) seam via fx value */
 bool ap40_is_cron_approval_context_json(const json_t *fx) {
     const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "env") : NULL;
     if (!ev || ev->type == JSON_NULL) return false;

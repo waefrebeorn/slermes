@@ -6,7 +6,7 @@
  * PoP: w11_turnfinal_45ceb6_absorb_continuation_fragments @ agent/turn_final_response.py:_absorb_continuation_fragments
  * PoP: w11_turnfinal_45ceb6_pop_ephemeral_scaffolding @ agent/turn_final_response.py:finish_text_response
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w11_turnfinal_45ceb6.h"
 #include <ctype.h>

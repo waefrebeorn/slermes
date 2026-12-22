@@ -1,5 +1,5 @@
 /*
- * session_api_turn.c — C home for upstream Hermes gateway/session_api_turn.py.
+ * session_api_turn.c — C home for upstream Slermes gateway/session_api_turn.py.
  *
  * PoP: w10_sessionapi_8e7979_valid_owner_scope @ gateway/session_api_turn.py:_valid_owner_scope
  * PoP: w10_sessionapi_8e7979_owns_api_run @ gateway/session_api_turn.py:owns_api_run
@@ -9,7 +9,7 @@
  * run_raise models AuthorityRefusal) exactly as the live function sees it.
  */
 #include "noc_w10_sessionapi_8e7979.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

@@ -6,8 +6,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <ctype.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── gateway/status.py: 7 missing functions ── */
 
@@ -35,12 +35,12 @@ static int sg_same_home(const char *a, const char *b) {
 
 /* PoP: pid_record_belongs_to_current_profile @ gateway/status.py:_pid_record_belongs_to_current_profile */
 /* Python: if not isinstance(record, dict): return False;
- * record_home = record.get("hermes_home");
- * return not record_home or _same_hermes_home(record_home, process_home).
+ * record_home = record.get("slermes_home");
+ * return not record_home or _same_slermes_home(record_home, process_home).
  * Legacy/falsy home -> True; otherwise a normcase-insensitive path compare. */
 int pid_record_belongs_to_current_profile(const json_t *record, const char *process_home) {
     if (!record || record->type != JSON_OBJECT) return 0;
-    json_t *rh = json_obj_get(record, "hermes_home");
+    json_t *rh = json_obj_get(record, "slermes_home");
     if (!rh) return 1;                          /* missing -> not record_home -> True */
     if (rh->type == JSON_NULL) return 1;                    /* None -> True */
     if (rh->type == JSON_BOOL && !rh->bool_val) return 1;    /* False -> True */

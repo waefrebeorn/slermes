@@ -1,5 +1,5 @@
 /*
- * bot_chat_legacy.c — real C11 port of upstream Hermes cron/bot_chat_legacy.py.
+ * bot_chat_legacy.c — real C11 port of upstream Slermes cron/bot_chat_legacy.py.
  *
  * PoP: botchat_legacy_malformed @ cron/bot_chat_legacy.py:_malformed
  * PoP: botchat_legacy_defer_record @ cron/bot_chat_legacy.py:defer

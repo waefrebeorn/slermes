@@ -2,8 +2,8 @@
  * patch.h — Public API for the V4A patch applier in patch.c.
  */
 
-#ifndef HERMES_PATCH_H
-#define HERMES_PATCH_H
+#ifndef SLERMES_PATCH_H
+#define SLERMES_PATCH_H
 
 #include <stdbool.h>
 
@@ -13,4 +13,4 @@
  * Caller frees. dry_run skips the actual file writes. */
 char *patch_apply_v4a(const char *patch_content, bool dry_run);
 
-#endif /* HERMES_PATCH_H */
+#endif /* SLERMES_PATCH_H */

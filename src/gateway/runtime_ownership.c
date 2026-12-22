@@ -1,5 +1,5 @@
 /*
- * runtime_ownership.c — C port of upstream Hermes gateway/runtime_ownership.py.
+ * runtime_ownership.c — C port of upstream Slermes gateway/runtime_ownership.py.
  *
  * PoP: w12_runtimeown_e8fe0a_foreign_lock_recovery @ gateway/runtime_ownership.py:foreign_lock_recovery
  * PoP: w12_runtimeown_e8fe0a_same_inode @ gateway/runtime_ownership.py:_same_inode
@@ -9,7 +9,7 @@
  * Python; these are the deterministic strings and comparisons the gate drives.
  */
 #include "noc_w12_runtimeown_e8fe0a.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

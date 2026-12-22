@@ -1,5 +1,5 @@
 /*
- * delegate_tool_config.c - C home for upstream Hermes tools/delegate_tool_config.py.
+ * delegate_tool_config.c - C home for upstream Slermes tools/delegate_tool_config.py.
  * PoP: w14_delegateto_5b49f0_parse_timeout @ tools/delegate_tool_config.py:_parse_timeout
  * PoP: w14_delegateto_5b49f0_normalized_runtime_url @ tools/delegate_tool_config.py:_normalized_runtime_url
  * PoP: w14_delegateto_5b49f0_merge_request_overrides @ tools/delegate_tool_config.py:_merge_request_overrides
@@ -11,7 +11,7 @@
  * resolution are injected as JSON inputs, so nothing here touches the process
  * environment or the filesystem.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdarg.h>

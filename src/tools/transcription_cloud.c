@@ -1,12 +1,12 @@
 /*
- * transcription_cloud.c — C port of upstream Hermes tools/transcription_cloud.py.
+ * transcription_cloud.c — C port of upstream Slermes tools/transcription_cloud.py.
  *
  * PoP: w13_transcripti_f24ccf_sdk_prompt_kwargs @ tools/transcription_cloud.py:_sdk_prompt_kwargs
  * PoP: w13_transcripti_f24ccf_elevenlabs_error_detail @ tools/transcription_cloud.py:_elevenlabs_error_detail
  * PoP: w13_transcripti_f24ccf_extract_transcript_text @ tools/transcription_cloud.py:_extract_transcript_text
  */
 #include "noc_w13_transcripti_f24ccf.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

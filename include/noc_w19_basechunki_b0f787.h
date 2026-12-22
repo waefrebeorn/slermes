@@ -1,7 +1,7 @@
 /* noc_w19_basechunki_b0f787.h - public C API for gateway/platforms/base_chunking.py port. */
 #ifndef NOC_W19_BASECHUNKI_B0F787_H
 #define NOC_W19_BASECHUNKI_B0F787_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

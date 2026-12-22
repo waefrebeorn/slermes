@@ -1,6 +1,6 @@
 /*
  * port_update_windows.h -- pure helpers ported from
- * hermes_cli/update_cmd_windows.py and gateway/status.py.
+ * slermes_cli/update_cmd_windows.py and gateway/status.py.
  *
  * The process scan / psutil / updater half stays in Python.
  */
@@ -25,11 +25,11 @@ char *uw_gateway_subcommand(const char *command);
 /* _is_pausable_gateway -- the gateway subcommand is "run". */
 int uw_is_pausable_gateway(const char *cmdline);
 
-/* hermes_holder_subcommand -- the Hermes subcommand a venv-holder argv runs,
+/* slermes_holder_subcommand -- the Slermes subcommand a venv-holder argv runs,
  * or NULL. Token-based; never a substring match. Caller frees. */
 char *uw_holder_subcommand(const char *cmdline);
 
-/* _venv_holder_kind -- "gateway" / "backend" / "hermes:<sub>" / "python".
+/* _venv_holder_kind -- "gateway" / "backend" / "slermes:<sub>" / "python".
  * Caller frees. */
 char *uw_holder_kind(const char *cmdline);
 

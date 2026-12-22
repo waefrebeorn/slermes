@@ -17,8 +17,8 @@
  * Ported from Python the upstream/agent/think_scrubber.py.
  */
 
-#include "hermes_think_scrubber.h"
-#include "hermes_json.h"
+#include "slermes_think_scrubber.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -92,7 +92,7 @@ static void find_closed_pair(const char *buf, int buf_len,
     }
 }
 
-/* Port of Python hermes_cli/curses_ui.py:_is_boundary(). */
+/* Port of Python slermes_cli/curses_ui.py:_is_boundary(). */
 /* True if position idx is a block boundary */
 static int is_boundary(const char *buf, int idx, int last_nl) {
     if (idx == 0) return last_nl;
@@ -380,7 +380,7 @@ const char *think_scrubber_flush(think_scrubber_t *sc) {
  * port_agent_think_scrubber.c — C port of agent/think_scrubber.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

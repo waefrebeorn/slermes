@@ -1,9 +1,9 @@
 #ifndef NOC_W17_DELEGATETO_5314C5_H
 #define NOC_W17_DELEGATETO_5314C5_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes tools/delegate_tool_child_run.py.
+/* C home for upstream Slermes tools/delegate_tool_child_run.py.
  * Pure per-run helpers, result-entry assembly and heartbeat constants. */
 
 json_t *w17_delegateto_5314c5_num(const json_t *value, const json_t *def);

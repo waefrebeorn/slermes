@@ -1,6 +1,6 @@
 /*
  * noc_w31_gatewayses_1bd734_p2.h - C surface for the read-shaping half of
- * upstream hermes_cli/gateway_session_store.py (gate w31_gatewayses_1bd734_p2).
+ * upstream slermes_cli/gateway_session_store.py (gate w31_gatewayses_1bd734_p2).
  *
  * How a source filter expands into live/created labels (so ``--source cli``
  * also finds a gateway row labelled ``local``), which argument set a labelled
@@ -12,7 +12,7 @@
 #define NOC_W31_GATEWAYSES_1BD734_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -9,8 +9,8 @@
  * skills_hub.c, getenv for env/platform state) rather than duplicating it.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,16 +19,16 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-/* skills_install_dir: resolve the active profile skills dir (~/.hermes/skills).
+/* skills_install_dir: resolve the active profile skills dir (~/.slermes/skills).
  * Local replica of skills_hub.c's static helper (kept static there); resolves
- * HERMES_HOME then HOME + "/skills". Returns a pointer to a static buffer. */
+ * SLERMES_HOME then HOME + "/skills". Returns a pointer to a static buffer. */
 static const char *skills_install_dir(void)
 {
-    static char buf[HERMES_PATH_MAX];
-    const char *home = getenv("HERMES_HOME");
+    static char buf[SLERMES_PATH_MAX];
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     if (!home) return NULL;
-    snprintf(buf, sizeof(buf), "%s/.hermes/skills", home);
+    snprintf(buf, sizeof(buf), "%s/.slermes/skills", home);
     return buf;
 }
 
@@ -76,7 +76,7 @@ char *skills_tool_scan_signature(const char *dirs_csv, const char *disabled_csv)
             tok = strtok(NULL, ";");
         }
     }
-    const char *plat = getenv("HERMES_PLATFORM");
+    const char *plat = getenv("SLERMES_PLATFORM");
     if (!plat || !*plat) plat = getenv("SYS_PLATFORM");
     snprintf(buf, sizeof(buf), "%ld|%s|%s",
              max_mtime, disabled_csv ? disabled_csv : "",
@@ -103,7 +103,7 @@ char *skills_tool_lookup_path_error(const char *name)
 
 /* ---------------------------------------------------------------------------
  * _get_category_from_path @ tools/skills_tool.py:_get_category_from_path
- * ~/.hermes/skills/<category>/<skill>/SKILL.md -> <category>
+ * ~/.slermes/skills/<category>/<skill>/SKILL.md -> <category>
  * ------------------------------------------------------------------------- */
 /* PoP: skills_tool_category_from_path @ tools/skills_tool.py:_get_category_from_path */
 char *skills_tool_category_from_path(const char *skill_path)
@@ -204,14 +204,14 @@ char *skills_tool_terminal_backend_name(void)
 /* PoP: skills_tool_is_gateway_surface @ tools/skills_tool_setup.py:_is_gateway_surface */
 int skills_tool_is_gateway_surface(void)
 {
-    if (getenv("HERMES_GATEWAY_SESSION")) return 1;
-    if (getenv("HERMES_SESSION_PLATFORM") && *getenv("HERMES_SESSION_PLATFORM")) return 1;
+    if (getenv("SLERMES_GATEWAY_SESSION")) return 1;
+    if (getenv("SLERMES_SESSION_PLATFORM") && *getenv("SLERMES_SESSION_PLATFORM")) return 1;
     return 0;
 }
 
 /* ---------------------------------------------------------------------------
  * _is_env_var_persisted @ tools/skills_tool.py:_is_env_var_persisted
- * True if the var is set in ~/.hermes/.env or the process environment.
+ * True if the var is set in ~/.slermes/.env or the process environment.
  * ------------------------------------------------------------------------- */
 /* PoP: skills_tool_is_env_var_persisted @ tools/skills_tool_setup.py:_is_env_var_persisted */
 int skills_tool_is_env_var_persisted(const char *var_name)
@@ -220,11 +220,11 @@ int skills_tool_is_env_var_persisted(const char *var_name)
     /* process env */
     if (getenv(var_name) && *getenv(var_name)) return 1;
     /* .env file */
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (home) {
         char path[4096];
-        snprintf(path, sizeof(path), "%s/.hermes/.env", home);
+        snprintf(path, sizeof(path), "%s/.slermes/.env", home);
         FILE *f = fopen(path, "r");
         if (f) {
             char line[1024];
@@ -252,7 +252,7 @@ int skills_tool_is_env_var_persisted(const char *var_name)
 /* PoP: skills_tool_gateway_setup_hint @ tools/skills_tool.py:_gateway_setup_hint */
 char *skills_tool_gateway_setup_hint(void)
 {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     char msg[1024];
     if (home)
@@ -260,7 +260,7 @@ char *skills_tool_gateway_setup_hint(void)
                  "Secure secret entry is not available. Load this skill in the local CLI to be prompted, or add the key to %s/.env manually.", home);
     else
         snprintf(msg, sizeof(msg),
-                 "Secure secret entry is not available. Load this skill in the local CLI to be prompted, or add the key to ~/.hermes/.env manually.");
+                 "Secure secret entry is not available. Load this skill in the local CLI to be prompted, or add the key to ~/.slermes/.env manually.");
     return strdup(msg);
 }
 
@@ -379,7 +379,7 @@ char *skills_tool_capture_required_env_vars(const char *skill_name,
     }
     json_set(root, "missing_names", names);
     json_set(root, "setup_skipped", json_bool(0));
-    if (skills_tool_is_gateway_surface() && !getenv("HERMES_INTERACTIVE")) {
+    if (skills_tool_is_gateway_surface() && !getenv("SLERMES_INTERACTIVE")) {
         char *hint = skills_tool_gateway_setup_hint();
         json_set(root, "gateway_setup_hint", json_string(hint ? hint : ""));
         free(hint);
@@ -393,17 +393,17 @@ char *skills_tool_capture_required_env_vars(const char *skill_name,
 
 /* ---------------------------------------------------------------------------
  * _is_skill_disabled @ tools/skills_tool.py:_is_skill_disabled
- * Reads skills.disabled from ~/.hermes/config.yaml (top-level list).
+ * Reads skills.disabled from ~/.slermes/config.yaml (top-level list).
  * ------------------------------------------------------------------------- */
 /* PoP: skills_tool_is_skill_disabled @ tools/skills_tool.py:_is_skill_disabled */
 int skills_tool_is_skill_disabled(const char *name, const char *platform)
 {
     if (!name) return 0;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return 0;
     char path[4096];
-    snprintf(path, sizeof(path), "%s/.hermes/config.yaml", home);
+    snprintf(path, sizeof(path), "%s/.slermes/config.yaml", home);
     FILE *f = fopen(path, "r");
     if (!f) return 0;
     int disabled = 0;
@@ -553,7 +553,7 @@ char *skills_tool_serve_plugin_skill(const char *skill_md_path,
     if (namespace && strstr(namespace, "disabled")) {
         json_set(root, "success", json_bool(0));
         char msg[512];
-        snprintf(msg, sizeof(msg), "Plugin '%s' is disabled. Re-enable with: hermes plugins enable %s", namespace, namespace);
+        snprintf(msg, sizeof(msg), "Plugin '%s' is disabled. Re-enable with: slermes plugins enable %s", namespace, namespace);
         json_set(root, "error", json_string(msg));
         char *s = json_serialize(root); json_free(root); return s;
     }
@@ -615,7 +615,7 @@ int skills_tool_skill_matches_platform(const char *frontmatter_json)
     /* reuse the same platform-check logic as the find_all_skills path */
     char tmp[256]; snprintf(tmp, sizeof(tmp), "%s", platforms);
     char *tok = strtok(tmp, ",[] ");
-    const char *sys = getenv("HERMES_PLATFORM");
+    const char *sys = getenv("SLERMES_PLATFORM");
     if (!sys || !*sys) sys = getenv("SYS_PLATFORM");
     while (tok) {
         while (*tok && isspace((unsigned char)*tok)) tok++;
@@ -685,11 +685,11 @@ char **skills_tool_get_disabled_skill_names(int *out_n)
 {
     char **out = NULL; int n = 0;
     if (out_n) *out_n = 0;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return NULL;
     char path[4096];
-    snprintf(path, sizeof(path), "%s/.hermes/config.yaml", home);
+    snprintf(path, sizeof(path), "%s/.slermes/config.yaml", home);
     FILE *f = fopen(path, "r");
     if (!f) return NULL;
     char line[1024];
@@ -726,7 +726,7 @@ char **skills_tool_get_disabled_skill_names(int *out_n)
 /* PoP: skills_tool_get_session_platform @ tools/approval_context.py:_get_session_platform */
 char *skills_tool_get_session_platform(void)
 {
-    const char *p = getenv("HERMES_SESSION_PLATFORM");
+    const char *p = getenv("SLERMES_SESSION_PLATFORM");
     return strdup(p && *p ? p : "");
 }
 
@@ -739,7 +739,7 @@ char *skills_tool_get_session_platform(void)
 static int skill_matches_platform_check(const char *platforms_csv)
 {
     if (!platforms_csv || !*platforms_csv) return 1; /* no constraint = match */
-    const char *sys = getenv("HERMES_PLATFORM");
+    const char *sys = getenv("SLERMES_PLATFORM");
     if (!sys || !*sys) sys = getenv("SYS_PLATFORM");
     if (!sys || !*sys) sys = "";
     char tmp[1024]; snprintf(tmp, sizeof(tmp), "%s", platforms_csv);

@@ -1,7 +1,7 @@
 /*
  * websocket.h — Minimal WebSocket client for C.
  * OpenSSL-based, no external dependencies.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  *
  * Usage:
  *   ws_t *ws = ws_connect("wss://example.com/ws", 10);

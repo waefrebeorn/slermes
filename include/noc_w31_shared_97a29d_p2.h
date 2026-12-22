@@ -12,7 +12,7 @@
 #define NOC_W31_SHARED_97A29D_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

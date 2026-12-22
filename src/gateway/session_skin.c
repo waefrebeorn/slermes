@@ -1,11 +1,11 @@
 /*
- * session_skin.c — C port of upstream Hermes gateway/session_skin.py.
+ * session_skin.c — C port of upstream Slermes gateway/session_skin.py.
  * PoP: session_skin_resolved_skin @ gateway/session_skin.py:resolved_skin
  * Returns the deterministic observable structure (JSON tree) built by the
  * upstream function; the caller owns the returned node.
  */
 #include "noc_session_skin.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
 json_t *session_skin_resolved_skin(void) {
@@ -125,13 +125,13 @@ json_t *session_skin_resolved_skin(void) {
   json_t *n58 = json_object();
   json_set(n1, "dark_colors", n58);
   json_t *n59 = json_object();
-  json_t *n60 = json_string("Hermes Agent");
+  json_t *n60 = json_string("Slermes Agent");
   json_set(n59, "agent_name", n60);
-  json_t *n61 = json_string("Welcome to Hermes Agent! Type your message or /help for commands.");
+  json_t *n61 = json_string("Welcome to Slermes Agent! Type your message or /help for commands.");
   json_set(n59, "welcome", n61);
   json_t *n62 = json_string("Goodbye! ☤");
   json_set(n59, "goodbye", n62);
-  json_t *n63 = json_string(" ☤ Hermes ");
+  json_t *n63 = json_string(" ☤ Slermes ");
   json_set(n59, "response_label", n63);
   json_t *n64 = json_string("❯");
   json_set(n59, "prompt_symbol", n64);

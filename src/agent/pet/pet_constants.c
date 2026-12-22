@@ -10,7 +10,7 @@
 
 /* ── State row taxonomies ───────────────────────────────────────────── */
 
-/* Legacy Hermes/petdex 8-row format (top to bottom) */
+/* Legacy Slermes/petdex 8-row format (top to bottom) */
 static const char *g_legacy_state_rows[8] = {
     "idle",       /* PET_STATE_IDLE */
     "wave",       /* PET_STATE_WAVE */

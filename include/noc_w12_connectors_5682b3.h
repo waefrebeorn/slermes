@@ -1,13 +1,13 @@
 #ifndef NOC_W12_CONNECTORS_5682B3_H
 #define NOC_W12_CONNECTORS_5682B3_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* PoP port of hermes_cli/connectors_cmd.py (gate w12_connectors_5682b3). */
+/* PoP port of slermes_cli/connectors_cmd.py (gate w12_connectors_5682b3). */
 
 /* str(row.get("alias") or row.get("label") or row.get("connectionId") or "") */
 json_t *w12_connectors_5682b3_account_name(const json_t *row);

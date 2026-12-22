@@ -1,5 +1,5 @@
 /*
- * cron_locking.c — P171: Job locking for Hermes C cron.
+ * cron_locking.c — P171: Job locking for Slermes C cron.
  *
  * Prevents duplicate execution with PID files.
  * Supports graceful shutdown.
@@ -8,8 +8,8 @@
 
 /* PoP: cron locking (port of cron/scheduler) */
 
-#include "hermes_core_types.h"
-#include "hermes_cron.h"
+#include "slermes_core_types.h"
+#include "slermes_cron.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,9 +19,9 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <errno.h>
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* ================================================================
  *  Lock File State
@@ -176,7 +176,7 @@ void cron_release_all_locks(void) {
     pid_t our_pid = getpid();
     struct dirent *entry;
     while ((entry = readdir(d)) != NULL) {
-        if (!hermes_dirent_is_file(lock_dir, entry->d_name)) continue;
+        if (!slermes_dirent_is_file(lock_dir, entry->d_name)) continue;
 
         /* Verify it ends with .lock */
         size_t len = strlen(entry->d_name);

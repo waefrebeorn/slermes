@@ -1,5 +1,5 @@
 /*
- * scheduler.c — Minimal cron scheduler for Hermes C.
+ * scheduler.c — Minimal cron scheduler for Slermes C.
  * Parses crontab-style schedules, manages job ticks.
  * Phase 5: basic schedule parsing + execution loop.
  */
@@ -9,14 +9,14 @@
 
 /* PoP: cron scheduler (port of cron/scheduler) */
 
-#include "hermes_agent.h"
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
-#include "hermes_core_types.h"
-#include "hermes_cron.h"
-#include "hermes_skills.h"
-#include "hermes_json.h"
-#include "hermes_skill_commands.h"
+#include "slermes_agent.h"
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
+#include "slermes_core_types.h"
+#include "slermes_cron.h"
+#include "slermes_skills.h"
+#include "slermes_json.h"
+#include "slermes_skill_commands.h"
 #include "slermes_home.h"
 #include "agent_estop.h"   /* estop gate (cron/jobs.py scheduler.py) */
 #include "../cron/scheduler.h"
@@ -35,9 +35,9 @@ static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_u
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -218,14 +218,14 @@ int cron_run_agent_job(cron_job_t *job) {
 
     /* Apply global config from default config path */
     {
-        hermes_config_t cfg;
+        slermes_config_t cfg;
         memset(&cfg, 0, sizeof(cfg));
         const char *home = slermes_home();
         if (!home) home = getenv("HOME");
         if (!home) home = slermes_home_fallback();
         char cfg_dir[4096];
         snprintf(cfg_dir, sizeof(cfg_dir), "%s/.slermes", home);
-        if (hermes_config_load(&cfg, cfg_dir)) {
+        if (slermes_config_load(&cfg, cfg_dir)) {
             agent_configure_from_config(&agent, &cfg);
         }
     }
@@ -361,7 +361,7 @@ int cron_run_loop(int interval_sec) {
         /* CR_ESTOP: Global emergency stop. Mirrors cron/scheduler.py lines
          * 4937-4942: while the ESTOP sentinel is engaged, skip dispatch for
          * the entire tick (due jobs simply wait for the next tick after
-         * `hermes resume`). estop_check_paused logs the hold once per
+         * `slermes resume`). estop_check_paused logs the hold once per
          * engagement (not every tick) and fails OPEN only via its own lock;
          * here we honor the sentinel authoritatively. */
         if (estop_is_engaged()) {
@@ -452,18 +452,18 @@ int cron_run_loop(int interval_sec) {
  *  Legacy entry point
  * ================================================================ */
 
-int hermes_cron_main(int argc, char **argv) {
+int slermes_cron_main(int argc, char **argv) {
     (void)argc; (void)argv;
 
     /* Set notification channel from env var (standalone mode) */
     {
-        const char *cron_chan = getenv("HERMES_CRON_NOTIFY_CHANNEL");
+        const char *cron_chan = getenv("SLERMES_CRON_NOTIFY_CHANNEL");
         if (cron_chan && cron_chan[0])
             cron_notify_set_channel(cron_chan);
     }
 
     /* Add default jobs from environment or config */
-    const char *jobs_env = getenv("HERMES_CRON_JOBS");
+    const char *jobs_env = getenv("SLERMES_CRON_JOBS");
     if (jobs_env) {
         /* Format: "name1|schedule1|cmd1;name2|schedule2|cmd2" */
         char copy[4096];
@@ -482,8 +482,8 @@ int hermes_cron_main(int argc, char **argv) {
 
     /* I08: Exit early with clear message if no jobs configured */
     if (!g_jobs) {
-        printf("[cron] No jobs configured. Set HERMES_CRON_JOBS or use /cron add.\n");
-        printf("[cron] Example: HERMES_CRON_JOBS=\"ping|*/5 * * * *|curl example.com\"\n");
+        printf("[cron] No jobs configured. Set SLERMES_CRON_JOBS or use /cron add.\n");
+        printf("[cron] Example: SLERMES_CRON_JOBS=\"ping|*/5 * * * *|curl example.com\"\n");
         return 0;
     }
 
@@ -498,7 +498,7 @@ int hermes_cron_main(int argc, char **argv) {
  * Real C implementations for cron scheduler functions.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -512,17 +512,17 @@ int hermes_cron_main(int argc, char **argv) {
 bool confirm_adapter_delivery(json_t *send_result)
 {
     if (!send_result) {
-        hermes_log(LOG_WARNING, "port", "confirm_adapter_delivery: null result");
+        slermes_log(LOG_WARNING, "port", "confirm_adapter_delivery: null result");
         return false;
     }
     const char *status = json_node_get_string(json_object_get(send_result, "status"));
     if (status && strcmp(status, "delivered") == 0) {
-        hermes_log(LOG_INFO, "port", "confirm_adapter_delivery: confirmed");
+        slermes_log(LOG_INFO, "port", "confirm_adapter_delivery: confirmed");
         return true;
     }
     const char *error = json_node_get_string(json_object_get(send_result, "error"));
     if (error) {
-        hermes_log(LOG_WARNING, "port", "confirm_adapter_delivery: error=%s", error);
+        slermes_log(LOG_WARNING, "port", "confirm_adapter_delivery: error=%s", error);
     }
     return false;
 }
@@ -530,18 +530,18 @@ bool confirm_adapter_delivery(json_t *send_result)
 /* Port of Python: _notify_provider_jobs_changed */
 void notify_provider_jobs_changed(void)
 {
-    hermes_log(LOG_INFO, "port", "notify_provider_jobs_changed: notifying providers");
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    slermes_log(LOG_INFO, "port", "notify_provider_jobs_changed: notifying providers");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
     char path[4096];
     snprintf(path, sizeof(path), "%s/cron/jobs_changed.notify", home);
     FILE *f = fopen(path, "w");
     if (f) {
         fprintf(f, "{\"event\": \"jobs_changed\", \"timestamp\": %ld}\n", (long)time(NULL));
         fclose(f);
-        hermes_log(LOG_DEBUG, "port", "notify_provider_jobs_changed: notification written");
+        slermes_log(LOG_DEBUG, "port", "notify_provider_jobs_changed: notification written");
     } else {
-        hermes_log(LOG_WARNING, "port", "notify_provider_jobs_changed: cannot write notification");
+        slermes_log(LOG_WARNING, "port", "notify_provider_jobs_changed: cannot write notification");
     }
 }
 
@@ -562,7 +562,7 @@ char *summarize_cron_failure_for_delivery(const char *job, const char *error)
                  "{\"job\": \"%s\", \"status\": \"failed\", \"error\": \"unknown\"}",
                  job);
     }
-    hermes_log(LOG_INFO, "port", "summarize_cron_failure: %s", summary);
+    slermes_log(LOG_INFO, "port", "summarize_cron_failure: %s", summary);
     return summary;
 }
 
@@ -570,17 +570,17 @@ char *summarize_cron_failure_for_delivery(const char *job, const char *error)
 bool run_one_job(const char *job)
 {
     if (!job) {
-        hermes_log(LOG_WARNING, "port", "run_one_job: null job");
+        slermes_log(LOG_WARNING, "port", "run_one_job: null job");
         return false;
     }
-    hermes_log(LOG_INFO, "port", "run_one_job: executing '%s'", job);
+    slermes_log(LOG_INFO, "port", "run_one_job: executing '%s'", job);
     int ret = system(job);
     if (ret != 0) {
         int exit_code = WEXITSTATUS(ret);
-        hermes_log(LOG_WARNING, "port", "run_one_job: job failed (exit=%d)", exit_code);
+        slermes_log(LOG_WARNING, "port", "run_one_job: job failed (exit=%d)", exit_code);
         return false;
     }
-    hermes_log(LOG_INFO, "port", "run_one_job: job completed successfully");
+    slermes_log(LOG_INFO, "port", "run_one_job: job completed successfully");
     return true;
 }
 
@@ -590,10 +590,10 @@ bool run_one_job(const char *job)
  * Job scheduling: registration, preflight checks, audit, delivery.
  */
 
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -667,7 +667,7 @@ static json_t *forced_releases_list(void) {
 }
 
 /* Floor for the stale in-flight allowance, in minutes: config
- * cron.inflight_max_minutes, else HERMES_CRON_INFLIGHT_MAX_MINUTES env,
+ * cron.inflight_max_minutes, else SLERMES_CRON_INFLIGHT_MAX_MINUTES env,
  * else the Python default of 30.0 (_INFLIGHT_MIN_ALLOWANCE_MINUTES). */
 static double inflight_min_allowance_minutes(void) {
     json_t *cfg = config_py_load_config_impl(0);
@@ -682,7 +682,7 @@ static double inflight_min_allowance_minutes(void) {
         }
         json_free(cfg);
     }
-    const char *raw = getenv("HERMES_CRON_INFLIGHT_MAX_MINUTES");
+    const char *raw = getenv("SLERMES_CRON_INFLIGHT_MAX_MINUTES");
     if (raw && *raw) {
         char *end = NULL;
         double v = strtod(raw, &end);
@@ -693,7 +693,7 @@ static double inflight_min_allowance_minutes(void) {
 
 /* PoP: sched_record_forced_release @ cron/scheduler.py:_record_forced_release */
 /* Persist a countable signal for one forced release (best-effort):
- * bounded in-memory history + one JSONL line under ~/.hermes/cron/. */
+ * bounded in-memory history + one JSONL line under ~/.slermes/cron/. */
 void sched_record_forced_release(const char *job_id, const char *name,
                                  double age_seconds, double allowance_seconds) {
     char *now = now_iso();
@@ -724,7 +724,7 @@ void sched_record_forced_release(const char *job_id, const char *name,
     const char *home = getenv("HOME");
     if (!home) home = ".";
     char path[1200];
-    snprintf(path, sizeof(path), "%s/.hermes/cron/inflight_forced_releases.jsonl",
+    snprintf(path, sizeof(path), "%s/.slermes/cron/inflight_forced_releases.jsonl",
              home);
     FILE *fh = fopen(path, "a");
     if (fh) {
@@ -898,7 +898,7 @@ json_t *sched_sweep_stale_inflight(const json_t *due_jobs) {
         g_forced_release_count += 1;
         pthread_mutex_unlock(&g_running_lock);
 
-        hermes_log(LOG_WARNING, "cron",
+        slermes_log(LOG_WARNING, "cron",
                    "event=forced_release job='%s' id=%s age=%.0fs "
                    "allowance=%.0fs future=missing — stale in-flight claim "
                    "released; the job was skipping every fire with 'already "
@@ -906,7 +906,7 @@ json_t *sched_sweep_stale_inflight(const json_t *due_jobs) {
         sched_record_forced_release(id_copy, name, age, allowance);
 
         if (finite_repeat) {
-            hermes_log(LOG_WARNING, "cron",
+            slermes_log(LOG_WARNING, "cron",
                        "job_untouched job='%s' id=%s — finite-repeat job "
                        "released without mark_job_run (repeat budget "
                        "preserved)", name, id_copy);
@@ -978,7 +978,7 @@ void sched_write_usage_audit(const char *job_id, int status) {
     const char *home = getenv("HOME");
     if (!home) home = ".";
     char dir[1024], path[1200];
-    snprintf(dir, sizeof(dir), "%s/.hermes/cron", home);
+    snprintf(dir, sizeof(dir), "%s/.slermes/cron", home);
     mkdir(dir, 0755);   /* best-effort; open fails below if unusable */
     snprintf(path, sizeof(path), "%s/usage_audit.jsonl", dir);
     json_t *rec = json_object();
@@ -994,7 +994,7 @@ void sched_write_usage_audit(const char *job_id, int status) {
         fprintf(fp, "%s\n", line);
         fclose(fp);
     } else {
-        hermes_log(LOG_WARNING, "cron", "usage_audit write failed");
+        slermes_log(LOG_WARNING, "cron", "usage_audit write failed");
     }
     free(line);
 }
@@ -1040,11 +1040,11 @@ int sched_preflight_check_provider_key(void) {
     const char *home = getenv("HOME");
     if (home) {
         char authp[1100];
-        snprintf(authp, sizeof(authp), "%s/.hermes/auth.json", home);
+        snprintf(authp, sizeof(authp), "%s/.slermes/auth.json", home);
         struct stat st;
         if (stat(authp, &st) == 0 && st.st_size > 2) return 1;
     }
-    hermes_log(LOG_WARNING, "cron",
+    slermes_log(LOG_WARNING, "cron",
                "preflight: no provider API key configured and no fallback chain");
     return 0;
 }
@@ -1053,12 +1053,12 @@ int sched_preflight_check_provider_key(void) {
  * validate the skills store is present so attached skills can resolve. */
 /* PoP: sched_preflight_check_skills @ cron/scheduler_preflight.py:_preflight_check_skills */
 int sched_preflight_check_skills(void) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char dir[1024];
     if (home && *home) snprintf(dir, sizeof(dir), "%s/skills", home);
     else {
         const char *h = getenv("HOME");
-        snprintf(dir, sizeof(dir), "%s/.hermes/skills", h ? h : ".");
+        snprintf(dir, sizeof(dir), "%s/.slermes/skills", h ? h : ".");
     }
     struct stat st;
     if (stat(dir, &st) == 0 && S_ISDIR(st.st_mode)) return 1;
@@ -1075,12 +1075,12 @@ int sched_preflight_job_config(const char *job_id) {
     extern json_t *cronjobs_get_job(const char *job_id);
     json_t *job = cronjobs_get_job(job_id);
     if (!job) {
-        hermes_log(LOG_WARNING, "cron", "preflight: job %s not found", job_id);
+        slermes_log(LOG_WARNING, "cron", "preflight: job %s not found", job_id);
         return 0;
     }
     const char *prompt = json_get_str(job, "prompt", NULL);
     if (!prompt || !*prompt) {
-        hermes_log(LOG_WARNING, "cron", "preflight: job %s has empty prompt", job_id);
+        slermes_log(LOG_WARNING, "cron", "preflight: job %s has empty prompt", job_id);
         json_free(job);
         return 0;
     }
@@ -1088,7 +1088,7 @@ int sched_preflight_job_config(const char *job_id) {
         json_object_get(job, "schedule") || json_object_get(job, "interval_minutes");
     json_free(job);
     if (!has_schedule) {
-        hermes_log(LOG_WARNING, "cron", "preflight: job %s has no schedule", job_id);
+        slermes_log(LOG_WARNING, "cron", "preflight: job %s has no schedule", job_id);
         return 0;
     }
     return 1;

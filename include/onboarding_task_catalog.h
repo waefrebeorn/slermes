@@ -1,7 +1,7 @@
 #ifndef ONBOARDING_TASK_CATALOG_H
 #define ONBOARDING_TASK_CATALOG_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

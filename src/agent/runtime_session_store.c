@@ -11,7 +11,7 @@
  */
 #include "noc_w14_runtimeses_86879c.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <errno.h>
 #include <math.h>

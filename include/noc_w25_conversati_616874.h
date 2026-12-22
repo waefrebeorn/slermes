@@ -11,7 +11,7 @@
 #define NOC_W25_CONVERSATI_616874_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

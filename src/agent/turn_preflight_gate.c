@@ -4,7 +4,7 @@
  *
  * PoP: w11_turnprefli_5aad24_run_preflight_gate @ agent/turn_preflight_gate.py:run_preflight_gate
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w11_turnprefli_5aad24.h"
 #include <stdlib.h>
 #include <string.h>

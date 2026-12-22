@@ -1,7 +1,7 @@
 #ifndef NOC_W13_TURNRESPON_533EF3_H
 #define NOC_W13_TURNRESPON_533EF3_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of agent/turn_response_intake.py (gate w13_turnrespon_533ef3). */
 

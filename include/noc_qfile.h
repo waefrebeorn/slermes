@@ -11,7 +11,7 @@ typedef struct {
     char *stderr_msg;  /* full text incl. trailing '\n'; NULL = nothing printed */
 } qfile_result_t;
 
-/* PoP: qfile_read @ hermes_cli/main_query_file.py:_read_query_file
+/* PoP: qfile_read @ slermes_cli/main_query_file.py:_read_query_file
  * query_file/query NULL model Python None. stdin_content is sys.stdin.read()
  * for the '-' case; file_content/read_ok/err_detail model open()+read(). */
 void qfile_read(const char *query_file, int qf_is_null,
@@ -22,11 +22,11 @@ void qfile_read(const char *query_file, int qf_is_null,
                 qfile_result_t *out);
 void qfile_result_free(qfile_result_t *r);
 
-/* PoP: qfile_is_empty @ hermes_cli/main_query_file.py:_read_query_file
+/* PoP: qfile_is_empty @ slermes_cli/main_query_file.py:_read_query_file
  * Python `not (args.query or "").strip()`. */
 int qfile_is_empty(const char *s);
 
-/* PoP: qfile_errors @ hermes_cli/main_query_file.py:_read_query_file
+/* PoP: qfile_errors @ slermes_cli/main_query_file.py:_read_query_file
  * The two fixed error lines (with trailing '\n', matching print()). */
 char *qfile_mutual_error(void);
 char *qfile_read_error_msg(const char *qf, const char *detail);

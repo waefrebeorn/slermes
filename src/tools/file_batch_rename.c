@@ -5,9 +5,9 @@
  * substitutes the `*` wildcard in a rename pattern. No file-scope state.
  */
 #include "file_batch_rename.h"
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

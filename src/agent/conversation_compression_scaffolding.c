@@ -1,5 +1,5 @@
 /*
- * conversation_compression_scaffolding.c — C port of upstream Hermes
+ * conversation_compression_scaffolding.c — C port of upstream Slermes
  * agent/conversation_compression_scaffolding.py.
  * PoP: convscaf_message_text @ agent/conversation_compression_scaffolding.py:_message_text
  * PoP: convscaf_has_scaffolding_flag @ agent/conversation_compression_scaffolding.py:has_scaffolding_flag

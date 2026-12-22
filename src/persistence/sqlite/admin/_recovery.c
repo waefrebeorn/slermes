@@ -1,5 +1,5 @@
 /*
- * _recovery.c - C11 home for upstream Hermes persistence/sqlite/admin/_recovery.py.
+ * _recovery.c - C11 home for upstream Slermes persistence/sqlite/admin/_recovery.py.
  *
  * Offline, non-destructive recovery of a damaged session database.  Only the
  * pure decision core is ported here; every sqlite3 handle, PRAGMA row, stat()

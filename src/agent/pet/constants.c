@@ -47,7 +47,7 @@ static const char *const PET_CODEX_ROWS[W24_CONSTANTS_B9BE53_CODEX_ROWS] = {
     "failed", "waiting", "running", "review",
 };
 
-/* STATE_ALIASES: canonical Hermes name -> accepted row names, in preference
+/* STATE_ALIASES: canonical Slermes name -> accepted row names, in preference
  * order.  Only wave/jump/run carry a Codex alias (_CODEX_NAMES). */
 static const struct {
     const char *name;

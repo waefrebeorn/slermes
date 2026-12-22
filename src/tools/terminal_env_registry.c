@@ -28,8 +28,8 @@
 #include <unistd.h>
 #include <errno.h>
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ------------------------------------------------------------------ */
 /* Registry state (module-level, mirroring Python module dicts)        */
@@ -80,7 +80,7 @@ static long parse_env_int(const char *name, const char *def, const char *type_la
     long v = strtol(raw, &end, 10);
     if (errno != 0 || end == raw || (end && *end != '\0')) {
         /* Python raises ValueError; C logs and falls back to default. */
-        hermes_log(LOG_WARNING, "terminal", "Invalid value for %s: %s (expected %s)",
+        slermes_log(LOG_WARNING, "terminal", "Invalid value for %s: %s (expected %s)",
                    name, raw, type_label);
         return strtol(def, NULL, 10);
     }
@@ -94,7 +94,7 @@ static double parse_env_float(const char *name, const char *def, const char *typ
     errno = 0;
     double v = strtod(raw, &end);
     if (errno != 0 || end == raw || (end && *end != '\0')) {
-        hermes_log(LOG_WARNING, "terminal", "Invalid value for %s: %s (expected %s)",
+        slermes_log(LOG_WARNING, "terminal", "Invalid value for %s: %s (expected %s)",
                    name, raw, type_label);
         return strtod(def, NULL);
     }
@@ -484,7 +484,7 @@ void term_cleanup_vm(const char *task_id, bool force_remove) {
     pthread_mutex_unlock(&g_lock);
     /* Defer actual env.cleanup() to the environments layer. */
     if (env) {
-        hermes_log(LOG_INFO, "terminal", "Manually cleaned up environment for task: %s", task_id);
+        slermes_log(LOG_INFO, "terminal", "Manually cleaned up environment for task: %s", task_id);
         json_free(env);
     }
 }
@@ -573,7 +573,7 @@ bool term_check_terminal_requirements(void) {
             }
         }
         if (!found) {
-            hermes_log(LOG_ERROR, "terminal",
+            slermes_log(LOG_ERROR, "terminal",
                        "Docker executable not found in PATH or common install locations");
             return false;
         }

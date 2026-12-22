@@ -1,8 +1,8 @@
-#ifndef HERMES_ACP_EDIT_APPROVAL_H
-#define HERMES_ACP_EDIT_APPROVAL_H
+#ifndef SLERMES_ACP_EDIT_APPROVAL_H
+#define SLERMES_ACP_EDIT_APPROVAL_H
 
 /*
- * acp/edit_approval.h — ACP edit approval protocol for Hermes C.
+ * acp/edit_approval.h — ACP edit approval protocol for Slermes C.
  *
  * Pre-execution approval hook for file-mutation tools (write_file, patch).
  * Mirrors Python's acp_adapter/edit_approval.py with a simpler C dispatch
@@ -14,7 +14,7 @@
  * always require approval regardless of policy.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 #include <time.h>
 
@@ -119,4 +119,4 @@ bool acp_maybe_require_edit_approval(const char *tool_name, const char *args_jso
 }
 #endif
 
-#endif /* HERMES_ACP_EDIT_APPROVAL_H */
+#endif /* SLERMES_ACP_EDIT_APPROVAL_H */

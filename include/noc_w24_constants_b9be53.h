@@ -11,7 +11,7 @@
 #define NOC_W24_CONSTANTS_B9BE53_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

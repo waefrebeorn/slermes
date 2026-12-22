@@ -2,7 +2,7 @@
  * port_agent_error_classifier.c — C port of agent/error_classifier.c
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libjson/json.h"
 #include <stdio.h>
 #include <stdlib.h>

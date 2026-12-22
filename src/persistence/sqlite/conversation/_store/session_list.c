@@ -1,6 +1,6 @@
 /*
  * session_list.c -- real C11 port of the session-list page projection of
- * upstream Hermes persistence/sqlite/conversation/_store/session_list.py.
+ * upstream Slermes persistence/sqlite/conversation/_store/session_list.py.
  *
  * PoP: w21_sessionlis_08fd81_project_compression_tips @ persistence/sqlite/conversation/_store/session_list.py:project_compression_tips
  *
@@ -14,7 +14,7 @@
  * segment, the `_lineage_*` bookkeeping and the `continuation_kind` label -- is
  * ported verbatim.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_sessionlis_08fd81.h"
 
 #include <stdio.h>

@@ -16,7 +16,7 @@
 #define W24_REPLAY_2D5A10_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

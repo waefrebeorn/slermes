@@ -1,6 +1,6 @@
 /*
  * noc_w28_modelswitc_6dc907_p1.h - C surface for upstream
- * hermes_cli/model_switch_providers.py (gate w28_modelswitc_6dc907_p1).
+ * slermes_cli/model_switch_providers.py (gate w28_modelswitc_6dc907_p1).
  *
  * Part 1 of 3: the value-level credential and catalog predicates plus the
  * string/collection coercions every picker row is built from.  The imports
@@ -10,7 +10,7 @@
 #ifndef NOC_W28_MODELSWITC_6DC907_P1_H
 #define NOC_W28_MODELSWITC_6DC907_P1_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

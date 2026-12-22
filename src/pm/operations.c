@@ -1,5 +1,5 @@
 /*
- * operations.c — faithful C11 port of upstream Hermes pm/operations.py.
+ * operations.c — faithful C11 port of upstream Slermes pm/operations.py.
  *
  * PoP: w5_operations_2c07e3_environment_root @ pm/operations.py:_environment_root
  *

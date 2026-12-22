@@ -1,7 +1,7 @@
 /*
- * goal_contract.h — opaque API for Hermes session-goal data model.
+ * goal_contract.h — opaque API for Slermes session-goal data model.
  *
- * Faithful C port of the pure data layer of hermes_cli/goals.py:
+ * Faithful C port of the pure data layer of slermes_cli/goals.py:
  *   - GoalContract (outcome/verification/constraints/boundaries/stop_when)
  *   - GoalState (serializable per-session goal state)
  *   - parse_contract(text) -> (headline, contract)
@@ -15,16 +15,16 @@
  * never sees field layout; all access is via the functions below. Every
  * function returning char* yields a heap buffer the caller must free().
  *
- * PoP: goal_meta_key            @ hermes_cli/goals.py:_meta_key
- * PoP: goal_contract_is_empty   @ hermes_cli/goals.py:GoalContract.is_empty
- * PoP: goal_contract_to_dict    @ hermes_cli/goals.py:GoalContract.to_dict
- * PoP: goal_contract_from_dict  @ hermes_cli/goals.py:GoalContract.from_dict
- * PoP: goal_contract_render     @ hermes_cli/goals.py:GoalContract.render_block
- * PoP: parse_contract           @ hermes_cli/goals.py:parse_contract
- * PoP: goal_state_to_json       @ hermes_cli/goals.py:GoalState.to_json
- * PoP: goal_state_from_json     @ hermes_cli/goals.py:GoalState.from_json
- * PoP: goal_state_has_contract  @ hermes_cli/goals.py:GoalState.has_contract
- * PoP: goal_state_render_subgoals @ hermes_cli/goals.py:GoalState.render_subgoals_block
+ * PoP: goal_meta_key            @ slermes_cli/goals.py:_meta_key
+ * PoP: goal_contract_is_empty   @ slermes_cli/goals.py:GoalContract.is_empty
+ * PoP: goal_contract_to_dict    @ slermes_cli/goals.py:GoalContract.to_dict
+ * PoP: goal_contract_from_dict  @ slermes_cli/goals.py:GoalContract.from_dict
+ * PoP: goal_contract_render     @ slermes_cli/goals.py:GoalContract.render_block
+ * PoP: parse_contract           @ slermes_cli/goals.py:parse_contract
+ * PoP: goal_state_to_json       @ slermes_cli/goals.py:GoalState.to_json
+ * PoP: goal_state_from_json     @ slermes_cli/goals.py:GoalState.from_json
+ * PoP: goal_state_has_contract  @ slermes_cli/goals.py:GoalState.has_contract
+ * PoP: goal_state_render_subgoals @ slermes_cli/goals.py:GoalState.render_subgoals_block
  */
 
 #ifndef GOAL_CONTRACT_H

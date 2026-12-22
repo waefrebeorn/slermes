@@ -1,5 +1,5 @@
 /*
- * context_compressor_prune.c — C port of upstream Hermes agent/context_compressor_prune.py.
+ * context_compressor_prune.c — C port of upstream Slermes agent/context_compressor_prune.py.
  *
  * PoP: w18_contextcom_ac4e03_changed_rows @ agent/context_compressor_prune.py:_changed_rows
  * PoP: w18_contextcom_ac4e03_keep_running_turn @ agent/context_compressor_prune.py:_keep_running_turn

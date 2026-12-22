@@ -1,9 +1,9 @@
 #ifndef NOC_W17_CLITERMINA_E2ABA1_H
 #define NOC_W17_CLITERMINA_E2ABA1_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Faithful C11 port of hermes_cli/cli_terminal_input.py (gate w17_clitermina_e2aba1).
+/* Faithful C11 port of slermes_cli/cli_terminal_input.py (gate w17_clitermina_e2aba1).
  * Environment/config/terminal-width inputs are injected explicitly so the
  * pure helpers can be exercised without a live terminal. */
 int w17_clitermina_e2aba1_is_ghostty(const json_t *env);

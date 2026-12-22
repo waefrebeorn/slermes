@@ -1,5 +1,5 @@
 /*
- * nous_wire.c — real C11 port of upstream Hermes agent/nous_wire.py.
+ * nous_wire.c — real C11 port of upstream Slermes agent/nous_wire.py.
  *
  * PoP: nouswire_classify @ agent/nous_wire.py:classify_upstream
  * PoP: nouswire_for_upstream @ agent/nous_wire.py:wire_for_upstream

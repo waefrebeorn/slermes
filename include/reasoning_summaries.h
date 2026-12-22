@@ -1,5 +1,5 @@
-#ifndef HERMES_REASONING_SUMMARIES_H
-#define HERMES_REASONING_SUMMARIES_H
+#ifndef SLERMES_REASONING_SUMMARIES_H
+#define SLERMES_REASONING_SUMMARIES_H
 
 #include <stddef.h>
 
@@ -19,4 +19,4 @@
  * (or "" if delta is NULL). */
 char *rs_separate_glued_reasoning_blocks(const char *previous, const char *delta);
 
-#endif /* HERMES_REASONING_SUMMARIES_H */
+#endif /* SLERMES_REASONING_SUMMARIES_H */

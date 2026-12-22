@@ -1,12 +1,12 @@
 #ifndef NOC_W7_AUTHXAI_4EAC9A_H
 #define NOC_W7_AUTHXAI_4EAC9A_H
 /*
- * Public C API for the port of hermes_cli/auth_xai.py (gate w7_authxai_4eac9a).
+ * Public C API for the port of slermes_cli/auth_xai.py (gate w7_authxai_4eac9a).
  * Only the deterministic helpers are exported; network/auth-store functions
  * (discovery, refresh, device login) are out of scope for this differential gate.
  * Strings passed as const char * may be NULL (Python None) where documented.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* _clean(value): str(value or "").strip() */
 json_t *w7_authxai_clean(const json_t *value);

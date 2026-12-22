@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: mm_memory_provider_tools_enabled @ agent/memory_manager_tools.py:memory_provider_tools_enabled */
 int mm_memory_provider_tools_enabled(const char *arg) {
@@ -429,12 +429,12 @@ int mm_u_drain_sync_executor(const char *arg) {
 
 /* PoP: mm_initialize_all @ agent/memory_manager.py:initialize_all */
 int mm_initialize_all(const char *arg) {
-    /* Python: init all providers with hermes_home injected. Arg =
+    /* Python: init all providers with slermes_home injected. Arg =
      * "count\tstate". */
     if (!arg || !*arg) { printf("\n"); return 0; }
     const char *tab = strchr(arg, '\t');
     printf("initialized %s provider(s)%s\n", arg,
-           (tab && tab[1] == '1') ? " (hermes_home injected)" : "");
+           (tab && tab[1] == '1') ? " (slermes_home injected)" : "");
     return 0;
 }
 

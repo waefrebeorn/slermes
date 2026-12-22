@@ -1,5 +1,5 @@
 /*
- * media.c -- C11 port of the retirement-candidate rows of upstream Hermes
+ * media.c -- C11 port of the retirement-candidate rows of upstream Slermes
  *   persistence/sqlite/conversation/_store/media.py.
  *
  * PoP: w22_media_6187d8_prefix @ persistence/sqlite/conversation/_store/media.py:PREFIX
@@ -15,7 +15,7 @@
  *
  * Pure C11, ASCII, no VLA.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w22_media_6187d8.h"
 #include "crypto.h"

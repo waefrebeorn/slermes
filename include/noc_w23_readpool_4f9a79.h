@@ -15,7 +15,7 @@
 #define NOC_W23_READPOOL_4F9A79_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

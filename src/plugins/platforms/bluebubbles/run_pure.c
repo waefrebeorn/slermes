@@ -34,8 +34,8 @@
  */
 
 #include "gateway_run_pure.h"
-#include "hermes_gateway_core.h"
-#include "hermes_logger.h"
+#include "slermes_gateway_core.h"
+#include "slermes_logger.h"
 
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
@@ -51,7 +51,7 @@
 #include <regex.h>
 
 #include "gateway_command_sanitize.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ------------------------------------------------------------------ */
 /*  Static regex table (compiled once, lazily)                        */
@@ -630,7 +630,7 @@ char *gateway_build_document_context_note(const char *display_name,
 }
 
 /* ===========================================================================
- *  web_server.py pure helpers ported from hermes_cli/web_server.py
+ *  web_server.py pure helpers ported from slermes_cli/web_server.py
  * =========================================================================== */
 
 /* PoP: web_tail_lines @ plugins/platforms/bluebubbles/adapter.py:_tail_lines */
@@ -709,7 +709,7 @@ char *web_dashboard_spawn_executable(void)
 void web_record_completed_action(const char *name, int exit_code, const char *message)
 {
     if (!name) return;
-    hermes_log(LOG_DEBUG, "port", "record_completed_action: %s exit=%d msg=%s",
+    slermes_log(LOG_DEBUG, "port", "record_completed_action: %s exit=%d msg=%s",
                name, exit_code, message ? message : "");
 }
 

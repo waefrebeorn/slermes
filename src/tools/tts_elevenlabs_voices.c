@@ -1,5 +1,5 @@
 /*
- * tts_elevenlabs_voices.c - C home for upstream Hermes tools/tts_elevenlabs_voices.py.
+ * tts_elevenlabs_voices.c - C home for upstream Slermes tools/tts_elevenlabs_voices.py.
  * PoP: w15_ttselevenl_3eca90_clip @ tools/tts_elevenlabs_voices.py:_clip
  * PoP: w15_ttselevenl_3eca90_voice_row @ tools/tts_elevenlabs_voices.py:_voice_row
  * PoP: w15_ttselevenl_3eca90_request_params @ tools/tts_elevenlabs_voices.py:_request_params
@@ -9,7 +9,7 @@
  * envelopes stay in Python; only deterministic text clipping, row projection,
  * request building and cursor arithmetic are mirrored here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

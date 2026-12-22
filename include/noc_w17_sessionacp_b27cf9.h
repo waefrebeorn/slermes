@@ -1,11 +1,11 @@
 /*
  * noc_w17_sessionacp_b27cf9.h — public C API for the faithful C11 port of
- * upstream Hermes gateway/session_acp_lifecycle.py (gate w17_sessionacp_b27cf9).
+ * upstream Slermes gateway/session_acp_lifecycle.py (gate w17_sessionacp_b27cf9).
  */
 #ifndef NOC_W17_SESSIONACP_B27CF9_H
 #define NOC_W17_SESSIONACP_B27CF9_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

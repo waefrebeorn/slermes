@@ -8,11 +8,11 @@
  */
 
 #include "provider_metadata.h"
-#include "hermes_json.h"
-#include "hermes_regex.h"   /* _extract_*_from_error: Python re patterns */
+#include "slermes_json.h"
+#include "slermes_regex.h"   /* _extract_*_from_error: Python re patterns */
 #include "noc_w8_imagetoken_c457d3.h"
-#include "hermes_http.h"
-#include "hermes_url_safety.h"
+#include "slermes_http.h"
+#include "slermes_url_safety.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -507,11 +507,11 @@ int extract_context(json_t *entry) {
  * Returns malloc'd JSON string, caller must free(). */
 
 /* ================================================================
- *  Provider mapping: Hermes → models.dev IDs (port of PROVIDER_TO_MODELS_DEV)
+ *  Provider mapping: Slermes → models.dev IDs (port of PROVIDER_TO_MODELS_DEV)
  * ================================================================ */
 
 
-const char *models_dev_resolve_hermes_provider(const char *provider) {
+const char *models_dev_resolve_slermes_provider(const char *provider) {
     return models_dev_lookup_provider(provider);
 }
 
@@ -1525,7 +1525,7 @@ int estimate_tokens_rough(const char *text) {
  * Returns 1 for verify, 0 for skip verify, -1 for custom CA path. */
 /* PoP: resolve_requests_verify @ agent/model_metadata.py:_resolve_requests_verify */
 int resolve_requests_verify(void) {
-    const char *value = getenv("HERMES_VERIFY_SSL");
+    const char *value = getenv("SLERMES_VERIFY_SSL");
     if (!value || !*value) return 1; /* Default: verify */
     /* Lowercase the value for comparison */
     size_t len = strlen(value);
@@ -1549,11 +1549,11 @@ int resolve_requests_verify(void) {
 }
 
 /* ---- provider_requests_verify_path ---- */
-/* Return the custom CA bundle path from HERMES_VERIFY_SSL, or NULL if
+/* Return the custom CA bundle path from SLERMES_VERIFY_SSL, or NULL if
  * the env var is a boolean keyword or not set. */
 const char *provider_requests_verify_path(void) {
     if (resolve_requests_verify() != -1) return NULL;
-    return getenv("HERMES_VERIFY_SSL");
+    return getenv("SLERMES_VERIFY_SSL");
 }
 
 /* ---- extract_first_int ---- */

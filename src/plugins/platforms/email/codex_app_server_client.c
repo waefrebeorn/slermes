@@ -12,8 +12,8 @@
  */
 
 #include "codex_app_server_client.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -401,8 +401,8 @@ int codex_client_initialize(codex_client_t *c,
     char params[1024];
     snprintf(params, sizeof(params),
              "{\"clientInfo\":{\"name\":\"%s\",\"title\":\"%s\",\"version\":\"%s\"},\"capabilities\":{}}",
-             client_name ? client_name : "hermes",
-             client_title ? client_title : "Hermes Agent",
+             client_name ? client_name : "slermes",
+             client_title ? client_title : "Slermes Agent",
              client_version ? client_version : "0.1");
 
     char *resp = codex_client_request(c, "initialize", params, timeout_sec);

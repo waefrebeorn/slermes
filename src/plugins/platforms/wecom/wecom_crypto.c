@@ -1,6 +1,6 @@
 /*
  * wecom_crypto.c -- real C11 port of the WeCom callback-mode crypto of upstream
- * Hermes plugins/platforms/wecom/wecom_crypto.py.
+ * Slermes plugins/platforms/wecom/wecom_crypto.py.
  *
  * PoP: w20_wecomcrypt_8809d5_init @ plugins/platforms/wecom/wecom_crypto.py:WXBizMsgCrypt.__init__
  * PoP: w20_wecomcrypt_8809d5_sha1_signature @ plugins/platforms/wecom/wecom_crypto.py:_sha1_signature
@@ -14,7 +14,7 @@
  * validate=False behaviour, including its three error texts. The only seam is
  * `now` for the 300s replay window (upstream reads time.time()).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_wecomcrypt_8809d5.h"
 

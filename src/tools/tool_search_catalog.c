@@ -1,5 +1,5 @@
 /*
- * tool_search_catalog.c — C home for upstream Hermes tools/tool_search_catalog.py.
+ * tool_search_catalog.c — C home for upstream Slermes tools/tool_search_catalog.py.
  * PoP: w12_toolsearch_6ec2b5_short_desc @ tools/tool_search_catalog.py:_short_desc
  * PoP: w12_toolsearch_6ec2b5_listing_group_label @ tools/tool_search_catalog.py:_listing_group_label
  * PoP: w12_toolsearch_6ec2b5_fn @ tools/tool_search_catalog.py:_fn
@@ -9,7 +9,7 @@
  * Pure text/shape helpers from the deferred-tool catalog module. BM25 scoring,
  * Snowball stemming and the registry-backed catalog build stay in Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

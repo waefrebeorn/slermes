@@ -1,14 +1,14 @@
 /*
- * video_analyze.c — Video analysis tool for Hermes C.
+ * video_analyze.c — Video analysis tool for Slermes C.
  * Extracts video metadata via ffprobe and optionally performs
  * deeper analysis via Python delegation (scene detection, OCR, etc.).
  */
 
 /* PoP: video generation tool (port of tools/video_generation_tool) */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -69,7 +69,7 @@ static const char *probe_bin(void) {
     static int resolved = 0;
     if (!resolved) {
         resolved = 1;
-        const char *env = getenv("HERMES_FFPROBE");
+        const char *env = getenv("SLERMES_FFPROBE");
         if (env && *env) {
             snprintf(found, sizeof(found), "%s", env);
         } else if (SearchPathA(NULL, "ffprobe.exe", NULL, sizeof(found), found, NULL)) {
@@ -95,7 +95,7 @@ static char *run_cmd_full(const char *fmt, ...) {
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
 
-    char tmp[1024]; snprintf(tmp, sizeof(tmp), "%s/hermes_video_XXXXXX", slermes_temp_dir_cached());
+    char tmp[1024]; snprintf(tmp, sizeof(tmp), "%s/slermes_video_XXXXXX", slermes_temp_dir_cached());
     int fd = mkstemp(tmp);
     if (fd < 0) { pclose(fp); return NULL; }
 
@@ -243,7 +243,7 @@ char *video_analyze_handler(const char *args_json, const char *task_id) {
                     } else {
                         json_object_set(result, "probe_warning", json_new_string(
                             probe_bin() ? "ffprobe returned no output"
-                                        : "ffprobe is not installed on this machine (install ffmpeg, or set HERMES_FFPROBE)"));
+                                        : "ffprobe is not installed on this machine (install ffmpeg, or set SLERMES_FFPROBE)"));
                     }
                     free(ffprobe_out);
                 }

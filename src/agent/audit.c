@@ -1,5 +1,5 @@
 /*
- * audit.c — P164: Security audit log for Hermes C.
+ * audit.c — P164: Security audit log for Slermes C.
  *
  * Logs all security events (approvals, denials, redactions, violations)
  * to ~/.slermes/logs/security.log. Thread-safe append.
@@ -8,7 +8,7 @@
 
 /* PoP: security audit (port of agent/curator) */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,7 +19,7 @@
 #include "port_utils_ports.h"
 
 /* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
-static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
+static void slermes_scratch_join(char *buf, size_t sz, const char *name) {
     extern void slermes_temp_dir(char *, size_t);
     char td[1024];
     slermes_temp_dir(td, sizeof(td));
@@ -83,13 +83,13 @@ bool audit_init(const char *log_dir) {
     g_audit_file = fopen(log_path, "a");
     if (!g_audit_file) {
         /* Try /tmp as fallback */
-        { char _p[1024]; hermes_scratch_join(_p, sizeof(_p), "hermes_security.log"); g_audit_file = fopen(_p, "a"); }
+        { char _p[1024]; slermes_scratch_join(_p, sizeof(_p), "slermes_security.log"); g_audit_file = fopen(_p, "a"); }
         if (!g_audit_file) {
             g_audit_path[0] = '\0';
             pthread_mutex_unlock(&g_audit_mutex);
             return false;
         }
-        snprintf(g_audit_path, sizeof(g_audit_path), "%s/hermes_security.log", slermes_temp_dir_cached());
+        snprintf(g_audit_path, sizeof(g_audit_path), "%s/slermes_security.log", slermes_temp_dir_cached());
     }
 
     setbuf(g_audit_file, NULL); /* Unbuffered */

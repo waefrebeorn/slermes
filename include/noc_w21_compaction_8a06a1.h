@@ -1,7 +1,7 @@
 #ifndef NOC_W21_COMPACTION_8A06A1_H
 #define NOC_W21_COMPACTION_8A06A1_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

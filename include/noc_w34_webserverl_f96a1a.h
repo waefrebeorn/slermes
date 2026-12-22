@@ -1,6 +1,6 @@
 /*
  * noc_w34_webserverl_f96a1a.h - C surface for upstream
- * hermes_cli/web_server_lifecycle.py (gate w34_webserverl_f96a1a).
+ * slermes_cli/web_server_lifecycle.py (gate w34_webserverl_f96a1a).
  *
  * The pure decision core of the dashboard/gateway serve-process lifecycle:
  * parent-start-marker predicates and the orphan decision they feed, the
@@ -15,7 +15,7 @@
 #define NOC_W34_WEBSERVERL_F96A1A_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

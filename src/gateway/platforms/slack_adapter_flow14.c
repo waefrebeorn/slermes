@@ -34,7 +34,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1526,11 +1526,11 @@ static json_t *sa14_synthetic_reaction_event(sa14_ctx_t *ctx, const json_t *args
         sa14_ss(syn, "ts", fb2 ? fb2 : ""); free(fb); free(fb2);
     }
     sa14_ss(syn, "thread_ts", thread);
-    sa14_sb(syn, "_hermes_force_process", true);
+    sa14_sb(syn, "_slermes_force_process", true);
     json_t *hr = sa14_o(); sa14_ss(hr, "name", rname); sa14_ss(hr, "action", action);
     sa14_sc(hr, "reacted_to_ts", json_string(msgts));
     sa14_sc(hr, "event_ts", ets ? json_copy(ets) : json_null());
-    sa14_sc(syn, "_hermes_reaction", hr); json_free(hr);
+    sa14_sc(syn, "_slermes_reaction", hr); json_free(hr);
     if (team[0]) sa14_ss(syn, "team", team);
     json_t *tr = sa14_call(ctx, "reaction_trigger_target", sa14_o());
     if (sa14_is_raise(tr)) { json_free(syn); return tr; }
@@ -1539,9 +1539,9 @@ static json_t *sa14_synthetic_reaction_event(sa14_ctx_t *ctx, const json_t *args
     if (tchan && tchan[0]) {
         sa14_ss(syn, "channel", tchan);
         sa14_ss(syn, "channel_type", (tchan[0] == 'D') ? "im" : "channel");
-        sa14_sc(syn, "_hermes_reaction_source_channel", json_string(channel));
+        sa14_sc(syn, "_slermes_reaction_source_channel", json_string(channel));
         if (tthr && tthr[0]) sa14_ss(syn, "thread_ts", tthr);
-        else { json_obj_del(syn, "thread_ts"); sa14_sb(syn, "_hermes_no_thread_response", true); }
+        else { json_obj_del(syn, "thread_ts"); sa14_sb(syn, "_slermes_no_thread_response", true); }
     }
     json_free(tr);
     return syn;

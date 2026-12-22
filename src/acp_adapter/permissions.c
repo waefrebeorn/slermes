@@ -1,8 +1,8 @@
 /*
- * permissions.c -- faithful C11 port of upstream Hermes acp_adapter/permissions.py.
+ * permissions.c -- faithful C11 port of upstream Slermes acp_adapter/permissions.py.
  *
  * PoP: w9_permissions_d89402_resolve_timeout @ acp_adapter/permissions.py:resolve_permission_timeout
- * PoP: w9_permissions_d89402_map_outcome     @ acp_adapter/permissions.py:_map_outcome_to_hermes
+ * PoP: w9_permissions_d89402_map_outcome     @ acp_adapter/permissions.py:_map_outcome_to_slermes
  * PoP: w9_permissions_d89402_build_options    @ acp_adapter/permissions.py:_build_permission_options
  *
  * The asyncio request/answer bridge is not portable; the timeout resolution,

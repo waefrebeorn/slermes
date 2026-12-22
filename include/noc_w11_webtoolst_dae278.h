@@ -2,7 +2,7 @@
 #define NOC_W11_WEBTOOLST_DAE278_H
 
 /* C API for the tools/web_tools_truncate.py port (gate w11_webtoolst_dae278). */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,5 +1,5 @@
 /*
- * status_inline_source.c — C port of upstream Hermes gateway/status_inline_source.py.
+ * status_inline_source.c — C port of upstream Slermes gateway/status_inline_source.py.
  *
  * PoP: w16_statusinli_06dc54_inline_source_flag_index @ gateway/status_inline_source.py:inline_source_flag_index
  * PoP: w16_statusinli_06dc54_command_line_runs_inline_source @ gateway/status_inline_source.py:command_line_runs_inline_source

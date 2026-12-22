@@ -1,5 +1,5 @@
 /*
- * process_registry_stdin.c - C home for upstream Hermes tools/process_registry_stdin.py.
+ * process_registry_stdin.c - C home for upstream Slermes tools/process_registry_stdin.py.
  *
  * PoP: w16_processreg_d10a54_no_pty_reason @ tools/process_registry_stdin.py:_no_pty_reason
  * PoP: w16_processreg_d10a54_already_exited_error @ tools/process_registry_stdin.py:already_exited_error

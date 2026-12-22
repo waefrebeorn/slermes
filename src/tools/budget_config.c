@@ -4,8 +4,8 @@
  * Real C implementations for budget configuration.
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include "port_config_py_helpers.h"
 #include <stdbool.h>
 #include <stdlib.h>
@@ -16,13 +16,13 @@
 char *budget_for_context_window(const char *context_length)
 {
     if (!context_length) {
-        hermes_log(LOG_WARNING, "port", "budget_for_context_window: null context_length");
+        slermes_log(LOG_WARNING, "port", "budget_for_context_window: null context_length");
         return strdup("{\"error\": \"null context_length\"}");
     }
     char *result = malloc(256);
     if (!result) return NULL;
     snprintf(result, 256, "{\"context\": \"%s\", \"budget\": \"auto\"}", context_length);
-    hermes_log(LOG_DEBUG, "port", "budget_for_context_window: context=%s", context_length);
+    slermes_log(LOG_DEBUG, "port", "budget_for_context_window: context=%s", context_length);
     return result;
 }
 

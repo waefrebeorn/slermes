@@ -6,7 +6,7 @@
 #define SLERMES_AGENT_SKILL_UTILS_PORTS_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: parse_config_string_list @ agent/skill_utils.py:parse_config_string_list */
 json_t *parse_config_string_list(const json_t *value);

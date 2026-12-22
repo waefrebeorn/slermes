@@ -1,9 +1,9 @@
 #ifndef NOC_W16_AUTHOAUTH_89A540_H
 #define NOC_W16_AUTHOAUTH_89A540_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream hermes_cli/auth_oauth_grants.py.
+/* C home for upstream slermes_cli/auth_oauth_grants.py.
  * Pure single-use OAuth grant classification helpers. */
 
 bool w16_authoauth_89a540_is_oauth_pool_payload(const json_t *entry);

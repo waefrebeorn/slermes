@@ -19,13 +19,13 @@
 #define NOC_W29_ADAPTER_91F75F_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* content (str) -> {"msgtype":"markdown","markdown":{"title":"Hermes",
+/* content (str) -> {"msgtype":"markdown","markdown":{"title":"Slermes",
  * "text": normalize(content[:20000])}} — the session-webhook body. */
 json_t *w29_adapter_91f75f_webhook_payload(const json_t *content);
 

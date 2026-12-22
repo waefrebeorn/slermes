@@ -1,7 +1,7 @@
 /**
  * @file resource.h
  * @brief ACP resource link processing — convert file:// URIs, embedded blobs,
- *        and image blocks to Hermes/OpenAI-format content parts.
+ *        and image blocks to Slermes/OpenAI-format content parts.
  *
  * ACP editors (VS Code, Zed) send attached files as resource_link or
  * embedded_resource content blocks alongside user messages. This module
@@ -19,7 +19,7 @@
 #ifndef ACP_RESOURCE_H
 #define ACP_RESOURCE_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,5 +1,5 @@
 /*
- * voice_mode.c — Voice input/output mode for Hermes C.
+ * voice_mode.c — Voice input/output mode for Slermes C.
  * Wraps an ALSA PCM capture backend (sounddevice.InputStream equivalent) for
  * microphone input + TTS for output. Speech recognition via API (Whisper).
  *
@@ -11,9 +11,9 @@
 
 #define _GNU_SOURCE  /* pthread_tryjoin_np */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include "transcribe.h"
 #include "voice_mode_pure.h"
 #include <stdio.h>
@@ -29,13 +29,13 @@
 #include <ctype.h>
 #include <math.h>
 #include <pthread.h>
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 #ifdef __linux__
 #include <alsa/asoundlib.h>
 #endif
 
 /* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
-static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
+static void slermes_scratch_join(char *buf, size_t sz, const char *name) {
     extern void slermes_temp_dir(char *, size_t);
     char td[1024];
     slermes_temp_dir(td, sizeof(td));
@@ -121,7 +121,7 @@ static void *record_thread(void *arg);
  *  Configuration API
  * ================================================================ */
 
-/* PoP: voice_set_enabled @ hermes_cli/pets.py:_set_enabled */
+/* PoP: voice_set_enabled @ slermes_cli/pets.py:_set_enabled */
 void voice_set_enabled(int enabled) {
     g_voice_enabled = enabled;
 }
@@ -261,7 +261,7 @@ char *detect_audio_environment(void) {
  *  Audio Playback
  * ================================================================ */
 
-/* PoP: play_beep @ hermes_cli/voice.py:_play_beep */
+/* PoP: play_beep @ slermes_cli/voice.py:_play_beep */
 /* Port of Python tools/voice_mode.py:play_beep(). */
 void play_beep(void) {
     /* Try various beep commands */
@@ -488,7 +488,7 @@ char *create_audio_recorder(const char *output_path, int max_seconds,
         return strdup("Recorder already running");
     }
 
-    if (!output_path) { static char _def[1024]; hermes_scratch_join(_def, sizeof(_def), "hermes_voice_recording.wav"); output_path = _def; }
+    if (!output_path) { static char _def[1024]; slermes_scratch_join(_def, sizeof(_def), "slermes_voice_recording.wav"); output_path = _def; }
     snprintf(g_recorder.output_path, sizeof(g_recorder.output_path), "%s", output_path);
     g_recorder.sample_rate = sample_rate > 0 ? sample_rate : VOICE_SAMPLE_RATE;
     g_recorder.channels = channels > 0 ? channels : VOICE_CHANNELS;
@@ -629,9 +629,9 @@ char *voice_recorder_stop(void) {
     if (peak < VOICE_SILENCE_RMS_THRESHOLD) { free(buf); return NULL; }
 
     char wav_path[1024];
-    snprintf(wav_path, sizeof(wav_path), "%s/hermes_voice/recording_%ld.wav", slermes_temp_dir_cached(),
+    snprintf(wav_path, sizeof(wav_path), "%s/slermes_voice/recording_%ld.wav", slermes_temp_dir_cached(),
              (long)time(NULL));
-    { char _d[1024]; hermes_scratch_join(_d, sizeof(_d), "hermes_voice"); mkdir(_d, 0755); }
+    { char _d[1024]; slermes_scratch_join(_d, sizeof(_d), "slermes_voice"); mkdir(_d, 0755); }
     if (voice_write_wav(wav_path, buf, n * sizeof(int16_t), sr, channels, 16) == 0)
         result = strdup(wav_path);
     free(buf);
@@ -837,7 +837,7 @@ char **split_wav_for_transcription(const char *file_path, int chunk_seconds, int
     
     /* Use sox to split the file */
     char out_dir[512];
-    snprintf(out_dir, sizeof(out_dir), "%s/hermes_wav_chunks_%d", slermes_temp_dir_cached(), getpid());
+    snprintf(out_dir, sizeof(out_dir), "%s/slermes_wav_chunks_%d", slermes_temp_dir_cached(), getpid());
     mkdir(out_dir, 0755);
     
     char cmd[1024];
@@ -1020,7 +1020,7 @@ char *check_voice_requirements(void) {
 int cleanup_temp_recordings(void) {
     char cmd[512];
     snprintf(cmd, sizeof(cmd), 
-        "find /tmp -maxdepth 1 -name 'hermes_voice_*' -o -name 'hermes_wav_chunks_*' 2>/dev/null | xargs rm -rf 2>/dev/null");
+        "find /tmp -maxdepth 1 -name 'slermes_voice_*' -o -name 'slermes_wav_chunks_*' 2>/dev/null | xargs rm -rf 2>/dev/null");
     system(cmd);
     return 0;  /* Best effort */
 }
@@ -1031,7 +1031,7 @@ int cleanup_temp_recordings(void) {
 
 char *voice_record(const char *output_path, int max_seconds) {
     (void)max_seconds;
-    if (!output_path) { static char _def[1024]; hermes_scratch_join(_def, sizeof(_def), "hermes_voice_input.wav"); output_path = _def; }
+    if (!output_path) { static char _def[1024]; slermes_scratch_join(_def, sizeof(_def), "slermes_voice_input.wav"); output_path = _def; }
     /* Use the VAD-backed recorder: start, then stop on silence (the
      * callback writes the WAV). Mirrors the Python flow where silence
      * detection ends the capture. */
@@ -1227,8 +1227,8 @@ char *voice_listen_for_speech(int (*should_stop)(void),
                 if (quiet >= endpoint_blocks) break;
             }
             char wav_path[1024];
-            snprintf(wav_path, sizeof(wav_path), "%s/hermes_voice/barge_%ld.wav", slermes_temp_dir_cached(), (long)time(NULL));
-            { char _d[1024]; hermes_scratch_join(_d, sizeof(_d), "hermes_voice"); mkdir(_d, 0755); }
+            snprintf(wav_path, sizeof(wav_path), "%s/slermes_voice/barge_%ld.wav", slermes_temp_dir_cached(), (long)time(NULL));
+            { char _d[1024]; slermes_scratch_join(_d, sizeof(_d), "slermes_voice"); mkdir(_d, 0755); }
             if (voice_write_wav(wav_path, frames, flen * sizeof(int16_t),
                                 VOICE_SAMPLE_RATE, VOICE_CHANNELS, 16) == 0)
                 out_path = strdup(wav_path);
@@ -1487,8 +1487,8 @@ int voice_default_input_samplerate(void) {
 void voice_play_int16_via_tempfile(const int16_t *samples, size_t n, int sample_rate) {
     if (!samples || n == 0) return;
     char tmp_path[256];
-    snprintf(tmp_path, sizeof(tmp_path), "%s/hermes_voice/blip_%ld.wav", slermes_temp_dir_cached(), (long)time(NULL));
-    { char _d[1024]; hermes_scratch_join(_d, sizeof(_d), "hermes_voice"); mkdir(_d, 0755); }
+    snprintf(tmp_path, sizeof(tmp_path), "%s/slermes_voice/blip_%ld.wav", slermes_temp_dir_cached(), (long)time(NULL));
+    { char _d[1024]; slermes_scratch_join(_d, sizeof(_d), "slermes_voice"); mkdir(_d, 0755); }
     if (voice_write_wav(tmp_path, samples, n * sizeof(int16_t),
                         sample_rate ? sample_rate : VOICE_SAMPLE_RATE,
                         1 /* mono */, 16) == 0) {
@@ -1688,7 +1688,7 @@ char *voice_full_duplex_listen(int (*should_stop)(void),
         if (floor_locked && !grace_remaining) trip_now = (above_count >= trip_needed && above);
         if (trip_now) {
             if (on_trigger) on_trigger(playing ? "playback" : "generation");
-            if (!pre_roll_blocks) { { char _p[1024]; hermes_scratch_join(_p, sizeof(_p), "hermes_voice/barge_full.wav"); out_path = strdup(_p); } break; }
+            if (!pre_roll_blocks) { { char _p[1024]; slermes_scratch_join(_p, sizeof(_p), "slermes_voice/barge_full.wav"); out_path = strdup(_p); } break; }
             size_t cap = (size_t)(pre_roll_count + max_blocks) * block * VOICE_CHANNELS + 1024;
             int16_t *frames = (int16_t *)malloc(cap * sizeof(int16_t));
             size_t flen = 0;
@@ -1713,8 +1713,8 @@ char *voice_full_duplex_listen(int (*should_stop)(void),
                     if (quiet >= endpoint_blocks) break;
                 }
                 char wav_path[1024];
-                snprintf(wav_path, sizeof(wav_path), "%s/hermes_voice/barge_%ld.wav", slermes_temp_dir_cached(), (long)time(NULL));
-                { char _d[1024]; hermes_scratch_join(_d, sizeof(_d), "hermes_voice"); mkdir(_d, 0755); }
+                snprintf(wav_path, sizeof(wav_path), "%s/slermes_voice/barge_%ld.wav", slermes_temp_dir_cached(), (long)time(NULL));
+                { char _d[1024]; slermes_scratch_join(_d, sizeof(_d), "slermes_voice"); mkdir(_d, 0755); }
                 if (voice_write_wav(wav_path, frames, flen * sizeof(int16_t),
                                     VOICE_SAMPLE_RATE, VOICE_CHANNELS, 16) == 0)
                     out_path = strdup(wav_path);
@@ -1739,9 +1739,9 @@ bool voice_check_plugin_stt_provider(const char *provider) {
     if (strcmp(key, "none") == 0) return false;
     if (strcmp(key, "openai") == 0 || strcmp(key, "groq") == 0 ||
         strcmp(key, "whisper") == 0 || strcmp(key, "local") == 0) return false;
-#ifdef HERMES_PLUGIN_HOST
-    extern bool hermes_stt_plugin_available(const char *key);
-    return hermes_stt_plugin_available(key);
+#ifdef SLERMES_PLUGIN_HOST
+    extern bool slermes_stt_plugin_available(const char *key);
+    return slermes_stt_plugin_available(key);
 #else
     return false;
 #endif
@@ -1754,7 +1754,7 @@ bool voice_check_plugin_stt_provider(const char *provider) {
  * Voice mode audio capture and processing.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1775,16 +1775,16 @@ int voice_mode__audio_available(void)
 #ifndef _WIN32
     /* Check if /dev/snd exists (ALSA) */
     if (access("/dev/snd", F_OK) == 0) {
-        hermes_log(LOG_DEBUG, "voice_mode", "ALSA audio devices found");
+        slermes_log(LOG_DEBUG, "voice_mode", "ALSA audio devices found");
         return 1;
     }
     /* Check for PulseAudio socket */
     if (access("/run/pulse/native", F_OK) == 0) {
-        hermes_log(LOG_DEBUG, "voice_mode", "PulseAudio socket found");
+        slermes_log(LOG_DEBUG, "voice_mode", "PulseAudio socket found");
         return 1;
     }
 #endif
-    hermes_log(LOG_DEBUG, "voice_mode", "No audio libraries available");
+    slermes_log(LOG_DEBUG, "voice_mode", "No audio libraries available");
     return 0;
 }
 
@@ -1797,18 +1797,18 @@ char *voice_mode__termux_microphone_command(void)
     /* Check if we're in a Termux environment */
     const char *termux = getenv("TERMUX_VERSION");
     if (!termux || !termux[0]) {
-        hermes_log(LOG_DEBUG, "voice_mode", "Not in Termux environment");
+        slermes_log(LOG_DEBUG, "voice_mode", "Not in Termux environment");
         return NULL;
     }
 
     /* Check if termux-microphone-record is available */
     const char *cmd = "/data/data/com.termux/files/usr/bin/termux-microphone-record";
     if (access(cmd, X_OK) == 0) {
-        hermes_log(LOG_DEBUG, "voice_mode", "Found termux-microphone-record");
+        slermes_log(LOG_DEBUG, "voice_mode", "Found termux-microphone-record");
         return strdup(cmd);
     }
 
-    hermes_log(LOG_DEBUG, "voice_mode", "termux-microphone-record not found");
+    slermes_log(LOG_DEBUG, "voice_mode", "termux-microphone-record not found");
     return NULL;
 }
 
@@ -1821,7 +1821,7 @@ int voice_mode__termux_api_app_installed(void)
     const char *termux = getenv("TERMUX_VERSION");
     if (!termux || !termux[0]) {
         /* Not running under Termux; the Termux API app cannot be present. */
-        hermes_log(LOG_DEBUG, "voice_mode", "Not in a Termux environment");
+        slermes_log(LOG_DEBUG, "voice_mode", "Not in a Termux environment");
         return 0;
     }
 
@@ -1837,18 +1837,18 @@ int voice_mode__termux_api_app_installed(void)
         }
         pclose(fp);
         if (found) {
-            hermes_log(LOG_DEBUG, "voice_mode", "Termux API app is installed");
+            slermes_log(LOG_DEBUG, "voice_mode", "Termux API app is installed");
             return 1;
         }
     }
 
     /* Fallback: presence of the termux-api helper binary on non-pm systems. */
     if (access("/data/data/com.termux/files/usr/bin/termux-api", X_OK) == 0) {
-        hermes_log(LOG_DEBUG, "voice_mode", "Termux API binary present");
+        slermes_log(LOG_DEBUG, "voice_mode", "Termux API binary present");
         return 1;
     }
 
-    hermes_log(LOG_DEBUG, "voice_mode", "Termux API app not found");
+    slermes_log(LOG_DEBUG, "voice_mode", "Termux API app not found");
     return 0;
 }
 
@@ -1863,7 +1863,7 @@ int voice_mode__termux_voice_capture_available(void)
     free(cmd);
 
     int api = voice_mode__termux_api_app_installed();
-    hermes_log(LOG_DEBUG, "voice_mode", "Termux voice capture available: %d", api);
+    slermes_log(LOG_DEBUG, "voice_mode", "Termux voice capture available: %d", api);
     return api;
 }
 
@@ -1878,7 +1878,7 @@ int voice_mode__pulse_socket_reachable(void)
     const char *pulse_socket = getenv("PULSE_SERVER");
     if (pulse_socket && pulse_socket[0]) {
         if (access(pulse_socket, F_OK) == 0) {
-            hermes_log(LOG_DEBUG, "voice_mode", "PulseAudio socket reachable at %s", pulse_socket);
+            slermes_log(LOG_DEBUG, "voice_mode", "PulseAudio socket reachable at %s", pulse_socket);
             return 1;
         }
     }
@@ -1891,12 +1891,12 @@ int voice_mode__pulse_socket_reachable(void)
     };
     for (int i = 0; default_sockets[i]; i++) {
         if (access(default_sockets[i], F_OK) == 0) {
-            hermes_log(LOG_DEBUG, "voice_mode", "PulseAudio socket reachable at %s", default_sockets[i]);
+            slermes_log(LOG_DEBUG, "voice_mode", "PulseAudio socket reachable at %s", default_sockets[i]);
             return 1;
         }
     }
 #endif
-    hermes_log(LOG_DEBUG, "voice_mode", "PulseAudio socket not reachable");
+    slermes_log(LOG_DEBUG, "voice_mode", "PulseAudio socket not reachable");
     return 0;
 }
 
@@ -1925,7 +1925,7 @@ int tools_voice_mode_cancel_2(const char *arg) {
 
 /* ── voice.py key-specifier helpers (v683 parity batch) ───────────── */
 
-/* PoP: voice_pt_key_to_sequence @ hermes_cli/voice.py:pt_key_to_sequence */
+/* PoP: voice_pt_key_to_sequence @ slermes_cli/voice.py:pt_key_to_sequence */
 char **voice_pt_key_to_sequence(const char *pt_key) {
     /* prompt_toolkit rejects "a-x" strings directly; Alt-modifiers become
      * ("escape", "x"). Returns a NULL-terminated malloc'd char* array. */
@@ -1942,7 +1942,7 @@ char **voice_pt_key_to_sequence(const char *pt_key) {
     return seq;
 }
 
-/* PoP: voice_format_record_key_for_status @ hermes_cli/voice.py:format_voice_record_key_for_status */
+/* PoP: voice_format_record_key_for_status @ slermes_cli/voice.py:format_voice_record_key_for_status */
 char *voice_format_record_key_for_status(const char *raw) {
     /* Mirrors the TUI formatVoiceRecordKey: Ctrl+B / Alt+Space /
      * Ctrl+Enter. Malformed configs surface the documented default so

@@ -1,7 +1,7 @@
 #ifndef PORT_SESSION_ACTIVITY_H
 #define PORT_SESSION_ACTIVITY_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of Python: agent/session_activity.py — the pure activity-stamp core.
  *

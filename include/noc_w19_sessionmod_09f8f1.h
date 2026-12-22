@@ -1,7 +1,7 @@
 #ifndef NOC_W19_SESSIONMOD_09F8F1_H
 #define NOC_W19_SESSIONMOD_09F8F1_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

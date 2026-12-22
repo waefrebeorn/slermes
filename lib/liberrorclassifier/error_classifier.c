@@ -12,7 +12,7 @@
  *   7. Generic transport error heuristics
  *   8. Fallback: unknown (retryable with backoff)
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "error_classifier.h"
@@ -47,7 +47,7 @@ static bool contains_any_i(const char *haystack, const char *patterns[], int cou
     return false;
 }
 
-/* Port of Python hermes_cli/middleware.py:_safe_copy(). */
+/* Port of Python slermes_cli/middleware.py:_safe_copy(). */
 /* Safe string copy with truncation */
 static void safe_copy(char *dst, size_t dstsz, const char *src) {
     if (!dst || dstsz == 0) return;

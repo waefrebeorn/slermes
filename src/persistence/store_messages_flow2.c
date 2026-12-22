@@ -3,7 +3,7 @@
  * persistence/sqlite/conversation/_store/messages.py.
  *
  * Claim audit (CRLF-aware PoP grep, 2026-11-20): 13 of this module's defs are
- * ALREADY claimed by hermes_state_*.c / web_server_*.c / session_search_tool.c
+ * ALREADY claimed by slermes_state_*.c / web_server_*.c / session_search_tool.c
  * (get_messages, get_messages_around, clear_messages, replace_messages,
  * rewind_to_message, _insert_message_rows, get_active_message_ids,
  * get_resume_conversations, get_ancestor_display_prefix, latest_message_row_id,
@@ -46,7 +46,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <math.h>

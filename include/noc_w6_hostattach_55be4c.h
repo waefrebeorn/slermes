@@ -1,8 +1,8 @@
 #ifndef NOC_W6_HOSTATTACH_55BE4C_H
 #define NOC_W6_HOSTATTACH_55BE4C_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes gateway/host_attach.py (gate w6_hostattach_55be4c).
+/* C home for upstream Slermes gateway/host_attach.py (gate w6_hostattach_55be4c).
  * Only the pure identity/served-set/message helpers are ported; process
  * liveness, control-socket polling and locking stay in Python. */
 

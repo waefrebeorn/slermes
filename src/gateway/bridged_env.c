@@ -1,5 +1,5 @@
 /*
- * bridged_env.c — C home for upstream Hermes gateway/bridged_env.py.
+ * bridged_env.c — C home for upstream Slermes gateway/bridged_env.py.
  *
  * PoP: bridgedenv_digest @ gateway/bridged_env.py:bridged_env_digest
  * PoP: bridgedenv_drop_markers @ gateway/bridged_env.py:drop_bridge_markers
@@ -10,7 +10,7 @@
  */
 #include "noc_bridgedenv.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdint.h>
@@ -123,9 +123,9 @@ char *bridgedenv_digest(const char *value) {
     return out;
 }
 
-/* key.upper().startswith("HERMES_BRIDGED_") (ASCII case-insensitive) */
+/* key.upper().startswith("SLERMES_BRIDGED_") (ASCII case-insensitive) */
 static int be_is_marker_key(const char *key) {
-    static const char *P = "HERMES_BRIDGED_";
+    static const char *P = "SLERMES_BRIDGED_";
     size_t n = strlen(P);
     if (strlen(key) < n) return 0;
     for (size_t i = 0; i < n; ++i)
@@ -149,7 +149,7 @@ struct json_t *bridgedenv_drop_markers(const struct json_t *env) {
     }
     for (size_t i = 0; i < nm; ++i) {
         const char *key = markers[i];
-        const char *name = key + strlen("HERMES_BRIDGED_");
+        const char *name = key + strlen("SLERMES_BRIDGED_");
         if (*name) {
             char *want = be_digest_value(json_obj_get(env, name));
             json_t *marker_v = json_obj_get(env, key);
@@ -183,7 +183,7 @@ struct json_t *bridgedenv_follow(const struct json_t *scope,
 
     /* names = {key[len(prefix):] for key in (*scope,*live)
      *          if key.startswith(prefix) and key != prefix} -- CASE SENSITIVE */
-    static const char *P = "HERMES_BRIDGED_";
+    static const char *P = "SLERMES_BRIDGED_";
     size_t plen = strlen(P);
     size_t cap = 64;
     const char **names = (const char **)calloc(cap, sizeof(char *));

@@ -11,8 +11,8 @@
  * This file is a name-parity wrapper.
  */
 
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include <string.h>
 #include <stdlib.h>
 
@@ -130,7 +130,7 @@ char *codex_note_to_tool_progress(const char *note_json)
  * Drives Codex app-server turns and SSE event stream consumption.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libhttp/http.h"
 #include "libjson/json.h"
 #include <stdio.h>
@@ -173,7 +173,7 @@ int cli_agent_codex_runtime__coerce_usage_int(const char *value_str, int *result
 /* PoP: cli_agent_codex_runtime__record_codex_app_server_usage @ agent/codex_runtime.py:_record_codex_app_server_usage */
 
 /* Port of Python agent/codex_runtime.py:_record_codex_app_server_usage */
-/* Translate Codex app-server token usage into Hermes accounting.
+/* Translate Codex app-server token usage into Slermes accounting.
  * Computes a real cost estimate from per-model pricing when known. */
 int cli_agent_codex_runtime__record_codex_app_server_usage(
     int session_id, const char *model, const char *provider,
@@ -202,7 +202,7 @@ int cli_agent_codex_runtime__record_codex_app_server_usage(
 
     if (cost_out) *cost_out = estimated_cost;
 
-    hermes_log(LOG_DEBUG, "codex_runtime",
+    slermes_log(LOG_DEBUG, "codex_runtime",
                "record_usage: model=%s in=%d cached=%d out=%d reasoning=%d total=%d cost=%.6f",
                model ? model : "(none)", input_tokens, cached_input_tokens,
                output_tokens, reasoning_tokens, total_tokens, estimated_cost);
@@ -267,7 +267,7 @@ int cli_agent_codex_runtime_run_codex_app_server_turn(
     waitpid(pid, &status, 0);
     *completed_out = (total > 0) ? 1 : 0;
 
-    hermes_log(LOG_INFO, "codex_runtime", "app_server_turn: task=%s msg_count=%d chars=%zd",
+    slermes_log(LOG_INFO, "codex_runtime", "app_server_turn: task=%s msg_count=%d chars=%zd",
                effective_task_id ? effective_task_id : "default", message_count, total);
     return 0;
 }
@@ -333,7 +333,7 @@ int cli_agent_codex_runtime__raise_stream_error(
         cli_agent_codex_runtime__event_field(event_json, "code", code_out, code_size);
     }
 
-    hermes_log(LOG_ERROR, "codex_runtime", "Stream error: %s (code=%s)",
+    slermes_log(LOG_ERROR, "codex_runtime", "Stream error: %s (code=%s)",
                message_out, code_out ? code_out : "none");
     return 0;
 }
@@ -402,7 +402,7 @@ int cli_agent_codex_runtime__consume_codex_event_stream(
     if (!saw_completed && output_text_out[0])
         snprintf(status_out, status_size, "completed");
 
-    hermes_log(LOG_DEBUG, "codex_runtime", "consume_stream: %d events model=%s text_len=%zu status=%s",
+    slermes_log(LOG_DEBUG, "codex_runtime", "consume_stream: %d events model=%s text_len=%zu status=%s",
                event_count, model ? model : "(none)", out_len, status_out);
     return 0;
 }
@@ -454,7 +454,7 @@ int cli_agent_codex_runtime_run_codex_stream(
 
     const char *api_key = getenv("OPENAI_API_KEY");
     if (!api_key || !api_key[0]) {
-        hermes_log(LOG_ERROR, "codex_runtime", "OPENAI_API_KEY not set");
+        slermes_log(LOG_ERROR, "codex_runtime", "OPENAI_API_KEY not set");
         return -1;
     }
 
@@ -506,13 +506,13 @@ int cli_agent_codex_runtime_run_codex_stream(
             for (int i = 0; i < nev; i++) free((void *)events[i]);
             free(events);
         } else {
-            hermes_log(LOG_ERROR, "codex_runtime", "responses API HTTP %d", res ? res->status : -1);
+            slermes_log(LOG_ERROR, "codex_runtime", "responses API HTTP %d", res ? res->status : -1);
         }
         if (res) http_resp_free(res);
         http_free(http);
     }
     free(body);
-    hermes_log(LOG_INFO, "codex_runtime", "codex_stream: model=%s msgs=%d completed=%d",
+    slermes_log(LOG_INFO, "codex_runtime", "codex_stream: model=%s msgs=%d completed=%d",
                model, message_count, *completed_out);
     return rc;
 }
@@ -532,7 +532,7 @@ int cli_agent_codex_runtime_run_codex_create_stream_fallback(
 
     const char *api_key = getenv("OPENAI_API_KEY");
     if (!api_key || !api_key[0]) {
-        hermes_log(LOG_ERROR, "codex_runtime", "OPENAI_API_KEY not set");
+        slermes_log(LOG_ERROR, "codex_runtime", "OPENAI_API_KEY not set");
         return -1;
     }
 
@@ -582,13 +582,13 @@ int cli_agent_codex_runtime_run_codex_create_stream_fallback(
             }
             if (doc) json_free(doc);
         } else {
-            hermes_log(LOG_ERROR, "codex_runtime", "chat/completions HTTP %d", res ? res->status : -1);
+            slermes_log(LOG_ERROR, "codex_runtime", "chat/completions HTTP %d", res ? res->status : -1);
         }
         if (res) http_resp_free(res);
         http_free(http);
     }
     free(body);
-    hermes_log(LOG_INFO, "codex_runtime", "codex_fallback: model=%s msgs=%d completed=%d",
+    slermes_log(LOG_INFO, "codex_runtime", "codex_fallback: model=%s msgs=%d completed=%d",
                model, message_count, *completed_out);
     return rc;
 }
@@ -609,7 +609,7 @@ int agent_codex_runtime_u_codex_item_to_tool_name(const char *arg) {
     if (strcmp(typ, "mcpToolCall") == 0) {
         const char *server = t1 ? t1 + 1 : "mcp";
         const char *tool = t2 ? t2 + 1 : "unknown";
-        if (strcmp(server, "hermes") == 0) { printf("%s\n", tool); return 0; }
+        if (strcmp(server, "slermes") == 0) { printf("%s\n", tool); return 0; }
         printf("mcp.%s.%s\n", server, tool);
         return 0;
     }
@@ -693,7 +693,7 @@ int agent_codex_runtime_u_item_field(const char *arg) {
 /* ── plain-JSON wire-type check (codex gap closure) ────────────────────── */
 
 /* PoP: _is_plain_json_data @ agent/sdk_transform_bypass.py:_is_plain_json_data
- * True when value is composed purely of JSON wire types. Hermes-assembled
+ * True when value is composed purely of JSON wire types. Slermes-assembled
  * Codex payloads are JSON round-trips — provably wire format only when
  * every node is plain; anything else keeps the typed SDK path.
  * (C json_t values are always wire-format by construction, so this walks

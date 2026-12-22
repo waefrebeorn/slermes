@@ -1,9 +1,9 @@
 /*
  * noc_w25_updateowni_0f1bd1.h - C surface for upstream
- * hermes_cli/update_owning_install.py (gate w25_updateowni_0f1bd1).
+ * slermes_cli/update_owning_install.py (gate w25_updateowni_0f1bd1).
  *
  * An install's in-tree venv can end up importing another checkout's code, so
- * ``hermes update`` must go back to the install whose interpreter it is running
+ * ``slermes update`` must go back to the install whose interpreter it is running
  * on.  The filesystem, ``sys.prefix``, ``PYTHONPATH`` and the child process are
  * seams; this header owns which checkout owns this interpreter, the PM
  * generation record that proves it, and the retarget message/argv.
@@ -12,14 +12,14 @@
 #define NOC_W25_UPDATEOWNI_0F1BD1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 #define W25_UPDATEOWNI_0F1BD1_KEY_CHARS 16
-#define W25_UPDATEOWNI_0F1BD1_MODULE "hermes_cli.main"
+#define W25_UPDATEOWNI_0F1BD1_MODULE "slermes_cli.main"
 
 /* pm.environments.install_key: sha256(utf8(canonical path)).hexdigest()[:16].
  * `path` is the already-resolved canonical path (resolution is the seam). */

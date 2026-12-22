@@ -8,8 +8,8 @@
 
 /* PoP: plugin extension (port of plugins/loader) */
 
-#include "hermes_plugin.h"
-#include "hermes_json.h"
+#include "slermes_plugin.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,7 +18,7 @@
  *  Config discovery helpers
  * ================================================================ */
 
-int hermes_plugin_discover_config(const hermes_config_t *cfg,
+int slermes_plugin_discover_config(const slermes_config_t *cfg,
                                    const char *plugin_name,
                                    plugin_cfg_block_t *block) {
     if (!cfg || !plugin_name || !block) return 0;
@@ -37,7 +37,7 @@ int hermes_plugin_discover_config(const hermes_config_t *cfg,
     return count;
 }
 
-char *hermes_plugin_cfg_to_json(const plugin_cfg_block_t *block) {
+char *slermes_plugin_cfg_to_json(const plugin_cfg_block_t *block) {
     if (!block) return NULL;
 
     /* Build JSON object from entries */
@@ -58,14 +58,14 @@ char *hermes_plugin_cfg_to_json(const plugin_cfg_block_t *block) {
  *  Per-plugin config injection (P129)
  * ================================================================ */
 
-int hermes_plugin_cfg_inject(const hermes_config_t *cfg, plugin_t *p) {
+int slermes_plugin_cfg_inject(const slermes_config_t *cfg, plugin_t *p) {
     if (!cfg || !p) return 0;
 
     const char *name = plugin_name(p);
     if (!name) return 0;
 
     plugin_cfg_block_t block;
-    int count = hermes_plugin_discover_config(cfg, name, &block);
+    int count = slermes_plugin_discover_config(cfg, name, &block);
 
     if (count == 0) {
         /* No config found — that's fine, some plugins have none */
@@ -79,7 +79,7 @@ int hermes_plugin_cfg_inject(const hermes_config_t *cfg, plugin_t *p) {
 #pragma GCC diagnostic pop
 
     if (cfg_fn) {
-        char *json = hermes_plugin_cfg_to_json(&block);
+        char *json = slermes_plugin_cfg_to_json(&block);
         if (json) {
             cfg_fn(json);
             free(json);
@@ -127,7 +127,7 @@ static bool is_enabled(const char *name, char (*enabled)[256], int enabled_count
     return false;
 }
 
-plugin_registry_t *hermes_plugin_init(const hermes_config_t *cfg) {
+plugin_registry_t *slermes_plugin_init(const slermes_config_t *cfg) {
     if (!cfg) return NULL;
 
     plugin_registry_t *reg = plugin_registry_new();
@@ -158,7 +158,7 @@ plugin_registry_t *hermes_plugin_init(const hermes_config_t *cfg) {
     if (ndirs == 0) {
         const char *home = getenv("HOME");
         if (home) {
-            snprintf(dirs_parsed[0], sizeof(dirs_parsed[0]), "%s/.hermes/plugins", home);
+            snprintf(dirs_parsed[0], sizeof(dirs_parsed[0]), "%s/.slermes/plugins", home);
             ndirs = 1;
         }
     }
@@ -202,7 +202,7 @@ plugin_registry_t *hermes_plugin_init(const hermes_config_t *cfg) {
 
     /* Inject config into each plugin */
     for (int i = 0; i < reg->count; i++) {
-        hermes_plugin_cfg_inject(cfg, reg->plugins[i]);
+        slermes_plugin_cfg_inject(cfg, reg->plugins[i]);
     }
 
     /* Initialize in dependency order */
@@ -211,7 +211,7 @@ plugin_registry_t *hermes_plugin_init(const hermes_config_t *cfg) {
     return reg;
 }
 
-int hermes_plugin_init_enabled(plugin_registry_t *reg, const hermes_config_t *cfg) {
+int slermes_plugin_init_enabled(plugin_registry_t *reg, const slermes_config_t *cfg) {
     if (!reg || !cfg) return -1;
 
     /* Parse enabled list */
@@ -226,7 +226,7 @@ int hermes_plugin_init_enabled(plugin_registry_t *reg, const hermes_config_t *cf
 
         if (!is_enabled(name, enabled_list, enabled_count)) continue;
 
-        hermes_plugin_cfg_inject(cfg, reg->plugins[i]);
+        slermes_plugin_cfg_inject(cfg, reg->plugins[i]);
 
         if (plugin_is_initialized(reg->plugins[i])) { ok++; continue; }
 #pragma GCC diagnostic push
@@ -246,13 +246,13 @@ int hermes_plugin_init_enabled(plugin_registry_t *reg, const hermes_config_t *cf
     return ok;
 }
 
-void hermes_plugin_shutdown(plugin_registry_t *reg) {
+void slermes_plugin_shutdown(plugin_registry_t *reg) {
     if (!reg) return;
     plugin_registry_shutdown(reg);
     plugin_registry_free(reg);
 }
 
-int hermes_plugin_list(const plugin_registry_t *reg, char *buf, size_t sz) {
+int slermes_plugin_list(const plugin_registry_t *reg, char *buf, size_t sz) {
     if (!reg || !buf || sz == 0) return 0;
 
     int pos = 0;

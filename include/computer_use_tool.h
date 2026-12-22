@@ -15,8 +15,8 @@
  * register `computer_use` from a top-level module, exactly like Python.
  */
 
-#ifndef HERMES_COMPUTER_USE_TOOL_H
-#define HERMES_COMPUTER_USE_TOOL_H
+#ifndef SLERMES_COMPUTER_USE_TOOL_H
+#define SLERMES_COMPUTER_USE_TOOL_H
 
 #include <stdbool.h>
 
@@ -52,4 +52,4 @@ int computer_use_tool_release_computer_use_session(const char *session_id);
 }
 #endif
 
-#endif /* HERMES_COMPUTER_USE_TOOL_H */
+#endif /* SLERMES_COMPUTER_USE_TOOL_H */

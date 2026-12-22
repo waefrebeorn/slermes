@@ -11,7 +11,7 @@
 #ifndef NOC_W20_CHATCOMPLE_449DB3_H
 #define NOC_W20_CHATCOMPLE_449DB3_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct w20_chatcomple_449db3_acc w20_chatcomple_449db3_acc;
 

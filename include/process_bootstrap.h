@@ -4,8 +4,8 @@
  * Opaque types only; implementation lives in src/agent/process_bootstrap.c.
  * Kept minimal (no god-header): just the bootstrap/stdio-proxy surface.
  */
-#ifndef HERMES_PROCESS_BOOTSTRAP_H
-#define HERMES_PROCESS_BOOTSTRAP_H
+#ifndef SLERMES_PROCESS_BOOTSTRAP_H
+#define SLERMES_PROCESS_BOOTSTRAP_H
 
 #include <stdio.h>
 
@@ -47,4 +47,4 @@ struct http_t *build_keepalive_http_client(const char *base_url,
                                            int async_mode,
                                            int verify);
 
-#endif /* HERMES_PROCESS_BOOTSTRAP_H */
+#endif /* SLERMES_PROCESS_BOOTSTRAP_H */

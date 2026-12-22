@@ -1,5 +1,5 @@
 /*
- * session_prompt_pin.c — C port of upstream Hermes gateway/session_prompt_pin.py.
+ * session_prompt_pin.c — C port of upstream Slermes gateway/session_prompt_pin.py.
  *
  * PoP: w13_sessionpro_0ed3f9_sanitize @ gateway/session_prompt_pin.py:sanitize_prompt_pin
  * PoP: w13_sessionpro_0ed3f9_get_pin @ gateway/session_prompt_pin.py:SessionPromptPinMixin.get_prompt_pin
@@ -9,7 +9,7 @@
  * version comparison and the falsy-pin `or None` behaviour).
  */
 #include "noc_w13_sessionpro_0ed3f9.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 #define PROMPT_PIN_VERSION 1

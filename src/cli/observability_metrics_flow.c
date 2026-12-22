@@ -1,6 +1,6 @@
 /* observability_metrics_flow.c — FLOW + leaf port of the UNCLAIMED
- * hermes_cli/observability/shared_metrics_fields.py (the task-named
- * hermes_cli/observability/metrics.py does not exist in the quarry;
+ * slermes_cli/observability/shared_metrics_fields.py (the task-named
+ * slermes_cli/observability/metrics.py does not exist in the quarry;
  * shared_metrics_fields.py is the real defining module of the bounded
  * shared-metrics field builders — all 20 live defs are unclaimed).
  *
@@ -71,7 +71,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>
@@ -241,7 +241,7 @@ static const char *OM_EXT_MCP_EXTRA[] = {
 };
 /* contract.EXTENSION_REGISTRY_IDS | {"none","other","unresolved"} */
 static const char *OM_EXTENSION_REGISTRIES[] = {
-    "browse-sh", "clawhub", "github", "hermes-index", "lobehub", "official",
+    "browse-sh", "clawhub", "github", "slermes-index", "lobehub", "official",
     "skills-sh", "url", "well-known", "none", "other", "unresolved",
 };
 /* tools/skills_hub_install.py:_SOURCE_ID_ALIASES */
@@ -274,13 +274,13 @@ static const char *OM_NETWORK_MODULES[] = {
     "aiohttp", "h11", "h2", "httpcore", "httpx", "requests", "ssl", "urllib3", "websockets",
 };
 /* contract metric-name constants keying fields._MILESTONE_RULES */
-#define OM_TASK_STARTED_METRIC      "hermes.task_run.started"
-#define OM_TASK_FINISHED_METRIC     "hermes.task_run.finished"
-#define OM_TOOL_USAGE_METRIC        "hermes.tool.usage.count"
-#define OM_SKILL_LIFECYCLE_METRIC   "hermes.skill.lifecycle.count"
-#define OM_SKILL_LOAD_METRIC        "hermes.skill.load.count"
-#define OM_SESSION_METRIC           "hermes.session.count"
-#define OM_SETUP_COMPLETED_METRIC   "hermes.setup.completed"
+#define OM_TASK_STARTED_METRIC      "slermes.task_run.started"
+#define OM_TASK_FINISHED_METRIC     "slermes.task_run.finished"
+#define OM_TOOL_USAGE_METRIC        "slermes.tool.usage.count"
+#define OM_SKILL_LIFECYCLE_METRIC   "slermes.skill.lifecycle.count"
+#define OM_SKILL_LOAD_METRIC        "slermes.skill.load.count"
+#define OM_SESSION_METRIC           "slermes.session.count"
+#define OM_SETUP_COMPLETED_METRIC   "slermes.setup.completed"
 
 /* ── FULL builtin exception parent table (CPython 3.14.9, probed from the
  * quarry venv: every builtins BaseException subclass). ExceptionGroup has TWO
@@ -644,7 +644,7 @@ static json_t *om_number_core(om_io_t *io, const json_t *value)
     return om_nn(io, value);
 }
 
-/* PoP: om_number @ hermes_cli/observability/shared_metrics_fields.py:_number */
+/* PoP: om_number @ slermes_cli/observability/shared_metrics_fields.py:_number */
 static json_t *om_number(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -656,14 +656,14 @@ static json_t *om_provider_identifier_core(om_io_t *io, const json_t *value)
     return om_provider_name(io, value);
 }
 
-/* PoP: om_provider_identifier @ hermes_cli/observability/shared_metrics_fields.py:provider_identifier */
+/* PoP: om_provider_identifier @ slermes_cli/observability/shared_metrics_fields.py:provider_identifier */
 static json_t *om_provider_identifier(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
     return om_provider_identifier_core(io, om_get(in, "value"));
 }
 
-/* PoP: om_session_fields @ hermes_cli/observability/shared_metrics_fields.py:session_fields */
+/* PoP: om_session_fields @ slermes_cli/observability/shared_metrics_fields.py:session_fields */
 static json_t *om_session_fields(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -699,7 +699,7 @@ static json_t *om_session_fields(om_io_t *io, const json_t *in, json_t *st)
     return o;
 }
 
-/* PoP: om_install_age_bucket @ hermes_cli/observability/shared_metrics_fields.py:install_age_bucket */
+/* PoP: om_install_age_bucket @ slermes_cli/observability/shared_metrics_fields.py:install_age_bucket */
 static json_t *om_install_age_bucket(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -712,7 +712,7 @@ static json_t *om_install_age_bucket(om_io_t *io, const json_t *in, json_t *st)
                      OM_N(OM_INSTALL_AGE_THRESHOLDS), "gte_90d");
 }
 
-/* PoP: om_ttft_bucket @ hermes_cli/observability/shared_metrics_fields.py:ttft_bucket */
+/* PoP: om_ttft_bucket @ slermes_cli/observability/shared_metrics_fields.py:ttft_bucket */
 static json_t *om_ttft_bucket(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -754,14 +754,14 @@ static json_t *om_context_fill_core(om_io_t *io, const json_t *tokens_raw,
                      OM_N(OM_CONTEXT_FILL_THRESHOLDS), "gte_100");
 }
 
-/* PoP: om_context_fill_bucket @ hermes_cli/observability/shared_metrics_fields.py:context_fill_bucket */
+/* PoP: om_context_fill_bucket @ slermes_cli/observability/shared_metrics_fields.py:context_fill_bucket */
 static json_t *om_context_fill_bucket(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
     return om_context_fill_core(io, om_get(in, "tokens_before"), om_get(in, "context_length"));
 }
 
-/* PoP: om_model_token_fields @ hermes_cli/observability/shared_metrics_fields.py:model_token_fields */
+/* PoP: om_model_token_fields @ slermes_cli/observability/shared_metrics_fields.py:model_token_fields */
 static json_t *om_model_token_fields(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -809,7 +809,7 @@ static json_t *om_model_token_fields(om_io_t *io, const json_t *in, json_t *st)
     return o;
 }
 
-/* PoP: om_setup_completed_fields @ hermes_cli/observability/shared_metrics_fields.py:setup_completed_fields */
+/* PoP: om_setup_completed_fields @ slermes_cli/observability/shared_metrics_fields.py:setup_completed_fields */
 static json_t *om_setup_completed_fields(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -871,7 +871,7 @@ static json_t *om_compression_failure_class_core(om_io_t *io, const char *outcom
     return r;
 }
 
-/* PoP: om_compression_failure_class @ hermes_cli/observability/shared_metrics_fields.py:compression_failure_class */
+/* PoP: om_compression_failure_class @ slermes_cli/observability/shared_metrics_fields.py:compression_failure_class */
 static json_t *om_compression_failure_class(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -880,7 +880,7 @@ static json_t *om_compression_failure_class(om_io_t *io, const json_t *in, json_
                                              om_get(in, "failure_class"));
 }
 
-/* PoP: om_compression_fields @ hermes_cli/observability/shared_metrics_fields.py:compression_fields */
+/* PoP: om_compression_fields @ slermes_cli/observability/shared_metrics_fields.py:compression_fields */
 static json_t *om_compression_fields(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -921,7 +921,7 @@ static json_t *om_compression_fields(om_io_t *io, const json_t *in, json_t *st)
     return o;
 }
 
-/* PoP: om_model_switch_fields @ hermes_cli/observability/shared_metrics_fields.py:model_switch_fields */
+/* PoP: om_model_switch_fields @ slermes_cli/observability/shared_metrics_fields.py:model_switch_fields */
 static json_t *om_model_switch_fields(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -938,7 +938,7 @@ static json_t *om_model_switch_fields(om_io_t *io, const json_t *in, json_t *st)
     return o;
 }
 
-/* PoP: om_fallback_fields @ hermes_cli/observability/shared_metrics_fields.py:fallback_fields */
+/* PoP: om_fallback_fields @ slermes_cli/observability/shared_metrics_fields.py:fallback_fields */
 static json_t *om_fallback_fields(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -963,7 +963,7 @@ static json_t *om_fallback_fields(om_io_t *io, const json_t *in, json_t *st)
     return o;
 }
 
-/* PoP: om_slash_command_fields @ hermes_cli/observability/shared_metrics_fields.py:slash_command_fields */
+/* PoP: om_slash_command_fields @ slermes_cli/observability/shared_metrics_fields.py:slash_command_fields */
 static json_t *om_slash_command_fields(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -977,14 +977,14 @@ static json_t *om_slash_command_fields(om_io_t *io, const json_t *in, json_t *st
     return o;
 }
 
-/* PoP: om_tagged_failure_class @ hermes_cli/observability/shared_metrics_fields.py:tagged_failure_class */
+/* PoP: om_tagged_failure_class @ slermes_cli/observability/shared_metrics_fields.py:tagged_failure_class */
 static json_t *om_tagged_failure_class(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)io; (void)st;
     return om_tagged_core(om_get(in, "error"));
 }
 
-/* PoP: om_exception_failure_class @ hermes_cli/observability/shared_metrics_fields.py:exception_failure_class */
+/* PoP: om_exception_failure_class @ slermes_cli/observability/shared_metrics_fields.py:exception_failure_class */
 static json_t *om_exception_failure_class(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)io; (void)st;
@@ -1036,7 +1036,7 @@ static json_t *om_extension_failure_class_core(om_io_t *io, const char *kind,
     return r;
 }
 
-/* PoP: om_extension_failure_class @ hermes_cli/observability/shared_metrics_fields.py:extension_failure_class */
+/* PoP: om_extension_failure_class @ slermes_cli/observability/shared_metrics_fields.py:extension_failure_class */
 static json_t *om_extension_failure_class(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -1068,7 +1068,7 @@ static json_t *om_extension_registry_core(om_io_t *io, const char *kind,
     return r;
 }
 
-/* PoP: om_extension_registry @ hermes_cli/observability/shared_metrics_fields.py:extension_registry */
+/* PoP: om_extension_registry @ slermes_cli/observability/shared_metrics_fields.py:extension_registry */
 static json_t *om_extension_registry(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -1076,7 +1076,7 @@ static json_t *om_extension_registry(om_io_t *io, const json_t *in, json_t *st)
     return om_extension_registry_core(io, kind ? kind : "", om_get(in, "registry"));
 }
 
-/* PoP: om_extension_install_fields @ hermes_cli/observability/shared_metrics_fields.py:extension_install_fields */
+/* PoP: om_extension_install_fields @ slermes_cli/observability/shared_metrics_fields.py:extension_install_fields */
 static json_t *om_extension_install_fields(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -1132,7 +1132,7 @@ static json_t *om_long_session_core(om_io_t *io, const json_t *d)
     return json_bool(!om_str_in(v, small, OM_N(small)));
 }
 
-/* PoP: om_long_session @ hermes_cli/observability/shared_metrics_fields.py:_long_session */
+/* PoP: om_long_session @ slermes_cli/observability/shared_metrics_fields.py:_long_session */
 static json_t *om_long_session(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -1166,7 +1166,7 @@ static const om_rule_t OM_MILESTONE_RULES[] = {
     {OM_SETUP_COMPLETED_METRIC, "setup_completed", OM_PRED_ALWAYS},
 };
 
-/* PoP: om_milestones_for @ hermes_cli/observability/shared_metrics_fields.py:milestones_for */
+/* PoP: om_milestones_for @ slermes_cli/observability/shared_metrics_fields.py:milestones_for */
 static json_t *om_milestones_for(om_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;

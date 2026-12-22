@@ -1,4 +1,4 @@
-/* port_models_catalog_flow.c — hermes_cli/models.py catalog/selection FLOW.
+/* port_models_catalog_flow.c — slermes_cli/models.py catalog/selection FLOW.
  *
  * Decision-sequence port: model listing/filtering ladder, provider/model
  * resolution, alias canonicalization, cache-serve tiers. All file/network/
@@ -328,7 +328,7 @@ static const char *mcat_attr_def_str(json_t *obj, const char *name, const char *
 }
 /* ── ported flows/leaves ─────────────────────────────────────────────────── */
 
-/* PoP: mcat_merge_unique @ hermes_cli/models.py:_merge_unique */
+/* PoP: mcat_merge_unique @ slermes_cli/models.py:_merge_unique */
 json_t *mcat_merge_unique(mcat_ctx *ctx, const json_t *primary, const json_t *secondary, bool dedup_key) {
     json_t *merged = json_array();
     char **seen = NULL;
@@ -363,7 +363,7 @@ json_t *mcat_merge_unique(mcat_ctx *ctx, const json_t *primary, const json_t *se
     return merged;
 }
 
-/* PoP: mcat_configured_provider_ids @ hermes_cli/models.py:_configured_provider_ids */
+/* PoP: mcat_configured_provider_ids @ slermes_cli/models.py:_configured_provider_ids */
 json_t *mcat_configured_provider_ids(mcat_ctx *ctx) {
     json_t *cfg = mcat_call(ctx, "load_config", json_object());
     if (mcat_exc_pending(ctx)) {
@@ -401,7 +401,7 @@ json_t *mcat_configured_provider_ids(mcat_ctx *ctx) {
     return out;
 }
 
-/* PoP: mcat_resolve_provider_prefix @ hermes_cli/models.py:_resolve_provider_prefix */
+/* PoP: mcat_resolve_provider_prefix @ slermes_cli/models.py:_resolve_provider_prefix */
 json_t *mcat_resolve_provider_prefix(mcat_ctx *ctx, const char *model_name) {
     const char *name = model_name ? model_name : "";
     const char *slash = strchr(name, '/');
@@ -437,7 +437,7 @@ json_t *mcat_resolve_provider_prefix(mcat_ctx *ctx, const char *model_name) {
     return out;
 }
 
-/* PoP: mcat_static_catalog @ hermes_cli/models.py:static_catalog */
+/* PoP: mcat_static_catalog @ slermes_cli/models.py:static_catalog */
 json_t *mcat_static_catalog(mcat_ctx *ctx, const char *provider) {
     const char *pid = provider ? provider : "";
     json_t *pm = mcat_env_obj(ctx, "provider_models");
@@ -468,9 +468,9 @@ json_t *mcat_static_catalog(mcat_ctx *ctx, const char *provider) {
     return out;
 }
 
-/* PoP: mcat_static_catalog_providers @ hermes_cli/models.py:static_catalog_providers
+/* PoP: mcat_static_catalog_providers @ slermes_cli/models.py:static_catalog_providers
  *
- * Live body (commit dcf528edcf), hermes_cli/models_catalog_static.py:677-692
+ * Live body (commit dcf528edcf), slermes_cli/models_catalog_static.py:677-692
  * (models.py only re-imports it):
  *     rows = list(_PROVIDER_MODELS)
  *     canonical_idx = {p.slug: idx for idx, p in enumerate(CANONICAL_PROVIDERS)}
@@ -589,7 +589,7 @@ fail:
     return NULL;
 }
 
-/* PoP: mcat_static_catalog_matches @ hermes_cli/models.py:_static_catalog_matches */
+/* PoP: mcat_static_catalog_matches @ slermes_cli/models.py:_static_catalog_matches */
 json_t *mcat_static_catalog_matches(mcat_ctx *ctx, const char *name, const char *current_provider) {
     const char *cp = current_provider ? current_provider : "";
     char *name_lower = mcat_lower(name ? name : "");
@@ -670,7 +670,7 @@ json_t *mcat_static_catalog_matches(mcat_ctx *ctx, const char *name, const char 
     return out;
 }
 
-/* PoP: mcat_detection_candidates @ hermes_cli/models.py:_detection_candidates */
+/* PoP: mcat_detection_candidates @ slermes_cli/models.py:_detection_candidates */
 json_t *mcat_detection_candidates(mcat_ctx *ctx, const char *name, const char *current_provider) {
     const char *cp = current_provider ? current_provider : "";
     const char *nm = name ? name : "";
@@ -753,7 +753,7 @@ json_t *mcat_detection_candidates(mcat_ctx *ctx, const char *name, const char *c
     return out;
 }
 
-/* PoP: mcat_catalog_fetcher @ hermes_cli/models.py:_catalog_fetcher */
+/* PoP: mcat_catalog_fetcher @ slermes_cli/models.py:_catalog_fetcher */
 json_t *mcat_catalog_fetcher(mcat_ctx *ctx, const char *normalized) {
     const char *pid = normalized ? normalized : "";
     json_t *fetchers = mcat_env_arr(ctx, "fetchers");
@@ -782,7 +782,7 @@ json_t *mcat_catalog_fetcher(mcat_ctx *ctx, const char *normalized) {
     return out;
 }
 
-/* PoP: mcat_api_key_credentials @ hermes_cli/models.py:_api_key_credentials */
+/* PoP: mcat_api_key_credentials @ slermes_cli/models.py:_api_key_credentials */
 json_t *mcat_api_key_credentials(mcat_ctx *ctx, const char *normalized) {
     json_t *args = json_object();
     json_set(args, "provider", json_string(normalized ? normalized : ""));
@@ -812,7 +812,7 @@ json_t *mcat_api_key_credentials(mcat_ctx *ctx, const char *normalized) {
     free(base);
     return out;
 }
-/* PoP: mcat_api_key_provider_live @ hermes_cli/models.py:_api_key_provider_live */
+/* PoP: mcat_api_key_provider_live @ slermes_cli/models.py:_api_key_provider_live */
 json_t *mcat_api_key_provider_live(mcat_ctx *ctx, const char *normalized, bool force_refresh) {
     (void)force_refresh; /* live signature carries it; the body never reads it */
     json_t *creds = mcat_api_key_credentials(ctx, normalized);
@@ -839,7 +839,7 @@ json_t *mcat_api_key_provider_live(mcat_ctx *ctx, const char *normalized, bool f
     return live;
 }
 
-/* PoP: mcat_stepfun_catalog @ hermes_cli/models.py:_stepfun_catalog */
+/* PoP: mcat_stepfun_catalog @ slermes_cli/models.py:_stepfun_catalog */
 json_t *mcat_stepfun_catalog(mcat_ctx *ctx, const char *normalized, bool force_refresh) {
     json_t *live = mcat_api_key_provider_live(ctx, normalized, force_refresh);
     if (!mcat_node_truthy(live)) return live; /* None OR [] returned verbatim */
@@ -859,7 +859,7 @@ json_t *mcat_stepfun_catalog(mcat_ctx *ctx, const char *normalized, bool force_r
     return merged;
 }
 
-/* PoP: mcat_profile_live_catalog @ hermes_cli/models.py:_profile_live_catalog */
+/* PoP: mcat_profile_live_catalog @ slermes_cli/models.py:_profile_live_catalog */
 json_t *mcat_profile_live_catalog(mcat_ctx *ctx, const char *normalized) {
     json_t *args = json_object();
     json_set(args, "provider", json_string(normalized ? normalized : ""));
@@ -930,7 +930,7 @@ json_t *mcat_profile_live_catalog(mcat_ctx *ctx, const char *normalized) {
     return out;
 }
 
-/* PoP: mcat_probe_profile_catalog @ hermes_cli/models.py:probe_profile_catalog */
+/* PoP: mcat_probe_profile_catalog @ slermes_cli/models.py:probe_profile_catalog */
 json_t *mcat_probe_profile_catalog(mcat_ctx *ctx, const char *normalized, const json_t *profile,
                                    const json_t *api_key, const json_t *base_url) {
     json_t *live = NULL;
@@ -953,7 +953,7 @@ json_t *mcat_probe_profile_catalog(mcat_ctx *ctx, const char *normalized, const 
     return out;
 }
 
-/* PoP: mcat_merge_profile_catalog @ hermes_cli/models.py:merge_profile_catalog */
+/* PoP: mcat_merge_profile_catalog @ slermes_cli/models.py:merge_profile_catalog */
 json_t *mcat_merge_profile_catalog(mcat_ctx *ctx, const char *normalized, const json_t *profile,
                                    const json_t *live) {
     json_t *rows = NULL;
@@ -990,7 +990,7 @@ json_t *mcat_merge_profile_catalog(mcat_ctx *ctx, const char *normalized, const 
     return mcat_drop_delisted_opencode_models(ctx, normalized, rows);
 }
 
-/* PoP: mcat_drop_delisted_opencode_models @ hermes_cli/models.py:_drop_delisted_opencode_models */
+/* PoP: mcat_drop_delisted_opencode_models @ slermes_cli/models.py:_drop_delisted_opencode_models */
 json_t *mcat_drop_delisted_opencode_models(mcat_ctx *ctx, const char *normalized, json_t *rows) {
     if (mcat_node_truthy(rows) && mcat_arr_has_str(mcat_env_arr(ctx, "live_first"), normalized)) {
         json_t *items = mcat_items(rows);
@@ -1016,7 +1016,7 @@ json_t *mcat_drop_delisted_opencode_models(mcat_ctx *ctx, const char *normalized
     return rows;
 }
 
-/* PoP: mcat_configured_relay_base_url @ hermes_cli/models.py:_configured_relay_base_url */
+/* PoP: mcat_configured_relay_base_url @ slermes_cli/models.py:_configured_relay_base_url */
 json_t *mcat_configured_relay_base_url(mcat_ctx *ctx, const char *provider) {
     const char *prov = provider ? provider : "";
     json_t *model_cfg = mcat_call(ctx, "get_model_config_dict", json_object());
@@ -1132,7 +1132,7 @@ done:
     return out;
 }
 
-/* PoP: mcat_relay_model_catalog @ hermes_cli/models.py:_relay_model_catalog */
+/* PoP: mcat_relay_model_catalog @ slermes_cli/models.py:_relay_model_catalog */
 json_t *mcat_relay_model_catalog(mcat_ctx *ctx, const char *normalized, const char *relay) {
     const char *rl = relay ? relay : "";
     json_t *args = json_object();
@@ -1191,7 +1191,7 @@ json_t *mcat_relay_model_catalog(mcat_ctx *ctx, const char *normalized, const ch
     return out;
 }
 
-/* PoP: mcat_disk_serve_tier @ hermes_cli/models.py:_disk_serve_tier */
+/* PoP: mcat_disk_serve_tier @ slermes_cli/models.py:_disk_serve_tier */
 json_t *mcat_disk_serve_tier(mcat_ctx *ctx, const json_t *entry, const char *fp, double now,
                              bool is_ollama, double ttl_seconds) {
     double ollama_ttl = mcat_env_num(ctx, "ollama_ttl", 300);

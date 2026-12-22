@@ -1,7 +1,7 @@
 /*
  * web_server_session_detail.h — session detail/messages/rename/export/
  * delete endpoint family (faithful C11 port of the SessionDB methods in
- * hermes_state.py + the endpoint wrappers in hermes_cli/web_server.py).
+ * slermes_state.py + the endpoint wrappers in slermes_cli/web_server.py).
  */
 #ifndef WEB_SERVER_SESSION_DETAIL_H
 #define WEB_SERVER_SESSION_DETAIL_H

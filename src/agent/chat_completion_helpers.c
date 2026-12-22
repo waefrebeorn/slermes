@@ -14,16 +14,16 @@ void chat_completion_helpers_relay_observe(void *self, void *chunk) {
  * and llm_client.c respectively.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 
-#include "hermes_agent.h"
-#include "hermes_auth.h"  /* auth_store_load_provider_state */
+#include "slermes_agent.h"
+#include "slermes_auth.h"  /* auth_store_load_provider_state */
 
 static long long g_stale_streams = 0;
 
@@ -381,7 +381,7 @@ const char *chat_completion_helpers__validated_openrouter_provider_sort(const ch
     if (strcmp(buf, "throughput") == 0) return "throughput";
     if (strcmp(buf, "latency") == 0) return "latency";
     if (strcmp(buf, "price") == 0) return "price";
-    hermes_log(LOG_WARNING, "chat_completion",
+    slermes_log(LOG_WARNING, "chat_completion",
                "Ignoring invalid OpenRouter provider.sort value '%s' (allowed: latency, price, throughput)",
                raw_sort);
     return NULL;
@@ -461,7 +461,7 @@ void fallback_entry_key(const json_t *fb,
     while (bl > 0 && base_url_out[bl-1] == '/') base_url_out[--bl] = '\0';
 }
 
-/* Reads the persisted auth store (~/.hermes/auth.json) provider state for
+/* Reads the persisted auth store (~/.slermes/auth.json) provider state for
  * provider_id. Returns a malloc'd JSON object (caller json_free) or NULL.
  * Delegates to the canonical auth_store_load_provider_state in token_exchange.c. */
 static json_t *cch_load_provider_auth_state(const char *provider_id)

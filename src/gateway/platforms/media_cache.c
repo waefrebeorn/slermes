@@ -13,7 +13,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <time.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "base.h"
 
 /* ── Shared tables ───────────────────────────────────────────────── */

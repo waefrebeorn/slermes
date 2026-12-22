@@ -1,5 +1,5 @@
 /*
- * noc_w21_adapterinb_940828.h -- public C API for the C11 port of upstream Hermes
+ * noc_w21_adapterinb_940828.h -- public C API for the C11 port of upstream Slermes
  *   gateway/relay/adapter_inbound_media.py
  *
  * Relay inbound media localization: every per-attachment field (url, mime,
@@ -13,7 +13,7 @@
 #ifndef NOC_W21_ADAPTERINB_940828_H
 #define NOC_W21_ADAPTERINB_940828_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

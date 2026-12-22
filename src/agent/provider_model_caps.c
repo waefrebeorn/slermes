@@ -5,7 +5,7 @@
  * version/feature detection with its substring tables; no other file state.
  */
 #include "provider_model_caps.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <string.h>
 
 static const char *ADAPTIVE_SUBSTRINGS[] = {"4-6", "4.6", "4-7", "4.7", "4-8", "4.8", NULL};
@@ -43,27 +43,27 @@ static bool model_contains_any(const char *model, const char **patterns) {
 bool supports_adaptive_thinking(const char *model) {
     if (!model) return false;
     bool result = model_contains_any(model, ADAPTIVE_SUBSTRINGS);
-    hermes_log(LOG_DEBUG, "anthropic", "supports_adaptive_thinking(%s) = %d", model, result);
+    slermes_log(LOG_DEBUG, "anthropic", "supports_adaptive_thinking(%s) = %d", model, result);
     return result;
 }
 
 bool supports_xhigh_effort(const char *model) {
     if (!model) return false;
     bool result = model_contains_any(model, XHIGH_EFFORT_SUBSTRINGS);
-    hermes_log(LOG_DEBUG, "anthropic", "supports_xhigh_effort(%s) = %d", model, result);
+    slermes_log(LOG_DEBUG, "anthropic", "supports_xhigh_effort(%s) = %d", model, result);
     return result;
 }
 
 bool forbids_sampling_params(const char *model) {
     if (!model) return false;
     bool result = model_contains_any(model, NO_SAMPLING_SUBSTRINGS);
-    hermes_log(LOG_DEBUG, "anthropic", "forbids_sampling_params(%s) = %d", model, result);
+    slermes_log(LOG_DEBUG, "anthropic", "forbids_sampling_params(%s) = %d", model, result);
     return result;
 }
 
 bool supports_fast_mode(const char *model) {
     if (!model) return false;
     bool result = model_contains_any(model, FAST_MODE_SUBSTRINGS);
-    hermes_log(LOG_DEBUG, "anthropic", "supports_fast_mode(%s) = %d", model, result);
+    slermes_log(LOG_DEBUG, "anthropic", "supports_fast_mode(%s) = %d", model, result);
     return result;
 }

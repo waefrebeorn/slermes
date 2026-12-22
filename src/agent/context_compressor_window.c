@@ -1,5 +1,5 @@
 /*
- * context_compressor_window.c - real C11 port of upstream Hermes
+ * context_compressor_window.c - real C11 port of upstream Slermes
  *   agent/context_compressor_window.py window planning helpers.
  * Collaborators that read the wider compressor (the token walk, boundary alignment,
  * the progress floor, the restart-probe constant) are decision inputs here; the
@@ -10,7 +10,7 @@
  * PoP: w19_contextcom_bbabd0_protect_head_size @ agent/context_compressor_window.py:CompactionWindowMixin._protect_head_size
  * PoP: w19_contextcom_bbabd0_compress_window @ agent/context_compressor_window.py:CompactionWindowMixin._compress_window
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_contextcom_bbabd0.h"
 
 static size_t list_len(json_t *a) { return (a && a->type == JSON_ARRAY) ? json_len(a) : 0; }

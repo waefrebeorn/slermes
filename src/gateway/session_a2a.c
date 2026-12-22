@@ -9,7 +9,7 @@
  * serialized request_json and never touch the store or the network.
  */
 #include "noc_w7_sessiona2a_da57ab.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

@@ -2,8 +2,8 @@
  * delegation_live_log.c — canonical C11 port of tools/delegation_live_log.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -15,12 +15,12 @@
 /* === dissolved from ports_wrappers.c === */
 /* PoP: tools_delegation_live_log_live_transcript_root @ tools/delegation_live_log.py:live_transcript_root */
 int tools_delegation_live_log_live_transcript_root(const char *arg) {
-    /* Python: get_hermes_dir("cache/delegation", "delegation_cache") / "live"
-     * — profile-safe, never ~/.hermes. Arg = optional hermes dir. */
+    /* Python: get_slermes_dir("cache/delegation", "delegation_cache") / "live"
+     * — profile-safe, never ~/.slermes. Arg = optional slermes dir. */
     if (arg && *arg) { printf("%s/cache/delegation/live\n", arg); return 0; }
-    const char *hh = getenv("HERMES_HOME");
+    const char *hh = getenv("SLERMES_HOME");
     if (hh && *hh) printf("%s/cache/delegation/live\n", hh);
-    else printf("%s/.hermes/cache/delegation/live\n",
+    else printf("%s/.slermes/cache/delegation/live\n",
                 getenv("HOME") ? getenv("HOME") : ".");
     return 0;
 }
@@ -166,12 +166,12 @@ int tools_delegation_live_log_create_live_transcripts(const char *arg) {
 /* PoP: tools_delegation_live_log_u_manifest_path @ tools/delegation_live_log.py:_manifest_path */
 int tools_delegation_live_log_u_manifest_path(const char *arg) {
     /* Python (delegation_id): live_transcript_root()/delegation_id/manifest.json.
-     * live_transcript_root defaults to $HERMES_HOME/logs/live-transcripts. */
+     * live_transcript_root defaults to $SLERMES_HOME/logs/live-transcripts. */
     if (!arg || !*arg) { printf("\n"); return 0; }
-    const char *hh = getenv("HERMES_HOME");
+    const char *hh = getenv("SLERMES_HOME");
     char base[1024];
     if (hh && *hh) snprintf(base, sizeof(base), "%s", hh);
-    else snprintf(base, sizeof(base), "%s/.hermes", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(base, sizeof(base), "%s/.slermes", getenv("HOME") ? getenv("HOME") : ".");
     printf("%s/logs/live-transcripts/%s/manifest.json\n", base, arg);
     return 0;
 }

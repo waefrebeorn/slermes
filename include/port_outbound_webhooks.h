@@ -15,8 +15,8 @@ char *owp_serialize_payload(const char *event, const char *profile,
                            const char *extra_json);
 
 /* _build_delivery: the delivery dict "url","label","event","body","headers",
- * "timeout". Headers always carry Content-Type/User-Agent/X-Hermes-Event/
- * X-Hermes-Delivery; a non-empty secret adds X-Hermes-Signature-256 =
+ * "timeout". Headers always carry Content-Type/User-Agent/X-Slermes-Event/
+ * X-Slermes-Delivery; a non-empty secret adds X-Slermes-Signature-256 =
  * "sha256=<hex HMAC-SHA256(secret, body)>". Returns malloc'd JSON, caller frees. */
 char *owp_build_delivery_json(const char *event, const char *url,
                              const char *label, const char *secret, int timeout,

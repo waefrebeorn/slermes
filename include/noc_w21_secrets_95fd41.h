@@ -1,14 +1,14 @@
 /*
- * noc_w21_secrets_95fd41.h -- public C API for the C11 port of upstream Hermes
- *   hermes_cli/subcommands/secrets.py
+ * noc_w21_secrets_95fd41.h -- public C API for the C11 port of upstream Slermes
+ *   slermes_cli/subcommands/secrets.py
  *
- * `hermes secrets` subcommand wiring. Every exported symbol carries the
+ * `slermes secrets` subcommand wiring. Every exported symbol carries the
  * w21_secrets_95fd41_ prefix.
  */
 #ifndef NOC_W21_SECRETS_95FD41_H
 #define NOC_W21_SECRETS_95FD41_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

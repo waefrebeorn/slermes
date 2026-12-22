@@ -1,5 +1,5 @@
 /*
- * tool_progress_relay.c — C home for upstream Hermes agent/tool_progress_relay.py.
+ * tool_progress_relay.c — C home for upstream Slermes agent/tool_progress_relay.py.
  *
  * Faithful C11 ports of the tool.progress wire payload builder and the
  * contextvar reporter accessor.  Callback binding / throttling are

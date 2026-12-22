@@ -14,7 +14,7 @@
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 #include "gateway_status.h"
-#include "hermes_crypto.h"
+#include "slermes_crypto.h"
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -88,7 +88,7 @@ char *control_socket_windows_pipe_name(const char *home)
 {
     char *h = control_socket_home_hash(home);
     if (!h) return NULL;
-    char *out = cs_fmt("\\\\.\\pipe\\hermes-gateway-%s", h);
+    char *out = cs_fmt("\\\\.\\pipe\\slermes-gateway-%s", h);
     free(h);
     return out;
 }
@@ -114,13 +114,13 @@ char *control_socket_fallback_socket_path(const char *home)
     if (!h) return NULL;
     const char *tmp = getenv("TMPDIR");
     if (!tmp || !tmp[0]) tmp = slermes_tmp_fallback();
-    char *cand = cs_fmt("%s/hermes-gw-%s.sock", tmp, h);
+    char *cand = cs_fmt("%s/slermes-gw-%s.sock", tmp, h);
     if (cand && strlen(cand) <= (size_t)CONTROL_SOCKET_MAX_UNIX_PATH) {
         free(h);
         return cand;
     }
     free(cand);
-    cand = cs_fmt("%s/hermes-gw-%s.sock", slermes_temp_dir_cached(), h);
+    cand = cs_fmt("%s/slermes-gw-%s.sock", slermes_temp_dir_cached(), h);
     free(h);
     return cand; /* returned even when too long — bind fails non-fatally */
 }
@@ -184,11 +184,11 @@ const char *control_socket_detect_supervisor(void)
     if (invocation && invocation[0]) return "systemd";
 #if __APPLE__
     const char *xpc = getenv("XPC_SERVICE_NAME");
-    if ((xpc && strncmp(xpc, "ai.hermes", 9) == 0) ||
+    if ((xpc && strncmp(xpc, "ai.slermes", 9) == 0) ||
         getenv("LAUNCHD_SOCKET"))
         return "launchd";
 #endif
-    const char *desktop = getenv("HERMES_DESKTOP_MANAGED");
+    const char *desktop = getenv("SLERMES_DESKTOP_MANAGED");
     if (desktop && desktop[0]) return "desktop";
     /* "--external-supervisor" in sys.argv */
     for (int i = 0; i < g_argc_shared; i++) {
@@ -227,9 +227,9 @@ json_t *control_socket_build_identify_payload(void)
     if (start_ticks > 0)
         json_set(payload, "start_time", json_number((double)start_ticks));
     char home[1024];
-    extern void hermes_get_home(char *, size_t);
-    hermes_get_home(home, sizeof(home));
-    json_set(payload, "hermes_home", json_string(home));
+    extern void slermes_get_home(char *, size_t);
+    slermes_get_home(home, sizeof(home));
+    json_set(payload, "slermes_home", json_string(home));
     char *label = profile_label_for_home(home, NULL);
     if (label) {
         json_set(payload, "profile", json_string(label));
@@ -266,8 +266,8 @@ json_t *control_socket_build_status_payload(void)
 {
     json_t *payload = NULL;
     char home[1024];
-    extern void hermes_get_home(char *, size_t);
-    hermes_get_home(home, sizeof(home));
+    extern void slermes_get_home(char *, size_t);
+    slermes_get_home(home, sizeof(home));
     char *status_path = cs_fmt("%s/gateway_state.json", home);
     if (status_path) {
         char *raw = gwstatus_read_runtime_status(status_path);

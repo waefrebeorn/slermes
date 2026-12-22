@@ -52,7 +52,7 @@ char *cut_dispatch(const char *args_json) {
 
 /* PoP: cut_cua_permission_mode @ tools/computer_use/tool.py:_cua_permission_mode */
 const char *cut_cua_permission_mode(const char *arg) {
-    /* Python: map Hermes approval bypass onto Cua's immutable mode.
+    /* Python: map Slermes approval bypass onto Cua's immutable mode.
      * Fails closed. Arg = "bypass_active" (1/0). */
     if (!arg || !*arg) return "standard";
     int bypass = arg[0] == '1';

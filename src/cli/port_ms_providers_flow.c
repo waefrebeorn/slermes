@@ -1,11 +1,11 @@
-/* port_ms_providers_flow.c — hermes_cli/model_switch_providers.py FLOW.
+/* port_ms_providers_flow.c — slermes_cli/model_switch_providers.py FLOW.
  *
  * Decision-sequence port: credential discovery ladders, curated/live model-id
  * resolution ordering, the Nous free-tier / policy / usage branches, custom
  * endpoint probe/cache decisions and the row finalization post-passes. All
  * config/credential/network I/O rides the injected universal seam (msp_call);
  * the harness scripts results and records the ordered trace the oracle diffs
- * against LIVE hermes_cli/model_switch_providers.py under the same scripts.
+ * against LIVE slermes_cli/model_switch_providers.py under the same scripts.
  *
  * Representation contract: see include/port_ms_providers_flow.h.
  * libjson-only (default oracle deps suffice).
@@ -335,11 +335,11 @@ static char *msp_read_env(msp_ctx *ctx, const char *name) {
 static const char *const MSP_UNCAPPED[] = {"opencode-zen", "opencode-go", "nous", "openrouter"};
 #define MSP_UNCAPPED_N (sizeof(MSP_UNCAPPED) / sizeof(MSP_UNCAPPED[0]))
 
-/* hermes_cli.anon_auth FREE_TIER_LABEL / GUEST_MODEL (live Assigns). */
+/* slermes_cli.anon_auth FREE_TIER_LABEL / GUEST_MODEL (live Assigns). */
 #define MSP_FREE_TIER_LABEL "Nous \xc2\xb7 free tier"
 #define MSP_GUEST_MODEL "nous/welcome"
 
-/* hermes_cli.config_providers ENDPOINT_ADDRESS_FIELDS (live Assign). */
+/* slermes_cli.config_providers ENDPOINT_ADDRESS_FIELDS (live Assign). */
 static const char *const MSP_ENDPOINT_ADDRESS_FIELDS[] = {"base_url", "url", "api", "baseUrl"};
 #define MSP_ENDPOINT_ADDRESS_FIELDS_N \
     (sizeof(MSP_ENDPOINT_ADDRESS_FIELDS) / sizeof(MSP_ENDPOINT_ADDRESS_FIELDS[0]))
@@ -385,7 +385,7 @@ static json_t *msp_fallback_keys(const char *slug, const json_t *fallback_keys) 
 
 /* ── ported flows/leaves ─────────────────────────────────────────────────── */
 
-/* PoP: msp_discovered_catalog_stale @ hermes_cli/model_switch_providers.py:_discovered_catalog_stale */
+/* PoP: msp_discovered_catalog_stale @ slermes_cli/model_switch_providers.py:_discovered_catalog_stale */
 json_t *msp_discovered_catalog_stale(msp_ctx *ctx, const json_t *entry, const json_t *model_ids) {
     (void)ctx;
     const json_t *existing = msp_is_obj(entry) ? json_obj_get(entry, "models") : NULL;
@@ -404,7 +404,7 @@ json_t *msp_discovered_catalog_stale(msp_ctx *ctx, const json_t *entry, const js
     return json_bool(true);
 }
 
-/* PoP: msp_any_env @ hermes_cli/model_switch_providers.py:_any_env */
+/* PoP: msp_any_env @ slermes_cli/model_switch_providers.py:_any_env */
 json_t *msp_any_env(msp_ctx *ctx, const json_t *env_vars) {
     if (!msp_is_arr(env_vars)) return json_bool(false);
     for (size_t i = 0; i < env_vars->c.count; i++) {
@@ -419,7 +419,7 @@ json_t *msp_any_env(msp_ctx *ctx, const json_t *env_vars) {
     return json_bool(false);
 }
 
-/* PoP: msp_skip @ hermes_cli/model_switch_providers.py:_skip */
+/* PoP: msp_skip @ slermes_cli/model_switch_providers.py:_skip */
 json_t *msp_skip(msp_ctx *ctx, const json_t *seen, const json_t *excluded, const json_t *keys) {
     (void)ctx;
     if (!msp_is_arr(keys)) return json_bool(false);
@@ -439,7 +439,7 @@ json_t *msp_skip(msp_ctx *ctx, const json_t *seen, const json_t *excluded, const
     return json_bool(false);
 }
 
-/* PoP: msp_auth_store_has_provider @ hermes_cli/model_switch_providers.py:_auth_store_has_provider */
+/* PoP: msp_auth_store_has_provider @ slermes_cli/model_switch_providers.py:_auth_store_has_provider */
 json_t *msp_auth_store_has_provider(msp_ctx *ctx, const json_t *keys) {
     json_t *store = msp_call(ctx, "load_auth_store", NULL);
     int t = msp_exc_tri(ctx);
@@ -464,20 +464,20 @@ json_t *msp_auth_store_has_provider(msp_ctx *ctx, const json_t *keys) {
     return json_bool(result);
 }
 
-/* PoP: msp_raw_pool_usable @ hermes_cli/model_switch_providers.py:_raw_pool_usable */
-json_t *msp_raw_pool_usable(msp_ctx *ctx, const char *hermes_id, bool for_picker) {
+/* PoP: msp_raw_pool_usable @ slermes_cli/model_switch_providers.py:_raw_pool_usable */
+json_t *msp_raw_pool_usable(msp_ctx *ctx, const char *slermes_id, bool for_picker) {
     json_t *store = msp_call(ctx, "load_auth_store", NULL);
     int t = msp_exc_tri(ctx);
     if (t == 2) { json_free(store); return NULL; }
     if (t == 1) { json_free(store); return json_bool(false); }
-    /* if store and store.get("credential_pool", {}).get(hermes_id): */
+    /* if store and store.get("credential_pool", {}).get(slermes_id): */
     if (msp_truthy(store)) {
         const json_t *cp = json_obj_get(store, "credential_pool");
         if (!msp_is_none(cp)) {
-            const json_t *entry = json_obj_get(cp, hermes_id ? hermes_id : "");
+            const json_t *entry = json_obj_get(cp, slermes_id ? slermes_id : "");
             if (msp_truthy(entry)) {
                 json_t *args = json_object();
-                msp_arg_str(args, "provider", hermes_id);
+                msp_arg_str(args, "provider", slermes_id);
                 msp_arg_bool(args, "raw_pool_present", true);
                 msp_arg_bool(args, "for_picker", for_picker);
                 json_t *r = msp_call(ctx, "credential_pool_is_usable", args);
@@ -493,7 +493,7 @@ json_t *msp_raw_pool_usable(msp_ctx *ctx, const char *hermes_id, bool for_picker
     return json_bool(false);
 }
 
-/* PoP: msp_pool_usable @ hermes_cli/model_switch_providers.py:_pool_usable */
+/* PoP: msp_pool_usable @ slermes_cli/model_switch_providers.py:_pool_usable */
 json_t *msp_pool_usable(msp_ctx *ctx, const char *slug, bool for_picker) {
     json_t *args = json_object();
     msp_arg_str(args, "provider", slug);
@@ -505,7 +505,7 @@ json_t *msp_pool_usable(msp_ctx *ctx, const char *slug, bool for_picker) {
     return r; /* live returns the seam value directly (NULL == None) */
 }
 
-/* PoP: msp_azure_entra_configured @ hermes_cli/model_switch_providers.py:_azure_entra_configured */
+/* PoP: msp_azure_entra_configured @ slermes_cli/model_switch_providers.py:_azure_entra_configured */
 json_t *msp_azure_entra_configured(msp_ctx *ctx) {
     json_t *cfg = msp_call(ctx, "get_model_config_dict", NULL);
     if (msp_exc_pending(ctx)) { json_free(cfg); return NULL; } /* no try: propagates */
@@ -534,8 +534,8 @@ json_t *msp_azure_entra_configured(msp_ctx *ctx) {
     return json_bool(hit);
 }
 
-/* PoP: msp_overlay_has_env_creds @ hermes_cli/model_switch_providers.py:_overlay_has_env_creds */
-json_t *msp_overlay_has_env_creds(msp_ctx *ctx, const char *pid, const char *hermes_slug,
+/* PoP: msp_overlay_has_env_creds @ slermes_cli/model_switch_providers.py:_overlay_has_env_creds */
+json_t *msp_overlay_has_env_creds(msp_ctx *ctx, const char *pid, const char *slermes_slug,
                                   const json_t *overlay) {
     const char *auth_type = msp_jstr(msp_is_obj(overlay) ? json_obj_get(overlay, "auth_type") : NULL);
     const json_t *extra = msp_is_obj(overlay) ? json_obj_get(overlay, "extra_env_vars") : NULL;
@@ -553,7 +553,7 @@ json_t *msp_overlay_has_env_creds(msp_ctx *ctx, const char *pid, const char *her
         json_free(r);
     }
     if (!has_creds && msp_str_eq(auth_type, "api_key")) {
-        const char *keys[2] = {pid, hermes_slug};
+        const char *keys[2] = {pid, slermes_slug};
         for (int i = 0; i < 2; i++) {
             const json_t *pcfg = msp_registry_get(ctx, keys[i] ? keys[i] : "");
             const json_t *vars = msp_is_obj(pcfg) ? json_obj_get(pcfg, "api_key_env_vars") : NULL;
@@ -566,7 +566,7 @@ json_t *msp_overlay_has_env_creds(msp_ctx *ctx, const char *pid, const char *her
             }
         }
     }
-    if (!has_creds && msp_str_eq(hermes_slug, "azure-foundry")) {
+    if (!has_creds && msp_str_eq(slermes_slug, "azure-foundry")) {
         json_t *r = msp_azure_entra_configured(ctx);
         if (msp_exc_pending(ctx)) { json_free(r); return NULL; }
         has_creds = msp_truthy(r);
@@ -586,7 +586,7 @@ static int msp_aws_set(msp_ctx *ctx, const char *name) {
     return hit ? 1 : 0;
 }
 
-/* PoP: msp_has_fast_aws_sdk_signal @ hermes_cli/model_switch_providers.py:_has_fast_aws_sdk_signal */
+/* PoP: msp_has_fast_aws_sdk_signal @ slermes_cli/model_switch_providers.py:_has_fast_aws_sdk_signal */
 json_t *msp_has_fast_aws_sdk_signal(msp_ctx *ctx) {
     int a = msp_aws_set(ctx, "AWS_BEARER_TOKEN_BEDROCK");
     if (a < 0) return NULL;
@@ -610,7 +610,7 @@ json_t *msp_has_fast_aws_sdk_signal(msp_ctx *ctx) {
     return json_bool(false);
 }
 
-/* PoP: msp_has_aws_sdk_creds_for_listing @ hermes_cli/model_switch_providers.py:_has_aws_sdk_creds_for_listing */
+/* PoP: msp_has_aws_sdk_creds_for_listing @ slermes_cli/model_switch_providers.py:_has_aws_sdk_creds_for_listing */
 json_t *msp_has_aws_sdk_creds_for_listing(msp_ctx *ctx, const char *slug, const char *current_provider) {
     json_t *fast = msp_has_fast_aws_sdk_signal(ctx);
     if (msp_exc_pending(ctx)) { json_free(fast); return NULL; }
@@ -631,7 +631,7 @@ json_t *msp_has_aws_sdk_creds_for_listing(msp_ctx *ctx, const char *slug, const 
     return json_bool(result);
 }
 
-/* PoP: msp_live_or_curated_ids @ hermes_cli/model_switch_providers.py:_live_or_curated_ids */
+/* PoP: msp_live_or_curated_ids @ slermes_cli/model_switch_providers.py:_live_or_curated_ids */
 json_t *msp_live_or_curated_ids(msp_ctx *ctx, const char *slug, const json_t *curated,
                                 const json_t *fallback_keys, bool merge_models_dev, bool non_blocking) {
     json_t *args = json_object();
@@ -660,7 +660,7 @@ json_t *msp_live_or_curated_ids(msp_ctx *ctx, const char *slug, const json_t *cu
     return out;
 }
 
-/* PoP: msp_aws_live_or_curated_ids @ hermes_cli/model_switch_providers.py:_aws_live_or_curated_ids */
+/* PoP: msp_aws_live_or_curated_ids @ slermes_cli/model_switch_providers.py:_aws_live_or_curated_ids */
 json_t *msp_aws_live_or_curated_ids(msp_ctx *ctx, const char *slug, const json_t *curated,
                                     const json_t *fallback_keys, bool non_blocking) {
     json_t *r = msp_live_or_curated_ids(ctx, slug, curated, fallback_keys, false, non_blocking);
@@ -680,7 +680,7 @@ json_t *msp_aws_live_or_curated_ids(msp_ctx *ctx, const char *slug, const json_t
     return json_array();
 }
 
-/* PoP: msp_nous_picker_model_ids @ hermes_cli/model_switch_providers.py:_nous_picker_model_ids */
+/* PoP: msp_nous_picker_model_ids @ slermes_cli/model_switch_providers.py:_nous_picker_model_ids */
 json_t *msp_nous_picker_model_ids(msp_ctx *ctx, const json_t *curated, bool force_fresh_nous_tier) {
     const json_t *nous = msp_is_obj(curated) ? json_obj_get(curated, "nous") : NULL;
     json_t *model_ids = nous ? json_copy(nous) : json_array();
@@ -791,7 +791,7 @@ json_t *msp_nous_picker_model_ids(msp_ctx *ctx, const json_t *curated, bool forc
     return model_ids;
 }
 
-/* PoP: msp_free_tier_nous_row @ hermes_cli/model_switch_providers.py:_free_tier_nous_row */
+/* PoP: msp_free_tier_nous_row @ slermes_cli/model_switch_providers.py:_free_tier_nous_row */
 json_t *msp_free_tier_nous_row(msp_ctx *ctx, const json_t *row) {
     json_t *g = msp_call(ctx, "has_guest", NULL);
     if (msp_exc_pending(ctx)) { json_free(g); return NULL; }
@@ -818,7 +818,7 @@ json_t *msp_free_tier_nous_row(msp_ctx *ctx, const json_t *row) {
     return out;
 }
 
-/* PoP: msp_cap_models @ hermes_cli/model_switch_providers.py:_cap_models */
+/* PoP: msp_cap_models @ slermes_cli/model_switch_providers.py:_cap_models */
 json_t *msp_cap_models(msp_ctx *ctx, const json_t *model_ids, const json_t *max_models, const char *slug) {
     (void)ctx;
     if (msp_is_none(max_models)) return json_copy(model_ids);
@@ -858,7 +858,7 @@ static json_t *msp_tuple2(json_t *models, bool native_empty) {
     return t;
 }
 
-/* PoP: msp_discover_endpoint_models @ hermes_cli/model_switch_providers.py:_discover_endpoint_models */
+/* PoP: msp_discover_endpoint_models @ slermes_cli/model_switch_providers.py:_discover_endpoint_models */
 json_t *msp_discover_endpoint_models(msp_ctx *ctx, const json_t *api_key, const char *api_url,
                                      const char *native_catalog_provider, bool has_explicit_models,
                                      const json_t *headers, const json_t *api_mode, bool probe_live,
@@ -925,7 +925,7 @@ json_t *msp_discover_endpoint_models(msp_ctx *ctx, const json_t *api_key, const 
     return msp_tuple2(NULL, false);
 }
 
-/* PoP: msp_finalize_picker_rows @ hermes_cli/model_switch_providers.py:_finalize_picker_rows */
+/* PoP: msp_finalize_picker_rows @ slermes_cli/model_switch_providers.py:_finalize_picker_rows */
 json_t *msp_finalize_picker_rows(msp_ctx *ctx, json_t *results, const json_t *user_providers,
                                  const char *current_model) {
     size_t count = msp_is_arr(results) ? results->c.count : 0;
@@ -1064,7 +1064,7 @@ json_t *msp_finalize_picker_rows(msp_ctx *ctx, json_t *results, const json_t *us
     return out;
 }
 
-/* PoP: msp_saved_entry_on_other_origin @ hermes_cli/model_switch_providers.py:_saved_entry_on_other_origin */
+/* PoP: msp_saved_entry_on_other_origin @ slermes_cli/model_switch_providers.py:_saved_entry_on_other_origin */
 json_t *msp_saved_entry_on_other_origin(msp_ctx *ctx, const char *name, const char *base_url) {
     json_t *cfg = msp_call(ctx, "load_config", NULL);
     if (msp_exc_pending(ctx)) { json_free(cfg); return NULL; } /* no try: propagates */

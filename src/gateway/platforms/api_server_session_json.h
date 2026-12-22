@@ -10,8 +10,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "hermes_json.h"          /* json_t */
-#include "hermes_core_types.h"   /* db_t */
+#include "slermes_json.h"          /* json_t */
+#include "slermes_core_types.h"   /* db_t */
 
 
 json_t * message_to_json(const char *msg_json);

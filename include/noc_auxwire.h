@@ -4,7 +4,7 @@
  * Public C API for the port of agent/auxiliary_wire.py (gate auxwire).
  * All exported symbols are module-prefixed to avoid collisions.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Faithful port of relay_chat_metadata: {**metadata, "api_mode": "chat_completions"}.
  * Returns a json object (caller frees). */

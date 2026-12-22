@@ -8,7 +8,7 @@
  * return flags[0] or flags[1];
  * The contextvar snapshot is a Python-side side effect; the decision is this OR.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: memory_tool_available @ tools/memory_tool.py:check_memory_requirements */
 int memory_tool_available(int memory_enabled, int user_profile_enabled) {

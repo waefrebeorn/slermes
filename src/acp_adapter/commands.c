@@ -1,5 +1,5 @@
 /*
- * commands.c -- faithful C11 port of upstream Hermes acp_adapter/commands.py.
+ * commands.c -- faithful C11 port of upstream Slermes acp_adapter/commands.py.
  *
  * PoP: w7_commands_7ff5d7_commands_table  @ acp_adapter/commands.py:SlashCommandsMixin._COMMANDS
  * PoP: w7_commands_7ff5d7_mid_turn_blocked @ acp_adapter/commands.py:_MID_TURN_BLOCKED_COMMANDS

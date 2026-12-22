@@ -1,5 +1,5 @@
 /*
- * warning_notifications.c — real C11 port of upstream Hermes
+ * warning_notifications.c — real C11 port of upstream Slermes
  * gateway/warning_notifications.py.
  *
  * PoP: w17_warningnot_af9536_is_warning_status             @ gateway/warning_notifications.py:is_warning_status

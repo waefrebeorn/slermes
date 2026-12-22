@@ -1,13 +1,13 @@
 #ifndef NOC_W21_SHAREDMETR_B6C0A5_H
 #define NOC_W21_SHAREDMETR_B6C0A5_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/observability/shared_metrics_drift.py (gate w21_sharedmetr_b6c0a5).
+/* Port of slermes_cli/observability/shared_metrics_drift.py (gate w21_sharedmetr_b6c0a5).
  *
  * Packaging re-checks every pending shared-metrics row against the current
  * contract: a shape that matches neither the current nor a legacy field set is
@@ -17,12 +17,12 @@ extern "C" {
  * plugin-catalog-backed enums supplied by the caller.
  */
 
-/* PoP: w21_sharedmetr_b6c0a5_shape_known @ hermes_cli/observability/shared_metrics_drift.py:counter_dimensions_shape_is_known
+/* PoP: w21_sharedmetr_b6c0a5_shape_known @ slermes_cli/observability/shared_metrics_drift.py:counter_dimensions_shape_is_known
  * `frozenset(dimensions) == _METRIC_FIELDS.get(metric_name)` or a member of
  * `_LEGACY_METRIC_FIELDS.get(metric_name, ())`. An unknown metric is false. */
 json_t *w21_sharedmetr_b6c0a5_shape_known(const json_t *metric_name, const json_t *dimensions);
 
-/* PoP: w21_sharedmetr_b6c0a5_conform @ hermes_cli/observability/shared_metrics_drift.py:conform_counter_dimensions
+/* PoP: w21_sharedmetr_b6c0a5_conform @ slermes_cli/observability/shared_metrics_drift.py:conform_counter_dimensions
  * The re-bucketing pass:
  *   {"status":"ok","value":{...}}   every value in contract (or re-bucketed)
  *   {"status":"ok","value":null}    not safely re-bucketable (== Python None)
@@ -34,7 +34,7 @@ json_t *w21_sharedmetr_b6c0a5_shape_known(const json_t *metric_name, const json_
 json_t *w21_sharedmetr_b6c0a5_conform(const json_t *metric_name, const json_t *dimensions,
                                       const json_t *catalog);
 
-/* PoP: w21_sharedmetr_b6c0a5_metric_identifier @ hermes_cli/observability/shared_metrics_contract.py:_metric_identifier
+/* PoP: w21_sharedmetr_b6c0a5_metric_identifier @ slermes_cli/observability/shared_metrics_contract.py:_metric_identifier
  * `_metric_identifier(value, max_length=...)`: strip + lower, then the closed
  * character set and length rules. NULL when Python would say "unknown"
  * (non-str, empty, too long, bad leading char, character outside the set).

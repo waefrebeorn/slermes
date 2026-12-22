@@ -1,5 +1,5 @@
 /*
- * hosted_room_replicas.c - real C11 port of upstream Hermes
+ * hosted_room_replicas.c - real C11 port of upstream Slermes
  *   persistence/sqlite/gateway/hosted_room_replicas.py decision logic.
  * The replica verbs' bodies run against a sqlite3 connection in Python; here each body's
  * decisions (epoch regression, sequence gap, byte budget, row values, control-event

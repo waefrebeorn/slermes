@@ -1,6 +1,6 @@
 /*
  * session_group_controls.c -- real C11 port of the pure tables, validators and
- * payload/decision shapers of upstream Hermes
+ * payload/decision shapers of upstream Slermes
  *   gateway/session_group_controls.py.
  *
  * PoP: w18_sessiongro_0639e1_capability_for_method @ gateway/session_group_controls.py:GROUP_METHODS
@@ -19,7 +19,7 @@
  * connection, an open store handle, a running hosted-room service or the
  * filesystem inode clock, so those stay upstream.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w18_sessiongro_0639e1.h"
 

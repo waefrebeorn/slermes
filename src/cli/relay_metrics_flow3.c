@@ -1,5 +1,5 @@
 /* relay_metrics_flow3.c — FLOW port of the FIFTH-wave remainder of
- * hermes_cli/observability/relay_shared_metrics.py (the relay-metrics module;
+ * slermes_cli/observability/relay_shared_metrics.py (the relay-metrics module;
  * the task brief named "relay_metrics.py", which does not exist in the quarry —
  * per the skill's defining-module rule every PoP below names the REAL defining
  * module). The claimed siblings live in relay_shared_metrics.c / _flow.c /
@@ -43,7 +43,7 @@
 #include <string.h>
 #include <math.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct {
     json_t *(*call)(void *ctx, const char *name, const json_t *args);
@@ -250,7 +250,7 @@ static json_t *rm3_callable(rm3_io_t *io, const json_t *cb,
 
 /* ---------------- PORTED FUNCTIONS (static rm3_*) ---------------- */
 
-/* PoP: rm3_text @ hermes_cli/observability/relay_shared_metrics.py:_text */
+/* PoP: rm3_text @ slermes_cli/observability/relay_shared_metrics.py:_text */
 static json_t *rm3_text(rm3_io_t *io, const json_t *in, json_t *st)
 {
     (void)io; (void)st;
@@ -260,7 +260,7 @@ static json_t *rm3_text(rm3_io_t *io, const json_t *in, json_t *st)
     return json_string(b);
 }
 
-/* PoP: rm3_retry_ordinal @ hermes_cli/observability/relay_shared_metrics.py:_retry_ordinal */
+/* PoP: rm3_retry_ordinal @ slermes_cli/observability/relay_shared_metrics.py:_retry_ordinal */
 static json_t *rm3_retry_ordinal(rm3_io_t *io, const json_t *in, json_t *st)
 {
     (void)io; (void)st;
@@ -271,7 +271,7 @@ static json_t *rm3_retry_ordinal(rm3_io_t *io, const json_t *in, json_t *st)
     return rm3_int(0);
 }
 
-/* PoP: rm3_session_pair @ hermes_cli/observability/relay_shared_metrics.py:_session_pair */
+/* PoP: rm3_session_pair @ slermes_cli/observability/relay_shared_metrics.py:_session_pair */
 static json_t *rm3_session_pair(rm3_io_t *io, const json_t *in, json_t *st)
 {
     (void)io; (void)st;
@@ -289,7 +289,7 @@ static json_t *rm3_session_pair(rm3_io_t *io, const json_t *in, json_t *st)
     return json_null();
 }
 
-/* PoP: rm3_identities_compatible @ hermes_cli/observability/relay_shared_metrics.py:_identities_compatible */
+/* PoP: rm3_identities_compatible @ slermes_cli/observability/relay_shared_metrics.py:_identities_compatible */
 static json_t *rm3_identities_compatible(rm3_io_t *io, const json_t *in, json_t *st)
 {
     (void)io; (void)st;
@@ -306,7 +306,7 @@ static json_t *rm3_identities_compatible(rm3_io_t *io, const json_t *in, json_t 
     return json_bool(1);
 }
 
-/* PoP: rm3_event_matches_task_turn @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._event_matches_task_turn */
+/* PoP: rm3_event_matches_task_turn @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._event_matches_task_turn */
 static json_t *rm3_event_matches_task_turn(rm3_io_t *io, const json_t *in, json_t *st)
 {
     (void)io; (void)st;
@@ -321,7 +321,7 @@ static json_t *rm3_event_matches_task_turn(rm3_io_t *io, const json_t *in, json_
     return json_bool(1);
 }
 
-/* PoP: rm3_existing_model_call_key @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._existing_model_call_key */
+/* PoP: rm3_existing_model_call_key @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._existing_model_call_key */
 static json_t *rm3_existing_model_call_key(rm3_io_t *io, const json_t *in, json_t *st)
 {
     (void)io; (void)st;
@@ -363,7 +363,7 @@ static json_t *rm3_existing_model_call_key(rm3_io_t *io, const json_t *in, json_
     return json_null();
 }
 
-/* PoP: rm3_guarded @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._guarded */
+/* PoP: rm3_guarded @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._guarded */
 static json_t *rm3_guarded(rm3_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
@@ -389,18 +389,18 @@ static json_t *rm3_guarded(rm3_io_t *io, const json_t *in, json_t *st)
     return ret;
 }
 
-/* PoP: rm3_safe @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._safe */
+/* PoP: rm3_safe @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._safe */
 static json_t *rm3_safe(rm3_io_t *io, const json_t *in, json_t *st)
 {
     (void)st;
     json_t *d = json_copy((json_t *)in);
-    json_set(d, "message", json_string("Hermes shared metrics operation failed"));
+    json_set(d, "message", json_string("Slermes shared metrics operation failed"));
     json_t *r = rm3_guarded(io, d, st);
     json_free(d);
     return r;
 }
 
-/* PoP: rm3_export @ hermes_cli/observability/relay_shared_metrics.py:_Runtime._export */
+/* PoP: rm3_export @ slermes_cli/observability/relay_shared_metrics.py:_Runtime._export */
 static json_t *rm3_export(rm3_io_t *io, const json_t *in, json_t *st)
 {
     (void)in;

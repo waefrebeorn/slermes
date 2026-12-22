@@ -162,7 +162,7 @@ void scheduler_free_string_list(char **list, size_t n);
  * ================================================================ */
 
 /* Cron pre-run script timeout: patched module value -> env
- * HERMES_CRON_SCRIPT_TIMEOUT -> config cron.script_timeout_seconds ->
+ * SLERMES_CRON_SCRIPT_TIMEOUT -> config cron.script_timeout_seconds ->
  * default 3600. */
 int scheduler_get_script_timeout(void);
 void scheduler_set_script_timeout_override(int seconds); /* tests */
@@ -171,14 +171,14 @@ void scheduler_set_script_timeout_override(int seconds); /* tests */
  * Returns empty object on read failure (caller json_free). */
 json_t *scheduler_read_pyvenv_cfg(const char *venv_dir);
 
-/* Filter Hermes-managed secrets from a subprocess environment. Input is
+/* Filter Slermes-managed secrets from a subprocess environment. Input is
  * a NULL-terminated "KEY=VALUE" vector (pass environ); returns a fresh
  * malloc'd NULL-terminated vector (caller frees deep). Port of
  * tools/environments/local.py:_sanitize_subprocess_env static core. */
 char **scheduler_sanitize_subprocess_env(char *const *base_env);
 
 /* Execute a cron job's data-collection script. Scripts must live under
- * HERMES_HOME/scripts (traversal/symlink guarded). .sh/.bash run via
+ * SLERMES_HOME/scripts (traversal/symlink guarded). .sh/.bash run via
  * bash, everything else via python3. Output is secret-redacted. Returns
  * success flag; *output_out gets malloc'd stdout or error message. */
 bool scheduler_run_job_script(const char *script_path, const char *workdir,

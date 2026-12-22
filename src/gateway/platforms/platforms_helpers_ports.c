@@ -53,9 +53,9 @@ int phl_flush(const char *key) {
 /* PoP: phl_state_path @ gateway/platforms/helpers.py:_state_path */
 char *phl_state_path(const char *service_name) {
     /* Python: <home>/<service>.json state. */
-    const char *h = getenv("HERMES_HOME");
+    const char *h = getenv("SLERMES_HOME");
     char *out = NULL;
     if (h && *h) asprintf(&out, "%s/%s.json", h, service_name ? service_name : "state");
-    else asprintf(&out, "%s/.hermes/%s.json", getenv("HOME") ? getenv("HOME") : ".", service_name ? service_name : "state");
+    else asprintf(&out, "%s/.slermes/%s.json", getenv("HOME") ? getenv("HOME") : ".", service_name ? service_name : "state");
     return out;
 }

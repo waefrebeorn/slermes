@@ -7,7 +7,7 @@
  * Deterministic source-routing logic of the hub search: provider-filter normalization,
  * active-source selection (index skip / official injection) and index-miss fallback.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -67,7 +67,7 @@ json_t *skillsearch_select_active(const json_t *sources, const char *source_filt
         for (size_t i = 0; i < json_len(sources); i++) {
             json_t *s = json_get(sources, i);
             const char *sid = json_get_str(s, "id", "");
-            if (!strcmp(sid, "hermes-index") && json_get_bool(s, "available", false)) { index_available = 1; break; }
+            if (!strcmp(sid, "slermes-index") && json_get_bool(s, "available", false)) { index_available = 1; break; }
         }
     }
     for (size_t i = 0; i < json_len(sources); i++) {
@@ -90,10 +90,10 @@ json_t *skillsearch_index_miss_fallback(const json_t *all_ids, const json_t *act
     int has_index = 0;
     for (size_t i = 0; i < json_len(active_ids); i++) {
         json_t *v = json_get(active_ids, i);
-        if (v && v->type == JSON_STRING && !strcmp(v->str_val, "hermes-index")) { has_index = 1; break; }
+        if (v && v->type == JSON_STRING && !strcmp(v->str_val, "slermes-index")) { has_index = 1; break; }
     }
     if (!has_index) return out;
-    json_t *cnt = source_counts ? json_obj_get(source_counts, "hermes-index") : NULL;
+    json_t *cnt = source_counts ? json_obj_get(source_counts, "slermes-index") : NULL;
     if (!cnt || cnt->type != JSON_NUMBER || cnt->num_val != 0.0) return out;
     if (!all_ids || all_ids->type != JSON_ARRAY) return out;
     for (size_t i = 0; i < json_len(all_ids); i++) {

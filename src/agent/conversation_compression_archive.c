@@ -1,5 +1,5 @@
 /*
- * conversation_compression_archive.c — C home for upstream Hermes agent/conversation_compression_archive.py.
+ * conversation_compression_archive.c — C home for upstream Slermes agent/conversation_compression_archive.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: agent_conversation_compression_archive_pending @ agent/conversation_compression_archive.py:<module>

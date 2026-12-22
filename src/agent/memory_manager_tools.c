@@ -1,6 +1,6 @@
 /*
  * memory_manager_tools.c — real C11 port of the pure tool-schema helpers of
- * upstream Hermes agent/memory_manager_tools.py (gate w13_memorymana_3efc6f).
+ * upstream Slermes agent/memory_manager_tools.py (gate w13_memorymana_3efc6f).
  *
  * PoP: w13_memorymana_3efc6f_normalize_tool_schema @ agent/memory_manager_tools.py:normalize_tool_schema
  * PoP: w13_memorymana_3efc6f_memory_provider_tools_enabled @ agent/memory_manager_tools.py:memory_provider_tools_enabled

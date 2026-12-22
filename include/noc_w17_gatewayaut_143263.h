@@ -1,9 +1,9 @@
 #ifndef NOC_W17_GATEWAYAUT_143263_H
 #define NOC_W17_GATEWAYAUT_143263_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* Faithful C11 port of hermes_cli/gateway_automation.py (gate w17_gatewayaut_143263). */
+/* Faithful C11 port of slermes_cli/gateway_automation.py (gate w17_gatewayaut_143263). */
 json_t *w17_gatewayaut_143263_decode(const json_t *value);
 /* gateway_connection(cli) decision: is the session store the gateway's AND is
  * the gateway session open? connection == NULL models store.connection is None. */

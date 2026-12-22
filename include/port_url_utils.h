@@ -1,7 +1,7 @@
 #ifndef PORT_URL_UTILS_H
 #define PORT_URL_UTILS_H
 
-/* Pure helpers from hermes_cli/url_utils.py. */
+/* Pure helpers from slermes_cli/url_utils.py. */
 
 /* format_url_host: return host in HTTP URL-authority form. IPv6 literals get
  * brackets (and '%' is escaped as '%25'); an already-bracketed literal keeps

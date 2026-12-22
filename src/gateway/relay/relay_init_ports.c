@@ -11,8 +11,8 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <unistd.h>
-#include "hermes_http.h"
-#include "hermes_json.h"
+#include "slermes_http.h"
+#include "slermes_json.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -111,7 +111,7 @@ char *rly_relay_instance_id(void) {
     /* Python: stable per-instance id; derives from hostname. */
     const char *v = getenv("GATEWAY_RELAY_INSTANCE_ID");
     if (v && *v) return strdup(v);
-    char host[256] = "hermes";
+    char host[256] = "slermes";
     gethostname(host, sizeof(host));
     char *out = NULL;
     asprintf(&out, "%s-%ld", host, (long)getpid());
@@ -270,15 +270,15 @@ char *rly_relay_display_name(void) {
     if (!value || !*value) {
         free(value);
         /* Python: get_active_skin().get_branding("agent_name", "")
-           In C, try the branding hook via hermes_skin_get_branding */
-#ifdef HERMES_SKIN_ENABLED
-        extern const char *hermes_skin_get_branding(const char *key, const char *fallback);
-        const char *branded = hermes_skin_get_branding("agent_name", "");
+           In C, try the branding hook via slermes_skin_get_branding */
+#ifdef SLERMES_SKIN_ENABLED
+        extern const char *slermes_skin_get_branding(const char *key, const char *fallback);
+        const char *branded = slermes_skin_get_branding("agent_name", "");
         if (branded && *branded) {
             value = strdup(branded);
         }
 #else
-        const char *branded = getenv("HERMES_AGENT_BRANDING_NAME");
+        const char *branded = getenv("SLERMES_AGENT_BRANDING_NAME");
         if (branded && *branded) {
             value = strdup(branded);
         }
@@ -298,7 +298,7 @@ char *rly_relay_display_name(void) {
     }
 
     /* Stock brand name — skip (would shadow owner identity in multi-agent scope) */
-    if (value && strcmp(value, "Hermes Agent") == 0) {
+    if (value && strcmp(value, "Slermes Agent") == 0) {
         free(value);
         value = strdup("");
     }

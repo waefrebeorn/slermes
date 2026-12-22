@@ -1,5 +1,5 @@
 /*
- * port_cli_process_dock.c — pure helpers from hermes_cli/cli_process_dock.py.
+ * port_cli_process_dock.c — pure helpers from slermes_cli/cli_process_dock.py.
  *
  * _STATUS_BY_REASON = {"killed":"killed","lost":"lost"} (live 2026-11-18)
  * _GLYPH = {"running":"⚙","done":"✔","failed":"✘","killed":"✘","lost":"?"}

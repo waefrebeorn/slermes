@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 
-/* Port of Python: hermes_cli/input_sanitize.py
+/* Port of Python: slermes_cli/input_sanitize.py
  *
  * Prompt-text scrubbing for terminal / desktop bracketed-paste leaks.
  * All functions return a heap string (caller frees) and never modify the

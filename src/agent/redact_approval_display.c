@@ -1,6 +1,6 @@
 /*
  * redact_approval_display.c — real C11 port of selected behavior of upstream
- * Hermes agent/redact_approval_display.py.
+ * Slermes agent/redact_approval_display.py.
  *
  * PoP: w17_redactappr_569956_sanitize @ agent/redact_approval_display.py:sanitize_command_for_display
  */

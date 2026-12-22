@@ -6,8 +6,8 @@
  * caller must free(). Hex outputs are null-terminated.
  */
 
-#ifndef HERMES_HASH_H
-#define HERMES_HASH_H
+#ifndef SLERMES_HASH_H
+#define SLERMES_HASH_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -71,4 +71,4 @@ unsigned char *hash_hex_to_bytes(const char *hex, size_t *out_len);
 }
 #endif
 
-#endif /* HERMES_HASH_H */
+#endif /* SLERMES_HASH_H */

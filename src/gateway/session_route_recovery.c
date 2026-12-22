@@ -1,10 +1,10 @@
 /*
- * session_route_recovery.c — real C11 port of upstream Hermes
+ * session_route_recovery.c — real C11 port of upstream Slermes
  *   gateway/session_route_recovery.py pure helper(s).
  * PoP: w18_sessionrou_7912bd_messaging_platform @ gateway/session_route_recovery.py:_messaging_platform
  * Fixed Platform enum (no dynamic plugin members), matching the oracle stub.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w18_sessionrou_7912bd.h"
 
 static const char *const PLATFORM_VALUES[] = {

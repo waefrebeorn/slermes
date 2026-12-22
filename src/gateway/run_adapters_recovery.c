@@ -1,5 +1,5 @@
 /*
- * run_adapters_recovery.c — C port of upstream Hermes gateway/run_adapters_recovery.py.
+ * run_adapters_recovery.c — C port of upstream Slermes gateway/run_adapters_recovery.py.
  *
  * PoP: w17_runadapter_1b5147_unavailable_message @ gateway/run_adapters_recovery.py:_adapter_unavailable_message
  * PoP: w17_runadapter_1b5147_is_token_contention @ gateway/run_adapters_recovery.py:is_token_contention
@@ -9,7 +9,7 @@
  * Time is injected from the fixture (time.monotonic is not reproducible).
  */
 #include "noc_w17_runadapter_1b5147.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
@@ -88,7 +88,7 @@ static char *ra_fatal_message(const char *platform_value) {
     char buf[1024];
     snprintf(buf, sizeof(buf),
         "%s bot token is in use elsewhere: another process (another machine or a leftover gateway) "
-        "kept polling it through %d reconnects. Stop that poller, then run 'hermes gateway restart'.",
+        "kept polling it through %d reconnects. Stop that poller, then run 'slermes gateway restart'.",
         platform_value ? platform_value : "", RA_DELAY_COUNT);
     size_t len = strlen(buf);
     char *s = (char *)malloc(len + 1);

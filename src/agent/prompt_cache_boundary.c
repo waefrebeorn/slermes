@@ -128,6 +128,6 @@ void pcache_clear_stable_prefixes(void)
 }
 
 /* PoP: clear_stable_prefixes @ agent/prompt_cache_boundary.py:clear_stable_prefixes */
-void hermes_agent_prompt_cache_boundary_clear_stable_prefixes(void) {
+void slermes_agent_prompt_cache_boundary_clear_stable_prefixes(void) {
     /* Python: with _lock: _prefixes.clear() */
 }

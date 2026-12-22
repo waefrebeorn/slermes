@@ -8,7 +8,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w12_profilesca_d12947_cached_profile_read @ hermes_cli/profiles_cache.py:_cached_profile_read
+/* PoP: w12_profilesca_d12947_cached_profile_read @ slermes_cli/profiles_cache.py:_cached_profile_read
  *
  * Faithful port of the derived-value cache decision.  `signature` is the value
  * signature_of(path) would return (NULL / JSON null == missing file, never
@@ -22,14 +22,14 @@ struct json_t *w12_profilesca_d12947_cached_profile_read(
     const struct json_t *signature, const struct json_t *compute_value,
     long long cache_max, int reset);
 
-/* PoP: w12_profilesca_d12947_yaml_scalar_to_json @ hermes_cli/profiles_cache.py:yaml_scalar_to_json
+/* PoP: w12_profilesca_d12947_yaml_scalar_to_json @ slermes_cli/profiles_cache.py:yaml_scalar_to_json
  * json.dumps `default` hook: isoformat() when callable else str(value).
  * The JSON-representable scalars are covered: string -> itself, number ->
  * str(), bool -> "True"/"False", null -> "None".  Caller supplies the buffer. */
 void w12_profilesca_d12947_yaml_scalar_to_json(const struct json_t *value,
                                                char *out, size_t cap);
 
-/* PoP: w12_profilesca_d12947_json_safe_dumps @ hermes_cli/profiles_cache.py:json_safe_dumps
+/* PoP: w12_profilesca_d12947_json_safe_dumps @ slermes_cli/profiles_cache.py:json_safe_dumps
  * json.dumps(value, default=..., allow_nan=False) formatting (Python default
  * separators ", " / ": "), or "{}" on failure.  The literal string
  * "__W12_NAN__" is an injected seam standing in for a non-finite float (the

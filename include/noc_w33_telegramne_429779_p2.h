@@ -15,7 +15,7 @@
 #define NOC_W33_TELEGRAMNE_429779_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

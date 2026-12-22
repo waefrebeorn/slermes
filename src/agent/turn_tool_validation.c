@@ -1,5 +1,5 @@
 /*
- * turn_tool_validation.c — C home for upstream Hermes agent/turn_tool_validation.py.
+ * turn_tool_validation.c — C home for upstream Slermes agent/turn_tool_validation.py.
  * PoP: w13_turntoolv_de0ba5_preview_name @ agent/turn_tool_validation.py:_preview_name
  * PoP: w13_turntoolv_de0ba5_validate_facts @ agent/turn_tool_validation.py:validate_tool_calls
  *
@@ -8,7 +8,7 @@
  * exit.  Repairs, deferred-call routing, message mutation and hook side
  * effects are dependencies and are stubbed off by the oracle.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,22 +1,22 @@
 /*
- * google_oauth.h — Google OAuth credential management for Hermes C.
+ * google_oauth.h — Google OAuth credential management for Slermes C.
  * Port of Python agent/google_oauth.py.
  *
  * Manages OAuth tokens for Google Gemini API access.
- * Uses ~/.hermes/auth/google_credentials.json for persistent storage.
+ * Uses ~/.slermes/auth/google_credentials.json for persistent storage.
  */
 
-#ifndef HERMES_GOOGLE_OAUTH_H
-#define HERMES_GOOGLE_OAUTH_H
+#ifndef SLERMES_GOOGLE_OAUTH_H
+#define SLERMES_GOOGLE_OAUTH_H
 
 #include <stdbool.h>
 #include <stddef.h>
 
 /* For oauth_token_t */
-#include "hermes_auth.h"
+#include "slermes_auth.h"
 
 /* For json_t */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -44,7 +44,7 @@ void google_oauth_creds_free(google_oauth_creds_t *creds);
 
 /* ─── Credential I/O ──────────────────────────────────────────── */
 
-/* Load Google OAuth credentials from ~/.hermes/auth/.
+/* Load Google OAuth credentials from ~/.slermes/auth/.
  * Port of Python: load_credentials */
 google_oauth_creds_t *google_oauth_load_credentials(void);
 
@@ -71,7 +71,7 @@ bool google_oauth_refresh_token(void);
  * Port of Python: _fetch_user_email */
 char *fetch_user_email(void);
 
-/* Set the hermes home directory (for testing, or override HERMES_HOME). */
+/* Set the slermes home directory (for testing, or override SLERMES_HOME). */
 void google_oauth_set_home(const char *home);
 
 /* Set Google OAuth client_id and client_secret. */
@@ -140,4 +140,4 @@ json_t *google_oauth_post_form(const char *url,
 }
 #endif
 
-#endif /* HERMES_GOOGLE_OAUTH_H */
+#endif /* SLERMES_GOOGLE_OAUTH_H */

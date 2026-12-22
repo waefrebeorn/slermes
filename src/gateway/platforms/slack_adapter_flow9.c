@@ -35,7 +35,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -825,8 +825,8 @@ static json_t *sa9_fatal_missing_env(sa9_ctx_t *ctx, const json_t *args) {
     char key[256]; snprintf(key, sizeof key, "missing_%s", low ? low : "");
     char msg[512];
     snprintf(msg, sizeof msg,
-             "%s not configured. Use `hermes gateway setup` or add it to your active profile's "
-             "~/.hermes/.env file, then restart the gateway.", name);
+             "%s not configured. Use `slermes gateway setup` or add it to your active profile's "
+             "~/.slermes/.env file, then restart the gateway.", name);
     a = sa9_o(); sa9_ss(a, "key", key); sa9_ss(a, "message", msg); sa9_sb(a, "retryable", false);
     free(low);
     return sa9_call(ctx, "set_fatal_error", a);

@@ -1,5 +1,5 @@
-#ifndef HERMES_MEMORY_TOOL_PURE_H
-#define HERMES_MEMORY_TOOL_PURE_H
+#ifndef SLERMES_MEMORY_TOOL_PURE_H
+#define SLERMES_MEMORY_TOOL_PURE_H
 
 #include <stddef.h>
 
@@ -24,4 +24,4 @@ char *memory_tool_pure_store_consolidation_failure(memory_tool_pure_store_t *s, 
 }
 #endif
 
-#endif /* HERMES_MEMORY_TOOL_PURE_H */
+#endif /* SLERMES_MEMORY_TOOL_PURE_H */

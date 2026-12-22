@@ -17,8 +17,8 @@
 #include <fcntl.h>
 #include "json.h"
 #include "yaml.h"
-#include "hermes_agent.h"
-#include "hermes_curator.h"
+#include "slermes_agent.h"
+#include "slermes_curator.h"
 #include "port_utils_ports.h"
 
 static char *lowerdup(const char *s) {
@@ -60,9 +60,9 @@ char *cur_strip_aux_credential(const char *value) {
 }
 
 /* PoP: cur_state_file @ agent/curator.py:_state_file */
-char *cur_state_file(const char *hermes_home) {
+char *cur_state_file(const char *slermes_home) {
     char *out = NULL;
-    asprintf(&out, "%s/skills/.curator_state", hermes_home ? hermes_home : "~/.hermes");
+    asprintf(&out, "%s/skills/.curator_state", slermes_home ? slermes_home : "~/.slermes");
     return out;
 }
 
@@ -73,10 +73,10 @@ char *cur_default_state(void) {
 }
 
 /* PoP: cur_load_state @ agent/curator.py:load_state */
-char *cur_load_state(const char *hermes_home) {
+char *cur_load_state(const char *slermes_home) {
     /* Python: json read or defaults. */
-    if (!hermes_home) return cur_default_state();
-    char *path = cur_state_file(hermes_home);
+    if (!slermes_home) return cur_default_state();
+    char *path = cur_state_file(slermes_home);
     char *out = NULL;
     FILE *f = fopen(path, "r");
     if (f) {
@@ -206,11 +206,11 @@ static void cur_dump_sorted(const json_t *v, cur_sb_t *b, int depth) {
 }
 
 /* PoP: cur_save_state @ agent/curator.py:save_state */
-int cur_save_state(const char *hermes_home, const char *data_json) {
+int cur_save_state(const char *slermes_home, const char *data_json) {
     /* Python: atomic_json_write(path, data, indent=2, sort_keys=True).
      * Writes <home>/skills/.curator_state atomically (tmp + rename). */
-    if (!hermes_home || !data_json) return -1;
-    char *path = cur_state_file(hermes_home);
+    if (!slermes_home || !data_json) return -1;
+    char *path = cur_state_file(slermes_home);
 
     char *perr = NULL;
     json_t *data = json_parse(data_json, &perr);
@@ -223,7 +223,7 @@ int cur_save_state(const char *hermes_home, const char *data_json) {
 
     /* Ensure the skills dir exists. */
     char dir[1024];
-    snprintf(dir, sizeof(dir), "%s/skills", hermes_home);
+    snprintf(dir, sizeof(dir), "%s/skills", slermes_home);
     struct stat st;
     if (stat(dir, &st) != 0) {
         if (mkdir(dir, 0755) != 0) { free(path); free(sb.buf); return -1; }
@@ -245,10 +245,10 @@ int cur_save_state(const char *hermes_home, const char *data_json) {
 }
 
 /* PoP: cur_set_paused @ agent/curator.py:set_paused */
-int cur_set_paused(const char *hermes_home, bool paused) {
+int cur_set_paused(const char *slermes_home, bool paused) {
     /* Python: load_state, set paused flag, save_state. */
-    if (!hermes_home) return -1;
-    char *st = cur_load_state(hermes_home);
+    if (!slermes_home) return -1;
+    char *st = cur_load_state(slermes_home);
     if (!st) return -1;
     /* Parse, set the flag, re-serialize. */
     json_t *doc = json_parse(st, NULL);
@@ -258,7 +258,7 @@ int cur_set_paused(const char *hermes_home, bool paused) {
     char *ser = json_serialize_pretty(doc, 2);
     json_free(doc);
     if (!ser) return -1;
-    int rc = cur_save_state(hermes_home, ser);
+    int rc = cur_save_state(slermes_home, ser);
     free(ser);
     return rc;
 }
@@ -277,9 +277,9 @@ static bool cur_py_truthy(const json_t *v) {
     return false;
 }
 
-bool cur_is_paused(const char *hermes_home) {
+bool cur_is_paused(const char *slermes_home) {
     /* Python: bool(load_state().get("paused")) */
-    char *st = cur_load_state(hermes_home);
+    char *st = cur_load_state(slermes_home);
     if (!st) return false;
     char *err = NULL;
     json_t *root = json_parse(st, &err);
@@ -461,9 +461,9 @@ char *cur_apply_automatic_transitions(void) {
 }
 
 /* PoP: cur_reports_root @ agent/curator.py:_reports_root */
-char *cur_reports_root(const char *hermes_home) {
+char *cur_reports_root(const char *slermes_home) {
     char *out = NULL;
-    asprintf(&out, "%s/logs/curator", hermes_home ? hermes_home : "~/.hermes");
+    asprintf(&out, "%s/logs/curator", slermes_home ? slermes_home : "~/.slermes");
     return out;
 }
 
@@ -668,7 +668,7 @@ json_t *curator_classify_removed_skills_json(const json_t *removed, const json_t
  * reconciler arms in order (declared -> model -> audit -> prune),
  * model block from the fenced ```yaml section parsed via libyaml.
  * Returns the summary string (owned) or NULL on allocation failure.
- * NOTE: the "hermes curator ..." lines are reference output text
+ * NOTE: the "slermes curator ..." lines are reference output text
  * reproduced byte-for-byte for parity. */
 extern json_t *json_parse_yaml_real(const char *input);
 
@@ -1022,10 +1022,10 @@ char *curator_build_rename_summary_json(const json_t *before_names, const json_t
             crs_buf_append(&buf, &blen, &bcap, tmp);
             crs_buf_append(&buf, &blen, &bcap, " more");
         }
-        crs_buf_append(&buf, &blen, &bcap, "\nfull report: hermes curator status");
+        crs_buf_append(&buf, &blen, &bcap, "\nfull report: slermes curator status");
         if (umbrellas.n > 0) {
             if (umbrellas.n > 1) qsort(umbrellas.v, umbrellas.n, sizeof(char *), crs_cmp_strp);
-            crs_buf_append(&buf, &blen, &bcap, "\nkeep an umbrella stable: hermes curator pin ");
+            crs_buf_append(&buf, &blen, &bcap, "\nkeep an umbrella stable: slermes curator pin ");
             crs_buf_append(&buf, &blen, &bcap, umbrellas.v[0]);
         }
         result = buf;
@@ -1427,10 +1427,10 @@ char *cur_build_rename_summary(const char *rename_map_json) {
         }
         shown++;
     }
-    pos += snprintf(out + pos, 8192 - (size_t)pos, "full report: hermes curator status\n");
+    pos += snprintf(out + pos, 8192 - (size_t)pos, "full report: slermes curator status\n");
     if (any_consolidation)
         pos += snprintf(out + pos, 8192 - (size_t)pos,
-                        "keep an umbrella stable: hermes curator pin <umbrella>\n");
+                        "keep an umbrella stable: slermes curator pin <umbrella>\n");
 
     free(keys);
     json_free(map);
@@ -1464,10 +1464,10 @@ char *cur_write_run_report(const char *report_json) {
     }
 
     /* Root: <home>/logs/curator/<ts>/. */
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char *root = NULL;
     if (home) asprintf(&root, "%s/logs/curator/%s", home, ts);
-    else asprintf(&root, "%s/.hermes/logs/curator/%s", getenv("HOME") ? getenv("HOME") : ".", ts);
+    else asprintf(&root, "%s/.slermes/logs/curator/%s", getenv("HOME") ? getenv("HOME") : ".", ts);
     if (!root) { json_free(report); return NULL; }
 
     /* mkdir -p. */
@@ -1564,11 +1564,11 @@ char *cur_render_report_markdown(const char *report_json) {
 /* PoP: cur_render_candidate_list @ agent/curator.py:_render_candidate_list */
 char *cur_render_candidate_list(void) {
     /* Python: agent-created skills w/ usage stats — real scan of
-     * ~/.hermes/skills for skills/ subdirs. */
-    const char *home = getenv("HERMES_HOME");
+     * ~/.slermes/skills for skills/ subdirs. */
+    const char *home = getenv("SLERMES_HOME");
     char *skills_dir = NULL;
     if (home) asprintf(&skills_dir, "%s/skills", home);
-    else asprintf(&skills_dir, "%s/.hermes/skills", getenv("HOME") ? getenv("HOME") : ".");
+    else asprintf(&skills_dir, "%s/.slermes/skills", getenv("HOME") ? getenv("HOME") : ".");
     DIR *d = opendir(skills_dir);
     char *out = NULL;
     size_t cap = 512, len = 0;

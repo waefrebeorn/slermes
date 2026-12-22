@@ -1,5 +1,5 @@
 /*
- * cronjob.c — Cron job scheduling tool for Hermes C.
+ * cronjob.c — Cron job scheduling tool for Slermes C.
  * Wraps the cron scheduler: list, add, remove, config, update actions.
  * F26: Job notifications (notify_on_complete, notify_on_failure)
  * F28: Schedule validation (cron_parse at creation)
@@ -9,10 +9,10 @@
 
 /* PoP: cron job tools (port of tools/cronjob_tools) */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_cron.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_cron.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,7 +20,7 @@
 #include <time.h>
 
 /* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
-static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
+static void slermes_scratch_join(char *buf, size_t sz, const char *name) {
     extern void slermes_temp_dir(char *, size_t);
     char td[1024];
     slermes_temp_dir(td, sizeof(td));
@@ -70,8 +70,8 @@ char *cron_sqlite_get_command(struct cron_sqlite_store_t *store, const char *nam
 
 /* F28: Validate cron schedule expression using libcron */
 #include "../lib/libcron/cron.h"  /* for cron_parse */
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 static const char *cron_validate_schedule(const char *schedule) {
     if (!schedule || !schedule[0])
@@ -386,8 +386,8 @@ char *cronjob_handler(const char *args_json, const char *task_id) {
                     const char *home = getenv("HOME");
                     if (!home) home = slermes_home_fallback();
                     char log_file[1100];
-                    snprintf(log_file, sizeof(log_file), "%s/.hermes/cron_runs/%s.json", home, name);
-                    { char _d[1024]; hermes_scratch_join(_d, sizeof(_d), "cron_runs"); mkdir(_d, 0755); } /* fail silently if exists */
+                    snprintf(log_file, sizeof(log_file), "%s/.slermes/cron_runs/%s.json", home, name);
+                    { char _d[1024]; slermes_scratch_join(_d, sizeof(_d), "cron_runs"); mkdir(_d, 0755); } /* fail silently if exists */
                     FILE *lf = fopen(log_file, "a");
                     if (lf) {
                         time_t now = time(NULL);
@@ -415,7 +415,7 @@ char *cronjob_handler(const char *args_json, const char *task_id) {
             const char *home = getenv("HOME");
             if (!home) home = slermes_home_fallback();
             char log_file[1100];
-            snprintf(log_file, sizeof(log_file), "%s/.hermes/cron_runs/%s.json", home, name);
+            snprintf(log_file, sizeof(log_file), "%s/.slermes/cron_runs/%s.json", home, name);
             FILE *lf = fopen(log_file, "r");
             if (lf) {
                 char line[512]; int total = 0; char *entries[64];

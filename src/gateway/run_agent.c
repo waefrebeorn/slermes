@@ -17,7 +17,7 @@
 #include "gateway_run_pure.h"
 #include "gateway_run_pure2.h"
 #include "port_gateway_run_deps.h"
-#include "hermes_agent.h"
+#include "slermes_agent.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>

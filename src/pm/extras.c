@@ -1,5 +1,5 @@
 /*
- * extras.c — C port of upstream Hermes pm/extras.py (gate w5_extras_3292f9).
+ * extras.c — C port of upstream Slermes pm/extras.py (gate w5_extras_3292f9).
  *
  * PoP: w5_extras_3292f9_canonical @ pm/extras.py:_canonical
  * PoP: w5_extras_3292f9_install_hint @ pm/extras.py:install_hint
@@ -102,7 +102,7 @@ char *w5_extras_3292f9_canonical(const char *name) {
 
 /* PoP: w5_extras_3292f9_install_hint @ pm/extras.py:install_hint */
 char *w5_extras_3292f9_install_hint(const char *extra) {
-    static const char prefix[] = "hermes pm install --extra ";
+    static const char prefix[] = "slermes pm install --extra ";
     const char *e = extra ? extra : "";
     char *out = (char *)malloc(sizeof(prefix) + strlen(e));
     if (!out) return NULL;

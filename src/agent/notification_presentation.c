@@ -1,5 +1,5 @@
 /*
- * notification_presentation.c — C11 port of upstream Hermes agent/notification_presentation.py
+ * notification_presentation.c — C11 port of upstream Slermes agent/notification_presentation.py
  *                               (gate w25_notificati_ae9773).
  *
  * PoP: w25_notificati_ae9773_event_muted @ agent/notification_presentation.py:event_presentation_muted

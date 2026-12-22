@@ -29,7 +29,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdbool.h>
@@ -377,7 +377,7 @@ static json_t *tmv2_stop_session_voice_capture(tmv2_ctx_t *ctx, const json_t *ar
     /* with contextlib.suppress(Exception): from ... import stop_continuous; stop_continuous() */
     static const char *const names[] = {"stop_continuous"};
     json_t *prop = NULL;
-    int g = tmv2_guard(tmv2_import(ctx, "hermes_cli.voice", names, 1), &prop);
+    int g = tmv2_guard(tmv2_import(ctx, "slermes_cli.voice", names, 1), &prop);
     if (g < 0) return prop;
     if (g == 0) {
         g = tmv2_guard(tmv2_call(ctx, "stop_continuous", tmv2_args0()), &prop);
@@ -454,9 +454,9 @@ static json_t *tmv2_voice_toggle_mode(tmv2_ctx_t *ctx, const json_t *args) {
     const char *action = (params && params->type == JSON_OBJECT)
                             ? json_get_str(params, "action", "") : "";
     bool enabled = (action && !strcmp(action, "on"));
-    /* os.environ["HERMES_VOICE"] = "1" if enabled else "0" */
+    /* os.environ["SLERMES_VOICE"] = "1" if enabled else "0" */
     json_t *a = tmv2_args0();
-    tmv2_asets(a, "key", "HERMES_VOICE");
+    tmv2_asets(a, "key", "SLERMES_VOICE");
     tmv2_asets(a, "value", enabled ? "1" : "0");
     json_t *r = tmv2_call(ctx, "env_set", a);
     if (tmv2_is_raise(r)) return r;
@@ -493,10 +493,10 @@ static json_t *tmv2_voice_toggle_mode(tmv2_ctx_t *ctx, const json_t *args) {
             json_free(r);
         }
     } else {
-        /* try: from hermes_cli.voice import stop_continuous; stop_continuous()
+        /* try: from slermes_cli.voice import stop_continuous; stop_continuous()
          * except ImportError: pass / except Exception: logger.warning(...) -- both silent. */
         static const char *const names[] = {"stop_continuous"};
-        int g = tmv2_guard(tmv2_import(ctx, "hermes_cli.voice", names, 1), &prop);
+        int g = tmv2_guard(tmv2_import(ctx, "slermes_cli.voice", names, 1), &prop);
         if (g < 0) return prop;
         if (g == 0) {
             g = tmv2_guard(tmv2_call(ctx, "stop_continuous", tmv2_args0()), &prop);

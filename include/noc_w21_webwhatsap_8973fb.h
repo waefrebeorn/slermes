@@ -1,6 +1,6 @@
 /*
- * noc_w21_webwhatsap_8973fb.h -- public C API for the C11 port of upstream Hermes
- *   hermes_cli/web_whatsapp_session.py
+ * noc_w21_webwhatsap_8973fb.h -- public C API for the C11 port of upstream Slermes
+ *   slermes_cli/web_whatsapp_session.py
  *
  * WhatsApp session re-pairing guards: refuse to touch the session while the
  * bridge may still own it (pid + process start-time fingerprint), refuse a
@@ -18,7 +18,7 @@
 #ifndef NOC_W21_WEBWHATSAP_8973FB_H
 #define NOC_W21_WEBWHATSAP_8973FB_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

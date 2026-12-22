@@ -14,7 +14,7 @@
 #define W24_ANTHROPICT_2A0525_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

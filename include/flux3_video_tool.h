@@ -7,7 +7,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #define FLUX3_MAX_FILENAME_ATTEMPTS 9
 #define FLUX3_MIN_PLAUSIBLE_VIDEO_BYTES 1024
@@ -69,7 +69,7 @@ char *flux3_resolve_destination(const char *save_to, const char *filename);
 /* ── Gateway I/O ── */
 #define F3_SIGN_IN_MESSAGE \
     "BFL video generation needs a Nous Portal sign-in. " \
-    "Ask the user to run `hermes model` and sign in to Nous, then retry."
+    "Ask the user to run `slermes model` and sign in to Nous, then retry."
 
 #define F3_TRANSPORT_READ_TIMEOUT_SECONDS  180.0
 #define F3_TRANSPORT_CONNECT_TIMEOUT_SECONDS 10.0

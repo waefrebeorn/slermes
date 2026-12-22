@@ -1,7 +1,7 @@
 #ifndef NOC_W18_METHODSFRE_06A22E_H
 #define NOC_W18_METHODSFRE_06A22E_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

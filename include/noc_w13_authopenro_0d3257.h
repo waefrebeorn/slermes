@@ -1,9 +1,9 @@
 #ifndef NOC_W13_AUTHOPENRO_0D3257_H
 #define NOC_W13_AUTHOPENRO_0D3257_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of _openrouter_exchange_code in hermes_cli/auth_openrouter.py
+/* C port of _openrouter_exchange_code in slermes_cli/auth_openrouter.py
  * (gate w13_authopenro_0d3257). The HTTP response is injected as explicit
  * args (the live httpx.post seam) so the decision logic is pure/testable.
  *

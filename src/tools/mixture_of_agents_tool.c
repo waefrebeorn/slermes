@@ -2,7 +2,7 @@
  * port_tools_mixture_of_agents_tool.c — C port of tools/mixture_of_agents_tool.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -49,7 +49,7 @@ int cli_tools_mixture_of_agents_tool__run_reference_model_safe(
     (void)max_tokens;
     (void)max_retries;
     /* CLI port: API calls are handled by the gateway. Return failure. */
-    hermes_log(LOG_WARNING, "moa",
+    slermes_log(LOG_WARNING, "moa",
                "MoA: reference model calls require gateway API; CLI port unavailable");
     response_out[0] = '\0';
     return -1;
@@ -69,7 +69,7 @@ int cli_tools_mixture_of_agents_tool__run_aggregator_model(
     }
     (void)temperature;
     (void)max_tokens;
-    hermes_log(LOG_WARNING, "moa",
+    slermes_log(LOG_WARNING, "moa",
                "MoA: aggregator model call requires gateway API; CLI port unavailable");
     response_out[0] = '\0';
     return -1;
@@ -89,7 +89,7 @@ int cli_tools_mixture_of_agents_tool_mixture_of_agents_tool(
     (void)reference_models;
     (void)ref_count;
     (void)aggregator_model;
-    hermes_log(LOG_WARNING, "moa",
+    slermes_log(LOG_WARNING, "moa",
                "MoA: full MoA processing requires gateway API; CLI port unavailable");
     snprintf(result_out, result_size,
              "{\"success\":false,\"response\":\"MoA processing requires gateway API\"}");

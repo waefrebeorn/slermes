@@ -1,5 +1,5 @@
 /*
- * onboarding_facts.c — C port of upstream Hermes agent/onboarding_facts.py.
+ * onboarding_facts.c — C port of upstream Slermes agent/onboarding_facts.py.
  *
  * read_facts() gathers host data then applies pure transformations:
  *   os            = _OS.get(machine["os_family"], "linux")   # darwin/win32 map

@@ -1,5 +1,5 @@
 /*
- * fallback_routing.h — Fallback model routing for Hermes C (P83).
+ * fallback_routing.h — Fallback model routing for Slermes C (P83).
  *
  * Ordered fallback list with cool-off tracking. When the primary model
  * fails (connection error, rate-limit, server error), the fallback chain
@@ -10,7 +10,7 @@
 #ifndef FALLBACK_ROUTING_H
 #define FALLBACK_ROUTING_H
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "credential_pool.h"
 #include <time.h>
 

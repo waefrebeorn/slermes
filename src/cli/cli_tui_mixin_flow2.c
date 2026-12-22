@@ -1,5 +1,5 @@
 /* cli_tui_mixin_flow2.c — FLOW port of the UNCLAIMED remainder of
- * hermes_cli/cli_tui_mixin.py (prompt/placeholder/hint display cluster, the
+ * slermes_cli/cli_tui_mixin.py (prompt/placeholder/hint display cluster, the
  * small fragment delegators, Tab completion gesture, palette open, stash
  * panel restore, the five key-handler factories and Ctrl+Z suspend).
  * Companion to cli_tui_mixin_flow.c (navigation/editor/stash) and
@@ -23,7 +23,7 @@
  *   buffer.reset / buffer.insert_text — prompt_toolkit Buffer semantics
  *   app.invalidate                    — prompt_toolkit Application no-op
  * Pinned constants (NOT scripted, identical on both sides):
- *   cli._DIM = "\x1b[2;3m", cli._RST = "\x1b[0m" (hermes_cli/cli_render.py)
+ *   cli._DIM = "\x1b[2;3m", cli._RST = "\x1b[0m" (slermes_cli/cli_render.py)
  *   _TUI_MODAL_HINTS / _TUI_CONNECTION_HINT_KEYS class tables (byte-pinned)
  *
  * io->state is a json OBJECT mirroring the CLI instance attributes:
@@ -68,7 +68,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── seam dispatcher + trace + state ───────────────────────────────────── */
 typedef struct ctm2_io_t {
@@ -602,13 +602,13 @@ static json_t *ctm2_frag(const char *style, const char *text) {
 
 /* ── prompt symbols / fragments ────────────────────────────────────────── */
 
-/* PoP: ctm2_get_tui_prompt_symbols @ hermes_cli/cli_tui_mixin.py:_get_tui_prompt_symbols */
+/* PoP: ctm2_get_tui_prompt_symbols @ slermes_cli/cli_tui_mixin.py:_get_tui_prompt_symbols */
 json_t *ctm2_get_tui_prompt_symbols(ctm2_io_t *io) {
     char *symbol = NULL;
-    /* try: from hermes_cli.skin_engine import get_active_prompt_symbol
+    /* try: from slermes_cli.skin_engine import get_active_prompt_symbol
      *      symbol = get_active_prompt_symbol("❯ ")
      * except Exception: symbol = "❯ " */
-    json_t *imp = ctm2_import_check(io, "import:hermes_cli.skin_engine");
+    json_t *imp = ctm2_import_check(io, "import:slermes_cli.skin_engine");
     if (imp) {
         if (ctm2_base_raised(imp)) return imp;
         json_free(imp);
@@ -642,11 +642,11 @@ json_t *ctm2_get_tui_prompt_symbols(ctm2_io_t *io) {
             json_free(r);
         }
     }
-    /* try: from hermes_cli.profiles import get_active_profile_name
+    /* try: from slermes_cli.profiles import get_active_profile_name
      *      profile = get_active_profile_name()
      *      if profile not in {"default","custom"}: symbol = f"{profile} {symbol}"
      * except Exception: pass */
-    imp = ctm2_import_check(io, "import:hermes_cli.profiles");
+    imp = ctm2_import_check(io, "import:slermes_cli.profiles");
     if (imp) {
         if (ctm2_base_raised(imp)) { free(symbol); return imp; }
         json_free(imp);
@@ -777,7 +777,7 @@ static json_t *ctm2_state_fragment(bool compact, const char *style, const json_t
     return ret;
 }
 
-/* PoP: ctm2_get_tui_prompt_fragments @ hermes_cli/cli_tui_mixin.py:_get_tui_prompt_fragments */
+/* PoP: ctm2_get_tui_prompt_fragments @ slermes_cli/cli_tui_mixin.py:_get_tui_prompt_fragments */
 json_t *ctm2_get_tui_prompt_fragments(ctm2_io_t *io) {
     /* symbol, state_suffix = self._get_tui_prompt_symbols() (composed LIVE) */
     json_t *sym = ctm2_get_tui_prompt_symbols(io);
@@ -893,7 +893,7 @@ static char *ctm2_remap_value(ctm2_io_t *io, const json_t *v, json_t **err) {
     return ctm2_sb_take(&b);
 }
 
-/* PoP: ctm2_build_tui_style_dict @ hermes_cli/cli_tui_mixin.py:_build_tui_style_dict */
+/* PoP: ctm2_build_tui_style_dict @ slermes_cli/cli_tui_mixin.py:_build_tui_style_dict */
 json_t *ctm2_build_tui_style_dict(ctm2_io_t *io) {
     /* from cli import _detect_light_mode, _maybe_remap_for_light_mode
      * (OUTSIDE the try -> import failure propagates) */
@@ -908,7 +908,7 @@ json_t *ctm2_build_tui_style_dict(ctm2_io_t *io) {
     }
     /* try: skin import + style_dict.update(get_prompt_toolkit_style_overrides())
      * except Exception: pass */
-    imp = ctm2_import_check(io, "import:hermes_cli.skin_engine");
+    imp = ctm2_import_check(io, "import:slermes_cli.skin_engine");
     if (imp) {
         if (ctm2_base_raised(imp)) { json_free(sd); return imp; }
         json_free(imp);
@@ -959,7 +959,7 @@ json_t *ctm2_build_tui_style_dict(ctm2_io_t *io) {
     return sd;
 }
 
-/* PoP: ctm2_apply_tui_skin_style @ hermes_cli/cli_tui_mixin.py:_apply_tui_skin_style */
+/* PoP: ctm2_apply_tui_skin_style @ slermes_cli/cli_tui_mixin.py:_apply_tui_skin_style */
 json_t *ctm2_apply_tui_skin_style(ctm2_io_t *io) {
     json_t *app = ctm2_st(io, "_app");
     json_t *base = ctm2_st(io, "_tui_style_base");
@@ -984,7 +984,7 @@ json_t *ctm2_apply_tui_skin_style(ctm2_io_t *io) {
     return json_bool(true);
 }
 
-/* PoP: ctm2_get_extra_tui_widgets @ hermes_cli/cli_tui_mixin.py:_get_extra_tui_widgets */
+/* PoP: ctm2_get_extra_tui_widgets @ slermes_cli/cli_tui_mixin.py:_get_extra_tui_widgets */
 json_t *ctm2_get_extra_tui_widgets(ctm2_io_t *io) {
     (void)io;
     return json_array();
@@ -992,7 +992,7 @@ json_t *ctm2_get_extra_tui_widgets(ctm2_io_t *io) {
 
 /* ── hint / placeholder / stash-panel display ──────────────────────────── */
 
-/* PoP: ctm2_tui_hint_text @ hermes_cli/cli_tui_mixin.py:_tui_hint_text */
+/* PoP: ctm2_tui_hint_text @ slermes_cli/cli_tui_mixin.py:_tui_hint_text */
 json_t *ctm2_tui_hint_text(ctm2_io_t *io) {
     json_t *conn = ctm2_st(io, "_connection_state");
     if (ctm2_truthy(conn)) {
@@ -1155,7 +1155,7 @@ json_t *ctm2_tui_hint_text(ctm2_io_t *io) {
     return json_array();
 }
 
-/* PoP: ctm2_tui_placeholder_text @ hermes_cli/cli_tui_mixin.py:_tui_placeholder_text */
+/* PoP: ctm2_tui_placeholder_text @ slermes_cli/cli_tui_mixin.py:_tui_placeholder_text */
 json_t *ctm2_tui_placeholder_text(ctm2_io_t *io) {
     if (ctm2_truthy(ctm2_st(io, "_voice_recording"))) {
         json_t *lt = ctm2_st(io, "_voice_live_text");
@@ -1262,7 +1262,7 @@ json_t *ctm2_tui_placeholder_text(ctm2_io_t *io) {
     return json_string("");
 }
 
-/* PoP: ctm2_get_stash_panel_display_fragments @ hermes_cli/cli_tui_mixin.py:_get_stash_panel_display_fragments */
+/* PoP: ctm2_get_stash_panel_display_fragments @ slermes_cli/cli_tui_mixin.py:_get_stash_panel_display_fragments */
 json_t *ctm2_get_stash_panel_display_fragments(ctm2_io_t *io) {
     /* try: return self._render_stash_panel(_stash.panel_rows(),
      *      _stash.panel_cursor, self._get_tui_terminal_width())
@@ -1304,7 +1304,7 @@ json_t *ctm2_get_stash_panel_display_fragments(ctm2_io_t *io) {
 
 /* ── small fragment delegators ─────────────────────────────────────────── */
 
-/* PoP: ctm2_tui_image_bar_fragments @ hermes_cli/cli_tui_mixin.py:_tui_image_bar_fragments */
+/* PoP: ctm2_tui_image_bar_fragments @ slermes_cli/cli_tui_mixin.py:_tui_image_bar_fragments */
 json_t *ctm2_tui_image_bar_fragments(ctm2_io_t *io) {
     /* from cli import _format_image_attachment_badges (outside try) */
     json_t *imp = ctm2_import_check(io, "import:cli");
@@ -1329,12 +1329,12 @@ json_t *ctm2_tui_image_bar_fragments(ctm2_io_t *io) {
     return ret;
 }
 
-/* PoP: ctm2_tui_voice_status_fragments @ hermes_cli/cli_tui_mixin.py:_tui_voice_status_fragments */
+/* PoP: ctm2_tui_voice_status_fragments @ slermes_cli/cli_tui_mixin.py:_tui_voice_status_fragments */
 json_t *ctm2_tui_voice_status_fragments(ctm2_io_t *io) {
     return ctm2_seam(io, "self._get_voice_status_fragments", json_object());
 }
 
-/* PoP: ctm2_tui_spinner_text @ hermes_cli/cli_tui_mixin.py:_tui_spinner_text */
+/* PoP: ctm2_tui_spinner_text @ slermes_cli/cli_tui_mixin.py:_tui_spinner_text */
 json_t *ctm2_tui_spinner_text(ctm2_io_t *io) {
     json_t *line = ctm2_seam(io, "self._render_spinner_text", json_object());
     if (ctm2_raised(line)) return line;
@@ -1350,12 +1350,12 @@ json_t *ctm2_tui_spinner_text(ctm2_io_t *io) {
     return ret;
 }
 
-/* PoP: ctm2_tui_spinner_height @ hermes_cli/cli_tui_mixin.py:_tui_spinner_height */
+/* PoP: ctm2_tui_spinner_height @ slermes_cli/cli_tui_mixin.py:_tui_spinner_height */
 json_t *ctm2_tui_spinner_height(ctm2_io_t *io) {
     return ctm2_seam(io, "self._spinner_widget_height", json_object());
 }
 
-/* PoP: ctm2_tui_hint_height @ hermes_cli/cli_tui_mixin.py:_tui_hint_height */
+/* PoP: ctm2_tui_hint_height @ slermes_cli/cli_tui_mixin.py:_tui_hint_height */
 json_t *ctm2_tui_hint_height(ctm2_io_t *io) {
     static const char *states[] = {
         "_sudo_state", "_secret_state", "_approval_state", "_connection_state",
@@ -1369,7 +1369,7 @@ json_t *ctm2_tui_hint_height(ctm2_io_t *io) {
 
 /* ── Tab completion gesture ────────────────────────────────────────────── */
 
-/* PoP: ctm2_handle_tab @ hermes_cli/cli_tui_mixin.py:_tui_handle_tab */
+/* PoP: ctm2_handle_tab @ slermes_cli/cli_tui_mixin.py:_tui_handle_tab */
 json_t *ctm2_handle_tab(ctm2_io_t *io) {
     json_t *b = ctm2_buf(io);
     json_t *cs = b ? json_obj_get(b, "complete_state") : NULL;
@@ -1405,7 +1405,7 @@ json_t *ctm2_handle_tab(ctm2_io_t *io) {
     return json_null();
 }
 
-/* PoP: ctm2_open_command_palette @ hermes_cli/cli_tui_mixin.py:_tui_open_command_palette */
+/* PoP: ctm2_open_command_palette @ slermes_cli/cli_tui_mixin.py:_tui_open_command_palette */
 json_t *ctm2_open_command_palette(ctm2_io_t *io) {
     json_t *r = ctm2_seam(io, "self._open_command_palette", json_object());
     if (ctm2_raised(r)) return r;
@@ -1414,7 +1414,7 @@ json_t *ctm2_open_command_palette(ctm2_io_t *io) {
     return json_null();
 }
 
-/* PoP: ctm2_handle_stash_panel_restore @ hermes_cli/cli_tui_mixin.py:_tui_handle_stash_panel_restore */
+/* PoP: ctm2_handle_stash_panel_restore @ slermes_cli/cli_tui_mixin.py:_tui_handle_stash_panel_restore */
 json_t *ctm2_handle_stash_panel_restore(ctm2_io_t *io) {
     json_t *ps = ctm2_st(io, "_prompt_stash");
     if (!ps || ps->type == JSON_NULL)
@@ -1434,7 +1434,7 @@ json_t *ctm2_handle_stash_panel_restore(ctm2_io_t *io) {
 
 /* ── key-handler factories (factory + handler invocation fused) ────────── */
 
-/* PoP: ctm2_make_clarify_number_handler @ hermes_cli/cli_tui_mixin.py:_tui_make_clarify_number_handler */
+/* PoP: ctm2_make_clarify_number_handler @ slermes_cli/cli_tui_mixin.py:_tui_make_clarify_number_handler */
 json_t *ctm2_make_clarify_number_handler(ctm2_io_t *io, long long idx) {
     json_t *state = ctm2_st(io, "_clarify_state");
     if (!ctm2_truthy(state) || ctm2_truthy(ctm2_st(io, "_clarify_freetext")))
@@ -1466,7 +1466,7 @@ json_t *ctm2_make_clarify_number_handler(ctm2_io_t *io, long long idx) {
     return json_null();
 }
 
-/* PoP: ctm2_make_model_filter_char_handler @ hermes_cli/cli_tui_mixin.py:_tui_make_model_filter_char_handler */
+/* PoP: ctm2_make_model_filter_char_handler @ slermes_cli/cli_tui_mixin.py:_tui_make_model_filter_char_handler */
 json_t *ctm2_make_model_filter_char_handler(ctm2_io_t *io, const char *ch) {
     json_t *st = ctm2_st(io, "_model_picker_state");
     if (!ctm2_truthy(st)) return json_null();
@@ -1481,7 +1481,7 @@ json_t *ctm2_make_model_filter_char_handler(ctm2_io_t *io, const char *ch) {
     return json_null();
 }
 
-/* PoP: ctm2_make_palette_char_handler @ hermes_cli/cli_tui_mixin.py:_tui_make_palette_char_handler */
+/* PoP: ctm2_make_palette_char_handler @ slermes_cli/cli_tui_mixin.py:_tui_make_palette_char_handler */
 json_t *ctm2_make_palette_char_handler(ctm2_io_t *io, const char *ch) {
     json_t *st = ctm2_st(io, "_command_palette_state");
     if (!ctm2_truthy(st)) return json_null();
@@ -1494,7 +1494,7 @@ json_t *ctm2_make_palette_char_handler(ctm2_io_t *io, const char *ch) {
     return json_null();
 }
 
-/* PoP: ctm2_make_approval_number_handler @ hermes_cli/cli_tui_mixin.py:_tui_make_approval_number_handler */
+/* PoP: ctm2_make_approval_number_handler @ slermes_cli/cli_tui_mixin.py:_tui_make_approval_number_handler */
 json_t *ctm2_make_approval_number_handler(ctm2_io_t *io, long long idx) {
     json_t *st = ctm2_st(io, "_approval_state");
     if (!ctm2_truthy(st)) return json_null();
@@ -1513,7 +1513,7 @@ json_t *ctm2_make_approval_number_handler(ctm2_io_t *io, long long idx) {
     return json_null();
 }
 
-/* PoP: ctm2_make_slash_confirm_number_handler @ hermes_cli/cli_tui_mixin.py:_tui_make_slash_confirm_number_handler */
+/* PoP: ctm2_make_slash_confirm_number_handler @ slermes_cli/cli_tui_mixin.py:_tui_make_slash_confirm_number_handler */
 json_t *ctm2_make_slash_confirm_number_handler(ctm2_io_t *io, long long idx) {
     json_t *st = ctm2_st(io, "_slash_confirm_state");
     if (!ctm2_truthy(st)) return json_null();
@@ -1551,7 +1551,7 @@ json_t *ctm2_make_slash_confirm_number_handler(ctm2_io_t *io, long long idx) {
 
 /* ── Ctrl+Z suspend ────────────────────────────────────────────────────── */
 
-/* PoP: ctm2_handle_ctrl_z @ hermes_cli/cli_tui_mixin.py:_tui_handle_ctrl_z */
+/* PoP: ctm2_handle_ctrl_z @ slermes_cli/cli_tui_mixin.py:_tui_handle_ctrl_z */
 json_t *ctm2_handle_ctrl_z(ctm2_io_t *io, const char *platform) {
     /* from cli import _DIM, _RST, _cprint (outside try) */
     json_t *imp = ctm2_import_check(io, "import:cli");
@@ -1576,12 +1576,12 @@ json_t *ctm2_handle_ctrl_z(ctm2_io_t *io, const char *platform) {
         return json_null();
     }
     /* import signal as _sig ; from prompt_toolkit.application import
-     * run_in_terminal ; from hermes_cli.skin_engine import get_active_skin */
+     * run_in_terminal ; from slermes_cli.skin_engine import get_active_skin */
     imp = ctm2_import_check(io, "import:signal");
     if (imp) return imp;
     imp = ctm2_import_check(io, "import:prompt_toolkit.application");
     if (imp) return imp;
-    imp = ctm2_import_check(io, "import:hermes_cli.skin_engine");
+    imp = ctm2_import_check(io, "import:slermes_cli.skin_engine");
     if (imp) return imp;
     json_t *skin = ctm2_seam(io, "get_active_skin", json_object());
     if (ctm2_raised(skin)) return skin;
@@ -1595,7 +1595,7 @@ json_t *ctm2_handle_ctrl_z(ctm2_io_t *io, const char *platform) {
     json_free(skin);
     json_t *bargs = json_object();
     json_set(bargs, "key", json_string("agent_name"));
-    json_set(bargs, "default", json_string("Hermes Agent"));
+    json_set(bargs, "default", json_string("Slermes Agent"));
     json_t *brand = ctm2_seam(io, "get_branding", bargs);
     if (ctm2_raised(brand)) return brand;
     /* msg = "\n" + t("cli.tui.suspended", agent_name=agent_name) — str + non-str

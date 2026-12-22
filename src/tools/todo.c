@@ -1,5 +1,5 @@
 /*
- * todo.c — Task tracking tool for Hermes C.
+ * todo.c — Task tracking tool for Slermes C.
  * Manages session task list. Backed by JSON file.
  * Supports: add, done, list, update, search, merge.
  * Status: pending, in_progress, completed, cancelled.
@@ -11,16 +11,16 @@
  * todo_tool() handler with all 6 actions, and summary reporting.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 static const char *VALID_STATUSES[] = {"pending", "in_progress", "completed", "cancelled"};
 static const int NUM_STATUSES = 4;
@@ -47,10 +47,10 @@ static bool is_valid_priority(const char *s) {
 /* Port of Python: TodoStore.__init__, get_todo_path — resolve file path */
 static char *get_todo_path(void) {
     static char path[4096];
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
-    snprintf(path, sizeof(path), "%s/.hermes/todo.json", home);
+    snprintf(path, sizeof(path), "%s/.slermes/todo.json", home);
     return path;
 }
 
@@ -331,7 +331,7 @@ void registry_init_todo(void) {
         "merge (update existing items by id, append new ones), "
         "search (filter by query, status, priority), list (show all). "
         "Always returns full list with summary counts. "
-        "Backed by JSON file at HERMES_HOME/todo.json.",
+        "Backed by JSON file at SLERMES_HOME/todo.json.",
         "{"
         "\"type\":\"object\","
         "\"properties\":{"

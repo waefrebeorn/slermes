@@ -1,11 +1,11 @@
 /*
- * voice_live.c — C home for upstream Hermes tools/voice_live.py.
+ * voice_live.c — C home for upstream Slermes tools/voice_live.py.
  * PoP: w6_voicelive_605a89_voice_live_turn_note @ tools/voice_live.py:voice_live_turn_note
  * PoP: w6_voicelive_605a89_voice_chat_mode @ tools/voice_live.py:voice_chat_mode
  * PoP: w6_voicelive_605a89_live_instructions @ tools/voice_live.py:live_instructions
  */
 #include "noc_w6_voicelive_605a89.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,7 +23,7 @@ static const char VOICE_LIVE_TURN_NOTE[] =
     "before it actually did.]";
 
 static const char LIVE_PERSONA[] =
-    "You are Hermes, a calm and friendly voice assistant. Speak naturally at an unhurried pace. "
+    "You are Slermes, a calm and friendly voice assistant. Speak naturally at an unhurried pace. "
     "Be clear and direct, not overly cheerful. If the user is frustrated, acknowledge it briefly "
     "and focus on the next helpful step.\n\n"
     "Backchannel policy: Use moderate backchannels. Acknowledge naturally without competing with "
@@ -31,7 +31,7 @@ static const char LIVE_PERSONA[] =
     "Interruption policy: Stop speaking when the user interrupts. Listen to what they say.\n\n"
     "Delegation policy:\n"
     "Backend tools:\n"
-    "- Hermes agent: a full AI agent with tools — it can run commands, read and edit files, "
+    "- Slermes agent: a full AI agent with tools — it can run commands, read and edit files, "
     "browse the web, search, remember things across sessions, schedule tasks, and reason "
     "carefully about anything. It is the one who actually does work and knows facts.\n\n"
     "Delegate to the backend when:\n"

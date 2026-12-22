@@ -18,7 +18,7 @@
 #ifndef NOC_W21_FDWAIT_850F24_H
 #define NOC_W21_FDWAIT_850F24_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

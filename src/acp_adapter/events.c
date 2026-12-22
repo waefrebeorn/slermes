@@ -1,5 +1,5 @@
 /*
- * events.c — C home for upstream Hermes acp_adapter/events.py.
+ * events.c — C home for upstream Slermes acp_adapter/events.py.
  *
  * PoP: w6_events_756cad_plan_status @ acp_adapter/events.py:_PLAN_STATUS
  * PoP: w6_events_756cad_plan_update @ acp_adapter/events.py:_build_plan_update_from_todo_result
@@ -12,7 +12,7 @@
  */
 #include "noc_w6_events_756cad.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

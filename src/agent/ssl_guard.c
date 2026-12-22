@@ -1,5 +1,5 @@
 /*
- * ssl_guard.c — Preventive SSL CA certificate checks for Hermes C.
+ * ssl_guard.c — Preventive SSL CA certificate checks for Slermes C.
  * AG40: Port of Python agent/ssl_guard.py
  *
  * Catches broken CA bundle paths before OpenSSL/curl turns them into
@@ -7,9 +7,9 @@
  */
 
 #include "ssl_guard.h"
-#include "hermes_core_types.h"
-#include "hermes_error.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_error.h"
+#include "slermes_logger.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -23,7 +23,7 @@ extern size_t sler_ca_load_system_roots(void *out, size_t max, void **owner);
 
 /* Environment variables that may point to CA bundles */
 static const char *const CA_BUNDLE_ENV_VARS[] = {
-    "HERMES_CA_BUNDLE",
+    "SLERMES_CA_BUNDLE",
     "SSL_CERT_FILE",
     "REQUESTS_CA_BUNDLE",
     "CURL_CA_BUNDLE",
@@ -54,7 +54,7 @@ static bool str_in_array(const char *needle, const char *const *haystack)
 /* Port of Python agent/ssl_guard.py:_skip_ssl_guard_enabled(). */
 bool ssl_guard_skip_enabled(void)
 {
-    const char *val = getenv("HERMES_SKIP_SSL_GUARD");
+    const char *val = getenv("SLERMES_SKIP_SSL_GUARD");
     if (!val) return false;
     return str_in_array(val, SKIP_VALUES);
 }
@@ -68,10 +68,10 @@ static const char *ssl_repair_hint(void)
 }
 
 /* AG26: Port of Python agent/ssl_guard.py:_ssl_err() */
-/* PoP: ssl_err @ hermes_cli/pets.py:_err */
-static hermes_error_t ssl_err(hermes_error_code_t code, const char *message)
+/* PoP: ssl_err @ slermes_cli/pets.py:_err */
+static slermes_error_t ssl_err(slermes_error_code_t code, const char *message)
 {
-    hermes_error_t e = {0};
+    slermes_error_t e = {0};
     e.code = code;
     char full_msg[1024];
     snprintf(full_msg, sizeof(full_msg), "%s\n%s", message, ssl_repair_hint());
@@ -84,30 +84,30 @@ static hermes_error_t ssl_err(hermes_error_code_t code, const char *message)
 
 /* PoP: validate_bundle_path @ agent/ssl_guard.py:_validate_bundle_path */
 /* Port of Python agent/ssl_guard.py:_validate_bundle_path(). */
-static hermes_error_t validate_bundle_path(const char *label, const char *value, bool require_substantial)
+static slermes_error_t validate_bundle_path(const char *label, const char *value, bool require_substantial)
 {
     struct stat st;
 
     if (!value || !*value)
-        return ssl_err(HERMES_ERR_CONFIG, "Empty CA bundle path");
+        return ssl_err(SLERMES_ERR_CONFIG, "Empty CA bundle path");
 
     if (stat(value, &st) != 0)
-        return ssl_err(HERMES_ERR_FILE_NOT_FOUND, label);
+        return ssl_err(SLERMES_ERR_FILE_NOT_FOUND, label);
 
     if (!S_ISREG(st.st_mode))
-        return ssl_err(HERMES_ERR_INVALID_FORMAT, label);
+        return ssl_err(SLERMES_ERR_INVALID_FORMAT, label);
 
     if (require_substantial && st.st_size < 1024)
-        return ssl_err(HERMES_ERR_INVALID_FORMAT, label);
+        return ssl_err(SLERMES_ERR_INVALID_FORMAT, label);
 
     /* Try to load with OpenSSL */
     SSL_CTX *ctx = SSL_CTX_new(SSLv23_client_method());
     if (!ctx)
-        return ssl_err(HERMES_ERR_RUNTIME, "Failed to create SSL context");
+        return ssl_err(SLERMES_ERR_RUNTIME, "Failed to create SSL context");
 
     if (SSL_CTX_load_verify_locations(ctx, value, NULL) != 1) {
         SSL_CTX_free(ctx);
-        return ssl_err(HERMES_ERR_INVALID_FORMAT, label);
+        return ssl_err(SLERMES_ERR_INVALID_FORMAT, label);
     }
 
     /* Check if any certs were loaded */
@@ -116,11 +116,11 @@ static hermes_error_t validate_bundle_path(const char *label, const char *value,
      * so the honest question is how many anchors were parsed. */
     if (sler_ssl_ctx_anchor_count(ctx) <= 0) {
         SSL_CTX_free(ctx);
-        return ssl_err(HERMES_ERR_CONFIG, label);
+        return ssl_err(SLERMES_ERR_CONFIG, label);
     }
 
     SSL_CTX_free(ctx);
-    return (hermes_error_t){HERMES_OK, {0}, {0}};
+    return (slermes_error_t){SLERMES_OK, {0}, {0}};
 }
 
 /* ================================================================
@@ -129,19 +129,19 @@ static hermes_error_t validate_bundle_path(const char *label, const char *value,
 
 /* PoP: verify_ca_bundle @ agent/ssl_guard.py:verify_ca_bundle */
 /* Port of Python agent/ssl_guard.py:verify_ca_bundle(). */
-hermes_error_t verify_ca_bundle(void)
+slermes_error_t verify_ca_bundle(void)
 {
     if (ssl_guard_skip_enabled()) {
-        hermes_log(LOG_DEBUG, "ssl_guard", "SSL CA bundle guard skipped via HERMES_SKIP_SSL_GUARD");
-        return (hermes_error_t){HERMES_OK, {0}, {0}};
+        slermes_log(LOG_DEBUG, "ssl_guard", "SSL CA bundle guard skipped via SLERMES_SKIP_SSL_GUARD");
+        return (slermes_error_t){SLERMES_OK, {0}, {0}};
     }
 
     /* Check explicit CA bundle environment variables */
     for (int i = 0; CA_BUNDLE_ENV_VARS[i]; i++) {
         const char *value = getenv(CA_BUNDLE_ENV_VARS[i]);
         if (value) {
-            hermes_error_t err = validate_bundle_path(CA_BUNDLE_ENV_VARS[i], value, false);
-            if (err.code != HERMES_OK)
+            slermes_error_t err = validate_bundle_path(CA_BUNDLE_ENV_VARS[i], value, false);
+            if (err.code != SLERMES_OK)
                 return err;
         }
     }
@@ -151,7 +151,7 @@ hermes_error_t verify_ca_bundle(void)
     /* For now, use OpenSSL's default cert store */
     SSL_CTX *ctx = SSL_CTX_new(SSLv23_client_method());
     if (!ctx)
-        return ssl_err(HERMES_ERR_RUNTIME, "Failed to create SSL context for certifi check");
+        return ssl_err(SLERMES_ERR_RUNTIME, "Failed to create SSL context for certifi check");
 
     /* The default paths are searched lazily by the handshake, so ask the platform question
      * directly: can a trust store be read at all? Without one every request fails. */
@@ -164,17 +164,17 @@ hermes_error_t verify_ca_bundle(void)
         free(owner);
         SSL_CTX_free(ctx);
         if (n == 0)
-            return ssl_err(HERMES_ERR_CONFIG, "System CA bundle did not load any certificates");
-        return (hermes_error_t){HERMES_OK, {0}, {0}};
+            return ssl_err(SLERMES_ERR_CONFIG, "System CA bundle did not load any certificates");
+        return (slermes_error_t){SLERMES_OK, {0}, {0}};
     }
 
     SSL_CTX_free(ctx);
-    return (hermes_error_t){HERMES_OK, {0}, {0}};
+    return (slermes_error_t){SLERMES_OK, {0}, {0}};
 }
 
 /* PoP: verify_ca_bundle_with_fallback @ agent/ssl_guard.py:verify_ca_bundle_with_fallback */
 /* Port of Python agent/ssl_guard.py:verify_ca_bundle_with_fallback(). */
-hermes_error_t verify_ca_bundle_with_fallback(void)
+slermes_error_t verify_ca_bundle_with_fallback(void)
 {
     /* Python's verify_ca_bundle_with_fallback() tries the primary bundle first,
      * then falls back to a secondary source. In C, we enforce the check directly

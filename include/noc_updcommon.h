@@ -1,7 +1,7 @@
 #ifndef NOC_UPDCOMMON_H
 #define NOC_UPDCOMMON_H
 
-/* C port of hermes_cli/update_cmd_common.py. All exports updcommon_-prefixed.
+/* C port of slermes_cli/update_cmd_common.py. All exports updcommon_-prefixed.
  *
  * The Python helpers are seam-modeled: the sys.modules receipt lookup is an
  * explicit (has_receipt/has_record_*) input, and the context-manager outcome is

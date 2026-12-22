@@ -1,7 +1,7 @@
 #ifndef NOC_W17_PLUGINCOMM_D95180_H
 #define NOC_W17_PLUGINCOMM_D95180_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ask_viewer_result / get_clarify_timeout are injected: timeout is the raw
  * configured int (<=0 becomes the None the live code passes), result is the

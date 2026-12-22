@@ -252,11 +252,11 @@ char *lsv_spawn_astro(const char *override_path) {
 }
 
 /* PoP: lsv_find_pses_bundle @ agent/lsp/servers.py:_find_pses_bundle */
-char *lsv_find_pses_bundle(const char *hermes_home) {
+char *lsv_find_pses_bundle(const char *slermes_home) {
     /* Python: PSES GitHub release zip — no auto-install recipe. */
-    if (!hermes_home) return NULL;
+    if (!slermes_home) return NULL;
     char *out = NULL;
-    asprintf(&out, "%s/lsp/pses", hermes_home);
+    asprintf(&out, "%s/lsp/pses", slermes_home);
     return out;
 }
 
@@ -270,11 +270,11 @@ char *lsv_spawn_powershell_es(const char *pwsh_path, const char *bundle_dir) {
     return out;
 }
 
-/* PoP: lsv_hermes_lsp_session_dir @ agent/lsp/servers.py:hermes_lsp_session_dir */
-char *lsv_hermes_lsp_session_dir(const char *hermes_home) {
-    /* Python: $HERMES_HOME or ~/.hermes + /lsp-sessions, created. */
+/* PoP: lsv_slermes_lsp_session_dir @ agent/lsp/servers.py:slermes_lsp_session_dir */
+char *lsv_slermes_lsp_session_dir(const char *slermes_home) {
+    /* Python: $SLERMES_HOME or ~/.slermes + /lsp-sessions, created. */
     char *out = NULL;
-    asprintf(&out, "%s/lsp-sessions", hermes_home ? hermes_home : ".hermes");
+    asprintf(&out, "%s/lsp-sessions", slermes_home ? slermes_home : ".slermes");
     return out;
 }
 

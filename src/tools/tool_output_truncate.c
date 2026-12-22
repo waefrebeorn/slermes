@@ -1,5 +1,5 @@
 /*
- * tool_output_truncate.c — C port of upstream Hermes tools/tool_output_truncate.py.
+ * tool_output_truncate.c — C port of upstream Slermes tools/tool_output_truncate.py.
  * PoP: touttrunc_notice @ tools/tool_output_truncate.py:truncation_notice
  * PoP: touttrunc_head_tail_split @ tools/tool_output_truncate.py:head_tail_split
  * PoP: touttrunc_head_tail @ tools/tool_output_truncate.py:truncate_head_tail

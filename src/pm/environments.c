@@ -1,5 +1,5 @@
 /*
- * environments.c — C home for upstream Hermes pm/environments.py.
+ * environments.c — C home for upstream Slermes pm/environments.py.
  *
  * PoP: w5_environments_407599_venv_bin_dir @ pm/environments.py:venv_bin_dir
  * PoP: w5_environments_407599_venv_python @ pm/environments.py:venv_python
@@ -12,7 +12,7 @@
  * symbols are w5_environments_407599_ prefixed.
  */
 #include "noc_w5_environments_407599.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdint.h>
 #include <stdio.h>

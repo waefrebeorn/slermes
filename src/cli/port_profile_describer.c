@@ -4,11 +4,11 @@
  */
 
 #include "port_profile_describer.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 
-/* PoP: pd_sample_skills @ hermes_cli/profile_describer.py:_sample_skills */
+/* PoP: pd_sample_skills @ slermes_cli/profile_describer.py:_sample_skills */
 char *pd_sample_skills(const char *names_json)
 {
     json_t *arr = names_json ? json_parse(names_json, NULL) : NULL;

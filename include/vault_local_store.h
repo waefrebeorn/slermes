@@ -10,10 +10,10 @@
  * the vault itself cannot be opened. A missing item is an error for the resolve* methods, exactly as
  * VaultStore.resolve_secret raises.
  */
-#ifndef HERMES_VAULT_LOCAL_STORE_H
-#define HERMES_VAULT_LOCAL_STORE_H
+#ifndef SLERMES_VAULT_LOCAL_STORE_H
+#define SLERMES_VAULT_LOCAL_STORE_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 json_t *vault_local_list(const char *base);
 json_t *vault_local_get_meta(const char *base, const char *handle);
@@ -25,4 +25,4 @@ json_t *vault_local_resolve_otp(const char *base, const char *handle, const char
 /* The always-on backend descriptor, so a caller can enumerate without opening a vault. */
 json_t *vault_local_backend_info(void);
 
-#endif /* HERMES_VAULT_LOCAL_STORE_H */
+#endif /* SLERMES_VAULT_LOCAL_STORE_H */

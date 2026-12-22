@@ -1,5 +1,5 @@
 /*
- * tool_progress.c — C home for upstream Hermes tui_gateway/tool_progress.py.
+ * tool_progress.c — C home for upstream Slermes tui_gateway/tool_progress.py.
  *
  * PoP: toolprogr_cap_tui_verbose_text @ tui_gateway/tool_progress.py:_cap_tui_verbose_text
  * PoP: toolprogr_fmt_tool_duration @ tui_gateway/tool_progress.py:_fmt_tool_duration
@@ -15,7 +15,7 @@
  */
 #include "noc_w13_toolprogre_d54862.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <math.h>

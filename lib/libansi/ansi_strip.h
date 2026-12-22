@@ -1,5 +1,5 @@
-#ifndef HERMES_ANSI_STRIP_H
-#define HERMES_ANSI_STRIP_H
+#ifndef SLERMES_ANSI_STRIP_H
+#define SLERMES_ANSI_STRIP_H
 
 /*
  * strip_ansi.h — Strip ANSI escape sequences from text.
@@ -71,4 +71,4 @@ bool ansi_has_escape(const char *text);
 }
 #endif
 
-#endif /* HERMES_ANSI_STRIP_H */
+#endif /* SLERMES_ANSI_STRIP_H */

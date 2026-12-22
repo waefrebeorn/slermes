@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 
-/* hermes_cli/version_info.py — the canonical runtime identity helpers.
+/* slermes_cli/version_info.py — the canonical runtime identity helpers.
  *
  * The git/subprocess/fs half of the module stays in Python; what the C tree
  * needs is the pure derivation layer every version surface consumes:
@@ -13,19 +13,19 @@
  * `has_distance` distinguishes a measured distance of 0 from "no tag found"
  * (None) — the two take different branches in _derived_version. */
 
-/* PoP: _derived_version @ hermes_cli/version_info.py:_derived_version */
+/* PoP: _derived_version @ slermes_cli/version_info.py:_derived_version */
 void version_derived(const char *base_version, long distance, int has_distance,
                      int dirty, const char *short_commit, char *out,
                      size_t outsz);
 
-/* PoP: _parse_nonnegative @ hermes_cli/version_info.py:_parse_nonnegative */
+/* PoP: _parse_nonnegative @ slermes_cli/version_info.py:_parse_nonnegative */
 long version_parse_nonnegative(const char *value, int *ok);
 
-/* PoP: VersionInfo.display_version @ hermes_cli/version_info.py:display_version */
+/* PoP: VersionInfo.display_version @ slermes_cli/version_info.py:display_version */
 void version_display(const char *base_version, const char *derived_version,
                      long distance, int has_distance, char *out, size_t outsz);
 
-/* PoP: hermes_user_agent @ hermes_cli/version_info.py:hermes_user_agent */
+/* PoP: slermes_user_agent @ slermes_cli/version_info.py:slermes_user_agent */
 void version_user_agent(const char *product, const char *base_version,
                         char *out, size_t outsz);
 

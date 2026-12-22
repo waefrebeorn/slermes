@@ -14,7 +14,7 @@
  * are resolved-fact seams here: the caller injects the already-resolved stop
  * phrases as a JSON array of strings; the literal strings and logic are real.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 int  w15_voicemode_7ad9c5_is_whisper_hallucination(const char *transcript);
 char *w15_voicemode_7ad9c5_normalize_for_echo_compare(const char *text);

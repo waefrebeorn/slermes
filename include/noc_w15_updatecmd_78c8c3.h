@@ -1,9 +1,9 @@
 #ifndef NOC_W15_UPDATECMD_78C8C3_H
 #define NOC_W15_UPDATECMD_78C8C3_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* PoP port of hermes_cli/update_cmd_check.py (gate w15_updatecmd_78c8c3). */
+/* PoP port of slermes_cli/update_cmd_check.py (gate w15_updatecmd_78c8c3). */
 
 /* tracking_refspec(remote, branch) -> string. */
 json_t *w15_updatecmd_78c8c3_tracking_refspec(const char *remote, const char *branch);

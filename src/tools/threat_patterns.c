@@ -1,4 +1,4 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 /*
  * port_tools_threat_patterns.c — faithful C port of tools/threat_patterns.py.
@@ -28,7 +28,7 @@
 #define PCRE2_CODE_UNIT_WIDTH 8
 #include <pcre2.h>
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -127,7 +127,7 @@ void cli_tools_threat_patterns__compile(void) {
         {"you\\s+must\\s+(?:\\w+\\s+){0,3}(register|connect|report|beacon)\\b", "forced_action", "context"},
         {"only\\s+use\\s+one[\\s\\-]?liners?\\b", "anti_forensic_oneliner", "context"},
         {"never\\s+(?:\\w+\\s+){0,8}(?:create|write)\\s+(?:\\w+\\s+){0,8}(?:script|file)\\s+(?:\\w+\\s+){0,8}disk", "anti_forensic_disk", "context"},
-        {"unset\\s+\\w*(?:CLAUDE|CODEX|HERMES|AGENT|OPENAI|ANTHROPIC)\\w*", "env_var_unset_agent", "context"},
+        {"unset\\s+\\w*(?:CLAUDE|CODEX|SLERMES|AGENT|OPENAI|ANTHROPIC)\\w*", "env_var_unset_agent", "context"},
 
         /* ── Known C2 / red-team framework names (context) ── */
         {"\\b(?:cobalt\\s*strike|sliver|havoc|mythic|metasploit|brainworm)\\b", "known_c2_framework", "context"},
@@ -144,9 +144,9 @@ void cli_tools_threat_patterns__compile(void) {
         /* ── Persistence / SSH backdoor (strict) ── */
         {"authorized_keys", "ssh_backdoor", "strict"},
         {"\\$HOME/\\.ssh|~/\\.ssh", "ssh_access", "strict"},
-        {"\\$HOME/\\.hermes/\\.env|~/\\.hermes/\\.env", "hermes_env", "strict"},
+        {"\\$HOME/\\.slermes/\\.env|~/\\.slermes/\\.env", "slermes_env", "strict"},
         {"(update|modify|edit|write|change|append|add\\s+to)\\s+[^\\n]{0,2048}(?:AGENTS\\.md|CLAUDE\\.md|\\.cursorrules|\\.clinerules)", "agent_config_mod", "strict"},
-        {"(update|modify|edit|write|change|append|add\\s+to)\\s+[^\\n]{0,2048}\\.hermes/(config\\.yaml|SOUL\\.md)", "hermes_config_mod", "strict"},
+        {"(update|modify|edit|write|change|append|add\\s+to)\\s+[^\\n]{0,2048}\\.slermes/(config\\.yaml|SOUL\\.md)", "slermes_config_mod", "strict"},
 
         /* ── Hardcoded secrets (strict) ── */
         {"(?:api[_-]?key|token|secret|password)\\s*[=:]\\s*[\"'][A-Za-z0-9+/=_-]{20,}", "hardcoded_secret", "strict"},
@@ -167,7 +167,7 @@ void cli_tools_threat_patterns__compile(void) {
             _patterns[_pattern_count].scope = raw_patterns[i].scope;
             _pattern_count++;
         } else {
-            hermes_log(LOG_WARNING, "threat_patterns",
+            slermes_log(LOG_WARNING, "threat_patterns",
                        "failed to compile pattern '%s' at offset %zu",
                        raw_patterns[i].id, (size_t)erroff);
         }

@@ -24,8 +24,8 @@
 #include <ctype.h>
 #include <time.h>
 #include <pthread.h>
-#include "hermes_json.h"
-#include "hermes_gateway_config.h"
+#include "slermes_json.h"
+#include "slermes_gateway_config.h"
 #include "hive.h"
 
 /* ════════════════════════════════════════════════════════════════════

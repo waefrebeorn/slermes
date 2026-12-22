@@ -5,7 +5,7 @@
  * (gate dashproc).  All exported symbols carry the dashproc_ prefix.
  * argv is a JSON array of argv tokens.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 /* Index of the first "serve"/"dashboard" token, or -1 for Python None. */
 int dashproc_dashboard_subcommand_index(const json_t *argv);
 

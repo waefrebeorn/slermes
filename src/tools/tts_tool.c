@@ -4,9 +4,9 @@
  * Real C implementations for TTS tool helpers.
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -32,7 +32,7 @@ static bool piper_available = false;
 bool tts_tool_import_edge_tts(void)
 {
     /* In C, we check at build time or via dlopen */
-    hermes_log(LOG_DEBUG, "port", "_import_edge_tts");
+    slermes_log(LOG_DEBUG, "port", "_import_edge_tts");
     return edge_tts_available;
 }
 
@@ -40,7 +40,7 @@ bool tts_tool_import_edge_tts(void)
 /* PoP: tts_tool_import_elevenlabs @ tools/tts_tool.py:_import_elevenlabs */
 bool tts_tool_import_elevenlabs(void)
 {
-    hermes_log(LOG_DEBUG, "port", "_import_elevenlabs");
+    slermes_log(LOG_DEBUG, "port", "_import_elevenlabs");
     return elevenlabs_available;
 }
 
@@ -48,7 +48,7 @@ bool tts_tool_import_elevenlabs(void)
 /* PoP: tts_tool_import_openai_client @ tools/tts_tool.py:_import_openai_client */
 bool tts_tool_import_openai_client(void)
 {
-    hermes_log(LOG_DEBUG, "port", "_import_openai_client");
+    slermes_log(LOG_DEBUG, "port", "_import_openai_client");
     return openai_client_available;
 }
 
@@ -56,7 +56,7 @@ bool tts_tool_import_openai_client(void)
 /* PoP: tts_tool_import_mistral_client @ tools/tts_tool.py:_import_mistral_client */
 bool tts_tool_import_mistral_client(void)
 {
-    hermes_log(LOG_DEBUG, "port", "_import_mistral_client");
+    slermes_log(LOG_DEBUG, "port", "_import_mistral_client");
     return mistral_client_available;
 }
 
@@ -64,7 +64,7 @@ bool tts_tool_import_mistral_client(void)
 /* PoP: tts_tool_import_sounddevice @ tools/tts_tool.py:_import_sounddevice */
 bool tts_tool_import_sounddevice(void)
 {
-    hermes_log(LOG_DEBUG, "port", "_import_sounddevice");
+    slermes_log(LOG_DEBUG, "port", "_import_sounddevice");
     return sounddevice_available;
 }
 
@@ -72,7 +72,7 @@ bool tts_tool_import_sounddevice(void)
 /* PoP: tts_tool_import_kittentts @ tools/tts_tool.py:_import_kittentts */
 bool tts_tool_import_kittentts(void)
 {
-    hermes_log(LOG_DEBUG, "port", "_import_kittentts");
+    slermes_log(LOG_DEBUG, "port", "_import_kittentts");
     return kittentts_available;
 }
 
@@ -80,7 +80,7 @@ bool tts_tool_import_kittentts(void)
 /* PoP: tts_tool_import_piper @ tools/tts_tool.py:_import_piper */
 bool tts_tool_import_piper(void)
 {
-    hermes_log(LOG_DEBUG, "port", "_import_piper");
+    slermes_log(LOG_DEBUG, "port", "_import_piper");
     return piper_available;
 }
 
@@ -212,7 +212,7 @@ char *tts_tool_resolve_gemini_persona_prompt_path(const char *persona)
     size_t len = strlen(persona) + 64;
     char *result = malloc(len);
     if (!result) return NULL;
-    snprintf(result, len, "/etc/hermes/tts/personas/%s.txt", persona);
+    snprintf(result, len, "/etc/slermes/tts/personas/%s.txt", persona);
     return result;
 }
 
@@ -350,7 +350,7 @@ char *tts_tool_strip_markdown_for_tts(const char *text)
 bool tts_tool_stream_tts_to_speaker(const char *audio_file)
 {
     if (!audio_file) return false;
-    hermes_log(LOG_DEBUG, "port", "stream_tts_to_speaker: %s", audio_file);
+    slermes_log(LOG_DEBUG, "port", "stream_tts_to_speaker: %s", audio_file);
     return true;
 }
 
@@ -365,7 +365,7 @@ char *check(int importer, const char *label)
     char *result = malloc(256);
     if (!result) return NULL;
     snprintf(result, 256, "tts_check importer=%d label=%s", importer, label);
-    hermes_log(LOG_DEBUG, "port", "check: %s", result);
+    slermes_log(LOG_DEBUG, "port", "check: %s", result);
     return result;
 }
 
@@ -375,7 +375,7 @@ char *shell_quote_context(double command_template, int position)
 {
     static char buf[512];
     snprintf(buf, sizeof(buf), "template=%.2f pos=%d", command_template, position);
-    hermes_log(LOG_DEBUG, "port", "shell_quote_context: %s", buf);
+    slermes_log(LOG_DEBUG, "port", "shell_quote_context: %s", buf);
     return strdup(buf);
 }
 
@@ -394,7 +394,7 @@ char *tts_tool_dispatch_to_plugin_provider(const char *text, const char *output_
      * registered providers only. Without dlopen in this build, we report
      * miss so the caller can fall through. */
     (void)config_json;
-    hermes_log(LOG_DEBUG, "tts", "plugin dispatch miss for provider=%s", key);
+    slermes_log(LOG_DEBUG, "tts", "plugin dispatch miss for provider=%s", key);
     return NULL;
 }
 
@@ -422,7 +422,7 @@ char *tts_tool_generate_deepinfra_tts(const char *text, const char *output_path,
 {
     const char *api_key = getenv("DEEPINFRA_API_KEY");
     if (!api_key || !api_key[0]) {
-        hermes_log(LOG_WARNING, "tts", "DEEPINFRA_API_KEY not set");
+        slermes_log(LOG_WARNING, "tts", "DEEPINFRA_API_KEY not set");
         return NULL;
     }
     const char *base_url = "https://api.deepinfra.com/v1";
@@ -461,7 +461,7 @@ char *tts_tool_generate_deepinfra_tts(const char *text, const char *output_path,
     if (!resp || resp->status != 200) {
         http_response_free(resp);
         http_client_free(client);
-        hermes_log(LOG_WARNING, "tts", "deepinfra tts failed: status=%d", resp ? resp->status : -1);
+        slermes_log(LOG_WARNING, "tts", "deepinfra tts failed: status=%d", resp ? resp->status : -1);
         return NULL;
     }
     bool ok = false;
@@ -476,7 +476,7 @@ char *tts_tool_generate_deepinfra_tts(const char *text, const char *output_path,
     http_response_free(resp);
     http_client_free(client);
     if (!ok) {
-        hermes_log(LOG_WARNING, "tts", "deepinfra tts write failed");
+        slermes_log(LOG_WARNING, "tts", "deepinfra tts write failed");
         return NULL;
     }
     return strdup(output_path ? output_path : "");
@@ -631,10 +631,10 @@ char **tts_tool_split_oversized_sentence(const char *sentence, int max_chars,
  * TTS: audio file packing, concatenation, delivery building.
  */
 
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

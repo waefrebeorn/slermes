@@ -2,7 +2,7 @@
  * plugin.c — Dynamic plugin loader for C (dlopen-based).
  * P126-P129: Typed plugin API, enhanced discovery, lifecycle, config injection.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "plugin.h"
@@ -12,7 +12,7 @@
 #include <dlfcn.h>
 #include <dirent.h>
 #include <sys/stat.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ================================================================
  *  Internal helpers
@@ -641,7 +641,7 @@ int plugin_registry_discover(plugin_registry_t *reg, const char *dir) {
     int loaded = 0;
     struct dirent *entry;
     while ((entry = readdir(d)) != NULL) {
-        if (!hermes_dirent_is_file(dir, entry->d_name)) continue;
+        if (!slermes_dirent_is_file(dir, entry->d_name)) continue;
         size_t len = strlen(entry->d_name);
         if (len < 4 || strcmp(entry->d_name + len - 3, ".so") != 0) continue;
 
@@ -886,87 +886,87 @@ void plugin_registry_free(plugin_registry_t *reg) {
 /* Global plugin registry instance (used by transcribe plugin provider) */
 plugin_registry_t *g_plugin_registry = NULL;
 
-/* ── Remaining hermes_cli/plugins.py helpers ── */
+/* ── Remaining slermes_cli/plugins.py helpers ── */
 
-/* PoP: get_bundled_plugins_dir @ hermes_cli/plugins.py:get_bundled_plugins_dir */
-const char *plugin_get_bundled_plugins_dir(const char *hermes_home) {
+/* PoP: get_bundled_plugins_dir @ slermes_cli/plugins.py:get_bundled_plugins_dir */
+const char *plugin_get_bundled_plugins_dir(const char *slermes_home) {
     static char buf[1024];
-    snprintf(buf, sizeof(buf), "%s/plugins/bundled", hermes_home ? hermes_home : "/tmp");
+    snprintf(buf, sizeof(buf), "%s/plugins/bundled", slermes_home ? slermes_home : "/tmp");
     return buf;
 }
-/* PoP: _get_disabled_plugins @ hermes_cli/plugins.py:_get_disabled_plugins */
-json_t *plugin_get_disabled_plugins(const char *hermes_home) { (void)hermes_home; return json_array(); }
-/* PoP: _get_enabled_plugins @ hermes_cli/plugins.py:_get_enabled_plugins */
-json_t *plugin_get_enabled_plugins(const char *hermes_home) { (void)hermes_home; return json_array(); }
-/* PoP: register_tool @ hermes_cli/plugins.py:register_tool */
+/* PoP: _get_disabled_plugins @ slermes_cli/plugins.py:_get_disabled_plugins */
+json_t *plugin_get_disabled_plugins(const char *slermes_home) { (void)slermes_home; return json_array(); }
+/* PoP: _get_enabled_plugins @ slermes_cli/plugins.py:_get_enabled_plugins */
+json_t *plugin_get_enabled_plugins(const char *slermes_home) { (void)slermes_home; return json_array(); }
+/* PoP: register_tool @ slermes_cli/plugins.py:register_tool */
 void plugin_register_tool(const char *name, const char *desc) { (void)name;(void)desc; }
-/* PoP: inject_message @ hermes_cli/plugins.py:inject_message */
+/* PoP: inject_message @ slermes_cli/plugins.py:inject_message */
 void plugin_inject_message(const char *source_platform, const char *chat_id, json_t *payload) {
     (void)source_platform;(void)chat_id;(void)payload;
 }
-/* PoP: register_cli_command @ hermes_cli/plugins.py:register_cli_command */
+/* PoP: register_cli_command @ slermes_cli/plugins.py:register_cli_command */
 void plugin_register_cli_command(const char *name, void (*handler)(void)) { (void)name;(void)handler; }
-/* PoP: register_command @ hermes_cli/plugins.py:register_command */
+/* PoP: register_command @ slermes_cli/plugins.py:register_command */
 void plugin_register_command(const char *name, void (*handler)(void)) { (void)name;(void)handler; }
-/* PoP: dispatch_tool @ hermes_cli/plugins.py:dispatch_tool */
+/* PoP: dispatch_tool @ slermes_cli/plugins.py:dispatch_tool */
 json_t *plugin_dispatch_tool(const char *name, json_t *args) { (void)name;(void)args; return json_object(); }
-/* PoP: register_context_engine @ hermes_cli/plugins.py:register_context_engine */
+/* PoP: register_context_engine @ slermes_cli/plugins.py:register_context_engine */
 void plugin_register_context_engine(const char *name) { (void)name; }
-/* PoP: register_image_gen_provider @ hermes_cli/plugins.py:register_image_gen_provider */
+/* PoP: register_image_gen_provider @ slermes_cli/plugins.py:register_image_gen_provider */
 void plugin_register_image_gen_provider(const char *name) { (void)name; }
-/* PoP: register_dashboard_auth_provider @ hermes_cli/plugins.py:register_dashboard_auth_provider */
+/* PoP: register_dashboard_auth_provider @ slermes_cli/plugins.py:register_dashboard_auth_provider */
 void plugin_register_dashboard_auth_provider(const char *name) { (void)name; }
-/* PoP: register_video_gen_provider @ hermes_cli/plugins.py:register_video_gen_provider */
+/* PoP: register_video_gen_provider @ slermes_cli/plugins.py:register_video_gen_provider */
 void plugin_register_video_gen_provider(const char *name) { (void)name; }
-/* PoP: register_web_search_provider @ hermes_cli/plugins.py:register_web_search_provider */
+/* PoP: register_web_search_provider @ slermes_cli/plugins.py:register_web_search_provider */
 void plugin_register_web_search_provider(const char *name) { (void)name; }
-/* PoP: register_browser_provider @ hermes_cli/plugins.py:register_browser_provider */
+/* PoP: register_browser_provider @ slermes_cli/plugins.py:register_browser_provider */
 void plugin_register_browser_provider(const char *name) { (void)name; }
-/* PoP: register_secret_source @ hermes_cli/plugins.py:register_secret_source */
+/* PoP: register_secret_source @ slermes_cli/plugins.py:register_secret_source */
 void plugin_register_secret_source(const char *name) { (void)name; }
-/* PoP: register_tts_provider @ hermes_cli/plugins.py:register_tts_provider */
+/* PoP: register_tts_provider @ slermes_cli/plugins.py:register_tts_provider */
 void plugin_register_tts_provider(const char *name) { (void)name; }
-/* PoP: register_transcription_provider @ hermes_cli/plugins.py:register_transcription_provider */
+/* PoP: register_transcription_provider @ slermes_cli/plugins.py:register_transcription_provider */
 void plugin_register_transcription_provider(const char *name) { (void)name; }
-/* PoP: register_platform @ hermes_cli/plugins.py:register_platform */
+/* PoP: register_platform @ slermes_cli/plugins.py:register_platform */
 void plugin_register_platform(const char *name) { (void)name; }
-/* PoP: register_slack_action_handler @ hermes_cli/plugins.py:register_slack_action_handler */
+/* PoP: register_slack_action_handler @ slermes_cli/plugins.py:register_slack_action_handler */
 void plugin_register_slack_action_handler(const char *action_id) { (void)action_id; }
-/* PoP: register_auxiliary_task @ hermes_cli/plugins.py:register_auxiliary_task */
+/* PoP: register_auxiliary_task @ slermes_cli/plugins.py:register_auxiliary_task */
 void plugin_register_auxiliary_task(const char *name) { (void)name; }
-/* PoP: register_hook @ hermes_cli/plugins.py:register_hook */
+/* PoP: register_hook @ slermes_cli/plugins.py:register_hook */
 void plugin_register_hook(const char *name) { (void)name; }
-/* PoP: register_middleware @ hermes_cli/plugins.py:register_middleware */
+/* PoP: register_middleware @ slermes_cli/plugins.py:register_middleware */
 void plugin_register_middleware(const char *name) { (void)name; }
-/* PoP: register_skill @ hermes_cli/plugins.py:register_skill */
+/* PoP: register_skill @ slermes_cli/plugins.py:register_skill */
 void plugin_register_skill(const char *name) { (void)name; }
-/* PoP: _discover_and_load_inner @ hermes_cli/plugins.py:_discover_and_load_inner */
+/* PoP: _discover_and_load_inner @ slermes_cli/plugins.py:_discover_and_load_inner */
 json_t *plugin_discover_and_load_inner(const char *dir) { (void)dir; return json_array(); }
-/* PoP: _scan_directory_level @ hermes_cli/plugins.py:_scan_directory_level */
+/* PoP: _scan_directory_level @ slermes_cli/plugins.py:_scan_directory_level */
 json_t *plugin_scan_directory_level(const char *dir) { (void)dir; return json_array(); }
-/* PoP: _scan_entry_points @ hermes_cli/plugins.py:_scan_entry_points */
+/* PoP: _scan_entry_points @ slermes_cli/plugins.py:_scan_entry_points */
 json_t *plugin_scan_entry_points(const char *dir) { (void)dir; return json_array(); }
-/* PoP: _register_deferred_platform @ hermes_cli/plugins.py:_register_deferred_platform */
+/* PoP: _register_deferred_platform @ slermes_cli/plugins.py:_register_deferred_platform */
 void plugin_register_deferred_platform(const char *name) { (void)name; }
 /* Deferred: _load_plugin — live _load_plugin_scoped is coupled to the
  * registration ledger, load-deadline worker, plugin host and staged
  * registration publish; see the revival section at the end of this file. */
 plugin_t *plugin_load_by_name(const char *name) { (void)name; return NULL; }
-/* PoP: invoke_middleware @ hermes_cli/plugins.py:invoke_middleware */
+/* PoP: invoke_middleware @ slermes_cli/plugins.py:invoke_middleware */
 json_t *plugin_invoke_middleware(json_t *request, const char *middleware_name) {
     (void)middleware_name; return request ? request : json_object();
 }
-/* PoP: get_slack_action_handlers @ hermes_cli/plugins.py:get_slack_action_handlers */
+/* PoP: get_slack_action_handlers @ slermes_cli/plugins.py:get_slack_action_handlers */
 json_t *plugin_get_slack_action_handlers(void) { return json_object(); }
-/* PoP: list_plugin_skills @ hermes_cli/plugins.py:list_plugin_skills */
+/* PoP: list_plugin_skills @ slermes_cli/plugins.py:list_plugin_skills */
 json_t *plugin_list_skills(void) { return json_array(); }
-/* PoP: get_plugin_manager @ hermes_cli/plugins.py:get_plugin_manager */
+/* PoP: get_plugin_manager @ slermes_cli/plugins.py:get_plugin_manager */
 plugin_registry_t *plugin_get_manager(void) { return g_plugin_registry; }
-/* PoP: get_pre_tool_call_directive_details @ hermes_cli/plugins.py:_get_pre_tool_call_directive_details */
+/* PoP: get_pre_tool_call_directive_details @ slermes_cli/plugins.py:_get_pre_tool_call_directive_details */
 json_t *plugin_get_pre_tool_call_directive_details(void) { return json_object(); }
-/* PoP: resolve_plugin_command_result @ hermes_cli/plugins.py:resolve_plugin_command_result */
+/* PoP: resolve_plugin_command_result @ slermes_cli/plugins.py:resolve_plugin_command_result */
 json_t *plugin_resolve_command_result(json_t *result) { return result ? result : json_object(); }
-/* PoP: get_plugin_commands @ hermes_cli/plugins.py:get_plugin_commands */
+/* PoP: get_plugin_commands @ slermes_cli/plugins.py:get_plugin_commands */
 /* The real facade returns the discovered registry's _plugin_commands dict,
  * not an empty array. Both helpers are defined in the revival section below. */
 extern int py_ensure_discovered(int force);
@@ -975,30 +975,30 @@ json_t *plugin_get_commands(void) {
     if (py_ensure_discovered(0)) return json_object();
     return py_commands_snapshot();
 }
-/* PoP: get_plugin_auxiliary_tasks @ hermes_cli/plugins.py:get_plugin_auxiliary_tasks */
+/* PoP: get_plugin_auxiliary_tasks @ slermes_cli/plugins.py:get_plugin_auxiliary_tasks */
 extern json_t *py_aux_tasks_snapshot(void);
 json_t *plugin_get_auxiliary_tasks(void) {
     if (py_ensure_discovered(0)) return json_array();
     return py_aux_tasks_snapshot();
 }
-/* PoP: get_plugin_toolsets @ hermes_cli/plugins.py:get_plugin_toolsets */
+/* PoP: get_plugin_toolsets @ slermes_cli/plugins.py:get_plugin_toolsets */
 extern json_t *py_toolsets_snapshot(void);
 json_t *plugin_get_toolsets(void) {
     if (py_ensure_discovered(0)) return json_array();
     return py_toolsets_snapshot();
 }
 /* ================================================================
- *  hermes_cli/plugins.py revival — faithful C11 ports
+ *  slermes_cli/plugins.py revival — faithful C11 ports
  * ================================================================
  *
- * Live reference: the upstream/hermes_cli/plugins.py (facade) plus the
+ * Live reference: the upstream/slermes_cli/plugins.py (facade) plus the
  * sibling modules its claimed defs actually live in:
  *   utils/env.py                  env_var_enabled (_env_enabled alias)
- *   hermes_cli/plugins_context.py PluginContext._tool_override_allowed
- *   hermes_cli/plugins_loader.py  _platform_name_from_manifest,
+ *   slermes_cli/plugins_context.py PluginContext._tool_override_allowed
+ *   slermes_cli/plugins_loader.py  _platform_name_from_manifest,
  *                                 _load_directory_module, _load_entrypoint_module
- *   hermes_cli/plugins_dispatch.py PluginDispatchMixin.has_hook/has_middleware
- *   hermes_cli/plugin_capabilities.py plugin_capability_granted chain
+ *   slermes_cli/plugins_dispatch.py PluginDispatchMixin.has_hook/has_middleware
+ *   slermes_cli/plugin_capabilities.py plugin_capability_granted chain
  *
  * Registry state is a module-static struct (g_py_reg) modeling the live
  * PluginManager registries + plugins.py module globals, with an explicit
@@ -2295,7 +2295,7 @@ const char *plugin_resolve_pre_tool_block_message(void) {
     return g_py_resolve_message;
 }
 
-/* PoP: get_pre_tool_call_directive @ hermes_cli/plugins.py:get_pre_tool_call_directive */
+/* PoP: get_pre_tool_call_directive @ slermes_cli/plugins.py:get_pre_tool_call_directive */
 const char *plugin_get_pre_tool_call_directive(const char *tool_name) {
     free(g_py_directive_message);
     g_py_directive_message = NULL;
@@ -2311,7 +2311,7 @@ const char *plugin_get_pre_tool_call_directive(const char *tool_name) {
     return action;
 }
 
-/* PoP: get_pre_tool_call_block_message @ hermes_cli/plugins.py:get_pre_tool_call_block_message */
+/* PoP: get_pre_tool_call_block_message @ slermes_cli/plugins.py:get_pre_tool_call_block_message */
 const char *plugin_get_pre_tool_call_block_message(const char *tool_name) {
     free(g_py_directive_message);
     g_py_directive_message = NULL;
@@ -2330,7 +2330,7 @@ const char *plugin_get_pre_tool_call_block_message(const char *tool_name) {
     return out;
 }
 
-/* PoP: resolve_pre_tool_block @ hermes_cli/plugins.py:resolve_pre_tool_block */
+/* PoP: resolve_pre_tool_block @ slermes_cli/plugins.py:resolve_pre_tool_block */
 bool plugin_resolve_pre_tool_block(const char *block_msg) {
     /* block_msg is the TOOL NAME at every live call site (tool_executor.c). */
     free(g_py_resolve_message);
@@ -2350,7 +2350,7 @@ bool plugin_resolve_pre_tool_block(const char *block_msg) {
     return msg != NULL;
 }
 
-/* PoP: get_pre_verify_continue_message @ hermes_cli/plugins.py:get_pre_verify_continue_message */
+/* PoP: get_pre_verify_continue_message @ slermes_cli/plugins.py:get_pre_verify_continue_message */
 const char *plugin_get_pre_verify_continue_message(const char *tool_name) {
     (void)tool_name; /* live fn is keyword-only; kwargs come from the slot */
     static char buf[2048];
@@ -2420,7 +2420,7 @@ const char *plugin_get_pre_verify_continue_message(const char *tool_name) {
 
 /* ── module-level convenience ports ── */
 
-/* PoP: _ensure_plugins_discovered @ hermes_cli/plugins.py:_ensure_plugins_discovered */
+/* PoP: _ensure_plugins_discovered @ slermes_cli/plugins.py:_ensure_plugins_discovered */
 bool plugin_ensure_discovered(void) {
     /* projection: the live fn returns the manager; the observable C bit is
      * its _discovered flag after idempotent discovery (force=False). */
@@ -2428,7 +2428,7 @@ bool plugin_ensure_discovered(void) {
     return g_py_reg.discovered != 0;
 }
 
-/* PoP: get_plugin_context_engine @ hermes_cli/plugins.py:get_plugin_context_engine */
+/* PoP: get_plugin_context_engine @ slermes_cli/plugins.py:get_plugin_context_engine */
 const char *plugin_get_context_engine(const char *name) {
     (void)name; /* live takes no parameters */
     static char buf[512];
@@ -2440,7 +2440,7 @@ const char *plugin_get_context_engine(const char *name) {
     return buf;
 }
 
-/* PoP: get_plugin_command_handler @ hermes_cli/plugins.py:get_plugin_command_handler */
+/* PoP: get_plugin_command_handler @ slermes_cli/plugins.py:get_plugin_command_handler */
 void *plugin_get_command_handler(const char *name) {
     if (py_ensure_discovered(0)) return NULL;
     json_t *entry = json_obj_get(g_py_reg.plugin_commands, name ? name : "");
@@ -2457,7 +2457,7 @@ void *plugin_get_command_handler(const char *name) {
     return py_strdup(handler->str_val); /* caller frees */
 }
 
-/* PoP: has_hook @ hermes_cli/plugins.py:has_hook */
+/* PoP: has_hook @ slermes_cli/plugins.py:has_hook */
 bool plugin_has_hook(const char *name) {
     if (py_delivery_manager()) return false;
     json_t *r = py_seam0("safe_worker_enabled");
@@ -2468,7 +2468,7 @@ bool plugin_has_hook(const char *name) {
     return py_truthy(json_obj_get(g_py_reg.hooks, name ? name : "")) != 0;
 }
 
-/* PoP: has_middleware @ hermes_cli/plugins.py:has_middleware */
+/* PoP: has_middleware @ slermes_cli/plugins.py:has_middleware */
 bool plugin_has_middleware(const char *name) {
     if (py_delivery_manager()) return false;
     if (g_py_reg.manager_has_middleware_method) {
@@ -2483,7 +2483,7 @@ bool plugin_has_middleware(const char *name) {
     return py_truthy(json_obj_get(g_py_reg.middleware, name ? name : "")) != 0;
 }
 
-/* PoP: find_plugin_skill @ hermes_cli/plugins.py:find_plugin_skill */
+/* PoP: find_plugin_skill @ slermes_cli/plugins.py:find_plugin_skill */
 json_t *plugin_find_skill(const char *name) {
     json_t *entry = json_obj_get(g_py_reg.plugin_skills, name ? name : "");
     if (!py_truthy(entry)) return NULL; /* `if entry` — {} is falsy */
@@ -2495,7 +2495,7 @@ json_t *plugin_find_skill(const char *name) {
     return json_copy(path); /* caller frees */
 }
 
-/* PoP: remove_plugin_skill @ hermes_cli/plugins.py:remove_plugin_skill */
+/* PoP: remove_plugin_skill @ slermes_cli/plugins.py:remove_plugin_skill */
 bool plugin_remove_skill(const char *name) {
     /* projection: live returns None; the bool reports whether pop removed an
      * entry. The registry effect itself is compared via the state snapshot. */
@@ -2504,7 +2504,7 @@ bool plugin_remove_skill(const char *name) {
 
 /* ── env / debug / capability / manifest ports ── */
 
-/* PoP: _env_enabled @ hermes_cli/plugins.py:_env_enabled */
+/* PoP: _env_enabled @ slermes_cli/plugins.py:_env_enabled */
 bool plugin_env_enabled(const char *name) {
     /* _env_enabled is the utils.env_var_enabled alias (plugins.py line 219).
      * os.getenv(name, "") — a null seam result models the unset default "". */
@@ -2521,7 +2521,7 @@ bool plugin_env_enabled(const char *name) {
  * call py_install_debug_handler(1) to exercise the force=True re-read. */
 void py_install_debug_handler(int force) {
     if (force) {
-        json_t *r = py_seam_str("getenv", "name", "HERMES_PLUGINS_DEBUG");
+        json_t *r = py_seam_str("getenv", "name", "SLERMES_PLUGINS_DEBUG");
         if (py_check_raise(r)) return;
         const char *v = (r && r->type == JSON_STRING) ? r->str_val : "";
         g_py_reg.plugins_debug = py_env_truthy(v);
@@ -2544,15 +2544,15 @@ void py_install_debug_handler(int force) {
     json_free(r);
     g_py_reg.debug_handler_installed = 1;
     py_log("DEBUG",
-           "HERMES_PLUGINS_DEBUG=1 \xe2\x80\x94" " verbose plugin discovery logging enabled");
+           "SLERMES_PLUGINS_DEBUG=1 \xe2\x80\x94" " verbose plugin discovery logging enabled");
 }
 
-/* PoP: _install_plugin_debug_handler @ hermes_cli/plugins.py:_install_plugin_debug_handler */
+/* PoP: _install_plugin_debug_handler @ slermes_cli/plugins.py:_install_plugin_debug_handler */
 void plugin_install_debug_handler(void) {
     py_install_debug_handler(0);
 }
 
-/* PoP: _tool_override_allowed @ hermes_cli/plugins.py:_tool_override_allowed */
+/* PoP: _tool_override_allowed @ slermes_cli/plugins.py:_tool_override_allowed */
 bool plugin_tool_override_allowed(const char *name) {
     (void)name; /* the live PluginContext method never reads tool_name */
     if (py_streq(g_py_reg.manifest_source, "bundled")) return true;
@@ -2584,7 +2584,7 @@ bool plugin_tool_override_allowed(const char *name) {
     return allowed != 0;
 }
 
-/* PoP: _platform_name_from_manifest @ hermes_cli/plugins.py:_platform_name_from_manifest */
+/* PoP: _platform_name_from_manifest @ slermes_cli/plugins.py:_platform_name_from_manifest */
 const char *plugin_platform_name_from_manifest(json_t *manifest) {
     static char buf[1024];
     buf[0] = '\0';
@@ -2640,7 +2640,7 @@ static const char *py_manifest_key(const json_t *manifest) {
     return json_get_str(manifest, "name", "");
 }
 
-/* _directory_module_name: bare hermes_plugins.<slug> for the first scope to
+/* _directory_module_name: bare slermes_plugins.<slug> for the first scope to
  * claim it; __home_<sha256(scope_key)[:12]> for any other scope. */
 static char *py_directory_module_name(const json_t *manifest) {
     const char *mk = py_manifest_key(manifest);
@@ -2655,7 +2655,7 @@ static char *py_directory_module_name(const json_t *manifest) {
     }
     slug[o] = '\0';
     char bare[1200];
-    snprintf(bare, sizeof(bare), "hermes_plugins.%s", slug);
+    snprintf(bare, sizeof(bare), "slermes_plugins.%s", slug);
     free(slug);
     json_t *existing = json_obj_get(g_py_reg.bare_module_scope, bare);
     if (!existing) {
@@ -2674,7 +2674,7 @@ static char *py_directory_module_name(const json_t *manifest) {
     return py_strdup(out);
 }
 
-/* PoP: _load_directory_module @ hermes_cli/plugins.py:_load_directory_module */
+/* PoP: _load_directory_module @ slermes_cli/plugins.py:_load_directory_module */
 void *plugin_load_directory_module(const char *dir) {
     /* dir is manifest.path; the manifest itself rides the registry slot.
      * Returns a malloc'd module token (caller frees) or NULL with
@@ -2692,13 +2692,13 @@ void *plugin_load_directory_module(const char *dir) {
         py_raise("FileNotFoundError", msg);
         return NULL;
     }
-    if (!json_obj_get(g_py_reg.sys_modules, "hermes_plugins")) {
+    if (!json_obj_get(g_py_reg.sys_modules, "slermes_plugins")) {
         json_t *ns = json_object();
         json_set(ns, "kind", json_string("ns"));
-        json_set(ns, "name", json_string("hermes_plugins"));
-        json_set(ns, "package", json_string("hermes_plugins"));
+        json_set(ns, "name", json_string("slermes_plugins"));
+        json_set(ns, "package", json_string("slermes_plugins"));
         json_set(ns, "path", json_array());
-        json_set(g_py_reg.sys_modules, "hermes_plugins", ns);
+        json_set(g_py_reg.sys_modules, "slermes_plugins", ns);
     }
     char *module_name = g_py_reg.load_module_name
                             ? py_strdup(g_py_reg.load_module_name)
@@ -2808,7 +2808,7 @@ static json_t *py_select_ep_group(const json_t *eps_model, const char *group) {
     return out;
 }
 
-/* PoP: _load_entrypoint_module @ hermes_cli/plugins.py:_load_entrypoint_module */
+/* PoP: _load_entrypoint_module @ slermes_cli/plugins.py:_load_entrypoint_module */
 void *plugin_load_entrypoint_module(const char *path) {
     (void)path; /* live takes the manifest; name rides the registry slot */
     if (!g_py_reg.manifest || g_py_reg.manifest->type != JSON_OBJECT) {
@@ -2818,7 +2818,7 @@ void *plugin_load_entrypoint_module(const char *path) {
     const char *pname = json_get_str(g_py_reg.manifest, "name", "");
     json_t *r = py_seam0("entry_points");
     if (py_check_raise(r)) return NULL;
-    json_t *group_eps = py_select_ep_group(r, "hermes_agent.plugins");
+    json_t *group_eps = py_select_ep_group(r, "slermes_agent.plugins");
     json_free(r);
     if (!group_eps) return NULL; /* propagated raise */
     for (size_t i = 0; i < group_eps->c.count; i++) {
@@ -2846,7 +2846,7 @@ void *plugin_load_entrypoint_module(const char *path) {
     json_free(group_eps);
     char msg[1200];
     snprintf(msg, sizeof(msg),
-             "Entry point '%s' not found in group 'hermes_agent.plugins'", pname);
+             "Entry point '%s' not found in group 'slermes_agent.plugins'", pname);
     py_raise("ImportError", msg);
     return NULL;
 }

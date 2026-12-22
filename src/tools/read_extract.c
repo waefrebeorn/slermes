@@ -18,9 +18,9 @@
  * so the parity scanner matches it to the Python symbol.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "wubuoxml/reader.h"
 #include "wubuoxml/docx_text.h"
 #include "libansi/ansi_strip.h"
@@ -1200,10 +1200,10 @@ char *read_extract_notebook_outputs(const char *cell_json,
  * Document extraction: PDF page scanning, anydoc conversion, coverage notes.
  */
 
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

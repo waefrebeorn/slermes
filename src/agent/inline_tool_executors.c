@@ -11,7 +11,7 @@
  * environment is mutated and no global mutable state is used.
  */
 #include "noc_w14_inlinetool_874779.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 /* INLINE_TOOL_EXECUTORS keys — historical sequential-path order from the source. */

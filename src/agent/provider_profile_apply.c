@@ -13,9 +13,9 @@
 
 #include "provider_profile.h"
 #include "provider.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_portal_tags.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_portal_tags.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -48,7 +48,7 @@ void apply_provider_profile(const provider_t *p, json_t *root)
     json_t *ctx = json_object();
     json_object_set(ctx, "model", json_string(p->model));
     json_object_set(ctx, "base_url", json_string(p->base_url[0] ? p->base_url : ""));
-    const char *sid = hermes_get_conversation_context_id();
+    const char *sid = slermes_get_conversation_context_id();
     if (sid && sid[0]) json_object_set(ctx, "session_id", json_string(sid));
     if (p->config.openrouter_provider[0])
         json_object_set(ctx, "provider_preferences",

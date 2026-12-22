@@ -1,5 +1,5 @@
 /*
- * skills_tool_setup.c -- faithful C11 port of upstream Hermes
+ * skills_tool_setup.c -- faithful C11 port of upstream Slermes
  * tools/skills_tool_setup.py (gate w10_skillstool_3abc40).
  *
  * PoP: w10_skillstool_3abc40_is_remote_env_backend @ tools/skills_tool_setup.py:_is_remote_env_backend

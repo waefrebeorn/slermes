@@ -1,5 +1,5 @@
 /*
- * dbfile.c — C11 port of upstream Hermes persistence/sqlite/_state/dbfile.py.
+ * dbfile.c — C11 port of upstream Slermes persistence/sqlite/_state/dbfile.py.
  *
  * Gates (all against this one port file):
  *   w29_dbfile_fb85d9_p1 — file identity, SQLite header probes, WAL/SHM
@@ -26,7 +26,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w29_dbfile_fb85d9_p1.h"
 #include "noc_w29_dbfile_fb85d9_p2.h"
 

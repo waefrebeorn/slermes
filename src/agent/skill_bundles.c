@@ -4,8 +4,8 @@
  */
 
 #include "skill_bundles.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include "libyaml/yaml.h"
 
 #include <stdio.h>
@@ -92,7 +92,7 @@ static void slugify(const char *name, char *out, size_t out_size) {
 /* Get the bundles directory path. Returns ~/.slermes/skill-bundles. */
 /* Port of Python: _bundles_dir */
 static void bundles_dir(char *out, size_t out_size) {
-    const char *override = getenv("HERMES_BUNDLES_DIR");
+    const char *override = getenv("SLERMES_BUNDLES_DIR");
     if (override && override[0]) {
         snprintf(out, out_size, "%s", override);
         return;
@@ -265,7 +265,7 @@ int skill_bundle_apply(const skill_bundle_t *bundle, char *error_out, size_t err
 /* Port of Python: list_bundles */
 /* PoP: skill_bundles_print @ cli.py:print */
 /* Port of Python cli.py:print(). */
-/* PoP: skill_bundles_print @ hermes_cli/pets.py:_print */
+/* PoP: skill_bundles_print @ slermes_cli/pets.py:_print */
 void skill_bundles_print(const skill_bundle_registry_t *reg) {
     if (!reg) return;
     printf("Skill bundles (%d):\n", reg->count);

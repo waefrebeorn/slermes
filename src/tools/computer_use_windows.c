@@ -7,9 +7,9 @@
  * The non-Windows stub of make_windows_backend() stays in computer_use.c.
  */
 #include "computer_use_windows.h"
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include "mcp.h"
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,5 +1,5 @@
 /*
- * tts_command_provider.c — C port of upstream Hermes tools/tts_command_provider.py.
+ * tts_command_provider.c — C port of upstream Slermes tools/tts_command_provider.py.
  * Gate: w14_ttscommand_bd97e2
  *
  * PoP: w14_ttscommand_bd97e2_shell_quote_context @ tools/tts_command_provider.py:shell_quote_context
@@ -20,7 +20,7 @@
  */
 #include "noc_w14_ttscommand_bd97e2.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -263,7 +263,7 @@ json_t *w14_ttscommand_bd97e2_render_command_template(const struct json_t *comma
                     json_t *pv = json_obj_get(placeholders, name);
                     char *q = quote_placeholder(jstr(pv) ? jstr(pv) : "", ctx, windows);
                     char token[64];
-                    snprintf(token, sizeof(token), "__HERMES_CMD_PLACEHOLDER_%d__", nt);
+                    snprintf(token, sizeof(token), "__SLERMES_CMD_PLACEHOLDER_%d__", nt);
                     memcpy(out + j, token, strlen(token)); j += strlen(token);
                     tokens[nt] = dupstr(token);
                     quoted[nt] = q;

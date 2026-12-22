@@ -1,8 +1,8 @@
 #ifndef NOC_W5_BUILDENV_1EB2C8_H
 #define NOC_W5_BUILDENV_1EB2C8_H
 
-/* C home for upstream Hermes pm/build_env.py — gate w5_buildenv_1eb2c8. */
-#include "hermes_json.h"
+/* C home for upstream Slermes pm/build_env.py — gate w5_buildenv_1eb2c8. */
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

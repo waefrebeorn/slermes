@@ -24,11 +24,11 @@ void *agent_learning_mutations_skill_detail(void) { return NULL; }
 #include <sys/stat.h>
 #include <errno.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "port_learning_mutations.h"
 #include "port_learning_graph.h"
 #include "libskillusage/skill_usage.h"
-#include "hermes_system_prompt.h"
+#include "slermes_system_prompt.h"
 #include "port_utils_ports.h"
 
 /* ENTRY_DELIMITER mirrors tools/memory_tool.py (ENTRY_DELIMITER = "\n§\n"). */
@@ -36,15 +36,15 @@ void *agent_learning_mutations_skill_detail(void) { return NULL; }
 #define LM_MAX_PATH 2048
 #define LM_MAX_FIELD 512
 
-/* ── HERMES_HOME resolution ─────────────────────────────────────────────── */
-static void lm_hermes_home(char *out, size_t sz)
+/* ── SLERMES_HOME resolution ─────────────────────────────────────────────── */
+static void lm_slermes_home(char *out, size_t sz)
 {
-    const char *h = getenv("HERMES_HOME");
+    const char *h = getenv("SLERMES_HOME");
     if (h && *h) { snprintf(out, sz, "%s", h); return; }
     const char *home = getenv("HOME");
     if (!home) home = getenv("USERPROFILE");
-    if (home) snprintf(out, sz, "%s/.hermes", home);
-    else snprintf(out, sz, "%s", ".hermes");
+    if (home) snprintf(out, sz, "%s/.slermes", home);
+    else snprintf(out, sz, "%s", ".slermes");
 }
 
 /* small strstrip helper returning malloc'd trimmed copy */
@@ -273,9 +273,9 @@ int learning_mutations_parse_memory_id(const char *node_id, char *out_source,
 
 /* PoP: lm_memory_local_index @ agent/learning_mutations.py:_memory_local_index */
 /* local index: which entry within the source's own file */
- int lm_memory_local_index(const char *hermes_home, const char *source, int gidx)
+ int lm_memory_local_index(const char *slermes_home, const char *source, int gidx)
 {
-    char *cards_json = learning_graph_memory_cards(hermes_home);
+    char *cards_json = learning_graph_memory_cards(slermes_home);
     json_t *cards = json_parse(cards_json ? cards_json : "[]", NULL);
     free(cards_json);
     if (!cards || cards->type != JSON_ARRAY) { if (cards) json_free(cards); return -1; }
@@ -298,11 +298,11 @@ int learning_mutations_parse_memory_id(const char *node_id, char *out_source,
 /* PoP: to @ agent/learning_mutations.py:_locate_memory */
 /* PoP: to @ agent/learning_mutations.py:_memories_dir */
 /* resolve memory card to (path, all entries, local index) */
-static int lm_locate_memory(const char *hermes_home, const char *source, int gidx,
+static int lm_locate_memory(const char *slermes_home, const char *source, int gidx,
                             char *out_path, char ***out_chunks, int *out_local)
 {
     char memdir[LM_MAX_PATH];
-    snprintf(memdir, sizeof(memdir), "%s/memories", hermes_home);
+    snprintf(memdir, sizeof(memdir), "%s/memories", slermes_home);
     const char *fname = (strcmp(source, "profile") == 0) ? "USER.md" : "MEMORY.md";
     char path[LM_MAX_PATH];
     snprintf(path, sizeof(path), "%s/%s", memdir, fname);
@@ -310,7 +310,7 @@ static int lm_locate_memory(const char *hermes_home, const char *source, int gid
     struct stat st;
     if (stat(path, &st) != 0) return -1;
 
-    int local = lm_memory_local_index(hermes_home, source, gidx);
+    int local = lm_memory_local_index(slermes_home, source, gidx);
     if (local < 0) return -2;
 
     int n = 0;
@@ -329,7 +329,7 @@ static int lm_locate_memory(const char *hermes_home, const char *source, int gid
 static char *lm_node_detail(const char *node_id)
 {
     char home[LM_MAX_PATH];
-    lm_hermes_home(home, sizeof(home));
+    lm_slermes_home(home, sizeof(home));
 
     if (learning_mutations_parse_node_kind_ismem(node_id)) {
         char source[LM_MAX_FIELD]; int gidx; char err[LM_MAX_FIELD];
@@ -427,7 +427,7 @@ char *learning_mutations_node_detail(const char *node_id)
 char *learning_mutations_delete_node(const char *node_id)
 {
     char home[LM_MAX_PATH];
-    lm_hermes_home(home, sizeof(home));
+    lm_slermes_home(home, sizeof(home));
     json_t *r = json_new_object();
 
     if (learning_mutations_parse_node_kind_ismem(node_id)) {
@@ -472,7 +472,7 @@ char *learning_mutations_delete_node(const char *node_id)
     skill_usage_get_record(&map, node_id, &rec);
     if (rec.pinned) {
         char msg[LM_MAX_FIELD];
-        snprintf(msg, sizeof(msg), "'%s' is pinned — unpin it first (hermes curator unpin %s)", node_id, node_id);
+        snprintf(msg, sizeof(msg), "'%s' is pinned — unpin it first (slermes curator unpin %s)", node_id, node_id);
         json_object_set(r, "ok", json_bool(0));
         json_object_set(r, "message", json_new_string(msg));
         goto out;
@@ -483,7 +483,7 @@ char *learning_mutations_delete_node(const char *node_id)
     json_object_set(r, "ok", json_bool(rc == 0 ? 1 : 0));
     if (rc == 0) {
         char m[LM_MAX_FIELD];
-        snprintf(m, sizeof(m), "archived '%s' — restore with: hermes curator restore %s", node_id, node_id);
+        snprintf(m, sizeof(m), "archived '%s' — restore with: slermes curator restore %s", node_id, node_id);
         json_object_set(r, "message", json_new_string(m));
     } else {
         json_object_set(r, "message", json_new_string(msg));
@@ -501,7 +501,7 @@ out:
 char *learning_mutations_edit_node(const char *node_id, const char *content)
 {
     char home[LM_MAX_PATH];
-    lm_hermes_home(home, sizeof(home));
+    lm_slermes_home(home, sizeof(home));
     json_t *r = json_new_object();
 
     if (learning_mutations_parse_node_kind_ismem(node_id)) {
@@ -616,7 +616,7 @@ edit_out:
  * Python swallows any exception, so a NULL home falls back to the inherited
  * environment without aborting. */
 void learning_mutations_clear_skill_cache(void) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     clear_skills_system_prompt_cache(home ? home : "", 1);
 }
 

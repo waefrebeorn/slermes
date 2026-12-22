@@ -34,7 +34,7 @@ json_t *disk_status_collect_from_usage(unsigned long long total_bytes,
 
 /* PoP: collect_disk_status @ gateway/disk_status.py:collect_disk_status */
 /* Build the "disk" block for /api/status via statvfs on `home` (NULL =>
- * process HERMES_HOME/HOME fallback). Always returns a dict; an unreadable
+ * process SLERMES_HOME/HOME fallback). Always returns a dict; an unreadable
  * filesystem yields {"pressure":"unknown", ...}. Caller frees with json_free. */
 json_t *collect_disk_status(const char *home);
 

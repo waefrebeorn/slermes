@@ -1,13 +1,13 @@
 /*
  * noc_w17_runturnfo_18196f.h — public C API for the faithful C11 port of
- * upstream Hermes gateway/run_turn_followup_ack.py (gate w17_runturnfo_18196f).
+ * upstream Slermes gateway/run_turn_followup_ack.py (gate w17_runturnfo_18196f).
  *
  * All exported symbols are prefixed with the gate key verbatim.
  */
 #ifndef NOC_W17_RUNTRUNFO_18196F_H
 #define NOC_W17_RUNTRUNFO_18196F_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

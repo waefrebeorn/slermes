@@ -24,7 +24,7 @@
  *   _apply_yaml_config values are scalars; mention_patterns/json.dumps excluded.
  *   _cache_inbound_document uses the oversized early-return path only.
  *   _cache_inbound_av uses the size-not-allowed + exception paths.
- *   _build_ptb_requests forces HERMES_TELEGRAM_DISABLE_FALLBACK_IPS on (no DNS
+ *   _build_ptb_requests forces SLERMES_TELEGRAM_DISABLE_FALLBACK_IPS on (no DNS
  *   discovery / fallback-IP transport).
  *   _build_message_event collaborators are all scripted; chat/user/message are
  *   attribute doubles carrying only the fields named in recorder projections.
@@ -32,7 +32,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <math.h>
@@ -892,7 +892,7 @@ static json_t *ta11_build_ptb_requests(ta11_ctx_t *ctx, const json_t *args) {
     const json_t *name = ta11_state_get(ctx, "name");
     /* getenv */
     json_t *a = json_object();
-    json_set_hdr(a, "key", "HERMES_TELEGRAM_DISABLE_FALLBACK_IPS");
+    json_set_hdr(a, "key", "SLERMES_TELEGRAM_DISABLE_FALLBACK_IPS");
     json_set_hdr(a, "default", "");
     json_t *env = ta11_call(ctx, "getenv", a);
     if (ta11_is_raise(env)) return env;
@@ -907,7 +907,7 @@ static json_t *ta11_build_ptb_requests(ta11_ctx_t *ctx, const json_t *args) {
        always scripted on). Kept here so the universal-seam name set is complete. */
     if (!disable_fallback) {
         json_t *fa = json_object();
-        json_set_hdr(fa, "name", "HERMES_TELEGRAM_FALLBACK_DISCOVERY_TIMEOUT");
+        json_set_hdr(fa, "name", "SLERMES_TELEGRAM_FALLBACK_DISCOVERY_TIMEOUT");
         json_set(fa, "default", json_number(5.0));
         json_set(fa, "min_value", json_number(0.0));
         json_t *fc = ta11_call(ctx, "env_float_clamped", fa);

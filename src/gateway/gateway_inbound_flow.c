@@ -36,7 +36,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1503,7 +1503,7 @@ static json_t *gif_admit_event(gif_ctx_t *c, const json_t *args) {
     /* startup-restore queueing: an executing admission is already FIFO-ordered */
     if (gif_truthy(json_obj_get(c->state, "_startup_restore_in_progress"))
         && !is_internal
-        && !gif_truthy(json_obj_get(event, "_hermes_startup_restore_replay"))
+        && !gif_truthy(json_obj_get(event, "_slermes_startup_restore_replay"))
         && !gif_truthy(json_obj_get(c->state, "executing_admission"))) {
         json_t *a = json_object();
         json_set(a, "event", event ? json_copy(event) : json_null());

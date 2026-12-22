@@ -1,5 +1,5 @@
 /*
- * session_vault_prompt.c — C port of upstream Hermes gateway/session_vault_prompt.py.
+ * session_vault_prompt.c — C port of upstream Slermes gateway/session_vault_prompt.py.
  *
  * PoP: w16_sessionvau_0697e7_unlock_params @ gateway/session_vault_prompt.py:unlock_prompt
  * PoP: w16_sessionvau_0697e7_save_login_params @ gateway/session_vault_prompt.py:save_login
@@ -12,7 +12,7 @@
  * truthiness decisions below are the real ones.
  */
 #include "noc_w16_sessionvau_0697e7.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

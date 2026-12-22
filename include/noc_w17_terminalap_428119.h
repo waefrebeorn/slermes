@@ -1,7 +1,7 @@
 #ifndef NOC_W17_TERMINALAP_428119_H
 #define NOC_W17_TERMINALAP_428119_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Replays the pure decision logic of agent/terminal_approval_batch.py.
  * All concurrency/context is supplied by the caller as data. */

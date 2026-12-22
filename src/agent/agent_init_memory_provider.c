@@ -1,5 +1,5 @@
 /*
- * agent_init_memory_provider.c — C home for upstream Hermes agent/agent_init_memory_provider.py.
+ * agent_init_memory_provider.c — C home for upstream Slermes agent/agent_init_memory_provider.py.
  * PoP: w26_agentinitm_60b1c8_init_kwargs @ agent/agent_init_memory_provider.py:_memory_provider_init_kwargs
  * PoP: w26_agentinitm_60b1c8_stored_transcript @ agent/agent_init_memory_provider.py:_stored_transcript_kwargs
  * PoP: w26_agentinitm_60b1c8_unavailable_message @ agent/agent_init_memory_provider.py:_warn_memory_provider_unavailable
@@ -28,7 +28,7 @@ static const char *const AGENTINITM_IDENT_PARAMS[W26_AGENTINITM_60B1C8_IDENT_PAR
 
 static const char *const AGENTINITM_DEFAULT_PLATFORM = "cli";
 static const char *const AGENTINITM_PRIMARY_CONTEXT = "primary";
-static const char *const AGENTINITM_AGENT_WORKSPACE = "hermes";
+static const char *const AGENTINITM_AGENT_WORKSPACE = "slermes";
 
 static int am_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
@@ -108,8 +108,8 @@ json_t *w26_agentinitm_60b1c8_unavailable_message(const json_t *state) {
     static const char *const TAIL =
         " is selected but reports unavailable \xE2\x80\x94 external memory "
         "is disabled for this session (built-in memory still works). Check the "
-        "provider's credentials/config with 'hermes memory status'. Note: "
-        "systemd/gateway services do not inherit ~/.hermes/.env automatically; set "
+        "provider's credentials/config with 'slermes memory status'. Note: "
+        "systemd/gateway services do not inherit ~/.slermes/.env automatically; set "
         "any required variables in the service environment.";
     size_t extra = (reason && reason[0]) ? strlen(reason) + 1 : 0;
     if (!repr) return json_null();
@@ -133,7 +133,7 @@ json_t *w26_agentinitm_60b1c8_init_kwargs(const json_t *state) {
     json_t *kw = json_object();
     const char *session_id = am_str(state, "session_id");
     const char *raw_platform = am_str(state, "platform");
-    const char *home = am_str(state, "hermes_home");
+    const char *home = am_str(state, "slermes_home");
     const char *affected;
     int resumed;
     long long count;
@@ -143,7 +143,7 @@ json_t *w26_agentinitm_60b1c8_init_kwargs(const json_t *state) {
     if (!raw_platform || !raw_platform[0]) raw_platform = AGENTINITM_DEFAULT_PLATFORM;
     json_set(kw, "session_id", json_string(session_id ? session_id : ""));
     json_set(kw, "platform", json_string(raw_platform));
-    json_set(kw, "hermes_home", json_string(home ? home : ""));
+    json_set(kw, "slermes_home", json_string(home ? home : ""));
 
     /* agent_context: the named scope, else cron/subagent, else primary */
     affected = am_str(state, "memory_agent_context");

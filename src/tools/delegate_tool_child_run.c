@@ -1,5 +1,5 @@
 /*
- * delegate_tool_child_run.c — C port of upstream Hermes tools/delegate_tool_child_run.py.
+ * delegate_tool_child_run.c — C port of upstream Slermes tools/delegate_tool_child_run.py.
  *
  * PoP: w17_delegateto_5314c5_num @ tools/delegate_tool_child_run.py:_num
  * PoP: w17_delegateto_5314c5_str_or_none @ tools/delegate_tool_child_run.py:_str_or_none

@@ -8,7 +8,7 @@
  * PoP: w10_webtoolse_7dbad1_extract_error_json @ tools/web_tools_extract.py:_extract_error_json
  * PoP: w10_webtoolse_7dbad1_merge_in_order @ tools/web_tools_extract.py:_merge_in_order
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w10_webtoolse_7dbad1.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -65,7 +65,7 @@ char *w10_webtoolse_7dbad1_disabled_plugin_error(const char *capability, const c
     if (!out) return NULL;
     snprintf(out, cap,
         "web.%s_backend is set to '%s', but its plugin ('%s') is disabled in config. "
-        "Re-enable it with `hermes plugins enable %s` (or remove it from plugins.disabled).",
+        "Re-enable it with `slermes plugins enable %s` (or remove it from plugins.disabled).",
         capability, vendor, disabled_key, disabled_key);
     return out;
 }

@@ -7,7 +7,7 @@
  *
  * The module's functions are rebound onto server.py's globals at install time
  * (method_ctx.bind_module), so _err / _ok / _load_cfg / _display_cfg / _sessions /
- * _hermes_home / _profile_db / logger / the agent_factory + methods_projects +
+ * _slermes_home / _profile_db / logger / the agent_factory + methods_projects +
  * session_workdir + model_switch helpers are bare free variables. ALL of them are
  * seams here (external to methods_config.py). _ok / _load_cfg / _display_cfg are
  * CLAIMED by tui_server_flow.c -- seamed, never re-ported.
@@ -46,19 +46,19 @@
  *   load_cfg                     _load_cfg()  [claimed sibling]
  *   display_cfg                  _display_cfg()  [claimed sibling]
  *   resolve_model                _resolve_model()  [agent_factory]
- *   normalize_provider           hermes_cli.models.normalize_provider(parts0)
- *   list_available_providers     hermes_cli.models.list_available_providers()
+ *   normalize_provider           slermes_cli.models.normalize_provider(parts0)
+ *   list_available_providers     slermes_cli.models.list_available_providers()
  *   completion_cwd               _completion_cwd({cwd, cwd_explicit, profile})
  *   git_branch                   git_probe.branch(cwd)
- *   active_personality_name      hermes_cli.personality.active_personality_name(cfg)
+ *   active_personality_name      slermes_cli.personality.active_personality_name(cfg)
  *   sessions_get                 _sessions.get(session_id)  [server dict]
  *   session_runtime_view         agent.voice_turn_route.session_runtime_view(agent)
- *   parse_reasoning_effort       hermes_constants.parse_reasoning_effort(raw)
+ *   parse_reasoning_effort       slermes_constants.parse_reasoning_effort(raw)
  *   load_service_tier            _load_service_tier()  [agent_factory]
  *   compute_mcp_rev              _compute_mcp_rev()  [server]
- *   config_version_or_none       hermes_cli.config_backend.config_version_or_none(path)
- *   version_token                hermes_cli.config_backend.version_token(version)
- *   display_hermes_home          hermes_constants.display_hermes_home()
+ *   config_version_or_none       slermes_cli.config_backend.config_version_or_none(path)
+ *   version_token                slermes_cli.config_backend.version_token(version)
+ *   display_slermes_home          slermes_constants.display_slermes_home()
  *   load_busy_input_mode         _load_busy_input_mode()  [server]
  *   load_approval_mode           _load_approval_mode()  [agent_factory]
  *   coerce_statusbar             _coerce_statusbar(raw)  [agent_factory]
@@ -80,7 +80,7 @@
  *   build_project_tree           _build_project_tree(db, **kwargs) -> [tree, active_id]
  *   response_profile_name        _response_profile_name(profile)
  *   stamp_profile                tui_gateway.project_tree.stamp_profile(projects, name)
- *   profile_exists               hermes_cli.profiles.profile_exists(profile)
+ *   profile_exists               slermes_cli.profiles.profile_exists(profile)
  *   profile_home                 _profile_home(profile) -> Path posix string or null
  *   session_profile_runtime_scope _session_profile_runtime_scope({profile_home})
  *                                -> CM marker (dict); null/non-dict raises
@@ -103,29 +103,29 @@
  *                                _readiness_check)
  *   logger_warning               logger.warning(fmt, *args) -> {"msg": fmt % args}
  *   logger_debug                 logger.debug(fmt, *args) -> {"msg": fmt % args}
- *   wait_for_record              hermes_cli.free_tier_bootstrap.wait_for_record()
+ *   wait_for_record              slermes_cli.free_tier_bootstrap.wait_for_record()
  *                                -> record double (dict -> SimpleNamespace with
  *                                a failure_fields() method) or null
- *   has_any_provider_configured  hermes_cli.main._has_any_provider_configured(
+ *   has_any_provider_configured  slermes_cli.main._has_any_provider_configured(
  *                                strict_profile_scope=...)
- *   free_tier_route              hermes_cli.anon_auth.free_tier_route()
+ *   free_tier_route              slermes_cli.anon_auth.free_tier_route()
  *   failure_fields               record.failure_fields() -> dict (**-merged)
  *   resolve_startup_runtime      _resolve_startup_runtime() -> [model, provider]
- *   resolve_runtime_provider     hermes_cli.runtime_provider.resolve_runtime_provider(
+ *   resolve_runtime_provider     slermes_cli.runtime_provider.resolve_runtime_provider(
  *                                requested=..., target_model=...)
  *   resolve_agent_model_runtime  _resolve_agent_model_runtime(None, None)
  *                                -> [model, runtime]
- *   runtime_has_credentials      hermes_cli.runtime_readiness.runtime_has_credentials(runtime)
- *   missing_credentials_suffix   hermes_cli.runtime_readiness.missing_credentials_suffix(provider)
- *   route_is_welcome_host        hermes_cli.anon_auth.route_is_welcome_host(base_url)
- *   readiness_failure            hermes_cli.runtime_readiness.readiness_failure(exc)
+ *   runtime_has_credentials      slermes_cli.runtime_readiness.runtime_has_credentials(runtime)
+ *   missing_credentials_suffix   slermes_cli.runtime_readiness.missing_credentials_suffix(provider)
+ *   route_is_welcome_host        slermes_cli.anon_auth.route_is_welcome_host(base_url)
+ *   readiness_failure            slermes_cli.runtime_readiness.readiness_failure(exc)
  *                                args {type, message}
- *   redact_debug_support_text    hermes_cli.debug_redaction.redact_debug_support_text(
+ *   redact_debug_support_text    slermes_cli.debug_redaction.redact_debug_support_text(
  *                                value, max_chars=...) -- value str()ed (exception
  *                                instances project to str(exc) == message)
- *   collect_share_bundle         hermes_cli.debug.collect_share_bundle(log_lines=..., redact=True)
- *   build_nous_bundle            hermes_cli.debug.build_nous_bundle(bundle, redact=True)
- *   share_to_nous                hermes_cli.diagnostics_upload.share_to_nous(bundle)
+ *   collect_share_bundle         slermes_cli.debug.collect_share_bundle(log_lines=..., redact=True)
+ *   build_nous_bundle            slermes_cli.debug.build_nous_bundle(bundle, redact=True)
+ *   share_to_nous                slermes_cli.diagnostics_upload.share_to_nous(bundle)
  *   projects_fn                  the fn(rid, params) callback inside _projects_handler
  *   method                       registry method(name) -> identity decorator
  *   profile_scoped               registry _profile_scoped(handler) -> handler
@@ -146,7 +146,7 @@
  *   [key, future_id] pairs; key is [probe_key, profile]. Models the live
  *   dict[tuple, Future] (identity == id equality; insertion order preserved).
  *   _readiness_lock is silent (single-threaded).
- * - _hermes_home is injected via args.hermes_home (absolute POSIX path); the
+ * - _slermes_home is injected via args.slermes_home (absolute POSIX path); the
  *   oracle drives it as PurePosixPath so str() stays POSIX and `/` joins append
  *   a component (path join is string concat on the fixture domain).
  * - Tuples project to lists; sets to sorted lists; integral floats to ints;
@@ -165,7 +165,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1140,12 +1140,12 @@ mtime0:
 
 /* -- _CONFIG_GETTERS lambdas (internal helpers; no PoP -- lambdas unnamed) -- */
 
-/* "profile": {"home": str(_hermes_home), "display": _display_hermes_home()} */
+/* "profile": {"home": str(_slermes_home), "display": _display_slermes_home()} */
 static json_t *tmc_get_profile(tmc_ctx_t *ctx, const json_t *params, const char *home) {
     (void)params;
     json_t *out = json_object();
     json_set_hdr(out, "home", home);
-    json_t *d = tmc_call(ctx, "display_hermes_home", tmc_args0());
+    json_t *d = tmc_call(ctx, "display_slermes_home", tmc_args0());
     if (tmc_is_raise(d)) { json_free(out); return d; }
     json_set(out, "display", d);
     return out;
@@ -1392,7 +1392,7 @@ static const tmc_getter_entry_t *tmc_find_getter(const json_t *key) {
 static json_t *tmc_config_getter(tmc_ctx_t *ctx, const json_t *args) {
     const json_t *key = json_obj_get(args, "key");
     const json_t *params = json_obj_get(args, "params");
-    const char *home = json_get_str(args, "hermes_home", "");
+    const char *home = json_get_str(args, "slermes_home", "");
     if (key && (key->type == JSON_OBJECT || key->type == JSON_ARRAY))
         return tmc_unhashable_error(key);
     const tmc_getter_entry_t *ge = tmc_find_getter(key);
@@ -1413,7 +1413,7 @@ static json_t *tmc_config_getter(tmc_ctx_t *ctx, const json_t *args) {
 static json_t *tmc_config_get(tmc_ctx_t *ctx, const json_t *args) {
     const json_t *rid = json_obj_get(args, "rid");
     const json_t *params = json_obj_get(args, "params");
-    const char *home = json_get_str(args, "hermes_home", "");
+    const char *home = json_get_str(args, "slermes_home", "");
     if (!params || params->type != JSON_OBJECT) return tmc_get_error(params);
     const json_t *key_v = json_obj_get(params, "key");
     json_t *key_default = NULL;
@@ -2283,7 +2283,7 @@ static json_t *tmc_runtime_probe(tmc_ctx_t *ctx, const void *v) {
         json_set(out, "provider", json_copy(blamed));
         json_set(out, "model", json_copy(model));
         json_set(out, "source", json_string(source_s));
-        json_set_hdr(out, "error", "No Hermes provider is configured.");
+        json_set_hdr(out, "error", "No Slermes provider is configured.");
         if (scoped && scoped->type == JSON_OBJECT)
             for (size_t i = 0; i < scoped->c.count; i++)
                 json_set(out, scoped->c.keys[i], json_copy(scoped->c.items[i]));

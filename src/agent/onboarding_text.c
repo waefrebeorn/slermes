@@ -1,5 +1,5 @@
 /*
- * onboarding_text.c — C port of upstream Hermes agent/onboarding_text.py.
+ * onboarding_text.c — C port of upstream Slermes agent/onboarding_text.py.
  *
  * PoP: onboardingt_ui_language @ agent/onboarding_text.py:ui_language
  * PoP: onboardingt_greeting   @ agent/onboarding_text.py:greeting
@@ -11,7 +11,7 @@
  * name-question tables are mirrored byte-for-byte (UTF-8).
  */
 #include "noc_w7_onboardingt_01579d.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -32,15 +32,15 @@ static const char *_GREETINGS[] = {
     "en", "ar", "de", "es", "fr", "ja", "ru", "zh", "zh-hant", NULL
 };
 static const char *_GREETING_TEXT[] = {
-    "Hi, I'm Hermes. Let's set things up for you. Then we'll get something cool done.",
-    "مرحبًا، أنا Hermes. لنجهّز كل شيء لك، ثم ننجز معًا شيئًا رائعًا.",
-    "Hallo, ich bin Hermes. Richten wir alles für Sie ein. Danach machen wir etwas Cooles.",
-    "Hola, soy Hermes. Vamos a dejarlo todo listo para ti. Luego haremos algo genial.",
-    "Bonjour, je suis Hermes. Configurons tout pour vous. Ensuite, nous ferons quelque chose de génial.",
-    "こんにちは、Hermes です。まずはあなたに合わせて設定しましょう。そのあと、何かすごいものを作りましょう。",
-    "Привет, я Hermes. Давайте всё настроим под вас. А потом сделаем что-нибудь классное.",
-    "你好，我是 Hermes。我们先帮你把一切设置好，然后一起做点很酷的事。",
-    "你好，我是 Hermes。我們先幫你把一切設定好，然後一起做點很酷的事。"
+    "Hi, I'm Slermes. Let's set things up for you. Then we'll get something cool done.",
+    "مرحبًا، أنا Slermes. لنجهّز كل شيء لك، ثم ننجز معًا شيئًا رائعًا.",
+    "Hallo, ich bin Slermes. Richten wir alles für Sie ein. Danach machen wir etwas Cooles.",
+    "Hola, soy Slermes. Vamos a dejarlo todo listo para ti. Luego haremos algo genial.",
+    "Bonjour, je suis Slermes. Configurons tout pour vous. Ensuite, nous ferons quelque chose de génial.",
+    "こんにちは、Slermes です。まずはあなたに合わせて設定しましょう。そのあと、何かすごいものを作りましょう。",
+    "Привет, я Slermes. Давайте всё настроим под вас. А потом сделаем что-нибудь классное.",
+    "你好，我是 Slermes。我们先帮你把一切设置好，然后一起做点很酷的事。",
+    "你好，我是 Slermes。我們先幫你把一切設定好，然後一起做點很酷的事。"
 };
 static int greeting_index(const char *lang) {
     if (!lang) return -1;
@@ -138,7 +138,7 @@ json_t *onboardingt_names(const struct json_t *values) {
 json_t *onboardingt_facts_block(const struct json_t *facts) {
     const char *src = json_get_str(facts, "facts_source", "");
     const char *whose = !strcmp(src, "remote")
-        ? "the computer running Hermes, which is not the one in front of the user"
+        ? "the computer running Slermes, which is not the one in front of the user"
         : "this computer";
     const char *os = json_get_str(facts, "os", "");
     const char *arch = json_get_str(facts, "arch", "");

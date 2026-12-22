@@ -1,19 +1,19 @@
 /*
- * title.c — Session title generation for Hermes C.
+ * title.c — Session title generation for Slermes C.
  * Simple extractive summarization: uses first N words of first message.
  * Also implements auto_title_session: generate & set title on first exchange.
  */
 
-#include "hermes_agent.h"
+#include "slermes_agent.h"
 #include "slermes_home.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 #include <pthread.h>
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 /* Port of Python: generate_title */
 char *generate_title(llm_config_t *cfg, const char *first_message) {

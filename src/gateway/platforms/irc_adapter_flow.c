@@ -98,7 +98,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -1767,7 +1767,7 @@ static json_t *irc_sa_register_c(irc_ctx_t *ctx, const char *nick_base, const ch
         json_t *r = irc_raw_c(ctx, line);
         if (irc_is_raise(r)) { ret = r; goto done; }
         json_free(r);
-        snprintf(line, sizeof line, "USER %s 0 * :Hermes Agent (cron)", cb.standalone_nick);
+        snprintf(line, sizeof line, "USER %s 0 * :Slermes Agent (cron)", cb.standalone_nick);
         r = irc_raw_c(ctx, line);
         if (irc_is_raise(r)) { ret = r; goto done; }
         json_free(r);
@@ -1880,7 +1880,7 @@ static json_t *irc__standalone_send(irc_ctx_t *ctx, const json_t *args) {
         }
     }
     /* nick_base */
-    json_t *defnick = json_string("hermes-bot");
+    json_t *defnick = json_string("slermes-bot");
     json_t *nick_raw = irc_env_or_extra_c(ctx, extra, "IRC_NICKNAME", "nickname", defnick);
     json_free(defnick);
     if (irc_is_raise(nick_raw)) { json_free(sc); json_free(extra); return nick_raw; }
@@ -1893,7 +1893,7 @@ static json_t *irc__standalone_send(irc_ctx_t *ctx, const json_t *args) {
     char *rs = irc_rstrip_set(ns, "_0123456789-");
     char *nick_base = irc_slice(rs, 24);
     free(rs);
-    if (!nick_base[0]) { free(nick_base); nick_base = irc_strdup("hermes-bot"); }
+    if (!nick_base[0]) { free(nick_base); nick_base = irc_strdup("slermes-bot"); }
     json_free(nick_raw);
     /* plain = IRCAdapter._strip_markdown(message) */
     char *plain = irc_strip_markdown_c(message);

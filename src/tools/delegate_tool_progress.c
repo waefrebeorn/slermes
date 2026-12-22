@@ -1,5 +1,5 @@
 /*
- * delegate_tool_progress.c - C home for upstream Hermes tools/delegate_tool_progress.py.
+ * delegate_tool_progress.c - C home for upstream Slermes tools/delegate_tool_progress.py.
  * PoP: w16_delegateto_dd6882_normalize_event @ tools/delegate_tool_progress.py:_normalize_event
  * PoP: w16_delegateto_dd6882_format_duration @ tools/delegate_tool_progress.py:_format_duration
  * PoP: w16_delegateto_dd6882_short @ tools/delegate_tool_progress.py:_short
@@ -10,7 +10,7 @@
  * Python; the discovered context-file text is injected as `context_files` so this port stays
  * deterministic on any host.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>

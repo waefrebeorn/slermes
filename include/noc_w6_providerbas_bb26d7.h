@@ -1,7 +1,7 @@
 #ifndef NOC_W6_PROVIDERBAS_BB26D7_H
 #define NOC_W6_PROVIDERBAS_BB26D7_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of the pure identity/picker helpers of agent/provider_base.py.
  * Returned char* values are malloc'd; caller frees them. */

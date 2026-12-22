@@ -1,7 +1,7 @@
 #ifndef NOC_W16_VAULTBACKE_84FA80_H
 #define NOC_W16_VAULTBACKE_84FA80_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Faithful C11 port of upstream agent/vault_backend_registry.py.
  * Builtin namespaces and the registry snapshot are injected explicitly. */

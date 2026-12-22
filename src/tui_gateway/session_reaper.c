@@ -1,5 +1,5 @@
 /*
- * session_reaper.c — C port of upstream Hermes tui_gateway/session_reaper.py.
+ * session_reaper.c — C port of upstream Slermes tui_gateway/session_reaper.py.
  *
  * PoP: w14_sessionrea_e9c843_session_has_pending_flush @ tui_gateway/session_reaper.py:_session_has_pending_flush
  * PoP: w14_sessionrea_e9c843_session_is_lru_evictable @ tui_gateway/session_reaper.py:_session_is_lru_evictable
@@ -11,7 +11,7 @@
  * _SESSION_TTL_S and the transport sentinel are explicit fixture seams.
  */
 #include "noc_w14_sessionrea_e9c843.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

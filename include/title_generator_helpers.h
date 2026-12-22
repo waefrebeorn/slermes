@@ -9,7 +9,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"        /* json_t (config object) */
+#include "slermes_json.h"        /* json_t (config object) */
 #include "session_title.h"   /* db_t, session_title_result_t */
 
 #ifdef __cplusplus

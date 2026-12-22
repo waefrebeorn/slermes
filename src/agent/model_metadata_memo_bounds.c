@@ -1,5 +1,5 @@
 /*
- * model_metadata_memo_bounds.c — C port of upstream Hermes
+ * model_metadata_memo_bounds.c — C port of upstream Slermes
  * agent/model_metadata_memo_bounds.py.
  * PoP: memobounds_remember_endpoint_models @ agent/model_metadata_memo_bounds.py:remember_endpoint_models
  * PoP: memobounds_bound_codex_caches @ agent/model_metadata_memo_bounds.py:bound_codex_caches

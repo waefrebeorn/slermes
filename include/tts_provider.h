@@ -18,8 +18,8 @@
 #ifndef TTS_PROVIDER_H
 #define TTS_PROVIDER_H
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -74,7 +74,7 @@ struct tts_provider_vtable_t {
      *   [{"id": "...", "display": "...", "languages": [...], ...}, ...] */
     json_node_t *(*list_models)(tts_provider_t *self);
 
-    /* Return setup schema for 'hermes tools' picker.
+    /* Return setup schema for 'slermes tools' picker.
      * Returns JSON object:
      *   {"name": "...", "badge": "...", "tag": "...", "env_vars": [...]} */
     json_node_t *(*get_setup_schema)(tts_provider_t *self);

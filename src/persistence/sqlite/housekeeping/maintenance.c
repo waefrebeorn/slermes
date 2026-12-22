@@ -37,7 +37,7 @@
  * Seams, all outside this file: the sqlite connection/holder and its
  * transactions, ``time.time()`` (every entry point takes ``now``),
  * ``Path.resolve()`` (path identity is the caller's spelling), the
- * ``hermes_inside_tree`` SQL UDF, the blake2b projection digest over live rows,
+ * ``slermes_inside_tree`` SQL UDF, the blake2b projection digest over live rows,
  * and the post-commit delete effects (hook, retired media, transcript files).
  * What is ported is exactly what those values decide: the selection SQL bytes,
  * the bound-parameter order, the guards, and the report shapes.
@@ -252,7 +252,7 @@ static const char *HEARTBEAT_DELETE_SQL =
     "DELETE FROM gateway_heartbeats WHERE backend_id = ?";
 
 static const char *SERVED_TREE_SQL =
-    "SELECT 1 FROM sessions s WHERE hermes_inside_tree(s.cwd) AND (s.ended_at IS NULL OR EXISTS ("
+    "SELECT 1 FROM sessions s WHERE slermes_inside_tree(s.cwd) AND (s.ended_at IS NULL OR EXISTS ("
     "SELECT 1 FROM state_meta m WHERE m.key IN ('loop:'||s.id, 'heartbeat:'||s.id, 'goal:'||s.id) "
     "AND (json_valid(m.value)=0 OR COALESCE(json_extract(m.value,'$.status'),'active')='active'))) LIMIT 1";
 
@@ -1112,7 +1112,7 @@ json_t *w33_maintenanc_3e1b75_p2_prune_batches(const json_t *req) {
 
 json_t *w33_maintenanc_3e1b75_p2_retained_tree_sql(int pending_only) {
     sb_t b = {0};
-    sb_add(&b, "SELECT 1 FROM sessions s WHERE hermes_inside_tree(s.cwd) AND (");
+    sb_add(&b, "SELECT 1 FROM sessions s WHERE slermes_inside_tree(s.cwd) AND (");
     if (!pending_only) sb_add(&b, "s.message_count>0 OR ");
     sb_add(&b, "EXISTS (SELECT 1 FROM session_admissions a WHERE a.target_session_id=s.id "
                "AND a.status!='terminal')) LIMIT 1");

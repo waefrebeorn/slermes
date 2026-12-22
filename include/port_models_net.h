@@ -1,9 +1,9 @@
 /*
  * port_models_net.h — public API for the network-backed + pure model-catalog
- * helpers ported from hermes_cli/models.py.
+ * helpers ported from slermes_cli/models.py.
  *
  * The fetch functions take an injectable HTTP transport so their parse/filter
- * logic is faithfully testable offline (per hermes_agent AGENTS.md: exercise
+ * logic is faithfully testable offline (per slermes_agent AGENTS.md: exercise
  * the real path, never stub).
  */
 
@@ -16,9 +16,9 @@
 /* Forward declaration so the header need not drag in libjson. */
 typedef struct json_t json_t;
 
-/* Resolve the shared Hermes home dir (HERMES_HOME / SLERMES_HOME / HOME).
- * Shared by port_hermes_cli_models.c and port_models_pure.c. */
-void hermes_home_dir(char *out, size_t sz);
+/* Resolve the shared Slermes home dir (SLERMES_HOME / SLERMES_HOME / HOME).
+ * Shared by port_slermes_cli_models.c and port_models_pure.c. */
+void slermes_home_dir(char *out, size_t sz);
 
 #ifdef __cplusplus
 extern "C" {
@@ -128,7 +128,7 @@ char *models_fetch_nous_recommended_models(http_fetch_fn fetch, void *ctx,
 /* ── Reasoning-capability catalogs (OpenRouter / Nous Portal) ──────────── */
 
 /* Faithful port of models.py:_reasoning_caps_disk_path. Malloc'd path
- * <hermes_home>/cache/reasoning_caps.json. Caller frees. */
+ * <slermes_home>/cache/reasoning_caps.json. Caller frees. */
 char *models_reasoning_caps_disk_path(void);
 
 /* Faithful port of models.py:parse_openrouter_reasoning_capabilities.
@@ -178,7 +178,7 @@ char *models_union_with_portal_paid_recommendations(http_fetch_fn fetch, void *c
 /* ── Nous free-tier check ──────────────────────────────────────────────── */
 
 /* Register the network-backed account-info probe (Python imports
- * hermes_cli.nous_account.get_nous_portal_account_info inside
+ * slermes_cli.nous_account.get_nous_portal_account_info inside
  * check_nous_free_tier; C plugs it in here). NULL restores the default
  * unknown-state probe. */
 void models_set_nous_free_tier_probe(int (*fn)(int force_fresh, void *ctx), void *ctx);

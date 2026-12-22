@@ -921,7 +921,7 @@ json_t *gsf_profile_name_for_home(const char *profile_home, const gsf_seams_t *s
     if (gsf_is_raise(named)) { free(hn); return named; } /* outside the try */
     if (jtruth(named)) { free(hn); return named; }
     json_free(named);
-    /* try: home.resolve() == Path(get_default_hermes_root()).resolve() */
+    /* try: home.resolve() == Path(get_default_slermes_root()).resolve() */
     a = args0(); aset_s(a, "path", hn);
     json_t *r1 = gsf_call(s, "path_resolve", a);
     json_free(a);
@@ -935,7 +935,7 @@ json_t *gsf_profile_name_for_home(const char *profile_home, const gsf_seams_t *s
     free(r1raw);
     json_free(r1);
     a = args0();
-    json_t *root = gsf_call(s, "get_default_hermes_root", a);
+    json_t *root = gsf_call(s, "get_default_slermes_root", a);
     json_free(a);
     if (gsf_is_raise(root)) {
         free(hn); free(r1s);
@@ -948,7 +948,7 @@ json_t *gsf_profile_name_for_home(const char *profile_home, const gsf_seams_t *s
     }
     char *roots = jstr(root) ? strdup(jstr(root)) : py_str(root);
     json_free(root);
-    /* The oracle's get_default_hermes_root stub returns REAL Path(ret)
+    /* The oracle's get_default_slermes_root stub returns REAL Path(ret)
      * ("" -> "."), then live wraps it in PathDouble: normalize with real
      * pathlib semantics before the scripted resolve() call. */
     char *rootn = path_norm(roots);
@@ -1421,9 +1421,9 @@ json_t *gsf_flow_multiplexer_liveness(const char *profile_dir, const gsf_seams_t
     const char *name = jstr(name_r);
     bool named = !name || strcmp(name, "default") != 0;
     if (named) {
-        /* not _same_hermes_home(profile_dir, get_default_hermes_root() / "profiles" / name) */
+        /* not _same_slermes_home(profile_dir, get_default_slermes_root() / "profiles" / name) */
         a = args0();
-        json_t *root = gsf_call(s, "get_default_hermes_root", a);
+        json_t *root = gsf_call(s, "get_default_slermes_root", a);
         json_free(a);
         if (gsf_is_raise(root)) { json_free(name_r); free(pd); return root; }
         if (!jstr(root)) {
@@ -1443,7 +1443,7 @@ json_t *gsf_flow_multiplexer_liveness(const char *profile_dir, const gsf_seams_t
         free(j1);
         json_free(root);
         a = args0(); aset_s(a, "left", pd); aset_s(a, "right", joined);
-        json_t *same = gsf_call(s, "same_hermes_home", a);
+        json_t *same = gsf_call(s, "same_slermes_home", a);
         json_free(a);
         free(joined);
         if (gsf_is_raise(same)) { json_free(name_r); free(pd); return same; }
@@ -1455,9 +1455,9 @@ json_t *gsf_flow_multiplexer_liveness(const char *profile_dir, const gsf_seams_t
     json_t *topo = gsf_call(s, "host_gateway_topology", a);
     json_free(a);
     if (gsf_is_raise(topo)) { json_free(name_r); free(pd); return topo; }
-    /* launch_home = get_default_hermes_root() — unconditional second call */
+    /* launch_home = get_default_slermes_root() — unconditional second call */
     a = args0();
-    json_t *root2 = gsf_call(s, "get_default_hermes_root", a);
+    json_t *root2 = gsf_call(s, "get_default_slermes_root", a);
     json_free(a);
     if (gsf_is_raise(root2)) { json_free(topo); json_free(name_r); free(pd); return root2; }
     if (jstr(root2)) launch_home = strdup(jstr(root2));

@@ -1,5 +1,5 @@
 /*
- * fallback_config_helpers.h — public API for the pure hermes_cli/
+ * fallback_config_helpers.h — public API for the pure slermes_cli/
  * fallback_config.py helpers. Opaque, minimal includes (forward-declares json_t).
  */
 

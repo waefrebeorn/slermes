@@ -1,6 +1,6 @@
 /*
  * noc_w25_toolavaila_80adee.h - C surface for upstream
- * hermes_cli/tool_availability_notices.py (gate w25_toolavaila_80adee).
+ * slermes_cli/tool_availability_notices.py (gate w25_toolavaila_80adee).
  *
  * Pure rendering: the startup lines that say which toolsets are switched off
  * because their requirements are not met, plus the selection filter that keeps
@@ -14,7 +14,7 @@
 #define NOC_W25_TOOLAVAILA_80ADEE_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

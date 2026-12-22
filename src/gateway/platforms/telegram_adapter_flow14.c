@@ -26,7 +26,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <math.h>
@@ -1243,7 +1243,7 @@ static json_t *ta14_handle_gmail_triage_callback(ta14_ctx_t *ctx, const json_t *
         if (ta14_is_raise(r)) return r;
         json_free(r); return json_null();
     }
-    json_t *home = ta14_call(ctx, "get_hermes_home", json_object());
+    json_t *home = ta14_call(ctx, "get_slermes_home", json_object());
     if (ta14_is_raise(home)) { free(p1); free(p2); free(p3); return home; }
     char *hstr = ta14_py_str(home); json_free(home);
     char *path = ta14_fmt("%s%sscripts/gmail-triage/%s",

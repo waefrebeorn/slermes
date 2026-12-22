@@ -26,7 +26,7 @@
 
 #include <websocket.h>
 #include "libjson/json.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Maximum CDP frame size the supervisor accepts (Python: 50 MB). */
 #define BSV_MAX_FRAME (50 * 1024 * 1024)

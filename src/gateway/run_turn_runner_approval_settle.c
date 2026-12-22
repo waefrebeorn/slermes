@@ -1,6 +1,6 @@
 /*
  * run_turn_runner_approval_settle.c -- real C11 port of the approval-timeout
- * notice path of upstream Hermes gateway/run_turn_runner_approval_settle.py.
+ * notice path of upstream Slermes gateway/run_turn_runner_approval_settle.py.
  *
  * PoP: w21_runturnrun_bdbcf9_window @ gateway/platforms/base_exec_approval.py:format_approval_window
  * PoP: w21_runturnrun_bdbcf9_notice @ gateway/platforms/base_exec_approval.py:format_approval_timed_out_notice
@@ -14,7 +14,7 @@
  * adapter answers are the request's `has_edit_message` / `edit_success` /
  * `max_len` / `measure` fields.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_runturnrun_bdbcf9.h"
 

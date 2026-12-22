@@ -2,7 +2,7 @@
 #define NOC_W14_AUXILIARYU_C855F2_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Faithful C11 port of upstream agent/auxiliary_unavailable.py. */
 

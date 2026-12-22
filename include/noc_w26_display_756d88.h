@@ -1,6 +1,6 @@
 /*
  * noc_w26_display_756d88.h - C surface for upstream
- * hermes_cli/web_routers/display.py (gate w26_display_756d88).
+ * slermes_cli/web_routers/display.py (gate w26_display_756d88).
  *
  * The /api/display/ws RFB bridge is all socket: a viewer WebSocket spliced into
  * this profile's Xvnc.  What is pure is the input gate's eviction decision (a
@@ -11,7 +11,7 @@
 #define NOC_W26_DISPLAY_756D88_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

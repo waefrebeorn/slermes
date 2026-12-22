@@ -6,7 +6,7 @@
  * SLERMES_RELEASE_DATE with -D flags, and the watercup runner does exactly
  * that for gate builds. Every other translation unit reads the macros from
  * this header instead of hardcoding a version string or reaching for a
- * HERMES_* name.
+ * SLERMES_* name.
  *
  * This header is deliberately dependency-free (no includes) so any TU can
  * include it without ordering hazards.

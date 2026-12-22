@@ -1,5 +1,5 @@
 /*
- * config_loader.c — C home for upstream Hermes gateway/config_loader.py.
+ * config_loader.c — C home for upstream Slermes gateway/config_loader.py.
  *
  * PoP: w8_configloade_847bbe_bridge_lookup @ gateway/config_loader.py:_bridge_lookup
  * PoP: w8_configloade_847bbe_quick_commands_ok @ gateway/config_loader.py:_quick_commands_ok
@@ -7,7 +7,7 @@
  * PoP: w8_configloade_847bbe_platform_section @ gateway/config_loader.py:platform_section
  * PoP: w8_configloade_847bbe_snapshot_authored_extra @ gateway/config_loader.py:snapshot_authored_extra
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w8_configloade_847bbe.h"

@@ -1,6 +1,6 @@
 /*
  * _executions.c -- real C11 port of the worker registration/adoption authority
- * of upstream Hermes persistence/sqlite/workers/_executions.py: every fence the
+ * of upstream Slermes persistence/sqlite/workers/_executions.py: every fence the
  * store applies before a worker row is written (parameter shape, adoption
  * digest, runtime epoch, generation, admission conflicts, idle and unknown
  * admission probes) and the adopt handshake (producer claim, terminal fence,
@@ -13,7 +13,7 @@
  * transaction) stays upstream; the fixture supplies the rows each statement
  * would have returned, so the decisions are the same ones.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_executions_2cbbe5.h"
 

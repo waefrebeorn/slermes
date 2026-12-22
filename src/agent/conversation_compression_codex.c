@@ -1,5 +1,5 @@
 /*
- * conversation_compression_codex.c -- real C11 port of upstream Hermes
+ * conversation_compression_codex.c -- real C11 port of upstream Slermes
  *   agent/conversation_compression_codex.py.
  *
  * PoP: w20_conversati_9e4fef_auto_mode @ agent/conversation_compression_codex.py:_compress_context_via_codex_app_server
@@ -17,7 +17,7 @@
  * three log lines and every observable side effect with those capabilities
  * supplied as data instead of being invoked.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_conversati_9e4fef.h"
 
@@ -86,7 +86,7 @@ char *w20_conversati_9e4fef_auto_mode(const char *raw) {
     for (p = lowered; *p; p++) {
         if (*p >= 'A' && *p <= 'Z') *p = (char)(*p - 'A' + 'a');
     }
-    if (!strcmp(lowered, "native") || !strcmp(lowered, "hermes") || !strcmp(lowered, "off")) {
+    if (!strcmp(lowered, "native") || !strcmp(lowered, "slermes") || !strcmp(lowered, "off")) {
         return lowered;
     }
     free(lowered);
@@ -155,7 +155,7 @@ json_t *w20_conversati_9e4fef_skip_decision(const json_t *in) {
     }
     if (cooldown < 0.0) cooldown = 0.0;
 
-    if (!force && strcmp(mode, "hermes")) {
+    if (!force && strcmp(mode, "slermes")) {
         json_t *out = json_object();
         snprintf(reason, sizeof(reason), "mode=%s force=false", mode);
         json_set(out, "reason", json_string(reason));

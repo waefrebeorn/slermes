@@ -5,8 +5,8 @@
  * Provides default method implementations matching Python ContextEngine ABC
  * defaults, plus an init function that wires them up.
  */
-#include "hermes_context_engine.h"
-#include "hermes_json.h"
+#include "slermes_context_engine.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

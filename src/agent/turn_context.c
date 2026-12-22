@@ -10,7 +10,7 @@
  * implemented for real here, delegating to tctx_build_turn_context() in
  * port_agent_core_helpers.c (the canonical PoP). No "N/A".
  */
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* Forward-declare the canonical implementation (port_agent_core_helpers.c). */
 int tctx_build_turn_context(const char *user_message, const char *system_message,
@@ -31,7 +31,7 @@ int build_turn_context(const char *user_message, const char *system_message,
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "provider_metadata.h"
 
 /* PoP: agent_turn_context_compression_made_progress @ agent/turn_context.py:compression_made_progress */

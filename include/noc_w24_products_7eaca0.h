@@ -1,6 +1,6 @@
 /*
  * noc_w24_products_7eaca0.h - C surface for upstream
- * hermes_platform/host/products.py (gate w24_products_7eaca0).
+ * slermes_platform/host/products.py (gate w24_products_7eaca0).
  *
  * NVIDIA platform recognition from host facts: the N1X PCI-id test (NVML packs
  * the device id above the 16-bit vendor id) and the rtx_spark / dgx_spark /
@@ -12,7 +12,7 @@
 #define NOC_W24_PRODUCTS_7EACA0_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

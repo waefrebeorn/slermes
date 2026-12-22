@@ -1,5 +1,5 @@
 /*
- * filesystem.c — faithful C11 port of upstream Hermes pm/filesystem.py.
+ * filesystem.c — faithful C11 port of upstream Slermes pm/filesystem.py.
  *
  * PoP: w5_filesystem_427a52_native     @ pm/filesystem.py:native
  * PoP: w5_filesystem_427a52_long_form  @ pm/filesystem.py:_long_form

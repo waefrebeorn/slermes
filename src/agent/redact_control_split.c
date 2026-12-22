@@ -1,5 +1,5 @@
 /*
- * redact_control_split.c — C port of upstream Hermes agent/redact_control_split.py.
+ * redact_control_split.c — C port of upstream Slermes agent/redact_control_split.py.
  *
  * PoP: w13_redactcont_3747d1_strip_shadow @ agent/redact_control_split.py:_strip_shadow
  * PoP: w13_redactcont_3747d1_union @ agent/redact_control_split.py:_union
@@ -13,7 +13,7 @@
  * chars and \x9b are not exercised.
  */
 #include "noc_w13_redactcont_3747d1.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

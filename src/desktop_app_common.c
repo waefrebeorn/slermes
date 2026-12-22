@@ -38,19 +38,19 @@
 
 #include "desktop_app.h"
 #include "port_utils_ports.h"
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 #include "desktop_state.h"
-#include "hermes.h"
+#include "slermes.h"
 #include "hive.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libhttp/http.h"
 #include "json.h"
 #include "session_db.h"
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 #define _GNU_SOURCE
 
@@ -67,9 +67,9 @@ static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_u
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -84,7 +84,7 @@ static const char *home_fallback_dir(const char *dotdir) {
 #else
 #include <pwd.h>
 #include "port_utils_ports.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #endif
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -141,7 +141,7 @@ const char *desktop_config_dir(void) {
     if (appdata) {
         snprintf(buf, sizeof(buf), "%s\\Slermes Agent", appdata);
     } else {
-        snprintf(buf, sizeof(buf), "%s\\.hermes", getenv("USERPROFILE"));
+        snprintf(buf, sizeof(buf), "%s\\.slermes", getenv("USERPROFILE"));
     }
 #else
     const char *home = getenv("HOME");
@@ -150,9 +150,9 @@ const char *desktop_config_dir(void) {
         if (pw) home = pw->pw_dir;
     }
     if (home) {
-        snprintf(buf, sizeof(buf), "%s/.hermes", home);
+        snprintf(buf, sizeof(buf), "%s/.slermes", home);
     } else {
-        snprintf(buf, sizeof(buf), "%s", home_fallback_dir(".hermes"));
+        snprintf(buf, sizeof(buf), "%s", home_fallback_dir(".slermes"));
     }
 #endif
     dir_create(buf);
@@ -282,7 +282,7 @@ void desktop_notify_info(const char *title, const char *message) {
     desktop_notify(NOTIFY_INFO, title, message);
 }
 
-/* PoP: desktop_notify_success @ hermes_cli/mcp_config.py:_success */
+/* PoP: desktop_notify_success @ slermes_cli/mcp_config.py:_success */
 void desktop_notify_success(const char *title, const char *message) {
     desktop_notify(NOTIFY_SUCCESS, title, message);
 }
@@ -700,7 +700,7 @@ bool desktop_app_acquire_lock(void) {
     }
 #else
     char lock_path[1024];
-    snprintf(lock_path, sizeof(lock_path), "%s/.hermes.lock", desktop_config_dir());
+    snprintf(lock_path, sizeof(lock_path), "%s/.slermes.lock", desktop_config_dir());
     g_desktop.lock_fd = open(lock_path, O_CREAT | O_RDWR, 0644);
     if (g_desktop.lock_fd < 0) return false;
     if (flock(g_desktop.lock_fd, LOCK_EX | LOCK_NB) != 0) {
@@ -1231,7 +1231,7 @@ int desktop_env_list(char keys[][256], int max_count) {
     env_entry_t *entry;
     while (hive_iter_next(h, &it, &hnd, (void **)&entry)) {
         if (count >= max_count) break;
-        hermes_strlcpy(keys[count], entry->key, 255);
+        slermes_strlcpy(keys[count], entry->key, 255);
         keys[count][255] = '\0';
         count++;
     }
@@ -1366,7 +1366,7 @@ bool desktop_oauth_login(const char *provider, oauth_cb cb) {
     if (!state) {
         if (g_oauth_count >= 8) return false;
         state = &g_oauth_states[g_oauth_count++];
-        hermes_strlcpy(state->provider, provider, 63);
+        slermes_strlcpy(state->provider, provider, 63);
     }
 
     state->logged_in = false;
@@ -1391,7 +1391,7 @@ bool desktop_oauth_login(const char *provider, oauth_cb cb) {
     int rc = system(cmd);
     (void)rc;
 
-    hermes_log(LOG_INFO, "desktop_oauth",
+    slermes_log(LOG_INFO, "desktop_oauth",
                "login: opened browser to %s (interactive consent required)",
                authorize_url);
     if (cb) cb(false, NULL, "interactive_oauth_required");

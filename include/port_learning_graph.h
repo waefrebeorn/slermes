@@ -16,7 +16,7 @@
 #include <stddef.h>
 
 /* ---- pure helpers (port_learning_graph_helpers.c) ---- */
-char *learning_graph_hermes_meta(const char *fm_json);
+char *learning_graph_slermes_meta(const char *fm_json);
 char *learning_graph_related(const char *fm_json);
 char *learning_graph_category(const char *fm_json, const char *fallback);
 long long learning_graph_to_int_ts(const char *value_json, int *found);
@@ -36,7 +36,7 @@ char *learning_graph_frontmatter(const char *skill_md_text);
 char *learning_graph_iter_skill_files(const char *root_json);
 
 /* Load the skill usage map as malloc'd JSON keyed by skill name, or "{}". */
-char *learning_graph_load_usage(const char *hermes_home);
+char *learning_graph_load_usage(const char *slermes_home);
 
 /* Build the skill-node JSON map: {"name":{node...}, ...}.
  * skill_roots_json: [{"source":str,"path":str}, ...] (from iter_skill_files
@@ -45,13 +45,13 @@ char *learning_graph_build_skill_nodes(const char *skill_roots_json,
                                        const char *usage_json);
 
 /* Freeform memory cards from MEMORY.md / USER.md as malloc'd JSON array. */
-char *learning_graph_memory_cards(const char *hermes_home);
+char *learning_graph_memory_cards(const char *slermes_home);
 
 /* Default skill roots: [{"source":"base","path":<repo>/skills},
  *                        {"source":"profile","path":<home>/skills}]. */
-char *learning_graph_skill_roots(const char *hermes_home, const char *repo_skills_dir);
+char *learning_graph_skill_roots(const char *slermes_home, const char *repo_skills_dir);
 
 /* Full desktop learning-graph payload (nodes/edges/clusters/memory/stats). */
-char *learning_graph_build(const char *hermes_home, const char *repo_skills_dir);
+char *learning_graph_build(const char *slermes_home, const char *repo_skills_dir);
 
 #endif /* PORT_LEARNING_GRAPH_H */

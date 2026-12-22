@@ -20,16 +20,16 @@ int gs_start_times_agree(const char *current, const char *const *recorded);
 int gs_fingerprints_match(const char *recorded, const char *current, int tolerance);
 
 /* scoped_lock_owner_label -- the validated `profile` field, else a label
- * inferred from `hermes_home`. NULL means PID-only wording. Caller frees. */
+ * inferred from `slermes_home`. NULL means PID-only wording. Caller frees. */
 char *gs_lock_owner_label(const char *const *record, const char *default_root);
 
-/* _canonical_hermes_home -- expanduser + resolve. `resolved` is the resolve()
+/* _canonical_slermes_home -- expanduser + resolve. `resolved` is the resolve()
  * answer; NULL falls back to `path`. Caller frees. */
 char *gs_canonical_home(const char *path, const char *resolved);
 
-/* _same_hermes_home -- compare two HERMES_HOME paths with the host's case
+/* _same_slermes_home -- compare two SLERMES_HOME paths with the host's case
  * semantics. `*_resolved` stand in for the two resolve() answers. */
-int gs_same_hermes_home(const char *left, const char *left_resolved,
+int gs_same_slermes_home(const char *left, const char *left_resolved,
                         const char *right, const char *right_resolved);
 
 /* retained_gateway_state -- "startup_failed" / "degraded" / "stopped" for a

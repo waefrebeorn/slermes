@@ -64,8 +64,8 @@
  *   queue_put             completion_queue.put {notification}; null (state append modeled)
  *   completion_event_set  session._completion_event.set {session_id}; null (flag modeled)
  *   hosted_scope          sandbox_scope.hosted_scope {}; string|null
- *   set_home_override     hermes_constants.set_hermes_home_override {value}; token
- *   reset_home_override   hermes_constants.reset_hermes_home_override {token}; null
+ *   set_home_override     slermes_constants.set_slermes_home_override {value}; token
+ *   reset_home_override   slermes_constants.reset_slermes_home_override {token}; null
  *   restore_undelivered   async_delegation.restore_undelivered_completions {}; int (may raise)
  *   env_execute           env_ref.execute {command,cwd,timeout}; null (may raise)
  *   os_kill               os.kill {pid,sig}; null (may raise)

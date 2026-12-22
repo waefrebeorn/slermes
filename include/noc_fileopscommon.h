@@ -1,7 +1,7 @@
 #ifndef NOC_FILEOPSCOMMON_H
 #define NOC_FILEOPSCOMMON_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of tools/file_operations_common.py. All exports fileopscommon_-prefixed.
  * Returned char* values are malloc'd and caller-owned; NULL means Python None. */

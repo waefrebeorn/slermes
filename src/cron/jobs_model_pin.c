@@ -1,5 +1,5 @@
 /*
- * jobs_model_pin.c — real C11 port of upstream Hermes cron/jobs_model_pin.py.
+ * jobs_model_pin.c — real C11 port of upstream Slermes cron/jobs_model_pin.py.
  *
  * PoP: jobspin_main_model_pin @ cron/jobs_model_pin.py:_main_model_pin
  *

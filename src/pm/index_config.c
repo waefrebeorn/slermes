@@ -1,5 +1,5 @@
 /*
- * index_config.c — C home for upstream Hermes pm/index_config.py.
+ * index_config.c — C home for upstream Slermes pm/index_config.py.
  *
  * PoP: w5_indexconfig_5a61c5_is_forwarded @ pm/index_config.py:is_forwarded
  * PoP: w5_indexconfig_5a61c5_is_index_redirect @ pm/index_config.py:is_index_redirect
@@ -14,7 +14,7 @@
  */
 #include "noc_w5_indexconfig_5a61c5.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

@@ -1,9 +1,9 @@
 /*
- * adapter_hint.c — real C port of upstream Hermes plugins/platforms/slack/adapter_hint.py constant tables.
+ * adapter_hint.c — real C port of upstream Slermes plugins/platforms/slack/adapter_hint.py constant tables.
  * PoP: cn_610166e97e_constants @ plugins/platforms/slack/adapter_hint.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_610166e97e.h"
 
 json_t *cn_610166e97e_constants(void) {

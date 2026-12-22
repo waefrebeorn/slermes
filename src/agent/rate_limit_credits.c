@@ -1,5 +1,5 @@
 /*
- * rate_limit_credits.c — C home for upstream Hermes agent/rate_limit_credits.py.
+ * rate_limit_credits.c — C home for upstream Slermes agent/rate_limit_credits.py.
  *
  * Faithful C11 ports of the pure header/credit helpers split out of the mixin.
  * Provider-host detection and the credits-notices config value are injected

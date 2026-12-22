@@ -1,8 +1,8 @@
 /*
  * web_server_prune.h — session prune engine (faithful C11 port of
  * SessionDB._prune_filter_where / list_prune_candidates / prune_sessions
- * from hermes_state.py and the _prune_sessions endpoint wrapper from
- * hermes_cli/web_server.py).
+ * from slermes_state.py and the _prune_sessions endpoint wrapper from
+ * slermes_cli/web_server.py).
  *
  * The endpoint wrapper takes the request body as a json object; a key
  * counts as "explicitly set" when present in the body (mirrors pydantic's
@@ -67,7 +67,7 @@ int ws_prune_sessions(const char *db_path, bool has_older,
 json_t *ws_prune_endpoint(const char *db_path, const json_t *body);
 
 
-/* PoP: count_prune_matches / count_open_prune_matches @ hermes_state.py.
+/* PoP: count_prune_matches / count_open_prune_matches @ slermes_state.py.
  * Same filter surface as list_prune_candidates; the open variant inverts ONLY
  * the ended_at safety guard (returns -1 if the guard is ever lost). */
 int count_prune_matches(const char *db_path, bool has_older,

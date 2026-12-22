@@ -8,7 +8,7 @@
  * argv tail, the client-subprocess env merge, and ``shlex.quote`` itself.
  *
  * Seams (the caller owns them, the port takes their results as values):
- *   * ``os.environ`` / ``~/.hermes/.env`` are passed in as objects, never read;
+ *   * ``os.environ`` / ``~/.slermes/.env`` are passed in as objects, never read;
  *   * the passthrough registry, the internal-secret and provider-blocklist
  *     predicates, the global-env predicate and the multiplex flag are passed in
  *     as explicit name sets, since each is a registry/scope lookup upstream;
@@ -19,7 +19,7 @@
 #define W24_REMOTECOMM_C4BDAD_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -44,7 +44,7 @@ json_t *w24_remotecomm_c4bdad_client_env_with(const json_t *values, const json_t
 json_t *w24_remotecomm_c4bdad_resolve_passthrough(const json_t *explicit_forward,
                                                   const json_t *passthrough,
                                                   const json_t *env,
-                                                  const json_t *hermes_env,
+                                                  const json_t *slermes_env,
                                                   const json_t *multiplex,
                                                   const json_t *internal_secret,
                                                   const json_t *blocklisted,

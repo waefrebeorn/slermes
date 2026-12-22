@@ -1,9 +1,9 @@
 #ifndef NOC_W17_UPDATEWIND_E677B5_H
 #define NOC_W17_UPDATEWIND_E677B5_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of hermes_cli/update_windows_acl.py (gate w17_updatewind_e677b5).
+/* C port of slermes_cli/update_windows_acl.py (gate w17_updatewind_e677b5).
  *
  * repair_windows_home_acl() is a side-effecting Windows ACL walker; its pure
  * decision core is exposed here as a seam. `elevated` uses -1 for Python None,

@@ -1,7 +1,7 @@
 /*
  * ws_tickets.h — WS-upgrade auth credentials for gated mode
- * (C port of hermes_cli/dashboard_auth/ws_tickets.py, impl in
- * src/cli/hermes_cli_ws_tickets.c).
+ * (C port of slermes_cli/dashboard_auth/ws_tickets.py, impl in
+ * src/cli/slermes_cli_ws_tickets.c).
  *
  * Single-use browser tickets (mint/consume, 30s TTL) and the
  * process-lifetime internal credential for server-spawned WS clients.

@@ -10,7 +10,7 @@
  * The module is all constants and one pure list comprehension, so every symbol
  * here is a faithful, complete port: nothing about this module stays upstream.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_vocabulary_975e41.h"
 
 #include <stdio.h>

@@ -3,12 +3,12 @@
  * Self-contained command-category module.
  */
 
-#include "hermes_agent.h"
+#include "slermes_agent.h"
 #include "cli_cmd_session.h"
 #include "commands_shared.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
-/* relative_time is defined in cli/port_hermes_cli_main_helpers.c (no header).
+/* relative_time is defined in cli/port_slermes_cli_main_helpers.c (no header).
  * Renders a time_t as "Xm ago" / "yesterday" / date. Assembles this orphan. */
 char *relative_time(long ts);
 
@@ -18,7 +18,7 @@ char *relative_time(long ts);
 #include "delegate.h"
 #include "agent/display_helpers.h"
 
-/* PoP: cmd_agents @ hermes_cli/main.py:cmd_agents */
+/* PoP: cmd_agents @ slermes_cli/main.py:cmd_agents */
 void cmd_agents(const char *args, agent_state_t *state) {
     (void)args; (void)state;
     json_t *result = json_object();
@@ -336,7 +336,7 @@ void cmd_history(const char *args, agent_state_t *state) {
 }
 
 /* /insights: Show usage insights (enhanced with DB-backed historical stats) */
-/* PoP: cmd_insights @ hermes_cli/main_agent_cmds.py:cmd_insights */
+/* PoP: cmd_insights @ slermes_cli/main_agent_cmds.py:cmd_insights */
 void cmd_insights(const char *args, agent_state_t *state) {
     /* Parse --days N and --source S arguments */
     int days_filter = 0;
@@ -375,9 +375,9 @@ void cmd_insights(const char *args, agent_state_t *state) {
     /* --- Generate full insights report using the new engine --- */
     db_t *db = state->db;
     bool db_opened = false;
-    if (!db && state->hermes_home[0]) {
-        char sess_dir[HERMES_PATH_MAX];
-        snprintf(sess_dir, sizeof(sess_dir), "%s/sessions", state->hermes_home);
+    if (!db && state->slermes_home[0]) {
+        char sess_dir[SLERMES_PATH_MAX];
+        snprintf(sess_dir, sizeof(sess_dir), "%s/sessions", state->slermes_home);
         db = db_open(sess_dir, NULL);
         if (db) db_opened = true;
     }
@@ -428,7 +428,7 @@ void cmd_insights(const char *args, agent_state_t *state) {
 }
 
 void cmd_load(const char *args, agent_state_t *state) {
-/* AG26: Port of Python hermes_cli/main.py:_load(). */
+/* AG26: Port of Python slermes_cli/main.py:_load(). */
     if (!args || !args[0]) {
         printf("Usage: /load <session_id>\n");
         return;
@@ -649,8 +649,8 @@ void cmd_reset(const char *args, agent_state_t *state) {
 }
 
 /* /resume: Resume a previously-named session */
-/* AG26: Port of Python hermes_cli/main.py:resume(). */
-/* PoP: cmd_resume @ hermes_cli/curator.py:_cmd_resume */
+/* AG26: Port of Python slermes_cli/main.py:resume(). */
+/* PoP: cmd_resume @ slermes_cli/curator.py:_cmd_resume */
 void cmd_resume(const char *args, agent_state_t *state) {
     if (!args || !args[0]) {
         printf("Usage: /resume <session_id>\n");
@@ -712,7 +712,7 @@ void cmd_retry(const char *args, agent_state_t *state) {
 }
 
 /* /rollback: List or restore state snapshots */
-/* PoP: cmd_rollback @ hermes_cli/curator.py:_cmd_rollback */
+/* PoP: cmd_rollback @ slermes_cli/curator.py:_cmd_rollback */
 void cmd_rollback(const char *args, agent_state_t *state) {
     if (args && args[0]) {
         /* Restore to named checkpoint */
@@ -894,7 +894,7 @@ void cmd_session_import(const char *args, agent_state_t *state) {
     }
     free(err);
 
-    /* Check for our export format: { "format": "hermes-session-export", ... } */
+    /* Check for our export format: { "format": "slermes-session-export", ... } */
     const char *format = json_object_get_string(root, "format", "");
     /* json_object_get_string points INTO root, and root is freed before the final printf -- the
      * success message read a freed string. Hold our own copy. */
@@ -903,21 +903,21 @@ void cmd_session_import(const char *args, agent_state_t *state) {
     const char *title = json_object_get_string(root, "title", "");
     const char *model = json_object_get_string(root, "model", "");
 
-    if (strcmp(format, "hermes-session-export") != 0 || !session_id[0]) {
+    if (strcmp(format, "slermes-session-export") != 0 || !session_id[0]) {
         /* Try alternate format: { "id": "...", "messages": [...] } */
         session_id = json_object_get_string(root, "id", "");
         if (!session_id[0]) {
             printf("Error: unrecognized session export format. "
-                   "Expected 'format: hermes-session-export' or 'id' field.\n");
+                   "Expected 'format: slermes-session-export' or 'id' field.\n");
             json_free(root);
             return;
         }
     }
 
     /* Open DB if not already open */
-    if (!state->db && state->hermes_home[0]) {
-        char sess_dir[HERMES_PATH_MAX];
-        snprintf(sess_dir, sizeof(sess_dir), "%s/sessions", state->hermes_home);
+    if (!state->db && state->slermes_home[0]) {
+        char sess_dir[SLERMES_PATH_MAX];
+        snprintf(sess_dir, sizeof(sess_dir), "%s/sessions", state->slermes_home);
         state->db = db_open(sess_dir, 0);
         if (!state->db) {
             printf("Error: could not open session database at %s\n", sess_dir);
@@ -1077,7 +1077,7 @@ void cmd_session_search(const char *args, agent_state_t *state) {
     json_free(root);
 }
 
-/* PoP: cmd_sessions @ hermes_cli/sessions_cmd.py:cmd_sessions */
+/* PoP: cmd_sessions @ slermes_cli/sessions_cmd.py:cmd_sessions */
 void cmd_sessions(const char *args, agent_state_t *state) {
     if (!state->db) {
         printf("No session database available.\n");
@@ -1153,7 +1153,7 @@ void cmd_snapshot(const char *args, agent_state_t *state) {
         printf("Failed to save snapshot.\n");
 }
 
-/* PoP: cmd_stats @ hermes_cli/kanban.py:_cmd_stats */
+/* PoP: cmd_stats @ slermes_cli/kanban.py:_cmd_stats */
 void cmd_stats(const char *args, agent_state_t *state) {
     (void)args;
     printf("Messages:  %zu\n", state->message_count);
@@ -1175,12 +1175,12 @@ void cmd_stats(const char *args, agent_state_t *state) {
 }
 
 /* /status: Show session status and configuration */
-/* AG26: Port of Python hermes_cli/main.py:status().
- * AG26: Port of Python hermes_cli/curator.py:cmd_status().
- * AG26: Port of Python hermes_cli/portal_cli.py:cmd_status().
+/* AG26: Port of Python slermes_cli/main.py:status().
+ * AG26: Port of Python slermes_cli/curator.py:cmd_status().
+ * AG26: Port of Python slermes_cli/portal_cli.py:cmd_status().
  */
-/* PoP: cmd_status @ hermes_cli/portal_cli.py:_cmd_status */
-/* PoP: cmd_status @ hermes_cli/curator.py:_cmd_status */
+/* PoP: cmd_status @ slermes_cli/portal_cli.py:_cmd_status */
+/* PoP: cmd_status @ slermes_cli/curator.py:_cmd_status */
 void cmd_status(const char *args, agent_state_t *state) {
     if (args && args[0]) {
         /* Show platform/connection status */
@@ -1207,7 +1207,7 @@ void cmd_status(const char *args, agent_state_t *state) {
             return;
         }
         if (strcmp(args, "skills") == 0) {
-            printf("Skills dir:    ~/.hermes/skills/\n");
+            printf("Skills dir:    ~/.slermes/skills/\n");
             printf("Run /skills list to see installed skills.\n");
             return;
         }
@@ -1229,7 +1229,7 @@ void cmd_status(const char *args, agent_state_t *state) {
     printf("Tokens in:     %d\n", state->session_input_tokens);
     printf("Tokens out:    %d\n", state->session_output_tokens);
     printf("Tokens total:  %d\n", state->session_total_tokens);
-    size_t ctx_max = hermes_token_context_size(state->llm.model);
+    size_t ctx_max = slermes_token_context_size(state->llm.model);
     if (ctx_max > 0) {
         int pct = (int)((double)state->session_total_tokens / ctx_max * 100.0);
         printf("Context:       %d/%zu tokens (%d%%)\n", state->session_total_tokens, ctx_max, pct);
@@ -1286,7 +1286,7 @@ void cmd_steer(const char *args, agent_state_t *state) {
             printf("No steer messages queued.\n");
         } else {
             printf("Queued steer messages (%d):\n", state->steer_count);
-            for (int i = 0; i < state->steer_count && i < HERMES_MAX_STEERS; i++) {
+            for (int i = 0; i < state->steer_count && i < SLERMES_MAX_STEERS; i++) {
                 if (state->steer_queue[i][0]) {
                     const char *r = "system";
                     if (state->steer_roles[i] == MSG_USER) r = "user";
@@ -1298,9 +1298,9 @@ void cmd_steer(const char *args, agent_state_t *state) {
         return;
     }
 
-    if (state->steer_count >= HERMES_MAX_STEERS) {
+    if (state->steer_count >= SLERMES_MAX_STEERS) {
         printf("Steer queue full (%d max). Clear with /steer --clear or use existing.\n",
-               HERMES_MAX_STEERS);
+               SLERMES_MAX_STEERS);
         return;
     }
 
@@ -1411,10 +1411,10 @@ void cmd_usage(const char *args, agent_state_t *state) {
         printf("  Est. cost:   $%.6f\n", state->session_estimated_cost_usd);
 }
 
-/* PoP: cmd_kanban @ hermes_cli/kanban_db.py:* */
+/* PoP: cmd_kanban @ slermes_cli/kanban_db.py:* */
 
 /* Helper: print messages with role filtering and count limit */
-/* PoP: cli_pt_input_extras_install_ignored_terminal_sequences @ hermes_cli/pt_input_extras.py:install_ignored_terminal_sequences */
+/* PoP: cli_pt_input_extras_install_ignored_terminal_sequences @ slermes_cli/pt_input_extras.py:install_ignored_terminal_sequences */
 /* Port of Python install_ignored_terminal_sequences(). The C terminal stack has
  * no prompt_toolkit ANSI_SEQUENCES registry, so we keep our own registry of
  * ignored (parser-dropped) terminal sequences. Returns the number of sequences
@@ -1459,7 +1459,7 @@ typedef struct cua_key_alias {
 static cua_key_alias_t g_key_aliases[5];
 static int g_key_alias_count = 0;
 
-/* PoP: install_cmd_backspace_alias @ hermes_cli/pt_input_extras.py:install_cmd_backspace_alias */
+/* PoP: install_cmd_backspace_alias @ slermes_cli/pt_input_extras.py:install_cmd_backspace_alias */
 /* Port of Python install_cmd_backspace_alias(): map Cmd+Backspace /
  * Cmd+ForwardDelete terminal sequences to the readline kill bindings.
  * Returns the number of sequences whose mapping was *changed*

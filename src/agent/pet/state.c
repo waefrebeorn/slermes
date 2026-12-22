@@ -8,7 +8,7 @@
  * the port returns the member *name* ("IDLE", "RUN", ...) that the oracle reads
  * off the live enum. Nothing here needs a seam.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_state_fd0065.h"
 
 #include <string.h>

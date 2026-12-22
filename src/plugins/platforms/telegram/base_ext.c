@@ -22,11 +22,11 @@
  *   proxy_kwargs_for_aiohttp           -> proxy_kwargs_for_aiohttp
  */
 
-#include "hermes_gateway_core.h"
+#include "slermes_gateway_core.h"
 #include "gateway/platforms/base.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_logger.h"
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
@@ -73,16 +73,16 @@ static char *get_cache_dir(const char *subdir, const char *legacy_subdir) {
     char *home = getenv("HOME");
     if (!home) home = ".";
 
-    char *hermes_home = getenv("HERMES_HOME");
-    if (!hermes_home) {
-        size_t len = strlen(home) + strlen("/.hermes") + 1;
-        hermes_home = malloc(len);
-        snprintf(hermes_home, len, "%s/.hermes", home);
+    char *slermes_home = getenv("SLERMES_HOME");
+    if (!slermes_home) {
+        size_t len = strlen(home) + strlen("/.slermes") + 1;
+        slermes_home = malloc(len);
+        snprintf(slermes_home, len, "%s/.slermes", home);
     }
 
-    size_t len = strlen(hermes_home) + strlen("/cache/") + strlen(subdir) + 1;
+    size_t len = strlen(slermes_home) + strlen("/cache/") + strlen(subdir) + 1;
     char *path = malloc(len);
-    snprintf(path, len, "%s/cache/%s", hermes_home, subdir);
+    snprintf(path, len, "%s/cache/%s", slermes_home, subdir);
 
     mkdir(path, 0755);
     return path;
@@ -247,7 +247,7 @@ int cleanup_image_cache(int max_age_hours) {
         struct dirent *entry;
         time_t cutoff = time(NULL) - (max_age_hours * 3600);
         while ((entry = readdir(d))) {
-            if (hermes_dirent_is_file(cache_dir, entry->d_name)) {
+            if (slermes_dirent_is_file(cache_dir, entry->d_name)) {
                 size_t path_len = strlen(cache_dir) + 1 + strlen(entry->d_name) + 1;
                 char *path = malloc(path_len);
                 snprintf(path, path_len, "%s/%s", cache_dir, entry->d_name);
@@ -275,7 +275,7 @@ int cleanup_audio_cache(int max_age_hours) {
         struct dirent *entry;
         time_t cutoff = time(NULL) - (max_age_hours * 3600);
         while ((entry = readdir(d))) {
-            if (hermes_dirent_is_file(cache_dir, entry->d_name)) {
+            if (slermes_dirent_is_file(cache_dir, entry->d_name)) {
                 size_t path_len = strlen(cache_dir) + 1 + strlen(entry->d_name) + 1;
                 char *path = malloc(path_len);
                 snprintf(path, path_len, "%s/%s", cache_dir, entry->d_name);
@@ -303,7 +303,7 @@ int cleanup_video_cache(int max_age_hours) {
         struct dirent *entry;
         time_t cutoff = time(NULL) - (max_age_hours * 3600);
         while ((entry = readdir(d))) {
-            if (hermes_dirent_is_file(cache_dir, entry->d_name)) {
+            if (slermes_dirent_is_file(cache_dir, entry->d_name)) {
                 size_t path_len = strlen(cache_dir) + 1 + strlen(entry->d_name) + 1;
                 char *path = malloc(path_len);
                 snprintf(path, path_len, "%s/%s", cache_dir, entry->d_name);
@@ -331,7 +331,7 @@ int cleanup_document_cache(int max_age_hours) {
         struct dirent *entry;
         time_t cutoff = time(NULL) - (max_age_hours * 3600);
         while ((entry = readdir(d))) {
-            if (hermes_dirent_is_file(cache_dir, entry->d_name)) {
+            if (slermes_dirent_is_file(cache_dir, entry->d_name)) {
                 size_t path_len = strlen(cache_dir) + 1 + strlen(entry->d_name) + 1;
                 char *path = malloc(path_len);
                 snprintf(path, path_len, "%s/%s", cache_dir, entry->d_name);
@@ -364,7 +364,7 @@ int cleanup_screenshot_cache(int max_age_hours) {
         struct dirent *entry;
         time_t cutoff = time(NULL) - (max_age_hours * 3600);
         while ((entry = readdir(d))) {
-            if (hermes_dirent_is_file(cache_dir, entry->d_name)) {
+            if (slermes_dirent_is_file(cache_dir, entry->d_name)) {
                 size_t path_len = strlen(cache_dir) + 1 + strlen(entry->d_name) + 1;
                 char *path = malloc(path_len);
                 snprintf(path, path_len, "%s/%s", cache_dir, entry->d_name);

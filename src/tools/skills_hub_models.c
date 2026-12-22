@@ -1,5 +1,5 @@
 /*
- * skills_hub_models.c -- faithful C11 port of upstream Hermes
+ * skills_hub_models.c -- faithful C11 port of upstream Slermes
  * tools/skills_hub_models.py (gate w10_skillshub_6c5e0d).
  *
  * PoP: w10_skillshub_6c5e0d_matches_query              @ tools/skills_hub_models.py:_matches_query
@@ -8,7 +8,7 @@
  * PoP: w10_skillshub_6c5e0d_validate_skill_name        @ tools/skills_hub_models.py:_validate_skill_name
  * PoP: w10_skillshub_6c5e0d_validate_install_parent_path @ tools/skills_hub_models.py:_validate_install_parent_path
  * PoP: w10_skillshub_6c5e0d_validate_bundle_rel_path   @ tools/skills_hub_models.py:_validate_bundle_rel_path
- * PoP: w10_skillshub_6c5e0d_hermes_tags                @ tools/skills_hub_models.py:_hermes_tags
+ * PoP: w10_skillshub_6c5e0d_slermes_tags                @ tools/skills_hub_models.py:_slermes_tags
  * PoP: w10_skillshub_6c5e0d_query_is_concrete          @ tools/skills_hub_models.py:_query_is_concrete
  * PoP: w10_skillshub_6c5e0d_source_url_for_bundle      @ tools/skills_hub_models.py:source_url_for_bundle
  *
@@ -190,10 +190,10 @@ json_t *w10_skillshub_6c5e0d_validate_skill_name(const char *name) { return wrap
 json_t *w10_skillshub_6c5e0d_validate_install_parent_path(const char *category) { return wrap_norm(category, 1); }
 json_t *w10_skillshub_6c5e0d_validate_bundle_rel_path(const char *rel_path) { return wrap_norm(rel_path, 1); }
 
-json_t *w10_skillshub_6c5e0d_hermes_tags(const json_t *fm) {
+json_t *w10_skillshub_6c5e0d_slermes_tags(const json_t *fm) {
     json_t *metadata = fm ? json_obj_get(fm, "metadata") : NULL;
-    json_t *hermes = (metadata && metadata->type == JSON_OBJECT) ? json_obj_get(metadata, "hermes") : NULL;
-    json_t *tags = (hermes && hermes->type == JSON_OBJECT) ? json_obj_get(hermes, "tags") : NULL;
+    json_t *slermes = (metadata && metadata->type == JSON_OBJECT) ? json_obj_get(metadata, "slermes") : NULL;
+    json_t *tags = (slermes && slermes->type == JSON_OBJECT) ? json_obj_get(slermes, "tags") : NULL;
     return tags ? json_copy(tags) : json_array();
 }
 

@@ -1,5 +1,5 @@
 /*
- * session_history.c - C home for upstream Hermes tui_gateway/session_history.py.
+ * session_history.c - C home for upstream Slermes tui_gateway/session_history.py.
  * PoP: w15_sessionhis_503dfd_history_part_image_url @ tui_gateway/session_history.py:_history_part_image_url
  * PoP: w15_sessionhis_503dfd_history_dict_text @ tui_gateway/session_history.py:_history_dict_text
  * PoP: w15_sessionhis_503dfd_content_display_text @ tui_gateway/session_history.py:_content_display_text
@@ -12,7 +12,7 @@
  * Faithful ports of the pure message/content projection helpers used by the
  * history→wire conversion. Agent/DB/file state stays with the live Python owner.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>

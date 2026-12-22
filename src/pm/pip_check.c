@@ -1,5 +1,5 @@
 /*
- * pip_check.c — faithful C11 port of upstream Hermes pm/pip_check.py.
+ * pip_check.c — faithful C11 port of upstream Slermes pm/pip_check.py.
  *
  * PoP: w5_pipcheck_88ae1a_normalize @ pm/pip_check.py:_normalize
  * PoP: w5_pipcheck_88ae1a_override_requirements @ pm/pip_check.py:override_requirements
@@ -11,7 +11,7 @@
  */
 #include "noc_w5_pipcheck_88ae1a.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

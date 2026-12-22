@@ -8,7 +8,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_skills_hub.h"   /* skill_source_t, hub_skill_meta_t, skills_catalog_t */
+#include "slermes_skills_hub.h"   /* skill_source_t, hub_skill_meta_t, skills_catalog_t */
 
 bool ensure_dir(const char *dir);
 bool fetch_browsesh_source(skill_source_t *src);

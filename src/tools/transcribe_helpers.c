@@ -16,9 +16,9 @@
 #include <sys/wait.h>
 #include <limits.h>
 
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_logger.h"
 #include "transcribe_helpers.h"
 
 /* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
@@ -227,7 +227,7 @@ static char *build_multipart(const char *file_path,
 
     char boundary[64];
     snprintf(boundary, sizeof(boundary),
-             "----HermesBoundary%08x", r % 0xffffffffU);
+             "----SlermesBoundary%08x", r % 0xffffffffU);
 
     size_t hdr1 = (size_t)snprintf(NULL, 0,
         "--%s\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\n%s\r\n",
@@ -291,7 +291,7 @@ char *transcribe_openai_compatible(const char *url,
                               &content_type,
                               &payload_len);
     if (!payload) {
-        hermes_log(LOG_WARNING, "transcribe", "build multipart failed for %s", file_path);
+        slermes_log(LOG_WARNING, "transcribe", "build multipart failed for %s", file_path);
         return NULL;
     }
 
@@ -333,7 +333,7 @@ char *transcribe_openai_compatible(const char *url,
         }
         http_response_free(resp);
         http_client_free(client);
-        hermes_log(LOG_WARNING, "transcribe",
+        slermes_log(LOG_WARNING, "transcribe",
                    "openai-compatible STT failed: status=%d body=%s",
                    resp->status,
                    err_json ? err_json : "");

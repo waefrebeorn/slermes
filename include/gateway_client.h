@@ -1,7 +1,7 @@
 /*
  * gateway_client.h — WebSocket client + JSON-RPC for gateway communication
  *
- * Connects to the Hermes gateway via WebSocket, sends JSON-RPC requests,
+ * Connects to the Slermes gateway via WebSocket, sends JSON-RPC requests,
  * and handles streaming responses (server-sent events over WS).
  *
  * PoP: gateway_connect        @ apps/shared/src/json-rpc-gateway.ts
@@ -81,7 +81,7 @@ typedef struct {
 
 /* PoP: gateway_connect @ apps/shared/src/json-rpc-gateway.ts */
 /* Create a gateway client and connect to the given URL.
- * url: ws:// or wss:// URL of the Hermes gateway.
+ * url: ws:// or wss:// URL of the Slermes gateway.
  * token: auth token (may be empty for local connections).
  * Returns NULL on failure. */
 gw_client_t *gw_client_create(const char *url, const char *token);

@@ -21,8 +21,8 @@
  * https://api.daytona.io. No Python SDK, no "N/A".
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 #include "libhttp/http.h"
 #include "libjson/json.h"
 

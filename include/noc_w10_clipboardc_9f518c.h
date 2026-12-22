@@ -1,8 +1,8 @@
 #ifndef NOC_W10_CLIPBOARDC_9F518C_H
 #define NOC_W10_CLIPBOARDC_9F518C_H
 
-/* PoP: w10_clipboardc_9f518c_mime @ hermes_cli/clipboard_cmd.py:_mime
- * PoP: w10_clipboardc_9f518c_exit_codes @ hermes_cli/clipboard_cmd.py:EXIT_OK */
+/* PoP: w10_clipboardc_9f518c_mime @ slermes_cli/clipboard_cmd.py:_mime
+ * PoP: w10_clipboardc_9f518c_exit_codes @ slermes_cli/clipboard_cmd.py:EXIT_OK */
 struct json_t;
 
 #ifdef __cplusplus

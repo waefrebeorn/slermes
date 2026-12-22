@@ -4,7 +4,7 @@
  * kicked/blocked bot, deactivated user). Lets the delivery layer short-circuit a
  * target already proven dead, while staying self-healing: a successful send
  * clears the flag. Keyed on "platform:chat_id". Best-effort persistence to a
- * small JSON file under HERMES_HOME; a corrupt/unwritable file degrades to an
+ * small JSON file under SLERMES_HOME; a corrupt/unwritable file degrades to an
  * in-memory-only registry rather than breaking the delivery path.
  *
  * PoP: exact port. Semantic source of truth = gateway/dead_targets.py.
@@ -12,7 +12,7 @@
 #ifndef SLERMES_DEAD_TARGETS_H
 #define SLERMES_DEAD_TARGETS_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
 void dead_target_normalize_key(const char *platform, const char *chat_id, char *out, size_t cap);
@@ -25,7 +25,7 @@ extern "C" {
 typedef struct dead_target_registry dead_target_registry_t;
 
 /* Construct a registry. `path` overrides the store location (for tests); pass
- * NULL to use <hermes_home>/gateway/dead_targets.json. Loads existing state. */
+ * NULL to use <slermes_home>/gateway/dead_targets.json. Loads existing state. */
 dead_target_registry_t *dead_target_registry_create(const char *path);
 
 /* Free a registry (does not touch the on-disk file). */

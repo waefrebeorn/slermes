@@ -9,7 +9,7 @@
  * the TIME_WAIT retry and the wildcard carve-out are pure decisions and are
  * reproduced here against a scripted site.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_tcpsite_d7fd64.h"
 

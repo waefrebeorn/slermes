@@ -2,7 +2,7 @@
 #define NOC_W11_TERMINALTO_3BAF4C_H
 
 /* C API for the tools/terminal_tool_sudo.py port (gate w11_terminalto_3baf4c). */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

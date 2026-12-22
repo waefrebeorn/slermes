@@ -1,5 +1,5 @@
 #if defined(__linux__) && !defined(_WIN32)
-/* HERMES_EXCLUDE_ON_WINDOWS: wayland needs a Linux-only library (wayland/webp). The file
+/* SLERMES_EXCLUDE_ON_WINDOWS: wayland needs a Linux-only library (wayland/webp). The file
  * stays in the link manifest and compiles to an empty translation unit off Linux,
  * rather than being dropped from the product entirely. */
 /*
@@ -144,7 +144,7 @@ window_t *window_create(const window_config_t *config) {
     w->xdg_toplevel = xdg_surface_get_toplevel(w->xdg_surface);
     xdg_toplevel_add_listener(w->xdg_toplevel, &xdg_toplevel_listener, w);
     xdg_toplevel_set_title(w->xdg_toplevel, w->title);
-    xdg_toplevel_set_app_id(w->xdg_toplevel, "com.nousresearch.hermes");
+    xdg_toplevel_set_app_id(w->xdg_toplevel, "com.nousresearch.slermes");
     if (config) {
         if (config->min_width > 0 && config->min_height > 0)
             xdg_toplevel_set_min_size(w->xdg_toplevel, config->min_width, config->min_height);

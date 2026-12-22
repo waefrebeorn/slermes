@@ -1,5 +1,5 @@
 /*
- * tool_call_batches.c - C home for upstream Hermes agent/tool_call_batches.py.
+ * tool_call_batches.c - C home for upstream Slermes agent/tool_call_batches.py.
  *
  * PoP: w9_toolcallba_449062_replace_native_tool_blocks @ agent/tool_call_batches.py:replace_native_tool_blocks
  * PoP: w9_toolcallba_449062_replace_native_tool_blocks @ agent/tool_call_batches.py:_anthropic_children

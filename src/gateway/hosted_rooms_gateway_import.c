@@ -1,5 +1,5 @@
 /*
- * hosted_rooms_gateway_import.c — C home for upstream Hermes gateway/hosted_rooms_gateway_import.py.
+ * hosted_rooms_gateway_import.c — C home for upstream Slermes gateway/hosted_rooms_gateway_import.py.
  * PoP: w26_hostedroom_f8aecd_source_for @ gateway/hosted_rooms_gateway_import.py:source_for
  * PoP: w26_hostedroom_f8aecd_handoff_id @ gateway/hosted_rooms_gateway_import.py:handoff_gateway_id
  * PoP: w26_hostedroom_f8aecd_import_plan @ gateway/hosted_rooms_gateway_import.py:import_after_ready

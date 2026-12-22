@@ -34,7 +34,7 @@
  * libjson-only (default oracle deps suffice). Self-contained: the harness
  * #includes "agent/prompt_cache_clock_flow.c".
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <stdio.h>

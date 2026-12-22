@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w13_debugredac_c651e1_decoded_compact_name @ hermes_cli/debug_redaction.py:_decoded_compact_name
+/* PoP: w13_debugredac_c651e1_decoded_compact_name @ slermes_cli/debug_redaction.py:_decoded_compact_name
  * str(value or "") -> URL-unquote_plus (up to 3 stable rounds) -> casefold ->
  * compact alnum-only name. Hyphens/underscores from canonicalization are not alnum
  * and drop out, so the result is the lowercased alnum run of the decoded value. */

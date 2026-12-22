@@ -27,7 +27,7 @@
 #define WARNING_SUFFIX \
     " terminal backend, where programs running in it can read it. Use a password " \
     "that is only valid there, or passwordless sudo in that environment's image, " \
-    "rather than the password of the machine running Hermes."
+    "rather than the password of the machine running Slermes."
 
 static const char *as_str(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;

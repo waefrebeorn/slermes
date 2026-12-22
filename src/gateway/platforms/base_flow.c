@@ -310,7 +310,7 @@ json_t *gwb_thread_metadata_for_source(const json_t *source, const char *reply_t
     char *profile = str_strip(profile_raw);
     free(profile_raw);
     if (profile[0] != '\0')
-        json_set(metadata, "hermes_profile", json_string(profile));
+        json_set(metadata, "slermes_profile", json_string(profile));
     free(profile);
     free(platform);
     return metadata;
@@ -1148,7 +1148,7 @@ double gwb_get_human_delay(const json_t *st, gwb_uniform_fn uniform, void *ctx) 
 bool gwb_wants_auto_tts(const json_t *st, const json_t *event, const char *session_key,
                         const json_t *interrupt_event, const char *text_content,
                         const json_t *media_files, const gwb_seams_t *s) {
-    const json_t *generation = jgetattr(interrupt_event, "_hermes_run_generation");
+    const json_t *generation = jgetattr(interrupt_event, "_slermes_run_generation");
     const json_t *source = jgetattr(event, "source");
     json_t *a = args0();
     asets(a, "chat_id", jstr(jgetattr(source, "chat_id")));
@@ -3031,7 +3031,7 @@ bool gwb_acquire_platform_lock(json_t *st, const char *scope, const char *identi
         char msg[1024];
         snprintf(msg, sizeof(msg),
                  "%s lock cannot be taken: the gateway lock directory %s is not usable by this "
-                 "user (likely created by an elevated Hermes). To repair, %s; the gateway "
+                 "user (likely created by an elevated Slermes). To repair, %s; the gateway "
                  "retries on its own.",
                  resource_desc ? resource_desc : "", filename ? filename : "", remedy);
         a = args0();
@@ -3095,7 +3095,7 @@ bool gwb_acquire_platform_lock(json_t *st, const char *scope, const char *identi
     /* base.py:2155-2158 -- the refusal text and the "this is my own home" verdict come from
      * gateway.status_scoped_locks.scoped_lock_conflict(existing, resource_desc), NOT from base.py. The port
      * rebuilt the sentence locally from owner_label, which produced a different message and dropped
-     * `_platform_lock_own_home_code` (own_home = whether a `hermes --profile ... gateway stop` can fix it).
+     * `_platform_lock_own_home_code` (own_home = whether a `slermes --profile ... gateway stop` can fix it).
      */
     a = args0();
     aset(a, "existing", existing);

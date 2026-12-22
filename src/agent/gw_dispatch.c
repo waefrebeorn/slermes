@@ -1,19 +1,19 @@
 /*
  * gw_dispatch.c -- extracted from gateway/server.c monolith.
  * Real implementation of one gateway-lifecycle concern. Public
- * gw_* protos stay in include/hermes_gateway.h; promoted cross-
+ * gw_* protos stay in include/slermes_gateway.h; promoted cross-
  * module statics are in include/gw_server_internals.h.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_gateway_core.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_gateway_core.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include "gateway_helpers.h"
-#include "hermes_skill_commands.h"
-#include "hermes_logger.h"
-#include "hermes_telegram_filter.h"
+#include "slermes_skill_commands.h"
+#include "slermes_logger.h"
+#include "slermes_telegram_filter.h"
 #include "gw_server_internals.h"
 #include <pthread.h>
 #include <errno.h>

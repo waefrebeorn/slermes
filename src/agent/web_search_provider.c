@@ -2,7 +2,7 @@
  * port_agent_web_search_provider.c — C port of agent/web_search_provider.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,7 +21,7 @@ const char *cli_agent_web_search_provider_display_name(const char *provider_id)
     if (strcmp(provider_id, "firecrawl") == 0) return "Firecrawl Search";
     if (strcmp(provider_id, "x") == 0) return "X (Twitter) Search";
 
-    hermes_log(LOG_DEBUG, "port",
+    slermes_log(LOG_DEBUG, "port",
                "web_search_provider: unknown provider '%s', using default", provider_id);
     return "Web Search";
 }
@@ -40,7 +40,7 @@ int cli_agent_web_search_provider_supports_search(const char *provider_id)
     if (strcmp(provider_id, "firecrawl") == 0) return 1;
     if (strcmp(provider_id, "x") == 0) return 1;
 
-    hermes_log(LOG_DEBUG, "port",
+    slermes_log(LOG_DEBUG, "port",
                "web_search_provider: unknown provider '%s', assuming no search", provider_id);
     return 0;
 }
@@ -59,7 +59,7 @@ int cli_agent_web_search_provider_supports_extract(const char *provider_id)
     if (strcmp(provider_id, "serper") == 0) return 0;
     if (strcmp(provider_id, "x") == 0) return 0;
 
-    hermes_log(LOG_DEBUG, "port",
+    slermes_log(LOG_DEBUG, "port",
                "web_search_provider: unknown provider '%s', assuming no extract", provider_id);
     return 0;
 }

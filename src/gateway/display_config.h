@@ -1,7 +1,7 @@
 #ifndef GATEWAY_PORT_DISPLAY_CONFIG_H
 #define GATEWAY_PORT_DISPLAY_CONFIG_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Faithful ports of gateway/display_config.py (pure transforms, oracle-verified).
  * Return OWNED json_t nodes; caller frees with json_free(). */

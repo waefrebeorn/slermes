@@ -52,7 +52,7 @@
  *   refresh_account_usage_async / refresh_account_usage_entries_async ->
  *   _claim_refresh; _refresh_legacy / _refresh_entries -> _release_refresh.
  * Claimed siblings are SEAMED (never re-claimed): fetch_account_usage,
- * _codex_principal_identity (via codex_principal_identity), hermes_home_key,
+ * _codex_principal_identity (via codex_principal_identity), slermes_home_key,
  * the Nous facade defs. threading.Lock (_lock) is INERT scaffolding (the harness
  * is single-threaded; a silent nullcontext, no seam event) per the cc2 doctrine.
  *
@@ -66,7 +66,7 @@
  * then re-raises; its `finally: pool.shutdown(wait=False)` always runs.
  *
  * Seam name -> live call table:
- *   hermes_home_key            hermes_constants.hermes_home_key()
+ *   slermes_home_key            slermes_constants.slermes_home_key()
  *   time.monotonic             time.monotonic()
  *   time.time                  time.time()
  *   usage_fetchers             agent.account_usage._USAGE_FETCHERS (import read)
@@ -114,7 +114,7 @@
  *   - carrier scripts (client/cm/response/context/pool/future/thread/profile/entry)
  *     are null or NON-EMPTY objects (an empty {} double is truthy live but falsy
  *     under json count>0). entry may be any JSON (getattr-with-default semantics).
- *   - hermes_home_key / sha256_hexdigest scripts are strings.
+ *   - slermes_home_key / sha256_hexdigest scripts are strings.
  *   - codex_principal_identity returns null or a 2-element array (str/int elems).
  *   - snapshot carriers: full AccountUsageSnapshot field set; fetched_at int-us,
  *     null, or a uniform {__raise__,message} spec.
@@ -127,7 +127,7 @@
  *   - {body!r}-style repr not needed here; f-string id/principal elems str/int/bool/null.
  * =========================================================================== */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -569,11 +569,11 @@ static void au2_release_core(au2_state_t *s, const char *ks)
     au2_inflight_discard(s, ks);
 }
 
-/* _key core: fires hermes_home_key, returns a 4-array (or raise). */
+/* _key core: fires slermes_home_key, returns a 4-array (or raise). */
 static json_t *au2_key_core(au2_io_t *io, const json_t *provider,
                             const json_t *identity_id, const json_t *base_url)
 {
-    json_t *home = au2_call(io, "hermes_home_key", au2_args());
+    json_t *home = au2_call(io, "slermes_home_key", au2_args());
     if (au2_is_raise(home)) return home;
     char *slug = au2_slug(provider);
     char *is = au2_pystr_or_empty(identity_id);
@@ -1139,7 +1139,7 @@ json_t *au2_refresh_account_usage_async(au2_io_t *io, const json_t *in, json_t *
         json_set(ta, "fn", json_string("_refresh_legacy"));
         json_set(ta, "provider", json_string(ps));
         json_set(ta, "key", json_copy(key));
-        json_set(ta, "name", json_string("hermes-account-usage-refresh"));
+        json_set(ta, "name", json_string("slermes-account-usage-refresh"));
         json_set(ta, "daemon", json_bool(true));
         json_t *thread = au2_call(io, "threading.Thread", ta);
         if (au2_is_raise(thread)) {
@@ -1244,7 +1244,7 @@ json_t *au2_refresh_account_usage_entries_async(au2_io_t *io, const json_t *in, 
     json_set(ta, "target", json_string("context.run"));
     json_set(ta, "fn", json_string("_refresh_entries"));
     json_set(ta, "due", json_copy(due));
-    json_set(ta, "name", json_string("hermes-account-usage-refresh"));
+    json_set(ta, "name", json_string("slermes-account-usage-refresh"));
     json_set(ta, "daemon", json_bool(true));
     json_t *thread = au2_call(io, "threading.Thread", ta);
     if (au2_is_raise(thread)) {

@@ -1,7 +1,7 @@
 #ifndef NOC_W22_GATEWAYENV_BC3450_H
 #define NOC_W22_GATEWAYENV_BC3450_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

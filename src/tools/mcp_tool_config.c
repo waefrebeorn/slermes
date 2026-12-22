@@ -1,12 +1,12 @@
 /*
- * mcp_tool_config.c — C home for upstream Hermes tools/mcp_tool_config.py.
+ * mcp_tool_config.c — C home for upstream Slermes tools/mcp_tool_config.py.
  *
  * PoP: w8_mcptoolcon_809435_pathext_suffixes @ tools/mcp_tool_config.py:_pathext_suffixes
  * PoP: w8_mcptoolcon_809435_warn_hidden_whitespace @ tools/mcp_tool_config.py:_warn_hidden_whitespace
  * PoP: w8_mcptoolcon_809435_require_rendered_remote @ tools/mcp_tool_config.py:_require_rendered_remote
  */
 #include "noc_w8_mcptoolcon_809435.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

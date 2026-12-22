@@ -1,6 +1,6 @@
 /*
- * gateway_cli_flow2.c — hermes_cli/gateway.py UNCLAIMED FLOW remainder (C11 port).
- * LIVE authority: the upstream/hermes_cli/gateway.py
+ * gateway_cli_flow2.c — slermes_cli/gateway.py UNCLAIMED FLOW remainder (C11 port).
+ * LIVE authority: the upstream/slermes_cli/gateway.py
  *
  * Second-wave port of the gateway CLI's service unit-environment / launcher /
  * linger / identity-print cluster (16 unclaimed defs; the 25 flow1 siblings in
@@ -34,13 +34,13 @@
  *   unit_environment_value   _unit_environment_value(unit_path,name)  args{unit_path,name} ret str|null
  *   get_systemd_unit_path    get_systemd_unit_path(system=)           args{system} ret path str
  *   get_service_name         get_service_name()                       args{} ret str
- *   get_hermes_home          hermes_cli.config.get_hermes_home()      args{} ret path str
+ *   get_slermes_home          slermes_cli.config.get_slermes_home()      args{} ret path str
  *   environ_get              os.environ.get(name,default)             args{name,default?} ret str|null
  *   getuid                   os.getuid()                              args{} ret int
  *   geteuid                  os.geteuid()                             args{} ret int
- *   get_real_home            hermes_constants.get_real_home()         args{} ret str
+ *   get_real_home            slermes_constants.get_real_home()         args{} ret str
  *   is_linux                 is_linux()                               args{} ret bool
- *   is_container             hermes_constants.is_container()          args{} ret bool
+ *   is_container             slermes_constants.is_container()          args{} ret bool
  *   remap_path_for_user      _remap_path_for_user(path,target)        args{path,target_home_dir} ret str
  *   systemd_env_line         gateway_bundled_env.systemd_env_line(n,v) args{name,value} ret str
  *   subprocess_run           subprocess.run(args,**kw)                args{args,check,timeout,...} ret obj|null
@@ -52,21 +52,21 @@
  *   runtime_health_lines     _runtime_health_lines()                  args{} ret [str]
  *   print_info_lines         _print_info_lines(*lines)                args{lines} ret null
  *   foreign_systemd_unit_home gateway_service_owner.foreign_systemd_unit_home(s) args{system} ret str|null
- *   sync_hermes_home_from_systemd_unit _sync_hermes_home_from_systemd_unit(system=) args{system} ret null
- *   hermes_home_from_systemd_unit_file _hermes_home_from_systemd_unit_file(system=) args{system} ret str|null
- *   sealed_steward           hermes_cli.steward.sealed_steward(root)  args{root} ret str|null
+ *   sync_slermes_home_from_systemd_unit _sync_slermes_home_from_systemd_unit(system=) args{system} ret null
+ *   slermes_home_from_systemd_unit_file _slermes_home_from_systemd_unit_file(system=) args{system} ret str|null
+ *   sealed_steward           slermes_cli.steward.sealed_steward(root)  args{root} ret str|null
  *   path_resolve             Path.resolve()                           args{path} ret str
  *   path_expanduser          Path.expanduser()                        args{path} ret str
  *   print                    builtin print(text?)                     args{text?} ret null
- *   print_error              hermes_cli.setup.print_error(text)       args{text} ret null
- *   print_warning            hermes_cli.setup.print_warning(text)     args{text} ret null
+ *   print_error              slermes_cli.setup.print_error(text)       args{text} ret null
+ *   print_warning            slermes_cli.setup.print_warning(text)     args{text} ret null
  *
- * Constants embedded (real on both sides, NOT seamed): _SERVICE_BASE="hermes-gateway",
+ * Constants embedded (real on both sides, NOT seamed): _SERVICE_BASE="slermes-gateway",
  * _SYSTEM_UNIT_DIR="/etc/systemd/system", _CAPTURE_TEXT (folded into subprocess_run args),
  * PROJECT_ROOT="/proj/root", STEWARD_APT_TERMUX="apt-termux".
  *
  * Internal composition runs REAL on both sides (no seam): _installed_unit_ld_library_path
- * inside _ld_library_path_line; user_systemd_unit_dir + _hermes_home_pinned_by_unit inside
+ * inside _ld_library_path_line; user_systemd_unit_dir + _slermes_home_pinned_by_unit inside
  * _bare_unit_pinned_home; _wait_for_target_user_bus inside _ensure_system_service_linger.
  *
  * Fixture domain (kept identical on both sides): ASCII text inputs; POSIX lexical
@@ -324,7 +324,7 @@ static json_t *gc2_seam_unit_is_active(const gc2_seams_t *s, bool system) {
 
 /* ── ported flows (composition order: callees before callers) ── */
 
-/* PoP: gc2_systemd_command @ hermes_cli/gateway.py:_systemd_command */
+/* PoP: gc2_systemd_command @ slermes_cli/gateway.py:_systemd_command */
 static json_t *gc2_systemd_command(const json_t *argv) {
     if (!gc2_is_arr(argv))
         return gc2_raise("TypeError", gc2_xsf("'%s' object is not iterable", gc2_py_type_name(argv)));
@@ -353,7 +353,7 @@ static json_t *gc2_systemd_command(const json_t *argv) {
     return ret;
 }
 
-/* PoP: gc2_completed_process_detail @ hermes_cli/gateway.py:_completed_process_detail */
+/* PoP: gc2_completed_process_detail @ slermes_cli/gateway.py:_completed_process_detail */
 static json_t *gc2_completed_process_detail(const json_t *result) {
     if (!gc2_is_obj(result))
         return gc2_raise("AttributeError",
@@ -372,15 +372,15 @@ static json_t *gc2_completed_process_detail(const json_t *result) {
     return ret;
 }
 
-/* PoP: gc2_hermes_home_pinned_by_unit @ hermes_cli/gateway.py:_hermes_home_pinned_by_unit */
-static json_t *gc2_hermes_home_pinned_by_unit(const char *unit_path, const gc2_seams_t *s) {
+/* PoP: gc2_slermes_home_pinned_by_unit @ slermes_cli/gateway.py:_slermes_home_pinned_by_unit */
+static json_t *gc2_slermes_home_pinned_by_unit(const char *unit_path, const gc2_seams_t *s) {
     json_t *a = gc2_args0();
     gc2_set_str(a, "unit_path", unit_path);
-    gc2_set_str(a, "name", "HERMES_HOME");
+    gc2_set_str(a, "name", "SLERMES_HOME");
     return gc2_call(s, "unit_environment_value", a);
 }
 
-/* PoP: gc2_installed_unit_ld_library_path @ hermes_cli/gateway.py:_installed_unit_ld_library_path */
+/* PoP: gc2_installed_unit_ld_library_path @ slermes_cli/gateway.py:_installed_unit_ld_library_path */
 static json_t *gc2_installed_unit_ld_library_path(bool system, const gc2_seams_t *s) {
     json_t *a = gc2_args0(); gc2_set_bool(a, "system", system);
     json_t *up = gc2_call(s, "get_systemd_unit_path", a);
@@ -396,7 +396,7 @@ static json_t *gc2_installed_unit_ld_library_path(bool system, const gc2_seams_t
     return json_string("");
 }
 
-/* PoP: gc2_ld_library_path_line @ hermes_cli/gateway.py:_ld_library_path_line */
+/* PoP: gc2_ld_library_path_line @ slermes_cli/gateway.py:_ld_library_path_line */
 static json_t *gc2_ld_library_path_line(bool system, const char *target_home_dir, const gc2_seams_t *s) {
     json_t *ea = gc2_args0();
     gc2_set_str(ea, "name", "LD_LIBRARY_PATH");
@@ -452,7 +452,7 @@ static json_t *gc2_ld_library_path_line(bool system, const char *target_home_dir
     return ret;
 }
 
-/* PoP: gc2_loginctl_enable_linger @ hermes_cli/gateway.py:_loginctl_enable_linger */
+/* PoP: gc2_loginctl_enable_linger @ slermes_cli/gateway.py:_loginctl_enable_linger */
 static json_t *gc2_loginctl_enable_linger(const char *username, const gc2_seams_t *s) {
     json_t *argv = json_array();
     json_append(argv, json_string("loginctl"));
@@ -469,7 +469,7 @@ static json_t *gc2_loginctl_enable_linger(const char *username, const gc2_seams_
     return gc2_call(s, "subprocess_run", a);
 }
 
-/* PoP: gc2_wait_for_target_user_bus @ hermes_cli/gateway.py:_wait_for_target_user_bus */
+/* PoP: gc2_wait_for_target_user_bus @ slermes_cli/gateway.py:_wait_for_target_user_bus */
 static json_t *gc2_wait_for_target_user_bus(double uid, double timeout, const gc2_seams_t *s) {
     (void)uid;  /* bus path is constructed live but carries no seam; poll_until abstracts the poll */
     json_t *a = gc2_args0();
@@ -478,7 +478,7 @@ static json_t *gc2_wait_for_target_user_bus(double uid, double timeout, const gc
     return gc2_call(s, "poll_until", a);
 }
 
-/* PoP: gc2_user_systemd_unit_dir @ hermes_cli/gateway.py:user_systemd_unit_dir */
+/* PoP: gc2_user_systemd_unit_dir @ slermes_cli/gateway.py:user_systemd_unit_dir */
 static json_t *gc2_user_systemd_unit_dir(const gc2_seams_t *s) {
     json_t *ea = gc2_args0();
     gc2_set_str(ea, "name", "XDG_CONFIG_HOME");
@@ -516,7 +516,7 @@ static json_t *gc2_user_systemd_unit_dir(const gc2_seams_t *s) {
     return ret;
 }
 
-/* PoP: gc2_user_runtime_dir @ hermes_cli/gateway.py:_user_runtime_dir */
+/* PoP: gc2_user_runtime_dir @ slermes_cli/gateway.py:_user_runtime_dir */
 static json_t *gc2_user_runtime_dir(const gc2_seams_t *s) {
     json_t *ea = gc2_args0();
     gc2_set_str(ea, "name", "XDG_RUNTIME_DIR");
@@ -537,7 +537,7 @@ static json_t *gc2_user_runtime_dir(const gc2_seams_t *s) {
     return ret;
 }
 
-/* PoP: gc2_ensure_system_service_linger @ hermes_cli/gateway.py:_ensure_system_service_linger */
+/* PoP: gc2_ensure_system_service_linger @ slermes_cli/gateway.py:_ensure_system_service_linger */
 static json_t *gc2_ensure_system_service_linger(const char *username, const gc2_seams_t *s) {
     json_t *ea = gc2_args0();
     gc2_set_str(ea, "username", username);
@@ -593,7 +593,7 @@ static json_t *gc2_ensure_system_service_linger(const char *username, const gc2_
     return NULL;
 }
 
-/* PoP: gc2_refuses_container_user_scope_install @ hermes_cli/gateway.py:refuses_container_user_scope_install */
+/* PoP: gc2_refuses_container_user_scope_install @ slermes_cli/gateway.py:refuses_container_user_scope_install */
 static json_t *gc2_refuses_container_user_scope_install(bool system, const gc2_seams_t *s) {
     if (system) return json_bool(false);
     json_t *ic = gc2_call(s, "is_container", gc2_args0());
@@ -610,11 +610,11 @@ static json_t *gc2_refuses_container_user_scope_install(bool system, const gc2_s
         "starts the same unit, so a second gateway polls the same bot token outside the container",
         "(Telegram: 'Conflict: terminated by other getUpdates request').",
         "",
-        "  hermes gateway run                                # run as the container's main process",
+        "  slermes gateway run                                # run as the container's main process",
         "  docker run --restart unless-stopped ...           # container restart policy",
         "",
         "If systemd manages this container (systemd as PID 1), install an isolated system service instead:",
-        "  sudo hermes gateway install --system --run-as-user <user>",
+        "  sudo slermes gateway install --system --run-as-user <user>",
     };
     json_t *lines = json_array();
     for (size_t i = 0; i < sizeof(LINES)/sizeof(LINES[0]); i++)
@@ -627,7 +627,7 @@ static json_t *gc2_refuses_container_user_scope_install(bool system, const gc2_s
     return json_bool(true);
 }
 
-/* PoP: gc2_is_apt_termux_install @ hermes_cli/gateway.py:_is_apt_termux_install */
+/* PoP: gc2_is_apt_termux_install @ slermes_cli/gateway.py:_is_apt_termux_install */
 static json_t *gc2_is_apt_termux_install(const gc2_seams_t *s) {
     json_t *a = gc2_args0();
     gc2_set_str(a, "root", "/proj/root");
@@ -639,7 +639,7 @@ static json_t *gc2_is_apt_termux_install(const gc2_seams_t *s) {
     return json_bool(match);
 }
 
-/* PoP: gc2_print_service_not_installed @ hermes_cli/gateway.py:_print_service_not_installed */
+/* PoP: gc2_print_service_not_installed @ slermes_cli/gateway.py:_print_service_not_installed */
 static json_t *gc2_print_service_not_installed(bool system, const gc2_seams_t *s) {
     json_t *a = gc2_args0(); gc2_set_bool(a, "system", system);
     json_t *bits = gc2_call(s, "systemd_cli_bits", a);
@@ -649,7 +649,7 @@ static json_t *gc2_print_service_not_installed(bool system, const gc2_seams_t *s
     json_t *r = gc2_print(s, "\xe2\x9c\x97 Gateway service is not installed");
     if (gc2_is_raise(r)) { json_free(bits); return r; }
     json_free(r);
-    char *msg = gc2_xsf("  Run: %shermes gateway install%s", sudo ? sudo : "", scope ? scope : "");
+    char *msg = gc2_xsf("  Run: %sslermes gateway install%s", sudo ? sudo : "", scope ? scope : "");
     json_free(bits);
     r = gc2_print(s, msg); free(msg);
     if (gc2_is_raise(r)) return r;
@@ -657,7 +657,7 @@ static json_t *gc2_print_service_not_installed(bool system, const gc2_seams_t *s
     return NULL;
 }
 
-/* PoP: gc2_print_runtime_health @ hermes_cli/gateway.py:_print_runtime_health */
+/* PoP: gc2_print_runtime_health @ slermes_cli/gateway.py:_print_runtime_health */
 static json_t *gc2_print_runtime_health(const gc2_seams_t *s) {
     json_t *rl = gc2_call(s, "runtime_health_lines", gc2_args0());
     if (gc2_is_raise(rl)) return rl;
@@ -680,7 +680,7 @@ static json_t *gc2_print_runtime_health(const gc2_seams_t *s) {
     return NULL;
 }
 
-/* PoP: gc2_systemd_unit_belongs_to_current_home @ hermes_cli/gateway.py:_systemd_unit_belongs_to_current_home */
+/* PoP: gc2_systemd_unit_belongs_to_current_home @ slermes_cli/gateway.py:_systemd_unit_belongs_to_current_home */
 static json_t *gc2_systemd_unit_belongs_to_current_home(bool system, const gc2_seams_t *s) {
     json_t *fa = gc2_args0(); gc2_set_bool(fa, "system", system);
     json_t *foreign = gc2_call(s, "foreign_systemd_unit_home", fa);
@@ -689,9 +689,9 @@ static json_t *gc2_systemd_unit_belongs_to_current_home(bool system, const gc2_s
         json_t *ua = gc2_args0(); gc2_set_bool(ua, "system", system);
         json_t *up = gc2_call(s, "get_systemd_unit_path", ua);
         if (gc2_is_raise(up)) { json_free(foreign); return up; }
-        json_t *gh = gc2_call(s, "get_hermes_home", gc2_args0());
+        json_t *gh = gc2_call(s, "get_slermes_home", gc2_args0());
         if (gc2_is_raise(gh)) { json_free(foreign); json_free(up); return gh; }
-        char *msg = gc2_xsf("Refusing to remove %s: it runs HERMES_HOME=%s, but this process has HERMES_HOME=%s",
+        char *msg = gc2_xsf("Refusing to remove %s: it runs SLERMES_HOME=%s, but this process has SLERMES_HOME=%s",
                             gc2_jstr(up) ? gc2_jstr(up) : "",
                             gc2_jstr(foreign) ? gc2_jstr(foreign) : "",
                             gc2_jstr(gh) ? gc2_jstr(gh) : "");
@@ -703,11 +703,11 @@ static json_t *gc2_systemd_unit_belongs_to_current_home(bool system, const gc2_s
     }
     json_free(foreign);
     json_t *sa = gc2_args0(); gc2_set_bool(sa, "system", system);
-    json_t *sync = gc2_call(s, "sync_hermes_home_from_systemd_unit", sa);
+    json_t *sync = gc2_call(s, "sync_slermes_home_from_systemd_unit", sa);
     if (gc2_is_raise(sync)) return sync;
     json_free(sync);
     json_t *ha = gc2_args0(); gc2_set_bool(ha, "system", system);
-    json_t *unit_home = gc2_call(s, "hermes_home_from_systemd_unit_file", ha);
+    json_t *unit_home = gc2_call(s, "slermes_home_from_systemd_unit_file", ha);
     if (gc2_is_raise(unit_home)) return unit_home;
     if (!gc2_jpresent(unit_home)) { json_free(unit_home); return json_bool(true); }
     json_t *eu = gc2_path_expanduser(s, gc2_jstr(unit_home));
@@ -715,7 +715,7 @@ static json_t *gc2_systemd_unit_belongs_to_current_home(bool system, const gc2_s
     json_t *resolved = gc2_path_resolve(s, gc2_jstr(eu));
     json_free(eu);
     if (gc2_is_raise(resolved)) { json_free(unit_home); return resolved; }
-    json_t *gh = gc2_call(s, "get_hermes_home", gc2_args0());
+    json_t *gh = gc2_call(s, "get_slermes_home", gc2_args0());
     if (gc2_is_raise(gh)) { json_free(unit_home); json_free(resolved); return gh; }
     json_t *gh_resolved = gc2_path_resolve(s, gc2_jstr(gh));
     json_free(gh);
@@ -727,9 +727,9 @@ static json_t *gc2_systemd_unit_belongs_to_current_home(bool system, const gc2_s
     json_t *ua = gc2_args0(); gc2_set_bool(ua, "system", system);
     json_t *up = gc2_call(s, "get_systemd_unit_path", ua);
     if (gc2_is_raise(up)) { json_free(unit_home); return up; }
-    json_t *gh2 = gc2_call(s, "get_hermes_home", gc2_args0());
+    json_t *gh2 = gc2_call(s, "get_slermes_home", gc2_args0());
     if (gc2_is_raise(gh2)) { json_free(unit_home); json_free(up); return gh2; }
-    char *msg = gc2_xsf("Refusing to remove %s: it runs HERMES_HOME=%s, but this process has HERMES_HOME=%s",
+    char *msg = gc2_xsf("Refusing to remove %s: it runs SLERMES_HOME=%s, but this process has SLERMES_HOME=%s",
                         gc2_jstr(up) ? gc2_jstr(up) : "",
                         gc2_jstr(unit_home) ? gc2_jstr(unit_home) : "",
                         gc2_jstr(gh2) ? gc2_jstr(gh2) : "");
@@ -740,7 +740,7 @@ static json_t *gc2_systemd_unit_belongs_to_current_home(bool system, const gc2_s
     return json_bool(false);
 }
 
-/* PoP: gc2_bare_unit_pinned_home @ hermes_cli/gateway.py:_bare_unit_pinned_home */
+/* PoP: gc2_bare_unit_pinned_home @ slermes_cli/gateway.py:_bare_unit_pinned_home */
 static json_t *gc2_bare_unit_pinned_home(const gc2_seams_t *s) {
     json_t *il = gc2_call(s, "is_linux", gc2_args0());
     if (gc2_is_raise(il)) return il;
@@ -759,9 +759,9 @@ static json_t *gc2_bare_unit_pinned_home(const gc2_seams_t *s) {
         unit_dir = strdup(gc2_jstr(ud) ? gc2_jstr(ud) : "");
         json_free(ud);
     }
-    char *unit_path = gc2_path_join(unit_dir, "hermes-gateway.service");
+    char *unit_path = gc2_path_join(unit_dir, "slermes-gateway.service");
     free(unit_dir);
-    json_t *pinned = gc2_hermes_home_pinned_by_unit(unit_path, s);
+    json_t *pinned = gc2_slermes_home_pinned_by_unit(unit_path, s);
     free(unit_path);
     if (gc2_is_raise(pinned)) return pinned;
     if (!gc2_jtruth(pinned)) { json_free(pinned); return NULL; }

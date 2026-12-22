@@ -1,11 +1,11 @@
 /*
- * plugin_declarations.c — C home for upstream Hermes pm/plugin_declarations.py.
+ * plugin_declarations.c — C home for upstream Slermes pm/plugin_declarations.py.
  * PoP: w8_plugindecla_451f92_manifest_version_error @ pm/plugin_declarations.py:manifest_version_error
  * PoP: w8_plugindecla_451f92_declaration_external @ pm/plugin_declarations.py:PythonDeclaration.external
  */
 #include "noc_w8_plugindecla_451f92.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

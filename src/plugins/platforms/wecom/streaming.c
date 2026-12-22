@@ -1,5 +1,5 @@
 /*
- * streaming.c — C home for upstream Hermes plugins/platforms/wecom/streaming.py.
+ * streaming.c — C home for upstream Slermes plugins/platforms/wecom/streaming.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: plugins_platforms_wecom_streaming_pending @ plugins/platforms/wecom/streaming.py:<module>

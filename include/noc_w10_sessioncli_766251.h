@@ -1,7 +1,7 @@
 #ifndef NOC_W10_SESSIONCLI_766251_H
 #define NOC_W10_SESSIONCLI_766251_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of agent/session_client_env.py.  Every symbol is prefixed
  * w10_sessioncli_766251_.  Each takes one borrowed json_t *args object and

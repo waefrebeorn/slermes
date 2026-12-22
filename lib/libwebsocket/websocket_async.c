@@ -13,7 +13,7 @@
  *     - Connection fd error/closed → disconnect callback + cleanup
  *
  * Port of Python: asyncio event loop — poll-based (no epoll/kqueue dependency).
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "websocket_async.h"

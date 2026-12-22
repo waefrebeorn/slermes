@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Forward decl: src/cli/display_core.c (build_tool_preview port). */
 char *cli_agent_display__build_tool_preview(const char *tool_name, const char *args_json, int max_len);

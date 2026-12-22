@@ -1,5 +1,5 @@
 /*
- * noc_w21_processreg_cf2ea3.h -- public C API for the port of upstream Hermes
+ * noc_w21_processreg_cf2ea3.h -- public C API for the port of upstream Slermes
  *   tools/process_registry_env_scope.py (gate w21_processreg_cf2ea3).
  *
  * Ported: the environment-identity rule of _in_env (env_ref identity wins,
@@ -11,7 +11,7 @@
 #ifndef NOC_W21_PROCESSREG_CF2EA3_H
 #define NOC_W21_PROCESSREG_CF2EA3_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

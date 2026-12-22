@@ -7,12 +7,12 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w14_profilesre_2c9e41_make_writable_actions @ hermes_cli/profiles_remove.py:_rmtree_make_writable
+/* PoP: w14_profilesre_2c9e41_make_writable_actions @ slermes_cli/profiles_remove.py:_rmtree_make_writable
  * Model the onexc/onerror handler: whether it re-raises, which paths get +w,
  * and whether func(path) is invoked. Returns a JSON object. */
 struct json_t *w14_profilesre_2c9e41_make_writable_actions(const struct json_t *in);
 
-/* PoP: w14_profilesre_2c9e41_rmtree_retry_actions @ hermes_cli/profiles_remove.py:_rmtree_with_retry
+/* PoP: w14_profilesre_2c9e41_rmtree_retry_actions @ slermes_cli/profiles_remove.py:_rmtree_with_retry
  * Model the 3-attempt rmtree retry loop with scripted per-attempt outcomes.
  * Returns {"result","rmtree_calls","exists_calls","sleeps"}. */
 struct json_t *w14_profilesre_2c9e41_rmtree_retry_actions(const struct json_t *in);

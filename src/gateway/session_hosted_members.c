@@ -1,5 +1,5 @@
 /*
- * session_hosted_members.c — real C11 port of upstream Hermes
+ * session_hosted_members.c — real C11 port of upstream Slermes
  *   gateway/session_hosted_members.py (which local profiles a hosted group on
  *   one authority may seat).
  *
@@ -14,7 +14,7 @@
  *  - local_bots() / _load_gateway_config() / owner_scope() are live-I/O
  *    wrappers: the caller hands in their results (the bots snapshot and the
  *    loaded gateway config), so every rule below them is ported exactly.
- *  - hermes_home_key / profile_name_for_home are mirrored for absolute home
+ *  - slermes_home_key / profile_name_for_home are mirrored for absolute home
  *    paths: lexical resolve ('..' collapsed, '.' dropped) plus normcase.
  *    Symlinks, 8.3 short names and the marker-file default root are not
  *    probed (they need the filesystem); the shape rule profiles/<name> -> name
@@ -1000,7 +1000,7 @@ int w18_sessionhos_a3f189_member_roster(const char *profile_id, const json_t *bo
         smap_free(&snapshot);
     }
 
-    /* seated = {hermes_home_key(home): name for name, home in served.items()} */
+    /* seated = {slermes_home_key(home): name for name, home in served.items()} */
     for (i = 0; i < served.count; i++) {
         char *key = home_key(served.vals[i]);
         if (key) { smap_set(&seated, key, served.keys[i]); free(key); }

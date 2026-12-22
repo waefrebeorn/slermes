@@ -2,8 +2,8 @@
  * hook_output_spill.c — canonical C11 port of tools/hook_output_spill.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

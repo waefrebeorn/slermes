@@ -71,7 +71,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -97,7 +97,7 @@
 #define TD_NOTE_NO_ASYNC \
     "Background delegation is not available in this session " TD_EMDASH " it cannot " \
     "receive a detached subagent result after the turn ends (a " \
-    "finite chat using -Q, --oneshot, or non-TTY stdio, `hermes -z`, a /bg background task, a cron " \
+    "finite chat using -Q, --oneshot, or non-TTY stdio, `slermes -z`, a /bg background task, a cron " \
     "job, a Kanban worker, or a stateless HTTP endpoint). The subagent(s) ran SYNCHRONOUSLY and the result is included above."
 #define TD_NOTE_AT_CAPACITY \
     "The background delegation pool was at capacity (delegation.max_concurrent_children), so the subagent(s) ran " \
@@ -734,7 +734,7 @@ static json_t *td_capture_origin(td_io_t *io, const json_t *in, json_t *st)
     int delivery = 0;
     /* with _quiet(None): get_session_env then session_history_delivery_supported */
     json_t *a = td_args();
-    td_arg_s(a, "key", "HERMES_UI_SESSION_ID");
+    td_arg_s(a, "key", "SLERMES_UI_SESSION_ID");
     td_arg_s(a, "default", "");
     json_t *env = td_call(io, "get_session_env", a);
     if (td_is_raise(env)) {
@@ -1447,7 +1447,7 @@ static json_t *td_resolve_async_wake_sid(td_io_t *io, const json_t *in, json_t *
     if (oneshot || finite_true) return json_null();
     if (finite_none) {
         json_t *ea = td_args();
-        td_arg_s(ea, "key", "HERMES_SINGLE_QUERY_SESSION");
+        td_arg_s(ea, "key", "SLERMES_SINGLE_QUERY_SESSION");
         json_t *env = td_call(io, "get_session_env", ea);
         if (td_is_raise(env)) return env;
         const char *ev = td_str(env);
@@ -1508,7 +1508,7 @@ static json_t *td_resolve_async_session_key(td_io_t *io, const json_t *in, json_
     char *source_owned = NULL;   /* owned copy of the session source: td_str(src) points INTO src */
     /* with _quiet(None): source / ui refresh / tui override */
     json_t *sa = td_args();
-    td_arg_s(sa, "key", "HERMES_SESSION_SOURCE");
+    td_arg_s(sa, "key", "SLERMES_SESSION_SOURCE");
     td_arg_s(sa, "default", "");
     json_t *src = td_call(io, "get_session_env", sa);
     if (td_is_raise(src)) {
@@ -1524,7 +1524,7 @@ static json_t *td_resolve_async_session_key(td_io_t *io, const json_t *in, json_
         const char *source = source_owned;
         json_free(src);
         json_t *ua = td_args();
-        td_arg_s(ua, "key", "HERMES_UI_SESSION_ID");
+        td_arg_s(ua, "key", "SLERMES_UI_SESSION_ID");
         td_arg_s(ua, "default", "");
         json_t *ui = td_call(io, "get_session_env", ua);
         if (td_is_raise(ui)) {

@@ -1,6 +1,6 @@
 /*
  * web_server_flow.c — FLOW port of the UNCLAIMED web-server core surface of
- * hermes_cli/web_server.py (LIVE authority). Self-contained: libjson only. All
+ * slermes_cli/web_server.py (LIVE authority). Self-contained: libjson only. All
  * functions static ws_*; the harness (#include "cli/web_server_flow.c") wires
  * the universal seam to scripted results and records the ordered trace.
  *
@@ -128,12 +128,12 @@
  *
  * Module constants (live-seeded in the oracle, hardcoded here):
  *   _LOOPBACK_HOST_VALUES = {"localhost","127.0.0.1","::1"}
- *     (hermes_cli/web_server_boundary.py)
+ *     (slermes_cli/web_server_boundary.py)
  *   _PUBLIC_API_PATHS = {"/api/health","/api/status","/api/config/defaults",
  *     "/api/config/schema","/api/model/info","/api/dashboard/themes",
  *     "/api/dashboard/plugins","/api/cron/fire"}
- *     (hermes_cli/dashboard_auth/public_paths.py)
- *   PORT_IN_USE_EXIT_CODE = 75 (hermes_cli/web_server_lifecycle.py)
+ *     (slermes_cli/dashboard_auth/public_paths.py)
+ *   PORT_IN_USE_EXIT_CODE = 75 (slermes_cli/web_server_lifecycle.py)
  *   _DASHBOARD_HEALTH_WINDOW_SECONDS = 300.0 (health default state)
  *
  * Fixture domains (documented exclusions):
@@ -410,9 +410,9 @@ static json_t *ws_cm_exit(const ws_seams_t *s, const char *name) {
 }
 
 /* ── _gateway_owns_cron ── */
-/* PoP: ws_gateway_owns_cron @ hermes_cli/web_server.py:_gateway_owns_cron */
+/* PoP: ws_gateway_owns_cron @ slermes_cli/web_server.py:_gateway_owns_cron */
 static json_t *ws_gateway_owns_cron(const ws_seams_t *s, const char *name, const char *home) {
-    /* from hermes_cli.profiles import _check_gateway_running, _served_by_running_multiplexer */
+    /* from slermes_cli.profiles import _check_gateway_running, _served_by_running_multiplexer */
     json_t *i1 = ws_call0(s, "import_check_gateway_running");
     if (ws_is_raise(i1)) return i1;
     json_free(i1);
@@ -438,7 +438,7 @@ static json_t *ws_gateway_owns_cron(const ws_seams_t *s, const char *name, const
 
 /* ── _app_state_default ── */
 /* factory kinds: "factory" fires app_state_factory seam; "dict" -> {} builtin */
-/* PoP: ws_app_state_default @ hermes_cli/web_server.py:_app_state_default */
+/* PoP: ws_app_state_default @ slermes_cli/web_server.py:_app_state_default */
 static json_t *ws_app_state_default(const ws_seams_t *s, json_t *state,
                                     const char *name, const char *factory_kind) {
     /* try: return getattr(app.state, name) */
@@ -456,13 +456,13 @@ static json_t *ws_app_state_default(const ws_seams_t *s, json_t *state,
 }
 
 /* ── _get_pty_active_session_files ── */
-/* PoP: ws_get_pty_active_session_files @ hermes_cli/web_server.py:_get_pty_active_session_files */
+/* PoP: ws_get_pty_active_session_files @ slermes_cli/web_server.py:_get_pty_active_session_files */
 static json_t *ws_get_pty_active_session_files(const ws_seams_t *s, json_t *state) {
     return ws_app_state_default(s, state, "pty_active_session_files", "dict");
 }
 
 /* ── _apply_ssh_session_token ── */
-/* PoP: ws_apply_ssh_session_token @ hermes_cli/web_server.py:_apply_ssh_session_token */
+/* PoP: ws_apply_ssh_session_token @ slermes_cli/web_server.py:_apply_ssh_session_token */
 static void ws_apply_ssh_session_token(json_t *state, const json_t *token) {
     /* global _SESSION_TOKEN; if token: _SESSION_TOKEN = token */
     if (ws_jtruth(token)) {
@@ -471,7 +471,7 @@ static void ws_apply_ssh_session_token(json_t *state, const json_t *token) {
 }
 
 /* ── _apply_ssh_owner_nonce ── */
-/* PoP: ws_apply_ssh_owner_nonce @ hermes_cli/web_server.py:_apply_ssh_owner_nonce */
+/* PoP: ws_apply_ssh_owner_nonce @ slermes_cli/web_server.py:_apply_ssh_owner_nonce */
 static json_t *ws_apply_ssh_owner_nonce(const ws_seams_t *s, json_t *state, const json_t *nonce) {
     /* unconditional reset of the three globals */
     json_set(state, "_SSH_OWNER_NONCE", nonce ? json_copy(nonce) : json_null());
@@ -495,11 +495,11 @@ static json_t *ws_apply_ssh_owner_nonce(const ws_seams_t *s, json_t *state, cons
     }
     const char *purelib = ws_jstr(purelib_n);
     if (!purelib) { json_free(paths); return NULL; }
-    /* try: marker = os.path.join(purelib, f".hermes-ssh-runtime-{nonce}")
+    /* try: marker = os.path.join(purelib, f".slermes-ssh-runtime-{nonce}")
      *      with open(marker,"w",encoding="utf-8") as fh: fh.write(f"pid={os.getpid()}\n")
      *      _SSH_RUNTIME_MARKER = marker
      * except OSError: pass */
-    char *suffix = ws_xsf(".hermes-ssh-runtime-%s", nonce_s);
+    char *suffix = ws_xsf(".slermes-ssh-runtime-%s", nonce_s);
     json_t *ja = json_object();
     json_set(ja, "path", json_string(purelib));
     json_set(ja, "suffix", json_string(suffix));
@@ -600,7 +600,7 @@ static json_t *ws_apply_ssh_owner_nonce(const ws_seams_t *s, json_t *state, cons
 }
 
 /* ── _require_token ── */
-/* PoP: ws_require_token @ hermes_cli/web_server.py:_require_token */
+/* PoP: ws_require_token @ slermes_cli/web_server.py:_require_token */
 static json_t *ws_require_token(const ws_seams_t *s, const json_t *req) {
     const json_t *st = ws_req_state(req);
     const json_t *native = ws_state_get(st, "native_http_principal");
@@ -627,7 +627,7 @@ static json_t *ws_require_token(const ws_seams_t *s, const json_t *req) {
 }
 
 /* ── host_header_middleware ── */
-/* PoP: ws_host_header_middleware @ hermes_cli/web_server.py:host_header_middleware */
+/* PoP: ws_host_header_middleware @ slermes_cli/web_server.py:host_header_middleware */
 static json_t *ws_host_header_middleware(const ws_seams_t *s, const json_t *req,
                                          const json_t *app_state) {
     const json_t *bound_n = ws_state_get(app_state, "bound_host");
@@ -669,7 +669,7 @@ static json_t *ws_host_header_middleware(const ws_seams_t *s, const json_t *req,
 }
 
 /* ── _plugin_api_runtime_gate ── */
-/* PoP: ws_plugin_api_runtime_gate @ hermes_cli/web_server.py:_plugin_api_runtime_gate */
+/* PoP: ws_plugin_api_runtime_gate @ slermes_cli/web_server.py:_plugin_api_runtime_gate */
 static json_t *ws_plugin_api_runtime_gate(const ws_seams_t *s, const json_t *req) {
     const char *path = ws_req_path(req);
     /* plugin_name = _plugin_api_name(request.scope) */
@@ -765,9 +765,9 @@ static json_t *ws_plugin_api_runtime_gate(const ws_seams_t *s, const json_t *req
 }
 
 /* ── _dashboard_auth_gate ── */
-/* PoP: ws_dashboard_auth_gate @ hermes_cli/web_server.py:_dashboard_auth_gate */
+/* PoP: ws_dashboard_auth_gate @ slermes_cli/web_server.py:_dashboard_auth_gate */
 static json_t *ws_dashboard_auth_gate(const ws_seams_t *s, const json_t *req) {
-    /* from hermes_cli.dashboard_auth.middleware import gated_auth_middleware */
+    /* from slermes_cli.dashboard_auth.middleware import gated_auth_middleware */
     json_t *imp = ws_call0(s, "import_gated_auth_middleware");
     if (ws_is_raise(imp)) return imp;
     json_free(imp);
@@ -780,7 +780,7 @@ static json_t *ws_dashboard_auth_gate(const ws_seams_t *s, const json_t *req) {
 }
 
 /* ── auth_middleware ── */
-/* PoP: ws_auth_middleware @ hermes_cli/web_server.py:auth_middleware */
+/* PoP: ws_auth_middleware @ slermes_cli/web_server.py:auth_middleware */
 static json_t *ws_auth_middleware(const ws_seams_t *s, const json_t *req) {
     const char *path = ws_req_path(req);
     const json_t *st = ws_req_state(req);
@@ -819,9 +819,9 @@ static json_t *ws_auth_middleware(const ws_seams_t *s, const json_t *req) {
 }
 
 /* ── _token_auth_seam ── */
-/* PoP: ws_token_auth_seam @ hermes_cli/web_server.py:_token_auth_seam */
+/* PoP: ws_token_auth_seam @ slermes_cli/web_server.py:_token_auth_seam */
 static json_t *ws_token_auth_seam(const ws_seams_t *s, const json_t *req) {
-    /* from hermes_cli.dashboard_auth.peer_pass import is_peer_path, peer_pass_middleware */
+    /* from slermes_cli.dashboard_auth.peer_pass import is_peer_path, peer_pass_middleware */
     json_t *i1 = ws_call0(s, "import_is_peer_path");
     if (ws_is_raise(i1)) return i1;
     json_free(i1);
@@ -887,7 +887,7 @@ static json_t *ws_token_auth_seam(const ws_seams_t *s, const json_t *req) {
 }
 
 /* ── _dashboard_health_middleware ── */
-/* PoP: ws_dashboard_health_middleware @ hermes_cli/web_server.py:_dashboard_health_middleware */
+/* PoP: ws_dashboard_health_middleware @ slermes_cli/web_server.py:_dashboard_health_middleware */
 static json_t *ws_dashboard_health_middleware(const ws_seams_t *s, const json_t *req) {
     const char *path = ws_req_path(req);
     /* try: response = await call_next(request) */
@@ -923,7 +923,7 @@ static json_t *ws_dashboard_health_middleware(const ws_seams_t *s, const json_t 
         }
         return response;       /* BaseException passthrough (no seams) */
     }
-    /* from hermes_cli.dashboard_auth.peer_pass import is_peer_path */
+    /* from slermes_cli.dashboard_auth.peer_pass import is_peer_path */
     json_t *imp = ws_call0(s, "import_is_peer_path");
     if (ws_is_raise(imp)) { json_free(response); return imp; }
     json_free(imp);
@@ -960,7 +960,7 @@ static json_t *ws_dashboard_health_middleware(const ws_seams_t *s, const json_t 
 }
 
 /* ── DashboardHealth.record_selftest ── */
-/* PoP: ws_record_selftest @ hermes_cli/web_server.py:record_selftest */
+/* PoP: ws_record_selftest @ slermes_cli/web_server.py:record_selftest */
 static json_t *ws_record_selftest(const ws_seams_t *s, json_t *health,
                                   bool passed, const json_t *http_status) {
     json_set(health, "selftest_status", json_string(passed ? "ok" : "failing"));
@@ -972,10 +972,10 @@ static json_t *ws_record_selftest(const ws_seams_t *s, json_t *health,
 }
 
 /* ── _is_trusted_local_origin ── */
-/* PoP: ws_is_trusted_local_origin @ hermes_cli/web_server.py:_is_trusted_local_origin */
+/* PoP: ws_is_trusted_local_origin @ slermes_cli/web_server.py:_is_trusted_local_origin */
 static json_t *ws_is_trusted_local_origin(const ws_seams_t *s, const json_t *app_state,
                                           const char *origin) {
-    /* from hermes_cli.web_server_boundary import is_trusted_local_origin */
+    /* from slermes_cli.web_server_boundary import is_trusted_local_origin */
     json_t *imp = ws_call0(s, "import_is_trusted_local_origin");
     if (ws_is_raise(imp)) return imp;
     json_free(imp);
@@ -988,14 +988,14 @@ static json_t *ws_is_trusted_local_origin(const ws_seams_t *s, const json_t *app
 }
 
 /* ── _LocalOriginCORSMiddleware.is_allowed_origin ── */
-/* PoP: ws_is_allowed_origin @ hermes_cli/web_server.py:is_allowed_origin */
+/* PoP: ws_is_allowed_origin @ slermes_cli/web_server.py:is_allowed_origin */
 static json_t *ws_is_allowed_origin(const ws_seams_t *s, const json_t *app_state,
                                     const char *origin) {
     return ws_is_trusted_local_origin(s, app_state, origin);
 }
 
 /* ── _no_auth_provider_message ── */
-/* PoP: ws_no_auth_provider_message @ hermes_cli/web_server.py:_no_auth_provider_message */
+/* PoP: ws_no_auth_provider_message @ slermes_cli/web_server.py:_no_auth_provider_message */
 static json_t *ws_no_auth_provider_message(const ws_seams_t *s, const json_t *app_state,
                                            const char *host) {
     host = host ? host : "";
@@ -1068,7 +1068,7 @@ static json_t *ws_no_auth_provider_message(const ws_seams_t *s, const json_t *ap
         ws_bputs(&fix, "If this dashboard should be LOCAL-ONLY (no reverse proxy), remove ");
         ws_bputs(&fix, setting);
         ws_bputs(&fix, " from config.yaml ");
-        if (own_none) ws_bputs(&fix, "(and unset HERMES_DASHBOARD_PUBLIC_URL) ");
+        if (own_none) ws_bputs(&fix, "(and unset SLERMES_DASHBOARD_PUBLIC_URL) ");
         ws_bputs(&fix, "to restore the unauthenticated loopback mode.\n");
     } else {
         gate_reason = ws_xsf("the auth gate engages on non-loopback binds (%s)", host);
@@ -1079,9 +1079,9 @@ static json_t *ws_no_auth_provider_message(const ws_seams_t *s, const json_t *ap
         "  \xe2\x80\xa2 Password: set dashboard.basic_auth.username + password_hash in config.yaml\n"
         "    (hash with: python -c \"from plugins.dashboard_auth.basic import hash_password; "
         "print(hash_password('your-password'))\")\n"
-        "  \xe2\x80\xa2 OAuth: run `hermes dashboard register` (Nous Portal) or install a "
+        "  \xe2\x80\xa2 OAuth: run `slermes dashboard register` (Nous Portal) or install a "
         "DashboardAuthProvider plugin.\n"
-        "  \xe2\x80\xa2 Deployment token: provision HERMES_DASHBOARD_SESSION_TOKEN (a literal "
+        "  \xe2\x80\xa2 Deployment token: provision SLERMES_DASHBOARD_SESSION_TOKEN (a literal "
         "token, or 'file:<path>' naming a secret-manager-decrypted token file) \xe2\x80\x94 the "
         "bundled session-token provider then authorizes bearer REST + /api/ws ?token= for "
         "token-mode clients such as the Desktop's remote-gateway 'Session token' field.\n"
@@ -1146,7 +1146,7 @@ static json_t *ws_no_auth_provider_message(const ws_seams_t *s, const json_t *ap
                 ws_bputs(&pre,
                     "The 'basic' dashboard-auth plugin is in plugins.disabled but "
                     "dashboard.basic_auth is configured.\nRemove 'basic' from "
-                    "plugins.disabled (or run `hermes plugins enable basic`), then "
+                    "plugins.disabled (or run `slermes plugins enable basic`), then "
                     "restart the dashboard.\n\n");
                 ws_bput(&pre, fix.p ? fix.p : "", fix.len);
                 ws_bfree(&fix);
@@ -1179,7 +1179,7 @@ static json_t *ws_no_auth_provider_message(const ws_seams_t *s, const json_t *ap
 }
 
 /* ── _sign_in_plugin_load_gaps ── */
-/* PoP: ws_sign_in_plugin_load_gaps @ hermes_cli/web_server.py:_sign_in_plugin_load_gaps */
+/* PoP: ws_sign_in_plugin_load_gaps @ slermes_cli/web_server.py:_sign_in_plugin_load_gaps */
 /* Why a sign-in provider may be missing for a reason a restart can clear: each failed
  * load of a plugin that could register one (any non-bundled plugin; bundled ones only
  * under dashboard_auth/), or plugin loading not finished in this process (None). */
@@ -1258,7 +1258,7 @@ static json_t *ws_sign_in_plugin_load_gaps(const ws_seams_t *s) {
 }
 
 /* ── _configure_auth_gate ── */
-/* PoP: ws_configure_auth_gate @ hermes_cli/web_server.py:_configure_auth_gate */
+/* PoP: ws_configure_auth_gate @ slermes_cli/web_server.py:_configure_auth_gate */
 static json_t *ws_configure_auth_gate(const ws_seams_t *s, json_t *state, const char *host,
                                       bool allow_public, const json_t *ssh_token,
                                       const json_t *ssh_nonce) {
@@ -1330,7 +1330,7 @@ static json_t *ws_configure_auth_gate(const ws_seams_t *s, json_t *state, const 
     /* allow_public warning is a silent log (no seam) */
     (void)allow_public;
     if (required) {
-        /* from hermes_cli.dashboard_auth import list_providers */
+        /* from slermes_cli.dashboard_auth import list_providers */
         json_t *imp = ws_call0(s, "import_list_providers");
         if (ws_is_raise(imp)) return imp;
         json_free(imp);
@@ -1389,7 +1389,7 @@ static json_t *ws_configure_auth_gate(const ws_seams_t *s, json_t *state, const 
 }
 
 /* ── _best_effort ── */
-/* PoP: ws_best_effort @ hermes_cli/web_server.py:_best_effort */
+/* PoP: ws_best_effort @ slermes_cli/web_server.py:_best_effort */
 static json_t *ws_best_effort(const ws_seams_t *s, const char *what, const json_t *fn_marker) {
     (void)what; (void)fn_marker;
     /* try: fn() */
@@ -1403,14 +1403,14 @@ static json_t *ws_best_effort(const ws_seams_t *s, const char *what, const json_
 }
 
 /* ── _reclaim_host_from_orphaned_owner ── */
-/* PoP: ws_reclaim_host_from_orphaned_owner @ hermes_cli/web_server.py:_reclaim_host_from_orphaned_owner */
+/* PoP: ws_reclaim_host_from_orphaned_owner @ slermes_cli/web_server.py:_reclaim_host_from_orphaned_owner */
 static json_t *ws_reclaim_host_from_orphaned_owner(const ws_seams_t *s, const char *role) {
     role = role ? role : "";
     /* from gateway import host_rendezvous as hr */
     json_t *i1 = ws_call0(s, "import_host_rendezvous");
     if (ws_is_raise(i1)) return i1;
     json_free(i1);
-    /* from hermes_cli.process_identity import reap_orphaned_backend_owner */
+    /* from slermes_cli.process_identity import reap_orphaned_backend_owner */
     json_t *i2 = ws_call0(s, "import_reap_orphaned_backend_owner");
     if (ws_is_raise(i2)) return i2;
     json_free(i2);
@@ -1487,7 +1487,7 @@ static json_t *ws_reclaim_host_from_orphaned_owner(const ws_seams_t *s, const ch
 }
 
 /* ── _publish_host_rendezvous ── */
-/* PoP: ws_publish_host_rendezvous @ hermes_cli/web_server.py:_publish_host_rendezvous */
+/* PoP: ws_publish_host_rendezvous @ slermes_cli/web_server.py:_publish_host_rendezvous */
 static json_t *ws_publish_host_rendezvous(const ws_seams_t *s, json_t *state, const char *host,
                                           double port, const char *session_token) {
     host = host ? host : "";
@@ -1581,7 +1581,7 @@ static json_t *ws_publish_host_rendezvous(const ws_seams_t *s, json_t *state, co
 }
 
 /* ── _windows_serve_loop_factory ── */
-/* PoP: ws_windows_serve_loop_factory @ hermes_cli/web_server.py:_windows_serve_loop_factory */
+/* PoP: ws_windows_serve_loop_factory @ slermes_cli/web_server.py:_windows_serve_loop_factory */
 static json_t *ws_windows_serve_loop_factory(const ws_seams_t *s) {
     /* factory = config.get_loop_factory() */
     json_t *factory = ws_call0(s, "get_loop_factory");
@@ -1640,7 +1640,7 @@ static json_t *ws_run_serve_system_exit(const ws_seams_t *s, json_t *exc,
     }
     return exc;   /* bare raise */
 }
-/* PoP: ws_run_serve @ hermes_cli/web_server.py:_run_serve */
+/* PoP: ws_run_serve @ slermes_cli/web_server.py:_run_serve */
 static json_t *ws_run_serve(const ws_seams_t *s, const char *platform, const char *host, double port) {
     host = host ? host : "";
     bool win32 = platform && !strcmp(platform, "win32");
@@ -1698,7 +1698,7 @@ static json_t *ws_run_serve(const ws_seams_t *s, const char *platform, const cha
 }
 
 /* ── start_server ── */
-/* PoP: ws_start_server @ hermes_cli/web_server.py:start_server */
+/* PoP: ws_start_server @ slermes_cli/web_server.py:start_server */
 static json_t *ws_start_server(const ws_seams_t *s, const json_t *args, const json_t *kwargs) {
     /* from pm.extras import suppress_interactive_install_prompts */
     json_t *imp = ws_call0(s, "import_suppress_interactive_install_prompts");

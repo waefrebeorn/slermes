@@ -1,5 +1,5 @@
 /*
- * usage_analytics.c - real C11 port of upstream Hermes
+ * usage_analytics.c - real C11 port of upstream Slermes
  *   persistence/sqlite/conversation/usage_analytics.py statement shaping.
  * The statement text of every dashboard/insights read, the source-filter pair, the
  * unpinned/no-created_source rewrites and the read-wait rule are real here; the

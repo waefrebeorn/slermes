@@ -5,12 +5,12 @@
  * libdb.h — File-based JSON session store for C.
  * Zero external deps. Each session is a .json file on disk
  * with an optional .meta.json sidecar for metadata.
- * Replaces Python's SQLite-based session store + hermes_state.
+ * Replaces Python's SQLite-based session store + slermes_state.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  *
  * Usage:
- *   db_t *db = db_open("/home/user/.hermes/sessions", NULL);
+ *   db_t *db = db_open("/home/user/.slermes/sessions", NULL);
  *   db_save(db, "session_123", "{\"messages\":[...]}");
  *   char *data = db_load(db, "session_123", NULL);
  *   db_delete(db, "session_123");

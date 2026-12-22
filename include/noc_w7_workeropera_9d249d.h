@@ -1,7 +1,7 @@
 #ifndef NOC_W7_WORKEROPERA_9D249D_H
 #define NOC_W7_WORKEROPERA_9D249D_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Public C API for the pure routing table of pm/worker_operations.py
  * (gate w7_workeropera_9d249d). wop_ prefix avoids collisions with the other

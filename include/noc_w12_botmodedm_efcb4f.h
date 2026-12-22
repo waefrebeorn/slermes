@@ -1,7 +1,7 @@
 #ifndef NOC_W12_BOTMODEDm_EFCB4F_H
 #define NOC_W12_BOTMODEDm_EFCB4F_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

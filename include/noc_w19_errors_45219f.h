@@ -1,7 +1,7 @@
 /* noc_w19_errors_45219f.h - public C API for persistence/sqlite/_state/errors.py. */
 #ifndef NOC_W19_ERRORS_45219F_H
 #define NOC_W19_ERRORS_45219F_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

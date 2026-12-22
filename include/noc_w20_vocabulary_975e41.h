@@ -1,7 +1,7 @@
 #ifndef NOC_W20_VOCABULARY_975E41_H
 #define NOC_W20_VOCABULARY_975E41_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

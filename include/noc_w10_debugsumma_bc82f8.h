@@ -1,8 +1,8 @@
 #ifndef NOC_W10_DEBUGSUMMA_BC82F8_H
 #define NOC_W10_DEBUGSUMMA_BC82F8_H
 
-/* PoP: w10_debugsumma_bc82f8_config_shape @ hermes_cli/debug_summary.py:_config_shape
- * PoP: w10_debugsumma_bc82f8_toolset_names @ hermes_cli/debug_summary.py:_toolset_names */
+/* PoP: w10_debugsumma_bc82f8_config_shape @ slermes_cli/debug_summary.py:_config_shape
+ * PoP: w10_debugsumma_bc82f8_toolset_names @ slermes_cli/debug_summary.py:_toolset_names */
 struct json_t;
 
 #ifdef __cplusplus

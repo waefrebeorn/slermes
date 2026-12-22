@@ -1,7 +1,7 @@
 #ifndef NOC_W17_CHATCOMPLE_3345AB_H
 #define NOC_W17_CHATCOMPLE_3345AB_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Replay of agent/chat_completion_headers.py::_chat_completion_capturing_headers.
  *

@@ -18,7 +18,7 @@
 #define PORT_AGENT_SECRET_SCOPE_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Opaque reset token: the previous thread-local scope (may be NULL). */
 typedef json_t *secret_scope_token_t;
@@ -41,9 +41,9 @@ const char *secret_scope_get_secret(const char *name, const char *default_val);
  * live _GLOBAL_ENV_EXACT / _GLOBAL_ENV_PREFIXES allowlist. */
 bool secret_scope_is_global_env_fn(const char *name);
 
-/* Parse a .env file / build a profile scope from <hermes_home>/.env.
+/* Parse a .env file / build a profile scope from <slermes_home>/.env.
  * Fresh json_t object, caller frees. Missing file -> empty object. */
 json_t *secret_scope_load_env_file(const char *path);
-json_t *secret_scope_build_profile_secret_scope(const char *hermes_home);
+json_t *secret_scope_build_profile_secret_scope(const char *slermes_home);
 
 #endif /* PORT_AGENT_SECRET_SCOPE_H */

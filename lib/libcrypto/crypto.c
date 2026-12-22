@@ -1,7 +1,7 @@
 /*
  * crypto.c — Standalone crypto library for C.
  * OpenSSL-based. SHA-256, HMAC, Base64url, JWT HS256.
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "crypto.h"
@@ -315,7 +315,7 @@ char *crypto_hex_encode(const unsigned char *data, size_t len) {
 
 /* XOR-based encrypt: derive keystream from key via SHA-256,
  * XOR plaintext with keystream, output hex-encoded. */
-unsigned char *hermes_encrypt(const unsigned char *plaintext, size_t pt_len,
+unsigned char *slermes_encrypt(const unsigned char *plaintext, size_t pt_len,
                                const unsigned char *key, size_t *out_len) {
     if (!plaintext || !key || !out_len) return NULL;
 
@@ -351,7 +351,7 @@ unsigned char *hermes_encrypt(const unsigned char *plaintext, size_t pt_len,
     return (unsigned char *)hex;
 }
 
-unsigned char *hermes_decrypt(const unsigned char *ciphertext, size_t ct_len,
+unsigned char *slermes_decrypt(const unsigned char *ciphertext, size_t ct_len,
                                const unsigned char *key, size_t *out_len) {
     if (!ciphertext || !key || !out_len) return NULL;
 

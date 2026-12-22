@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: ft_handle_read_file @ tools/file_tools.py:_handle_read_file */
 json_t *ft_handle_read_file(json_t *args) {

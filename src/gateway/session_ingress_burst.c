@@ -1,12 +1,12 @@
 /*
- * session_ingress_burst.c — C port of upstream Hermes gateway/session_ingress_burst.py.
+ * session_ingress_burst.c — C port of upstream Slermes gateway/session_ingress_burst.py.
  *
  * PoP: w17_sessioning_11caf7_holds_busy_burst @ gateway/session_ingress_burst.py:holds_busy_burst
  * PoP: w17_sessioning_11caf7_serial @ gateway/session_ingress_burst.py:_serial
  * PoP: w17_sessioning_11caf7_kind @ gateway/session_ingress_burst.py:_kind
  */
 #include "noc_w17_sessioning_11caf7.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <string.h>
 
 /* Python truthiness for a JSON value (None/0/""/empty/false are falsy). */

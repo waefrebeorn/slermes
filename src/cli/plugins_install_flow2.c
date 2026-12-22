@@ -1,5 +1,5 @@
 /* plugins_install_flow2.c — FLOW port of the UNCLAIMED remainder of
- * hermes_cli/plugins_install_scan.py (all 21 top-level defs; strict CRLF-aware
+ * slermes_cli/plugins_install_scan.py (all 21 top-level defs; strict CRLF-aware
  * PoP grep: 0/21 claimed — the scan_context sibling is separately claimed by
  * plugins_install_scan_flow2.c and is NOT re-claimed here).
  *
@@ -13,7 +13,7 @@
  *
  * libjson-only; the harness #includes "cli/plugins_install_flow2.c".
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,26 +26,26 @@ typedef struct {
     json_t *exc;   /* owned: pending {"__raise__":cls,...} or NULL */
 } pi2_ctx;
 
-/* ---- PoP: pi2_finding @ hermes_cli/plugins_install_scan.py:_finding ---- */
-/* PoP: pi2_is_main_guard @ hermes_cli/plugins_install_scan.py:_is_main_guard */
-/* PoP: pi2_parse_python_source @ hermes_cli/plugins_install_scan.py:_parse_python_source */
-/* PoP: pi2_main_guard_body_lines @ hermes_cli/plugins_install_scan.py:_main_guard_body_lines */
-/* PoP: pi2_declares_non_utf8_source @ hermes_cli/plugins_install_scan.py:_declares_non_utf8_source */
-/* PoP: pi2_docstring_lines @ hermes_cli/plugins_install_scan.py:_docstring_lines */
-/* PoP: pi2_docstring_cap @ hermes_cli/plugins_install_scan.py:_docstring_cap */
-/* PoP: pi2_filter_findings @ hermes_cli/plugins_install_scan.py:_filter_findings */
-/* PoP: pi2_at_most @ hermes_cli/plugins_install_scan.py:_at_most */
-/* PoP: pi2_comment_severity @ hermes_cli/plugins_install_scan.py:_comment_severity */
-/* PoP: pi2_file_lines @ hermes_cli/plugins_install_scan.py:_file_lines */
-/* PoP: pi2_context_severity @ hermes_cli/plugins_install_scan.py:_context_severity */
-/* PoP: pi2_inert_context_cap @ hermes_cli/plugins_install_scan.py:_inert_context_cap */
-/* PoP: pi2_is_defensive_documentation @ hermes_cli/plugins_install_scan.py:_is_defensive_documentation */
-/* PoP: pi2_dangerous_findings_summary @ hermes_cli/plugins_install_scan.py:_dangerous_findings_summary */
-/* PoP: pi2_tracked_bytecode @ hermes_cli/plugins_install_scan.py:_tracked_bytecode */
-/* PoP: pi2_bytecode_findings @ hermes_cli/plugins_install_scan.py:_bytecode_findings */
-/* PoP: pi2_check_plugin_structure @ hermes_cli/plugins_install_scan.py:_check_plugin_structure */
-/* PoP: pi2_scan_plugin @ hermes_cli/plugins_install_scan.py:scan_plugin */
-/* PoP: pi2_should_allow_plugin_install @ hermes_cli/plugins_install_scan.py:should_allow_plugin_install */
+/* ---- PoP: pi2_finding @ slermes_cli/plugins_install_scan.py:_finding ---- */
+/* PoP: pi2_is_main_guard @ slermes_cli/plugins_install_scan.py:_is_main_guard */
+/* PoP: pi2_parse_python_source @ slermes_cli/plugins_install_scan.py:_parse_python_source */
+/* PoP: pi2_main_guard_body_lines @ slermes_cli/plugins_install_scan.py:_main_guard_body_lines */
+/* PoP: pi2_declares_non_utf8_source @ slermes_cli/plugins_install_scan.py:_declares_non_utf8_source */
+/* PoP: pi2_docstring_lines @ slermes_cli/plugins_install_scan.py:_docstring_lines */
+/* PoP: pi2_docstring_cap @ slermes_cli/plugins_install_scan.py:_docstring_cap */
+/* PoP: pi2_filter_findings @ slermes_cli/plugins_install_scan.py:_filter_findings */
+/* PoP: pi2_at_most @ slermes_cli/plugins_install_scan.py:_at_most */
+/* PoP: pi2_comment_severity @ slermes_cli/plugins_install_scan.py:_comment_severity */
+/* PoP: pi2_file_lines @ slermes_cli/plugins_install_scan.py:_file_lines */
+/* PoP: pi2_context_severity @ slermes_cli/plugins_install_scan.py:_context_severity */
+/* PoP: pi2_inert_context_cap @ slermes_cli/plugins_install_scan.py:_inert_context_cap */
+/* PoP: pi2_is_defensive_documentation @ slermes_cli/plugins_install_scan.py:_is_defensive_documentation */
+/* PoP: pi2_dangerous_findings_summary @ slermes_cli/plugins_install_scan.py:_dangerous_findings_summary */
+/* PoP: pi2_tracked_bytecode @ slermes_cli/plugins_install_scan.py:_tracked_bytecode */
+/* PoP: pi2_bytecode_findings @ slermes_cli/plugins_install_scan.py:_bytecode_findings */
+/* PoP: pi2_check_plugin_structure @ slermes_cli/plugins_install_scan.py:_check_plugin_structure */
+/* PoP: pi2_scan_plugin @ slermes_cli/plugins_install_scan.py:scan_plugin */
+/* PoP: pi2_should_allow_plugin_install @ slermes_cli/plugins_install_scan.py:should_allow_plugin_install */
 
 /* ------------------------------- helpers ------------------------------- */
 static char *pi2_fmt(const char *fmt, ...) {
@@ -215,7 +215,7 @@ static json_t *pi2_finding_in(json_t *in) {
 
 /* ------------------------------- defs ---------------------------------- */
 
-/* PoP: pi2_walk @ hermes_cli/plugins_install_scan.py:_walk */
+/* PoP: pi2_walk @ slermes_cli/plugins_install_scan.py:_walk */
 static json_t *pi2_walk(pi2_ctx *c, json_t *in) {
     (void)c;
     static const char *excluded[] = {".git","__pycache__","node_modules",".venv","venv",
@@ -597,7 +597,7 @@ static json_t *pi2_filter_findings(pi2_ctx *c, json_t *in) {
             /* JS capability remap then severity remap then doc-prose demotion */
             if (is_js && (!strcmp(pid,"dns_exfil")||!strcmp(pid,"ssh_backdoor"))) sev="high";
             if (!strcmp(pid,"binary_file")) sev="high";
-            else if (!strcmp(pid,"hermes_env_access")) sev="medium";
+            else if (!strcmp(pid,"slermes_env_access")) sev="medium";
             else if (!strcmp(pid,"curl_pipe_shell")) sev="high";
             if (doc_prose && pi2_in_strs(pid,doc_demote,sizeof(doc_demote)/sizeof(doc_demote[0]))) sev="high";
             /* logical_line is called only when the finding line indexes `lines` */

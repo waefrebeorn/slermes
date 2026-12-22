@@ -1,7 +1,7 @@
 #ifndef NOC_W22_TELEGRAMIN_6B9A1E_H
 #define NOC_W22_TELEGRAMIN_6B9A1E_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

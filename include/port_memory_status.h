@@ -1,7 +1,7 @@
 #ifndef PORT_MEMORY_STATUS_H
 #define PORT_MEMORY_STATUS_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of Python: gateway/memory_status.py — the /api/status memory rollup.
  *

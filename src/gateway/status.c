@@ -12,9 +12,9 @@
  */
 
 #include "gateway_status.h"
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
-#include "hermes_gateway_core.h"
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
+#include "slermes_gateway_core.h"
 #include "slermes_home.h"
 #include "banner_pure.h"
 #include "json.h"
@@ -38,7 +38,7 @@ static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_u
 
 /* ── Constants (mirror gateway/status.py) ────────────────────────────── */
 
-#define GATEWAY_KIND               "hermes-gateway"
+#define GATEWAY_KIND               "slermes-gateway"
 #define RUNTIME_STATUS_FILE        "gateway_state.json"
 #define LOCKS_DIRNAME              "gateway-locks"
 #define GATEWAY_LOCK_FILENAME      "gateway.lock"
@@ -100,22 +100,22 @@ static char *get_planned_stop_marker_path(char *buf, size_t n) {
 }
 
 /* Machine-local directory for token-scoped gateway locks. Mirrors
- * _get_lock_dir(): HERMES_GATEWAY_LOCK_DIR override, else
- * $XDG_STATE_HOME/hermes/gateway-locks, else ~/.local/state/hermes/... */
+ * _get_lock_dir(): SLERMES_GATEWAY_LOCK_DIR override, else
+ * $XDG_STATE_HOME/slermes/gateway-locks, else ~/.local/state/slermes/... */
 /* PoP: gwstatus_get_lock_dir @ gateway/status.py:_get_lock_dir */
 static char *get_lock_dir(char *buf, size_t n) {
-    const char *override = getenv("HERMES_GATEWAY_LOCK_DIR");
+    const char *override = getenv("SLERMES_GATEWAY_LOCK_DIR");
     if (override && override[0]) {
         snprintf(buf, n, "%s", override);
         return buf;
     }
     const char *xdg = getenv("XDG_STATE_HOME");
     if (xdg && xdg[0]) {
-        snprintf(buf, n, "%s/hermes/%s", xdg, LOCKS_DIRNAME);
+        snprintf(buf, n, "%s/slermes/%s", xdg, LOCKS_DIRNAME);
     } else {
         const char *home = getenv("HOME");
         if (!home || !home[0]) home = slermes_home_fallback();
-        snprintf(buf, n, "%s/.local/state/hermes/%s", home, LOCKS_DIRNAME);
+        snprintf(buf, n, "%s/.local/state/slermes/%s", home, LOCKS_DIRNAME);
     }
     return buf;
 }
@@ -349,7 +349,7 @@ static char *gateway_command_subcommand(const char *command) {
             return strdup("run");
         }
         const char *bn = basename_tok(t);
-        if (strcmp(bn, "hermes-gateway") == 0 || strcmp(bn, "hermes-gateway.exe") == 0) {
+        if (strcmp(bn, "slermes-gateway") == 0 || strcmp(bn, "slermes-gateway.exe") == 0) {
             free_tokens(raw, rawc);
             return strdup("run");
         }
@@ -358,13 +358,13 @@ static char *gateway_command_subcommand(const char *command) {
     /* has_gateway_entry check on the joined tokens. */
     bool has_entry = false;
     for (int i = 0; i < rawc && !has_entry; i++) {
-        if (strstr(raw[i], "hermes_cli.main") || strstr(raw[i], "hermes_cli/main.py"))
+        if (strstr(raw[i], "slermes_cli.main") || strstr(raw[i], "slermes_cli/main.py"))
             has_entry = true;
     }
     if (!has_entry) {
         for (int i = 0; i < rawc; i++) {
             const char *bn = basename_tok(raw[i]);
-            if (strcmp(bn, "hermes") == 0 || strcmp(bn, "hermes.exe") == 0) { has_entry = true; break; }
+            if (strcmp(bn, "slermes") == 0 || strcmp(bn, "slermes.exe") == 0) { has_entry = true; break; }
         }
     }
     if (!has_entry) { free_tokens(raw, rawc); return NULL; }
@@ -622,7 +622,7 @@ static void str_tolower_buf(const char *src, char *dst, size_t n) {
 }
 
 /* -----------------------------------------------------------------------
- * Mirrors hermes_cli.gateway._matches_current_profile so a cross-profile
+ * Mirrors slermes_cli.gateway._matches_current_profile so a cross-profile
  * liveness fallback scopes a recycled PID to the right profile.
  * ---------------------------------------------------------------------
 
@@ -646,18 +646,18 @@ static bool command_line_belongs_to_profile(const char *command,
         char needle1[600], needle2[600], needle3[1400];
         snprintf(needle1, sizeof(needle1), "--profile %s", profile_lc);
         snprintf(needle2, sizeof(needle2), "-p %s", profile_lc);
-        snprintf(needle3, sizeof(needle3), "hermes_home=%s", home_lc);
+        snprintf(needle3, sizeof(needle3), "slermes_home=%s", home_lc);
         return strstr(command_lc, needle1) || strstr(command_lc, needle2) ||
                strstr(command_lc, needle3);
     }
 
     /* Default/root profile: bare (no profile flag). Reject if the command
-     * advertises some OTHER profile or a conflicting explicit HERMES_HOME. */
+     * advertises some OTHER profile or a conflicting explicit SLERMES_HOME. */
     if (strstr(command_lc, "--profile ") || strstr(command_lc, " -p "))
         return false;
-    if (strstr(command_lc, "hermes_home=")) {
+    if (strstr(command_lc, "slermes_home=")) {
         char needle3[1400];
-        snprintf(needle3, sizeof(needle3), "hermes_home=%s", home_lc);
+        snprintf(needle3, sizeof(needle3), "slermes_home=%s", home_lc);
         if (!strstr(command_lc, needle3)) return false;
     }
     return true;
@@ -1486,7 +1486,7 @@ static bool consume_pid_marker_for_self(const char *path,
     }
 
     /* Cross-home guard: reject markers written under a different home. */
-    json_t *rh = json_obj_get(record, "replacer_hermes_home");
+    json_t *rh = json_obj_get(record, "replacer_slermes_home");
     if (rh && rh->type == JSON_STRING) {
         if (strcmp(rh->str_val, slermes_home()) != 0) {
             json_free(record);
@@ -1519,7 +1519,7 @@ bool gwstatus_write_takeover_marker(pid_t target_pid) {
     if (target_start >= 0) json_set(record, "target_start_time", json_number((double)target_start));
     else json_set(record, "target_start_time", json_null());
     json_set(record, "replacer_pid", json_number((double)getpid()));
-    json_set(record, "replacer_hermes_home", json_string(slermes_home()));
+    json_set(record, "replacer_slermes_home", json_string(slermes_home()));
     char iso[64]; utc_now_iso(iso, sizeof(iso));
     json_set(record, "written_at", json_string(iso));
     char path[1200];
@@ -1621,25 +1621,25 @@ void gwstatus_clear_planned_stop_marker(void) {
 }
 
 /*
- * Best-effort profile label for a HERMES_HOME path: the name for
+ * Best-effort profile label for a SLERMES_HOME path: the name for
  * <root>/profiles/<name> layouts, "default" for the deployment root home,
  * NULL when no label can be inferred. Never fails — diagnostics only.
- * default_hermes_root/platform_default are injectable for determinism. 
+ * default_slermes_root/platform_default are injectable for determinism. 
  * PoP: profile_label_for_home @ gateway/status.py:profile_label_for_home
  */
 static const char *gwstatus_profile_home_regex(void) {
     return "^[a-z0-9][a-z0-9_-]{0,63}$";
 }
-/* Ported _expand_hermes_home from src/cli/hermes_home_defaults.c. */
-extern void hc_expand_hermes_home(const char *path, const char *home,
+/* Ported _expand_slermes_home from src/cli/slermes_home_defaults.c. */
+extern void hc_expand_slermes_home(const char *path, const char *home,
                                   char *out, size_t n);
 
 char *profile_label_for_home(const char *home,
                               const char *default_root) {
     if (!home || !home[0]) return NULL;
-    /* _canonical_hermes_home: expanduser + absolute. Only ~ needs expansion. */
+    /* _canonical_slermes_home: expanduser + absolute. Only ~ needs expansion. */
     char canonical[1200];
-    hc_expand_hermes_home(home, getenv("HOME"), canonical, sizeof canonical);
+    hc_expand_slermes_home(home, getenv("HOME"), canonical, sizeof canonical);
     /* normcase is a no-op on POSIX; strip trailing slashes like realpath would. */
     size_t cl = strlen(canonical);
     while (cl > 1 && canonical[cl - 1] == '/') canonical[--cl] = '\0';
@@ -1674,7 +1674,7 @@ char *profile_label_for_home(const char *home,
 
 /*
  * Profile label for the gateway owning a scoped credential lock. Prefers
- * the explicit "profile" field; falls back to inferring from "hermes_home".
+ * the explicit "profile" field; falls back to inferring from "slermes_home".
  * NULL for legacy/malformed records so callers keep PID-only wording. 
  * PoP: scoped_lock_owner_label @ gateway/status.py:scoped_lock_owner_label
  */
@@ -1697,7 +1697,7 @@ char *scoped_lock_owner_label(json_t *record, const char *default_root) {
         }
         if (ok && strlen(trimmed) <= 64) return strdup(trimmed);
     }
-    json_t *home = json_object_get(record, "hermes_home");
+    json_t *home = json_object_get(record, "slermes_home");
     if (home && home->type == JSON_STRING && home->str_val[0])
         return profile_label_for_home(home->str_val, default_root);
     return NULL;

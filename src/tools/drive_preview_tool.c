@@ -1,7 +1,7 @@
 /*
  * drive_preview_tool.c — Faithful C11 port of tools/drive_preview_tool.py.
  *
- * Interact with the in-app browser / preview pane in the Hermes desktop GUI —
+ * Interact with the in-app browser / preview pane in the Slermes desktop GUI —
  * clicking, typing, scrolling, and history. Thin dispatcher over the
  * platform-injected blocking-prompt bridge callback.
  */
@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "preview_desktop_ui_tools.h"
 
 const char *const DRIVE_PREVIEW_ACTIONS[] = {
@@ -94,7 +94,7 @@ char *drive_preview_tool(const json_t *args)
     preview_bridge_cb cb = preview_bridge_get(&cb_ctx);
     if (!cb)
         return dp_tool_error(
-            "drive_preview is only available in the Hermes desktop app.");
+            "drive_preview is only available in the Slermes desktop app.");
 
     char *verb = strip_lower_dup(json_get_str(args, "action", ""));
     if (!verb) return dp_tool_error("alloc failed");

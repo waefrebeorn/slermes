@@ -5,9 +5,9 @@
  * Token bucket rate limiter with retry-after handling.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,7 +27,7 @@ static int extract_retry_after_regex(const char *msg);
  * SECONDS as a double; the caller casts as needed. */
 int cli_gateway_platforms_signal_rate_limit__extract_retry_after_seconds(const char *retry_after_header) {
     if (!retry_after_header || !retry_after_header[0]) {
-        hermes_log(LOG_DEBUG, "signal_rl", "_extract_retry_after: NULL header");
+        slermes_log(LOG_DEBUG, "signal_rl", "_extract_retry_after: NULL header");
         return -1;
     }
     /* Path 1: JSON object with data.response.results[*].retryAfterSeconds */
@@ -186,7 +186,7 @@ char* cli_gateway_platforms_signal_rate_limit__format_wait(int seconds, char *bu
         if (mins < 1) mins = 1;
         snprintf(buf, bufsz, "%lld min", mins);
     }
-    hermes_log(LOG_DEBUG, "signal_rl", "_format_wait: %d seconds -> %s", seconds, buf);
+    slermes_log(LOG_DEBUG, "signal_rl", "_format_wait: %d seconds -> %s", seconds, buf);
     return buf;
 }
 
@@ -197,14 +197,14 @@ int cli_gateway_platforms_signal_rate_limit__refill(int *bucket, int capacity, i
      * Returns the new token count.
      */
     if (!bucket || capacity <= 0 || tokens_per_second <= 0) {
-        hermes_log(LOG_WARNING, "signal_rl", "_refill: invalid parameters");
+        slermes_log(LOG_WARNING, "signal_rl", "_refill: invalid parameters");
         return -1;
     }
     /* In C, time-based refill is managed by the rate limiter */
     int new_tokens = *bucket + tokens_per_second;
     if (new_tokens > capacity) new_tokens = capacity;
     *bucket = new_tokens;
-    hermes_log(LOG_DEBUG, "signal_rl", "_refill: bucket=%d capacity=%d", *bucket, capacity);
+    slermes_log(LOG_DEBUG, "signal_rl", "_refill: bucket=%d capacity=%d", *bucket, capacity);
     return new_tokens;
 }
 
@@ -215,14 +215,14 @@ int cli_gateway_platforms_signal_rate_limit_estimate_wait(int retry_after, int *
      * Considers both the Retry-After header and the token bucket state.
      */
     if (retry_after > 0) {
-        hermes_log(LOG_INFO, "signal_rl", "estimate_wait: retry_after=%d", retry_after);
+        slermes_log(LOG_INFO, "signal_rl", "estimate_wait: retry_after=%d", retry_after);
         return retry_after;
     }
     if (!bucket || capacity <= 0) return 60; /* Default 60s */
     int deficit = capacity - *bucket;
     if (deficit <= 0) return 0;
     int wait = deficit; /* 1 token per second refill rate */
-    hermes_log(LOG_DEBUG, "signal_rl", "estimate_wait: bucket=%d capacity=%d wait=%d", *bucket, capacity, wait);
+    slermes_log(LOG_DEBUG, "signal_rl", "estimate_wait: bucket=%d capacity=%d wait=%d", *bucket, capacity, wait);
     return wait;
 }
 
@@ -234,10 +234,10 @@ int cli_gateway_platforms_signal_rate_limit_acquire(int *bucket, int tokens_need
     if (!bucket || tokens_needed <= 0) return 0;
     if (*bucket >= tokens_needed) {
         *bucket -= tokens_needed;
-        hermes_log(LOG_DEBUG, "signal_rl", "acquire: consumed %d tokens, remaining=%d", tokens_needed, *bucket);
+        slermes_log(LOG_DEBUG, "signal_rl", "acquire: consumed %d tokens, remaining=%d", tokens_needed, *bucket);
         return 1;
     }
-    hermes_log(LOG_DEBUG, "signal_rl", "acquire: insufficient tokens (need=%d have=%d)", tokens_needed, *bucket);
+    slermes_log(LOG_DEBUG, "signal_rl", "acquire: insufficient tokens (need=%d have=%d)", tokens_needed, *bucket);
     return 0;
 }
 
@@ -250,10 +250,10 @@ void cli_gateway_platforms_signal_rate_limit_feedback(int was_throttled, int ret
      * Adjusts the bucket based on whether we were throttled.
      */
     if (was_throttled) {
-        hermes_log(LOG_INFO, "signal_rl", "feedback: throttled, retry_after=%d", retry_after);
+        slermes_log(LOG_INFO, "signal_rl", "feedback: throttled, retry_after=%d", retry_after);
         /* Reduce bucket to avoid further throttling */
     } else {
-        hermes_log(LOG_DEBUG, "signal_rl", "feedback: not throttled");
+        slermes_log(LOG_DEBUG, "signal_rl", "feedback: not throttled");
     }
 }
 
@@ -268,7 +268,7 @@ json_node_t* cli_gateway_platforms_signal_rate_limit__token_bucket_init(int capa
     json_object_set(bucket, "tokens", json_new_number(capacity));
     json_object_set(bucket, "tokens_per_second", json_new_number(tokens_per_second));
     json_object_set(bucket, "last_refill", json_new_number(time(NULL)));
-    hermes_log(LOG_DEBUG, "signal_rl", "_token_bucket_init: capacity=%d rate=%d", capacity, tokens_per_second);
+    slermes_log(LOG_DEBUG, "signal_rl", "_token_bucket_init: capacity=%d rate=%d", capacity, tokens_per_second);
     return bucket;
 }
 
@@ -287,7 +287,7 @@ int cli_gateway_platforms_signal_rate_limit__maybe_refill(json_node_t *bucket) {
         tokens = capacity; /* Full refill for simplicity */
         json_object_set(bucket, "tokens", json_new_number(tokens));
     }
-    hermes_log(LOG_DEBUG, "signal_rl", "_maybe_refill: tokens=%d capacity=%d", tokens, capacity);
+    slermes_log(LOG_DEBUG, "signal_rl", "_maybe_refill: tokens=%d capacity=%d", tokens, capacity);
     return tokens;
 }
 
@@ -302,10 +302,10 @@ void cli_gateway_platforms_signal_rate_limit__update_from_response(json_node_t *
         int seconds = cli_gateway_platforms_signal_rate_limit__extract_retry_after_seconds(retry_after);
         if (seconds > 0) {
             json_object_set(bucket, "tokens", json_new_number(0));
-            hermes_log(LOG_INFO, "signal_rl", "_update_from_response: rate limited, wait=%d", seconds);
+            slermes_log(LOG_INFO, "signal_rl", "_update_from_response: rate limited, wait=%d", seconds);
         }
     } else if (status_code == 200) {
-        hermes_log(LOG_DEBUG, "signal_rl", "_update_from_response: success");
+        slermes_log(LOG_DEBUG, "signal_rl", "_update_from_response: success");
     }
 }
 
@@ -329,7 +329,7 @@ void cli_gateway_platforms_signal_rate_limit_report_rpc_duration(
 
     double refill_rate = json_object_get_number(bucket, "tokens_per_second", 0.0);
     int level = (rpc_duration > 10.0 && n_attachments > 5) ? LOG_INFO : LOG_DEBUG;
-    hermes_log(level, "signal_rl",
+    slermes_log(level, "signal_rl",
         "report_rpc_duration: RPC for %d att took %.1fs — tokens %.1f -> %.1f (deducted=%d, no upload refill credited, refill=%.4f/s)",
         n_attachments, rpc_duration, token_before, token_after, n_attachments, refill_rate);
 }

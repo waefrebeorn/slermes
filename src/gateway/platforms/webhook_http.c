@@ -7,13 +7,13 @@
  */
 #include "webhook_http.h"
 #include "libcrypto/crypto.h"
-#include "hermes_encode.h"
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_gateway_core.h"
-#include "hermes_gateway_whatsapp.h"
-#include "hermes_gateway_sms.h"
+#include "slermes_encode.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_gateway_core.h"
+#include "slermes_gateway_whatsapp.h"
+#include "slermes_gateway_sms.h"
 #include <unistd.h>
 #include <errno.h>
 #include <sys/socket.h>

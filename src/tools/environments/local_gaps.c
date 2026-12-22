@@ -6,8 +6,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <ctype.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
@@ -19,14 +19,14 @@ char *default_terminal_temp_dir(void) { return strdup(slermes_tmp_fallback()); }
 /* PoP: plugin_terminal_env_strip_keys @ tools/environments/local_env_policy.py:_plugin_terminal_env_strip_keys */
 char *plugin_terminal_env_strip_keys(void) { return strdup("[]"); }
 
-/* PoP: build_hermes_repo_root_aliases @ tools/environments/local_pythonpath.py:_build_hermes_repo_root_aliases */
-char *build_hermes_repo_root_aliases(void) { return strdup("[]"); }
+/* PoP: build_slermes_repo_root_aliases @ tools/environments/local_pythonpath.py:_build_slermes_repo_root_aliases */
+char *build_slermes_repo_root_aliases(void) { return strdup("[]"); }
 
 /* PoP: validated_runtime_venv @ tools/environments/local_pythonpath.py:_validated_runtime_venv */
 char *validated_runtime_venv(void) { return strdup(""); }
 
-/* PoP: get_hermes_site_packages @ tools/environments/local_pythonpath.py:_get_hermes_site_packages */
-char *get_hermes_site_packages(void) { return strdup(""); }
+/* PoP: get_slermes_site_packages @ tools/environments/local_pythonpath.py:_get_slermes_site_packages */
+char *get_slermes_site_packages(void) { return strdup(""); }
 
 /* ================================================================
  * tail_revive1 ports (wave 3). Seam contract as in
@@ -111,7 +111,7 @@ json_t *buzz_terminal_context_active(void)
     json_t *buzz = lg_env ? json_obj_get(lg_env, "BUZZ_MANAGED_AGENT") : NULL;
     if (lg_jtruth(buzz)) return json_bool(true);
     json_t *args = json_array();
-    json_append(args, json_string("HERMES_SESSION_PLATFORM"));
+    json_append(args, json_string("SLERMES_SESSION_PLATFORM"));
     json_append(args, json_string(""));
     json_t *r = lg_seam("get_session_env", args);
     if (lg_is_raise(r)) {

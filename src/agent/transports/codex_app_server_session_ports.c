@@ -344,8 +344,8 @@ bool cas2_has_turn_aborted_marker(const char *text) {
     return strstr(text, "turn aborted") != NULL || strstr(text, "TURN_ABORTED") != NULL;
 }
 
-/* PoP: cas2_get_hermes_version @ agent/transports/codex_app_server_session.py:_get_hermes_version */
-char *cas2_get_hermes_version(void) {
+/* PoP: cas2_get_slermes_version @ agent/transports/codex_app_server_session.py:_get_slermes_version */
+char *cas2_get_slermes_version(void) {
     /* Python: best-effort version for userAgent. */
     const char *v = getenv("SLERMES_VERSION");
     if (v && *v) return strdup(v);

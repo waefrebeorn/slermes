@@ -1,5 +1,5 @@
 /*
- * anthropic_endpoints.c - C home for upstream Hermes agent/anthropic_endpoints.py.
+ * anthropic_endpoints.c - C home for upstream Slermes agent/anthropic_endpoints.py.
  * PoP: w11_anthropice_3d1193_normalize_base_url_text @ agent/anthropic_endpoints.py:_normalize_base_url_text
  * PoP: w11_anthropice_3d1193_normalized_lower @ agent/anthropic_endpoints.py:_normalized_lower
  * PoP: w11_anthropice_3d1193_is_third_party_anthropic_endpoint @ agent/anthropic_endpoints.py:_is_third_party_anthropic_endpoint
@@ -24,7 +24,7 @@
  *   _DEEPSEEK_THINKING_MODEL_PREFIXES = (deepseek-r, deepseek-v4, deepseek_v4, deepseek-pro,
  *                                        deepseek_pro, deepseek-flash, deepseek_flash)
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

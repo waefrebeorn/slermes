@@ -31,7 +31,7 @@ static const provider_t PROVIDERS[] = {
     {"Google/Gemini",  "GOOGLE_API_KEY",     "https://generativelanguage.googleapis.com/v1beta", "Gemini 2.0, 2.5"},
     {"HuggingFace",    "HF_TOKEN",           "https://api-inference.huggingface.co/v1", "Open models, serverless"},
     {"Groq",           "GROQ_API_KEY",       "https://api.groq.com/openai/v1",          "Fast inference, open models"},
-    {"Nous Research",  "NOUS_API_KEY",       "https://inference-api.nousresearch.com/v1","Hermes models, inference"},
+    {"Nous Research",  "NOUS_API_KEY",       "https://inference-api.nousresearch.com/v1","Slermes models, inference"},
     {"xAI/Grok",       "XAI_API_KEY",        "https://api.x.ai/v1",                       "Grok 3, reasoning, vision"},
     {NULL, NULL, NULL, NULL}
 };

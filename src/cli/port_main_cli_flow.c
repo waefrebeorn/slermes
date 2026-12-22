@@ -1,4 +1,4 @@
-/* port_main_cli_flow.c — FLOW-core port of hermes_cli/main.py (CLI dispatch).
+/* port_main_cli_flow.c — FLOW-core port of slermes_cli/main.py (CLI dispatch).
  * See include/port_main_cli_flow.h for the seam table and the representation
  * contract. libjson-only; no real I/O inside the decision core.
  */
@@ -258,10 +258,10 @@ static json_t *field_str(const char *key, const char *val) {
 }
 
 /* ── _early_interface_config_path ──────────────────────────────────────── */
-/* PoP: mcl_early_interface_config_path @ hermes_cli/main.py:_early_interface_config_path */
+/* PoP: mcl_early_interface_config_path @ slermes_cli/main.py:_early_interface_config_path */
 json_t *mcl_early_interface_config_path(mcl_io_t *io, json_t *in) {
     (void)in;
-    json_t *home = env_get(io, "HERMES_HOME", NULL);
+    json_t *home = env_get(io, "SLERMES_HOME", NULL);
     if (mcl_raised(home)) return propagate(home);
     if (jtruth(home)) {
         char *j = posix_join2(jstr(home), "config.yaml");
@@ -276,7 +276,7 @@ json_t *mcl_early_interface_config_path(mcl_io_t *io, json_t *in) {
     json_free(a);
     if (mcl_raised(ex)) return propagate(ex);
     const char *hs = jstr(ex);
-    char *j1 = posix_join2(hs ? hs : "", ".hermes");
+    char *j1 = posix_join2(hs ? hs : "", ".slermes");
     char *j2 = posix_join2(j1, "config.yaml");
     free(j1);
     json_t *r = json_string(j2);
@@ -286,7 +286,7 @@ json_t *mcl_early_interface_config_path(mcl_io_t *io, json_t *in) {
 }
 
 /* ── _resolve_sudo_user_profile_env ────────────────────────────────────── */
-/* PoP: mcl_resolve_sudo_user_profile_env @ hermes_cli/main.py:_resolve_sudo_user_profile_env */
+/* PoP: mcl_resolve_sudo_user_profile_env @ slermes_cli/main.py:_resolve_sudo_user_profile_env */
 json_t *mcl_resolve_sudo_user_profile_env(mcl_io_t *io, json_t *in) {
     const char *name = json_get_str(in, "name", "");
     if (strcmp(name, "default") == 0) return json_null();
@@ -314,13 +314,13 @@ json_t *mcl_resolve_sudo_user_profile_env(mcl_io_t *io, json_t *in) {
 }
 
 /* ── _under_gateway_supervisor ─────────────────────────────────────────── */
-/* PoP: mcl_under_gateway_supervisor @ hermes_cli/main.py:_under_gateway_supervisor */
+/* PoP: mcl_under_gateway_supervisor @ slermes_cli/main.py:_under_gateway_supervisor */
 json_t *mcl_under_gateway_supervisor(mcl_io_t *io, json_t *in) {
-    json_t *v1 = env_get(io, "HERMES_SUPERVISED_CHILD", NULL);
+    json_t *v1 = env_get(io, "SLERMES_SUPERVISED_CHILD", NULL);
     if (mcl_raised(v1)) return propagate(v1);
     if (jtruth(v1)) { json_free(v1); return json_bool(true); }
     json_free(v1);
-    json_t *v2 = env_get(io, "HERMES_S6_SUPERVISED_CHILD", NULL);
+    json_t *v2 = env_get(io, "SLERMES_S6_SUPERVISED_CHILD", NULL);
     if (mcl_raised(v2)) return propagate(v2);
     if (jtruth(v2)) { json_free(v2); return json_bool(true); }
     json_free(v2);
@@ -341,7 +341,7 @@ json_t *mcl_under_gateway_supervisor(mcl_io_t *io, json_t *in) {
         if (t) return json_bool(true);
     }
     static const char *names[2] = {
-        "HERMES_GATEWAY_EXTERNAL_SUPERVISOR", "HERMES_GATEWAY_PROFILE_PIN"
+        "SLERMES_GATEWAY_EXTERNAL_SUPERVISOR", "SLERMES_GATEWAY_PROFILE_PIN"
     };
     for (int i = 0; i < 2; i++) {
         json_t *v = env_get(io, names[i], "");
@@ -359,7 +359,7 @@ json_t *mcl_under_gateway_supervisor(mcl_io_t *io, json_t *in) {
 }
 
 /* ── _s6_supervised_gateway_run ────────────────────────────────────────── */
-/* PoP: mcl_s6_supervised_gateway_run @ hermes_cli/main.py:_s6_supervised_gateway_run */
+/* PoP: mcl_s6_supervised_gateway_run @ slermes_cli/main.py:_s6_supervised_gateway_run */
 json_t *mcl_s6_supervised_gateway_run(mcl_io_t *io, json_t *in) {
     json_t *argv = json_obj_get(in, "argv");
     /* words = [a for a in argv if not a.startswith("-")]; words[:2] == [gateway, run] */
@@ -375,7 +375,7 @@ json_t *mcl_s6_supervised_gateway_run(mcl_io_t *io, json_t *in) {
     }
     if (!w0 || !w1 || strcmp(w0, "gateway") != 0 || strcmp(w1, "run") != 0)
         return json_bool(false);
-    json_t *ns = env_get(io, "HERMES_GATEWAY_NO_SUPERVISE", "");
+    json_t *ns = env_get(io, "SLERMES_GATEWAY_NO_SUPERVISE", "");
     if (mcl_raised(ns)) return propagate(ns);
     char *lw = ascii_lower(jstr(ns));   /* .lower() only — NO strip here */
     bool no_sup = strcmp(lw, "1") == 0 || strcmp(lw, "true") == 0 || strcmp(lw, "yes") == 0;
@@ -398,7 +398,7 @@ json_t *mcl_s6_supervised_gateway_run(mcl_io_t *io, json_t *in) {
 }
 
 /* ── explicit_cli_profile ──────────────────────────────────────────────── */
-/* PoP: mcl_explicit_cli_profile @ hermes_cli/main.py:explicit_cli_profile */
+/* PoP: mcl_explicit_cli_profile @ slermes_cli/main.py:explicit_cli_profile */
 json_t *mcl_explicit_cli_profile(mcl_io_t *io, json_t *in) {
     (void)io;
     json_t *v = json_obj_get(in, "explicit_cli_profile");
@@ -406,7 +406,7 @@ json_t *mcl_explicit_cli_profile(mcl_io_t *io, json_t *in) {
 }
 
 /* ── _read_packed_ref ──────────────────────────────────────────────────── */
-/* PoP: mcl_read_packed_ref @ hermes_cli/main.py:_read_packed_ref */
+/* PoP: mcl_read_packed_ref @ slermes_cli/main.py:_read_packed_ref */
 json_t *mcl_read_packed_ref(mcl_io_t *io, json_t *in) {
     const char *cd = json_get_str(in, "common_dir", "");
     const char *ref = json_get_str(in, "ref", "");
@@ -456,7 +456,7 @@ json_t *mcl_read_packed_ref(mcl_io_t *io, json_t *in) {
 }
 
 /* ── _dotenv_has_provider_key ──────────────────────────────────────────── */
-/* PoP: mcl_dotenv_has_provider_key @ hermes_cli/main.py:_dotenv_has_provider_key */
+/* PoP: mcl_dotenv_has_provider_key @ slermes_cli/main.py:_dotenv_has_provider_key */
 json_t *mcl_dotenv_has_provider_key(mcl_io_t *io, json_t *in) {
     const char *path = json_get_str(in, "env_file", "");
     json_t *a = field_str("path", path);
@@ -510,7 +510,7 @@ json_t *mcl_dotenv_has_provider_key(mcl_io_t *io, json_t *in) {
     return json_bool(found);
 }
 /* ── _latest_session_id ────────────────────────────────────────────────── */
-/* PoP: mcl_latest_session_id @ hermes_cli/main.py:_latest_session_id */
+/* PoP: mcl_latest_session_id @ slermes_cli/main.py:_latest_session_id */
 json_t *mcl_latest_session_id(mcl_io_t *io, json_t *in) {
     bool use_tui = jtruth(json_obj_get(in, "use_tui"));
     json_t *a = field_str("source", use_tui ? "tui" : "cli");
@@ -528,21 +528,21 @@ json_t *mcl_latest_session_id(mcl_io_t *io, json_t *in) {
 }
 
 /* ── _first_run_setup_guard ────────────────────────────────────────────── */
-/* PoP: mcl_first_run_setup_guard @ hermes_cli/main.py:_first_run_setup_guard */
+/* PoP: mcl_first_run_setup_guard @ slermes_cli/main.py:_first_run_setup_guard */
 json_t *mcl_first_run_setup_guard(mcl_io_t *io, json_t *in) {
     /* The oracle models Python print() as text including its trailing newline
      * with end="\n" retained; mirror that exactly. */
     json_t *pr = do_print(io, "\n", "\n", "stdout");
     if (mcl_raised(pr)) return propagate(pr);
     json_free(pr);
-    pr = do_print(io, "It looks like Hermes isn't configured yet -- no API keys or providers found.\n",
+    pr = do_print(io, "It looks like Slermes isn't configured yet -- no API keys or providers found.\n",
                   "\n", "stdout");
     if (mcl_raised(pr)) return propagate(pr);
     json_free(pr);
     pr = do_print(io, "\n", "\n", "stdout");
     if (mcl_raised(pr)) return propagate(pr);
     json_free(pr);
-    pr = do_print(io, "  Run:  hermes setup\n", "\n", "stdout");
+    pr = do_print(io, "  Run:  slermes setup\n", "\n", "stdout");
     if (mcl_raised(pr)) return propagate(pr);
     json_free(pr);
     pr = do_print(io, "\n", "\n", "stdout");
@@ -596,14 +596,14 @@ json_t *mcl_first_run_setup_guard(mcl_io_t *io, json_t *in) {
     pr = do_print(io, "\n", "\n", "stdout");
     if (mcl_raised(pr)) return propagate(pr);
     json_free(pr);
-    pr = do_print(io, "You can run 'hermes setup' at any time to configure.\n", "\n", "stdout");
+    pr = do_print(io, "You can run 'slermes setup' at any time to configure.\n", "\n", "stdout");
     if (mcl_raised(pr)) return propagate(pr);
     json_free(pr);
     return exit_node(1);
 }
 
 /* ── _finalize_update_receipt ──────────────────────────────────────────── */
-/* PoP: mcl_finalize_update_receipt @ hermes_cli/main.py:_finalize_update_receipt */
+/* PoP: mcl_finalize_update_receipt @ slermes_cli/main.py:_finalize_update_receipt */
 json_t *mcl_finalize_update_receipt(mcl_io_t *io, json_t *in) {
     json_t *code = json_obj_get(in, "code");
     json_t *a = json_object();
@@ -620,7 +620,7 @@ json_t *mcl_finalize_update_receipt(mcl_io_t *io, json_t *in) {
 }
 
 /* ── _update_preflight_handled ─────────────────────────────────────────── */
-/* PoP: mcl_update_preflight_handled @ hermes_cli/main.py:_update_preflight_handled */
+/* PoP: mcl_update_preflight_handled @ slermes_cli/main.py:_update_preflight_handled */
 json_t *mcl_update_preflight_handled(mcl_io_t *io, json_t *in) {
     json_t *args = json_obj_get(in, "args");
     const char *root = json_get_str(in, "project_root", "");
@@ -638,7 +638,7 @@ json_t *mcl_update_preflight_handled(mcl_io_t *io, json_t *in) {
     bool managed = jtruth(r);
     json_free(r);
     if (managed) {
-        a = field_str("action", "update Hermes Agent");
+        a = field_str("action", "update Slermes Agent");
         r = mcl_call(io, "managed_error", a);
         json_free(a);
         if (mcl_raised(r)) return propagate(r);
@@ -732,7 +732,7 @@ json_t *mcl_update_preflight_handled(mcl_io_t *io, json_t *in) {
 }
 
 /* ── _dashboard_lifecycle_flags ────────────────────────────────────────── */
-/* PoP: mcl_dashboard_lifecycle_flags @ hermes_cli/main.py:_dashboard_lifecycle_flags */
+/* PoP: mcl_dashboard_lifecycle_flags @ slermes_cli/main.py:_dashboard_lifecycle_flags */
 json_t *mcl_dashboard_lifecycle_flags(mcl_io_t *io, json_t *in) {
     json_t *args = json_obj_get(in, "args");
     json_t *token = json_obj_get(in, "token_file");
@@ -742,7 +742,7 @@ json_t *mcl_dashboard_lifecycle_flags(mcl_io_t *io, json_t *in) {
         return exit_str_node("--ssh-session-token-file cannot be used with --status or --stop");
     if (status) {
         /* _report_dashboard_status(args.host, args.port) — the reference reads
-           the Namespace attributes directly (hermes_cli/main.py:2264), so a
+           the Namespace attributes directly (slermes_cli/main.py:2264), so a
            missing one is an AttributeError, not a silently-empty default. */
         json_t *host = json_obj_get(args, "host");
         if (!host)
@@ -762,9 +762,9 @@ json_t *mcl_dashboard_lifecycle_flags(mcl_io_t *io, json_t *in) {
         return exit_node(0);   /* status is informational, always 0 */
     }
     if (stop) {
-        json_t *h = mcl_call(io, "get_hermes_home", NULL);
+        json_t *h = mcl_call(io, "get_slermes_home", NULL);
         if (mcl_raised(h)) return propagate(h);
-        const char *own_home = jstr(h);   /* str(get_hermes_home()) — posix */
+        const char *own_home = jstr(h);   /* str(get_slermes_home()) — posix */
         json_t *a = field_str("scope_home", own_home ? own_home : "");
         json_t *pids = mcl_call(io, "_find_stale_dashboard_pids", a);
         json_free(a);
@@ -772,7 +772,7 @@ json_t *mcl_dashboard_lifecycle_flags(mcl_io_t *io, json_t *in) {
         if (!jtruth(pids)) {
             json_free(pids);
             json_free(h);
-            json_t *pr = do_print(io, "No hermes dashboard processes running for this profile.",
+            json_t *pr = do_print(io, "No slermes dashboard processes running for this profile.",
                                   "\n", "stdout");
             if (mcl_raised(pr)) return propagate(pr);
             json_free(pr);
@@ -804,7 +804,7 @@ json_t *mcl_dashboard_lifecycle_flags(mcl_io_t *io, json_t *in) {
 }
 
 /* ── _dashboard_sanitize_desktop_env ───────────────────────────────────── */
-/* PoP: mcl_dashboard_sanitize_desktop_env @ hermes_cli/main.py:_dashboard_sanitize_desktop_env */
+/* PoP: mcl_dashboard_sanitize_desktop_env @ slermes_cli/main.py:_dashboard_sanitize_desktop_env */
 json_t *mcl_dashboard_sanitize_desktop_env(mcl_io_t *io, json_t *in) {
     bool headless = jtruth(json_obj_get(in, "headless_backend"));
     json_t *r = mcl_call(io, "_is_desktop_owned_backend", NULL);
@@ -812,7 +812,7 @@ json_t *mcl_dashboard_sanitize_desktop_env(mcl_io_t *io, json_t *in) {
     bool desktop = jtruth(r);
     json_free(r);
     if (!headless && !desktop) {
-        json_t *v = env_get(io, "HERMES_WEB_DIST", "");
+        json_t *v = env_get(io, "SLERMES_WEB_DIST", "");
         if (mcl_raised(v)) return propagate(v);
         json_t *a = field_str("value", jstr(v) ? jstr(v) : "");
         json_t *pk = mcl_call(io, "_is_electron_packaged_web_dist", a);
@@ -822,13 +822,13 @@ json_t *mcl_dashboard_sanitize_desktop_env(mcl_io_t *io, json_t *in) {
         bool packaged = jtruth(pk);
         json_free(pk);
         if (packaged) {
-            json_t *p = env_pop(io, "HERMES_WEB_DIST");
+            json_t *p = env_pop(io, "SLERMES_WEB_DIST");
             if (mcl_raised(p)) return propagate(p);
             json_free(p);
         }
     }
     if (!headless) {
-        json_t *p = env_pop(io, "HERMES_SERVE_HEADLESS");
+        json_t *p = env_pop(io, "SLERMES_SERVE_HEADLESS");
         if (mcl_raised(p)) return propagate(p);
         json_free(p);
     }
@@ -875,7 +875,7 @@ static json_t *dep_import_error(mcl_io_t *io, json_t *r) {
     return exit_node(1);
 }
 
-/* PoP: mcl_require_dashboard_web_deps @ hermes_cli/main.py:_require_dashboard_web_deps */
+/* PoP: mcl_require_dashboard_web_deps @ slermes_cli/main.py:_require_dashboard_web_deps */
 json_t *mcl_require_dashboard_web_deps(mcl_io_t *io, json_t *in) {
     (void)in;
     json_t *r = mcl_call(io, "import.fastapi", NULL);
@@ -893,7 +893,7 @@ json_t *mcl_require_dashboard_web_deps(mcl_io_t *io, json_t *in) {
     return json_null();
 }
 /* ── _guard_noninteractive_user_config ─────────────────────────────────── */
-/* PoP: mcl_guard_noninteractive_user_config @ hermes_cli/main.py:_guard_noninteractive_user_config */
+/* PoP: mcl_guard_noninteractive_user_config @ slermes_cli/main.py:_guard_noninteractive_user_config */
 json_t *mcl_guard_noninteractive_user_config(mcl_io_t *io, json_t *in) {
     json_t *args = json_obj_get(in, "args");
     if (jtruth(json_obj_get(args, "_noninteractive_config_validated")))
@@ -930,7 +930,7 @@ json_t *mcl_guard_noninteractive_user_config(mcl_io_t *io, json_t *in) {
 }
 
 /* ── _is_tui_chat_launch ───────────────────────────────────────────────── */
-/* PoP: mcl_is_tui_chat_launch @ hermes_cli/main.py:_is_tui_chat_launch */
+/* PoP: mcl_is_tui_chat_launch @ slermes_cli/main.py:_is_tui_chat_launch */
 json_t *mcl_is_tui_chat_launch(mcl_io_t *io, json_t *in) {
     json_t *a = args_snap(in);
     json_t *r = mcl_call(io, "_bypass_chat_launch", a);
@@ -940,7 +940,7 @@ json_t *mcl_is_tui_chat_launch(mcl_io_t *io, json_t *in) {
     json_free(r);
     json_t *args = json_obj_get(in, "args");
     if (jtruth(json_obj_get(args, "tui"))) return json_bool(true);
-    json_t *v = env_get(io, "HERMES_TUI", NULL);
+    json_t *v = env_get(io, "SLERMES_TUI", NULL);
     if (mcl_raised(v)) return propagate(v);
     const char *vs = jstr(v);
     bool env_tui = vs && strcmp(vs, "1") == 0;
@@ -959,7 +959,7 @@ json_t *mcl_is_tui_chat_launch(mcl_io_t *io, json_t *in) {
 }
 
 /* ── _default_to_chat ──────────────────────────────────────────────────── */
-/* PoP: mcl_default_to_chat @ hermes_cli/main.py:_default_to_chat */
+/* PoP: mcl_default_to_chat @ slermes_cli/main.py:_default_to_chat */
 json_t *mcl_default_to_chat(mcl_io_t *io, json_t *in) {
     json_t *a = args_snap(in);
     json_t *r = mcl_call(io, "_promote_top_level_resume", a);
@@ -999,7 +999,7 @@ static json_t *mcl_argv_value(const json_t *v) {
     return v ? json_copy(v) : json_array();
 }
 
-/* PoP: mcl_parse_cli_args @ hermes_cli/main.py:_parse_cli_args */
+/* PoP: mcl_parse_cli_args @ slermes_cli/main.py:_parse_cli_args */
 json_t *mcl_parse_cli_args(mcl_io_t *io, json_t *in) {
     json_t *argv = json_obj_get(in, "argv");
     json_t *a = json_object();

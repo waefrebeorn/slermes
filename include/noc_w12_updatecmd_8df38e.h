@@ -1,9 +1,9 @@
 #ifndef NOC_W12_UPDATECMD_8DF38E_H
 #define NOC_W12_UPDATECMD_8DF38E_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* PoP port of hermes_cli/update_cmd_zip.py (gate w12_updatecmd_8df38e). */
+/* PoP port of slermes_cli/update_cmd_zip.py (gate w12_updatecmd_8df38e). */
 
 /* _status_top_level(path) -> string. */
 json_t *w12_updatecmd_8df38e_status_top_level(const char *path);

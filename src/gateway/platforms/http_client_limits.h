@@ -2,7 +2,7 @@
  *
  * Shared HTTP client limits for long-lived platform adapters. Returns the
  * tuned keep-alive config (expiry + max keep-alive connections), overridable
- * via HERMES_GATEWAY_HTTPX_KEEPALIVE_EXPIRY / HERMES_GATEWAY_HTTPX_MAX_KEEPALIVE.
+ * via SLERMES_GATEWAY_HTTPX_KEEPALIVE_EXPIRY / SLERMES_GATEWAY_HTTPX_MAX_KEEPALIVE.
  * Negative/zero/garbage env values fall back to the defaults (fail-soft).
  *
  * PoP: exact port. Semantic source of truth = gateway/platforms/_http_client_limits.py.

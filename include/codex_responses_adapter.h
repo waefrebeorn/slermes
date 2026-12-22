@@ -33,7 +33,7 @@
 #ifndef CODEX_RESPONSES_ADAPTER_H
 #define CODEX_RESPONSES_ADAPTER_H
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 #ifdef __cplusplus
 extern "C" {

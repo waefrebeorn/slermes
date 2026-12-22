@@ -1,5 +1,5 @@
 /*
- * common.c — C home for upstream Hermes tui_gateway/contracts/common.py.
+ * common.c — C home for upstream Slermes tui_gateway/contracts/common.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: tui_gateway_contracts_common_pending @ tui_gateway/contracts/common.py:<module>

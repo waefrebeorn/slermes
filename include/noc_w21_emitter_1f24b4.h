@@ -19,7 +19,7 @@
 #ifndef NOC_W21_EMITTER_1F24B4_H
 #define NOC_W21_EMITTER_1F24B4_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stddef.h>
 

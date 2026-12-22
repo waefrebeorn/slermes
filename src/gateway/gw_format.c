@@ -5,11 +5,11 @@
  * truncation).
  *
  * Pure string transforms — no gateway globals, no I/O. Self-contained module;
- * public API declared in include/hermes_gateway.h.
+ * public API declared in include/slermes_gateway.h.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_gateway_core.h"
+#include "slermes_core_types.h"
+#include "slermes_gateway_core.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>

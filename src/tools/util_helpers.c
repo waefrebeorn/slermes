@@ -16,7 +16,7 @@
 #include <pthread.h>
 
 #include "libjson/json.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 
 /* PoP: tools_check_file_requirements @ tools/__init__.py:check_file_requirements */
 int tools_check_file_requirements(void)
@@ -61,7 +61,7 @@ int tools_cleanup_all_browsers(void)
      * process-global session map to iterate. */
     extern void browser_supervisor_stop_all(void);
     browser_supervisor_stop_all();
-    hermes_log(LOG_INFO, "browser_tool", "cleaned up all browser sessions");
+    slermes_log(LOG_INFO, "browser_tool", "cleaned up all browser sessions");
     return 0;
 }
 
@@ -226,7 +226,7 @@ char *tools_cronjob_normalize_optional(const char *value, bool strip_trailing_sl
 /* PoP: tools_desktop_ui_available @ tools/desktop_ui.py:available */
 bool tools_desktop_ui_available(void)
 {
-    return getenv("HERMES_DESKTOP") != NULL;
+    return getenv("SLERMES_DESKTOP") != NULL;
 }
 
 /* PoP: tools_desktop_ui_emit @ tools/desktop_ui.py:emit */
@@ -301,10 +301,10 @@ int tools_file_sync_init(double sync_interval)
  * unless force, mirroring the Python interval gate). */
 int tools_file_sync_sync(bool force)
 {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char dir[1200], marker[1400];
     if (home) snprintf(dir, sizeof(dir), "%s/state", home);
-    else snprintf(dir, sizeof(dir), "%s/.hermes/state", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(dir, sizeof(dir), "%s/.slermes/state", getenv("HOME") ? getenv("HOME") : ".");
     if (mkdir(dir, 0755) != 0 && errno != EEXIST) return -1;
     snprintf(marker, sizeof(marker), "%s/file_sync_last", dir);
     struct stat st;
@@ -355,7 +355,7 @@ void tools_singularity_set_instance_started(bool started)
 int tools_singularity_cleanup(void)
 {
     if (!g_sing_instance_started) {
-        hermes_log(LOG_DEBUG, "singularity",
+        slermes_log(LOG_DEBUG, "singularity",
                    "instance not started; nothing to stop");
         return 0;
     }
@@ -366,9 +366,9 @@ int tools_singularity_cleanup(void)
     int rc = fp ? pclose(fp) : -1;
     rc = rc == -1 ? -1 : ((rc >> 8) & 0xff);
     if (rc == 0)
-        hermes_log(LOG_INFO, "singularity", "Singularity instance stopped");
+        slermes_log(LOG_INFO, "singularity", "Singularity instance stopped");
     else
-        hermes_log(LOG_WARNING, "singularity",
+        slermes_log(LOG_WARNING, "singularity",
                    "Failed to stop Singularity instance (rc=%d)", rc);
     g_sing_instance_started = false;
     return rc == 0 ? 0 : -1;
@@ -458,7 +458,7 @@ int tools_ha_run_async(void *(*fn)(void *), void *arg, void **out_result)
     } else {
         pthread_detach(th);
         rc = -2;
-        hermes_log(LOG_WARNING, "homeassistant",
+        slermes_log(LOG_WARNING, "homeassistant",
                    "async operation timed out after 30s; worker detached");
     }
     pthread_cond_destroy(&job->cv);
@@ -768,11 +768,11 @@ bool tools_video_coerce_bool(const char *value, bool *ok)
 /* PoP: tools_write_approval_pending_dir @ tools/write_approval.py:_pending_dir */
 char *tools_write_approval_pending_dir(const char *subsystem)
 {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char *out = malloc(1200);
     if (!out) return strdup("");
     if (home) snprintf(out, 1200, "%s/pending/%s", home, subsystem ? subsystem : "");
-    else snprintf(out, 1200, "%s/.hermes/pending/%s", getenv("HOME") ? getenv("HOME") : ".", subsystem ? subsystem : "");
+    else snprintf(out, 1200, "%s/.slermes/pending/%s", getenv("HOME") ? getenv("HOME") : ".", subsystem ? subsystem : "");
     return out;
 }
 
@@ -791,13 +791,13 @@ char *tools_write_approval_decision(bool allow, bool blocked, bool stage,
     return s ? s : strdup("{}");
 }
 
-/* PoP: tools_xai_get_env_value @ hermes_cli/config.py:get_env_value */
+/* PoP: tools_xai_get_env_value @ slermes_cli/config.py:get_env_value */
 char *tools_xai_get_env_value(const char *name, const char *default_val)
 {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char path[1400];
     if (home) snprintf(path, sizeof(path), "%s/.env", home);
-    else snprintf(path, sizeof(path), "%s/.hermes/.env", getenv("HOME") ? getenv("HOME") : ".");
+    else snprintf(path, sizeof(path), "%s/.slermes/.env", getenv("HOME") ? getenv("HOME") : ".");
     FILE *fp = fopen(path, "r");
     if (fp) {
         char line[1024];
@@ -850,12 +850,12 @@ long tools_xai_video_coerce_int(const char *value, bool *ok)
 /* PoP: tools_cu_run_doctor @ tools/computer_use/doctor.py:run_doctor */
 /*
  * Resolve the cua-driver binary the way the toolset would (explicit cmd >
- * HERMES_CUA_DRIVER_CMD > PATH probe), then run environment checks and
+ * SLERMES_CUA_DRIVER_CMD > PATH probe), then run environment checks and
  * PoP: tools_cu_run_doctor @ tools/computer_use/doctor.py:run_doctor
  */
 int tools_cu_run_doctor(const char *driver_cmd, bool json_output)
 {
-    const char *env_cmd = getenv("HERMES_CUA_DRIVER_CMD");
+    const char *env_cmd = getenv("SLERMES_CUA_DRIVER_CMD");
     const char *binary = driver_cmd;
     bool found = true;
     if (!binary || !*binary) binary = env_cmd;
@@ -892,7 +892,7 @@ int tools_cu_run_doctor(const char *driver_cmd, bool json_output)
         printf("%s\n", driver_json);
     } else {
         printf("%s cua-driver %s\n", found ? "\u2705" : "\u274c",
-               found && binary ? binary : "(not found — set HERMES_CUA_DRIVER_CMD)");
+               found && binary ? binary : "(not found — set SLERMES_CUA_DRIVER_CMD)");
         if (!found) issues++;
         printf("%s display server %s\n", have_display ? "\u2705" : "\u26a0\ufe0f",
                have_display ? "detected" : "not detected");

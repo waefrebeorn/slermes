@@ -1,12 +1,12 @@
 /*
- * imports.c — faithful C11 port of upstream Hermes session_rules/imports.py.
+ * imports.c — faithful C11 port of upstream Slermes session_rules/imports.py.
  * PoP: w8_imports_8a5933_text_or_none @ session_rules/imports.py:_import_text_or_none
  * PoP: w8_imports_8a5933_int_or_none @ session_rules/imports.py:_import_int_or_none
  * PoP: w8_imports_8a5933_non_finite_path @ session_rules/imports.py:_import_non_finite_path
  * PoP: w8_imports_8a5933_bounds @ session_rules/imports.py:IMPORT_INT_MIN/IMPORT_INT_MAX
  * PoP: w8_imports_8a5933_field_tables @ session_rules/imports.py:IMPORT_SESSION_TEXT_FIELDS/_MESSAGE_TEXT_FIELDS/_MESSAGE_JSON_FIELDS/IMPORT_INT_FIELDS/IMPORT_FLOAT_FIELDS
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w8_imports_8a5933.h"
 #include <ctype.h>
 #include <math.h>

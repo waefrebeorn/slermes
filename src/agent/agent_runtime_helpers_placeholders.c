@@ -1,6 +1,6 @@
 /*
  * agent_runtime_helpers_placeholders.c -- real C11 port of the interrupt
- * placeholder leaf module of upstream Hermes
+ * placeholder leaf module of upstream Slermes
  *   agent/agent_runtime_helpers_placeholders.py.
  *
  * PoP: w21_agentrunti_df442e_interrupted_placeholder @ agent/agent_runtime_helpers_placeholders.py:_INTERRUPTED_PLACEHOLDER
@@ -12,7 +12,7 @@
  * filters make against both spellings (a row carrying the old text stays
  * poisoned after the wording change, so it must still be recognised).
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_agentrunti_df442e.h"
 
 #include <string.h>

@@ -1,5 +1,5 @@
 /*
- * packages.c — C home for upstream Hermes pm/packages.py (gate w5_packages_6d8d5a).
+ * packages.c — C home for upstream Slermes pm/packages.py (gate w5_packages_6d8d5a).
  *
  * PoP: w5_packages_6d8d5a_dmgbuild_fetch_url  @ pm/packages.py:Dmgbuild.fetch_url
  * PoP: w5_packages_6d8d5a_nodejs_fetch_url    @ pm/packages.py:Nodejs.fetch_url

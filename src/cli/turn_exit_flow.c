@@ -1,11 +1,11 @@
 /*
  * turn_exit_flow.c — FLOW port of the UNCLAIMED turn-exit surface that
- * consumes hermes_cli/turn_exit.py. Self-contained: libjson only. All
+ * consumes slermes_cli/turn_exit.py. Self-contained: libjson only. All
  * functions static te2_*; the harness (#include "cli/turn_exit_flow.c")
  * wires the universal seam to scripted results and records the ordered
  * trace.
  *
- * SCOPE NOTE: hermes_cli/turn_exit.py itself has exactly TWO defs
+ * SCOPE NOTE: slermes_cli/turn_exit.py itself has exactly TWO defs
  * (turn_exit_code, credential_failure_flags) and BOTH are fully claimed by
  * src/gateway/session_kanban_flow2.c (sk2_turn_exit_code /
  * sk2_credential_failure_flags). The unclaimed REMAINDER of the turn-exit
@@ -15,17 +15,17 @@
  * _run_kanban_goal_loop_q) are SEAMED here.
  *
  * Covered flows (PoP per function):
- *   hermes_cli/cli_single_query.py: _int_or, _single_query_exit_code,
+ *   slermes_cli/cli_single_query.py: _int_or, _single_query_exit_code,
  *     _sync_cli_session_id_from_agent, _interrupt_agent_for_signal,
  *     _configure_quiet_agent, _run_kanban_goal_loop_chat,
  *     _collect_kanban_task_images, _route_single_query_images
- *   hermes_cli/gateway_chat_view.py: _pending_preview, _quoted,
+ *   slermes_cli/gateway_chat_view.py: _pending_preview, _quoted,
  *     pending_lines, lost_admission, _oneshot_admission, resume_footer,
  *     GatewayChatView._finite_block (unknown_admissions is an unclaimed
  *     real helper in the oracle; its comprehension is inlined here)
- *   hermes_cli/quiet_single_query.py: exit_single_query,
+ *   slermes_cli/quiet_single_query.py: exit_single_query,
  *     take_turn_report_path
- *   hermes_cli/oneshot.py: _oneshot_exit_code
+ *   slermes_cli/oneshot.py: _oneshot_exit_code
  *
  * SEAM DOCTRINE: every live effect enters through ONE universal seam
  *   json_t *(*call)(void *ctx, const char *name, const json_t *args)
@@ -50,7 +50,7 @@
  *   import_kanban_task_id              from agent.kanban_turn_recovery import
  *                                      kanban_task_id
  *   kanban_task_id                     kanban_task_id() -> str|null
- *   import_turn_exit_code              from hermes_cli.turn_exit import turn_exit_code
+ *   import_turn_exit_code              from slermes_cli.turn_exit import turn_exit_code
  *   turn_exit_code                     turn_exit_code(result, kanban_worker=,
  *                                      credentials_rate_limited=,
  *                                      credentials_terminal=,
@@ -61,17 +61,17 @@
  *   import_extract_image_refs          from agent.image_routing import
  *                                      extract_image_refs
  *   extract_image_refs                 extract_image_refs(body) -> (paths, urls)
- *   import_connect_closing             hermes_cli.kanban_db_connect.connect_closing
+ *   import_connect_closing             slermes_cli.kanban_db_connect.connect_closing
  *                                      attribute access
  *   connect_closing                    connect_closing() CM factory
  *   connect_closing_enter              CM __enter__ -> conn
  *   connect_closing_exit               CM __exit__ (truthy ret suppresses;
  *                                      a raise masks the body raise)
- *   import_get_task                    hermes_cli.kanban_db.get_task attr access
+ *   import_get_task                    slermes_cli.kanban_db.get_task attr access
  *   get_task                           get_task(conn, task_id) -> task|null
  *   import_build_native_content_parts  agent.image_routing.build_native_content_parts
  *   import_decide_image_input_mode     agent.image_routing.decide_image_input_mode
- *   import_load_config                 hermes_cli.config.load_config
+ *   import_load_config                 slermes_cli.config.load_config
  *   load_config                        load_config() -> config
  *   decide_image_input_mode            decide_image_input_mode(provider, model,
  *                                      config, requested_provider=) -> str
@@ -83,13 +83,13 @@
  *   strip_ansi                         strip_ansi(text) -> str
  *   import_t                           agent.i18n.t attr access
  *   t                                  t(key) -> str
- *   import_get_active_profile_name     hermes_cli.profiles.get_active_profile_name
+ *   import_get_active_profile_name     slermes_cli.profiles.get_active_profile_name
  *   get_active_profile_name            get_active_profile_name() -> str
  *   print                              print(text, file=, flush=) -> None;
  *                                      args {text, file:"stdout"|"stderr", flush}
  *
- * `from hermes_cli import kanban_db / kanban_db_connect` fires NO seam: the
- * oracle pre-sets those attributes on the hermes_cli package stub (a
+ * `from slermes_cli import kanban_db / kanban_db_connect` fires NO seam: the
+ * oracle pre-sets those attributes on the slermes_cli package stub (a
  * package __getattr__ would double-fire under _handle_fromlist's hasattr
  * probe); only the LEAF attribute accesses (get_task / connect_closing)
  * fire import seams. The C side mirrors that: no event for the module
@@ -258,7 +258,7 @@ static bool te2_in_names(const char *k, const char *const *names) {
  * custom kinds default to Exception (the oracle builds type(name,
  * (Exception,)) for them); the BaseException trio stays OUTSIDE Exception
  * so except Exception passes them through. GatewayClientError is quarry-
- * verified: hermes_cli/gateway_client.py defines it as (ValueError). */
+ * verified: slermes_cli/gateway_client.py defines it as (ValueError). */
 static const char *te2_exc_parent(const char *k) {
     if (!strcmp(k, "BaseException")) return NULL;
     if (!strcmp(k, "SystemExit") || !strcmp(k, "KeyboardInterrupt") ||
@@ -495,9 +495,9 @@ static const json_t *te2_env_get(const json_t *env, const char *key) {
     return json_obj_get(env, key);
 }
 
-/* ── hermes_cli/cli_single_query.py ── */
+/* ── slermes_cli/cli_single_query.py ── */
 
-/* PoP: te2_int_or @ hermes_cli/cli_single_query.py:_int_or */
+/* PoP: te2_int_or @ slermes_cli/cli_single_query.py:_int_or */
 static json_t *te2_int_or(const json_t *value, const json_t *dflt) {
     /* try: return int(value) except (TypeError, ValueError): return default */
     if (value) {
@@ -520,7 +520,7 @@ fallback:
     return dflt ? json_copy(dflt) : NULL;
 }
 
-/* PoP: te2_single_query_exit_code @ hermes_cli/cli_single_query.py:_single_query_exit_code */
+/* PoP: te2_single_query_exit_code @ slermes_cli/cli_single_query.py:_single_query_exit_code */
 static json_t *te2_single_query_exit_code(const te2_seams_t *s, const json_t *result,
                                           bool crl, bool ct) {
     /* from cli import _TERMINAL_PROVIDER_REASONS as terminal_reasons */
@@ -533,7 +533,7 @@ static json_t *te2_single_query_exit_code(const te2_seams_t *s, const json_t *re
     json_t *ik = te2_call0(s, "import_kanban_task_id");
     if (te2_is_raise(ik)) { json_free(term); json_free(trans); return ik; }
     json_free(ik);
-    /* from hermes_cli.turn_exit import turn_exit_code */
+    /* from slermes_cli.turn_exit import turn_exit_code */
     json_t *it = te2_call0(s, "import_turn_exit_code");
     if (te2_is_raise(it)) { json_free(term); json_free(trans); return it; }
     json_free(it);
@@ -556,7 +556,7 @@ static json_t *te2_single_query_exit_code(const te2_seams_t *s, const json_t *re
     return r;   /* return turn_exit_code(...) — raise propagates */
 }
 
-/* PoP: te2_sync_cli_session_id @ hermes_cli/cli_single_query.py:_sync_cli_session_id_from_agent */
+/* PoP: te2_sync_cli_session_id @ slermes_cli/cli_single_query.py:_sync_cli_session_id_from_agent */
 static json_t *te2_sync_cli_session_id(json_t *cli) {
     /* if getattr(cli.agent, "session_id", None) and cli.agent.session_id != cli.session_id:
      *     cli.session_id = cli.agent.session_id */
@@ -570,7 +570,7 @@ static json_t *te2_sync_cli_session_id(json_t *cli) {
     return NULL;
 }
 
-/* PoP: te2_interrupt_agent_for_signal @ hermes_cli/cli_single_query.py:_interrupt_agent_for_signal */
+/* PoP: te2_interrupt_agent_for_signal @ slermes_cli/cli_single_query.py:_interrupt_agent_for_signal */
 static json_t *te2_interrupt_agent_for_signal(const te2_seams_t *s,
                                               const json_t *agent, double signum) {
     /* from cli import _float_env — OUTSIDE the try: a raise propagates */
@@ -591,9 +591,9 @@ static json_t *te2_interrupt_agent_for_signal(const te2_seams_t *s,
             return r;   /* BaseException passthrough */
         }
         json_free(r);
-        /* _grace = _float_env("HERMES_SIGTERM_GRACE", 1.5) */
+        /* _grace = _float_env("SLERMES_SIGTERM_GRACE", 1.5) */
         json_t *fa = json_object();
-        json_set(fa, "name", json_string("HERMES_SIGTERM_GRACE"));
+        json_set(fa, "name", json_string("SLERMES_SIGTERM_GRACE"));
         json_set(fa, "default", json_number(1.5));
         json_t *grace = te2_call(s, "float_env", fa);
         json_free(fa);
@@ -631,7 +631,7 @@ static json_t *te2_interrupt_agent_for_signal(const te2_seams_t *s,
     return NULL;
 }
 
-/* PoP: te2_configure_quiet_agent @ hermes_cli/cli_single_query.py:_configure_quiet_agent */
+/* PoP: te2_configure_quiet_agent @ slermes_cli/cli_single_query.py:_configure_quiet_agent */
 static json_t *te2_configure_quiet_agent(json_t *agent) {
     json_set(agent, "quiet_mode", json_bool(true));
     json_set(agent, "suppress_status_output", json_bool(true));
@@ -645,7 +645,7 @@ static json_t *te2_configure_quiet_agent(json_t *agent) {
     return NULL;
 }
 
-/* PoP: te2_run_kanban_goal_loop_chat @ hermes_cli/cli_single_query.py:_run_kanban_goal_loop_chat */
+/* PoP: te2_run_kanban_goal_loop_chat @ slermes_cli/cli_single_query.py:_run_kanban_goal_loop_chat */
 static json_t *te2_run_kanban_goal_loop_chat(const te2_seams_t *s, const json_t *cli,
                                              const char *first_response) {
     /* from cli import _run_kanban_goal_loop_q */
@@ -717,17 +717,17 @@ static json_t *te2_connect_get_task(const te2_seams_t *s, const char *task_id) {
     return task;
 }
 
-/* PoP: te2_collect_kanban_task_images @ hermes_cli/cli_single_query.py:_collect_kanban_task_images */
+/* PoP: te2_collect_kanban_task_images @ slermes_cli/cli_single_query.py:_collect_kanban_task_images */
 static json_t *te2_collect_kanban_task_images(const te2_seams_t *s, json_t *images,
                                               const json_t *env) {
     json_t *urls_out = json_array();
-    /* _kanban_task_id = os.environ.get("HERMES_KANBAN_TASK", "").strip() */
-    const json_t *ev = te2_env_get(env, "HERMES_KANBAN_TASK");
+    /* _kanban_task_id = os.environ.get("SLERMES_KANBAN_TASK", "").strip() */
+    const json_t *ev = te2_env_get(env, "SLERMES_KANBAN_TASK");
     const char *evs = te2_jstr(ev);
     char *task_id = te2_strip(evs ? evs : "");
     if (!task_id[0]) { free(task_id); return urls_out; }
     /* try: imports + with + enrichment */
-    /* from hermes_cli import kanban_db / kanban_db_connect: NO seam (pre-set
+    /* from slermes_cli import kanban_db / kanban_db_connect: NO seam (pre-set
      * package attrs); from agent.image_routing import extract_image_refs: */
     json_t *ie = te2_call0(s, "import_extract_image_refs");
     if (te2_is_raise(ie)) {
@@ -862,7 +862,7 @@ static json_t *te2_route_text_fallback(const te2_seams_t *s, const json_t *cli,
     return effective_query ? json_copy(effective_query) : NULL;
 }
 
-/* PoP: te2_route_single_query_images @ hermes_cli/cli_single_query.py:_route_single_query_images */
+/* PoP: te2_route_single_query_images @ slermes_cli/cli_single_query.py:_route_single_query_images */
 static json_t *te2_route_single_query_images(const te2_seams_t *s, const json_t *cli,
                                              const json_t *query,
                                              const json_t *effective_query,
@@ -1011,11 +1011,11 @@ static json_t *te2_route_single_query_images(const te2_seams_t *s, const json_t 
     return result;
 }
 
-/* ── hermes_cli/gateway_chat_view.py ── */
+/* ── slermes_cli/gateway_chat_view.py ── */
 
 #define TE2_PREVIEW_CHARS 80
 
-/* PoP: te2_pending_preview @ hermes_cli/gateway_chat_view.py:_pending_preview */
+/* PoP: te2_pending_preview @ slermes_cli/gateway_chat_view.py:_pending_preview */
 static json_t *te2_pending_preview(const te2_seams_t *s, const json_t *text) {
     /* from tools.ansi_strip import strip_ansi — BEFORE the isinstance gate */
     json_t *isa = te2_call0(s, "import_strip_ansi");
@@ -1064,7 +1064,7 @@ static json_t *te2_pending_preview(const te2_seams_t *s, const json_t *text) {
     return out;
 }
 
-/* PoP: te2_quoted @ hermes_cli/gateway_chat_view.py:_quoted */
+/* PoP: te2_quoted @ slermes_cli/gateway_chat_view.py:_quoted */
 static json_t *te2_quoted(const te2_seams_t *s, const json_t *row, const char *fallback) {
     /* preview = _pending_preview(row.get("text")) */
     json_t *pv = te2_pending_preview(s, json_obj_get(row, "text"));
@@ -1092,7 +1092,7 @@ static json_t *te2_quoted(const te2_seams_t *s, const json_t *row, const char *f
     return out;
 }
 
-/* PoP: te2_pending_lines @ hermes_cli/gateway_chat_view.py:pending_lines */
+/* PoP: te2_pending_lines @ slermes_cli/gateway_chat_view.py:pending_lines */
 static json_t *te2_pending_lines(const te2_seams_t *s, const json_t *pending, bool interactive) {
     /* lost = [row for row in pending if row["status"] == "unknown"]
      * queued = [row for row in pending if row["status"] == "queued"] */
@@ -1116,7 +1116,7 @@ static json_t *te2_pending_lines(const te2_seams_t *s, const json_t *pending, bo
     if (nlost == 1) {
         const json_t *row0 = json_get(lost, 0);
         json_append(lines, json_string(
-            "\xe2\x8f\xb8 This chat is paused. Hermes couldn't confirm how the last turn ended "
+            "\xe2\x8f\xb8 This chat is paused. Slermes couldn't confirm how the last turn ended "
             "(usually because it restarted mid-turn):"));
         /* if _pending_preview(lost[0].get("text")): lines.append(_quoted(...)) */
         json_t *pv = te2_pending_preview(s, json_obj_get(row0, "text"));
@@ -1130,7 +1130,7 @@ static json_t *te2_pending_lines(const te2_seams_t *s, const json_t *pending, bo
             json_append(lines, q);
         }
         json_append(lines, json_string(
-            "  Hermes won't re-run it by itself, since it may already have done part of the work."));
+            "  Slermes won't re-run it by itself, since it may already have done part of the work."));
         if (interactive) {
             json_append(lines, json_string("  To drop it and continue, type:"));
             const json_t *aid = json_obj_get(row0, "admission_id");
@@ -1145,12 +1145,12 @@ static json_t *te2_pending_lines(const te2_seams_t *s, const json_t *pending, bo
         }
     } else if (nlost > 0) {
         char *tmp = te2_xsf(
-            "\xe2\x8f\xb8 This chat is paused. Hermes couldn't confirm how %zu turns ended "
+            "\xe2\x8f\xb8 This chat is paused. Slermes couldn't confirm how %zu turns ended "
             "(usually because it restarted mid-turn):", nlost);
         json_append(lines, json_string(tmp));
         free(tmp);
         json_append(lines, json_string(
-            "  Hermes won't re-run them by itself, since they may already have done part of the work."));
+            "  Slermes won't re-run them by itself, since they may already have done part of the work."));
         if (interactive)
             json_append(lines, json_string(
                 "  To continue, drop each one with the /discard line under it:"));
@@ -1195,7 +1195,7 @@ static json_t *te2_pending_lines(const te2_seams_t *s, const json_t *pending, bo
     return lines;
 }
 
-/* PoP: te2_lost_admission @ hermes_cli/gateway_chat_view.py:lost_admission */
+/* PoP: te2_lost_admission @ slermes_cli/gateway_chat_view.py:lost_admission */
 static json_t *te2_lost_admission(const json_t *snapshot, const char *admission_id) {
     /* lost = next((row for row in snapshot.get("pending", [])
      *              if row["admission_id"] == admission_id and row["status"] == "unknown"), None) */
@@ -1233,7 +1233,7 @@ static json_t *te2_lost_admission(const json_t *snapshot, const char *admission_
         "No unknown (lost) admission with that id; resume to refresh");
 }
 
-/* PoP: te2_oneshot_admission @ hermes_cli/gateway_chat_view.py:_oneshot_admission */
+/* PoP: te2_oneshot_admission @ slermes_cli/gateway_chat_view.py:_oneshot_admission */
 static json_t *te2_oneshot_admission(const json_t *receipt) {
     /* if receipt is None: raise GatewayClientError("One-shot requires a query") */
     if (te2_is_null(receipt))
@@ -1255,13 +1255,13 @@ static json_t *te2_oneshot_admission(const json_t *receipt) {
     return json_copy(aid);
 }
 
-/* PoP: te2_resume_footer @ hermes_cli/gateway_chat_view.py:resume_footer */
+/* PoP: te2_resume_footer @ slermes_cli/gateway_chat_view.py:resume_footer */
 static json_t *te2_resume_footer(const te2_seams_t *s, const char *session_id) {
     /* from agent.i18n import t */
     json_t *it = te2_call0(s, "import_t");
     if (te2_is_raise(it)) return it;
     json_free(it);
-    /* from hermes_cli.profiles import get_active_profile_name */
+    /* from slermes_cli.profiles import get_active_profile_name */
     json_t *ip = te2_call0(s, "import_get_active_profile_name");
     if (te2_is_raise(ip)) return ip;
     json_free(ip);
@@ -1279,7 +1279,7 @@ static json_t *te2_resume_footer(const te2_seams_t *s, const char *session_id) {
         free(ps);
     }
     json_free(pr);
-    /* return f"\n{t('cli.session.exit_resume_hint')}\n  hermes --resume {session_id}{flag}" */
+    /* return f"\n{t('cli.session.exit_resume_hint')}\n  slermes --resume {session_id}{flag}" */
     json_t *ta = json_object();
     json_set(ta, "key", json_string("cli.session.exit_resume_hint"));
     json_t *tr = te2_call(s, "t", ta);
@@ -1287,7 +1287,7 @@ static json_t *te2_resume_footer(const te2_seams_t *s, const char *session_id) {
     if (te2_is_raise(tr)) { free(flag); return tr; }
     char *ts = te2_pystr(tr);
     json_free(tr);
-    char *out = te2_xsf("\n%s\n  hermes --resume %s%s", ts,
+    char *out = te2_xsf("\n%s\n  slermes --resume %s%s", ts,
                         session_id ? session_id : "", flag);
     free(ts); free(flag);
     json_t *r = json_string(out);
@@ -1316,7 +1316,7 @@ static int te2_unknown_admissions(const json_t *self) {
     return has;
 }
 
-/* PoP: te2_finite_block @ hermes_cli/gateway_chat_view.py:GatewayChatView._finite_block */
+/* PoP: te2_finite_block @ slermes_cli/gateway_chat_view.py:GatewayChatView._finite_block */
 static json_t *te2_finite_block(json_t *self, const char *admission) {
     /* own = next((row["status"] for row in self.pending
      *             if row["admission_id"] == admission), None) */
@@ -1347,7 +1347,7 @@ static json_t *te2_finite_block(json_t *self, const char *admission) {
         json_t *rec = json_object();
         json_set(rec, "outcome", json_string("unknown"));
         json_set(rec, "text", json_string(
-            "Hermes couldn't confirm how this turn ended (usually because it restarted mid-turn). "
+            "Slermes couldn't confirm how this turn ended (usually because it restarted mid-turn). "
             "Resume this session and use the /discard <id> command it shows to drop the turn. "
             "Don't send the same message again until you've checked."));
         json_set(completions, admission ? admission : "", rec);
@@ -1359,7 +1359,7 @@ static json_t *te2_finite_block(json_t *self, const char *admission) {
         if (u < 0) return te2_raise_spec("KeyError", "'status'");
         if (u > 0)
             return json_string(
-                "This chat is paused behind a turn whose ending Hermes couldn't confirm. "
+                "This chat is paused behind a turn whose ending Slermes couldn't confirm. "
                 "Your message is saved and will run once you resume this session and /discard "
                 "that turn; don't send it again.");
     }
@@ -1372,12 +1372,12 @@ static json_t *te2_finite_block(json_t *self, const char *admission) {
     return NULL;
 }
 
-/* ── hermes_cli/quiet_single_query.py ── */
+/* ── slermes_cli/quiet_single_query.py ── */
 
-/* PoP: te2_exit_single_query @ hermes_cli/quiet_single_query.py:exit_single_query */
+/* PoP: te2_exit_single_query @ slermes_cli/quiet_single_query.py:exit_single_query */
 static json_t *te2_exit_single_query(const te2_seams_t *s, const json_t *env, double code) {
-    /* if os.environ.get("HERMES_KANBAN_TASK"): */
-    if (te2_jtruth(te2_env_get(env, "HERMES_KANBAN_TASK"))) {
+    /* if os.environ.get("SLERMES_KANBAN_TASK"): */
+    if (te2_jtruth(te2_env_get(env, "SLERMES_KANBAN_TASK"))) {
         /* with contextlib.suppress(Exception):
          *     print(f"\n{KANBAN_WORKER_EXIT_TRAILER}{int(code)}", file=sys.stderr, flush=True) */
         char *trailer = te2_xsf("\n[kanban-worker-exit] rc=%.0f", code);
@@ -1398,12 +1398,12 @@ static json_t *te2_exit_single_query(const te2_seams_t *s, const json_t *env, do
     return r;
 }
 
-/* PoP: te2_take_turn_report_path @ hermes_cli/quiet_single_query.py:take_turn_report_path */
+/* PoP: te2_take_turn_report_path @ slermes_cli/quiet_single_query.py:take_turn_report_path */
 static json_t *te2_take_turn_report_path(json_t *env) {
     /* return environ.pop(TURN_REPORT_FILE_ENV, None) or None */
-    const json_t *v = json_obj_get(env, "HERMES_QUIET_TURN_REPORT_FILE");
+    const json_t *v = json_obj_get(env, "SLERMES_QUIET_TURN_REPORT_FILE");
     json_t *popped = v ? json_copy(v) : NULL;
-    json_obj_del(env, "HERMES_QUIET_TURN_REPORT_FILE");
+    json_obj_del(env, "SLERMES_QUIET_TURN_REPORT_FILE");
     if (!te2_jtruth(popped)) {   /* `or None`: falsy -> None */
         json_free(popped);
         return NULL;
@@ -1411,9 +1411,9 @@ static json_t *te2_take_turn_report_path(json_t *env) {
     return popped;
 }
 
-/* ── hermes_cli/oneshot.py ── */
+/* ── slermes_cli/oneshot.py ── */
 
-/* PoP: te2_oneshot_exit_code @ hermes_cli/oneshot.py:_oneshot_exit_code */
+/* PoP: te2_oneshot_exit_code @ slermes_cli/oneshot.py:_oneshot_exit_code */
 static json_t *te2_oneshot_exit_code(const json_t *response, const json_t *result) {
     /* result.get(...) — a non-dict result raises AttributeError (domain: dict) */
     if (!result || result->type != JSON_OBJECT) {

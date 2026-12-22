@@ -5,7 +5,7 @@
  * command-classification helpers; no file-scope state.
  */
 #include "terminal_cmd.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "file_sync.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -84,11 +84,11 @@ int ssh_sync_download(const char *ssh_host, const char *ssh_user,
         pos += snprintf(ssh_prefix + pos, sizeof(ssh_prefix) - pos, " -i \"%s\"", ssh_key);
 
     /* Build the download command:
-     * ssh ... "tar czf - -C <remote_home> .hermes 2>/dev/null" | tar xzf - -C <local_home>
+     * ssh ... "tar czf - -C <remote_home> .slermes 2>/dev/null" | tar xzf - -C <local_home>
      * Uses tar over ssh pipe for efficient transfer. */
     char download_cmd[16384];
     snprintf(download_cmd, sizeof(download_cmd),
-             "%s %s@%s \"tar czf - -C '%s' .hermes 2>/dev/null\" 2>/dev/null"
+             "%s %s@%s \"tar czf - -C '%s' .slermes 2>/dev/null\" 2>/dev/null"
              " | tar xzf - -C '%s' 2>/dev/null",
              ssh_prefix,
              ssh_user ? ssh_user : "", ssh_host,

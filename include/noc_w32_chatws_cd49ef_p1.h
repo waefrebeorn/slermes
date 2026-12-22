@@ -1,6 +1,6 @@
 /*
  * noc_w32_chatws_cd49ef_p1.h - C surface for upstream
- * hermes_cli/web_routers/chat_ws.py, part 1 (gate w32_chatws_cd49ef_p1).
+ * slermes_cli/web_routers/chat_ws.py, part 1 (gate w32_chatws_cd49ef_p1).
  *
  * The console half of the chat websocket: what a sequence of client frames
  * makes the /api/console handler send back, what one raw message decodes to,
@@ -14,14 +14,14 @@
 #define NOC_W32_CHATWS_CD49EF_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /* The console prompt suffix every frame carries. */
-#define W32_CHATWS_CD49EF_CONSOLE_PROMPT "hermes> "
+#define W32_CHATWS_CD49EF_CONSOLE_PROMPT "slermes> "
 /* _VALID_CHANNEL_RE bound. */
 #define W32_CHATWS_CD49EF_CHANNEL_MAX 128
 

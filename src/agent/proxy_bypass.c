@@ -1,5 +1,5 @@
 /*
- * proxy_bypass.c — faithful C11 port of upstream Hermes agent/proxy_bypass.py.
+ * proxy_bypass.c — faithful C11 port of upstream Slermes agent/proxy_bypass.py.
  *
  * PoP: proxybypass_split_host_port @ agent/proxy_bypass.py:split_host_port
  * PoP: proxybypass_is_loopback @ agent/proxy_bypass.py:is_loopback_host

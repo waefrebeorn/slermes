@@ -1,5 +1,5 @@
-#ifndef HERMES_SCHEMA_SANITIZER_H
-#define HERMES_SCHEMA_SANITIZER_H
+#ifndef SLERMES_SCHEMA_SANITIZER_H
+#define SLERMES_SCHEMA_SANITIZER_H
 
 /*
  * schema_sanitizer.h — Tool JSON schema sanitizer for broad LLM-backend compat.
@@ -55,4 +55,4 @@ char *strip_slash_enum(const char *tools_json, int *stripped_count);
 }
 #endif
 
-#endif /* HERMES_SCHEMA_SANITIZER_H */
+#endif /* SLERMES_SCHEMA_SANITIZER_H */

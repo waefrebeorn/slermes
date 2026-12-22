@@ -1,5 +1,5 @@
 /*
- * terminal_tool_result.c — C port of upstream Hermes tools/terminal_tool_result.py.
+ * terminal_tool_result.c — C port of upstream Slermes tools/terminal_tool_result.py.
  * Gate: w14_terminalto_ff2244
  *
  * PoP: w14_terminalto_ff2244_interpret_signal_exit @ tools/terminal_tool_result.py:_interpret_signal_exit
@@ -13,7 +13,7 @@
  */
 #include "noc_w14_terminalto_ff2244.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

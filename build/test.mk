@@ -4,7 +4,7 @@
 
 .PHONY: test test-libs check asan asan-test valgrind coverage coverage-gate perf-gate check-hive-vendored
 
-# Interpreter for the small python gates. `python` on this box is a real 3.14 (the Hermes toolchain), and the venv is
+# Interpreter for the small python gates. `python` on this box is a real 3.14 (the Slermes toolchain), and the venv is
 # preferred when present so a gate never depends on which python PATH happens to win.
 PY ?= $(PYTHON)   # build/find-python.sh: override -> repo venv -> python3 -> python -> py -3
 
@@ -24,11 +24,11 @@ PY ?= $(PYTHON)   # build/find-python.sh: override -> repo venv -> python3 -> py
 # the recipe started with -O2, which reads as "the test is broken".
 CC          ?= gcc
 TEST_BIN    ?= .testbin
-# -DHERMES_NO_STRNDUP_SHIM: winlibs' <string.h> now DECLARES strndup (C23), so the
-# shim's static body in hermes_win32.h is a "static declaration follows non-static
+# -DSLERMES_NO_STRNDUP_SHIM: winlibs' <string.h> now DECLARES strndup (C23), so the
+# shim's static body in slermes_win32.h is a "static declaration follows non-static
 # declaration" error here. The shim documents this flag for exactly this case; the
 # product objects keep their own definition either way.
-TEST_CFLAGS ?= -D_GNU_SOURCE -DHERMES_NO_STRNDUP_SHIM -include hermes_win32.h -I include/compat -I include
+TEST_CFLAGS ?= -D_GNU_SOURCE -DSLERMES_NO_STRNDUP_SHIM -include slermes_win32.h -I include/compat -I include
 
 # Test — run the full test suite
 test: slermes
@@ -107,12 +107,12 @@ test-libs:
 test-lib-audit:
 	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -std=c11 -O2 -g -Wall -Wextra -I lib/libregex -I lib/libdifflib \
 		-I lib/libcsv -I lib/libglob -I lib/libtextwrap \
-		tests/test_lib_audit.c lib/libregex/hermes_regex.c lib/libdifflib/difflib.c \
+		tests/test_lib_audit.c lib/libregex/slermes_regex.c lib/libdifflib/difflib.c \
 		lib/libcsv/csv.c lib/libglob/glob.c lib/libtextwrap/textwrap.o \
 		-o $(TEST_BIN)/t_lib_audit -lm 2>/dev/null || \
 		$(CC) -std=c11 -O2 -g -Wall -Wextra -I lib/libregex -I lib/libdifflib \
 		-I lib/libcsv -I lib/libglob -I lib/libtextwrap \
-		tests/test_lib_audit.c lib/libregex/hermes_regex.c lib/libdifflib/difflib.c \
+		tests/test_lib_audit.c lib/libregex/slermes_regex.c lib/libdifflib/difflib.c \
 		lib/libcsv/csv.c lib/libglob/glob.c lib/libtextwrap/textwrap.c \
 		-o $(TEST_BIN)/t_lib_audit -lm
 	@$(TEST_BIN)/t_lib_audit > $(TEST_BIN)/t_lib_audit.out
@@ -127,7 +127,7 @@ test-cronjobs:
 	    -o $(TEST_BIN)/t_cronjobs $(TEST_SYSLIBS) 2>&1 \
 	    && $(TEST_BIN)/t_cronjobs 2>&1 || echo "(cronjobs test failed)"
 
-# Model catalog (port of hermes_cli/models.py catalog + static resolution)
+# Model catalog (port of slermes_cli/models.py catalog + static resolution)
 # Links model_catalog.o + port_models_helpers.o (owns fast-mode/cache-path
 # helpers that model_catalog.c delegates to).
 test-models:
@@ -169,7 +169,7 @@ test-models-validate:
 	    -o $(TEST_BIN)/t_models_validate $(TEST_SYSLIBS) 2>&1 \
 	    && $(TEST_BIN)/t_models_validate 2>&1 || echo "(models validate test failed)"
 
-# Profile store (port of hermes_cli/profiles.py) — disk-backed real-behavior test.
+# Profile store (port of slermes_cli/profiles.py) — disk-backed real-behavior test.
 #
 # Links the shared object ARCHIVE rather than a hand-written dependency list.
 # The list had rotted (src/cli/port_cli_profiles.o no longer exists) and, even
@@ -188,7 +188,7 @@ test-profiles:
 		-o $(TEST_BIN)/t_profiles.exe $(TEST_SYSLIBS) \
 		&& $(TEST_BIN)/t_profiles.exe 2>&1 || echo "(profiles test failed)"
 
-# Gateway command sanitize (pure helpers ported from hermes_cli/commands.py)
+# Gateway command sanitize (pure helpers ported from slermes_cli/commands.py)
 test-commands-sanitize:
 	@mkdir -p $(TEST_BIN)
 	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
@@ -205,7 +205,7 @@ test-blueprint-cmd:
 	    -o $(TEST_BIN)/t_blueprint $(TEST_SYSLIBS) 2>&1 \
 	    && $(TEST_BIN)/t_blueprint 2>&1 || echo "(blueprint command test failed)"
 
-# Goal data-model (pure data layer ported from hermes_cli/goals.py:
+# Goal data-model (pure data layer ported from slermes_cli/goals.py:
 # GoalContract, parse_contract, GoalState serialize/render).
 test-goals-data:
 	@mkdir -p $(TEST_BIN)
@@ -216,13 +216,13 @@ test-goals-data:
 	    && $(TEST_BIN)/t_goalsdata 2>&1 || echo "(goal data test failed)"
 
 # CLI command registry + completion walk (commands.py registry + completion.py:_walk).
-# The registry port lives at src/hermes_cli/command_registry.c (the old
+# The registry port lives at src/slermes_cli/command_registry.c (the old
 # src/cli/port_cli_command_registry.o path never existed); output goes to
 # .testbin because a native gcc cannot resolve /tmp.
 test-cli-command-registry:
 	@mkdir -p .testbin
-	@$(CC) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -std=gnu11 -D_GNU_SOURCE -include hermes_win32.h -I include/compat -I include -I lib/libjson -I lib $(LIB_INCS) tests/cli_command_registry_test.c \
-		src/hermes_cli/command_registry.o src/hermes_cli/completion.o \
+	@$(CC) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -std=gnu11 -D_GNU_SOURCE -include slermes_win32.h -I include/compat -I include -I lib/libjson -I lib $(LIB_INCS) tests/cli_command_registry_test.c \
+		src/slermes_cli/command_registry.o src/slermes_cli/completion.o \
 		-o .testbin/t_ccr 2>/dev/null \
 		&& ./.testbin/t_ccr 2>&1 || echo "(cli command registry test failed)"
 
@@ -292,7 +292,7 @@ test-learning-mutations: src/cli/port_learning_mutations.o src/cli/port_learning
 		-lpthread -o $(TEST_BIN)/t_lm 2>/dev/null \
 		&& $(TEST_BIN)/t_lm 2>&1 || echo "(learning mutations test failed)"
 
-# Shell completion generation (pure slice of hermes_cli/completion.py).
+# Shell completion generation (pure slice of slermes_cli/completion.py).
 test-completion:
 	@mkdir -p $(TEST_BIN)
 	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson $(LIB_INCS) \
@@ -475,7 +475,7 @@ test-verification:
 	    -o $(TEST_BIN)/t_ve $(TEST_SYSLIBS) 2>&1 \
 	    && $(TEST_BIN)/t_ve 2>&1 || echo "(verification test failed)"
 
-# Per-profile Project store (faithful port of hermes_cli/projects_db.py).
+# Per-profile Project store (faithful port of slermes_cli/projects_db.py).
 test-projects-db:
 	@mkdir -p $(TEST_BIN)
 	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson \
@@ -492,7 +492,7 @@ test-replay-cleanup:
 	    | grep -E 'MISMATCH' && echo "(replay_cleanup oracle FAILED)" \
 	    || echo "replay_cleanup oracle: all cases MATCH"
 
-# Expensive-model cost guard (faithful port of hermes_cli/model_cost_guard.py).
+# Expensive-model cost guard (faithful port of slermes_cli/model_cost_guard.py).
 # Oracle-verified: format_money + pricing_from_model_info vs LIVE Python.
 test-model-cost-guard:
 	@bash tests/oracle/runners/run_oracle.sh model_cost_guard 2>&1 \
@@ -600,10 +600,10 @@ test-shared-session:
 	    || echo "shared_session oracle: all cases MATCH"
 
 # Provider "same provider pool" support (faithful port of
-# hermes_cli/setup.py:_supports_same_provider_pool_setup). Oracle-verified:
+# slermes_cli/setup.py:_supports_same_provider_pool_setup). Oracle-verified:
 # the C PROVIDER_REGISTRY snapshot (44 keys, regenerated from the LIVE
 # registry) is diffed line-by-line against the live
-# hermes_cli.auth.PROVIDER_REGISTRY auth_type lookup, incl. custom/openrouter
+# slermes_cli.auth.PROVIDER_REGISTRY auth_type lookup, incl. custom/openrouter
 # special cases and unknown providers -> false.
 test-provider-pool-setup:
 	@bash tests/oracle/runners/run_oracle.sh provider_pool_setup 2>&1 \
@@ -611,7 +611,7 @@ test-provider-pool-setup:
 	    || echo "provider_pool_setup oracle: all cases MATCH"
 
 # Provider auth registry exhaustive table-drift check (lib/libproviderauth
-# vs LIVE hermes_cli.auth.PROVIDER_REGISTRY). Every key->auth_type row is
+# vs LIVE slermes_cli.auth.PROVIDER_REGISTRY). Every key->auth_type row is
 # emitted and diffed by tests/sta_oracle_provider_auth.py; any missing/extra/
 # renamed key or wrong auth_type fails. This is the live-source-of-truth for
 # config_setup_supports_same_provider_pool_setup (no hardcoded snapshot).
@@ -632,7 +632,7 @@ test-curator-backup:
 	    || echo "curator_backup oracle: all cases MATCH"
 
 # Gateway platform short-label (faithful port of
-# hermes_cli/setup.py:_gateway_platform_short_label). Oracle-verified:
+# slermes_cli/setup.py:_gateway_platform_short_label). Oracle-verified:
 # strip trailing "(...)" qualifier + .strip(), with the "base or label"
 # fallback that the dead C version got wrong (returned "" for labels
 # starting with "("). 16 cases incl. real _PLATFORMS labels + edges.
@@ -743,7 +743,7 @@ test-skills-discover:
 # Provider/model setup probes (espeak / xai / reasoning_effort / model_config_dict
 # / model_section_has_credentials / google_oauth require_client_id+client_secret)
 # — contract oracle over REAL inputs (controlled PATH, real env vars, a real
-# hermes_config_t). No mocks.
+# slermes_config_t). No mocks.
 test-setup-probes:
 	@bash tests/oracle/runners/run_oracle.sh setup_probes 2>&1 \
 	    | grep -E 'MISMATCH' && echo "(setup_probes oracle FAILED)" \
@@ -841,7 +841,7 @@ test-cron-delivery:
 	    | grep -E 'MISMATCH' && echo "(cron_delivery oracle FAILED)" \
 	    || echo "cron_delivery oracle: all cases MATCH"
 
-# hermes debug helpers (faithful port of hermes_cli/debug.py pure logic).
+# slermes debug helpers (faithful port of slermes_cli/debug.py pure logic).
 test-debug:
 	@mkdir -p $(TEST_BIN)
 	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson \
@@ -850,7 +850,7 @@ test-debug:
 	    -o $(TEST_BIN)/t_dbg $(TEST_SYSLIBS) 2>&1 \
 	    && $(TEST_BIN)/t_dbg 2>&1 || echo "(debug test failed)"
 
-# hermes_cli/auth.py pure helpers (faithful port of testable core).
+# slermes_cli/auth.py pure helpers (faithful port of testable core).
 test-auth:
 	@mkdir -p $(TEST_BIN)
 	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson/libdb \
@@ -866,7 +866,7 @@ test-cron-helpers: src/cron/port_cron_scheduler_helpers.o
 	    tests/test_cron_scheduler_helpers.c src/cron/port_cron_scheduler_helpers.o -o $(TEST_BIN)/t_cron_h 2>&1 \
 	    && $(TEST_BIN)/t_cron_h 2>&1 || echo "(cron helpers test failed)"
 
-# hermes_cli/commands.py file_size_label (reused existing gateway_command_sanitize).
+# slermes_cli/commands.py file_size_label (reused existing gateway_command_sanitize).
 test-gateway-cmd-sanitize: src/cli/gateway_command_sanitize.o
 	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson/libjson \
 	    tests/test_gateway_command_sanitize.c src/cli/gateway_command_sanitize.o lib/libjson/json.o -o $(TEST_BIN)/t_gwsan 2>&1 \
@@ -878,7 +878,7 @@ test-cua-helpers: src/tools/port_cua_backend_helpers.o
 	    tests/test_cua_backend_helpers.c src/tools/port_cua_backend_helpers.o -o $(TEST_BIN)/t_cua 2>&1 \
 	    && $(TEST_BIN)/t_cua 2>&1 || echo "(cua helpers test failed)"
 
-# hermes_cli/checkpoints.py pure format helpers (bytes/age/timestamp).
+# slermes_cli/checkpoints.py pure format helpers (bytes/age/timestamp).
 test-checkpoints-format: src/cli/port_checkpoints_format.o
 	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src \
 	    tests/test_checkpoints_format.c src/cli/port_checkpoints_format.o -o $(TEST_BIN)/t_ckfmt 2>&1 \
@@ -908,19 +908,19 @@ test-classify-items: src/cron/port_classify_items.o lib/libjson/json.o
 	    tests/test_classify_items.c src/cron/port_classify_items.o lib/libjson/json.o -o $(TEST_BIN)/t_cls 2>&1 \
 	    && $(TEST_BIN)/t_cls 2>&1 || echo "(classify items test failed)"
 
-# hermes_cli/fallback_config.py pure helpers (fallback chain merge/dedup).
+# slermes_cli/fallback_config.py pure helpers (fallback chain merge/dedup).
 test-fallback-config: src/cli/port_fallback_config.o lib/libjson/json.o
 	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson -I lib/libjson \
 	    tests/test_fallback_config.c src/cli/port_fallback_config.o lib/libjson/json.o -o $(TEST_BIN)/t_fb 2>&1 \
 	    && $(TEST_BIN)/t_fb 2>&1 || echo "(fallback config test failed)"
 
-# hermes_cli/timeouts.py pure helpers (provider/stale request timeout lookup).
+# slermes_cli/timeouts.py pure helpers (provider/stale request timeout lookup).
 test-timeouts: src/cli/port_timeouts.o lib/libjson/json.o
 	@mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson -I lib/libjson \
 	    tests/test_timeouts.c src/cli/port_timeouts.o lib/libjson/json.o -o $(TEST_BIN)/t_to 2>&1 \
 	    && $(TEST_BIN)/t_to 2>&1 || echo "(timeouts test failed)"
 
-# hermes_cli/session_listing.py pure helpers (arg parse + gateway format).
+# slermes_cli/session_listing.py pure helpers (arg parse + gateway format).
 test-session-listing: src/cli/port_session_listing.o lib/libjson/json.o
 	    @mkdir -p $(TEST_BIN); $(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -I include -I src -I lib -I lib/libjson -I lib/libjson \
 	        tests/test_session_listing.c src/cli/port_session_listing.o lib/libjson/json.o -o $(TEST_BIN)/t_sl 2>&1 \
@@ -944,7 +944,7 @@ test-lsp-range-shift: src/agent/port_lsp_range_shift.o lib/libjson/json.o
 	    tests/test_pairing.c src/gateway/pairing.o lib/libcrypto/crypto.o src/gateway/helpers.o lib/libjson/json.o -lcrypto -o $(TEST_BIN)/t_pair 2>&1 \
 	    && $(TEST_BIN)/t_pair 2>&1 || echo "(pairing test failed)"
 
-# Kanban CLI pure formatting/parsing helpers (faithful port of hermes_cli/kanban.py).
+# Kanban CLI pure formatting/parsing helpers (faithful port of slermes_cli/kanban.py).
 test-kanban-format:
 	@mkdir -p $(TEST_BIN)
 	@$(CC) $(TEST_CFLAGS) -O2 -g -Wall -Wextra -Werror=implicit-function-declaration -I include -I src -I lib -I lib/libjson \

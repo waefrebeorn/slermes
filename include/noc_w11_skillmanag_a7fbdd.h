@@ -1,7 +1,7 @@
 #ifndef NOC_W11_SKILLMANAG_A7FBDD_H
 #define NOC_W11_SKILLMANAG_A7FBDD_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of tools/skill_manager_scan.py (gate w11_skillmanag_a7fbdd). */
 

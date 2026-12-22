@@ -12,7 +12,7 @@
 typedef struct { int fn; const char *key; } yb_fld;
 
 #include "yuanbao_proto_buf.h"   /* yb_buf */
-#include "hermes_json.h"          /* json_t */
+#include "slermes_json.h"          /* json_t */
 
 void yb_encode_forward_msg(yb_buf *b, json_t *msg);
 void yb_encode_head(yb_buf *b, int cmd_type, const char *cmd, uint64_t seq_no, const char *msg_id, const char *module, int need_ack, uint64_t status);

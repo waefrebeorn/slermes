@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w17_pluginsloa_4e6576_guardable_names @ hermes_cli/plugins_load_guard.py:ignore_registrars_after_abandoned_load
+/* PoP: w17_pluginsloa_4e6576_guardable_names @ slermes_cli/plugins_load_guard.py:ignore_registrars_after_abandoned_load
  * Input: array of arrays of attribute names, one inner array per class in the MRO.
  * Output: the sorted, deduplicated names that the decorator wraps:
  *   name.startswith("register_") or name in {"subscribe", "on_unload"}.

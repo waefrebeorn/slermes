@@ -9,7 +9,7 @@
  * heartbeat path/touch/last_seen trio. Call order, short-circuit branches,
  * conditional-expression laziness, try-region boundaries and exception->
  * fallback paths of the live Python are transcribed statement by statement.
- * Every live I/O (os.environ, the hermes_constants from-import + call,
+ * Every live I/O (os.environ, the slermes_constants from-import + call,
  * os.path.dirname / os.makedirs / open / close / os.utime / os.stat,
  * time.time, logger.debug) enters through stz2_seams_t.call(ctx, name, args);
  * args is OWNED by stz2_call (freed after the borrowed call); results are NEW
@@ -71,9 +71,9 @@
  *    ('\\\\?\\') paths are probed exotic edges outside the lexical model.
  *    REL is os.path.join("state", "dashboard_clients.heartbeat") projected
  *    to POSIX components.
- *  - The from-import fires TWO seams in order: "import_get_process_hermes_home"
+ *  - The from-import fires TWO seams in order: "import_get_process_slermes_home"
  *    {} (the module attribute fetch; only a raise matters) then
- *    "get_process_hermes_home" {} (the call). dashboard_client_heartbeat_path
+ *    "get_process_slermes_home" {} (the call). dashboard_client_heartbeat_path
  *    runs INLINE (real) inside touch/last_seen on both sides (ported sibling).
  *  - touch: open(p,"a",encoding="utf-8") is the "open" seam {path,mode,encoding};
  *    an OBJECT result models a file handle whose .close() fires the "close"
@@ -729,7 +729,7 @@ static json_t *stz2_is_idle(const json_t *active_work_count,
                             const json_t *seconds_since_last_inbound,
                             const json_t *idle_timeout_seconds,
                             const json_t *has_live_background_work, const stz2_seams_t *s);
-static json_t *stz2_dashboard_client_heartbeat_path(const json_t *hermes_home,
+static json_t *stz2_dashboard_client_heartbeat_path(const json_t *slermes_home,
                                                     const stz2_seams_t *s);
 static json_t *stz2_touch_dashboard_client_heartbeat(const json_t *path,
                                                      const stz2_seams_t *s);
@@ -737,7 +737,7 @@ static json_t *stz2_dashboard_client_last_seen(const json_t *path, const json_t 
                                                const stz2_seams_t *s);
 static json_t *stz2_scale_to_zero_enabled(const json_t *env, const stz2_seams_t *s) {
     (void)s;
-    json_t *v = stz2_env_str(env, "HERMES_SCALE_TO_ZERO", s);
+    json_t *v = stz2_env_str(env, "SLERMES_SCALE_TO_ZERO", s);
     if (stz2_raised(v)) return v;
     char *low = stz2_strval(v) ? strdup(stz2_strval(v)) : strdup("");
     json_free(v);
@@ -870,20 +870,20 @@ static json_t *stz2_is_idle(const json_t *active_work_count,
     if (stz2_truth(has_live_background_work)) return json_bool(false);
     return stz2_ge(seconds_since_last_inbound, idle_timeout_seconds);
 }
-static json_t *stz2_dashboard_client_heartbeat_path(const json_t *hermes_home,
+static json_t *stz2_dashboard_client_heartbeat_path(const json_t *slermes_home,
                                                     const stz2_seams_t *s) {
     json_t *home = NULL;
     bool home_owned = false;
-    if (stz2_is_null(hermes_home)) {
-        /* from hermes_constants import get_process_hermes_home */
-        json_t *imp = stz2_call(s, "import_get_process_hermes_home", stz2_args());
+    if (stz2_is_null(slermes_home)) {
+        /* from slermes_constants import get_process_slermes_home */
+        json_t *imp = stz2_call(s, "import_get_process_slermes_home", stz2_args());
         if (stz2_raised(imp)) return imp;
         json_free(imp);
-        home = stz2_call(s, "get_process_hermes_home", stz2_args());
+        home = stz2_call(s, "get_process_slermes_home", stz2_args());
         home_owned = true;
         if (stz2_raised(home)) return home;
     } else {
-        home = json_copy(hermes_home);
+        home = json_copy(slermes_home);
         home_owned = true;
     }
     if (!stz2_is_str(home)) {

@@ -3,7 +3,7 @@
  *
  * Closes the remaining agent/auxiliary_client.py parity gaps (72 functions).
  * Implements REAL logic (no N/A) reusing the existing C provider/runtime
- * infrastructure in auxiliary_client.c / provider.h / hermes_config:
+ * infrastructure in auxiliary_client.c / provider.h / slermes_config:
  *   - provider normalization, model predicates, error classification
  *   - auth/provider resolution (read creds from config + auth store)
  *   - client-pool bookkeeping (real cache map with lock)
@@ -11,10 +11,10 @@
  */
 
 #include "auxiliary_client.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
-#include "hermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_agent.h"
 #include "provider.h"
 #include "provider_metadata.h"
 #include <string.h>
@@ -32,7 +32,7 @@ static char *lowerdup(const char *s) {
 }
 
 /* read_main_provider() lives in auxiliary_client.c; declared here for reuse */
-const char *read_main_provider(const hermes_config_t *cfg);
+const char *read_main_provider(const slermes_config_t *cfg);
 
 /* ---- client pool cache (mirrors Python _client_cache) ---- */
 typedef struct {
@@ -78,8 +78,8 @@ char *aux__normalize_aux_provider(const char *provider) {
     const char *norm = auxiliary_normalize_provider(provider);
     snprintf(buf, sizeof(buf), "%s", norm);
     if (strcmp(buf, "main") == 0) {
-        hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-        hermes_config_load(&cfg, NULL);
+        slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+        slermes_config_load(&cfg, NULL);
         const char *mp = read_main_provider(&cfg);
         if (mp && mp[0] && strcmp(mp, "auto") != 0 && strcmp(mp, "main") != 0)
             snprintf(buf, sizeof(buf), "%s", mp);
@@ -294,8 +294,8 @@ char *aux__resolve_api_key_provider(const char *provider) {
     aux__prov_api_key(provider, buf, sizeof(buf));
     if (buf[0]) return strdup(provider ? provider : "");
     /* fall back to main provider */
-    hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+    slermes_config_load(&cfg, NULL);
     const char *mp = read_main_provider(&cfg);
     if (mp && mp[0]) return strdup(mp);
     return strdup("openai");
@@ -310,8 +310,8 @@ static char *aux__try_provider_client(const char *provider, const char *model) {
     if (!ok) return NULL;
     pthread_mutex_lock(&g_pool_lock);
     if (g_pool_n < 64) {
-        hermes_strlcpy(g_pool[g_pool_n].provider, provider?provider:"", 63);
-        hermes_strlcpy(g_pool[g_pool_n].model, model?model:"", 127);
+        slermes_strlcpy(g_pool[g_pool_n].provider, provider?provider:"", 63);
+        slermes_strlcpy(g_pool[g_pool_n].model, model?model:"", 127);
         g_pool[g_pool_n].client = (void *)(size_t)(g_pool_n + 1);
         g_pool[g_pool_n].healthy = 1;
         char tok[32]; snprintf(tok, sizeof(tok), "client#%d", g_pool_n);
@@ -555,8 +555,8 @@ char *aux__resolve_single_provider(const char *provider, const char *model) {
 }
 /* PoP: aux__resolve_auto @ agent/auxiliary_client.py:_resolve_auto */
 char *aux__resolve_auto(const char *model) {
-    hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+    slermes_config_load(&cfg, NULL);
     const char *mp = read_main_provider(&cfg);
     if (mp && mp[0]) return strdup(mp);
     return strdup("openai");
@@ -709,12 +709,12 @@ char *aux__extract_aux_response_text(const llm_response_t *resp) {
 }
 
 /* Port of Python: resolve_task() — resolve an auxiliary task name into an
- * llm_config_t by loading the global hermes config. */
+ * llm_config_t by loading the global slermes config. */
 bool auxiliary_task_llm_config(const char *task_name, llm_config_t *out) {
     if (!task_name || !out) return false;
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_load(&cfg, NULL);
     return resolve_task(&cfg, task_name, out);
 }
 

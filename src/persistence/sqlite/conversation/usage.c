@@ -1,5 +1,5 @@
 /*
- * usage.c -- real C11 port of upstream Hermes
+ * usage.c -- real C11 port of upstream Slermes
  *   persistence/sqlite/conversation/usage.py (module-level pure helper(s)).
  *
  * The repository class is a DB wrapper (refusals + store holder + SQL bodies) and is
@@ -8,7 +8,7 @@
  *
  * PoP: w19_usage_8ec762_delta_kwargs @ persistence/sqlite/conversation/usage.py:_delta_kwargs
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_usage_8ec762.h"
 
 /* Object member lookup that tolerates a missing/non-object parent. */

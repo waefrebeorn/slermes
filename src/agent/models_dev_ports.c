@@ -13,9 +13,9 @@
 #include <time.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include "hermes_http.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_http.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <pthread.h>
 #include "port_utils_ports.h"
 
@@ -448,7 +448,7 @@ void mdv_commit_registry(const char *registry_json, const char *where) {
     if (!home || !home[0]) home = getenv("HOME");
     char cache_path[4096];
     if (home && home[0]) {
-        snprintf(cache_path, sizeof(cache_path), "%s/.hermes/models_dev_cache.json", home);
+        snprintf(cache_path, sizeof(cache_path), "%s/.slermes/models_dev_cache.json", home);
         mdv_save_disk_cache(cache_path, registry_json);
     }
     /* Update in-memory cache */
@@ -456,7 +456,7 @@ void mdv_commit_registry(const char *registry_json, const char *where) {
     g_models_dev_cache = json_parse(registry_json, NULL);
     g_models_dev_cache_time = time(NULL);
     g_mdv_retry_after = 0;
-    hermes_log(LOG_DEBUG, "models_dev",
+    slermes_log(LOG_DEBUG, "models_dev",
                "Refreshed models.dev registry (%s)",
                where ? where : "unknown");
 }
@@ -465,7 +465,7 @@ void mdv_commit_registry(const char *registry_json, const char *where) {
 void mdv_note_refresh_failure(const char *error, const char *where) {
     /* Record failed refresh: arm process-wide 5-min backoff. */
     g_mdv_retry_after = time(NULL) + MODELS_DEV_RETRY_DELAY;
-    hermes_log(LOG_DEBUG, "models_dev",
+    slermes_log(LOG_DEBUG, "models_dev",
                "models.dev refresh failed (%s); retry suppressed for %ds: %s",
                where ? where : "unknown", MODELS_DEV_RETRY_DELAY,
                error ? error : "");
@@ -509,7 +509,7 @@ void mdv_start_background_refresh_models_dev(void) {
         pthread_mutex_lock(&g_mdv_refresh_lock);
         g_mdv_refresh_in_flight = false;
         pthread_mutex_unlock(&g_mdv_refresh_lock);
-        hermes_log(LOG_DEBUG, "models_dev", "Failed to start models.dev refresh thread");
+        slermes_log(LOG_DEBUG, "models_dev", "Failed to start models.dev refresh thread");
         return;
     }
     pthread_detach(tid);
@@ -529,10 +529,10 @@ void *mdv_thread_bg_refresh_cb(void *arg) {
  * resolution chain. Faithful to the Python control flow; JSON via libjson.
  * ======================================================================== */
 
-/* Hermes provider id → models.dev id table (agent/models_dev.py:
+/* Slermes provider id → models.dev id table (agent/models_dev.py:
  * PROVIDER_TO_MODELS_DEV). Kept in lockstep with models_dev_lookup_provider
  * plus the meta/xiaomi/nvidia entries the Python dict carries. */
-static const struct { const char *hermes; const char *mdev; } MD_PROVIDER_MAP[] = {
+static const struct { const char *slermes; const char *mdev; } MD_PROVIDER_MAP[] = {
     {"openrouter", "openrouter"},   {"novita", "novita-ai"},
     {"anthropic", "anthropic"},     {"openai", "openai"},
     {"openai-codex", "openai"},     {"zai", "zai"},
@@ -555,9 +555,9 @@ static const struct { const char *hermes; const char *mdev; } MD_PROVIDER_MAP[] 
     {"ollama-cloud", "ollama-cloud"},
 };
 
-/* PoP: mdv_models_dev_to_hermes_ids @ agent/models_dev.py:_models_dev_to_hermes_ids */
-char *mdv_models_dev_to_hermes_ids(const char *mdev_id) {
-    /* Reverse of PROVIDER_TO_MODELS_DEV: every Hermes id mapping to mdev_id.
+/* PoP: mdv_models_dev_to_slermes_ids @ agent/models_dev.py:_models_dev_to_slermes_ids */
+char *mdv_models_dev_to_slermes_ids(const char *mdev_id) {
+    /* Reverse of PROVIDER_TO_MODELS_DEV: every Slermes id mapping to mdev_id.
      * Returns a comma-separated list (possibly empty). Caller frees. */
     if (!mdev_id || !*mdev_id) return strdup("");
     size_t cap = 64, len = 0;
@@ -566,24 +566,24 @@ char *mdv_models_dev_to_hermes_ids(const char *mdev_id) {
     out[0] = '\0';
     for (size_t i = 0; i < sizeof(MD_PROVIDER_MAP) / sizeof(MD_PROVIDER_MAP[0]); i++) {
         if (strcmp(MD_PROVIDER_MAP[i].mdev, mdev_id) != 0) continue;
-        size_t add = strlen(MD_PROVIDER_MAP[i].hermes) + 2;
+        size_t add = strlen(MD_PROVIDER_MAP[i].slermes) + 2;
         if (len + add + 1 > cap) { cap = (len + add + 1) * 2; char *nb = realloc(out, cap); if (!nb) break; out = nb; }
         if (len) out[len++] = ',';
-        strcpy(out + len, MD_PROVIDER_MAP[i].hermes);
+        strcpy(out + len, MD_PROVIDER_MAP[i].slermes);
         len = strlen(out);
     }
     return out;
 }
 
-static const char *mdv_hermes_home(void) {
-    const char *home = getenv("HERMES_HOME");
-    return (home && *home) ? home : "~/.hermes";
+static const char *mdv_slermes_home(void) {
+    const char *home = getenv("SLERMES_HOME");
+    return (home && *home) ? home : "~/.slermes";
 }
 
 /* PoP: mdv_get_etag_path @ agent/models_dev.py:_get_etag_path */
 char *mdv_get_etag_path(void) {
-    /* <HERMES_HOME>/models_dev_cache.etag sidecar for conditional GET. */
-    const char *home = mdv_hermes_home();
+    /* <SLERMES_HOME>/models_dev_cache.etag sidecar for conditional GET. */
+    const char *home = mdv_slermes_home();
     size_t n = strlen(home) + strlen("/models_dev_cache.etag") + 1;
     char *path = malloc(n);
     if (!path) return NULL;
@@ -695,7 +695,7 @@ void mdv_quarantine_corrupt_cache(const char *cache_path) {
         char *dot = strrchr(dst, '.');
         (void)dot;
         if (util_rename_replace(cache_path, dst) != 0)
-            hermes_log(LOG_DEBUG, "models_dev", "Could not quarantine corrupt models.dev cache");
+            slermes_log(LOG_DEBUG, "models_dev", "Could not quarantine corrupt models.dev cache");
         free(dst);
     }
     mdv_clear_etag();
@@ -723,7 +723,7 @@ void mdv_confirm_cache_not_modified(const char *where) {
     if (!g_mdv_registry || json_len(g_mdv_registry) == 0) {
         mdv_clear_etag();
         g_mdv_retry_after = time(NULL) + MODELS_DEV_RETRY_DELAY;
-        hermes_log(LOG_WARNING, "models_dev",
+        slermes_log(LOG_WARNING, "models_dev",
                    "models.dev returned 304 but no cached registry is held (%s); "
                    "cleared ETag sidecar, will refetch unconditionally",
                    where ? where : "");
@@ -731,7 +731,7 @@ void mdv_confirm_cache_not_modified(const char *where) {
     }
     g_mdv_registry_time = time(NULL);
     g_mdv_retry_after = 0;
-    hermes_log(LOG_DEBUG, "models_dev",
+    slermes_log(LOG_DEBUG, "models_dev",
                "models.dev registry unchanged (304 Not Modified, %s); cache re-confirmed fresh",
                where ? where : "");
 }
@@ -767,17 +767,17 @@ static void mdv_ctx_init(mdv_override_ctx_t *ctx, const char *provider) {
     if (!*pk || json_len(ctx->overrides) == 0) return;
     snprintf(ctx->keys[0], sizeof(ctx->keys[0]), "%s", pk);
     ctx->n_keys = 1;
-    /* Forward map: Hermes id → models.dev id. */
+    /* Forward map: Slermes id → models.dev id. */
     for (size_t i = 0; i < sizeof(MD_PROVIDER_MAP) / sizeof(MD_PROVIDER_MAP[0]); i++) {
-        if (strcmp(MD_PROVIDER_MAP[i].hermes, pk) == 0 &&
+        if (strcmp(MD_PROVIDER_MAP[i].slermes, pk) == 0 &&
             strcmp(MD_PROVIDER_MAP[i].mdev, pk) != 0 &&
             ctx->n_keys < 8) {
             snprintf(ctx->keys[ctx->n_keys++], sizeof(ctx->keys[0]), "%s", MD_PROVIDER_MAP[i].mdev);
             break;
         }
     }
-    /* Reverse map: caller passed a models.dev id, config keyed by Hermes id. */
-    char *rev = mdv_models_dev_to_hermes_ids(pk);
+    /* Reverse map: caller passed a models.dev id, config keyed by Slermes id. */
+    char *rev = mdv_models_dev_to_slermes_ids(pk);
     if (rev && *rev) {
         char *save = NULL;
         for (char *tok = strtok_r(rev, ",", &save);
@@ -802,7 +802,7 @@ static void mdv_ctx_free(mdv_override_ctx_t *ctx) {
 /* PoP: mdv_provider_override_section @ agent/models_dev.py:_provider_override_section */
 json_t *mdv_provider_override_section(const char *provider) {
     /* Override section for *provider*, accepting either id space
-     * (Hermes id or models.dev id). Owned copy; NULL when absent. */
+     * (Slermes id or models.dev id). Owned copy; NULL when absent. */
     mdv_override_ctx_t ctx;
     mdv_ctx_init(&ctx, provider);
     json_t *out = NULL;
@@ -914,7 +914,7 @@ long mdv_override_int(const json_t *override, const char *key) {
         if (strcmp(g_mdv_warned[i], warn_key) == 0) return -1;
     if (g_mdv_warned_n < 32) {
         snprintf(g_mdv_warned[g_mdv_warned_n++], sizeof(g_mdv_warned[0]), "%s", warn_key);
-        hermes_log(LOG_WARNING, "models_dev",
+        slermes_log(LOG_WARNING, "models_dev",
                    "model_overrides: ignoring invalid %s value %s (expected a positive integer)",
                    key, repr);
     }

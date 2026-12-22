@@ -1,5 +1,5 @@
 /*
- * _marker_eval.c — C home for upstream Hermes pm/_marker_eval.py.
+ * _marker_eval.c — C home for upstream Slermes pm/_marker_eval.py.
  *
  * PoP: w5_markereval_a9d132_eval @ pm/_marker_eval.py:Marker.evaluate
  *
@@ -11,7 +11,7 @@
  * Exported symbols are w5_markereval_a9d132_ prefixed.
  */
 #include "noc_w5_markereval_a9d132.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

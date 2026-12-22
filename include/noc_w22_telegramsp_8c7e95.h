@@ -1,7 +1,7 @@
 #ifndef NOC_W22_TELEGRAMSP_8C7E95_H
 #define NOC_W22_TELEGRAMSP_8C7E95_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

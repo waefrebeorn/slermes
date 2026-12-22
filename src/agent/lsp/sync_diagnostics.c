@@ -1,5 +1,5 @@
 /*
- * sync_diagnostics.c — C home for upstream Hermes agent/lsp/sync_diagnostics.py.
+ * sync_diagnostics.c — C home for upstream Slermes agent/lsp/sync_diagnostics.py.
  * STATUS: PORTED (gate w25_syncdiagno_87bd05) — differential oracle green.
  * PoP: w25_syncdiagno_87bd05_supported @ agent/lsp/sync_diagnostics.py:supported
  * PoP: w25_syncdiagno_87bd05_from_tsserver @ agent/lsp/sync_diagnostics.py:_from_tsserver
@@ -32,7 +32,7 @@ static const char *const SD_COMMANDS[W25_SYNCDIAGNO_87BD05_COMMANDS] = {
     "syntacticDiagnosticsSync", "semanticDiagnosticsSync",
 };
 
-#define SD_UNSUPPORTED "_hermes_sync_diagnostics_unsupported"
+#define SD_UNSUPPORTED "_slermes_sync_diagnostics_unsupported"
 #define SD_TS_SERVER "typescript"
 
 static int sd_truthy(const json_t *v) { return slermes_json_truthy(v); }

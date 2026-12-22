@@ -1,5 +1,5 @@
 /*
- * session_tui_config.c — C port of upstream Hermes gateway/session_tui_config.py.
+ * session_tui_config.c — C port of upstream Slermes gateway/session_tui_config.py.
  *
  * PoP: w13_sessiontui_41eb5b_word @ gateway/session_tui_config.py:_word
  * PoP: w13_sessiontui_41eb5b_statusbar @ gateway/session_tui_config.py:_statusbar
@@ -10,7 +10,7 @@
  * ported exactly.
  */
 #include "noc_w13_sessiontui_41eb5b.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>

@@ -1,10 +1,10 @@
 /*
  * noc_w31_ops_0ed859_p2.h - C surface for the OPS PAYLOAD / ARGV DERIVATION
- * partition of upstream hermes_cli/web_routers/ops.py (gate w31_ops_0ed859_p2).
+ * partition of upstream slermes_cli/web_routers/ops.py (gate w31_ops_0ed859_p2).
  *
  * The credential-pool row the dashboard renders (secret redacted), the safe
  * upload filename for an imported archive, the shell-hook body + event guard,
- * the argv a spawned ``hermes import`` receives, the memory-reset plan, and the
+ * the argv a spawned ``slermes import`` receives, the memory-reset plan, and the
  * pairing approve dispatch (request id vs one-time code).
  *
  * Seams: the credential pool on disk, agent.redact's console colour decision,
@@ -16,7 +16,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

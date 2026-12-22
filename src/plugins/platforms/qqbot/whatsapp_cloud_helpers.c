@@ -12,10 +12,10 @@
 #include <ctype.h>
 #include <sys/stat.h>
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
-#include "hermes_http.h"
-#include "hermes_util_str.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_http.h"
+#include "slermes_util_str.h"
 
 /* Scratch dir mirroring tempfile.gettempdir() (see slermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
@@ -315,7 +315,7 @@ char *whatsapp_cloud_download_media_to_cache(const char *url, const char *media_
     /* Cache dir: <home>/platforms/whatsapp_cloud/media (Python
      * _INBOUND_MEDIA_CACHE). */
     char home[1024];
-    hermes_home_dir(home, sizeof(home));
+    slermes_home_dir(home, sizeof(home));
     char dir[1200];
     snprintf(dir, sizeof(dir), "%s/platforms/whatsapp_cloud/media", home);
     mkdir(dir, 0755);

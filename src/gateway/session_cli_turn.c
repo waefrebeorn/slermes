@@ -1,5 +1,5 @@
 /*
- * session_cli_turn.c — C home for upstream Hermes gateway/session_cli_turn.py.
+ * session_cli_turn.c — C home for upstream Slermes gateway/session_cli_turn.py.
  *
  * PoP: w10_sessioncli_1d2f43_submit_cli_turn_fields @ gateway/session_cli_turn.py:submit_cli_turn_fields
  * PoP: w10_sessioncli_1d2f43_take_cli_result_fields @ gateway/session_cli_turn.py:take_cli_result_fields
@@ -12,7 +12,7 @@
  */
 #include "noc_w10_sessioncli_1d2f43.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>

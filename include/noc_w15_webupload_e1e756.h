@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w15_webupload_e1e756_check @ hermes_cli/web_upload_limit.py:ChatFileUploadLimitMiddleware.__call__
+/* PoP: w15_webupload_e1e756_check @ slermes_cli/web_upload_limit.py:ChatFileUploadLimitMiddleware.__call__
  * Returns {"status":200|413}, the final HTTP status the middleware lets through.
  * file_max/image_max are the injected route body caps; chunk_total is the total
  * bytes delivered by receive() before the request completes. */

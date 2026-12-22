@@ -7,12 +7,12 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w14_updatetak_ce4155_sha_valid @ hermes_cli/_update_takeover.py:_SHA
+/* PoP: w14_updatetak_ce4155_sha_valid @ slermes_cli/_update_takeover.py:_SHA
  * Mirrors _SHA.fullmatch(s) for the module regex [0-9a-f]{40|[0-9a-f]{64}.
  * Returns 1/0. */
 int w14_updatetak_ce4155_sha_valid(const char *s);
 
-/* PoP: w14_updatetak_ce4155_head_sha @ hermes_cli/_update_takeover.py:_head_sha
+/* PoP: w14_updatetak_ce4155_head_sha @ slermes_cli/_update_takeover.py:_head_sha
  *
  * Faithful seam-scoped port of _head_sha's decision core. `facts` carries the
  * external facts the live function reads (fixture-injected): "git_rc" (int),

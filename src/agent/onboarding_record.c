@@ -1,5 +1,5 @@
 /*
- * onboarding_record.c - real C11 port of upstream Hermes agent/onboarding_record.py.
+ * onboarding_record.c - real C11 port of upstream Slermes agent/onboarding_record.py.
  *
  * PoP: w9_onboardingr_7b3735_load     @ agent/onboarding_record.py:load
  * PoP: w9_onboardingr_7b3735_announce @ agent/onboarding_record.py:_announce
@@ -9,7 +9,7 @@
  * _announce().  DB/config/UUID side effects are injected by the oracle via
  * seams (db_none, the store's returned record), never reproduced as stubs.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w9_onboardingr_7b3735.h"
 #include <string.h>
 

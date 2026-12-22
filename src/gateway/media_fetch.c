@@ -1,5 +1,5 @@
 /*
- * media_fetch.c — C home for upstream Hermes gateway/media_fetch.py.
+ * media_fetch.c — C home for upstream Slermes gateway/media_fetch.py.
  * Ported behavior: the pure remote-path denylist screen. The environment
  * fetch, realpath and cache-copy path stay in Python.
  * PoP: w6_mediafetch_remote_path_is_denied @ gateway/media_fetch.py:remote_path_is_denied
@@ -112,11 +112,11 @@ static const char *const ROOT_CREDENTIAL_PATHS[] = {
 };
 #define N_ROOT_CREDENTIALS ((int)(sizeof(ROOT_CREDENTIAL_PATHS) / sizeof(ROOT_CREDENTIAL_PATHS[0])))
 
-static void build_rel(const char *spec, int hermes_prefix, parts_t *out) {
+static void build_rel(const char *spec, int slermes_prefix, parts_t *out) {
     parts_t t = {0};
     int abs = 0, k;
     path_parts(spec, &abs, &t);
-    if (hermes_prefix) parts_push(out, ".hermes", 7);
+    if (slermes_prefix) parts_push(out, ".slermes", 7);
     for (k = 0; k < t.n; k++) parts_push(out, t.v[k], strlen(t.v[k]));
     parts_free(&t);
 }

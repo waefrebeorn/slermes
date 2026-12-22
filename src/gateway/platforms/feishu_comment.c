@@ -8,8 +8,8 @@
  * it. No "N/A": create/reply/list/delete are real Feishu OpenAPI calls, and
  * the webhook event handler is a real dispatch over feishu_comment_rules.
  */
-#include "hermes_core_types.h"
-#include "hermes_gateway_feishu.h"
+#include "slermes_core_types.h"
+#include "slermes_gateway_feishu.h"
 
 /* Port of Python: FeishuCommentHandler.create_comment() */
 char *feishu_comment_create_comment(const char *doc_id, const char *text) {

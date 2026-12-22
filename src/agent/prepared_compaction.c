@@ -1,5 +1,5 @@
 /*
- * prepared_compaction.c — C home for upstream Hermes agent/prepared_compaction.py.
+ * prepared_compaction.c — C home for upstream Slermes agent/prepared_compaction.py.
  *
  * Faithful C11 ports of the module's pure "is a prepared pass blocked?" decision
  * helpers.  Platform oneshot probing, monotonic time and all agent/compressor

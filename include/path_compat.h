@@ -1,5 +1,5 @@
-#ifndef HERMES_PATH_COMPAT_H
-#define HERMES_PATH_COMPAT_H
+#ifndef SLERMES_PATH_COMPAT_H
+#define SLERMES_PATH_COMPAT_H
 
 /* dirname() without the CRT.
  *
@@ -15,7 +15,7 @@
 
 #include <string.h>
 
-static inline char *hermes_dirname(char *path) {
+static inline char *slermes_dirname(char *path) {
     if (!path || !*path) return path;
     size_t len = strlen(path);
 

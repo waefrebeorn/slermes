@@ -12,7 +12,7 @@ BINDIR ?= $(PREFIX)/bin
 DOCDIR ?= $(PREFIX)/share/doc/slermes
 DATADIR ?= $(PREFIX)/share/slermes
 
-# Slermes home directory (own infra — NOT ~/.hermes)
+# Slermes home directory (own infra — NOT ~/.slermes)
 SLERMES_HOME_DIR ?= $(HOME)/.slermes
 
 install: slermes

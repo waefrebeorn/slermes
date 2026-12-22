@@ -1,9 +1,9 @@
 /*
- * context_compressor_prellm.c — real C port of upstream Hermes agent/context_compressor_prellm.py constant tables.
+ * context_compressor_prellm.c — real C port of upstream Slermes agent/context_compressor_prellm.py constant tables.
  * PoP: cn_ceab6d16ce_constants @ agent/context_compressor_prellm.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_ceab6d16ce.h"
 
 json_t *cn_ceab6d16ce_constants(void) {

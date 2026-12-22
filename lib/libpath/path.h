@@ -7,8 +7,8 @@
  * Non-owning functions return pointers into the input string.
  */
 
-#ifndef HERMES_PATHLIB_H
-#define HERMES_PATHLIB_H
+#ifndef SLERMES_PATHLIB_H
+#define SLERMES_PATHLIB_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -117,4 +117,4 @@ bool path_has_traversal(const char *path);
 }
 #endif
 
-#endif /* HERMES_PATHLIB_H */
+#endif /* SLERMES_PATHLIB_H */

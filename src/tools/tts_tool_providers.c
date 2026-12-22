@@ -1,6 +1,6 @@
 /*
  * tts_tool_providers.c - faithful C11 port of selected pure helpers from
- * upstream Hermes tools/tts_tool_providers.py (gate w11_ttstoolpr_0ad803).
+ * upstream Slermes tools/tts_tool_providers.py (gate w11_ttstoolpr_0ad803).
  *
  * PoP: w11_ttstoolpr_0ad803_config_bool @ tools/tts_tool_providers.py:_config_bool
  * PoP: w11_ttstoolpr_0ad803_response_format @ tools/tts_tool_providers.py:_tts_response_format_from_path

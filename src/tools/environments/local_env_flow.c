@@ -357,11 +357,11 @@ char *lef_append_dropped_path_entries(const char *cmd_string,
         }
         char *quoted = lef_sb_take(&qb);
         lef_sb_t rb; lef_sb_init(&rb);
-        lef_sb_add(&rb, "for __hermes_p in ");
+        lef_sb_add(&rb, "for __slermes_p in ");
         lef_sb_add(&rb, quoted);
-        lef_sb_add(&rb, "; do case \":$PATH:\" in *\":$__hermes_p:\"*) ;; *) "
-                        "PATH=\"${PATH:+$PATH:}$__hermes_p\" ;; esac; "
-                        "done; unset __hermes_p; export PATH");
+        lef_sb_add(&rb, "; do case \":$PATH:\" in *\":$__slermes_p:\"*) ;; *) "
+                        "PATH=\"${PATH:+$PATH:}$__slermes_p\" ;; esac; "
+                        "done; unset __slermes_p; export PATH");
         lef_sb_addch(&rb, '\n');
         lef_sb_add(&rb, cmd_string);
         ret = lef_sb_take(&rb);
@@ -533,14 +533,14 @@ json_t *lef_terminal_env(json_t *env, const char *pathsep,
 
 /* PoP: lef_apply_profile_home @ tools/environments/local.py:_apply_profile_home */
 void lef_apply_profile_home(json_t *env, const lef_seams_t *s, json_t **exc) {
-    /* try: if value := get_hermes_home_override(): env["HERMES_HOME"] = value
+    /* try: if value := get_slermes_home_override(): env["SLERMES_HOME"] = value
      * except Exception: pass */
-    json_t *r = lef_call(s, "get_hermes_home_override", NULL);
+    json_t *r = lef_call(s, "get_slermes_home_override", NULL);
     if (lef_raise(r)) {
         if (lef_is_base_exc(lef_raise(r))) { *exc = r; return; }
         json_free(r);
     } else {
-        if (lef_truthy(r)) json_set(env, "HERMES_HOME", json_copy(r));
+        if (lef_truthy(r)) json_set(env, "SLERMES_HOME", json_copy(r));
         json_free(r);
     }
     /* apply_subprocess_home_env(env) — foreign in-place mutator (effect seam) */
@@ -556,7 +556,7 @@ void lef_apply_profile_home(json_t *env, const lef_seams_t *s, json_t **exc) {
 void lef_carry_bridge_markers(json_t *env, const json_t *source,
                               bool own_profile, const lef_seams_t *s,
                               json_t **exc) {
-    static const char *PREFIX = "HERMES_BRIDGED_";
+    static const char *PREFIX = "SLERMES_BRIDGED_";
     size_t plen = strlen(PREFIX);
     /* for key in [k for k in env if k.upper().startswith(PREFIX)]: del env[key]
      * — snapshot the matching keys first (list comprehension), then delete. */
@@ -944,12 +944,12 @@ void lef_force_kill_process(const json_t *proc, bool is_windows,
         return;
     }
     /* with suppress(OSError):
-     *   pgid = getattr(proc, "_hermes_pgid", None) or os.getpgid(proc.pid)
-     *   if pgid != os.getpgrp() and _leader_is_ours(pgid, _hermes_pgid_start):
+     *   pgid = getattr(proc, "_slermes_pgid", None) or os.getpgid(proc.pid)
+     *   if pgid != os.getpgrp() and _leader_is_ours(pgid, _slermes_pgid_start):
      *       os.killpg(pgid, signal.SIGKILL) */
     json_t *b1 = NULL;
     json_t *pgid_n = NULL;
-    const json_t *hp = json_obj_get(proc, "_hermes_pgid");
+    const json_t *hp = json_obj_get(proc, "_slermes_pgid");
     if (lef_truthy(hp)) {
         pgid_n = json_copy(hp);   /* truthy (non-zero) -> getpgid NOT called */
     } else {
@@ -966,7 +966,7 @@ void lef_force_kill_process(const json_t *proc, bool is_windows,
         bool differs = !(pgid_n && pgid_n->type == JSON_NUMBER && pgid_n->num_val == pgrp);
         if (differs) {
             json_t *sub = NULL;
-            const json_t *hstart = json_obj_get(proc, "_hermes_pgid_start");
+            const json_t *hstart = json_obj_get(proc, "_slermes_pgid_start");
             bool ours = lef_leader_is_ours(pgid_n, hstart, s, &sub);
             if (sub) { b1 = sub; goto block1_done; }
             if (ours) {
@@ -1000,7 +1000,7 @@ block1_done:
 void lef_kill_process_group_posix(const json_t *proc, bool psutil_import_fail,
                                   const lef_seams_t *s, json_t **exc) {
     const json_t *pid = json_obj_get(proc, "pid");
-    const json_t *expected_start = json_obj_get(proc, "_hermes_pgid_start");
+    const json_t *expected_start = json_obj_get(proc, "_slermes_pgid_start");
     json_t *pgid_n = NULL;
     json_t *desc = NULL;
     json_t *r = NULL;
@@ -1008,14 +1008,14 @@ void lef_kill_process_group_posix(const json_t *proc, bool psutil_import_fail,
 
     /* try: pgid = os.getpgid(proc.pid)
      * except ProcessLookupError:
-     *     if (pgid := getattr(proc, "_hermes_pgid", None)) is None: raise */
+     *     if (pgid := getattr(proc, "_slermes_pgid", None)) is None: raise */
     {
         json_t *a = json_object(); lef_arg(a, "pid", pid);
         r = lef_call(s, "getpgid", a);
         if (lef_raise(r)) {
             const char *kind = lef_raise(r);
             if (strcmp(kind, "ProcessLookupError") == 0) {
-                const json_t *hp = json_obj_get(proc, "_hermes_pgid");
+                const json_t *hp = json_obj_get(proc, "_slermes_pgid");
                 if (lef_is_none(hp)) { *exc = r; return; }   /* re-raise */
                 pgid_n = json_copy(hp);
                 json_free(r);

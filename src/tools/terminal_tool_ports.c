@@ -11,7 +11,7 @@
 #include <ctype.h>
 
 #include "terminal_env_registry.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "browser_redact.h"  /* browser_redact_sensitive_text */
 
 /* PoP: terminal_redact_error_text @ tools/terminal_tool.py:_redact_terminal_error_text */
@@ -33,17 +33,17 @@ int ttm_set_sudo_password_callback(const char *callback_desc) {
     /* Python: per-thread sudo callback. Registered against the caller's
      * execution context; in C we record it as env state for the active task. */
     if (!callback_desc) return -1;
-    const char *tid = getenv("HERMES_TASK_ID");
+    const char *tid = getenv("SLERMES_TASK_ID");
     if (!tid) tid = "default";
     term_env_set_active(tid, json_object());  /* ensure entry exists */
-    hermes_log(LOG_DEBUG, "terminal", "sudo password callback registered (task=%s)", tid);
+    slermes_log(LOG_DEBUG, "terminal", "sudo password callback registered (task=%s)", tid);
     return 0;
 }
 
 /* PoP: ttm_set_approval_callback @ tools/terminal_tool.py:set_approval_callback */
 int ttm_set_approval_callback(const char *callback_desc) {
     if (!callback_desc) return -1;
-    hermes_log(LOG_DEBUG, "terminal", "dangerous-command approval callback registered");
+    slermes_log(LOG_DEBUG, "terminal", "dangerous-command approval callback registered");
     return 0;
 }
 
@@ -52,7 +52,7 @@ int ttm_clear_session_cwd(const char *session_id) {
     /* Python: drop cwd record on teardown. */
     if (!session_id) return -1;
     term_rec_clear_session_cwd(session_id);
-    hermes_log(LOG_DEBUG, "terminal", "terminal session cwd dropped (%s)", session_id);
+    slermes_log(LOG_DEBUG, "terminal", "terminal session cwd dropped (%s)", session_id);
     return 0;
 }
 

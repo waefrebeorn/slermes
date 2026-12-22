@@ -1,5 +1,5 @@
 /*
- * redact_browser_input.c — C port of upstream Hermes agent/redact_browser_input.py.
+ * redact_browser_input.c — C port of upstream Slermes agent/redact_browser_input.py.
  *
  * PoP: w13_redactbrow_551284_literal_end @ agent/redact_browser_input.py:_literal_end
  * PoP: w13_redactbrow_551284_skip_comment @ agent/redact_browser_input.py:_skip_comment
@@ -15,7 +15,7 @@
  * the module's fixed regexes byte-for-byte.
  */
 #include "noc_w13_redactbrow_551284.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

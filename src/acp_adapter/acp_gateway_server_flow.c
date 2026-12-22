@@ -29,7 +29,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -235,12 +235,12 @@ static json_t *agsf__tools_changed_notice(agsf_io_t *io,const json_t *argv,const
 /* PoP: agsf__bypass_route @ acp_adapter/gateway_server.py:_bypass_route */
 static json_t *agsf__bypass_route(agsf_io_t *io,const json_t *argv,const json_t *kw){
     (void)argv;(void)kw;
-    json_t*m=agsf_seam(io,"os.environ.get",agsf_A2("key",json_string("HERMES_MODEL"),"default",json_null()));
+    json_t*m=agsf_seam(io,"os.environ.get",agsf_A2("key",json_string("SLERMES_MODEL"),"default",json_null()));
     if(agsf_is_raise(m)) return m;
-    if(!agsf_truth(m)){ m=agsf_seam(io,"os.environ.get",agsf_A2("key",json_string("HERMES_INFERENCE_MODEL"),"default",json_null())); if(agsf_is_raise(m)) return m; }
+    if(!agsf_truth(m)){ m=agsf_seam(io,"os.environ.get",agsf_A2("key",json_string("SLERMES_INFERENCE_MODEL"),"default",json_null())); if(agsf_is_raise(m)) return m; }
     char*model=agsf_strip(agsf_truth(m)?agsf_pystr(m):"");
     if(!model[0]){ free(model); return agsf_mkraise("GatewayClientError","--safe-mode / --ignore-user-config read no profile default model: launch with one, e.g. slermes -m <model> --provider <provider> --safe-mode acp"); }
-    json_t*p=agsf_seam(io,"os.environ.get",agsf_A2("key",json_string("HERMES_INFERENCE_PROVIDER"),"default",json_string("")));
+    json_t*p=agsf_seam(io,"os.environ.get",agsf_A2("key",json_string("SLERMES_INFERENCE_PROVIDER"),"default",json_string("")));
     if(agsf_is_raise(p)){ free(model); return p; }
     char*provider=agsf_strip(agsf_truth(p)?agsf_pystr(p):"");
     if(!provider[0]){ free(model); free(provider); return agsf_mkraise("GatewayClientError","--safe-mode / --ignore-user-config read no profile provider: launch with --provider too, e.g. slermes -m <model> --provider <provider> --safe-mode acp"); }
@@ -354,7 +354,7 @@ static json_t *agsf_unknown_recovery_body(agsf_io_t*io,json_t*st,json_t*sid,json
     if(json_len(lost)==0) json_append(lost,aid?json_copy(aid):json_null());
     json_t*pr=agsf_seam(io,"profile_name_for_home",agsf_A1("home",json_copy(agsf_get(st,"_home"))));
     if(agsf_is_raise(pr)) return pr;
-    int plain=1; agsf_sb cmdb; agsf_sb_init(&cmdb); agsf_sb_add(&cmdb,"hermes");
+    int plain=1; agsf_sb cmdb; agsf_sb_init(&cmdb); agsf_sb_add(&cmdb,"slermes");
     if(!agsf_is_null(pr)){ char*pv=agsf_pystr(pr); if(strcmp(pv,"default")!=0){ plain=0; agsf_sb_addf(&cmdb," -p %s",pv); } free(pv); }
     char*command=agsf_sb_take(&cmdb); (void)plain;
     const char*state=submitted?"your input is accepted and kept":"nothing was submitted";
@@ -535,7 +535,7 @@ static json_t *agsf__project_config(agsf_io_t *io,const json_t *argv,const json_
 }
 
 /* ==================== 20 _answer_permission ==================== */
-static const char *agsf_opt2hermes(const char*oid){
+static const char *agsf_opt2slermes(const char*oid){
     if(!oid) return "deny";
     if(strcmp(oid,"allow_once")==0) return "once";
     if(strcmp(oid,"allow_session")==0) return "session";
@@ -562,7 +562,7 @@ static json_t *agsf__answer_permission(agsf_io_t *io,const json_t *argv,const js
             json_free(opts);
             return agsf_mkraise("KeyError",msg);
         }
-        const char*h=agsf_opt2hermes(oid);
+        const char*h=agsf_opt2slermes(oid);
         if(agsf_in_strs(choices,h)) json_append(opts,json_copy(o));
     }
     json_t*r; json_t*fail=NULL;
@@ -586,7 +586,7 @@ static json_t *agsf__answer_permission(agsf_io_t *io,const json_t *argv,const js
     const char*oid=agsf_getstr(outcome,"option_id","");
     int inopts=0; for(size_t i=0;i<json_len(opts);i++) if(strcmp(agsf_getstr(json_get(opts,i),"option_id",""),oid)==0){ inopts=1; break; }
     if(!inopts) return json_bool(false);
-    json_t*ra=agsf_A5("method",json_string("approval.respond"),"session_id",json_copy(sid),"prompt_id",json_copy(agsf_get(prompt,"prompt_id")),"execution_generation",json_copy(agsf_get(prompt,"execution_generation")),"choice",json_string(agsf_opt2hermes(oid)));
+    json_t*ra=agsf_A5("method",json_string("approval.respond"),"session_id",json_copy(sid),"prompt_id",json_copy(agsf_get(prompt,"prompt_id")),"execution_generation",json_copy(agsf_get(prompt,"execution_generation")),"choice",json_string(agsf_opt2slermes(oid)));
     json_t*fr=agsf_seam(io,"rpc",ra); if(agsf_is_raise(fr)){ fail=fr; goto handled; }
     return json_bool(true);
 handled: {

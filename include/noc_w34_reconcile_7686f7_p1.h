@@ -12,7 +12,7 @@
 #define NOC_W34_RECONCILE_7686F7_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -32,7 +32,7 @@ json_t *w34_reconcile_7686f7_p1_same_home(const char *left, const char *right);
  * "default" itself). */
 json_t *w34_reconcile_7686f7_p1_profile_label(const char *path);
 
-/* The `hermes sessions repair` invocation that targets *home*. */
+/* The `slermes sessions repair` invocation that targets *home*. */
 json_t *w34_reconcile_7686f7_p1_repair_command(const char *home);
 
 /* [label-or-home, restart command] for the gateway that holds *home*. */
@@ -40,7 +40,7 @@ json_t *w34_reconcile_7686f7_p1_owner_remedy(const char *home);
 
 /* Restart command for the gateway holding *home*, from the raw gateway.lock
  * text (null when the lock is absent): a multiplexer launched from another
- * home names that home in `hermes_home`, and its own command is the remedy. */
+ * home names that home in `slermes_home`, and its own command is the remedy. */
 json_t *w34_reconcile_7686f7_p1_owning_gateway_restart(const char *home,
                                                        const char *lock_text);
 

@@ -1,6 +1,6 @@
 
 /*
- * ssh.c - real C11 port of the pure helpers of upstream Hermes tools/environments/ssh.py:
+ * ssh.c - real C11 port of the pure helpers of upstream Slermes tools/environments/ssh.py:
  * the connection-error text, the private-runtime-dir test, the ControlMaster socket
  * naming (SHA-256 of the SendEnv name-set), the port/key flags and the ssh argv.
  * Process spawning and ControlMaster teardown stay in Python.

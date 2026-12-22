@@ -240,7 +240,7 @@ int tools_lazy_deps_u_unsupported_feature_reason(const char *arg) {
     const char *feature = tab ? tab + 1 : "";
     size_t plen = tab ? (size_t)(tab - arg) : strlen(arg);
     if (plen == 5 && strncmp(platform, "win32", 5) == 0 && strcmp(feature, "platform.matrix") == 0) {
-        printf("unsupported on Windows: Matrix E2EE depends on python-olm, which has no Windows wheel and requires make + libolm to build from sdist. Run Hermes under WSL to use Matrix on Windows.\n");
+        printf("unsupported on Windows: Matrix E2EE depends on python-olm, which has no Windows wheel and requires make + libolm to build from sdist. Run Slermes under WSL to use Matrix on Windows.\n");
         return 0;
     }
     printf("\n");

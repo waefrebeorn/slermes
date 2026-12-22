@@ -1,7 +1,7 @@
 #ifndef NOC_W16_PROCESSREG_D10A54_H
 #define NOC_W16_PROCESSREG_D10A54_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -1,5 +1,5 @@
 /*
- * run_idle_gates.c — C port of upstream Hermes gateway/run_idle_gates.py
+ * run_idle_gates.c — C port of upstream Slermes gateway/run_idle_gates.py
  * (gate w8_runidlegat_fc52a8).
  *
  * PoP: runidlegat_gate @ gateway/run_idle_gates.py:_gate
@@ -9,7 +9,7 @@
  * PoP: runidlegat_off_loop_gate @ gateway/run_idle_gates.py:off_loop_gate
  */
 #include "noc_w8_runidlegat_fc52a8.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Every gate fails OPEN: unavailable store, failing read or corrupt row => True. */
 static int gate_core(const json_t *facts) {

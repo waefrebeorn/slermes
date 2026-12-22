@@ -4,7 +4,7 @@
  * Raw Chrome DevTools Protocol (CDP) passthrough tool.
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libwebsocket/websocket.h"
 #include "port_tools_browser_cdp_tool.h"
 #include "browser_tool_cdp.h"
@@ -27,7 +27,7 @@
 char *browser_cdp_tool__run_async(const char *operation)
 {
     if (!operation) return NULL;
-    hermes_log(LOG_DEBUG, "browser_cdp", "Running async operation: %s", operation);
+    slermes_log(LOG_DEBUG, "browser_cdp", "Running async operation: %s", operation);
     /* In C, we execute synchronously */
     char *result = (char *)malloc(256);
     if (result) {
@@ -45,7 +45,7 @@ char *browser_cdp_tool__resolve_cdp_endpoint(void)
     /* Check BROWSER_CDP_URL env var first */
     const char *cdp_url = getenv("BROWSER_CDP_URL");
     if (cdp_url && cdp_url[0]) {
-        hermes_log(LOG_DEBUG, "browser_cdp", "Using BROWSER_CDP_URL: %s", cdp_url);
+        slermes_log(LOG_DEBUG, "browser_cdp", "Using BROWSER_CDP_URL: %s", cdp_url);
         return strdup(cdp_url);
     }
 
@@ -53,7 +53,7 @@ char *browser_cdp_tool__resolve_cdp_endpoint(void)
     const char *home = getenv("HOME");
     if (!home) home = ".";
     char config_path[512];
-    snprintf(config_path, sizeof(config_path), "%s/.hermes/config.yaml", home);
+    snprintf(config_path, sizeof(config_path), "%s/.slermes/config.yaml", home);
 
     FILE *f = fopen(config_path, "r");
     if (f) {
@@ -68,7 +68,7 @@ char *browser_cdp_tool__resolve_cdp_endpoint(void)
                     char *end = val + strlen(val) - 1;
                     while (end > val && (*end == '\n' || *end == '"' || *end == ' ')) *end-- = '\0';
                     fclose(f);
-                    hermes_log(LOG_DEBUG, "browser_cdp", "Found cdp_url in config: %s", val);
+                    slermes_log(LOG_DEBUG, "browser_cdp", "Found cdp_url in config: %s", val);
                     return strdup(val);
                 }
             }
@@ -76,7 +76,7 @@ char *browser_cdp_tool__resolve_cdp_endpoint(void)
         fclose(f);
     }
 
-    hermes_log(LOG_DEBUG, "browser_cdp", "No CDP endpoint configured");
+    slermes_log(LOG_DEBUG, "browser_cdp", "No CDP endpoint configured");
     return strdup("");
 }
 
@@ -89,11 +89,11 @@ char *browser_cdp_tool__cdp_call(const char *ws_url, const char *method,
                                    double timeout)
 {
     if (!ws_url || !ws_url[0]) {
-        hermes_log(LOG_ERROR, "browser_cdp", "CDP call: empty WebSocket URL");
+        slermes_log(LOG_ERROR, "browser_cdp", "CDP call: empty WebSocket URL");
         return NULL;
     }
     if (!method || !method[0]) {
-        hermes_log(LOG_ERROR, "browser_cdp", "CDP call: empty method");
+        slermes_log(LOG_ERROR, "browser_cdp", "CDP call: empty method");
         return NULL;
     }
 
@@ -105,7 +105,7 @@ char *browser_cdp_tool__cdp_call(const char *ws_url, const char *method,
                                      (params && params[0]) ? params : "{}",
                                      target_id, timeout);
     if (!raw) {
-        hermes_log(LOG_ERROR, "browser_cdp", "CDP no response for %s", method);
+        slermes_log(LOG_ERROR, "browser_cdp", "CDP no response for %s", method);
         return NULL;
     }
 
@@ -129,22 +129,22 @@ char *browser_cdp_tool__browser_cdp_via_supervisor(const char *task_id,
 {
     if (!task_id || !task_id[0]) task_id = "default";
     if (!frame_id || !frame_id[0]) {
-        hermes_log(LOG_ERROR, "browser_cdp", "Supervisor CDP: empty frame_id");
+        slermes_log(LOG_ERROR, "browser_cdp", "Supervisor CDP: empty frame_id");
         return NULL;
     }
     if (!method || !method[0]) {
-        hermes_log(LOG_ERROR, "browser_cdp", "Supervisor CDP: empty method");
+        slermes_log(LOG_ERROR, "browser_cdp", "Supervisor CDP: empty method");
         return NULL;
     }
 
-    hermes_log(LOG_INFO, "browser_cdp", "Supervisor CDP: task=%s frame=%s method=%s",
+    slermes_log(LOG_INFO, "browser_cdp", "Supervisor CDP: task=%s frame=%s method=%s",
                task_id, frame_id, method);
 
     /* Real path: resolve the live CDP endpoint (the supervisor's browser) and
      * issue the command over WebSocket, scoped to the given OOPIF frame. */
     char *endpoint = browser_cdp_tool__resolve_cdp_endpoint();
     if (!endpoint || !endpoint[0]) {
-        hermes_log(LOG_ERROR, "browser_cdp",
+        slermes_log(LOG_ERROR, "browser_cdp",
                    "Supervisor CDP: no CDP endpoint available (set BROWSER_CDP_URL or config browser.cdp_url)");
         free(endpoint);
         return NULL;
@@ -186,7 +186,7 @@ char *browser_cdp_tool__browser_cdp_check(void)
     }
 
     if (endpoint) free(endpoint);
-    hermes_log(LOG_DEBUG, "browser_cdp", "CDP availability check completed");
+    slermes_log(LOG_DEBUG, "browser_cdp", "CDP availability check completed");
     return result;
 }
 

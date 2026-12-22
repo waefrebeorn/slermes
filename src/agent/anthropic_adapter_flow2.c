@@ -22,7 +22,7 @@
 #ifndef ANTHROPIC_ADAPTER_FLOW2_H
 #define ANTHROPIC_ADAPTER_FLOW2_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>   /* snprintf */
 #include <stdlib.h>  /* malloc/realloc/free */
@@ -273,12 +273,12 @@ static json_t *aa2_attribution_headers(aa2_ctx *ctx) {
     snprintf(bvcopy, sizeof(bvcopy), "%s", bv ? bv : "");
     if (vi) json_free(vi);
     json_t *out = json_object();
-    json_set(out, "HTTP-Referer", json_string("https://hermes-agent.nousresearch.com"));
-    json_set(out, "X-Title", json_string("Hermes Agent"));
+    json_set(out, "HTTP-Referer", json_string("https://slermes-agent.nousresearch.com"));
+    json_set(out, "X-Title", json_string("Slermes Agent"));
     size_t n = strlen(bvcopy);
     char *ua = (char *)malloc(n + 16);
     if(!ua) return NULL;
-    snprintf(ua, n + 16, "HermesAgent/%s", bvcopy);
+    snprintf(ua, n + 16, "SlermesAgent/%s", bvcopy);
     json_set(out, "User-Agent", json_string(ua));
     free(ua);
     return out;

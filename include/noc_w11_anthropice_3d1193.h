@@ -1,6 +1,6 @@
 #ifndef NOC_W11_ANTHROPICE_3D1193_H
 #define NOC_W11_ANTHROPICE_3D1193_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of agent/anthropic_endpoints.py (gate w11_anthropice_3d1193).
  * Every exported symbol is prefixed with the gate name to avoid collisions. */

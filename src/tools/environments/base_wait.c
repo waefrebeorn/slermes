@@ -1,9 +1,9 @@
 /*
- * base_wait.c — real C port of upstream Hermes tools/environments/base_wait.py constant tables.
+ * base_wait.c — real C port of upstream Slermes tools/environments/base_wait.py constant tables.
  * PoP: cn_19ed142069_constants @ tools/environments/base_wait.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_19ed142069.h"
 
 json_t *cn_19ed142069_constants(void) {

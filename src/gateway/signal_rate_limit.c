@@ -4,9 +4,9 @@
  * Real C implementations for Signal rate limiting.
  */
 
-#include "hermes_logger.h"
-#include "hermes_gateway_signal.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_gateway_signal.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,7 +20,7 @@ static const int MAX_MESSAGES_PER_MINUTE = 30;
 /* Port of Python: reset_scheduler */
 void reset_scheduler(void)
 {
-    hermes_log(LOG_INFO, "port", "reset_scheduler: resetting rate limiter");
+    slermes_log(LOG_INFO, "port", "reset_scheduler: resetting rate limiter");
     last_reset = time(NULL);
     message_count = 0;
 }
@@ -32,7 +32,7 @@ char *get_scheduler(void)
     snprintf(buf, sizeof(buf),
              "{\"last_reset\": %ld, \"count\": %d, \"limit\": %d}",
              (long)last_reset, message_count, MAX_MESSAGES_PER_MINUTE);
-    hermes_log(LOG_DEBUG, "port", "get_scheduler: %s", buf);
+    slermes_log(LOG_DEBUG, "port", "get_scheduler: %s", buf);
     return buf;
 }
 
@@ -40,10 +40,10 @@ char *get_scheduler(void)
 void _reset_scheduler(void *ctx)
 {
     if (!ctx) {
-        hermes_log(LOG_WARNING, "port", "_reset_scheduler: null context");
+        slermes_log(LOG_WARNING, "port", "_reset_scheduler: null context");
         return;
     }
-    hermes_log(LOG_INFO, "port", "_reset_scheduler: resetting with context");
+    slermes_log(LOG_INFO, "port", "_reset_scheduler: resetting with context");
     reset_scheduler();
     /* Update context if it has rate limit fields */
     int *count = (int *)ctx;

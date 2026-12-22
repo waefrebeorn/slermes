@@ -1,5 +1,5 @@
 /*
- * noc_w20_codeexecut_b10023.h -- public C API for the port of upstream Hermes
+ * noc_w20_codeexecut_b10023.h -- public C API for the port of upstream Slermes
  *   tools/code_execution_lifecycle.py (gate w20_codeexecut_b10023).
  *
  * The ported part is the whole static judgement of the module: the AST-free

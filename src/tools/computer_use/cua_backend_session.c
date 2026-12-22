@@ -1,5 +1,5 @@
 /*
- * cua_backend_session.c - C11 port of upstream Hermes tools/computer_use/cua_backend_session.py
+ * cua_backend_session.c - C11 port of upstream Slermes tools/computer_use/cua_backend_session.py
  * (gate w23_cuabackend_f09034).  The module's transport (asyncio bridge, stdio MCP
  * client, CLI subprocess) is a process seam; its fail-closed envelopes, error
  * classifiers and capability lookups are ported here and differentially verified.
@@ -39,7 +39,7 @@ void tools_computer_use_cua_backend_session_port_pending(void) { (void)0; }
 /* Fail-closed messages for calls whose effect on the remote screen is unknown:
  * the action may have landed, so it is never replayed. */
 #define CU_MSG_TRANSPORT \
-    "cua-driver transport failed during %s; the action outcome is unknown, so Hermes " \
+    "cua-driver transport failed during %s; the action outcome is unknown, so Slermes " \
     "did not replay it. Take fresh state before deciding whether to act again."
 
 #define CU_MSG_TIMEOUT \

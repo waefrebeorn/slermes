@@ -7,7 +7,7 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: w9_clisnapshot_337c7c_rejoin_history @ hermes_cli/cli_snapshot.py:_rejoin_cli
+/* PoP: w9_clisnapshot_337c7c_rejoin_history @ slermes_cli/cli_snapshot.py:_rejoin_cli
  * The conversation-history rebuild from a restored snapshot: drop archived
  * messages and strip each message's row_id key, preserving the rest. */
 struct json_t *w9_clisnapshot_337c7c_rejoin_history(const struct json_t *messages);

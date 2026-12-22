@@ -20,9 +20,9 @@
  * parity + future gateway hardening.
  */
 
-#include "hermes_json.h"
-#include "slermes_home.h"       /* slermes_home() — the HERMES_HOME path */
-#include "hermes_logger.h"      /* hermes_log / LOG_DEBUG */
+#include "slermes_json.h"
+#include "slermes_home.h"       /* slermes_home() — the SLERMES_HOME path */
+#include "slermes_logger.h"      /* slermes_log / LOG_DEBUG */
 #include <stdbool.h>
 #include <stdarg.h>
 #include <stdlib.h>
@@ -75,8 +75,8 @@ static double cfn_now(void) {
 
 /* ── _discovery_cache_path ──────────────────────────────────────────── */
 /* PoP: resolved @ tools/registry.py:_discovery_cache_path */
-/* Returns "<hermes_home>/cache/tool_discovery_cache.json" (malloc'd), or NULL
- * if the hermes home cannot be resolved (mirrors the except→None path). */
+/* Returns "<slermes_home>/cache/tool_discovery_cache.json" (malloc'd), or NULL
+ * if the slermes home cannot be resolved (mirrors the except→None path). */
 char *discovery_cache_path(void) {
     const char *home = slermes_home();
     if (!home || !home[0]) return NULL;
@@ -166,9 +166,9 @@ char *check_fn_cache_scope(void) {
     /* Python: browser-control request identity (session id + principal +
      * transport family) → BYPASS both cache layers. The C core reads the
      * same session env vars directly from the process environment. */
-    const char *sid = getenv("HERMES_SESSION_ID");
-    const char *principal = getenv("HERMES_BROWSER_CONTROL_PRINCIPAL");
-    const char *transport = getenv("HERMES_BROWSER_CONTROL_TRANSPORT_FAMILY");
+    const char *sid = getenv("SLERMES_SESSION_ID");
+    const char *principal = getenv("SLERMES_BROWSER_CONTROL_PRINCIPAL");
+    const char *transport = getenv("SLERMES_BROWSER_CONTROL_TRANSPORT_FAMILY");
     bool all_bound = true;
     const char *trio[3] = { sid, principal, transport };
     for (int i = 0; i < 3; i++) {
@@ -184,9 +184,9 @@ char *check_fn_cache_scope(void) {
     extern bool secret_scope_is_multiplex_active(void);
     if (!secret_scope_is_multiplex_active()) return NULL;
 
-    /* A multiplex gateway installs a Hermes-home override for every profile
+    /* A multiplex gateway installs a Slermes-home override for every profile
      * turn; the canonical profile key is the resolved override path. */
-    const char *override = getenv("HERMES_HOME");
+    const char *override = getenv("SLERMES_HOME");
     if (!override || !*override) return strdup(CHECK_FN_CACHE_BYPASS);
     char expanded[4096];
     if (override[0] == '~' && (override[1] == '/' || override[1] == '\0')) {
@@ -304,14 +304,14 @@ bool run_check_fn_uncached(bool (*fn)(void), bool unresolved_scope) {
      * returning false with the probe absent (fn == NULL) playing the
      * raised-exception role. */
     if (!fn) {
-        hermes_log(LOG_WARNING, "registry",
+        slermes_log(LOG_WARNING, "registry",
                    "check_fn %s raised%s; dependent tools will be unavailable this turn",
                    "?", unresolved_scope ? " while profile cache scope was unresolved" : "");
         return false;
     }
     bool value = fn();
     if (!value) {
-        hermes_log(LOG_WARNING, "registry",
+        slermes_log(LOG_WARNING, "registry",
                    "check_fn %s failed%s; dependent tools will be unavailable this turn",
                    "?", unresolved_scope ? " while profile cache scope was unresolved" : "");
     }

@@ -1,9 +1,9 @@
 /*
- * agent_init_params.c — real C port of upstream Hermes agent/agent_init_params.py constant tables.
+ * agent_init_params.c — real C port of upstream Slermes agent/agent_init_params.py constant tables.
  * PoP: cn_eb2be70575_constants @ agent/agent_init_params.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_eb2be70575.h"
 
 json_t *cn_eb2be70575_constants(void) {

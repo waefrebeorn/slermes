@@ -35,7 +35,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -265,7 +265,7 @@ static json_t *fa15__tenant_get_raw(fa15_ctx_t *ctx, const json_t *args) {
 
 /* PoP: fa15__write_update_prompt_response @ plugins/platforms/feishu/adapter.py:FeishuAdapter._write_update_prompt_response */
 static json_t *fa15__write_update_prompt_response(fa15_ctx_t *ctx, const json_t *args) {
-    json_t *home = fa15_call(ctx, "get_hermes_home", fa15_args());
+    json_t *home = fa15_call(ctx, "get_slermes_home", fa15_args());
     if (fa15_is_raise(home)) return home;
     json_t *a = fa15_args(); fa15_set_copy(a, "base", home); fa15_set_s(a, "part", ".update_response");
     json_t *rp = fa15_call(ctx, "path_join", a);

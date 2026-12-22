@@ -1,5 +1,5 @@
 /*
- * runtime_contract.c — C port of upstream Hermes gateway/runtime_contract.py.
+ * runtime_contract.c — C port of upstream Slermes gateway/runtime_contract.py.
  * PoP: rtcontract_next_start_action @ gateway/runtime_contract.py:next_start_action
  *
  * Faithful decision order: update_paused wins first, then the explicit state

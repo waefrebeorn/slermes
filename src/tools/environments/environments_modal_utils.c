@@ -4,8 +4,8 @@
  * Modal execution environment utilities — prepare/execute/result helpers.
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,8 +23,8 @@ char* cli_tools_environments_modal_utils_wrap_modal_stdin_heredoc(const char *co
     size_t total = cmd_len + data_len + 64;
     char *wrapped = (char*)malloc(total);
     if (!wrapped) return NULL;
-    snprintf(wrapped, total, "%s <<'__HERMES_EOF__'\n%s\n__HERMES_EOF__", command, stdin_data);
-    hermes_log(LOG_DEBUG, "modal_utils", "wrap_modal_stdin_heredoc: wrapped command with heredoc");
+    snprintf(wrapped, total, "%s <<'__SLERMES_EOF__'\n%s\n__SLERMES_EOF__", command, stdin_data);
+    slermes_log(LOG_DEBUG, "modal_utils", "wrap_modal_stdin_heredoc: wrapped command with heredoc");
     return wrapped;
 }
 
@@ -46,7 +46,7 @@ char* cli_tools_environments_modal_utils_wrap_modal_sudo_pipe(const char *comman
     } else {
         snprintf(wrapped, total, "sudo %s", command);
     }
-    hermes_log(LOG_DEBUG, "modal_utils", "wrap_modal_sudo_pipe: wrapped with sudo");
+    slermes_log(LOG_DEBUG, "modal_utils", "wrap_modal_sudo_pipe: wrapped with sudo");
     return wrapped;
 }
 
@@ -66,7 +66,7 @@ json_node_t* cli_tools_environments_modal_utils_execute(const char *sandbox_id, 
         }
         return err;
     }
-    hermes_log(LOG_INFO, "modal_utils", "execute: sandbox=%s timeout=%d cmd=%.60s",
+    slermes_log(LOG_INFO, "modal_utils", "execute: sandbox=%s timeout=%d cmd=%.60s",
                sandbox_id, timeout, command);
     json_node_t *result = json_new_object();
     if (result) {
@@ -91,7 +91,7 @@ json_node_t* cli_tools_environments_modal_utils__prepare_modal_exec(const char *
     if (stdin_data && stdin_data[0]) {
         json_object_set(prepared, "stdinData", json_new_string(stdin_data));
     }
-    hermes_log(LOG_DEBUG, "modal_utils", "_prepare_modal_exec: cmd=%.60s",
+    slermes_log(LOG_DEBUG, "modal_utils", "_prepare_modal_exec: cmd=%.60s",
                command ? command : "");
     return prepared;
 }
@@ -105,7 +105,7 @@ json_node_t* cli_tools_environments_modal_utils__result(const char *output, int 
     if (!result) return NULL;
     json_object_set(result, "output", json_new_string(output ? output : ""));
     json_object_set(result, "returncode", json_new_number(returncode));
-    hermes_log(LOG_DEBUG, "modal_utils", "_result: rc=%d output_len=%d",
+    slermes_log(LOG_DEBUG, "modal_utils", "_result: rc=%d output_len=%d",
                returncode, output ? (int)strlen(output) : 0);
     return result;
 }
@@ -120,7 +120,7 @@ json_node_t* cli_tools_environments_modal_utils__error_result(const char *error)
     json_object_set(result, "output", json_new_string(""));
     json_object_set(result, "returncode", json_new_number(1));
     json_object_set(result, "error", json_new_string(error ? error : "Unknown error"));
-    hermes_log(LOG_WARNING, "modal_utils", "_error_result: %s", error ? error : "Unknown");
+    slermes_log(LOG_WARNING, "modal_utils", "_error_result: %s", error ? error : "Unknown");
     return result;
 }
 
@@ -136,7 +136,7 @@ json_node_t* cli_tools_environments_modal_utils__timeout_result_for_modal(int ti
     json_object_set(result, "output", json_new_string(msg));
     json_object_set(result, "returncode", json_new_number(124));
     json_object_set(result, "timed_out", json_new_bool(1));
-    hermes_log(LOG_WARNING, "modal_utils", "_timeout_result_for_modal: timeout=%d", timeout);
+    slermes_log(LOG_WARNING, "modal_utils", "_timeout_result_for_modal: timeout=%d", timeout);
     return result;
 }
 
@@ -148,7 +148,7 @@ json_node_t* cli_tools_environments_modal_utils__start_modal_exec(const char *sa
     if (!sandbox_id || !prepared) {
         return cli_tools_environments_modal_utils__error_result("NULL sandbox_id or prepared");
     }
-    hermes_log(LOG_WARNING, "modal_utils",
+    slermes_log(LOG_WARNING, "modal_utils",
                "_start_modal_exec: abstract base — concrete transport implemented by "
                "managed_modal (cli_tools_environments_managed_modal__start_modal_exec)");
     json_node_t *err = json_new_object();
@@ -168,7 +168,7 @@ json_node_t* cli_tools_environments_modal_utils__poll_modal_exec(const char *san
     if (!sandbox_id || !exec_id) {
         return cli_tools_environments_modal_utils__error_result("NULL sandbox_id or exec_id");
     }
-    hermes_log(LOG_DEBUG, "modal_utils", "_poll_modal_exec: sandbox=%s exec=%s", sandbox_id, exec_id);
+    slermes_log(LOG_DEBUG, "modal_utils", "_poll_modal_exec: sandbox=%s exec=%s", sandbox_id, exec_id);
     return NULL; /* Still running */
 }
 
@@ -178,5 +178,5 @@ void cli_tools_environments_modal_utils__cancel_modal_exec(const char *sandbox_i
      * Cancel a running Modal exec.
      */
     if (!sandbox_id || !exec_id) return;
-    hermes_log(LOG_INFO, "modal_utils", "_cancel_modal_exec: sandbox=%s exec=%s", sandbox_id, exec_id);
+    slermes_log(LOG_INFO, "modal_utils", "_cancel_modal_exec: sandbox=%s exec=%s", sandbox_id, exec_id);
 }

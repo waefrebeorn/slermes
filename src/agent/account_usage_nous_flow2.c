@@ -63,7 +63,7 @@
  * None-valued keys are dropped on BOTH sides):
  *   usage_window_rows          _usage_window_rows(gauges,paused_reason=,keep_going_on_credits=,cta=)
  *   nous_snapshot              _nous_snapshot(windows,details,tail,source=,plan=,usage_window=)
- *   nous_portal_topup_url      hermes_cli.nous_account.nous_portal_topup_url(account_info)
+ *   nous_portal_topup_url      slermes_cli.nous_account.nous_portal_topup_url(account_info)
  *   format_renews              agent.billing_usage.format_renews(value)
  *   render_account_usage_lines agent.account_usage.render_account_usage_lines(snapshot,markdown=)
  *   fetch_portal_account       _fetch_portal_account(timeout,stored_token_only=)
@@ -117,7 +117,7 @@
  *     (FrozenInstanceError, an AttributeError subclass) for field AND non-field.
  * =========================================================================== */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -613,7 +613,7 @@ static json_t *aun2_fmt_usd_core(const json_t *d)
 
 /* ---- live message constants (byte-exact, hex-escaped non-ASCII) ---- */
 #define AUN2_DEPLETED "Status: access depleted \xe2\x80\x94 top up to restore"
-#define AUN2_DEV_TAIL "(dev fixture \xe2\x80\x94 HERMES_DEV_CREDITS_FIXTURE)"
+#define AUN2_DEV_TAIL "(dev fixture \xe2\x80\x94 SLERMES_DEV_CREDITS_FIXTURE)"
 #define AUN2_LOG_TOPUP "credits \xe2\x96\xb8 /billing topup portal fetch failed (fail-open)"
 #define AUN2_TOPUP_VIA "Top up via /billing topup"
 #define AUN2_OR_RUN "(or run /billing topup)"
@@ -647,7 +647,7 @@ static double aun2_clamp_pct(double p)
     return p;
 }
 
-/* classify_billing_lookup_failure (hermes_cli/nous_billing.py:105): classify by TYPE and status, walking the __cause__
+/* classify_billing_lookup_failure (slermes_cli/nous_billing.py:105): classify by TYPE and status, walking the __cause__
  * chain, never by message text. Order matters -- AuthError first (its retryable flag decides), then BillingAuthError
  * (recurse into an AuthError cause, else rejected), then HTTPError 401/403 (rejected), then BillingError/HTTPError
  * (retryable), and RETRYABLE as the terminal answer. */

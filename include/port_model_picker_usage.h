@@ -1,10 +1,10 @@
 #ifndef PORT_MODEL_PICKER_USAGE_H
 #define PORT_MODEL_PICKER_USAGE_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 #include <stddef.h>
 
-/* hermes_cli/model_picker_usage.py — the reusable plan-usage chrome helpers
+/* slermes_cli/model_picker_usage.py — the reusable plan-usage chrome helpers
  * shared by the CLI radiolist and the gateway ``model.options`` inventory.
  * String outputs go into a caller-supplied buffer (128 bytes is ample). */
 

@@ -1,7 +1,7 @@
 #ifndef NOC_W17_MODELMETAD_923E37_H
 #define NOC_W17_MODELMETAD_923E37_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Replays agent/model_metadata_llamacpp.py context-window probes against a
  * scripted HTTP client. ``responses`` is a JSON array of response specs,

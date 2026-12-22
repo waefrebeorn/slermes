@@ -1,6 +1,6 @@
 /*
  * noc_w32_tools_f39c80_p1.h — C surface for upstream
- * hermes_cli/web_routers/tools.py (gate w32_tools_f39c80_p1).
+ * slermes_cli/web_routers/tools.py (gate w32_tools_f39c80_p1).
  *
  * The terminal-backend decision half of the tools dashboard router, plus the
  * toolset model-catalog surface: the config-or-env read that every probe is
@@ -14,7 +14,7 @@
  * SEAMS (never modelled here): env reads (get_env_value), config.yaml
  * load/save, the profile scope + config-write scope, find_docker()/run_capture
  * subprocess IO, the agent terminal registry probe, the plugin backend rows,
- * hermes_cli.tools_config's provider catalogs and readiness/entitlement
+ * slermes_cli.tools_config's provider catalogs and readiness/entitlement
  * readers, and IMAGEGEN_BACKENDS / _plugin_*_catalog.  The oracle patches
  * those and compares what the values decide once they have answered.
  */
@@ -22,7 +22,7 @@
 #define NOC_W32_TOOLS_F39C80_P1_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

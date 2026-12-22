@@ -13,7 +13,7 @@
  * a scripted handle, exactly like the reference gate injects a scripted
  * service.  The never-raise, always-default contract is the ported behaviour.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_contextcom_7fc1af.h"
 
 #include <math.h>

@@ -1,5 +1,5 @@
 /* noc_w11_projecttre_cfc189.h — public C API for faithful port of upstream
- * Hermes tui_gateway/project_tree.py (pure path/lane/tree helpers).
+ * Slermes tui_gateway/project_tree.py (pure path/lane/tree helpers).
  *
  * PoP: w11_projecttre_cfc189_path_key @ tui_gateway/project_tree.py:_path_key
  * PoP: w11_projecttre_cfc189_build_helpers @ tui_gateway/project_tree.py:base_name
@@ -8,7 +8,7 @@
 #ifndef NOC_W11_PROJECTTRE_CFC189_H
 #define NOC_W11_PROJECTTRE_CFC189_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 json_t *w11_projecttre_cfc189_constants(void);
 json_t *w11_projecttre_cfc189_segments(const char *path);

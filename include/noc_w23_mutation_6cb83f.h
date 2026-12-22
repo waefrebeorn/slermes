@@ -13,7 +13,7 @@
 #ifndef NOC_W23_MUTATION_6CB83F_H
 #define NOC_W23_MUTATION_6CB83F_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

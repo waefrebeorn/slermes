@@ -7,7 +7,7 @@
  */
 
 #include "gateway/platforms/api_server_adapter.h"
-#include "hermes_gateway_webhook.h"
+#include "slermes_gateway_webhook.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,7 +20,7 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <fcntl.h>
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* ── Global constants ─────────────────────────────────────────────── */
 
@@ -41,7 +41,7 @@ response_store_t *response_store_new(int max_size, const char *db_path) {
     if (db_path && *db_path) {
         store->db_path = strdup(db_path);
     } else {
-        const char *home = getenv("HERMES_HOME");
+        const char *home = getenv("SLERMES_HOME");
         if (home) {
             size_t len = strlen(home) + strlen("/response_store.db") + 1;
             store->db_path = malloc(len);
@@ -365,7 +365,7 @@ api_server_adapter_t *api_server_adapter_create(const gw_platform_config_t *conf
             while (*token == ' ') token++;
             char *end = token + strlen(token) - 1;
             while (end > token && *end == ' ') *end-- = '\0';
-            if (*token) hermes_strlcpy(adapter->cors_origins[adapter->cors_count++], token, 255);
+            if (*token) slermes_strlcpy(adapter->cors_origins[adapter->cors_count++], token, 255);
             token = strtok(NULL, ",");
         }
         free(copy);
@@ -376,7 +376,7 @@ api_server_adapter_t *api_server_adapter_create(const gw_platform_config_t *conf
     if (model && *model) {
         strncpy(adapter->model_name, model, sizeof(adapter->model_name) - 1);
     } else {
-        const char *profile = getenv("HERMES_PROFILE");
+        const char *profile = getenv("SLERMES_PROFILE");
         if (profile && *profile && strcmp(profile, "default") != 0 && strcmp(profile, "custom") != 0) {
             strncpy(adapter->model_name, profile, sizeof(adapter->model_name) - 1);
         } else {
@@ -523,7 +523,7 @@ char *api_server_parse_session_key_header(api_server_adapter_t *adapter, const c
 
     if (!adapter->api_key[0]) {
         if (error_out) *error_out = strdup(
-            "{\"error\":{\"message\":\"X-Hermes-Session-Key requires API key authentication. "
+            "{\"error\":{\"message\":\"X-Slermes-Session-Key requires API key authentication. "
             "Configure API_SERVER_KEY to enable this feature.\",\"type\":\"invalid_request_error\"}}");
         return NULL;
     }

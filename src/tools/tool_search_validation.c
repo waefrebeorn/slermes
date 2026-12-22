@@ -1,5 +1,5 @@
 /*
- * tool_search_validation.c - C home for upstream Hermes tools/tool_search_validation.py.
+ * tool_search_validation.c - C home for upstream Slermes tools/tool_search_validation.py.
  *
  * PoP: w16_toolsearch_240700_schema_for_local_validation @ tools/tool_search_validation.py:_schema_for_local_validation
  * PoP: w16_toolsearch_240700_schema_has_external_ref @ tools/tool_search_validation.py:_schema_has_external_ref

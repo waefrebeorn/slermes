@@ -6,15 +6,15 @@
  *
  * MIT License — WuBu Slermes Project
  */
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_hooks.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_hooks.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
-/* C equivalent of hermes_cli.plugins.plugin_resolve_pre_tool_block. */
+/* C equivalent of slermes_cli.plugins.plugin_resolve_pre_tool_block. */
 extern bool plugin_resolve_pre_tool_block(const char *block_msg);
 
 /*
@@ -25,7 +25,7 @@ extern bool plugin_resolve_pre_tool_block(const char *block_msg);
  *   — ported below as tool_executor_run_agent_middleware(): runs the
  *   pre_tool_call hook + plugin pre-tool-block check, dispatches execute()
  *   exactly once, and emits the post_tool_call hook. The relay request
- *   middleware (hermes_cli.middleware.apply_tool_request_middleware) has no
+ *   middleware (slermes_cli.middleware.apply_tool_request_middleware) has no
  *   C equivalent because the C tool path performs relay rewriting inline.
  */
 
@@ -238,7 +238,7 @@ json_t *tool_executor_get_scoped_names(
 #include <ctype.h>
 #include <stdbool.h>
 #include <time.h>
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 
 
 /* Port of Python: _budget_for_agent */
@@ -274,13 +274,13 @@ budget_config_t budget_for_agent(int context_length) {
 #define MAX_TOOL_WORKERS 8
 
 /* PoP: timeout @ agent/tool_executor.py:_resolve_concurrent_tool_timeout */
-/* Resolve the concurrent-tool timeout from HERMES_CONCURRENT_TOOL_TIMEOUT_S.
+/* Resolve the concurrent-tool timeout from SLERMES_CONCURRENT_TOOL_TIMEOUT_S.
  * Writes the timeout (seconds) to *out and returns 1 when a finite timeout
  * applies, or returns 0 (no timeout / disabled) when the env var is <= 0.
  * An unparseable value logs a warning and falls back to the default. */
 int agent_tool_executor__resolve_concurrent_tool_timeout(double *out)
 {
-    const char *raw = getenv("HERMES_CONCURRENT_TOOL_TIMEOUT_S");
+    const char *raw = getenv("SLERMES_CONCURRENT_TOOL_TIMEOUT_S");
     /* strip() semantics: treat leading/trailing whitespace as empty */
     char trimmed[64] = {0};
     if (raw) {
@@ -299,8 +299,8 @@ int agent_tool_executor__resolve_concurrent_tool_timeout(double *out)
     char *end = NULL;
     double value = strtod(trimmed, &end);
     if (end == trimmed || (end && *end != '\0')) {
-        hermes_log(LOG_WARNING, "tool_executor",
-                   "invalid HERMES_CONCURRENT_TOOL_TIMEOUT_S=%s; using %.0fs",
+        slermes_log(LOG_WARNING, "tool_executor",
+                   "invalid SLERMES_CONCURRENT_TOOL_TIMEOUT_S=%s; using %.0fs",
                    trimmed, (double)DEFAULT_CONCURRENT_TOOL_TIMEOUT_S);
         if (out) *out = DEFAULT_CONCURRENT_TOOL_TIMEOUT_S;
         return 1;
@@ -335,7 +335,7 @@ void agent_tool_executor__flush_session_db_after_tool_progress(
     if (!flush_cb) return;
     int rc = flush_cb(agent, messages);
     if (rc != 0) {
-        hermes_log(LOG_WARNING, "tool_executor",
+        slermes_log(LOG_WARNING, "tool_executor",
                    "Incremental tool-call persistence failed after %s (rc=%d)",
                    stage ? stage : "?", rc);
     }
@@ -373,7 +373,7 @@ int cli_agent_tool_executor__apply_tool_request_middleware_for_agent(
         *trace_count = 0;
     }
 
-    hermes_log(LOG_DEBUG, "tool_executor",
+    slermes_log(LOG_DEBUG, "tool_executor",
         "apply_middleware: function=%s task_id=%s tool_call_id=%s",
         function_name,
         effective_task_id ? effective_task_id : "(none)",
@@ -396,7 +396,7 @@ int cli_agent_tool_executor__run_agent_tool_execution_middleware(
 
     /* In a full implementation, this would wrap the execute call
      * with middleware. For now, pass through. */
-    hermes_log(LOG_DEBUG, "tool_executor",
+    slermes_log(LOG_DEBUG, "tool_executor",
         "execution_middleware: function=%s task_id=%s",
         function_name,
         effective_task_id ? effective_task_id : "(none)");
@@ -455,7 +455,7 @@ int agent_tool_executor_execute_tool_calls_segmented(const char *arg) {
 }
 
 /* PoP: _pairing_tool_call_id @ agent/tool_executor.py:_pairing_tool_call_id */
-char *hermes_agent_tool_executor_pairing_tool_call_id(json_t *tool_call) {
+char *slermes_agent_tool_executor_pairing_tool_call_id(json_t *tool_call) {
     /* Python: return coalesce_tool_call_id(tool_call) */
     extern const char *msg_sanitize_coalesce_tool_call_id(const json_t *);
     const char *cid = msg_sanitize_coalesce_tool_call_id(tool_call);

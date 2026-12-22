@@ -1,6 +1,6 @@
 /*
  * agent_init_fallback.c - faithful C11 port of pure helpers from upstream
- * Hermes agent/agent_init_fallback.py (gate w11_agentinit_f7c2eb).
+ * Slermes agent/agent_init_fallback.py (gate w11_agentinit_f7c2eb).
  *
  * PoP: w11_agentinit_f7c2eb_fallback_entries @ agent/agent_init_fallback.py:_fallback_entries
  * PoP: w11_agentinit_f7c2eb_labels @ agent/agent_init_fallback.py:_init_fallback_chain

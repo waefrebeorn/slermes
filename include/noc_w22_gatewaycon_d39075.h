@@ -1,13 +1,13 @@
 #ifndef NOC_W22_GATEWAYCON_D39075_H
 #define NOC_W22_GATEWAYCON_D39075_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/gateway_connections_watch.py (gate w22_gatewaycon_d39075).
+/* Port of slermes_cli/gateway_connections_watch.py (gate w22_gatewaycon_d39075).
  *
  * The module polls gateway-connections.json for edits made by another writer
  * (native Desktop). Everything it *decides* is pure and ported here; the
@@ -26,19 +26,19 @@ extern "C" {
  * A registry is {"revision": <int>, "connections": [{"id": ..., ...}]}.
  */
 
-/* PoP: w22_gatewaycon_d39075_poll_interval @ hermes_cli/gateway_connections_watch.py:POLL_INTERVAL_S */
+/* PoP: w22_gatewaycon_d39075_poll_interval @ slermes_cli/gateway_connections_watch.py:POLL_INTERVAL_S */
 double w22_gatewaycon_d39075_poll_interval(void);
 
-/* PoP: w22_gatewaycon_d39075_dial_fields @ hermes_cli/gateway_connections_watch.py:_DIAL_FIELDS
+/* PoP: w22_gatewaycon_d39075_dial_fields @ slermes_cli/gateway_connections_watch.py:_DIAL_FIELDS
  * The fields that decide where and how an entry dials, in source order. */
 json_t *w22_gatewaycon_d39075_dial_fields(void);
 
-/* PoP: w22_gatewaycon_d39075_fingerprints @ hermes_cli/gateway_connections_watch.py:fingerprints
+/* PoP: w22_gatewaycon_d39075_fingerprints @ slermes_cli/gateway_connections_watch.py:fingerprints
  * {"id": "<json dump of the dial fields>"} in registry order.
  * -> {"ok": true, "value": {...}} or {"ok": false, "error": "KeyError"|"TypeError"}. */
 json_t *w22_gatewaycon_d39075_fingerprints(const json_t *registry);
 
-/* PoP: w22_gatewaycon_d39075_check @ hermes_cli/gateway_connections_watch.py:StoreWatch.check
+/* PoP: w22_gatewaycon_d39075_check @ slermes_cli/gateway_connections_watch.py:StoreWatch.check
  * One poll: prev_registry/prev_stamp are what the watch held, new_stamp the
  * fresh _stamp() and new_registry the fresh read.
  * -> {"changed": [...], "removed": [...]} in the previous registry's order,
@@ -46,7 +46,7 @@ json_t *w22_gatewaycon_d39075_fingerprints(const json_t *registry);
 json_t *w22_gatewaycon_d39075_check(const json_t *prev_registry, const json_t *prev_stamp,
                                     const json_t *new_stamp, const json_t *new_registry);
 
-/* PoP: w22_gatewaycon_d39075_teardown_plan @ hermes_cli/gateway_connections_watch.py:_teardown
+/* PoP: w22_gatewaycon_d39075_teardown_plan @ slermes_cli/gateway_connections_watch.py:_teardown
  * [["close_gateway_sockets", id], ["forget", id], ["disconnect", id],
  *  ["cancel_sign_in", id]] in call order. */
 json_t *w22_gatewaycon_d39075_teardown_plan(const json_t *changed, const json_t *removed);

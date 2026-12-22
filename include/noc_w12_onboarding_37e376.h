@@ -1,8 +1,8 @@
-/* noc_w12_onboarding_37e376.h — public C API port of hermes_cli/onboarding_run.py */
+/* noc_w12_onboarding_37e376.h — public C API port of slermes_cli/onboarding_run.py */
 #ifndef NOC_W12_ONBOARDING_37E376_H
 #define NOC_W12_ONBOARDING_37E376_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

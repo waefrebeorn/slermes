@@ -1,9 +1,9 @@
 #ifndef NOC_W10_BACKUPSQLI_6AD966_H
 #define NOC_W10_BACKUPSQLI_6AD966_H
 
-/* PoP: w10_backupsqli_6ad966_uses_wal @ hermes_cli/backup_sqlite.py:_uses_wal
- * PoP: w10_backupsqli_6ad966_pages_per_second @ hermes_cli/backup_sqlite.py:_CopyRate.pages_per_second
- * PoP: w10_backupsqli_6ad966_rollback_hold @ hermes_cli/backup_sqlite.py:_stepped_rollback_journal_copy */
+/* PoP: w10_backupsqli_6ad966_uses_wal @ slermes_cli/backup_sqlite.py:_uses_wal
+ * PoP: w10_backupsqli_6ad966_pages_per_second @ slermes_cli/backup_sqlite.py:_CopyRate.pages_per_second
+ * PoP: w10_backupsqli_6ad966_rollback_hold @ slermes_cli/backup_sqlite.py:_stepped_rollback_journal_copy */
 struct json_t;
 
 #ifdef __cplusplus

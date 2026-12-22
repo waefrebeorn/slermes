@@ -1,5 +1,5 @@
 /*
- * neutts_synth.c — real C11 port of upstream Hermes tools/neutts_synth.py.
+ * neutts_synth.c — real C11 port of upstream Slermes tools/neutts_synth.py.
  *
  * PoP: neuttsynth_pcm @ tools/neutts_synth.py:_write_wav
  * PoP: neuttsynth_wav @ tools/neutts_synth.py:_write_wav

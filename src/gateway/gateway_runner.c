@@ -8,9 +8,9 @@
  * Every method becomes a C function taking GatewayRunner *self.
  */
 #define _GNU_SOURCE
-#include "hermes_gateway_runner.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_gateway_runner.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "cron_scheduler_runtime.h"
 #include "platforms/base.h"
 #include "async_delegation.h"
@@ -312,7 +312,7 @@ bool gateway_runner_should_exit_with_failure(const GatewayRunner *self)
 /* PoP: gateway_runner_exit_reason @ gateway/run.py:exit_reason */
 const char *gateway_runner_exit_reason(const GatewayRunner *self)
     { return self ? self->exit_reason : NULL; }
-/* PoP: gateway_runner_exit_code @ hermes_cli/plugin_validate.py:exit_code */
+/* PoP: gateway_runner_exit_code @ slermes_cli/plugin_validate.py:exit_code */
 int gateway_runner_exit_code(const GatewayRunner *self)
     { return self ? self->exit_code_val : -1; }
 const char *gateway_runner_busy_input_mode(const GatewayRunner *self)
@@ -347,18 +347,18 @@ int gateway_runner_running_agent_count(const GatewayRunner *self)
 bool gateway_runner_has_setup_skill(const GatewayRunner *self)
 {
     /* Python: tools.skill_manager_tool._find_skill("the upstream-setup").
-     * The skill resolver walks HERMES_HOME/skills then repo skills/ dirs
+     * The skill resolver walks SLERMES_HOME/skills then repo skills/ dirs
      * looking for <name>/SKILL.md — mirror that lookup. */
     (void)self;
-    const char *home = getenv("HERMES_HOME");
-    char hermes_home[512];
+    const char *home = getenv("SLERMES_HOME");
+    char slermes_home[512];
     if (!home || !home[0]) {
         const char *homedir = getenv("HOME");
         if (!homedir || !homedir[0]) return false;
-        snprintf(hermes_home, sizeof(hermes_home), "%s/.hermes", homedir);
-        home = hermes_home;
+        snprintf(slermes_home, sizeof(slermes_home), "%s/.slermes", homedir);
+        home = slermes_home;
     }
-    /* _find_skill walks the HERMES_HOME skills dir; a skill "exists" when
+    /* _find_skill walks the SLERMES_HOME skills dir; a skill "exists" when
      * its SKILL.md is present on disk. */
     char cand[1152];
     snprintf(cand, sizeof(cand), "%s/skills/slermes-agent-setup/SKILL.md", home);
@@ -756,9 +756,9 @@ bool gateway_runner_scale_to_zero_has_background_work(const GatewayRunner *self)
 bool gateway_runner_scale_to_zero_should_arm(const GatewayRunner *self)
 {
     /* Python should_arm(enabled, relay_only_or_absent, wake_url):
-     * opted in via the HERMES_SCALE_TO_ZERO stamp + relay-only/absent
+     * opted in via the SLERMES_SCALE_TO_ZERO stamp + relay-only/absent
      * messaging + a registered wake URL. */
-    const char *stamp = getenv("HERMES_SCALE_TO_ZERO");
+    const char *stamp = getenv("SLERMES_SCALE_TO_ZERO");
     if (!stamp || !stamp[0]) return false;
     static const char *truthy[] = {"1","true","yes","on",NULL};
     bool enabled = false;
@@ -766,7 +766,7 @@ bool gateway_runner_scale_to_zero_should_arm(const GatewayRunner *self)
         if (strcasecmp(stamp, truthy[i]) == 0) { enabled = true; break; }
     if (!enabled) return false;
 
-    const char *wake_url = getenv("HERMES_RELAY_WAKE_URL");
+    const char *wake_url = getenv("SLERMES_RELAY_WAKE_URL");
     if (!wake_url || !wake_url[0]) return false;
 
     /* Relay-only-or-absent messaging: every ACTIVE messaging platform other
@@ -861,16 +861,16 @@ int gateway_runner_queue_depth(const GatewayRunner *self, const char *session_ke
 void gateway_runner_clear_restart_failure_count(GatewayRunner *self,
                                                   const char *session_key)
 {
-    /* Python: drop the session's entry from HERMES_HOME/.restart_failure_counts
+    /* Python: drop the session's entry from SLERMES_HOME/.restart_failure_counts
      * after a successful turn; unlink the file once it is empty. */
     (void)self;
     if (!session_key || !session_key[0]) return;
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     char homebuf[512];
     if (!home || !home[0]) {
         const char *hd = getenv("HOME");
         if (!hd || !hd[0]) return;
-        snprintf(homebuf, sizeof(homebuf), "%s/.hermes", hd);
+        snprintf(homebuf, sizeof(homebuf), "%s/.slermes", hd);
         home = homebuf;
     }
     char path[1024];

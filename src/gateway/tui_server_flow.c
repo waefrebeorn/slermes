@@ -23,25 +23,25 @@
  *      _is_model_switch_marker / _clarify_timeout_seconds / _ask / _ok /
  *      _err                         -> the named sibling function
  *      is_truthy_value              -> utils.is_truthy_value(value, default)
- *      get_hermes_home_override     -> hermes_constants.get_hermes_home_override()
- *      load_user_config_effective   -> hermes_cli.config_effective.load_user_config_effective(path)
- *      config_cache_version         -> hermes_cli.config_backend.config_cache_version(path)
- *      config_exists                -> hermes_cli.config_backend.config_exists(path)
- *      read_user_config_raw         -> hermes_cli.config.read_user_config_raw(path)
- *      atomic_config_replace        -> hermes_cli.config.atomic_config_replace(path, cfg)
- *      supports_file_tooling        -> hermes_cli.config_backend.supports_file_tooling()
+ *      get_slermes_home_override     -> slermes_constants.get_slermes_home_override()
+ *      load_user_config_effective   -> slermes_cli.config_effective.load_user_config_effective(path)
+ *      config_cache_version         -> slermes_cli.config_backend.config_cache_version(path)
+ *      config_exists                -> slermes_cli.config_backend.config_exists(path)
+ *      read_user_config_raw         -> slermes_cli.config.read_user_config_raw(path)
+ *      atomic_config_replace        -> slermes_cli.config.atomic_config_replace(path, cfg)
+ *      supports_file_tooling        -> slermes_cli.config_backend.supports_file_tooling()
  *      write_changes                -> _config_backend.write_changes(path, Changes(set,unset))
  *      _refuse_managed_keys         -> methods_config_set._refuse_managed_keys(*keys)
  *      get_clarify_timeout          -> tools.clarify_gateway.get_clarify_timeout()
  *      send                         -> server_requests.send(method, sid, params, timeout=, qids=)
  *      monotonic                    -> time.monotonic()
  *      _emit                        -> _emit(event, sid, payload)
- *      resolve_command              -> hermes_cli.commands.resolve_command(name)
+ *      resolve_command              -> slermes_cli.commands.resolve_command(name)
  *      save_config_value            -> cli.save_config_value(key, value)
  *      log                          -> logger.<level>(fmt, *args)  (raw fmt + args)
  *  - State mirror (in["state"], copied by the harness before mutation):
  *      cfg:      {cache: obj|null, sig: any|null, path: str|null}
- *      home:     {hermes_home: str, at_import: str}
+ *      home:     {slermes_home: str, at_import: str}
  *      sessions: {sid: {tour_bridge, preview_action_bridge,
  *                 preview_action_bridge_retry_at, ...}}
  *      reprobe:  {sid: true}   (presence of an in-flight reprobe token)
@@ -76,13 +76,13 @@
 
 /* ── live module constants (byte-exact) ───────────────────────────────────── */
 static const char TS_MARKER_PREFIX[] = "[System: The active model for this chat has changed to ";
-static const char TS_BARE_HINT[] = "bare `hermes` is interactive \xe2\x80\x94 use `/hermes chat -q \xe2\x80\xa6` or run `hermes` in another terminal";
-static const char TS_SETUP_HINT[] = "`hermes setup` needs a full terminal \xe2\x80\x94 run it outside the TUI";
-static const char TS_GATEWAY_HINT[] = "`hermes gateway` is long-running \xe2\x80\x94 run it in another terminal";
-static const char TS_SESS_HINT[] = "`hermes sessions browse` is interactive \xe2\x80\x94 use /resume here, or run browse in another terminal";
-static const char TS_CONFIG_HINT[] = "`hermes config edit` needs $EDITOR in a real terminal";
-static const char TS_TOUR_UNAVAIL[] = "{\"success\": false, \"error\": \"No Hermes Desktop window answered the tour request. The tour is driven by the desktop app's renderer, which updates separately from this backend, so an app build older than the tour tool has nothing listening. Update the Hermes Desktop app and start a new session. Do not retry tour in this session.\"}";
-static const char TS_PREVIEW_UNAVAIL[] = "{\"success\": false, \"error\": \"No Hermes Desktop window answered the preview action request. The drive_preview / annotate_preview bridge is served by the desktop app's renderer, which updates separately from this backend, so an app build older than the tool has nothing listening. Update the Hermes Desktop app, open a page with open_preview, and try again in this session after a short cooldown.\"}";
+static const char TS_BARE_HINT[] = "bare `slermes` is interactive \xe2\x80\x94 use `/slermes chat -q \xe2\x80\xa6` or run `slermes` in another terminal";
+static const char TS_SETUP_HINT[] = "`slermes setup` needs a full terminal \xe2\x80\x94 run it outside the TUI";
+static const char TS_GATEWAY_HINT[] = "`slermes gateway` is long-running \xe2\x80\x94 run it in another terminal";
+static const char TS_SESS_HINT[] = "`slermes sessions browse` is interactive \xe2\x80\x94 use /resume here, or run browse in another terminal";
+static const char TS_CONFIG_HINT[] = "`slermes config edit` needs $EDITOR in a real terminal";
+static const char TS_TOUR_UNAVAIL[] = "{\"success\": false, \"error\": \"No Slermes Desktop window answered the tour request. The tour is driven by the desktop app's renderer, which updates separately from this backend, so an app build older than the tour tool has nothing listening. Update the Slermes Desktop app and start a new session. Do not retry tour in this session.\"}";
+static const char TS_PREVIEW_UNAVAIL[] = "{\"success\": false, \"error\": \"No Slermes Desktop window answered the preview action request. The drive_preview / annotate_preview bridge is served by the desktop app's renderer, which updates separately from this backend, so an app build older than the tool has nothing listening. Update the Slermes Desktop app, open a page with open_preview, and try again in this session after a short cooldown.\"}";
 
 /* ── seam environment ─────────────────────────────────────────────────────── */
 typedef struct ts_env {
@@ -543,11 +543,11 @@ static json_t *ts_load_dashboard_process_isolation_config(ts_env *e, const json_
 /* PoP: ts_active_config_path @ tui_gateway/server.py:_active_config_path */
 static json_t *ts_active_config_path(ts_env *e, const json_t *in) {
     (void)in;
-    json_t *ov = ts_call(e, "get_hermes_home_override", json_object());
+    json_t *ov = ts_call(e, "get_slermes_home_override", json_object());
     if (ts_is_raise(ov)) return ts_prop(e, ov);
     const char *base;
     if (ts_is_str(ov) && ov->str_val && ov->str_val[0]) base = ov->str_val;
-    else base = json_get_str(ts_home(e), "hermes_home", "");
+    else base = json_get_str(ts_home(e), "slermes_home", "");
     char *p = ts_path_join(base, "config.yaml");
     json_free(ov);
     json_t *ret = json_string(p);

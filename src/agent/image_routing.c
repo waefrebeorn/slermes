@@ -10,8 +10,8 @@
 
 #include "image_routing.h"
 #include "slermes_py_helpers.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "provider_metadata.h"
 #include "../lib/libbase64/base64.h"
 
@@ -159,7 +159,7 @@ char *file_to_data_url(const char *path) {
 /* ── Vision capability lookup ─────────────────────────────────── */
 
 /* Port of Python agent/image_routing.py:_supports_vision_override(). */
-static int supports_vision_override(const hermes_config_t *cfg,
+static int supports_vision_override(const slermes_config_t *cfg,
                                     const char *provider,
                                     const char *model)
 {
@@ -195,7 +195,7 @@ static int supports_vision_override(const hermes_config_t *cfg,
 }
 
 /* Port of Python agent/image_routing.py:_explicit_aux_vision_override(). */
-static bool explicit_aux_vision_override(const hermes_config_t *cfg) {
+static bool explicit_aux_vision_override(const slermes_config_t *cfg) {
     if (!cfg) return false;
     const auxiliary_task_config_t *vis = &cfg->auxiliary.vision;
     /* "auto" / "" / blank = not explicit */
@@ -211,7 +211,7 @@ static bool explicit_aux_vision_override(const hermes_config_t *cfg) {
  * Return 1=supports, 0=doesn't, -1=unknown */
 static int lookup_supports_vision(const char *provider,
                                   const char *model,
-                                  const hermes_config_t *cfg)
+                                  const slermes_config_t *cfg)
 {
     int override = supports_vision_override(cfg, provider, model);
     if (override != -1) return override;
@@ -291,7 +291,7 @@ const char *decide_image_input_mode(const char *provider,
                                     const char *model,
                                     const void *cfg_ptr)
 {
-    const hermes_config_t *cfg = (const hermes_config_t *)cfg_ptr;
+    const slermes_config_t *cfg = (const slermes_config_t *)cfg_ptr;
 
     /* 1. Read configured mode (auto/native/text) */
     const char *mode_cfg = "auto";

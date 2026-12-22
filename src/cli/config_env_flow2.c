@@ -1,8 +1,8 @@
 /*
- * config_env_flow2.c — hermes_cli/web_routers/config_env.py UNCLAIMED remainder (C11 port).
- * LIVE authority: the upstream/hermes_cli/web_routers/config_env.py
- * (the task's "hermes_cli/config_env.py" shorthand; the live file lives under
- * hermes_cli/web_routers/ — PoP lines carry the LIVE path so coverage scans credit them).
+ * config_env_flow2.c — slermes_cli/web_routers/config_env.py UNCLAIMED remainder (C11 port).
+ * LIVE authority: the upstream/slermes_cli/web_routers/config_env.py
+ * (the task's "slermes_cli/config_env.py" shorthand; the live file lives under
+ * slermes_cli/web_routers/ — PoP lines carry the LIVE path so coverage scans credit them).
  *
  * Sibling of the ws_revive1..4 / web_server.c ports. Every function claimed by an
  * existing PoP (grep PoP first, CRLF-aware) is SEAMED here, never re-ported:
@@ -93,8 +93,8 @@
  *   record_api_key_saved           record_api_key_saved(env_var, value, previous, surface,
  *                                  connecting=)  args{env_var, value, previous, surface,
  *                                  connecting}
- *   record_provider_setup_done     record_provider_setup_done(surface, provider, hermes_home=,
- *                                  background=)  args{surface, provider, hermes_home, background}
+ *   record_provider_setup_done     record_provider_setup_done(surface, provider, slermes_home=,
+ *                                  background=)  args{surface, provider, slermes_home, background}
  *   drop_carried_route_state       drop_carried_route_state(old, new, config)
  *                                  args{old, new, config} ret None|raise
  *   _detect_api_mode_for_url       _detect_api_mode_for_url(base_url) args{base_url} ret str|None
@@ -124,7 +124,7 @@
  *    exit classification. HTTPException raise specs carry status_code + msg(=detail).
  *  - ENDPOINT_ADDRESS_FIELDS = ("base_url", "url", "api", "baseUrl") — derived LIVE from
  *    config_providers._CAMEL_ALIASES (baseUrl is the only camel alias of base_url).
- *  - _ENV_REF_RE = re.compile(r"\${([^}]+)}") (hermes_cli/config.py:1385), fullmatch.
+ *  - _ENV_REF_RE = re.compile(r"\${([^}]+)}") (slermes_cli/config.py:1385), fullmatch.
  *  - REDACTED_CREDENTIAL_WRITE_DETAIL is the live _common.py constant (ASCII).
  */
 #ifndef _GNU_SOURCE
@@ -425,7 +425,7 @@ static json_t *ce3_unpack2(const json_t *r, const json_t **a, const json_t **b) 
 
 /* ═══════════════════════ pure builders ═══════════════════════ */
 
-/* PoP: ce3_provider_card @ hermes_cli/web_routers/config_env.py:_provider_card */
+/* PoP: ce3_provider_card @ slermes_cli/web_routers/config_env.py:_provider_card */
 static json_t *ce3_provider_card(const json_t *d, const char *description,
                                  const json_t *url, bool is_password, bool advanced) {
     /* d is a catalog-entry double (SimpleNamespace on the live side): d.slug then
@@ -448,7 +448,7 @@ static json_t *ce3_provider_card(const json_t *d, const char *description,
     return o;
 }
 
-/* PoP: ce3_endpoint_api_mode @ hermes_cli/web_routers/config_env.py:_endpoint_api_mode */
+/* PoP: ce3_endpoint_api_mode @ slermes_cli/web_routers/config_env.py:_endpoint_api_mode */
 static json_t *ce3_endpoint_api_mode(const ce3_seams_t *s, const json_t *entry) {
     /* raw = str(entry.get("api_mode") or entry.get("transport") or "")
      * mode = _canonical_api_mode(raw).lower()
@@ -478,7 +478,7 @@ static json_t *ce3_endpoint_api_mode(const ce3_seams_t *s, const json_t *entry) 
     return ret;
 }
 
-/* PoP: ce3_endpoint_row @ hermes_cli/web_routers/config_env.py:_endpoint_row */
+/* PoP: ce3_endpoint_row @ slermes_cli/web_routers/config_env.py:_endpoint_row */
 static json_t *ce3_endpoint_row(const ce3_seams_t *s, const char *endpoint_id,
                                 const char *name, const char *base_url, const char *model,
                                 const json_t *models, const json_t *context_length,
@@ -512,7 +512,7 @@ static json_t *ce3_endpoint_row(const ce3_seams_t *s, const char *endpoint_id,
     return o;
 }
 
-/* PoP: ce3_model_names_provider @ hermes_cli/web_routers/config_env.py:_model_names_provider */
+/* PoP: ce3_model_names_provider @ slermes_cli/web_routers/config_env.py:_model_names_provider */
 static json_t *ce3_model_names_provider(const ce3_seams_t *s, const json_t *model_cfg,
                                         const char *provider_key, const json_t *entry) {
     /* names = {coerce_provider_id(provider_key).lower()}
@@ -583,7 +583,7 @@ static json_t *ce3_model_names_provider(const ce3_seams_t *s, const json_t *mode
 
 /* ═══════════════════════ resolution / read flows ═══════════════════════ */
 
-/* PoP: ce3_resolve_custom_endpoint_entry @ hermes_cli/web_routers/config_env.py:_resolve_custom_endpoint_entry */
+/* PoP: ce3_resolve_custom_endpoint_entry @ slermes_cli/web_routers/config_env.py:_resolve_custom_endpoint_entry */
 static json_t *ce3_resolve_custom_endpoint_entry(const ce3_seams_t *s,
                                                  const json_t *providers,
                                                  const char *endpoint_id) {
@@ -627,7 +627,7 @@ static json_t *ce3_resolve_custom_endpoint_entry(const ce3_seams_t *s,
     return r3;                                    /* [stored, entry] verbatim (or raise) */
 }
 
-/* PoP: ce3_raw_provider_api_key @ hermes_cli/web_routers/config_env.py:_raw_provider_api_key */
+/* PoP: ce3_raw_provider_api_key @ slermes_cli/web_routers/config_env.py:_raw_provider_api_key */
 static json_t *ce3_raw_provider_api_key(const ce3_seams_t *s, const char *endpoint_id) {
     /* _stored, entry = find_provider_entry(read_raw_config().get("providers"), endpoint_id)
      * return entry.get("api_key") if isinstance(entry, dict) else None */
@@ -660,7 +660,7 @@ static json_t *ce3_raw_provider_api_key(const ce3_seams_t *s, const char *endpoi
 
 /* ═══════════════════════ mutation flows ═══════════════════════ */
 
-/* PoP: ce3_pop_legacy_custom_provider @ hermes_cli/web_routers/config_env.py:_pop_legacy_custom_provider */
+/* PoP: ce3_pop_legacy_custom_provider @ slermes_cli/web_routers/config_env.py:_pop_legacy_custom_provider */
 static json_t *ce3_pop_legacy_custom_provider(const ce3_seams_t *s, json_t *cfg,
                                               const char *provider_key) {
     /* legacy = cfg.get("custom_providers"); if not isinstance(legacy, list): return None
@@ -693,7 +693,7 @@ static json_t *ce3_pop_legacy_custom_provider(const ce3_seams_t *s, json_t *cfg,
     return NULL;
 }
 
-/* PoP: ce3_detach_main_model_from_provider @ hermes_cli/web_routers/config_env.py:_detach_main_model_from_provider */
+/* PoP: ce3_detach_main_model_from_provider @ slermes_cli/web_routers/config_env.py:_detach_main_model_from_provider */
 static json_t *ce3_detach_main_model_from_provider(const ce3_seams_t *s, json_t *cfg,
                                                    const char *provider_key,
                                                    const json_t *entry) {
@@ -717,7 +717,7 @@ static json_t *ce3_detach_main_model_from_provider(const ce3_seams_t *s, json_t 
     return NULL;
 }
 
-/* PoP: ce3_drop_stale_addresses @ hermes_cli/web_routers/config_env.py:_drop_stale_addresses */
+/* PoP: ce3_drop_stale_addresses @ slermes_cli/web_routers/config_env.py:_drop_stale_addresses */
 static json_t *ce3_drop_stale_addresses(json_t *entry) {
     /* for field in ENDPOINT_ADDRESS_FIELDS:
      *     if field != "base_url": entry.pop(field, None) */
@@ -727,7 +727,7 @@ static json_t *ce3_drop_stale_addresses(json_t *entry) {
             ce3_pop(entry, CE3_ADDRESS_FIELDS[i]);
     return NULL;
 }
-/* PoP: ce3_store_endpoint_key @ hermes_cli/web_routers/config_env.py:_store_endpoint_key */
+/* PoP: ce3_store_endpoint_key @ slermes_cli/web_routers/config_env.py:_store_endpoint_key */
 static json_t *ce3_store_endpoint_key(const ce3_seams_t *s, json_t *entry,
                                       const json_t *env_var, const char *key,
                                       const char *base_url, const json_t *own_provider) {
@@ -760,7 +760,7 @@ static json_t *ce3_store_endpoint_key(const ce3_seams_t *s, json_t *entry,
     return NULL;
 }
 
-/* PoP: ce3_apply_endpoint_key @ hermes_cli/web_routers/config_env.py:_apply_endpoint_key */
+/* PoP: ce3_apply_endpoint_key @ slermes_cli/web_routers/config_env.py:_apply_endpoint_key */
 static json_t *ce3_apply_endpoint_key(const ce3_seams_t *s, json_t *entry,
                                       const json_t *body, const char *endpoint_id,
                                       const char *base_url, const json_t *stored_key) {
@@ -915,7 +915,7 @@ static json_t *ce3_apply_endpoint_key(const ce3_seams_t *s, json_t *entry,
 
 /* ═══════════════════════ credential / route-state flows ═══════════════════════ */
 
-/* PoP: ce3_save_env_credential @ hermes_cli/web_routers/config_env.py:_save_env_credential */
+/* PoP: ce3_save_env_credential @ slermes_cli/web_routers/config_env.py:_save_env_credential */
 static json_t *ce3_save_env_credential(const ce3_seams_t *s, const char *key,
                                        const char *value, bool provider_setup) {
     /* previous = load_env().get(key)
@@ -954,7 +954,7 @@ static json_t *ce3_save_env_credential(const ce3_seams_t *s, const char *key,
     return result;                                /* verbatim (may be NULL == None) */
 }
 
-/* PoP: ce3_drop_carried_route_state @ hermes_cli/web_routers/config_env.py:_drop_carried_route_state */
+/* PoP: ce3_drop_carried_route_state @ slermes_cli/web_routers/config_env.py:_drop_carried_route_state */
 static json_t *ce3_drop_carried_route_state(const ce3_seams_t *s, const json_t *existing,
                                             const json_t *merged) {
     /* drop_carried_route_state(existing.get("model"), merged.get("model"), merged)
@@ -1014,7 +1014,7 @@ static json_t *ce3_drop_carried_route_state(const ce3_seams_t *s, const json_t *
 
 /* ═══════════════════════ probe helpers ═══════════════════════ */
 
-/* PoP: ce3_no_models_probe_message @ hermes_cli/web_routers/config_env.py:_no_models_probe_message */
+/* PoP: ce3_no_models_probe_message @ slermes_cli/web_routers/config_env.py:_no_models_probe_message */
 static json_t *ce3_no_models_probe_message(const ce3_seams_t *s, const json_t *resp,
                                            const char *base_url) {
     /* url = base_url + "/models"
@@ -1074,7 +1074,7 @@ static json_t *ce3_no_models_probe_message(const ce3_seams_t *s, const json_t *r
     return ret;
 }
 
-/* PoP: ce3_auto_api_mode @ hermes_cli/web_routers/config_env.py:_auto_api_mode */
+/* PoP: ce3_auto_api_mode @ slermes_cli/web_routers/config_env.py:_auto_api_mode */
 static json_t *ce3_auto_api_mode(const ce3_seams_t *s, const char *base_url) {
     /* return _detect_api_mode_for_url(base_url) or "chat_completions" */
     json_t *args = json_object();
@@ -1086,7 +1086,7 @@ static json_t *ce3_auto_api_mode(const ce3_seams_t *s, const char *base_url) {
     return json_string("chat_completions");
 }
 
-/* PoP: ce3_env_write_errors @ hermes_cli/web_routers/config_env.py:_env_write_errors */
+/* PoP: ce3_env_write_errors @ slermes_cli/web_routers/config_env.py:_env_write_errors */
 static json_t *ce3_env_write_errors(const ce3_seams_t *s, const char *log_msg,
                                     const json_t *body_raise) {
     /* The @contextlib.contextmanager exit classification. The with-block body projects
@@ -1113,15 +1113,15 @@ static json_t *ce3_env_write_errors(const ce3_seams_t *s, const char *log_msg,
     return json_copy(body_raise);                 /* BaseException passthrough */
 }
 
-/* PoP: ce3_record_custom_endpoint_setup @ hermes_cli/web_routers/config_env.py:_record_custom_endpoint_setup */
+/* PoP: ce3_record_custom_endpoint_setup @ slermes_cli/web_routers/config_env.py:_record_custom_endpoint_setup */
 static json_t *ce3_record_custom_endpoint_setup(const ce3_seams_t *s, const json_t *home) {
-    /* record_provider_setup_done(web_setup_surface(), "custom", hermes_home=home, background=True) */
+    /* record_provider_setup_done(web_setup_surface(), "custom", slermes_home=home, background=True) */
     json_t *surface = ce3_call(s, "web_setup_surface", json_object());
     if (ce3_is_raise(surface)) return surface;
     json_t *args = json_object();
     ce3_set_node(args, "surface", surface);
     ce3_set_str(args, "provider", "custom");
-    ce3_arg_node(args, "hermes_home", home);
+    ce3_arg_node(args, "slermes_home", home);
     json_set(args, "background", json_bool(true));
     json_t *r = ce3_call(s, "record_provider_setup_done", args);
     json_free(surface);

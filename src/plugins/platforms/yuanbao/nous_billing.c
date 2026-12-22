@@ -7,10 +7,10 @@
 #ifndef SRC_CLI_PORT_NOUS_BILLING_C
 #define SRC_CLI_PORT_NOUS_BILLING_C
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include "libhttp/http.h"
-#include "hermes_json.h"
-#include "hermes_billing.h"
+#include "slermes_json.h"
+#include "slermes_billing.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -217,7 +217,7 @@ static char *billing_fetch(const char *url, const char *auth_header) {
  *  JSON helpers
  * ================================================================ */
 
-/* billing_json helpers live in billing_json_helpers.c (hermes_billing.h) */
+/* billing_json helpers live in billing_json_helpers.c (slermes_billing.h) */
 
 static char *json_get_string(const char *json, const char *key, char *buf, size_t buf_sz) {
     if (!json || !key || !buf || buf_sz == 0) return NULL;
@@ -248,18 +248,18 @@ static char *json_get_string(const char *json, const char *key, char *buf, size_
 
 char *resolve_portal_base_url(void *ctx, void *state) {
     if (!ctx) {
-        hermes_log(LOG_WARNING, "port", "resolve_portal_base_url: null context");
+        slermes_log(LOG_WARNING, "port", "resolve_portal_base_url: null context");
         return NULL;
     }
-    hermes_log(LOG_DEBUG, "port", "resolve_portal_base_url: resolving");
+    slermes_log(LOG_DEBUG, "port", "resolve_portal_base_url: resolving");
     (void)state; /* unused in this implementation */
     const char *env_url = getenv("NOUS_PORTAL_URL");
     if (env_url && *env_url) {
-        hermes_log(LOG_INFO, "port", "resolve_portal_base_url: from env: %s", env_url);
+        slermes_log(LOG_INFO, "port", "resolve_portal_base_url: from env: %s", env_url);
         return strdup(env_url);
     }
     const char *url = "https://billing.nousresearch.com";
-    hermes_log(LOG_INFO, "port", "resolve_portal_base_url: default: %s", url);
+    slermes_log(LOG_INFO, "port", "resolve_portal_base_url: default: %s", url);
     return strdup(url);
 }
 
@@ -269,16 +269,16 @@ char *resolve_portal_base_url(void *ctx, void *state) {
 
 int retry_after_seconds(void *ctx) {
     if (!ctx) {
-        hermes_log(LOG_WARNING, "port", "retry_after_seconds: null context");
+        slermes_log(LOG_WARNING, "port", "retry_after_seconds: null context");
         return 60;
     }
-    hermes_log(LOG_DEBUG, "port", "retry_after_seconds: called");
+    slermes_log(LOG_DEBUG, "port", "retry_after_seconds: called");
     /* Parse Retry-After header value */
-    const char *retry_after = getenv("HERMES_RETRY_AFTER");
+    const char *retry_after = getenv("SLERMES_RETRY_AFTER");
     int seconds = retry_after ? atoi(retry_after) : 60;
     if (seconds <= 0) seconds = 60;
     if (seconds > 3600) seconds = 3600;
-    hermes_log(LOG_INFO, "port", "retry_after_seconds: waiting %d seconds", seconds);
+    slermes_log(LOG_INFO, "port", "retry_after_seconds: waiting %d seconds", seconds);
     return seconds;
 }
 
@@ -288,16 +288,16 @@ int retry_after_seconds(void *ctx) {
 
 char *get_billing_state(void *ctx, double timeout) {
     if (!ctx) {
-        hermes_log(LOG_WARNING, "port", "get_billing_state: null context");
+        slermes_log(LOG_WARNING, "port", "get_billing_state: null context");
         return NULL;
     }
-    hermes_log(LOG_DEBUG, "port", "get_billing_state: fetching");
+    slermes_log(LOG_DEBUG, "port", "get_billing_state: fetching");
 
     const char *api_key = getenv("NOUS_BILLING_KEY");
     if (!api_key || !*api_key) api_key = getenv("NOUS_API_KEY");
     if (!api_key || !*api_key) api_key = getenv("NOUS_BILLING_KEY");
     if (!api_key || !*api_key) {
-        hermes_log(LOG_ERROR, "port", "get_billing_state: NOUS_BILLING_KEY not set");
+        slermes_log(LOG_ERROR, "port", "get_billing_state: NOUS_BILLING_KEY not set");
         return strdup("{\"error\":\"NOUS_BILLING_KEY not set\"}");
     }
 
@@ -327,16 +327,16 @@ char *get_billing_state(void *ctx, double timeout) {
 
 char *post_charge(void *ctx, double amount_usd, const char *idempotency_key) {
     if (!ctx) {
-        hermes_log(LOG_WARNING, "port", "post_charge: null context");
+        slermes_log(LOG_WARNING, "port", "post_charge: null context");
         return NULL;
     }
-    hermes_log(LOG_DEBUG, "port", "post_charge: amount=%.2f key=%s", amount_usd, idempotency_key ? idempotency_key : "none");
+    slermes_log(LOG_DEBUG, "port", "post_charge: amount=%.2f key=%s", amount_usd, idempotency_key ? idempotency_key : "none");
 
     const char *api_key = getenv("NOUS_BILL");
     if (!api_key || !*api_key) api_key = getenv("NOUS_API_KEY");
     if (!api_key || !*api_key) api_key = getenv("NOUS_BILLING_KEY");
     if (!api_key || !*api_key) {
-        hermes_log(LOG_ERROR, "port", "post_charge: NOUS_BILLING_KEY not set");
+        slermes_log(LOG_ERROR, "port", "post_charge: NOUS_BILLING_KEY not set");
         return strdup("{\"error\":\"NOUS_BILLING_KEY not set\"}");
     }
 
@@ -373,16 +373,16 @@ char *post_charge(void *ctx, double amount_usd, const char *idempotency_key) {
 
 char *get_charge_status(void *ctx, const char *charge_id) {
     if (!ctx || !charge_id) {
-        hermes_log(LOG_WARNING, "port", "get_charge_status: null parameter");
+        slermes_log(LOG_WARNING, "port", "get_charge_status: null parameter");
         return NULL;
     }
-    hermes_log(LOG_DEBUG, "port", "get_charge_status: charge_id=%s", charge_id);
+    slermes_log(LOG_DEBUG, "port", "get_charge_status: charge_id=%s", charge_id);
 
     const char *api_key = getenv("NOUS_BILL");
     if (!api_key || !*api_key) api_key = getenv("NOUS_API_KEY");
     if (!api_key || !*api_key) api_key = getenv("NOUS_BILLING_KEY");
     if (!api_key || !*api_key) {
-        hermes_log(LOG_ERROR, "port", "get_charge_status: NOUS_BILLING_KEY not set");
+        slermes_log(LOG_ERROR, "port", "get_charge_status: NOUS_BILLING_KEY not set");
         return strdup("{\"error\":\"NOUS_BILLING_KEY not set\"}");
     }
 
@@ -412,17 +412,17 @@ char *get_charge_status(void *ctx, const char *charge_id) {
 
 char *patch_auto_top_up(void *ctx, bool enabled, double threshold, double top_up_amount) {
     if (!ctx) {
-        hermes_log(LOG_WARNING, "port", "patch_auto_top_up: null context");
+        slermes_log(LOG_WARNING, "port", "patch_auto_top_up: null context");
         return NULL;
     }
-    hermes_log(LOG_DEBUG, "port", "patch_auto_top_up: enabled=%d threshold=%.2f top_up=%.2f",
+    slermes_log(LOG_DEBUG, "port", "patch_auto_top_up: enabled=%d threshold=%.2f top_up=%.2f",
                enabled, threshold, top_up_amount);
 
     const char *api_key = getenv("NOUS_BILL");
     if (!api_key || !*api_key) api_key = getenv("NOUS_API_KEY");
     if (!api_key || !*api_key) api_key = getenv("NOUS_BILLING_KEY");
     if (!api_key || !*api_key) {
-        hermes_log(LOG_ERROR, "port", "patch_auto_top_up: NOUS_BILLING_KEY not set");
+        slermes_log(LOG_ERROR, "port", "patch_auto_top_up: NOUS_BILLING_KEY not set");
         return strdup("{\"error\":\"NOUS_BILLING_KEY not set\"}");
     }
 
@@ -478,7 +478,7 @@ char *absolutize_portal_url(void *ctx, const char *raw_portal_url) {
 }
 
 /* ================================================================
- *  Port of Python hermes_cli/nous_billing.py: billing auth helpers
+ *  Port of Python slermes_cli/nous_billing.py: billing auth helpers
  * ================================================================ */
 
 /* PoP: BillingAuthError @ plugins/platforms/yuanbao/adapter.py:_billing_not_logged_in */
@@ -487,7 +487,7 @@ char *absolutize_portal_url(void *ctx, const char *raw_portal_url) {
  * Caller frees. */
 char *billing_not_logged_in_json(void) {
     return strdup("{\"status\":401,\"error\":\"invalid_token\","
-                  "\"message\":\"Not logged into Nous Portal \\u2014 run `hermes portal` to log in.\"}");
+                  "\"message\":\"Not logged into Nous Portal \\u2014 run `slermes portal` to log in.\"}");
 }
 
 /* PoP: billing_resolve_token_and_base @ plugins/platforms/yuanbao/adapter.py:_resolve_token_and_base */
@@ -585,16 +585,16 @@ char *billing_raise_for_error(int status, const char *payload_json, const char *
 #endif /* SRC_CLI_PORT_NOUS_BILLING_C */
 
 /* === dissolved from ports_wrappers.c === */
-/* PoP: hermes_cli_nous_billing_invalidate_cached_token @ plugins/platforms/yuanbao/adapter.py:invalidate_cached_token */
-int hermes_cli_nous_billing_invalidate_cached_token(const char *arg) {
+/* PoP: slermes_cli_nous_billing_invalidate_cached_token @ plugins/platforms/yuanbao/adapter.py:invalidate_cached_token */
+int slermes_cli_nous_billing_invalidate_cached_token(const char *arg) {
     /* Python: clear 30s token cache. */
     (void)arg;
     printf("billing token cache invalidated\n");
     return 0;
 }
 
-/* PoP: hermes_cli_nous_billing_u_request @ plugins/platforms/yuanbao/adapter.py:_request */
-int hermes_cli_nous_billing_u_request(const char *arg) {
+/* PoP: slermes_cli_nous_billing_u_request @ plugins/platforms/yuanbao/adapter.py:_request */
+int slermes_cli_nous_billing_u_request(const char *arg) {
     /* Python: 401 self-heal retry. Arg =
      * "state\tresult\terr". */
     if (!arg || !*arg) { printf("0\n"); return 1; }
@@ -614,8 +614,8 @@ int hermes_cli_nous_billing_u_request(const char *arg) {
     return 0;
 }
 
-/* PoP: hermes_cli_nous_billing_get_subscription_state @ plugins/platforms/yuanbao/adapter.py:get_subscription_state */
-int hermes_cli_nous_billing_get_subscription_state(const char *arg) {
+/* PoP: slermes_cli_nous_billing_get_subscription_state @ plugins/platforms/yuanbao/adapter.py:get_subscription_state */
+int slermes_cli_nous_billing_get_subscription_state(const char *arg) {
     /* Python: GET subscription. Arg = "state\tresult". */
     if (!arg || !*arg) { printf("0\n"); return 1; }
     const char *tab = strchr(arg, '\t');
@@ -626,8 +626,8 @@ int hermes_cli_nous_billing_get_subscription_state(const char *arg) {
     return 0;
 }
 
-/* PoP: hermes_cli_nous_billing_post_subscription_preview @ plugins/platforms/yuanbao/adapter.py:post_subscription_preview */
-int hermes_cli_nous_billing_post_subscription_preview(const char *arg) {
+/* PoP: slermes_cli_nous_billing_post_subscription_preview @ plugins/platforms/yuanbao/adapter.py:post_subscription_preview */
+int slermes_cli_nous_billing_post_subscription_preview(const char *arg) {
     /* Python: POST preview quote. Arg = "tier_id\tstate\tresult". */
     if (!arg || !*arg) { printf("0\n"); return 1; }
     const char *t1 = strchr(arg, '\t');
@@ -638,8 +638,8 @@ int hermes_cli_nous_billing_post_subscription_preview(const char *arg) {
     return 0;
 }
 
-/* PoP: hermes_cli_nous_billing_put_subscription_pending_change @ plugins/platforms/yuanbao/adapter.py:put_subscription_pending_change */
-int hermes_cli_nous_billing_put_subscription_pending_change(const char *arg) {
+/* PoP: slermes_cli_nous_billing_put_subscription_pending_change @ plugins/platforms/yuanbao/adapter.py:put_subscription_pending_change */
+int slermes_cli_nous_billing_put_subscription_pending_change(const char *arg) {
     /* Python: pending disposition. Arg =
      * "type\tstate\tresult\tmissing_tier". */
     if (!arg || !*arg) { printf("0\n"); return 1; }
@@ -655,8 +655,8 @@ int hermes_cli_nous_billing_put_subscription_pending_change(const char *arg) {
     return 0;
 }
 
-/* PoP: hermes_cli_nous_billing_delete_subscription_pending_change @ plugins/platforms/yuanbao/adapter.py:delete_subscription_pending_change */
-int hermes_cli_nous_billing_delete_subscription_pending_change(const char *arg) {
+/* PoP: slermes_cli_nous_billing_delete_subscription_pending_change @ plugins/platforms/yuanbao/adapter.py:delete_subscription_pending_change */
+int slermes_cli_nous_billing_delete_subscription_pending_change(const char *arg) {
     /* Python: DELETE /api/billing/subscription/pending-change. Arg =
      * "timeout\tresult". */
     if (!arg || !*arg) { printf("{\"rail\": \"\", \"cancelAtPeriodEnd\": false}\n"); return 0; }
@@ -667,8 +667,8 @@ int hermes_cli_nous_billing_delete_subscription_pending_change(const char *arg) 
     return 0;
 }
 
-/* PoP: hermes_cli_nous_billing_post_subscription_upgrade @ plugins/platforms/yuanbao/adapter.py:post_subscription_upgrade */
-int hermes_cli_nous_billing_post_subscription_upgrade(const char *arg) {
+/* PoP: slermes_cli_nous_billing_post_subscription_upgrade @ plugins/platforms/yuanbao/adapter.py:post_subscription_upgrade */
+int slermes_cli_nous_billing_post_subscription_upgrade(const char *arg) {
     /* Python: idempotency-keyed money route. Arg =
      * "tier_id\tstate\tresult\tkey_ok". */
     if (!arg || !*arg) { printf("0\n"); return 1; }

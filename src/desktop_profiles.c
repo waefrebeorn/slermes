@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "desktop_state.h"
 
 int desktop_profile_list(desktop_profile_t *out, int max_count) {

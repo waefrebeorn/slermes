@@ -13,7 +13,7 @@
 #define NOC_W26_BRIDGE_CA0DA8_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

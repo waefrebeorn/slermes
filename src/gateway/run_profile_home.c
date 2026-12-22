@@ -1,10 +1,10 @@
 /*
- * run_profile_home.c — C home for upstream Hermes gateway/run_profile_home.py.
+ * run_profile_home.c — C home for upstream Slermes gateway/run_profile_home.py.
  *
  * PoP: w10_runprofile_b87e2d_served_names @ gateway/run_profile_home.py:_served_names
  * PoP: w10_runprofile_b87e2d_resolve_source @ gateway/run_profile_home.py:resolve_profile_home_for_source
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

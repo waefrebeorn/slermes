@@ -1,5 +1,5 @@
 /*
- * session_bot_cancel.c — C port of upstream Hermes gateway/session_bot_cancel.py.
+ * session_bot_cancel.c — C port of upstream Slermes gateway/session_bot_cancel.py.
  *
  * PoP: w13_sessionbot_92b150_cancel @ gateway/session_bot_cancel.py:_cancel
  *
@@ -8,7 +8,7 @@
  * This C port reproduces that exact decision tree over the same JSON seams.
  */
 #include "noc_w13_sessionbot_92b150.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

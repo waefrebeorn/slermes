@@ -1,5 +1,5 @@
 /*
- * transcription_audio.c — C port of upstream Hermes tools/transcription_audio.py.
+ * transcription_audio.c — C port of upstream Slermes tools/transcription_audio.py.
  *
  * PoP: w13_transcripti_b9c624_cloud_trim_settings @ tools/transcription_audio.py:_cloud_trim_settings
  *
@@ -9,7 +9,7 @@
  * The differential oracle injects identical stubs for these into the live module.
  */
 #include "noc_w13_transcripti_b9c624.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

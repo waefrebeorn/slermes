@@ -1,9 +1,9 @@
 #ifndef NOC_W15_TOOLSCONFI_129C58_H
 #define NOC_W15_TOOLSCONFI_129C58_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* PoP port of hermes_cli/tools_config_mcp.py (gate w15_toolsconfi_129c58). */
+/* PoP port of slermes_cli/tools_config_mcp.py (gate w15_toolsconfi_129c58). */
 
 /* _mcp_preselected(tool_names, include_set|null, exclude_set|null) -> int[]. */
 json_t *w15_toolsconfi_129c58_preselected(const json_t *tool_names,

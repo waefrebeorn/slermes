@@ -3,10 +3,10 @@
  * Port of Python gateway/platforms/feishu.py.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_gateway_feishu.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_gateway_feishu.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -578,7 +578,7 @@ char *feishu_upload_image(http_client_t *http, const char *image_path) {
     filename = filename ? filename + 1 : image_path;
 
     /* Build multipart body */
-    const char *boundary = "----HermesFeishuBoundary7MA4YWxkTrZu0gW";
+    const char *boundary = "----SlermesFeishuBoundary7MA4YWxkTrZu0gW";
     multipart_part_t parts[] = {
         {"image_type", NULL, "message", 7},
         {"image", filename, file_data, file_len},
@@ -690,7 +690,7 @@ char *feishu_upload_file(http_client_t *http, const char *file_path,
     }
 
     /* Build multipart body */
-    const char *boundary = "----HermesFeishuFileBoundary7MA4YWxkTrZu0gW";
+    const char *boundary = "----SlermesFeishuFileBoundary7MA4YWxkTrZu0gW";
     multipart_part_t parts[] = {
         {"file_type", NULL, "stream", 6},
         {"file_name", NULL, display_name, strlen(display_name)},
@@ -849,13 +849,13 @@ char *feishu_comment_create(const char *doc_id, const char *text)
  * Returns JSON string with rules array on success, NULL on failure.
  *
  * The C runtime has no rule DB; we surface the configured rules JSON path
- * (mirrors feishu_comment_rules config at ~/.hermes/feishu_comment_rules.json). */
+ * (mirrors feishu_comment_rules config at ~/.slermes/feishu_comment_rules.json). */
 char *feishu_comment_get_rules(const char *doc_id)
 {
     if (!doc_id || !*doc_id) return NULL;
 
-    /* Read the rules config file (~/.hermes/feishu_comment_rules.json). */
-    const char *home = getenv("HERMES_HOME");
+    /* Read the rules config file (~/.slermes/feishu_comment_rules.json). */
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     if (!home) return NULL;
 

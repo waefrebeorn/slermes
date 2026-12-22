@@ -53,7 +53,7 @@ int elc_cleanup(const char *snapshot_path, const char *cwd_file) {
 /* PoP: envl_build_subprocess_env @ tools/environments/local.py:build_subprocess_env */
 char *envl_build_subprocess_env(const char *arg) {
     /* Python: single factory for building a child-process environment.
-     * Propagates HERMES_HOME / HOME contract + secret scrub.
+     * Propagates SLERMES_HOME / HOME contract + secret scrub.
      * Arg = "env_json" (base env, already scrubbed) or empty for
      * os.environ snapshot. Returns env JSON. */
     if (!arg || !*arg) return strdup("{}");
@@ -62,8 +62,8 @@ char *envl_build_subprocess_env(const char *arg) {
 
 /* PoP: envl_managed_runtime_path_entries @ tools/environments/local.py:_managed_runtime_path_entries */
 char *envl_managed_runtime_path_entries(const char *arg) {
-    /* Python: existing Hermes-managed runtime dirs for the subshell PATH:
-     * $HERMES_HOME/node(+bin) and $HERMES_HOME/bin (managed uv).
+    /* Python: existing Slermes-managed runtime dirs for the subshell PATH:
+     * $SLERMES_HOME/node(+bin) and $SLERMES_HOME/bin (managed uv).
      * Arg = "paths_json" (JSON array of existing dirs). */
     if (!arg || !*arg) return strdup("[]");
     return strdup(arg);

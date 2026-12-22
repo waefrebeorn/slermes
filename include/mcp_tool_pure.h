@@ -3,8 +3,8 @@
  * Self-contained: libjson + libpath + slermes_home only.
  */
 
-#ifndef HERMES_MCP_TOOL_PURE_H
-#define HERMES_MCP_TOOL_PURE_H
+#ifndef SLERMES_MCP_TOOL_PURE_H
+#define SLERMES_MCP_TOOL_PURE_H
 
 #include <stddef.h>
 #include <stdbool.h>
@@ -58,4 +58,4 @@ json_t *mcp_resolve_identity_header(const char *server_name, const json_t *confi
 /* _apply_identity_header — merge resolved identity header into headers in place. */
 json_t *mcp_apply_identity_header(const char *server_name, const json_t *config, json_t *headers);
 
-#endif /* HERMES_MCP_TOOL_PURE_H */
+#endif /* SLERMES_MCP_TOOL_PURE_H */

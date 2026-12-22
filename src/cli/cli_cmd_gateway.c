@@ -4,10 +4,10 @@
  * Self-contained command-category module.
  */
 
-#include "hermes_agent.h"
+#include "slermes_agent.h"
 #include "cli_cmd_gateway.h"
 #include "commands_shared.h"
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* format_directory_for_display is defined in port_gateway_channel_directory.c
  * (same dir, non-static) and renders the cached channel directory. */
@@ -27,10 +27,10 @@ void cmd_gateway(const char *args, agent_state_t *state) {
 
     if (strcmp(args, "status") == 0 || strcmp(args, "list") == 0) {
         /* Show gateway platform status */
-        hermes_config_t cfg;
-        hermes_config_load(&cfg, NULL);
+        slermes_config_t cfg;
+        slermes_config_load(&cfg, NULL);
         printf("Gateway status:\n");
-        const char *gw = getenv("HERMES_GATEWAY_PLATFORMS");
+        const char *gw = getenv("SLERMES_GATEWAY_PLATFORMS");
         if (gw)
             printf("  Platforms (env):  %s\n", gw);
         else if (cfg.gateway_platforms[0])
@@ -97,15 +97,15 @@ void cmd_gateway(const char *args, agent_state_t *state) {
         }
         printf("\n");
         printf("  Current config: ");
-        hermes_config_t cfg;
-        hermes_config_load(&cfg, NULL);
+        slermes_config_t cfg;
+        slermes_config_load(&cfg, NULL);
         if (cfg.gateway_platforms[0])
             printf("%s\n", cfg.gateway_platforms);
         else
             printf("(none)\n");
         printf("\n");
         printf("  To enable platforms:\n");
-        printf("    1. Set the required env vars in ~/.hermes/.env\n");
+        printf("    1. Set the required env vars in ~/.slermes/.env\n");
         printf("    2. Run: /platform resume <platform_name>\n");
         printf("    3. Run: /gateway restart\n");
         printf("  Or edit gateway.platforms in config.yaml directly.\n");
@@ -135,12 +135,12 @@ void cmd_platform(const char *args, agent_state_t *state) {
     }
     if (strcmp(args, "list") == 0) {
         /* Show platforms from config */
-        const char *gw = getenv("HERMES_GATEWAY_PLATFORMS");
+        const char *gw = getenv("SLERMES_GATEWAY_PLATFORMS");
         if (gw) {
             printf("Gateway platforms (env): %s\n", gw);
         } else {
-            hermes_config_t cfg;
-            hermes_config_load(&cfg, state->hermes_home);
+            slermes_config_t cfg;
+            slermes_config_load(&cfg, state->slermes_home);
             if (cfg.gateway_platforms[0])
                 printf("Gateway platforms (config): %s\n", cfg.gateway_platforms);
             else
@@ -155,8 +155,8 @@ void cmd_platform(const char *args, agent_state_t *state) {
             printf("Usage: /platform pause <platform_name>\n");
         else {
             /* Read current platforms from config, remove the named platform */
-            hermes_config_t cfg;
-            hermes_config_load(&cfg, NULL);
+            slermes_config_t cfg;
+            slermes_config_load(&cfg, NULL);
             char new_platforms[256] = "";
             const char *src = cfg.gateway_platforms;
             if (src && src[0]) {
@@ -178,7 +178,7 @@ void cmd_platform(const char *args, agent_state_t *state) {
                     tok = strtok(NULL, ",");
                 }
             }
-            if (hermes_config_set_platforms(&cfg, new_platforms[0] ? new_platforms : NULL)) {
+            if (slermes_config_set_platforms(&cfg, new_platforms[0] ? new_platforms : NULL)) {
                 printf("Platform '%s' disabled (removed from gateway.platforms).\n", pname);
                 printf("  Run /restart or restart slermes for the change to take effect.\n");
             } else {
@@ -192,8 +192,8 @@ void cmd_platform(const char *args, agent_state_t *state) {
             printf("Usage: /platform resume <platform_name>\n");
         else {
             /* Read current platforms, add the named platform if not already present */
-            hermes_config_t cfg;
-            hermes_config_load(&cfg, NULL);
+            slermes_config_t cfg;
+            slermes_config_load(&cfg, NULL);
             char new_platforms[256] = "";
             int found = 0;
             if (cfg.gateway_platforms[0]) {
@@ -214,7 +214,7 @@ void cmd_platform(const char *args, agent_state_t *state) {
                 if (new_platforms[0])
                     strncat(new_platforms, ",", sizeof(new_platforms) - strlen(new_platforms) - 1);
                 strncat(new_platforms, pname, sizeof(new_platforms) - strlen(new_platforms) - 1);
-                if (hermes_config_set_platforms(&cfg, new_platforms)) {
+                if (slermes_config_set_platforms(&cfg, new_platforms)) {
                     printf("Platform '%s' enabled (added to gateway.platforms).\n", pname);
                     printf("  Run /restart or restart slermes for the change to take effect.\n");
                 } else {
@@ -277,7 +277,7 @@ void cmd_restart(const char *args, agent_state_t *state) {
 }
 
 /* ── Webhook subscription management ──────────────────────────── */
-/* AG26: Port of Python hermes_cli/main.py:cmd_webhook(). */
+/* AG26: Port of Python slermes_cli/main.py:cmd_webhook(). */
 void cmd_webhook(const char *args, agent_state_t *state) {
     (void)state;
     if (!args || !args[0]) {

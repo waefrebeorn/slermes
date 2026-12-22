@@ -2,7 +2,7 @@
  * json.c — Standalone JSON parser/serializer.
  * Recursive-descent, zero external deps. Never calls exit().
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #include "json.h"
@@ -16,7 +16,7 @@
 /* Maximum nesting depth the recursive-descent JSON parser will accept.
  * Without a cap, deeply nested input ([[[[...]]]]) overflows the stack
  * (0xC00000FD / stack-overflow); exceeding the cap returns a parse error
- * instead. A real hermes config nests no more than ~12 levels, so 256 is
+ * instead. A real slermes config nests no more than ~12 levels, so 256 is
  * ample headroom while capping recursion far below any default stack. */
 /* 5,120, not 256. MEASURED on this box: CPython's json scanner parses 5,000 levels and only raises RecursionError
  * at 20,000, while a 256 cap rejected legal input that no fixture happens to exercise (deepest fixture nesting is 15).
@@ -573,7 +573,7 @@ json_t *json_object(void) {
  *  Public API: Array ops
  * ================================================================ */
 
-/* PoP: json_append @ hermes_cli/pty_session.py:append */
+/* PoP: json_append @ slermes_cli/pty_session.py:append */
 /* PoP: json_append @ tools/environments/base.py:append */
 void json_append(json_t *arr, json_t *item) {
     if (!arr || !item || arr->type != JSON_ARRAY || oom_flag) return;

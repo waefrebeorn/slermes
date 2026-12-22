@@ -4,7 +4,7 @@
  * Port of Python tools/env_passthrough.py.
  *
  * Manages an allowlist of env vars that pass through to sandboxed execution
- * environments. Thread-safe with a mutex. Blocked vars (Hermes provider
+ * environments. Thread-safe with a mutex. Blocked vars (Slermes provider
  * credentials) are never allowlisted.
  */
 
@@ -13,9 +13,9 @@
 #include <string.h>
 #include <stdio.h>
 
-/* ─── Hermes provider credential blocklist ──────────────────────────── */
+/* ─── Slermes provider credential blocklist ──────────────────────────── */
 
-/* Must match Python tools/environments/local.py _HERMES_PROVIDER_ENV_BLOCKLIST (generated from the LIVE
+/* Must match Python tools/environments/local.py _SLERMES_PROVIDER_ENV_BLOCKLIST (generated from the LIVE
  * frozenset — 266 entries). Sorted; linear scan. */
 static const char *PROVIDER_BLOCKLIST[] = {
     "A2A_AGENT_NAME", "A2A_ALLOW_ALL_USERS", "A2A_BEARER_TOKEN",
@@ -56,9 +56,9 @@ static const char *PROVIDER_BLOCKLIST[] = {
     "GITHUB_APP_PRIVATE_KEY_PATH", "GITHUB_TOKEN", "GLM_API_KEY",
     "GLM_BASE_URL", "GMI_API_KEY", "GMI_BASE_URL", "GOOGLE_API_KEY",
     "GOOGLE_APPLICATION_CREDENTIALS", "GROQ_API_KEY", "HASS_TOKEN",
-    "HASS_URL", "HELICONE_API_KEY", "HERMES_DASHBOARD_SESSION_TOKEN",
-    "HERMES_LANGFUSE_BASE_URL", "HERMES_LANGFUSE_PUBLIC_KEY",
-    "HERMES_LANGFUSE_SECRET_KEY", "HF_BASE_URL", "HF_TOKEN",
+    "HASS_URL", "HELICONE_API_KEY", "SLERMES_DASHBOARD_SESSION_TOKEN",
+    "SLERMES_LANGFUSE_BASE_URL", "SLERMES_LANGFUSE_PUBLIC_KEY",
+    "SLERMES_LANGFUSE_SECRET_KEY", "HF_BASE_URL", "HF_TOKEN",
     "HINDSIGHT_API_KEY", "HINDSIGHT_API_URL", "HONCHO_API_KEY",
     "HONCHO_BASE_URL", "IRC_CHANNEL", "IRC_NICKNAME",
     "IRC_NICKSERV_PASSWORD", "IRC_SERVER", "IRC_SERVER_PASSWORD",
@@ -161,7 +161,7 @@ bool env_passthrough_register(const char *name)
 {
     if (!name || !name[0]) return false;
 
-    /* Block Hermes provider credentials */
+    /* Block Slermes provider credentials */
     if (env_passthrough_is_blocked(name))
         return false;
 

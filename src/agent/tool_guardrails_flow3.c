@@ -63,7 +63,7 @@
  *     batch-cycle detection, byte-identical result reference stub.
  * =========================================================================== */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -588,9 +588,9 @@ static const char *TG3_DECISION_MSG(const char *code)
     return NULL;   /* unknown code -> live _DECISION_MESSAGES[code] raises KeyError */
 }
 #define TG3_IDENTICAL_CALL_NOTICE \
-    "[hermes note: this is the {ordinal} consecutive identical call to {tool_name} with identical arguments returning the same result. Do not repeat it — change arguments, use a different tool, or proceed with what you have.]"
+    "[slermes note: this is the {ordinal} consecutive identical call to {tool_name} with identical arguments returning the same result. Do not repeat it — change arguments, use a different tool, or proceed with what you have.]"
 #define TG3_IDENTICAL_CYCLE_NOTICE \
-    "[hermes note: the last {count} rounds repeated the same cycle of {period} tool calls (ending with {tool_name}) with identical arguments and identical results. Do not repeat the batch — change arguments, use a different tool, or proceed with what you have.]"
+    "[slermes note: the last {count} rounds repeated the same cycle of {period} tool calls (ending with {tool_name}) with identical arguments and identical results. Do not repeat the batch — change arguments, use a different tool, or proceed with what you have.]"
 
 /* -------------------------------------------------- ported REAL leaf helpers */
 /* PoP: tg3_is_stall_guard_repeatable @ agent/tool_guardrails.py:is_stall_guard_repeatable */

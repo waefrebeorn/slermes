@@ -11,7 +11,7 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <signal.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP: cua_u_action_result_from @ tools/computer_use/cua_backend_parse.py:_action_result_from */
 int cua_u_action_result_from(const char *arg) {
@@ -302,7 +302,7 @@ static char *cua_expanduser(const char *p) {
 
 /* PoP: cua_resolve_cua_driver_cmd @ tools/computer_use/cua_backend_driver.py:resolve_cua_driver_cmd */
 int cua_resolve_cua_driver_cmd(const char *arg) {
-    /* Python: an explicit override (arg) or HERMES_CUA_DRIVER_CMD is
+    /* Python: an explicit override (arg) or SLERMES_CUA_DRIVER_CMD is
      * authoritative; otherwise resolve "cua-driver" on PATH, then the
      * canonical install locations. Print the resolved path, or an empty
      * line when the driver is missing (Python returns None). */
@@ -311,7 +311,7 @@ int cua_resolve_cua_driver_cmd(const char *arg) {
     if (arg && *arg) {
         configured = arg;
     } else {
-        const char *e = getenv("HERMES_CUA_DRIVER_CMD");
+        const char *e = getenv("SLERMES_CUA_DRIVER_CMD");
         if (e && *e) {
             const char *s = e;
             while (*s && isspace((unsigned char)*s)) s++;
@@ -366,7 +366,7 @@ int cua_cua_driver_update_nudge(const char *arg) {
     const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
     int avail = arg[0] == '1';
     if (!avail) { printf("\n"); return 0; }
-    printf("cua-driver %s is available (you have %s); update with `hermes computer-use install --upgrade`.\n",
+    printf("cua-driver %s is available (you have %s); update with `slermes computer-use install --upgrade`.\n",
            t1 ? t1 + 1 : "?", t2 ? t2 + 1 : "?");
     return 0;
 }
@@ -377,16 +377,16 @@ int cua_cua_driver_install_hint(void) {
      * per platform (PowerShell on Windows, bash+curl elsewhere). */
 #ifdef _WIN32
     printf("cua-driver is not installed. Install with one of:\n");
-    printf("  hermes computer-use install\n");
+    printf("  slermes computer-use install\n");
     printf("Or run the upstream installer directly:\n");
     printf("  irm https://raw.githubusercontent.com/trycua/cua/main/libs/cua-driver/scripts/install.ps1 | iex\n");
 #else
     printf("cua-driver is not installed. Install with one of:\n");
-    printf("  hermes computer-use install\n");
+    printf("  slermes computer-use install\n");
     printf("Or run the upstream installer directly:\n");
     printf("  /bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/trycua/cua/main/libs/cua-driver/scripts/install.sh)\"\n");
 #endif
-    printf("Or run `hermes tools` and enable the Computer Use toolset to install it automatically.\n");
+    printf("Or run `slermes tools` and enable the Computer Use toolset to install it automatically.\n");
     return 0;
 }
 
@@ -881,7 +881,7 @@ int cua_get_agent_cursor_state(const char *arg) {
     return 0;
 }
 
-/* PoP: cua_start_recording @ hermes_cli/voice.py:start_recording */
+/* PoP: cua_start_recording @ slermes_cli/voice.py:start_recording */
 int cua_start_recording(const char *arg) {
     /* Python: start_recording call. Arg =
      * "output_dir\trecord_video\tresult". */

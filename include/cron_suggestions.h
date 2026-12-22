@@ -1,7 +1,7 @@
 #ifndef CRON_SUGGESTIONS_H
 #define CRON_SUGGESTIONS_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 
 /* Port of Python: cron/suggestions.py

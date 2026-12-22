@@ -1,5 +1,5 @@
 /*
- * tool_search.c — Progressive tool disclosure ("tool search") for Hermes C.
+ * tool_search.c — Progressive tool disclosure ("tool search") for Slermes C.
  *
  * Port of Python tools/tool_search.py (735 lines, 22 functions, 3 classes).
  *
@@ -14,9 +14,9 @@
 /* strcasestr and friends are GNU extensions — musl (alpine) needs
  * _GNU_SOURCE to declare them; glibc exposes them by default. */
 #define _GNU_SOURCE
-#include "hermes_core_types.h"
-#include "hermes_tool_search.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_tool_search.h"
+#include "slermes_json.h"
 
 #include <math.h>
 #include <strings.h>
@@ -888,12 +888,12 @@ char *tool_search_build_catalog_listing(const tool_catalog_t *catalog,
         if (gi < 0) {
             gi = ngroups;
             if (ngroups < CATALOG_MAX_ENTRIES) {
-                hermes_strlcpy(glabels[ngroups], label, 127);
+                slermes_strlcpy(glabels[ngroups], label, 127);
                 glabels[ngroups][127] = '\0';
                 ngroups++;
             }
         }
-        hermes_strlcpy(groups[i], label, 127);
+        slermes_strlcpy(groups[i], label, 127);
         groups[i][127] = '\0';
     }
 
@@ -919,12 +919,12 @@ char *tool_search_build_catalog_listing(const tool_catalog_t *catalog,
         int key = sorted_idx[i];
         int j = i - 1;
         char key_grp[128], key_name[128];
-        hermes_strlcpy(key_grp, groups[key], 127); key_grp[127] = '\0';
-        hermes_strlcpy(key_name, catalog->entries[key].name, 127); key_name[127] = '\0';
+        slermes_strlcpy(key_grp, groups[key], 127); key_grp[127] = '\0';
+        slermes_strlcpy(key_name, catalog->entries[key].name, 127); key_name[127] = '\0';
         while (j >= 0) {
             char cmp_grp[128], cmp_name[128];
-            hermes_strlcpy(cmp_grp, groups[sorted_idx[j]], 127); cmp_grp[127] = '\0';
-            hermes_strlcpy(cmp_name, catalog->entries[sorted_idx[j]].name, 127); cmp_name[127] = '\0';
+            slermes_strlcpy(cmp_grp, groups[sorted_idx[j]], 127); cmp_grp[127] = '\0';
+            slermes_strlcpy(cmp_name, catalog->entries[sorted_idx[j]].name, 127); cmp_name[127] = '\0';
             int cmp = strcmp(cmp_grp, key_grp);
             if (cmp < 0 || (cmp == 0 && strcmp(cmp_name, key_name) < 0)) break;
             sorted_idx[j + 1] = sorted_idx[j];
@@ -1114,12 +1114,12 @@ char *tool_search_build_catalog_listing_with_form(const tool_catalog_t *catalog,
         }
         if (gi < 0) {
             gi = ngroups;
-            hermes_strlcpy(glabels[ngroups], label, 127);
+            slermes_strlcpy(glabels[ngroups], label, 127);
             glabels[ngroups][127] = '\0';
             gcounts[ngroups] = 0;
             ngroups++;
         }
-        hermes_strlcpy(groups[i], label, 127);
+        slermes_strlcpy(groups[i], label, 127);
         groups[i][127] = '\0';
         gcounts[gi]++;
     }
@@ -1153,12 +1153,12 @@ char *tool_search_build_catalog_listing_with_form(const tool_catalog_t *catalog,
         int key = sorted_idx[i];
         int j = i - 1;
         char key_grp[128], key_name[128];
-        hermes_strlcpy(key_grp, groups[key], 127); key_grp[127] = '\0';
-        hermes_strlcpy(key_name, catalog->entries[key].name, 127); key_name[127] = '\0';
+        slermes_strlcpy(key_grp, groups[key], 127); key_grp[127] = '\0';
+        slermes_strlcpy(key_name, catalog->entries[key].name, 127); key_name[127] = '\0';
         while (j >= 0) {
             char cmp_grp[128], cmp_name[128];
-            hermes_strlcpy(cmp_grp, groups[sorted_idx[j]], 127); cmp_grp[127] = '\0';
-            hermes_strlcpy(cmp_name, catalog->entries[sorted_idx[j]].name, 127); cmp_name[127] = '\0';
+            slermes_strlcpy(cmp_grp, groups[sorted_idx[j]], 127); cmp_grp[127] = '\0';
+            slermes_strlcpy(cmp_name, catalog->entries[sorted_idx[j]].name, 127); cmp_name[127] = '\0';
             int cmp = strcmp(cmp_grp, key_grp);
             if (cmp < 0 || (cmp == 0 && strcmp(cmp_name, key_name) < 0)) break;
             sorted_idx[j + 1] = sorted_idx[j];
@@ -1376,7 +1376,7 @@ char *tool_search_available_source_summary(const tool_catalog_t *catalog) {
         }
         if (gi < 0) {
             gi = ngroups;
-            hermes_strlcpy(glabels[ngroups], label, 127);
+            slermes_strlcpy(glabels[ngroups], label, 127);
             glabels[ngroups][127] = '\0';
             gcounts[ngroups] = 0;
             ngroups++;
@@ -1388,22 +1388,22 @@ char *tool_search_available_source_summary(const tool_catalog_t *catalog) {
     char sorted_labels[CATALOG_MAX_ENTRIES][128];
     int sorted_counts[CATALOG_MAX_ENTRIES];
     for (int i = 0; i < ngroups; i++) {
-        hermes_strlcpy(sorted_labels[i], glabels[i], 127);
+        slermes_strlcpy(sorted_labels[i], glabels[i], 127);
         sorted_labels[i][127] = '\0';
         sorted_counts[i] = gcounts[i];
     }
     for (int i = 1; i < ngroups; i++) {
         char key[128];
-        hermes_strlcpy(key, sorted_labels[i], 127); key[127] = '\0';
+        slermes_strlcpy(key, sorted_labels[i], 127); key[127] = '\0';
         int key_count = sorted_counts[i];
         int j = i - 1;
         while (j >= 0 && strcmp(sorted_labels[j], key) > 0) {
-            hermes_strlcpy(sorted_labels[j + 1], sorted_labels[j], 127);
+            slermes_strlcpy(sorted_labels[j + 1], sorted_labels[j], 127);
             sorted_labels[j + 1][127] = '\0';
             sorted_counts[j + 1] = sorted_counts[j];
             j--;
         }
-        hermes_strlcpy(sorted_labels[j + 1], key, 127);
+        slermes_strlcpy(sorted_labels[j + 1], key, 127);
         sorted_labels[j + 1][127] = '\0';
         sorted_counts[j + 1] = key_count;
     }
@@ -1523,7 +1523,7 @@ char *tool_search_validate_deferred_call(const char *name,
  * port_tools_tool_search.c — C port of tools/tool_search.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1574,7 +1574,7 @@ int cli_tools_tool_search__core_tool_names(
     if (!names || max_names <= 0) {
         return 0;
     }
-    /* Core Hermes tools that are never deferred. */
+    /* Core Slermes tools that are never deferred. */
     static const char *core_tools[] = {
         "terminal", "file", "web", "memory", "todo", "process",
         "cronjob", "delegate", "clarify", "vision", "tts",

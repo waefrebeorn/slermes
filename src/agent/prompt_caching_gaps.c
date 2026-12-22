@@ -6,8 +6,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <ctype.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── agent/prompt_caching.py: 4 missing functions ── */
 

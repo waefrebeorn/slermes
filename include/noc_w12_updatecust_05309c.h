@@ -1,9 +1,9 @@
 #ifndef NOC_W12_UPDATECUST_05309C_H
 #define NOC_W12_UPDATECUST_05309C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* PoP port of hermes_cli/update_custody.py (gate w12_updatecust_05309c). */
+/* PoP port of slermes_cli/update_custody.py (gate w12_updatecust_05309c). */
 
 /* git_subcommand(args[]) -> string|null. */
 json_t *w12_updatecust_05309c_git_subcommand(const json_t *args);

@@ -1,5 +1,5 @@
 /*
- * stream_segments.c — C home for upstream Hermes tui_gateway/stream_segments.py.
+ * stream_segments.c — C home for upstream Slermes tui_gateway/stream_segments.py.
  *
  * PoP: w15_streamseg_daa21d_utf16_len @ tui_gateway/stream_segments.py:_utf16_len
  * PoP: w15_streamseg_daa21d_start @ tui_gateway/stream_segments.py:TurnSegments.start
@@ -13,7 +13,7 @@
  * deterministic: the Python class owns a uuid4() that the oracle pins.
  */
 #include "noc_w15_streamseg_daa21d.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>

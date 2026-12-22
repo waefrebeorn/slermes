@@ -1,12 +1,12 @@
 /*
- * approval_prompt.c — faithful C11 port of upstream Hermes tools/approval_prompt.py.
+ * approval_prompt.c — faithful C11 port of upstream Slermes tools/approval_prompt.py.
  * PoP: w8_approvalpro_21df2f_consent @ tools/approval_prompt.py:_consent
  * PoP: w8_approvalpro_21df2f_attempt @ tools/approval_prompt.py:_attempt
  * PoP: w8_approvalpro_21df2f_unanswered @ tools/approval_prompt.py:Unanswered
  * PoP: w8_approvalpro_21df2f_cli_decision @ tools/approval_prompt.py:_ask_human
  * PoP: w8_approvalpro_21df2f_i18n_key @ tools/approval_prompt.py:_CLI_CHOICE_I18N
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w8_approvalpro_21df2f.h"
 #include <stdio.h>
 #include <stdlib.h>

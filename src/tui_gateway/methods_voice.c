@@ -1,5 +1,5 @@
 /*
- * methods_voice.c — C home for upstream Hermes tui_gateway/methods_voice.py.
+ * methods_voice.c — C home for upstream Slermes tui_gateway/methods_voice.py.
  *
  * PoP: methodvoi_voice_cfg_number @ tui_gateway/methods_voice.py:_voice_cfg_number
  * PoP: methodvoi_frame_fields @ tui_gateway/methods_voice.py:_frame_fields
@@ -10,7 +10,7 @@
  * `methodvoi_` prefixed. The only external seam (_ok) is identity on the wire.
  */
 #include "noc_w13_methodsvoi_a3e372.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <math.h>
 #include <stdlib.h>

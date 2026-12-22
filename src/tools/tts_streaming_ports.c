@@ -22,8 +22,8 @@
 #include "libjson/json.h"
 #include "libhttp/http.h"
 #include "libbase64/base64.h"
-#include "hermes_logger.h"
-#include "hermes_tool_config.h"
+#include "slermes_logger.h"
+#include "slermes_tool_config.h"
 #include "port_tts_streaming_helpers.h"
 #include "tts_text_normalize.h"
 

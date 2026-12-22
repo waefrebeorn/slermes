@@ -1,5 +1,5 @@
 /*
- * online_research.c — Online Research Module for MoA (Hermes C/slermes)
+ * online_research.c — Online Research Module for MoA (Slermes C/slermes)
  *
  * Provides web search capabilities for dynamic model selection and context enrichment.
  * - Multi-source web search (DuckDuckGo HTML, Brave API, Google CSE)
@@ -10,10 +10,10 @@
  */
 
 #include "online_research.h"
-#include "hermes_http.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
-#include "hermes_core_types.h"
+#include "slermes_http.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_core_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -239,7 +239,7 @@ static research_result_t *search_duckduckgo(const char *query, int num_results) 
     http_t *http = http_new(30);
     if (!http) return NULL;
 
-    http_resp_t *resp = http_request(http, HTTP_GET, url, "User-Agent: Hermes-MoA/1.0\nAccept: text/html\n", NULL, 0);
+    http_resp_t *resp = http_request(http, HTTP_GET, url, "User-Agent: Slermes-MoA/1.0\nAccept: text/html\n", NULL, 0);
     http_free(http);
 
     if (!resp || resp->status != 200 || !resp->body) {
@@ -481,11 +481,11 @@ research_summary_t *moa_research_for_prompt(const char *user_prompt) {
     // Check cache first
     research_summary_t *cached = cache_get(query, "benchmark_update");
     if (cached) {
-        hermes_log(LOG_INFO, "moa", "Research cache hit for: %.60s", query);
+        slermes_log(LOG_INFO, "moa", "Research cache hit for: %.60s", query);
         return cached;
     }
 
-    hermes_log(LOG_INFO, "moa", "Researching: %.80s", query);
+    slermes_log(LOG_INFO, "moa", "Researching: %.80s", query);
 
     // Collect from all sources
     research_result_t *all_results = NULL;
@@ -621,7 +621,7 @@ research_summary_t *moa_research_for_prompt(const char *user_prompt) {
 
     cache_set(summary);
 
-    hermes_log(LOG_INFO, "moa", "Research complete: %d findings, %d model scores", total_results, num_model_scores);
+    slermes_log(LOG_INFO, "moa", "Research complete: %d findings, %d model scores", total_results, num_model_scores);
     return summary;
 }
 
@@ -701,7 +701,7 @@ void moa_apply_research_to_refs(moa_ref_model_t **refs, int *count, research_sum
             strcat(logbuf, " ");
         }
     }
-    hermes_log(LOG_INFO, "moa", "Totem pole reordered by research: %s...", logbuf);
+    slermes_log(LOG_INFO, "moa", "Totem pole reordered by research: %s...", logbuf);
 
     // Cleanup old refs and IDs
     free(*refs);
@@ -752,7 +752,7 @@ int tools_online_research_u__aenter__(const char *arg) {
     return 0;
 }
 
-/* PoP: tools_online_research_u__aexit__ @ hermes_cli/gateway_client.py:__aexit__ */
+/* PoP: tools_online_research_u__aexit__ @ slermes_cli/gateway_client.py:__aexit__ */
 int tools_online_research_u__aexit__(const char *arg) {
     /* Python: close session (teardown). The C researcher has no
      * persistent session handle; __aexit__ releases the shared

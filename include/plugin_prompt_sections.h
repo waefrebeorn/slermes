@@ -1,21 +1,21 @@
-#ifndef HERMES_PLUGIN_PROMPT_SECTIONS_H
-#define HERMES_PLUGIN_PROMPT_SECTIONS_H
+#ifndef SLERMES_PLUGIN_PROMPT_SECTIONS_H
+#define SLERMES_PLUGIN_PROMPT_SECTIONS_H
 
 /*
  * plugin_prompt_sections.h — frozen plugin system-prompt sections.
  *
  * Port of agent/system_prompt.py (_restore_plugin_prompt_sections,
  * _plugin_section_blocks, restore_plugin_prompt_sections) plus the
- * container constants from hermes_cli/plugins.py.
+ * container constants from slermes_cli/plugins.py.
  */
 
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-#define PLUGIN_SECTIONS_START "<!-- hermes-plugin-sections:start -->"
-#define PLUGIN_SECTIONS_END   "<!-- hermes-plugin-sections:end -->"
+#define PLUGIN_SECTIONS_START "<!-- slermes-plugin-sections:start -->"
+#define PLUGIN_SECTIONS_END   "<!-- slermes-plugin-sections:end -->"
 #define MAX_SYSTEM_PROMPT_SECTION_CHARS 4000
 
 /* One rendered section: id + framed content. Strings malloc'd. */
@@ -24,12 +24,12 @@ typedef struct {
     char *content;
 } plugin_section_t;
 
-/* PoP: format_system_prompt_section @ hermes_cli/plugins.py
- * "## Plugin Context: <id>\n<!-- hermes-plugin-section-chars:<len> -->\n\n<content>"
+/* PoP: format_system_prompt_section @ slermes_cli/plugins.py
+ * "## Plugin Context: <id>\n<!-- slermes-plugin-section-chars:<len> -->\n\n<content>"
  * malloc'd; caller frees. */
 char *plugin_sections_format_one(const char *section_id, const char *content);
 
-/* PoP: format_system_prompt_sections @ hermes_cli/plugins.py
+/* PoP: format_system_prompt_sections @ slermes_cli/plugins.py
  * sections is a NULL-terminated array of {id,content} pairs.
  * Empty/NULL → malloc'd "". Caller frees. */
 char *plugin_sections_format(const plugin_section_t *sections);
@@ -50,4 +50,4 @@ json_t *plugin_sections_restore(const char *prompt);
  * object in the C port). */
 void plugin_sections_restore_into(json_t *agent_state, const char *prompt);
 
-#endif /* HERMES_PLUGIN_PROMPT_SECTIONS_H */
+#endif /* SLERMES_PLUGIN_PROMPT_SECTIONS_H */

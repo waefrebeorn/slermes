@@ -1,13 +1,13 @@
 /*
  * context_compressor_summary.c -- real C11 port of the summary-hook dispatch
- * helpers of upstream Hermes agent/context_compressor_summary.py: the keyword
+ * helpers of upstream Slermes agent/context_compressor_summary.py: the keyword
  * probe over an inspectable callable and the summary-route pinning that decides
  * which model a compression call names after a fallback.
  *
  * PoP: w20_contextcom_4ebd6d_accepts_keyword_argument @ agent/context_compressor_summary.py:accepts_keyword_argument
  * PoP: w20_contextcom_4ebd6d_apply_summary_route @ agent/context_compressor_summary.py:SummaryDispatchMixin._apply_summary_route
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_contextcom_4ebd6d.h"
 

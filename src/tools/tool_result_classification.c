@@ -6,7 +6,7 @@
  * See tool_result_classification.h for the contract.
  */
 #include "tool_result_classification.h"
-#include "hermes_json.h"   /* libjson: json_parse / json_get_str / json_free */
+#include "slermes_json.h"   /* libjson: json_parse / json_get_str / json_free */
 #include <string.h>
 #include <strings.h>       /* strcasestr */
 #include <stdio.h>         /* snprintf */

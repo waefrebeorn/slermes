@@ -1,5 +1,5 @@
 /*
- * base.c — C home for upstream Hermes agent/transports/base.py.
+ * base.c — C home for upstream Slermes agent/transports/base.py.
  * STATUS: C HOME CREATED — behavior port PENDING. This file is provenance,
  *          not verified parity. It is deliberately not linked into the build.
  * PoP: agent_transports_base_pending @ agent/transports/base.py:<module>

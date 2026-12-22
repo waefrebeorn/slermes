@@ -1,19 +1,19 @@
 #ifndef NOC_W21_UPLOADS_23E65F_H
 #define NOC_W21_UPLOADS_23E65F_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/web_routers/uploads.py (gate w21_uploads_23e65f).
+/* Port of slermes_cli/web_routers/uploads.py (gate w21_uploads_23e65f).
  *
  * POST /api/chat/file-upload: the byte cap, the 413 wording, the staged-file
  * receipt and the optional descriptor. The spool itself (FastAPI's UploadFile)
  * and the profile-home writer stay upstream; the port decides the request. */
 
-/* PoP: w21_uploads_23e65f_upload @ hermes_cli/web_routers/uploads.py:upload_chat_file
+/* PoP: w21_uploads_23e65f_upload @ slermes_cli/web_routers/uploads.py:upload_chat_file
  * `upload_chat_file(file=..., profile=...)` as a value:
  *   case = {"size": <int bytes>,          # file.file.seek(0, SEEK_END)
  *           "filename": "..."|null,       # file.filename

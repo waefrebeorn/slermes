@@ -1,5 +1,5 @@
 /*
- * context_compressor_prompt_rules.c — C port of upstream Hermes
+ * context_compressor_prompt_rules.c — C port of upstream Slermes
  * agent/context_compressor_prompt_rules.py.
  * PoP: ctxprompt_unverified_section_heading @ agent/context_compressor_prompt_rules.py:UNVERIFIED_SECTION_HEADING
  * PoP: ctxprompt_epistemic_stance_rule @ agent/context_compressor_prompt_rules.py:EPISTEMIC_STANCE_RULE

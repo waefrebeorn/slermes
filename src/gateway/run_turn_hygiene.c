@@ -1,5 +1,5 @@
 /*
- * run_turn_hygiene.c — C home for upstream Hermes gateway/run_turn_hygiene.py.
+ * run_turn_hygiene.c — C home for upstream Slermes gateway/run_turn_hygiene.py.
  *
  * PoP: w10_runturnhy_0e89de_read_config @ gateway/run_turn_hygiene.py:GatewayTurnHygieneMixin._hmwa_hygiene_read_config
  * PoP: w10_runturnhy_0e89de_bound_payload @ gateway/run_turn_hygiene.py:GatewayTurnHygieneMixin._bound_hygiene_payload
@@ -11,7 +11,7 @@
  * timeout).
  */
 #include "noc_w10_runturnhy_0e89de.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

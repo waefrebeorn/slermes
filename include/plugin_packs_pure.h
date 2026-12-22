@@ -1,14 +1,14 @@
-#ifndef HERMES_PLUGIN_PACKS_PURE_H
-#define HERMES_PLUGIN_PACKS_PURE_H
+#ifndef SLERMES_PLUGIN_PACKS_PURE_H
+#define SLERMES_PLUGIN_PACKS_PURE_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Pure, deterministic helpers ported from hermes_cli/plugin_packs.py.
+/* Pure, deterministic helpers ported from slermes_cli/plugin_packs.py.
  * validate_config_seed returns a malloc'd JSON string (validated dict on
  * success, {"error":"..."} on rejection) — free() it. */
 
@@ -20,4 +20,4 @@ char *plugin_pack_validate_config_seed(const char *plugin_id, const char *seed_j
 }
 #endif
 
-#endif /* HERMES_PLUGIN_PACKS_PURE_H */
+#endif /* SLERMES_PLUGIN_PACKS_PURE_H */

@@ -1,7 +1,7 @@
 #ifndef PORT_IMAGE_TOKEN_COST_H
 #define PORT_IMAGE_TOKEN_COST_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of Python: agent/image_token_cost.py — image-bearing content parts.
  *

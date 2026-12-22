@@ -2,8 +2,8 @@
  * port_tools_tool_result_storage.c — C port of tools/tool_result_storage.py
  */
 
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
 #include "slermes_home.h"
 #include <pthread.h>
 #include <stdio.h>
@@ -15,7 +15,7 @@
 #include "libcrypto/crypto.h"
 
 /* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
-static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
+static void slermes_scratch_join(char *buf, size_t sz, const char *name) {
     extern void slermes_temp_dir(char *, size_t);
     char td[1024];
     slermes_temp_dir(td, sizeof(td));
@@ -33,9 +33,9 @@ int cli_tools_tool_result_storage__resolve_storage_dir(
         return -1;
     }
     if (env_temp_dir && env_temp_dir[0]) {
-        snprintf(output, output_size, "%s/hermes-results", env_temp_dir);
+        snprintf(output, output_size, "%s/slermes-results", env_temp_dir);
     } else {
-        { char _p[1024]; hermes_scratch_join(_p, sizeof(_p), "hermes-results"); strncpy(output, _p, output_size - 1); }
+        { char _p[1024]; slermes_scratch_join(_p, sizeof(_p), "slermes-results"); strncpy(output, _p, output_size - 1); }
         output[output_size - 1] = '\0';
     }
     return 0;
@@ -52,12 +52,12 @@ int cli_tools_tool_result_storage__heredoc_marker(
         return -1;
     }
     /* Use a fixed marker — collision check is a safety measure. */
-    if (strstr(content, "HERMES_PERSIST_EOF") != NULL) {
+    if (strstr(content, "SLERMES_PERSIST_EOF") != NULL) {
         /* Content contains the default marker; use a unique one. */
-        snprintf(marker_out, marker_size, "HERMES_PERSIST_%08x",
+        snprintf(marker_out, marker_size, "SLERMES_PERSIST_%08x",
                  (unsigned int)(uintptr_t)content);
     } else {
-        strncpy(marker_out, "HERMES_PERSIST_EOF", marker_size - 1);
+        strncpy(marker_out, "SLERMES_PERSIST_EOF", marker_size - 1);
         marker_out[marker_size - 1] = '\0';
     }
     return 0;
@@ -75,7 +75,7 @@ int cli_tools_tool_result_storage__write_to_sandbox(
     }
     /* CLI port: sandbox write requires env.execute(). */
     /* Return 0 (failure) — the caller should fall back to inline truncation. */
-    hermes_log(LOG_DEBUG, "tool_result_storage",
+    slermes_log(LOG_DEBUG, "tool_result_storage",
                "sandbox write to %s not available in CLI port", remote_path);
     return 0;
 }
@@ -190,7 +190,7 @@ int cli_tools_tool_result_storage_enforce_turn_budget(
     }
     /* CLI port: budget enforcement requires sandbox writes. */
     /* Just report the overflow. */
-    hermes_log(LOG_DEBUG, "tool_result_storage",
+    slermes_log(LOG_DEBUG, "tool_result_storage",
                "turn budget exceeded: %d > %d chars", total, turn_budget);
     return 0;
 }
@@ -310,12 +310,12 @@ char *cli_tools_tool_result_storage__safe_result_filename(const char *tool_use_i
 #define TRS_PERSISTED_OUTPUT_TAG "<persisted-output>"
 
 /* PoP: tools_tool_result_storage_get_spillover_dir @ tools/tool_result_storage.py:get_spillover_dir */
-/* Return $HERMES_HOME/cache/spillover into out (not created). */
+/* Return $SLERMES_HOME/cache/spillover into out (not created). */
 int tools_tool_result_storage_get_spillover_dir(char *out, size_t sz)
 {
     if (!out || sz == 0) return -1;
     const char *home = slermes_home();
-    if (!home || !home[0]) home = getenv("HERMES_HOME");
+    if (!home || !home[0]) home = getenv("SLERMES_HOME");
     if (!home || !home[0]) home = getenv("HOME");
     if (!home || !home[0]) home = ".";
     int n = snprintf(out, sz, "%s/%s", home, TRS_SPILLOVER_SUBDIR);
@@ -450,7 +450,7 @@ char *tools_tool_result_storage_generate_preview(const char *content,
 }
 
 /* PoP: _write_to_spillover @ tools/tool_result_storage.py:_write_to_spillover
- * Write content host-side to $HERMES_HOME/cache/spillover/<filename>.
+ * Write content host-side to $SLERMES_HOME/cache/spillover/<filename>.
  * Returns malloc'd absolute path on success, NULL on failure. Caller frees. */
 char *tools_tool_result_storage_write_to_spillover(const char *content,
                                                    const char *filename)
@@ -471,7 +471,7 @@ char *tools_tool_result_storage_write_to_spillover(const char *content,
 
     FILE *fp = fopen(path, "wb");
     if (!fp) {
-        hermes_log(LOG_WARNING, "port",
+        slermes_log(LOG_WARNING, "port",
                    "Spillover write failed for %s", path);
         free(path);
         return NULL;
@@ -494,7 +494,7 @@ char *tools_tool_result_storage_sandbox_visible_spillover_path(
     if (!host_path || !env) return NULL;
     /* Host-side environments have no translation — caller checks
      * is_host_side_env first; a remote env must at least expose the path
-     * via its sync root. Substitute $HERMES_HOME with the in-sandbox
+     * via its sync root. Substitute $SLERMES_HOME with the in-sandbox
      * convention: the path shape after the home prefix is identical. */
     const char *marker = strstr(host_path, "/cache/spillover/");
     if (!marker) return NULL;
@@ -504,7 +504,7 @@ char *tools_tool_result_storage_sandbox_visible_spillover_path(
      * mount list won't have the bind mount → fall back (NULL). */
     FILE *fp = fopen(host_path, "rb");
     if (!fp) {
-        hermes_log(LOG_DEBUG, "port",
+        slermes_log(LOG_DEBUG, "port",
                    "Spillover path not visible to backend: %s", host_path);
         return NULL;
     }
@@ -536,7 +536,7 @@ char *trs45_resolve_storage_dir_json(const json_t *fx) {
         while (len > 0 && trimmed[len - 1] == '/') trimmed[--len] = '\0';
         const char *base = len ? trimmed : "/";
         char *out = NULL;
-        asprintf(&out, "%s/hermes-results", base);
+        asprintf(&out, "%s/slermes-results", base);
         return out;
     }
     const json_t *sv = fx ? json_obj_get(fx, "storage_dir") : NULL;

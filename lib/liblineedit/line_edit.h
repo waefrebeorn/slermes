@@ -1,11 +1,11 @@
 /*
  * line_edit.h — Minimal line editor with history and tab completion.
  * Self-contained, no external dependencies (uses termios).
- * Provides readline()-like interface for Hermes C CLI.
+ * Provides readline()-like interface for Slermes C CLI.
  */
 
-#ifndef HERMES_LINE_EDIT_H
-#define HERMES_LINE_EDIT_H
+#ifndef SLERMES_LINE_EDIT_H
+#define SLERMES_LINE_EDIT_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -102,4 +102,4 @@ void line_edit_cursor_word_end(line_edit_t *le);
 void line_edit_search_internal(line_edit_t *le, const char *pattern,
                                 size_t pat_len, bool forward);
 
-#endif /* HERMES_LINE_EDIT_H */
+#endif /* SLERMES_LINE_EDIT_H */

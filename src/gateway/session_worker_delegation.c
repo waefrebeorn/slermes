@@ -1,6 +1,6 @@
 /*
  * session_worker_delegation.c -- C11 port of the closed delegation-ledger
- * decisions of upstream Hermes gateway/session_worker_delegation.py.
+ * decisions of upstream Slermes gateway/session_worker_delegation.py.
  *
  * PoP: w22_sessionwor_930a87_plan @ gateway/session_worker_delegation.py:persist_worker_delegation
  * PoP: w22_sessionwor_930a87_probe @ gateway/session_worker_delegation.py:_probe
@@ -13,7 +13,7 @@
  * and stay upstream; the C answers which verb a closed operation runs, on which
  * kwargs, and which refusal a request earns. Pure C11, ASCII, no VLA.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_sessionwor_930a87.h"
 
 #include <stddef.h>

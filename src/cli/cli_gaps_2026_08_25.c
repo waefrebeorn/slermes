@@ -5,18 +5,18 @@
  * light-mode detection, skin-aware ANSI, stream transform output.
  *
  * Every function carries the STANDALONE annotation directly above its
- * definition, e.g.  PoP: arm_exit_watchdog @ hermes_cli/cli_shutdown.py:arm_exit_watchdog
+ * definition, e.g.  PoP: arm_exit_watchdog @ slermes_cli/cli_shutdown.py:arm_exit_watchdog
  * C names match the Python names 1:1 (leading-underscore lowercase is legal
  * in C). Shared module state mirrors the cli.py module globals.
  */
 #define _POSIX_C_SOURCE 200809L
 
 #include "cli_wave4b.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
-#include "hermes_state_db.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_state_db.h"
 #include "port_config_py_helpers.h"
-#include "port_web_server_paths.h"   /* get_hermes_home() */
+#include "port_web_server_paths.h"   /* get_slermes_home() */
 #include "port_tools_wake_word.h"    /* ww_stop_listening() */
 #include "async_delegation.h"        /* async_delegation_interrupt_all() */
 #include "cli_helpers2.h"            /* cleanup_all_terminals/browsers, tui flag */
@@ -44,8 +44,8 @@
 char *realpath(const char *path, char *resolved);
 
 /* Repo ports without public headers (declared here, defined elsewhere). */
-extern int hermes_cli_lifecycle_finalize_session(const char *arg);
-extern int hermes_cli_lifecycle_invoke_hook(const char *arg);
+extern int slermes_cli_lifecycle_finalize_session(const char *arg);
+extern int slermes_cli_lifecycle_invoke_hook(const char *arg);
 extern bool ww_stop_listening(void *owner);
 
 /* ════════════════════════ shared local helpers ═══════════════════════ */
@@ -263,22 +263,22 @@ static void *cg_watchdog_thread(void *argp)
 
     /* Still alive — cleanup or teardown is wedged. Flush everything and
      * hard-exit (os._exit(0)). */
-    hermes_log(LOG_WARNING, "cli",
+    slermes_log(LOG_WARNING, "cli",
                "Exit watchdog fired after %.0fs — forcing process exit "
                "(a cleanup step or non-daemon thread is wedged).", timeout_s);
     fflush(stdout);
     fflush(stderr);
-    hermes_log_shutdown();
+    slermes_log_shutdown();
     _exit(0);
     return NULL;
 }
 
-/* PoP: arm_exit_watchdog @ hermes_cli/cli_shutdown.py:_arm_exit_watchdog */
+/* PoP: arm_exit_watchdog @ slermes_cli/cli_shutdown.py:_arm_exit_watchdog */
 void arm_exit_watchdog(double timeout_s, int from_signal)
 {
     if (timeout_s <= 0.0) {
         /* timeout_s None → env-tuned default; <=0 disables entirely. */
-        const char *env = getenv("HERMES_EXIT_WATCHDOG_S");
+        const char *env = getenv("SLERMES_EXIT_WATCHDOG_S");
         timeout_s = 30.0;
         if (env && env[0]) {
             char *end = NULL;
@@ -286,7 +286,7 @@ void arm_exit_watchdog(double timeout_s, int from_signal)
             if (end && *end == '\0') timeout_s = v;   /* ValueError → 30.0 */
         }
     } else {
-        const char *env = getenv("HERMES_EXIT_WATCHDOG_S");
+        const char *env = getenv("SLERMES_EXIT_WATCHDOG_S");
         (void)env; /* explicit timeout wins over the env default */
     }
     if (timeout_s <= 0.0)
@@ -316,7 +316,7 @@ void arm_exit_watchdog_on_shutdown_signal(void)
         return;
     g_signal_watchdog_armed = 1;
     double base = 30.0;
-    const char *env = getenv("HERMES_EXIT_WATCHDOG_S");
+    const char *env = getenv("SLERMES_EXIT_WATCHDOG_S");
     if (env && env[0]) {
         char *end = NULL;
         double v = strtod(env, &end);
@@ -391,7 +391,7 @@ bool cli_w4b_is_handed_off(const char *session_id)
     return r;
 }
 
-/* PoP: should_emit_cleanup_session_finalize @ hermes_cli/cli_shutdown.py:_should_emit_cleanup_session_finalize */
+/* PoP: should_emit_cleanup_session_finalize @ slermes_cli/cli_shutdown.py:_should_emit_cleanup_session_finalize */
 bool should_emit_cleanup_session_finalize(const char *session_id)
 {
     /* A session handed off to the gateway is gateway-owned now; CLI must not
@@ -410,33 +410,33 @@ bool should_emit_cleanup_session_finalize(const char *session_id)
     return !attempted;
 }
 
-/* PoP: cli_should_emit_cleanup_session_finalize @ hermes_cli/cli_shutdown.py:_should_emit_cleanup_session_finalize */
+/* PoP: cli_should_emit_cleanup_session_finalize @ slermes_cli/cli_shutdown.py:_should_emit_cleanup_session_finalize */
 bool cli_should_emit_cleanup_session_finalize(const char *session_id)
 {
     return should_emit_cleanup_session_finalize(session_id);
 }
 
-/* PoP: _notify_session_finalize @ hermes_cli/cli_shutdown.py:_notify_session_finalize */
+/* PoP: _notify_session_finalize @ slermes_cli/cli_shutdown.py:_notify_session_finalize */
 void _notify_session_finalize(const char *session_id,
                               const char *platform, const char *reason)
 {
-    /* from hermes_cli.lifecycle import finalize_session — swallow all errors */
+    /* from slermes_cli.lifecycle import finalize_session — swallow all errors */
     char arg[4096];
     snprintf(arg, sizeof(arg), "%s\t%s\t%s",
              session_id ? session_id : "",
              platform ? platform : "cli",
              reason ? reason : "shutdown");
-    hermes_cli_lifecycle_finalize_session(arg);
+    slermes_cli_lifecycle_finalize_session(arg);
 }
 
-/* PoP: cli_notify_session_finalize @ hermes_cli/cli_shutdown.py:_notify_session_finalize */
+/* PoP: cli_notify_session_finalize @ slermes_cli/cli_shutdown.py:_notify_session_finalize */
 void cli_notify_session_finalize(const char *session_id,
                                  const char *platform, const char *reason)
 {
     _notify_session_finalize(session_id, platform, reason);
 }
 
-/* PoP: emit_interrupted_session_end @ hermes_cli/cli_shutdown.py:_emit_interrupted_session_end */
+/* PoP: emit_interrupted_session_end @ slermes_cli/cli_shutdown.py:_emit_interrupted_session_end */
 void emit_interrupted_session_end(const char *cli_session_id,
                                    const char *agent_session_id,
                                    const char *task_id,
@@ -492,10 +492,10 @@ void emit_interrupted_session_end(const char *cli_session_id,
              model ? model : "",
              (platform && platform[0]) ? platform : "cli",
              reason ? reason : "keyboard_interrupt");
-    hermes_cli_lifecycle_invoke_hook(payload);
+    slermes_cli_lifecycle_invoke_hook(payload);
 }
 
-/* PoP: cli_emit_interrupted_session_end @ hermes_cli/cli_shutdown.py:_emit_interrupted_session_end */
+/* PoP: cli_emit_interrupted_session_end @ slermes_cli/cli_shutdown.py:_emit_interrupted_session_end */
 void cli_emit_interrupted_session_end(const char *cli_session_id,
                                       const char *agent_session_id,
                                       const char *task_id,
@@ -510,7 +510,7 @@ void cli_emit_interrupted_session_end(const char *cli_session_id,
                                   reason ? reason : "keyboard_interrupt");
 }
 
-/* PoP: notify_single_query_session_finalize @ hermes_cli/cli_shutdown.py:_notify_single_query_session_finalize */
+/* PoP: notify_single_query_session_finalize @ slermes_cli/cli_shutdown.py:_notify_single_query_session_finalize */
 void notify_single_query_session_finalize(const char *cli_session_id,
                                            const char *agent_session_id,
                                            const char *agent_platform,
@@ -594,8 +594,8 @@ void run_cleanup(int notify_session_finalize)
     g_cleanup_in_progress = 0;
 }
 
-/* PoP: flush_one_shot_session_store @ hermes_cli/cli_shutdown.py:_flush_one_shot_session_store */
-void flush_one_shot_session_store(hermes_state_db_t *db,
+/* PoP: flush_one_shot_session_store @ slermes_cli/cli_shutdown.py:_flush_one_shot_session_store */
+void flush_one_shot_session_store(slermes_state_db_t *db,
                                    const char *session_id,
                                    int persist_disabled)
 {
@@ -612,27 +612,27 @@ void flush_one_shot_session_store(hermes_state_db_t *db,
      * _DB_PERSISTED_MARKER stamps make re-writes idempotent; the C SessionDB
      * append dedupes on (session, message hash), so a plain retry of any
      * queued messages is safe. Message replay is owned by the conversation
-     * loop which queues un-persisted turns here via hermes_state_update_
+     * loop which queues un-persisted turns here via slermes_state_update_
      * token_counts flush below. */
 
     /* db.flush_token_counts(): drain queued async token-accounting deltas.
      * The C port persists token counts synchronously inside
-     * hermes_state_update_token_counts, so the queue is already empty;
+     * slermes_state_update_token_counts, so the queue is already empty;
      * end_session below is the durable finalize. */
 
-    hermes_state_end_session(db, session_id, "cli_close");
+    slermes_state_end_session(db, session_id, "cli_close");
 }
 
-/* PoP: cli_flush_one_shot_session_store @ hermes_cli/cli_shutdown.py:_flush_one_shot_session_store */
-void cli_flush_one_shot_session_store(hermes_state_db_t *db,
+/* PoP: cli_flush_one_shot_session_store @ slermes_cli/cli_shutdown.py:_flush_one_shot_session_store */
+void cli_flush_one_shot_session_store(slermes_state_db_t *db,
                                       const char *session_id,
                                       bool persist_disabled)
 {
     flush_one_shot_session_store(db, session_id, persist_disabled ? 1 : 0);
 }
 
-/* PoP: finalize_single_query @ hermes_cli/cli_shutdown.py:_finalize_single_query */
-void finalize_single_query(hermes_state_db_t *db,
+/* PoP: finalize_single_query @ slermes_cli/cli_shutdown.py:_finalize_single_query */
+void finalize_single_query(slermes_state_db_t *db,
                             const char *cli_session_id,
                             const char *agent_session_id,
                             const char *agent_platform,
@@ -684,7 +684,7 @@ void reset_terminal_input_modes_on_exit(void)
 
 /* ═══════════ git worktree isolation (cli.py:1528+) ═══════════ */
 
-/* PoP: normalize_git_bash_path @ hermes_cli/worktree_ops.py:_normalize_git_bash_path */
+/* PoP: normalize_git_bash_path @ slermes_cli/worktree_ops.py:_normalize_git_bash_path */
 #ifdef _WIN32
 static char *cg_windows_join(char drive, const char *rest)
 {
@@ -724,7 +724,7 @@ char *normalize_git_bash_path(const char *p)
 #ifdef _WIN32
 #endif
 
-/* PoP: cli_normalize_git_bash_path @ hermes_cli/worktree_ops.py:_normalize_git_bash_path */
+/* PoP: cli_normalize_git_bash_path @ slermes_cli/worktree_ops.py:_normalize_git_bash_path */
 char *cli_normalize_git_bash_path(const char *p)
 {
     return normalize_git_bash_path(p);
@@ -732,7 +732,7 @@ char *cli_normalize_git_bash_path(const char *p)
 
 static size_t normalized_len(const char *s) { return s ? strlen(s) : 0; }
 
-/* PoP: _git_repo_root @ hermes_cli/worktree_ops.py:_git_repo_root */
+/* PoP: _git_repo_root @ slermes_cli/worktree_ops.py:_git_repo_root */
 char *_git_repo_root(void)
 {
     char *argv[] = { "git", "rev-parse", "--show-toplevel", NULL };
@@ -748,7 +748,7 @@ char *_git_repo_root(void)
     return native;
 }
 
-/* PoP: path_is_within_root @ hermes_cli/worktree_ops.py:_path_is_within_root */
+/* PoP: path_is_within_root @ slermes_cli/worktree_ops.py:_path_is_within_root */
 bool path_is_within_root(const char *path, const char *root)
 {
     /* Path.relative_to: True when resolved path stays within root. */
@@ -761,7 +761,7 @@ bool path_is_within_root(const char *path, const char *root)
     return rp[lr] == '\0' || rp[lr] == '/';
 }
 
-/* PoP: cleanup_failed_worktree_add @ hermes_cli/worktree_ops.py:_cleanup_failed_worktree_add */
+/* PoP: cleanup_failed_worktree_add @ slermes_cli/worktree_ops.py:_cleanup_failed_worktree_add */
 void cleanup_failed_worktree_add(const char *repo_root,
                                   const char *wt_path,
                                   const char *branch_name)
@@ -790,7 +790,7 @@ void cleanup_failed_worktree_add(const char *repo_root,
     cg_run(argv4, repo_root, 15.0, NULL, NULL);
 }
 
-/* PoP: cli_cleanup_failed_worktree_add @ hermes_cli/worktree_ops.py:_cleanup_failed_worktree_add */
+/* PoP: cli_cleanup_failed_worktree_add @ slermes_cli/worktree_ops.py:_cleanup_failed_worktree_add */
 void cli_cleanup_failed_worktree_add(const char *repo_root,
                                      const char *wt_path,
                                      const char *branch_name)
@@ -800,7 +800,7 @@ void cli_cleanup_failed_worktree_add(const char *repo_root,
 
 #define PACK_SPRAWL_THRESHOLD 15   /* _PACK_SPRAWL_THRESHOLD */
 
-/* PoP: maintain_pack_health @ hermes_cli/worktree_ops.py:_maintain_pack_health */
+/* PoP: maintain_pack_health @ slermes_cli/worktree_ops.py:_maintain_pack_health */
 void maintain_pack_health(const char *repo_root)
 {
     if (!repo_root) return;
@@ -820,7 +820,7 @@ void maintain_pack_health(const char *repo_root)
     if (packs < PACK_SPRAWL_THRESHOLD)
         return;
 
-    hermes_log(LOG_INFO, "cli",
+    slermes_log(LOG_INFO, "cli",
                "git pack sprawl (%d packs) — repacking in background", packs);
 
     /* nice -n 19 git repack -a -d --quiet on posix. */
@@ -835,10 +835,10 @@ void maintain_pack_health(const char *repo_root)
 
 /* ═══════════ worktree base resolution (cli.py:1675) ═══════════ */
 
-/* noninteractive_git_env — hermes_cli/_subprocess_compat port (env hygiene
+/* noninteractive_git_env — slermes_cli/_subprocess_compat port (env hygiene
  * for git subprocesses; applied by the cg_run caller contract via exec env).
  * Kept as an explicit extern so the dependency mirrors the Python import. */
-extern int hermes_cli__subprocess_compat_noninteractive_git_env(const char *arg);
+extern int slermes_cli__subprocess_compat_noninteractive_git_env(const char *arg);
 
 static void mkdir_parents(char *path)
 {
@@ -919,7 +919,7 @@ static void cg_refresh_base(const char *repo_root, const char *remote,
         reason = "fetch failed";
     }
     if (cg_ref_exists(repo_root, ref)) {
-        hermes_log(LOG_DEBUG, "cli", "worktree base: %s — using cached %s",
+        slermes_log(LOG_DEBUG, "cli", "worktree base: %s — using cached %s",
                    reason, ref);
         *out_ref = strdup(ref);
         char label[1024];
@@ -934,7 +934,7 @@ static void cg_refresh_base(const char *repo_root, const char *remote,
     *out_label = strdup(label);
 }
 
-/* PoP: _resolve_worktree_base @ hermes_cli/worktree_ops.py:_resolve_worktree_base */
+/* PoP: _resolve_worktree_base @ slermes_cli/worktree_ops.py:_resolve_worktree_base */
 void _resolve_worktree_base(const char *repo_root, double fetch_timeout,
                             double freshness_window,
                             char **out_base_ref, char **out_base_label)
@@ -1037,7 +1037,7 @@ void _resolve_worktree_base(const char *repo_root, double fetch_timeout,
     *out_base_label = strdup("HEAD (local — could not reach remote)");
 }
 
-/* PoP: setup_worktree @ hermes_cli/worktree_ops.py:_setup_worktree */
+/* PoP: setup_worktree @ slermes_cli/worktree_ops.py:_setup_worktree */
 json_t *setup_worktree(const char *repo_root_in, int sync_base,
                         const char *name)
 {
@@ -1050,7 +1050,7 @@ json_t *setup_worktree(const char *repo_root_in, int sync_base,
     }
     if (!repo_root || !repo_root[0]) {
         cg_cprint("\033[31m✗ --worktree requires being inside a git repository.\033[0m");
-        fputs("  cd into your project repo first, then run hermes -w\n", stdout);
+        fputs("  cd into your project repo first, then run slermes -w\n", stdout);
         free(rr_owned);
         return NULL;
     }
@@ -1058,7 +1058,7 @@ json_t *setup_worktree(const char *repo_root_in, int sync_base,
     repo_root = repo_root_buf;
     free(rr_owned);
 
-    /* Sanitized name or random hermes-<id>. */
+    /* Sanitized name or random slermes-<id>. */
     char wt_name[64];
     if (name && name[0]) {
         char safe[64];
@@ -1079,11 +1079,11 @@ json_t *setup_worktree(const char *repo_root_in, int sync_base,
             goto random_name;
     } else {
 random_name:
-        snprintf(wt_name, sizeof(wt_name), "hermes-%08x",
+        snprintf(wt_name, sizeof(wt_name), "slermes-%08x",
                  (unsigned)(time(NULL) ^ getpid()) & 0xffffffffu);
     }
     char branch_name[128];
-    snprintf(branch_name, sizeof(branch_name), "hermes/%s", wt_name);
+    snprintf(branch_name, sizeof(branch_name), "slermes/%s", wt_name);
 
     char wt_path[8192];
     snprintf(wt_path, sizeof(wt_path), "%s/.worktrees/%s", repo_root, wt_name);
@@ -1146,7 +1146,7 @@ random_name:
                 fputs(".worktrees/\n", ga);
                 fclose(ga);
             } else {
-                hermes_log(LOG_DEBUG, "cli", "Could not update .gitignore");
+                slermes_log(LOG_DEBUG, "cli", "Could not update .gitignore");
             }
         }
         free(existing);
@@ -1170,7 +1170,7 @@ random_name:
                          branch_name, base_ref, NULL };
         int rc = cg_run(add1, repo_root, 120.0, NULL, NULL);
         if (rc != 0 && strcmp(base_ref, "HEAD") != 0) {
-            hermes_log(LOG_WARNING, "cli",
+            slermes_log(LOG_WARNING, "cli",
                        "worktree add from %s failed; retrying from local HEAD",
                        base_ref);
             cleanup_failed_worktree_add(repo_root, wt_path, branch_name);
@@ -1206,13 +1206,13 @@ random_name:
                 snprintf(src, sizeof(src), "%s/%s", repo_root, entry);
                 snprintf(dst, sizeof(dst), "%s/%s", wt_path, entry);
                 if (!path_is_within_root(src, repo_root)) {
-                    hermes_log(LOG_WARNING, "cli",
+                    slermes_log(LOG_WARNING, "cli",
                                "Skipping .worktreeinclude entry outside repo root: %s",
                                entry);
                     continue;
                 }
                 if (!path_is_within_root(dst, wt_path)) {
-                    hermes_log(LOG_WARNING, "cli",
+                    slermes_log(LOG_WARNING, "cli",
                                "Skipping .worktreeinclude entry that escapes worktree: %s",
                                entry);
                     continue;
@@ -1255,7 +1255,7 @@ random_name:
     /* Lock the worktree so other processes can see it is in use. Fail-soft. */
     {
         char reason[128];
-        snprintf(reason, sizeof(reason), "hermes pid=%ld", (long)getpid());
+        snprintf(reason, sizeof(reason), "slermes pid=%ld", (long)getpid());
         char *lk[] = { "git", "worktree", "lock", "--reason", reason,
                        (char *)wt_path, NULL };
         cg_run(lk, repo_root, 10.0, NULL, NULL);
@@ -1280,7 +1280,7 @@ random_name:
     return info;
 }
 
-/* PoP: worktree_has_unpushed_commits @ hermes_cli/worktree_ops.py:_worktree_has_unpushed_commits */
+/* PoP: worktree_has_unpushed_commits @ slermes_cli/worktree_ops.py:_worktree_has_unpushed_commits */
 int worktree_has_unpushed_commits(const char *worktree_path, int timeout)
 {
     double t = timeout > 0 ? (double)timeout : 10.0;
@@ -1307,7 +1307,7 @@ int worktree_has_unpushed_commits(const char *worktree_path, int timeout)
     return unpushed ? 1 : 0;
 }
 
-/* PoP: worktree_is_dirty @ hermes_cli/worktree_ops.py:_worktree_is_dirty */
+/* PoP: worktree_is_dirty @ slermes_cli/worktree_ops.py:_worktree_is_dirty */
 int worktree_is_dirty(const char *worktree_path, int timeout)
 {
     double t = timeout > 0 ? (double)timeout : 10.0;
@@ -1321,7 +1321,7 @@ int worktree_is_dirty(const char *worktree_path, int timeout)
     return dirty ? 1 : 0;
 }
 
-/* PoP: repo_is_shallow @ hermes_cli/worktree_ops.py:_repo_is_shallow */
+/* PoP: repo_is_shallow @ slermes_cli/worktree_ops.py:_repo_is_shallow */
 int repo_is_shallow(const char *repo_path, int timeout)
 {
     double t = timeout > 0 ? (double)timeout : 5.0;
@@ -1335,13 +1335,13 @@ int repo_is_shallow(const char *repo_path, int timeout)
     return shallow ? 1 : 0;
 }
 
-/* PoP: cli_repo_is_shallow @ hermes_cli/worktree_ops.py:_repo_is_shallow */
+/* PoP: cli_repo_is_shallow @ slermes_cli/worktree_ops.py:_repo_is_shallow */
 bool cli_repo_is_shallow(const char *repo_path, int timeout_seconds)
 {
     return repo_is_shallow(repo_path, timeout_seconds) ? true : false;
 }
 
-/* PoP: deepen_shallow_repo @ hermes_cli/worktree_ops.py:_deepen_shallow_repo */
+/* PoP: deepen_shallow_repo @ slermes_cli/worktree_ops.py:_deepen_shallow_repo */
 int deepen_shallow_repo(const char *repo_root, int timeout)
 {
     if (!repo_is_shallow(repo_root, 5))
@@ -1380,7 +1380,7 @@ int deepen_shallow_repo(const char *repo_root, int timeout)
 
     int deepened = !repo_is_shallow(repo_root, 5);
     if (deepened)
-        hermes_log(LOG_INFO, "cli",
+        slermes_log(LOG_INFO, "cli",
                    "Deepened shallow clone at %s so worktree cleanup can verify "
                    "push state", repo_root);
     return deepened;
@@ -1392,17 +1392,17 @@ int deepen_shallow_repo(const char *repo_root, int timeout)
 
 #define WORKTREE_MERGE_CACHE_MAX 1000   /* _WORKTREE_MERGE_CACHE_MAX */
 
-/* PoP: worktree_merge_cache_path @ hermes_cli/worktree_ops.py:_worktree_merge_cache_path */
+/* PoP: worktree_merge_cache_path @ slermes_cli/worktree_ops.py:_worktree_merge_cache_path */
 char *worktree_merge_cache_path(void)
 {
-    const char *home = get_hermes_home();
+    const char *home = get_slermes_home();
     char path[4096];
     snprintf(path, sizeof(path), "%s/cache/worktree_merge_verdicts.json",
              home ? home : ".");
     return strdup(path);
 }
 
-/* PoP: load_worktree_merge_cache @ hermes_cli/worktree_ops.py:_load_worktree_merge_cache */
+/* PoP: load_worktree_merge_cache @ slermes_cli/worktree_ops.py:_load_worktree_merge_cache */
 json_t *load_worktree_merge_cache(void)
 {
     char *path = worktree_merge_cache_path();
@@ -1445,7 +1445,7 @@ json_t *load_worktree_merge_cache(void)
     return verdicts;
 }
 
-/* PoP: save_worktree_merge_cache @ hermes_cli/worktree_ops.py:_save_worktree_merge_cache */
+/* PoP: save_worktree_merge_cache @ slermes_cli/worktree_ops.py:_save_worktree_merge_cache */
 void save_worktree_merge_cache(json_t *verdicts)
 {
     if (!verdicts) return;
@@ -1491,12 +1491,12 @@ void save_worktree_merge_cache(json_t *verdicts)
         free(ser);
     }
     if (!ok)
-        hermes_log(LOG_DEBUG, "cli", "Could not persist worktree merge cache");
+        slermes_log(LOG_DEBUG, "cli", "Could not persist worktree merge cache");
     json_free(out);
     free(path);
 }
 
-/* PoP: worktree_commits_all_merged_upstream @ hermes_cli/worktree_ops.py:_worktree_commits_all_merged_upstream */
+/* PoP: worktree_commits_all_merged_upstream @ slermes_cli/worktree_ops.py:_worktree_commits_all_merged_upstream */
 int worktree_commits_all_merged_upstream(const char *worktree_path,
                                           int timeout, int max_ahead,
                                           json_t *cache)
@@ -1604,7 +1604,7 @@ not_merged:
     return 0;
 }
 
-/* PoP: worktree_branch_pr_merged @ hermes_cli/worktree_ops.py:_worktree_branch_pr_merged */
+/* PoP: worktree_branch_pr_merged @ slermes_cli/worktree_ops.py:_worktree_branch_pr_merged */
 int worktree_branch_pr_merged(const char *worktree_path, int timeout,
                                json_t *cache)
 {
@@ -1658,7 +1658,7 @@ int worktree_branch_pr_merged(const char *worktree_path, int timeout,
     return merged ? 1 : 0;
 }
 
-/* PoP: worktree_lock_is_live @ hermes_cli/worktree_ops.py:_worktree_lock_is_live */
+/* PoP: worktree_lock_is_live @ slermes_cli/worktree_ops.py:_worktree_lock_is_live */
 char *worktree_lock_is_live(const char *repo_root, const char *worktree_path,
                              int timeout)
 {
@@ -1692,13 +1692,13 @@ char *worktree_lock_is_live(const char *repo_root, const char *worktree_path,
             if (strcmp(current, target) != 0)
                 continue;
             const char *reason = cg_trim(line + 6);
-            /* re.search(r"hermes pid=(\d+)", reason) */
-            const char *hp = strstr(reason, "hermes pid=");
+            /* re.search(r"slermes pid=(\d+)", reason) */
+            const char *hp = strstr(reason, "slermes pid=");
             if (!hp) {
                 free(out);
                 return strdup("dead");   /* foreign/unparseable lock */
             }
-            long pid = strtol(hp + strlen("hermes pid="), NULL, 10);
+            long pid = strtol(hp + strlen("slermes pid="), NULL, 10);
             if (pid == (long)getpid()) {
                 free(out);
                 return strdup("live");
@@ -1752,7 +1752,7 @@ void cleanup_worktree(json_t *info)
                      "\n\033[33m⚠ Shallow clone — cannot verify push state, "
                      "keeping: %s\033[0m", wt_path);
             cg_cprint(msg);
-            fputs("  The next `hermes -w` session deepens the clone and prunes "
+            fputs("  The next `slermes -w` session deepens the clone and prunes "
                   "merged worktrees automatically.\n", stdout);
         } else {
             snprintf(msg, sizeof(msg),
@@ -1792,10 +1792,10 @@ void cleanup_worktree(json_t *info)
 
 /* ═══════════ config-driven maintenance (cli.py:2526/2592) ═══════════ */
 
-extern int hermes_state_prune_empty_ghost_sessions(hermes_state_db_t *db);
-extern int hermes_state_finalize_orphaned_compression_sessions(
-    hermes_state_db_t *db);
-extern int hermes_state_maybe_auto_prune_and_vacuum(hermes_state_db_t *db);
+extern int slermes_state_prune_empty_ghost_sessions(slermes_state_db_t *db);
+extern int slermes_state_finalize_orphaned_compression_sessions(
+    slermes_state_db_t *db);
+extern int slermes_state_maybe_auto_prune_and_vacuum(slermes_state_db_t *db);
 extern bool checkpoint_maybe_auto_prune(int retention_days,
                                         int min_interval_hours);
 
@@ -1843,8 +1843,8 @@ static int cg_cfg_int(json_t *cfg, const char *key, int def)
     }
 }
 
-/* PoP: run_state_db_auto_maintenance @ hermes_cli/cli_auto_maintenance.py:_run_state_db_auto_maintenance */
-void run_state_db_auto_maintenance(hermes_state_db_t *session_db)
+/* PoP: run_state_db_auto_maintenance @ slermes_cli/cli_auto_maintenance.py:_run_state_db_auto_maintenance */
+void run_state_db_auto_maintenance(slermes_state_db_t *session_db)
 {
     if (!session_db)
         return;
@@ -1854,18 +1854,18 @@ void run_state_db_auto_maintenance(hermes_state_db_t *session_db)
      * prune itself is idempotent (already-pruned rows are no-ops), so a
      * repeat call converges to the same state as Python's one-time gate. */
     {
-        int pruned = hermes_state_prune_empty_ghost_sessions(session_db);
+        int pruned = slermes_state_prune_empty_ghost_sessions(session_db);
         if (pruned > 0)
-            hermes_log(LOG_INFO, "cli",
+            slermes_log(LOG_INFO, "cli",
                        "Pruned %d empty TUI ghost sessions", pruned);
     }
 
     /* One-time finalize of orphaned compression continuations (#20001). */
     {
         int finalized =
-            hermes_state_finalize_orphaned_compression_sessions(session_db);
+            slermes_state_finalize_orphaned_compression_sessions(session_db);
         if (finalized > 0)
-            hermes_log(LOG_INFO, "cli",
+            slermes_log(LOG_INFO, "cli",
                        "Finalized %d orphaned compression sessions",
                        finalized);
     }
@@ -1874,11 +1874,11 @@ void run_state_db_auto_maintenance(hermes_state_db_t *session_db)
 
     /* Auto-archive runs before prune's early return so enabling one doesn't
      * require the other. The C SessionDB archive sweep is exposed via
-     * hermes_state_archive_stale_sessions(idle_days). */
+     * slermes_state_archive_stale_sessions(idle_days). */
     if (cg_cfg_bool(cfg, "auto_archive", false)) {
         double idle_days = (double)cg_cfg_int(cfg, "auto_archive_days", 3);
         (void)cg_cfg_int(cfg, "min_interval_hours", 24);
-        hermes_state_archive_stale_sessions(session_db, idle_days, false);
+        slermes_state_archive_stale_sessions(session_db, idle_days, false);
     }
 
     if (!cg_cfg_bool(cfg, "auto_prune", false)) {
@@ -1890,17 +1890,17 @@ void run_state_db_auto_maintenance(hermes_state_db_t *session_db)
     (void)cg_cfg_int(cfg, "min_vacuum_interval_days", 30);
     bool vacuum = cg_cfg_bool(cfg, "vacuum_after_prune", true);
     (void)vacuum;
-    hermes_state_maybe_auto_prune_and_vacuum(session_db);
+    slermes_state_maybe_auto_prune_and_vacuum(session_db);
     json_free(cfg);
 }
 
-/* PoP: cli_run_state_db_auto_maintenance @ hermes_cli/cli_auto_maintenance.py:_run_state_db_auto_maintenance */
-void cli_run_state_db_auto_maintenance(hermes_state_db_t *db)
+/* PoP: cli_run_state_db_auto_maintenance @ slermes_cli/cli_auto_maintenance.py:_run_state_db_auto_maintenance */
+void cli_run_state_db_auto_maintenance(slermes_state_db_t *db)
 {
     run_state_db_auto_maintenance(db);
 }
 
-/* PoP: run_checkpoint_auto_maintenance @ hermes_cli/cli_auto_maintenance.py:run_checkpoint_auto_maintenance */
+/* PoP: run_checkpoint_auto_maintenance @ slermes_cli/cli_auto_maintenance.py:run_checkpoint_auto_maintenance */
 void run_checkpoint_auto_maintenance(void)
 {
     json_t *cfg = cg_config_section("checkpoints");
@@ -1910,7 +1910,7 @@ void run_checkpoint_auto_maintenance(void)
     }
     /* delete_orphans intentionally never honoured here (unattended sweep):
      * a missing workdir at startup is ambiguous — orphan cleanup only ever
-     * happens via the explicit `hermes checkpoints prune` command. */
+     * happens via the explicit `slermes checkpoints prune` command. */
     int retention_days = cg_cfg_int(cfg, "retention_days", 7);
     int min_interval_hours = cg_cfg_int(cfg, "min_interval_hours", 24);
     (void)cg_cfg_int(cfg, "max_total_size_mb", 500);
@@ -1918,7 +1918,7 @@ void run_checkpoint_auto_maintenance(void)
     json_free(cfg);
 }
 
-/* PoP: cli_run_checkpoint_auto_maintenance @ hermes_cli/cli_auto_maintenance.py:run_checkpoint_auto_maintenance */
+/* PoP: cli_run_checkpoint_auto_maintenance @ slermes_cli/cli_auto_maintenance.py:run_checkpoint_auto_maintenance */
 void cli_run_checkpoint_auto_maintenance(void)
 {
     run_checkpoint_auto_maintenance();
@@ -1963,7 +1963,7 @@ typedef struct {
     bool dead_locked;
 } cg_wt_verdict_t;
 
-/* PoP: prune_stale_worktrees @ hermes_cli/worktree_ops.py:_prune_stale_worktrees */
+/* PoP: prune_stale_worktrees @ slermes_cli/worktree_ops.py:_prune_stale_worktrees */
 void prune_stale_worktrees(const char *repo_root, int max_age_hours)
 {
     int tier_base = max_age_hours > 0 ? max_age_hours : 24;
@@ -2004,7 +2004,7 @@ void prune_stale_worktrees(const char *repo_root, int max_age_hours)
         struct stat st;
         if (stat(p, &st) != 0 || !S_ISDIR(st.st_mode)) continue;
 
-        bool scratch = strncmp(nm, "hermes-", 7) == 0;
+        bool scratch = strncmp(nm, "slermes-", 7) == 0;
         int tier_hours = scratch ? tier_base : tier_base * 3;
         double soft_cutoff = now - ((double)tier_hours * 3600.0);
         double hard_cutoff = now - ((double)tier_hours * 3.0 * 3600.0);
@@ -2081,7 +2081,7 @@ void prune_stale_worktrees(const char *repo_root, int max_age_hours)
         }
         char *lock_state = worktree_lock_is_live(repo_root, v->path, 5);
         if (lock_state && strcmp(lock_state, "live") == 0) {
-            hermes_log(LOG_DEBUG, "cli",
+            slermes_log(LOG_DEBUG, "cli",
                        "Skipping live-locked worktree: %s", v->name);
             free(lock_state);
             continue;
@@ -2115,7 +2115,7 @@ void prune_stale_worktrees(const char *repo_root, int max_age_hours)
         if (rc != 0) {
             /* Removal failed — keep the branch reachable rather than
              * orphaning it. */
-            hermes_log(LOG_DEBUG, "cli",
+            slermes_log(LOG_DEBUG, "cli",
                        "Failed to remove worktree %s", v->name);
             continue;
         }
@@ -2123,7 +2123,7 @@ void prune_stale_worktrees(const char *repo_root, int max_age_hours)
             char *bd[] = { "git", "branch", "-D", branch, NULL };
             cg_run(bd, repo_root, 10.0, NULL, NULL);
         }
-        hermes_log(LOG_DEBUG, "cli",
+        slermes_log(LOG_DEBUG, "cli",
                    "Pruned stale worktree: %s (force=%s)", v->name,
                    v->force ? "True" : "False");
     }
@@ -2140,9 +2140,9 @@ void prune_stale_worktrees(const char *repo_root, int max_age_hours)
             if (i) strcat(joined, ", ");
             strcat(joined, preserved_stale[i]);
         }
-        hermes_log(LOG_WARNING, "cli",
+        slermes_log(LOG_WARNING, "cli",
                    "Preserving %zu worktree(s) older than 7 days with unmerged "
-                   "work (run `hermes worktree prune` to review and reclaim): %s",
+                   "work (run `slermes worktree prune` to review and reclaim): %s",
                    n_preserved, joined);
         free(joined);
     }
@@ -2155,9 +2155,9 @@ void prune_stale_worktrees(const char *repo_root, int max_age_hours)
         double size_mb = 0.0;
         cg_worktrees_summary(repo_root, &count, &size_mb);
         if (count >= 10 || size_mb >= 5120.0) {
-            hermes_log(LOG_WARNING, "cli",
-                       ".worktrees/ holds %d tree(s) — run `hermes worktree list` "
-                       "to audit and `hermes worktree prune` to reclaim safely.",
+            slermes_log(LOG_WARNING, "cli",
+                       ".worktrees/ holds %d tree(s) — run `slermes worktree list` "
+                       "to audit and `slermes worktree prune` to reclaim safely.",
                        count);
         }
     }
@@ -2178,7 +2178,7 @@ static int g_light_mode_cache = -1;   /* _LIGHT_MODE_CACHE: bool | None */
 /* Rec.709 luma of a #RGB/#RRGGBB string; false when unparsable. */
 bool cg_luminance_from_hex(const char *hex_str, double *out_luma);
 
-/* PoP: luminance_from_hex @ hermes_cli/cli_render.py:_luminance_from_hex */
+/* PoP: luminance_from_hex @ slermes_cli/cli_render.py:_luminance_from_hex */
 bool luminance_from_hex(const char *hex_str, double *out_luma)
 {
     char s[16];
@@ -2224,13 +2224,13 @@ bool cg_luminance_from_hex(const char *hex_str, double *out_luma)
     return luminance_from_hex(hex_str, out_luma);
 }
 
-/* PoP: cli_luminance_from_hex @ hermes_cli/cli_render.py:_luminance_from_hex */
+/* PoP: cli_luminance_from_hex @ slermes_cli/cli_render.py:_luminance_from_hex */
 bool cli_luminance_from_hex(const char *hex_str, double *out_luma)
 {
     return luminance_from_hex(hex_str, out_luma);
 }
 
-/* PoP: query_osc11_background @ hermes_cli/cli_render.py:_query_osc11_background */
+/* PoP: query_osc11_background @ slermes_cli/cli_render.py:_query_osc11_background */
 char *query_osc11_background(void)
 {
     if (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO))
@@ -2349,7 +2349,7 @@ char *query_osc11_background(void)
     return result;
 }
 
-/* PoP: cli_query_osc11_background @ hermes_cli/cli_render.py:_query_osc11_background */
+/* PoP: cli_query_osc11_background @ slermes_cli/cli_render.py:_query_osc11_background */
 char *cli_query_osc11_background(void)
 {
     return query_osc11_background();
@@ -2365,7 +2365,7 @@ bool detect_light_mode(void)
     do {
         /* 1. Explicit env override. */
         bool decided = false;
-        const char *vars[] = { "HERMES_LIGHT", "HERMES_TUI_LIGHT" };
+        const char *vars[] = { "SLERMES_LIGHT", "SLERMES_TUI_LIGHT" };
         for (int i = 0; i < 2 && !decided; i++) {
             const char *raw = getenv(vars[i]);
             if (!raw) continue;
@@ -2387,7 +2387,7 @@ bool detect_light_mode(void)
 
         /* 2. Theme hint. */
         {
-            const char *raw = getenv("HERMES_TUI_THEME");
+            const char *raw = getenv("SLERMES_TUI_THEME");
             if (raw) {
                 char v[128];
                 snprintf(v, sizeof(v), "%s", raw);
@@ -2405,7 +2405,7 @@ bool detect_light_mode(void)
         /* 3. Explicit bg hex. */
         {
             double lum;
-            const char *bg_hint = getenv("HERMES_TUI_BACKGROUND");
+            const char *bg_hint = getenv("SLERMES_TUI_BACKGROUND");
             if (bg_hint && luminance_from_hex(bg_hint, &lum)) {
                 g_light_mode_cache = lum >= 0.5 ? 1 : 0;
                 return lum >= 0.5;
@@ -2479,7 +2479,7 @@ static const cg_remap_entry_t LIGHT_MODE_REMAP_UPPER[] = {
 };
 #define LIGHT_REMAP_N (sizeof(LIGHT_MODE_REMAP_UPPER)/sizeof(LIGHT_MODE_REMAP_UPPER[0]))
 
-/* PoP: maybe_remap_for_light_mode @ hermes_cli/cli_render.py:_maybe_remap_for_light_mode */
+/* PoP: maybe_remap_for_light_mode @ slermes_cli/cli_render.py:_maybe_remap_for_light_mode */
 char *maybe_remap_for_light_mode(const char *hex_color)
 {
     if (!detect_light_mode())
@@ -2495,7 +2495,7 @@ char *maybe_remap_for_light_mode(const char *hex_color)
     return strdup(hex_color);
 }
 
-/* PoP: install_skin_light_mode_hook @ hermes_cli/cli_render.py:_install_skin_light_mode_hook */
+/* PoP: install_skin_light_mode_hook @ slermes_cli/cli_render.py:_install_skin_light_mode_hook */
 void install_skin_light_mode_hook(void)
 {
     /* Python monkey-patches SkinConfig.get_color so every skin color read
@@ -2521,7 +2521,7 @@ typedef struct _SkinAwareAnsi {
 skin_t *skin_default(void);
 const char *skin_get(const skin_t *s, const char *key, const char *def);
 
-/* PoP: hex_to_ansi @ hermes_cli/cli_render.py:_hex_to_ansi */
+/* PoP: hex_to_ansi @ slermes_cli/cli_render.py:_hex_to_ansi */
 char *hex_to_ansi(const char *hex_color, bool bold)
 {
     char *remapped = maybe_remap_for_light_mode(hex_color);
@@ -2572,7 +2572,7 @@ _SkinAwareAnsi *SkinAwareAnsi___init__(const char *skin_key,
 char *SkinAwareAnsi___str__(_SkinAwareAnsi *self)
 {
     if (!self->cached) {
-        /* from hermes_cli.skin_engine import get_active_skin — the C engine's
+        /* from slermes_cli.skin_engine import get_active_skin — the C engine's
          * active skin is the default-loaded one; get_color(key, fallback). */
         skin_t *skin = skin_default();
         const char *hex = skin_get(skin, self->skin_key, self->fallback_hex);
@@ -2611,7 +2611,7 @@ void SkinAwareAnsi_reset(_SkinAwareAnsi *self)
     self->cached = NULL;
 }
 
-/* PoP: _accent_hex @ hermes_cli/cli_render.py:_accent_hex */
+/* PoP: _accent_hex @ slermes_cli/cli_render.py:_accent_hex */
 char *_accent_hex(void)
 {
     skin_t *skin = skin_default();
@@ -2621,7 +2621,7 @@ char *_accent_hex(void)
 
 /* ═══════════ stream transform output (cli.py:3531) ═══════════ */
 
-/* PoP: post_stream_transform_output @ hermes_cli/cli_render.py:_post_stream_transform_output */
+/* PoP: post_stream_transform_output @ slermes_cli/cli_render.py:_post_stream_transform_output */
 char *post_stream_transform_output(const char *response, json_t *result)
 {
     if (!result || !json_is_true(json_obj_get(result, "response_transformed")))
@@ -2643,7 +2643,7 @@ char *post_stream_transform_output(const char *response, json_t *result)
     return out;
 }
 
-/* PoP: cli_post_stream_transform_output @ hermes_cli/cli_render.py:_post_stream_transform_output */
+/* PoP: cli_post_stream_transform_output @ slermes_cli/cli_render.py:_post_stream_transform_output */
 char *cli_post_stream_transform_output(const char *response, json_t *result)
 {
     return post_stream_transform_output(response, result);

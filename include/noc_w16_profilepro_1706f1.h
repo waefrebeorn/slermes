@@ -1,9 +1,9 @@
 #ifndef NOC_W16_PROFILEPRO_1706F1_H
 #define NOC_W16_PROFILEPRO_1706F1_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of selected pure helpers in hermes_cli/profile_provision.py.
+/* C port of selected pure helpers in slermes_cli/profile_provision.py.
  * Returned json_t* values are caller-owned (json_free).
  *
  * The redaction step in the Python source (redact_create_text ->

@@ -26,7 +26,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <math.h>
@@ -954,7 +954,7 @@ static json_t *ta16_persist_dm_topic_thread_id(ta16_ctx_t *ctx, const json_t *ar
     const char *aname = ta16_str(ta16_state_get(ctx, "name"));
     if (!aname) aname = "telegram";
     json_t *exc = NULL;
-    json_t *hr = ta16_call(ctx, "get_hermes_home", json_object());
+    json_t *hr = ta16_call(ctx, "get_slermes_home", json_object());
     if (ta16_is_raise(hr)) { exc = hr; goto pdt_except; }
     const char *home = ta16_str(hr) ? ta16_str(hr) : "";
     char *path = ta16_fmt("%s%sconfig.yaml", home, (home[0] && home[strlen(home)-1]=='/') ? "" : "/");

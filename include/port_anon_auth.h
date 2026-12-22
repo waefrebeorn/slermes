@@ -1,10 +1,10 @@
 #ifndef PORT_ANON_AUTH_H
 #define PORT_ANON_AUTH_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 #include <stddef.h>
 
-/* hermes_cli/anon_auth.py — the free-tier (anonymous Nous) policy cluster:
+/* slermes_cli/anon_auth.py — the free-tier (anonymous Nous) policy cluster:
  * spoken durations, guest-state predicates, welcome-host routing, and the
  * per-code failure copy. Used by 47 reference modules.
  *
@@ -16,7 +16,7 @@ void anon_friendly_wait(double seconds, char *out, size_t outsz);
 
 int anon_is_guest_state(json_t *state);
 
-/* HERMES_EXTRA_WELCOME_HOSTS plus the built-in welcome host, as a json array. */
+/* SLERMES_EXTRA_WELCOME_HOSTS plus the built-in welcome host, as a json array. */
 json_t *anon_welcome_hosts(void);
 
 int anon_route_is_welcome_host(const char *base_url);

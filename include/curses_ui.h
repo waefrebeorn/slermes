@@ -1,5 +1,5 @@
-#ifndef HERMES_CURSES_UI_H
-#define HERMES_CURSES_UI_H
+#ifndef SLERMES_CURSES_UI_H
+#define SLERMES_CURSES_UI_H
 
 #include "json.h"
 
@@ -17,4 +17,4 @@ void curses_reconcile_cursor(json_t *filtered, int cursor, int *out_cursor, int 
 }
 #endif
 
-#endif /* HERMES_CURSES_UI_H */
+#endif /* SLERMES_CURSES_UI_H */

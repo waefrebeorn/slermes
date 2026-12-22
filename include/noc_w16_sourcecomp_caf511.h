@@ -1,9 +1,9 @@
 #ifndef NOC_W16_SOURCECOMP_CAF511_H
 #define NOC_W16_SOURCECOMP_CAF511_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C port of selected pieces of hermes_cli/source_completion.py.
+/* C port of selected pieces of slermes_cli/source_completion.py.
  * All exports are w16_sourcecomp_caf511_-prefixed. */
 
 /* module constant _PREPARED (caller frees) */

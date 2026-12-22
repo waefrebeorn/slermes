@@ -1,5 +1,5 @@
 /*
- * skill_lock.c — C home for upstream Hermes tools/skill_lock.py.
+ * skill_lock.c — C home for upstream Slermes tools/skill_lock.py.
  * PoP: w6_skilllock_842861_skill_refusal @ tools/skill_lock.py:skill_refusal
  * PoP: w6_skilllock_842861_unquoted_newlines_to_semicolons @ tools/skill_lock.py:_unquoted_newlines_to_semicolons
  * PoP: w6_skilllock_842861_segments @ tools/skill_lock.py:_segments
@@ -8,7 +8,7 @@
  * PoP: w6_skilllock_842861_find_exec_commands @ tools/skill_lock.py:_find_exec_commands
  */
 #include "noc_w6_skilllock_842861.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,14 +28,14 @@ char *w6_skilllock_842861_skill_refusal(const char *name) {
         "' is locked by the user, so the agent cannot change it: skill_manage, "
         "write_file, patch and terminal all refuse. Don't retry or work around it (no copying it "
         "under another name); tell the user what you would change. They can unlock it with "
-        "`hermes curator unlock ") + strlen(name) + strlen(
+        "`slermes curator unlock ") + strlen(name) + strlen(
         "` or the lock switch in Desktop.") + 1;
     out = (char *)malloc(n);
     snprintf(out, n,
         "Skill '%s' is locked by the user, so the agent cannot change it: skill_manage, "
         "write_file, patch and terminal all refuse. Don't retry or work around it (no copying it "
         "under another name); tell the user what you would change. They can unlock it with "
-        "`hermes curator unlock %s` or the lock switch in Desktop.", name, name);
+        "`slermes curator unlock %s` or the lock switch in Desktop.", name, name);
     return out;
 }
 

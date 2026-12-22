@@ -1,5 +1,5 @@
-#ifndef HERMES_TERMINAL_ENV_PROVIDER_H
-#define HERMES_TERMINAL_ENV_PROVIDER_H
+#ifndef SLERMES_TERMINAL_ENV_PROVIDER_H
+#define SLERMES_TERMINAL_ENV_PROVIDER_H
 
 /*
  * terminal_env_provider.h — pluggable terminal execution backend ABC.
@@ -98,7 +98,7 @@ struct terminal_env_provider_s {
     /* Optional: interactive post-setup hook. Default no-op. */
     void (*post_setup)(terminal_env_provider_t *self);
 
-    /* Optional: hermes doctor rows (NULL-terminated array). Default:
+    /* Optional: slermes doctor rows (NULL-terminated array). Default:
      * single row reflecting is_available(). Caller frees rows+strings. */
     tep_doctor_row_t *(*doctor_checks)(terminal_env_provider_t *self);
 
@@ -141,4 +141,4 @@ void *tep_create_environment(terminal_env_provider_t *self,
 const char *const *tep_setup_instructions(terminal_env_provider_t *self);
 void tep_post_setup(terminal_env_provider_t *self);
 
-#endif /* HERMES_TERMINAL_ENV_PROVIDER_H */
+#endif /* SLERMES_TERMINAL_ENV_PROVIDER_H */

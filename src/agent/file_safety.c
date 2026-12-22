@@ -7,13 +7,13 @@
  */
 
 #define _GNU_SOURCE
-#include "hermes_file_safety.h"
+#include "slermes_file_safety.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include <limits.h>
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* ================================================================
  *  Test-mode overrides
@@ -22,15 +22,15 @@
 static char g_test_home[PATH_MAX] = "";
 static char g_test_root[PATH_MAX] = "";
 
-void file_safety_set_test_paths(const char *hermes_home, const char *hermes_root)
+void file_safety_set_test_paths(const char *slermes_home, const char *slermes_root)
 {
-    if (hermes_home)
-        snprintf(g_test_home, sizeof(g_test_home), "%s", hermes_home);
+    if (slermes_home)
+        snprintf(g_test_home, sizeof(g_test_home), "%s", slermes_home);
     else
         g_test_home[0] = '\0';
 
-    if (hermes_root)
-        snprintf(g_test_root, sizeof(g_test_root), "%s", hermes_root);
+    if (slermes_root)
+        snprintf(g_test_root, sizeof(g_test_root), "%s", slermes_root);
     else
         g_test_root[0] = '\0';
 }
@@ -105,37 +105,37 @@ static const char *user_home(void)
     return h ? h : "/root";
 }
 
-/* Get hermes_home path: test override, then $HERMES_HOME, then ~/.hermes */
-/* Port of Python: _hermes_home_path */
-static void get_hermes_home_path(char *out, size_t sz)
+/* Get slermes_home path: test override, then $SLERMES_HOME, then ~/.slermes */
+/* Port of Python: _slermes_home_path */
+static void get_slermes_home_path(char *out, size_t sz)
 {
     if (g_test_home[0]) {
         snprintf(out, sz, "%s", g_test_home);
         return;
     }
-    const char *env = getenv("HERMES_HOME");
+    const char *env = getenv("SLERMES_HOME");
     if (env && *env) {
         snprintf(out, sz, "%s", env);
         return;
     }
-    snprintf(out, sz, "%s/.hermes", user_home());
+    snprintf(out, sz, "%s/.slermes", user_home());
 }
 
-/* Get hermes_root path: test override, then $HERMES_ROOT, then ~/.hermes */
-/* Port of Python: _hermes_root_path */
-static void get_hermes_root_path(char *out, size_t sz)
+/* Get slermes_root path: test override, then $SLERMES_ROOT, then ~/.slermes */
+/* Port of Python: _slermes_root_path */
+static void get_slermes_root_path(char *out, size_t sz)
 {
     if (g_test_root[0]) {
         snprintf(out, sz, "%s", g_test_root);
         return;
     }
-    /* Same as hermes_home when HERMES_ROOT is unset */
-    const char *env = getenv("HERMES_ROOT");
+    /* Same as slermes_home when SLERMES_ROOT is unset */
+    const char *env = getenv("SLERMES_ROOT");
     if (env && *env) {
         snprintf(out, sz, "%s", env);
         return;
     }
-    get_hermes_home_path(out, sz);
+    get_slermes_home_path(out, sz);
 }
 
 /* ================================================================
@@ -233,16 +233,16 @@ static bool denied_prefix_match(const char *resolved)
     return false;
 }
 
-/* Check if path is a Hermes control file (auth.json, config.yaml, etc.) */
-static bool denied_hermes_control(const char *resolved)
+/* Check if path is a Slermes control file (auth.json, config.yaml, etc.) */
+static bool denied_slermes_control(const char *resolved)
 {
-    char hermes_home[PATH_MAX], hermes_root[PATH_MAX];
-    get_hermes_home_path(hermes_home, sizeof(hermes_home));
-    get_hermes_root_path(hermes_root, sizeof(hermes_root));
+    char slermes_home[PATH_MAX], slermes_root[PATH_MAX];
+    get_slermes_home_path(slermes_home, sizeof(slermes_home));
+    get_slermes_root_path(slermes_root, sizeof(slermes_root));
 
     char r_home[PATH_MAX], r_root[PATH_MAX];
-    resolve_path(hermes_home, r_home, sizeof(r_home));
-    resolve_path(hermes_root, r_root, sizeof(r_root));
+    resolve_path(slermes_home, r_home, sizeof(r_home));
+    resolve_path(slermes_root, r_root, sizeof(r_root));
 
     /* .env at root and home */
     const char *check_bases[] = { r_home, r_root };
@@ -278,11 +278,11 @@ static bool denied_hermes_control(const char *resolved)
     return false;
 }
 
-/* Check HERMES_WRITE_SAFE_ROOT */
+/* Check SLERMES_WRITE_SAFE_ROOT */
 /* Port of Python: get_safe_write_root */
 static bool outside_safe_root(const char *resolved)
 {
-    const char *env = getenv("HERMES_WRITE_SAFE_ROOT");
+    const char *env = getenv("SLERMES_WRITE_SAFE_ROOT");
     if (!env || !*env)
         return false; /* not set → no restriction */
 
@@ -309,7 +309,7 @@ static bool outside_safe_root(const char *resolved)
     return true;
 }
 
-/* Return the resolved set of HERMES_WRITE_SAFE_ROOT paths as a malloc'd JSON
+/* Return the resolved set of SLERMES_WRITE_SAFE_ROOT paths as a malloc'd JSON
  * array of strings (sorted for deterministic output). Mirrors Python's
  * get_safe_write_roots(): split on os.pathsep, resolve (~ expansion +
  * realpath) each non-empty entry, drop failures.
@@ -317,7 +317,7 @@ static bool outside_safe_root(const char *resolved)
 /* PoP: file_safety_get_safe_write_roots @ agent/file_safety.py:get_safe_write_roots */
 char *file_safety_get_safe_write_roots(void)
 {
-    const char *env = getenv("HERMES_WRITE_SAFE_ROOT");
+    const char *env = getenv("SLERMES_WRITE_SAFE_ROOT");
     char resolved[64][PATH_MAX];
     int n = 0;
     if (env && *env) {
@@ -405,7 +405,7 @@ bool is_write_denied(const char *path)
         return true;
     if (denied_prefix_match(resolved))
         return true;
-    if (denied_hermes_control(resolved))
+    if (denied_slermes_control(resolved))
         return true;
     if (outside_safe_root(resolved))
         return true;
@@ -424,13 +424,13 @@ char *get_read_block_error(const char *path)
     if (!resolved[0])
         return NULL;
 
-    char hermes_home[PATH_MAX], hermes_root[PATH_MAX];
-    get_hermes_home_path(hermes_home, sizeof(hermes_home));
-    get_hermes_root_path(hermes_root, sizeof(hermes_root));
+    char slermes_home[PATH_MAX], slermes_root[PATH_MAX];
+    get_slermes_home_path(slermes_home, sizeof(slermes_home));
+    get_slermes_root_path(slermes_root, sizeof(slermes_root));
 
     char r_home[PATH_MAX], r_root[PATH_MAX];
-    resolve_path(hermes_home, r_home, sizeof(r_home));
-    resolve_path(hermes_root, r_root, sizeof(r_root));
+    resolve_path(slermes_home, r_home, sizeof(r_home));
+    resolve_path(slermes_root, r_root, sizeof(r_root));
 
     /* Check skills/.hub/ cache (prompt-injection carrier) */
     const char *check_bases[] = { r_home, r_root };
@@ -446,7 +446,7 @@ char *get_read_block_error(const char *path)
         if (rbuf[0] && strncmp(resolved, rbuf, strlen(rbuf)) == 0) {
             char *err;
             (void)(void)asprintf(&err,
-                "Access denied: %s is an internal Hermes cache file "
+                "Access denied: %s is an internal Slermes cache file "
                 "and cannot be read directly to prevent prompt injection. "
                 "Use the skills_list or skill_view tools instead.", path);
             return err;
@@ -463,7 +463,7 @@ char *get_read_block_error(const char *path)
             if (rbuf[0] && strcmp(resolved, rbuf) == 0) {
                 char *err;
                 (void)(void)asprintf(&err,
-                    "Access denied: %s is a Hermes credential store "
+                    "Access denied: %s is a Slermes credential store "
                     "and cannot be read directly. Provider tools consume "
                     "these credentials through internal channels. "
                     "(Defense-in-depth \342\200\224 not a security boundary; "
@@ -480,7 +480,7 @@ char *get_read_block_error(const char *path)
             if (strcmp(resolved, rbuf) == 0) {
                 char *err;
                 (void)(void)asprintf(&err,
-                    "Access denied: %s is the Hermes MCP token directory "
+                    "Access denied: %s is the Slermes MCP token directory "
                     "and cannot be read directly. (Defense-in-depth \342\200\224 "
                     "not a security boundary; the terminal tool can still "
                     "bypass.)", path);
@@ -489,7 +489,7 @@ char *get_read_block_error(const char *path)
             if (strncmp(resolved, rbuf, rlen) == 0 && resolved[rlen] == '/') {
                 char *err;
                 (void)(void)asprintf(&err,
-                    "Access denied: %s is the Hermes MCP token directory "
+                    "Access denied: %s is the Slermes MCP token directory "
                     "and cannot be read directly. (Defense-in-depth \342\200\224 "
                     "not a security boundary; the terminal tool can still "
                     "bypass.)", path);
@@ -498,7 +498,7 @@ char *get_read_block_error(const char *path)
             if (strncmp(resolved, rbuf, strlen(rbuf)) == 0 && resolved[strlen(rbuf)] == '/') {
                 char *err;
                 (void)(void)asprintf(&err,
-                    "Access denied: %s is a Hermes MCP token file "
+                    "Access denied: %s is a Slermes MCP token file "
                     "and cannot be read directly. (Defense-in-depth \342\200\224 "
                     "not a security boundary; the terminal tool can still "
                     "bypass.)", path);
@@ -520,16 +520,16 @@ char *get_read_block_error(const char *path)
         return "credential";
     if (denied_prefix_match(resolved))
         return "credential";
-    if (denied_hermes_control(resolved))
+    if (denied_slermes_control(resolved))
         return "credential";
 
-    char hermes_home[PATH_MAX], hermes_root[PATH_MAX];
-    get_hermes_home_path(hermes_home, sizeof(hermes_home));
-    get_hermes_root_path(hermes_root, sizeof(hermes_root));
+    char slermes_home[PATH_MAX], slermes_root[PATH_MAX];
+    get_slermes_home_path(slermes_home, sizeof(slermes_home));
+    get_slermes_root_path(slermes_root, sizeof(slermes_root));
 
     char r_home[PATH_MAX], r_root[PATH_MAX];
-    resolve_path(hermes_home, r_home, sizeof(r_home));
-    resolve_path(hermes_root, r_root, sizeof(r_root));
+    resolve_path(slermes_home, r_home, sizeof(r_home));
+    resolve_path(slermes_root, r_root, sizeof(r_root));
 
     const char *check_bases[] = { r_home, r_root };
     for (size_t i = 0; i < 2; i++) {
@@ -591,7 +591,7 @@ char *get_write_denied_error(const char *path, const char *verb)
         char *roots = file_safety_get_safe_write_roots();
         char *err;
         if (asprintf(&err,
-                "%s denied: '%s' is outside HERMES_WRITE_SAFE_ROOT (%s). "
+                "%s denied: '%s' is outside SLERMES_WRITE_SAFE_ROOT (%s). "
                 "Unset the variable or add this path's directory prefix.",
                 verb ? verb : "Write", path, roots) < 0)
             return NULL;
@@ -632,16 +632,16 @@ static const char *profile_scoped_areas[] = {
     "skills", "plugins", "cron", "memories", NULL
 };
 
-/* Resolve the active profile name from HERMES_HOME.
- * ~/.hermes              -> "default"
- * ~/.hermes/profiles/X   -> "X"
+/* Resolve the active profile name from SLERMES_HOME.
+ * ~/.slermes              -> "default"
+ * ~/.slermes/profiles/X   -> "X"
  * Falls back to "default" on any error. */
 /* Port of Python agent/file_safety.py:_resolve_active_profile_name(). */
 /* PoP: resolve_active_profile_name @ agent/secret_sources/registry.py:_active_profile_name */
 static const char *resolve_active_profile_name(void) {
     char home[PATH_MAX], root[PATH_MAX];
-    get_hermes_home_path(home, sizeof(home));
-    get_hermes_root_path(root, sizeof(root));
+    get_slermes_home_path(home, sizeof(home));
+    get_slermes_root_path(root, sizeof(root));
 
     char r_home[PATH_MAX], r_root[PATH_MAX];
     resolve_path(home, r_home, sizeof(r_home));
@@ -669,7 +669,7 @@ static const char *resolve_active_profile_name(void) {
          * so returning it handed back a pointer to a dead stack frame. Copy into static storage the same
          * way the branch above does. */
         static char tail_buf[PATH_MAX];
-        hermes_strlcpy(tail_buf, name_start, sizeof tail_buf - 1);
+        slermes_strlcpy(tail_buf, name_start, sizeof tail_buf - 1);
         return tail_buf;
     }
     return "default";
@@ -687,7 +687,7 @@ bool file_is_cross_profile_target(const char *path, char *warning_out, size_t wa
     if (!resolved[0]) return false;
 
     char root[PATH_MAX];
-    get_hermes_root_path(root, sizeof(root));
+    get_slermes_root_path(root, sizeof(root));
     char r_root[PATH_MAX];
     resolve_path(root, r_root, sizeof(r_root));
     if (!r_root[0]) return false;
@@ -695,7 +695,7 @@ bool file_is_cross_profile_target(const char *path, char *warning_out, size_t wa
     /* Check if path is under root. */
     size_t root_len = strlen(r_root);
     if (strncmp(resolved, r_root, root_len) != 0)
-        return false; /* Outside Hermes scope. */
+        return false; /* Outside Slermes scope. */
     if (resolved[root_len] != '/' && resolved[root_len] != '\0')
         return false;
 
@@ -712,7 +712,7 @@ bool file_is_cross_profile_target(const char *path, char *warning_out, size_t wa
         memcpy(first, rel, flen);
         first[flen] = '\0';
     } else {
-        hermes_strlcpy(first, rel, 127);
+        slermes_strlcpy(first, rel, 127);
     }
 
     const char *active = resolve_active_profile_name();
@@ -742,7 +742,7 @@ bool file_is_cross_profile_target(const char *path, char *warning_out, size_t wa
             memcpy(pname, rest, plen);
             pname[plen] = '\0';
         } else {
-            hermes_strlcpy(pname, rest, 127);
+            slermes_strlcpy(pname, rest, 127);
         }
 
         if (pslash) {
@@ -755,7 +755,7 @@ bool file_is_cross_profile_target(const char *path, char *warning_out, size_t wa
                 memcpy(aname, arest, alen);
                 aname[alen] = '\0';
             } else {
-                hermes_strlcpy(aname, arest, 127);
+                slermes_strlcpy(aname, arest, 127);
             }
             for (int i = 0; profile_scoped_areas[i]; i++) {
                 if (strcmp(aname, profile_scoped_areas[i]) == 0) {
@@ -788,8 +788,8 @@ bool file_is_cross_profile_target(const char *path, char *warning_out, size_t wa
 /* Port of Python: _find_sandbox_mirror_segments
  *
  * Split a resolved path by '/' and look for the pattern
- * "sandboxes/<backend>/<task>/home/.hermes". Returns the index
- * of ".hermes" in the path, or -1 if not found. */
+ * "sandboxes/<backend>/<task>/home/.slermes". Returns the index
+ * of ".slermes" in the path, or -1 if not found. */
 static int find_sandbox_mirror_segments(const char *resolved) {
     if (!resolved || !*resolved) return -1;
 
@@ -819,7 +819,7 @@ static int find_sandbox_mirror_segments(const char *resolved) {
         if (seglen != 9 || strncmp(segments[i], "sandboxes", 9) != 0)
             continue;
 
-        /* Need: sandboxes / <backend> / <task> / home / .hermes / <thing> */
+        /* Need: sandboxes / <backend> / <task> / home / .slermes / <thing> */
         if (i + 5 >= nsegs)
             continue;
 
@@ -827,8 +827,8 @@ static int find_sandbox_mirror_segments(const char *resolved) {
         if (strcspn(home_seg, "/") != 4 || strncmp(home_seg, "home", 4) != 0)
             continue;
 
-        const char *hermes_seg = segments[i + 4];
-        if (strcspn(hermes_seg, "/") != 7 || strncmp(hermes_seg, ".hermes", 7) != 0)
+        const char *slermes_seg = segments[i + 4];
+        if (strcspn(slermes_seg, "/") != 7 || strncmp(slermes_seg, ".slermes", 7) != 0)
             continue;
 
         return i + 4;
@@ -855,7 +855,7 @@ sandbox_mirror_info_t *classify_sandbox_mirror_target(const char *path) {
     int inner_idx = find_sandbox_mirror_segments(resolved);
     if (inner_idx < 0) return NULL;
 
-    /* Build mirror_root: everything up to and including .hermes */
+    /* Build mirror_root: everything up to and including .slermes */
     char mirror_root[PATH_MAX] = {0};
     const char *p = resolved;
     int seg = 0;
@@ -873,7 +873,7 @@ sandbox_mirror_info_t *classify_sandbox_mirror_target(const char *path) {
         mirror_root[--pos] = '\0';
     mirror_root[pos] = '\0';
 
-    /* Build inner_path: everything after .hermes/ */
+    /* Build inner_path: everything after .slermes/ */
     const char *inner = NULL;
     {
         const char *scan = resolved;
@@ -900,7 +900,7 @@ sandbox_mirror_info_t *classify_sandbox_mirror_target(const char *path) {
 }
 
 /* Port of Python: get_sandbox_mirror_warning */
-/* PoP: warning @ hermes_cli/plugin_dev.py:warning */
+/* PoP: warning @ slermes_cli/plugin_dev.py:warning */
 char *get_sandbox_mirror_warning(const char *path) {
     sandbox_mirror_info_t *info = classify_sandbox_mirror_target(path);
     if (!info) return NULL;
@@ -910,9 +910,9 @@ char *get_sandbox_mirror_warning(const char *path) {
         "Sandbox-mirror write blocked by soft guard: %s "
         "sits under '%s', which is a per-task mirror "
         "created by a non-local terminal backend (docker/daytona/etc.). "
-        "Writes here land on a copy that the host Hermes process never "
+        "Writes here land on a copy that the host Slermes process never "
         "reads -- the authoritative file is likely '%s' "
-        "under the real HERMES_HOME. Use the host-side tool for "
+        "under the real SLERMES_HOME. Use the host-side tool for "
         "authoritative state (e.g. memory for memories), or address "
         "the host path directly. To bypass this guard after explicit "
         "user direction, retry the call with cross_profile=True. "
@@ -973,9 +973,9 @@ char *get_container_mirror_warning(const char *path, const char *mirror_prefix) 
     if (asprintf(&warning,
         "Sandbox-mirror write blocked by soft guard: %s "
         "sits under '%s', which is the container's "
-        "bind-mounted home -- a per-task mirror that the host Hermes "
+        "bind-mounted home -- a per-task mirror that the host Slermes "
         "process never reads. The authoritative file is "
-        "'%s' under the real HERMES_HOME. Use the "
+        "'%s' under the real SLERMES_HOME. Use the "
         "host-side tool for authoritative state (e.g. memory for "
         "memories), or address the host path directly. To bypass after "
         "explicit user direction, retry with cross_profile=True. "

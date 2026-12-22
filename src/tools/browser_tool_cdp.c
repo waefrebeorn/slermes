@@ -5,8 +5,8 @@
  */
 
 #include "browser_tool_cdp.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -24,7 +24,7 @@
 
 #include "browser_tool_platform.h"
 #include "browser_extension_router.h"
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 json_t *browser_supervisor_get_or_start(const char *session_key);
@@ -109,10 +109,10 @@ char *browser_get_cdp_override(void)
 char *browser_get_dialog_policy_config(void)
 {
     /* Return policy and timeout as JSON */
-    const char *policy = getenv("HERMES_BROWSER_DIALOG_POLICY");
+    const char *policy = getenv("SLERMES_BROWSER_DIALOG_POLICY");
     if (!policy) policy = "must_respond";
 
-    const char *timeout_str = getenv("HERMES_BROWSER_DIALOG_TIMEOUT_S");
+    const char *timeout_str = getenv("SLERMES_BROWSER_DIALOG_TIMEOUT_S");
     double timeout = timeout_str ? atof(timeout_str) : 300.0;
 
     char *result = malloc(256);
@@ -194,7 +194,7 @@ json_t *browser_stop_cdp_supervisor(const char *task_id)
 /* PoP: browser_using_lightpanda_engine @ tools/browser_tool.py:_using_lightpanda_engine */
 bool browser_using_lightpanda_engine(void)
 {
-    const char *engine = getenv("HERMES_BROWSER_ENGINE");
+    const char *engine = getenv("SLERMES_BROWSER_ENGINE");
     return engine && strcmp(engine, "lightpanda") == 0;
 }
 
@@ -209,7 +209,7 @@ void browser_copy_fallback_warning(char *dest, size_t dest_size)
 /* PoP: browser_auto_local_for_private_urls @ tools/browser_tool.py:_auto_local_for_private_urls */
 bool browser_auto_local_for_private_urls(void)
 {
-    const char *env = getenv("HERMES_BROWSER_AUTO_LOCAL_PRIVATE");
+    const char *env = getenv("SLERMES_BROWSER_AUTO_LOCAL_PRIVATE");
     return env && (strcmp(env, "true") == 0 || strcmp(env, "1") == 0);
 }
 

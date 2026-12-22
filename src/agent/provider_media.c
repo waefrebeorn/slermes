@@ -1,5 +1,5 @@
 /*
- * provider_media.c — C port of upstream Hermes agent/provider_media.py.
+ * provider_media.c — C port of upstream Slermes agent/provider_media.py.
  *
  * PoP: w7_providermed_9f3e4f_generated_subdir @ agent/provider_media.py:GENERATED_SUBDIR
  * PoP: w7_providermed_9f3e4f_media_cache_max_age_hours @ agent/provider_media.py:MEDIA_CACHE_MAX_AGE_HOURS
@@ -12,7 +12,7 @@
  * are the real behaviour. Network download (save_url) is intentionally not
  * projected: it needs sockets, SSRF policy and a response stream.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w7_providermed_9f3e4f.h"
 #include <stdlib.h>
 #include <string.h>

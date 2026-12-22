@@ -2,7 +2,7 @@
 #define USAGE_PRICING_H
 
 /*
- * usage_pricing.h — Token cost estimation for Hermes C.
+ * usage_pricing.h — Token cost estimation for Slermes C.
  *
  * Per-model and per-family pricing for cost estimation.
  * Python equivalent: agent/usage_pricing.py
@@ -13,7 +13,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

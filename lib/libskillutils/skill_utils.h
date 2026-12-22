@@ -1,10 +1,10 @@
 /*
- * skill_utils.h — Lightweight skill metadata utilities for C Hermes.
+ * skill_utils.h — Lightweight skill metadata utilities for C Slermes.
  *
  * Port of Python agent/skill_utils.py (566 lines).
  * Shared by system_prompt.c, skill_preprocessing.c, and plugin_skills.c.
  *
- * MIT License — WuBu Hermes Project
+ * MIT License — WuBu Slermes Project
  */
 
 #ifndef SKILL_UTILS_H
@@ -53,7 +53,7 @@ typedef struct {
 /**
  * Parse YAML frontmatter from a markdown string.
  * Returns number of key:value pairs found (-1 on error).
- * Supports: key, description, category, metadata.hermes.{config,conditions,etc}
+ * Supports: key, description, category, metadata.slermes.{config,conditions,etc}
  * Uses dotted-key flattening for nested YAML.
  */
 int parse_frontmatter(const char *content, skill_frontmatter_t *fm);
@@ -90,10 +90,10 @@ char *skill_get_disabled_names(const char *config_path, const char *platform);
  * Each entry is expanded (~ and ${VAR} → actual path).
  * Only existing directories returned; duplicates and local skills dir skipped.
  * Returns malloc'd array of path strings; *count set. Caller frees each
- * path and the array. Pass hermes_home for relative path resolution.
+ * path and the array. Pass slermes_home for relative path resolution.
  */
 char **skill_get_external_dirs(const char *config_path,
-                               const char *hermes_home,
+                               const char *slermes_home,
                                const char *local_skills_dir,
                                size_t *count);
 
@@ -101,13 +101,13 @@ char **skill_get_external_dirs(const char *config_path,
 
 /** Build an ordered list: [local_skills] + [external_dirs] (null-terminated). */
 char **skill_get_all_dirs(const char *config_path,
-                          const char *hermes_home,
+                          const char *slermes_home,
                           const char *local_skills_dir,
                           size_t *count);
 
 /* ── Condition extraction ────────────────────────────────── */
 
-/** Conditional activation fields from frontmatter metadata.hermes. */
+/** Conditional activation fields from frontmatter metadata.slermes. */
 typedef struct {
     char fallback_for_toolsets[4096]; /** comma-sep list */
     char requires_toolsets[4096];
@@ -117,7 +117,7 @@ typedef struct {
 
 /**
  * Extract conditional activation fields from parsed frontmatter's
- * metadata.hermes section.
+ * metadata.slermes section.
  */
 void extract_skill_conditions(const skill_frontmatter_t *fm,
                               skill_conditions_t *conds);
@@ -134,7 +134,7 @@ typedef struct {
 
 /**
  * Extract config variable declarations from frontmatter's
- * metadata.hermes.config section. Returns count (0 = none).
+ * metadata.slermes.config section. Returns count (0 = none).
  */
 int extract_skill_config_vars(const skill_frontmatter_t *fm,
                               skill_config_var_t *vars, int max_vars);

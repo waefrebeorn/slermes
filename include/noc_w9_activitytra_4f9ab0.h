@@ -1,7 +1,7 @@
 #ifndef NOC_W9_ACTIVITYTRA_4F9AB0_H
 #define NOC_W9_ACTIVITYTRA_4F9AB0_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of the observable state transitions in
  * agent/activity_tracking.py's ActivityTrackingMixin. External results

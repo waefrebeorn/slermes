@@ -1,11 +1,11 @@
 /*
- * session_open.c — faithful C11 port of upstream Hermes gateway/session_open.py.
+ * session_open.c — faithful C11 port of upstream Slermes gateway/session_open.py.
  *
  * PoP: w7_sessionopen_a7cccc_reason @ gateway/session_open.py:_reason
  * PoP: w7_sessionopen_a7cccc_gate_fire_opens @ gateway/session_open.py:_Gate.fire
  * PoP: w7_sessionopen_a7cccc_settled_extra_wait @ gateway/session_open.py:settled
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w7_sessionopen_a7cccc.h"
 #include <stdlib.h>
 #include <string.h>

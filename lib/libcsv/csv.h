@@ -6,8 +6,8 @@
  * All returned strings are malloc'd — caller must free().
  */
 
-#ifndef HERMES_CSV_H
-#define HERMES_CSV_H
+#ifndef SLERMES_CSV_H
+#define SLERMES_CSV_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -131,4 +131,4 @@ void csv_free_fields(char **fields, int count);
 }
 #endif
 
-#endif /* HERMES_CSV_H */
+#endif /* SLERMES_CSV_H */

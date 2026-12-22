@@ -1,7 +1,7 @@
 /* noc_w19_runnotific_a1bcca.h - public C API for gateway/run_notifications_restart.py port. */
 #ifndef NOC_W19_RUNNOTIFIC_A1BCCA_H
 #define NOC_W19_RUNNOTIFIC_A1BCCA_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -4,7 +4,7 @@
  * PoP: w6_buildagent_361323_link_target @ docker/build_agent.py:assemble_image
  * PoP: w6_buildagent_361323_assemble_image @ docker/build_agent.py:assemble_image
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -76,7 +76,7 @@ struct json_t *w6_buildagent_361323_assemble_inputs(const char *root, const char
 
     struct json_t *fr = json_object();
     q = path_join(root, "ui-tui"); json_set(fr, "tui", json_string(q ? q : "")); free(q);
-    q = path_join(root, "hermes_cli/web_dist"); json_set(fr, "web", json_string(q ? q : "")); free(q);
+    q = path_join(root, "slermes_cli/web_dist"); json_set(fr, "web", json_string(q ? q : "")); free(q);
     json_set(o, "frontends", fr);
     free(venv);
     return o;

@@ -1,11 +1,11 @@
 /*
- * run_inbound_hooks.c — C home for upstream Hermes gateway/run_inbound_hooks.py.
+ * run_inbound_hooks.c — C home for upstream Slermes gateway/run_inbound_hooks.py.
  *
  * PoP: w11_runinbound_903938_expand_alias @ gateway/run_inbound_hooks.py:GatewayInboundHooksMixin._hm_expand_alias_quick_command
  */
 #include "noc_w11_runinbound_903938.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

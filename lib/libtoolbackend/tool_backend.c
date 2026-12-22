@@ -29,7 +29,7 @@ void tool_backend_reset(void) {
 /* ─── Nous managed-tool gateway ─────────────────────────── */
 
 /*
- * The Python version calls into hermes_cli.auth and hermes_cli.models
+ * The Python version calls into slermes_cli.auth and slermes_cli.models
  * to check Nous subscription status. The C build currently has no
  * auth/plan-check infrastructure, so we rely on env-var opt-in:
  * NOUS_MANAGED_TOOLS=true enables gateway features.
@@ -178,7 +178,7 @@ bool prefers_gateway(const char *config_section)
 
     /*
      * The Python reads config.yaml <section>.use_gateway.
-     * C config system (hermes_config_t) doesn't have a generic
+     * C config system (slermes_config_t) doesn't have a generic
      * section-reader for tool_output-style sections yet.
      *
      * Env-var fallback: <SECTION>_USE_GATEWAY=true

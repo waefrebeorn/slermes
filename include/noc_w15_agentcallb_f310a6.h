@@ -13,7 +13,7 @@
  * previewer and the preview-restart history distiller. The callback wiring
  * needs the live server object graph and is not claimed as a PoP export.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* list(dict.fromkeys(p.strip() for p in raw.replace("\n", ",").split(",") if p.strip())) */
 json_t *w15_agentcallb_f310a6_parse_tui_skills_env(const char *raw);

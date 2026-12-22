@@ -1,5 +1,5 @@
 /*
- * skill_mgmt.c — Skill management tools for Hermes C.
+ * skill_mgmt.c — Skill management tools for Slermes C.
  *
  * skill_view: load and display a skill's content.
  * skill_manage: create, edit, patch, delete, list skills, manage supporting files.
@@ -13,10 +13,10 @@
 
 /* PoP: skill management (port of tools/skill_manager_tool) */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "registry.h"
-#include "hermes_agent.h"
+#include "slermes_agent.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -53,7 +53,7 @@ static char *get_skills_dir(void) {
     static char buf[MAX_PATH];
 
     /* Check configured skill_search_paths env var first (comma-sep paths) */
-    const char *cfg_paths = getenv("HERMES_SKILL_SEARCH_PATHS");
+    const char *cfg_paths = getenv("SLERMES_SKILL_SEARCH_PATHS");
     if (cfg_paths && cfg_paths[0]) {
         /* Return first configured path */
         const char *comma = strchr(cfg_paths, ',');
@@ -70,9 +70,9 @@ static char *get_skills_dir(void) {
         }
     }
 
-    /* One resolver for both halves of the skills surface (see hermes_skills_dir). */
-    extern void hermes_skills_dir(char *, size_t);
-    hermes_skills_dir(buf, sizeof(buf));
+    /* One resolver for both halves of the skills surface (see slermes_skills_dir). */
+    extern void slermes_skills_dir(char *, size_t);
+    slermes_skills_dir(buf, sizeof(buf));
     return buf;
 }
 
@@ -413,7 +413,7 @@ static char *action_create(json_node_t *args, const char *skills_dir) {
 
     /* If background review fork, mark skill as agent-created for curator */
     if (skill_provenance_is_background_review()) {
-        const char *home = getenv("HERMES_HOME");
+        const char *home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
         if (home) {
             skill_usage_mark_agent_created(home, name);
@@ -903,7 +903,7 @@ char *skill_manage_handler(const char *args_json, const char *task_id) {
         if (dir) {
             struct dirent *entry;
             while ((entry = readdir(dir)) != NULL) {
-                if (hermes_dirent_is_dir(skills_dir, entry->d_name) || strstr(entry->d_name, ".md")) {
+                if (slermes_dirent_is_dir(skills_dir, entry->d_name) || strstr(entry->d_name, ".md")) {
                     char spath[MAX_PATH];
                     snprintf(spath, sizeof(spath), "%s/%s/SKILL.md", skills_dir, entry->d_name);
                     struct stat st;
@@ -997,7 +997,7 @@ char *skill_manage_handler(const char *args_json, const char *task_id) {
 
 void registry_init_skill_view(void) {
     registry_register("skill_view",
-        "Load and view a Hermes skill. Returns the SKILL.md content and optionally linked files.",
+        "Load and view a Slermes skill. Returns the SKILL.md content and optionally linked files.",
         "{"
         "\"type\":\"object\","
         "\"properties\":{"

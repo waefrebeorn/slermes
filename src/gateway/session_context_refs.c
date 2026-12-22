@@ -1,11 +1,11 @@
 /*
- * session_context_refs.c - C home for upstream Hermes gateway/session_context_refs.py.
+ * session_context_refs.c - C home for upstream Slermes gateway/session_context_refs.py.
  * PoP: w16_sessioncon_760928_refused_turn_result @ gateway/session_context_refs.py:refused_turn_result
  *
  * Faithful port of the pure refused-turn result builder. The async context
  * reference expansion stays with the live Python owner.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w16_sessioncon_760928.h"
 
 static json_t *clone(const json_t *v) {

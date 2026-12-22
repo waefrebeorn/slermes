@@ -1,5 +1,5 @@
 /* model_metadata_flow.c — FLOW + leaves port of the UNCLAIMED remainder of
- * agent/model_metadata.py (the task brief names "hermes_cli/model_metadata.py",
+ * agent/model_metadata.py (the task brief names "slermes_cli/model_metadata.py",
  * but the DEFINING module in the quarry is agent/model_metadata.py; PoP lines
  * credit the defining module). The claimed siblings live in
  * src/agent/model_metadata*.c / port_model_metadata.c / provider_metadata.c and
@@ -42,7 +42,7 @@
  * libjson-only (default oracle deps suffice). Self-contained: the harness
  * #includes "cli/model_metadata_flow.c". Prefix mm_.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -885,7 +885,7 @@ static json_t *mm_is_ollama_server(mm_ctx *ctx, json_t *in) {
 /* PoP: mm_cache_file @ agent/model_metadata.py:_cache_file */
 static json_t *mm_cache_file(mm_ctx *ctx, json_t *in) {
     const char *name = json_get_str(in, "name", "");
-    json_t *h = mm_call(ctx, "get_hermes_home", json_object());
+    json_t *h = mm_call(ctx, "get_slermes_home", json_object());
     if (mm_exc_pending(ctx)) { json_free(h); return NULL; }
     if (mm_is_none(h)) {
         mm_raise(ctx, "TypeError", "unsupported operand type(s) for /: 'NoneType' and 'str'");

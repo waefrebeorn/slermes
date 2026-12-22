@@ -1,5 +1,5 @@
 /*
- * redact_zhipu.c — faithful C11 port of upstream Hermes agent/redact_zhipu.py.
+ * redact_zhipu.c — faithful C11 port of upstream Slermes agent/redact_zhipu.py.
  *
  * PoP: redactzhipu_find @ agent/redact_zhipu.py:_ZHIPU_API_KEY_RE
  *

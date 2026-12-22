@@ -41,9 +41,9 @@
  *   - include: [] when reasoning disabled (non-xAI, non-GitHub)
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include "provider.h"
 #include "codex_responses_adapter.h"
 #include <stdio.h>

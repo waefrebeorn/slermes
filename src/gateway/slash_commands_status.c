@@ -1,5 +1,5 @@
 /*
- * slash_commands_status.c — C port of upstream Hermes gateway/slash_commands_status.py.
+ * slash_commands_status.c — C port of upstream Slermes gateway/slash_commands_status.py.
  *
  * PoP: w17_slashcomma_7fa9bc_clean_str @ gateway/slash_commands_status.py:_clean_str
  * PoP: w17_slashcomma_7fa9bc_int_value @ gateway/slash_commands_status.py:_int_value
@@ -10,7 +10,7 @@
  */
 #include "noc_w17_slashcomma_7fa9bc.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>

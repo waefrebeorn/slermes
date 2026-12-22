@@ -15,7 +15,7 @@
  * name. When the pack/overlay layers land, add i18n_language_options_full().
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdio.h>
 #include <stdlib.h>

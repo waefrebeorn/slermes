@@ -35,7 +35,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -351,7 +351,7 @@ static json_t *fa14__send_exec_approval_prompt(fa14_ctx_t *ctx, const json_t *ar
             fa14_set_s(ba, "label", label);
             fa14_set_s(ba, "style", style);
             json_t *val = fa14_args();
-            fa14_set_copy(val, "hermes_action", action);
+            fa14_set_copy(val, "slermes_action", action);
             fa14_set_copy(val, "approval_id", id);
             fa14_set(ba, "value", val);
             json_t *btn = fa14_call(ctx, "card_button", ba);
@@ -810,7 +810,7 @@ static json_t *fa14__standalone_send(fa14_ctx_t *ctx, const json_t *args) {
     bool avail = fa14_truthy(load); json_free(load);
     if (!avail) {
         json_t *a = fa14_args();
-        fa14_set_s(a, "message", "Feishu dependencies not installed. Run `hermes setup` to install Feishu support.");
+        fa14_set_s(a, "message", "Feishu dependencies not installed. Run `slermes setup` to install Feishu support.");
         return fa14_call(ctx, "send_error", a);
     }
     json_t *pending = NULL;

@@ -1,8 +1,8 @@
 /*
- * codex_event_projector.h — Projects codex app-server events into Hermes messages.
+ * codex_event_projector.h — Projects codex app-server events into Slermes messages.
  *
  * Converts Codex item/* notifications into OpenAI-shaped
- * {role, content, tool_calls, tool_call_id} entries for Hermes' messages list.
+ * {role, content, tool_calls, tool_call_id} entries for Slermes' messages list.
  *
  * Maps to Python agent/transports/codex_event_projector.py (312 lines).
  */
@@ -10,7 +10,7 @@
 #ifndef CODEX_EVENT_PROJECTOR_H
 #define CODEX_EVENT_PROJECTOR_H
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include <stdbool.h>
 
 #ifdef __cplusplus

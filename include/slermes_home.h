@@ -2,7 +2,7 @@
  * slermes_home.h — Slermes home directory infrastructure
  *
  * Slermes has its OWN home directory (default ~/.slermes) completely
- * separate from Hermes. Own config, own sessions, own skills.
+ * separate from Slermes. Own config, own sessions, own skills.
  *
  * MIT License — Slermes Fork
  */

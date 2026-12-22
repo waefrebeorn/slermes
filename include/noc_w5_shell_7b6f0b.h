@@ -2,7 +2,7 @@
 #define NOC_W5_SHELL_7B6F0B_H
 #include <stddef.h>
 
-/* C home for upstream Hermes pm/shell.py (gate w5_shell_7b6f0b).
+/* C home for upstream Slermes pm/shell.py (gate w5_shell_7b6f0b).
  * Only the pure, env-driven candidate builder is ported; the filesystem and
  * subprocess probes in _staged_bash/_bash_starts/bash stay in Python. */
 

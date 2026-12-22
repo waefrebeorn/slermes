@@ -1,5 +1,5 @@
 /*
- * usage_pricing.c -- Token cost estimation for Hermes C.
+ * usage_pricing.c -- Token cost estimation for Slermes C.
  *
  * Per-model and per-family pricing. Python equivalent: agent/usage_pricing.py
  *
@@ -7,8 +7,8 @@
  */
 
 #include "usage_pricing.h"
-#include "hermes_tokenizer.h"
-#include "hermes_json.h"
+#include "slermes_tokenizer.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -222,8 +222,8 @@ static bool lookup_pricing(const char *provider, const char *model,
     }
 
     /* Fall back to family-level rates from tokenizer */
-    token_family_t family = hermes_token_family_from_model(model);
-    token_cost_rates_t rates = hermes_token_cost_rates(family);
+    token_family_t family = slermes_token_family_from_model(model);
+    token_cost_rates_t rates = slermes_token_cost_rates(family);
     if (rates.input_per_1m > 0 || rates.output_per_1m > 0) {
         *input = rates.input_per_1m;
         *output = rates.output_per_1m;
@@ -787,7 +787,7 @@ void usage_pricing_normalize_anthropic_model(const char *model, char *out, size_
  * port_agent_usage_pricing.c — C port of agent/usage_pricing.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

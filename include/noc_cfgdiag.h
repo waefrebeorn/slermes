@@ -7,11 +7,11 @@ struct json_t;
 extern "C" {
 #endif
 
-/* PoP: cfgdiag_config_check_diagnostics @ hermes_cli/config_check_diagnostics.py:_validate_voice
+/* PoP: cfgdiag_config_check_diagnostics @ slermes_cli/config_check_diagnostics.py:_validate_voice
  * Voice portion: returns a JSON array of "message. hint." diagnostic strings. */
 struct json_t *cfgdiag_voice(const struct json_t *config);
 
-/* PoP: cfgdiag_config_check_diagnostics @ hermes_cli/config_check_diagnostics.py:config_check_diagnostics
+/* PoP: cfgdiag_config_check_diagnostics @ slermes_cli/config_check_diagnostics.py:config_check_diagnostics
  * Bundled-platform disabled/credentials portion, with the platform manifest
  * scan, disabled set and get_env_value injected as explicit seams:
  *   manifests: [{"name": <platform>, "manifest_name": <str|null>, "required": [env,..]}]

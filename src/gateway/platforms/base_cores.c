@@ -1,4 +1,4 @@
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 /* base_cores.c — measured cores for gateway/platforms/base.py helpers.
  * C11, minimal includes. See watercup gates real__gateway_platforms_base_py__*. */
@@ -1377,7 +1377,7 @@ void gw_translate_core(const char *candidate, const json_t *docker_mounts,
             n++;
         }
     }
-    if (!has_root && strncmp(candidate, "/root/.hermes", 13) != 0 &&
+    if (!has_root && strncmp(candidate, "/root/.slermes", 13) != 0 &&
         persistent_roots && persistent_roots->type == JSON_ARRAY) {
         for (size_t i = 0; i < persistent_roots->c.count && n < 64; i++) {
             json_t *e = persistent_roots->c.items[i];
@@ -1766,8 +1766,8 @@ void gw_cache_media_core(int magic_ok_image, const char *ext_in,
 }
 
 void gw_get_dir_core(int const_patched, const char *const_path,
-                     const char *hermes_path, char *out, size_t out_size) {
-    snprintf(out, out_size, "%s", const_patched ? const_path : hermes_path);
+                     const char *slermes_path, char *out, size_t out_size) {
+    snprintf(out, out_size, "%s", const_patched ? const_path : slermes_path);
 }
 
 void gw_send_retry_core(const json_t *outcomes, long long max_retries,
@@ -1951,7 +1951,7 @@ void gw_build_source_core(const char *platform, const char *chat_id,
  * @ gateway/platforms/base.py. */
 
 void gw_tts_path_core(int opus, const char *uuid12, char *out, size_t out_size) {
-    snprintf(out, out_size, "TEMPDIR/hermes_voice/tts_reply_%s.%s",
+    snprintf(out, out_size, "TEMPDIR/slermes_voice/tts_reply_%s.%s",
              uuid12 ? uuid12 : "", opus ? "ogg" : "mp3");
 }
 
@@ -2632,7 +2632,7 @@ void gw_thread_meta_core(const char *thread_id, const char *platform,
             memcpy(prof, s, l);
             prof[l] = '\0';
             char piece[512];
-            snprintf(piece, sizeof(piece), ",hermes_profile=%s", prof);
+            snprintf(piece, sizeof(piece), ",slermes_profile=%s", prof);
             strncat(items, piece, sizeof(items) - strlen(items) - 1);
         }
     }

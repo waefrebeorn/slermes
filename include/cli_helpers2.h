@@ -2,7 +2,7 @@
 #ifndef CLI_HELPERS2_H
 #define CLI_HELPERS2_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "port_config_py_helpers.h"
 
 /* PoP: _split_model_config_default @ cli.py:_split_model_config_default */

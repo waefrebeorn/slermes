@@ -26,10 +26,10 @@
 #include "gateway_run_helpers.h"
 #include "slermes_py_helpers.h"
 #include "gateway_run_pure2.h"  /* gw_load_gateway_config() */
-#include "hermes_core_types.h"    /* bool */
-#include "hermes_gateway_runner.h" /* GatewayRunner opaque */
+#include "slermes_core_types.h"    /* bool */
+#include "slermes_gateway_runner.h" /* GatewayRunner opaque */
 #include "slermes_redact.h"        /* slermes_redact */
-#include "hermes_skill_commands.h" /* skill_cmd_* functions */
+#include "slermes_skill_commands.h" /* skill_cmd_* functions */
 #include "../tools/process_registry.h"  /* native process reaping */
 
 #include <stdio.h>
@@ -1351,7 +1351,7 @@ const char *gw_check_unavailable_skill(const char *command_name)
     }
 
     /* Load gateway config to get disabled skills list */
-    hermes_config_t *cfg = gw_load_gateway_config();
+    slermes_config_t *cfg = gw_load_gateway_config();
     if (!cfg) return NULL;
 
     /* Ensure skills are scanned */
@@ -1377,7 +1377,7 @@ const char *gw_check_unavailable_skill(const char *command_name)
                     if (msg) {
                         snprintf(msg, 512,
                             "The **%s** skill is installed but disabled.\n"
-                            "Enable it with: `hermes skills config`",
+                            "Enable it with: `slermes skills config`",
                             command_name);
                     }
                     free((void *)all_skills);
@@ -1416,7 +1416,7 @@ bool gw_teams_pipeline_plugin_enabled(void)
 {
     /* Check if the teams pipeline plugin is configured.
      * Port of checking for plugin config / imports. */
-    const char *val = getenv("HERMES_TEAMS_PIPELINE_PLUGIN");
+    const char *val = getenv("SLERMES_TEAMS_PIPELINE_PLUGIN");
     if (val && (strcmp(val, "1") == 0 || strcasecmp(val, "true") == 0))
         return true;
     return false;
@@ -1426,11 +1426,11 @@ bool gw_teams_pipeline_plugin_enabled(void)
 void gw_gateway_config_home(char *out, size_t out_size)
 {
     if (!out || out_size == 0) return;
-    /* Port of: return HERMES_HOME / ".hermes" / "gateway" */
-    const char *home = getenv("HERMES_HOME");
+    /* Port of: return SLERMES_HOME / ".slermes" / "gateway" */
+    const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) home = ".";
-    snprintf(out, out_size, "%s/.hermes/gateway", home);
+    snprintf(out, out_size, "%s/.slermes/gateway", home);
 }
 
 /* PoP: gw_parse_session_key @ gateway/run.py:_parse_session_key */
@@ -1504,7 +1504,7 @@ bool gw_seed_hygiene_system_prompt(GatewayRunner *self, const char *session_key,
 /* PoP: gw_startup_restore_drain_timeout_secs @ gateway/run.py:_startup_restore_drain_timeout_secs */
 double gw_startup_restore_drain_timeout_secs(void)
 {
-    return gw_float_env("HERMES_STARTUP_RESTORE_DRAIN_TIMEOUT", 300.0);
+    return gw_float_env("SLERMES_STARTUP_RESTORE_DRAIN_TIMEOUT", 300.0);
 }
 
 /* PoP: gw_stamp_hygiene_compression_provenance @ gateway/run.py:_stamp_hygiene_compression_provenance */
@@ -1791,7 +1791,7 @@ json_t *gw_running_agent_items(GatewayRunner *self)
 /* PoP: gw_load_restart_after_turn_timeout @ gateway/run_config_loaders.py:_load_restart_after_turn_timeout */
 double gw_load_restart_after_turn_timeout(void)
 {
-    return gw_float_env("HERMES_RESTART_AFTER_TURN_TIMEOUT", 30.0);
+    return gw_float_env("SLERMES_RESTART_AFTER_TURN_TIMEOUT", 30.0);
 }
 
 /* PoP: gw_prepare_busy_steer_text @ gateway/run_busy.py:_prepare_busy_steer_text */
@@ -1847,7 +1847,7 @@ void gw_log_background_resume_result(const char *task_name, bool cancelled,
 double gw_session_stall_timeout_seconds(GatewayRunner *self)
 {
     (void)self;
-    return gw_float_env("HERMES_SESSION_STALL_TIMEOUT", 300.0);
+    return gw_float_env("SLERMES_SESSION_STALL_TIMEOUT", 300.0);
 }
 
 /* PoP: gw_iter_gateway_adapters @ gateway/run.py:GatewayRunner._iter_gateway_adapters */
@@ -2319,8 +2319,8 @@ const char *gw_busy_queue_command(GatewayRunner *self, const char *session_key,
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
@@ -2434,14 +2434,14 @@ json_t *build_verify_on_stop_nudge(const char *session_id, json_t *changed_paths
  * Each function has a PoP annotation so the parity scanner credits it.
  */
 
-#include "hermes_agent.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_gateway_core.h"
-#include "hermes_gateway_runtime.h"
-#include "hermes_logger.h"
+#include "slermes_agent.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_gateway_core.h"
+#include "slermes_gateway_runtime.h"
+#include "slermes_logger.h"
 #include "gw_server_internals.h"
-#include "port_hermes_cli_heartbeat.h"
+#include "port_slermes_cli_heartbeat.h"
 #include <stdio.h>
 #include <ctype.h>
 #include <stdlib.h>
@@ -2818,10 +2818,10 @@ int gw_recover_unclean_sessions(int *out_fallback) {
     int exact = 0;
     int fallback = 0;
 
-    /* agent_timeout = max(1.0, _float_env("HERMES_AGENT_TIMEOUT", 1800))
+    /* agent_timeout = max(1.0, _float_env("SLERMES_AGENT_TIMEOUT", 1800))
      * marker_max_age = max(60*60, int(agent_timeout * 2)) */
     double agent_timeout = 1800.0;
-    const char *raw = getenv("HERMES_AGENT_TIMEOUT");
+    const char *raw = getenv("SLERMES_AGENT_TIMEOUT");
     if (raw && raw[0]) {
         char *end = NULL;
         double v = strtod(raw, &end);
@@ -2938,7 +2938,7 @@ int gw_queue_retryable_fatal_platform(const char *platform) {
             g_failed_platforms[i].queued_at = now;
             g_failed_platforms[i].occupied = 1;
             pthread_mutex_unlock(&g_failed_platforms_mutex);
-            hermes_log(LOG_INFO, "gateway",
+            slermes_log(LOG_INFO, "gateway",
                        "%s queued for background reconnection", platform);
             /* Python also calls _ensure_reconnect_watcher_running() here so a
              * dead watcher cannot strand the queue (#70344); the C reconnect
@@ -3256,21 +3256,21 @@ void gw_busy_profile_name_for_source(const char *source_profile, char *out, size
 #include <sys/stat.h>
 #include <dirent.h>
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "gateway_run_helpers.h"
 #include "gateway_run_pure.h"
 #include "gateway_run_pure2.h"
-#include "hermes_gateway_slash_access.h"
-#include "hermes_gateway_types.h"
-#include "hermes_gateway_core.h"
-#include "hermes_gateway_runner.h"
+#include "slermes_gateway_slash_access.h"
+#include "slermes_gateway_types.h"
+#include "slermes_gateway_core.h"
+#include "slermes_gateway_runner.h"
 #include "provider_metadata.h"
 
 /* Cross-module externs (no shared header declares these yet). */
-extern char *hermes_state_default_db_path(void);
-extern const char *hermes_state_classify_persistence_error(const char *err_str);
-extern char *hermes_state_format_session_db_unavailable(const char *prefix);
+extern char *slermes_state_default_db_path(void);
+extern const char *slermes_state_classify_persistence_error(const char *err_str);
+extern char *slermes_state_format_session_db_unavailable(const char *prefix);
 extern char *gateway_redact_user_facing_secrets(const char *text);
 
 /* ════════════════════════════════════════════════════════════════
@@ -3421,7 +3421,7 @@ char *gw_format_concise_process_notification(const char *session_id,
 bool gw_reconnect_needs_attention(json_node_t *info, double now)
 {
     if (!info) return false;
-    double after = gw_float_env("HERMES_RECONNECT_ATTENTION_AFTER_SECONDS",
+    double after = gw_float_env("SLERMES_RECONNECT_ATTENTION_AFTER_SECONDS",
                                 GW_RECONNECT_ATTENTION_AFTER_DEFAULT);
     if (after <= 0) return false;   /* escalation disabled */
     json_node_t *q = json_obj_get(info, "queued_at");
@@ -3453,7 +3453,7 @@ void gw_dump_wedged_turn_stacks(const char *task_id)
 {
     DIR *d = opendir("/proc/self/task");
     if (!d) {
-        hermes_log(LOG_ERROR, "gateway",
+        slermes_log(LOG_ERROR, "gateway",
                    "Wedged-turn stack dump for task %s: /proc unavailable", task_id ? task_id : "?");
         return;
     }
@@ -3486,18 +3486,18 @@ void gw_dump_wedged_turn_stacks(const char *task_id)
         if (!matched) continue;
         dumped++;
         if (dumped > 8) {
-            hermes_log(LOG_ERROR, "gateway",
+            slermes_log(LOG_ERROR, "gateway",
                        "Wedged-turn stack dump for task %s truncated: more than 8 candidate threads",
                        task_id ? task_id : "?");
             break;
         }
-        hermes_log(LOG_ERROR, "gateway",
+        slermes_log(LOG_ERROR, "gateway",
                    "Wedged-turn stack dump (task=%s thread=%s ident=%s)",
                    task_id ? task_id : "?", comm, ent->d_name);
     }
     closedir(d);
     if (dumped == 0) {
-        hermes_log(LOG_ERROR, "gateway",
+        slermes_log(LOG_ERROR, "gateway",
                    "Wedged-turn stack dump for task %s: no thread with turn-machinery frames found (worker may have already exited)",
                    task_id ? task_id : "?");
     }
@@ -3723,7 +3723,7 @@ static double gw_parse_cron_drain_timeout(const char *raw)
 /* PoP: gw_load_cron_drain_timeout @ gateway/run.py:GatewayRunner._load_cron_drain_timeout */
 double gw_load_cron_drain_timeout(void)
 {
-    const char *env_raw = getenv("HERMES_CRON_DRAIN_TIMEOUT");
+    const char *env_raw = getenv("SLERMES_CRON_DRAIN_TIMEOUT");
     const char *raw = NULL;
     if (env_raw && env_raw[strspn(env_raw, " \t\r\n")])
         raw = env_raw;
@@ -3734,7 +3734,7 @@ double gw_load_cron_drain_timeout(void)
         char *end = NULL;
         strtod(raw, &end);
         if (end == raw)
-            hermes_log(LOG_WARNING, "gateway",
+            slermes_log(LOG_WARNING, "gateway",
                        "Invalid cron_drain_timeout '%s', using default %.0fs",
                        raw, GW_DEFAULT_GATEWAY_CRON_DRAIN_TIMEOUT);
     }
@@ -3796,7 +3796,7 @@ static bool gw_scale_to_zero_suspend_self(void)
     const char *app = getenv("FLY_APP_NAME");
     const char *machine = getenv("FLY_MACHINE_ID");
     if (!app || !*app || !machine || !*machine) {
-        hermes_log(LOG_WARNING, "gateway",
+        slermes_log(LOG_WARNING, "gateway",
                    "scale-to-zero: suspend_self called without Fly machine identity");
         return false;
     }
@@ -3806,7 +3806,7 @@ static bool gw_scale_to_zero_suspend_self(void)
         "Host: flaps\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
         app, machine);
     int fd = socket(AF_UNIX, SOCK_STREAM, 0);
-    if (fd < 0) { hermes_log(LOG_WARNING, "gateway", "scale-to-zero: flaps socket create failed"); return false; }
+    if (fd < 0) { slermes_log(LOG_WARNING, "gateway", "scale-to-zero: flaps socket create failed"); return false; }
     struct timeval tv = {10, 0};
     setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
     setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof tv);
@@ -3816,7 +3816,7 @@ static bool gw_scale_to_zero_suspend_self(void)
     snprintf(addr.sun_path, sizeof addr.sun_path, "%s", GW_FLY_API_SOCKET);
     bool ok = false;
     if (connect(fd, (struct sockaddr *)&addr, sizeof addr) != 0) {
-        hermes_log(LOG_WARNING, "gateway", "scale-to-zero: flaps connect failed");
+        slermes_log(LOG_WARNING, "gateway", "scale-to-zero: flaps connect failed");
     } else {
         size_t sent = 0;
         while (sent < (size_t)rl) {
@@ -3843,12 +3843,12 @@ static bool gw_scale_to_zero_suspend_self(void)
         char proto[32]; int code = 0;
         if (sscanf(status_line, "%31s %d", proto, &code) == 2 && code >= 200 && code < 300) {
             ok = true;
-            hermes_log(LOG_INFO, "gateway",
+            slermes_log(LOG_INFO, "gateway",
                        "scale-to-zero: machine suspend accepted by flaps (%s)", status_line);
         } else {
             const char *body = strstr(response, "\r\n\r\n");
             body = body ? body + 4 : "";
-            hermes_log(LOG_WARNING, "gateway",
+            slermes_log(LOG_WARNING, "gateway",
                        "scale-to-zero: flaps suspend rejected: %s %.500s", status_line, body);
         }
     }
@@ -3860,13 +3860,13 @@ static bool gw_scale_to_zero_suspend_self(void)
 void gw_scale_to_zero_self_suspend(void)
 {
     if (!gw_scale_to_zero_self_suspend_available()) {
-        hermes_log(LOG_DEBUG, "gateway",
+        slermes_log(LOG_DEBUG, "gateway",
                    "scale-to-zero: flaps socket / machine identity absent — dormant without platform suspend");
         return;
     }
     bool accepted = gw_scale_to_zero_suspend_self();
     if (!accepted) {
-        hermes_log(LOG_WARNING, "gateway",
+        slermes_log(LOG_WARNING, "gateway",
                    "scale-to-zero: self-suspend not accepted — machine stays awake (fail-awake); will retry on the next idle window");
     }
 }
@@ -3875,18 +3875,18 @@ void gw_scale_to_zero_self_suspend(void)
  * _clear_restart_failure_count (_STUCK_LOOP_FILE = ".restart_failure_counts")
  * ════════════════════════════════════════════════════════════════ */
 
-/* Resolve $HERMES_HOME (mirrors Python's _hermes_home binding). */
-static void gw_hermes_home(char *out, size_t cap)
+/* Resolve $SLERMES_HOME (mirrors Python's _slermes_home binding). */
+static void gw_slermes_home(char *out, size_t cap)
 {
-    const char *h = getenv("HERMES_HOME");
-    snprintf(out, cap, "%s", (h && *h) ? h : "/root/.hermes");
+    const char *h = getenv("SLERMES_HOME");
+    snprintf(out, cap, "%s", (h && *h) ? h : "/root/.slermes");
 }
 
 /* PoP: gw_clear_restart_failure_count @ gateway/run.py:GatewayRunner._clear_restart_failure_count */
 bool gw_clear_restart_failure_count(const char *session_key)
 {
     char home[512], path[768];
-    gw_hermes_home(home, sizeof home);
+    gw_slermes_home(home, sizeof home);
     snprintf(path, sizeof path, "%s/.restart_failure_counts", home);
     FILE *f = fopen(path, "r");
     if (!f) return true;   /* not path.exists() -> nothing to do */
@@ -3971,7 +3971,7 @@ void gw_unregister_running_agent_activity(const char *session_key)
 /* PoP: gw_wedged_agent_count @ gateway/run.py:GatewayRunner._wedged_agent_count */
 int gw_wedged_agent_count(void)
 {
-    double timeout = gw_float_env("HERMES_AGENT_TIMEOUT", 1800);
+    double timeout = gw_float_env("SLERMES_AGENT_TIMEOUT", 1800);
     if (timeout <= 0) return 0;   /* operator opted into unbounded turns */
     int wedged = 0;
     pthread_mutex_lock(&g_wedge_mutex);
@@ -4026,7 +4026,7 @@ void gw_set_session_db_opener(void *(*opener)(const char *path))
 /* PoP: gw_open_session_db_for_active_scope @ gateway/run.py:GatewayRunner._open_session_db_for_active_scope */
 void *gw_open_session_db_for_active_scope(bool raise_on_error)
 {
-    char *path = hermes_state_default_db_path();
+    char *path = slermes_state_default_db_path();
     if (!path) return NULL;
     pthread_mutex_lock(&g_session_db_handles_lock);
     for (int i = 0; i < GW_SESSION_DB_HANDLES_MAX; i++) {
@@ -4215,7 +4215,7 @@ bool gw_schedule_plugin_message_injection(void *runner, const char *session_key,
         g_injection_dispatch(g_injection_runner_ctx, session_key, content, plugin_id);
         return true;
     }
-    hermes_log(LOG_WARNING, "gateway",
+    slermes_log(LOG_WARNING, "gateway",
                "Plugin message injection scheduling failed");
     return false;
 }
@@ -4267,7 +4267,7 @@ bool gw_dispatch_plugin_message_injection(const char *session_key,
 
     if (g_plugin_dispatch.is_user_authorized &&
         !g_plugin_dispatch.is_user_authorized(&source)) {
-        hermes_log(LOG_WARNING, "gateway",
+        slermes_log(LOG_WARNING, "gateway",
                    "Plugin message injection denied by current gateway authorization: "
                    "plugin=%s session=%s", plugin_id ? plugin_id : "?", session_key);
         return false;
@@ -4276,7 +4276,7 @@ bool gw_dispatch_plugin_message_injection(const char *session_key,
     bool ok = g_plugin_dispatch.adapter_handle_message(&source, content ? content : "",
                                                        plugin_id, session_key, session_id);
     if (ok) {
-        hermes_log(LOG_INFO, "gateway",
+        slermes_log(LOG_INFO, "gateway",
                    "Plugin message injection dispatched: plugin=%s session=%s session_id=%s",
                    plugin_id ? plugin_id : "?", session_key, session_id);
     }
@@ -4301,7 +4301,7 @@ char *gw_check_slash_access(json_node_t *gateway_config,
         free(policy);
         return NULL;
     }
-    hermes_log(LOG_INFO, "gateway",
+    slermes_log(LOG_INFO, "gateway",
                "Slash command /%s denied for %s:%s (not admin, not in user_allowed_commands)",
                canonical_cmd,
                (source && source->platform[0]) ? source->platform : "?",
@@ -4349,7 +4349,7 @@ char *gw_check_slash_access(json_node_t *gateway_config,
  * dispatch to one multiplex profile's runtime scope.
  * ════════════════════════════════════════════════════════════════ */
 
-/* Injectable lifecycle-hook seam (hermes_cli/lifecycle has_hook/invoke_hook).
+/* Injectable lifecycle-hook seam (slermes_cli/lifecycle has_hook/invoke_hook).
  * Returns true when the hook exists; receives the event dict. */
 static bool (*g_lifecycle_has_hook)(const char *name) = NULL;
 static void (*g_lifecycle_invoke_hook)(const char *name, const json_node_t *event) = NULL;
@@ -4557,7 +4557,7 @@ void gw_run_post_turn_hooks(const json_node_t *agent_result,
 }
 
 /* ════════════════════════════════════════════════════════════════
- * _post_turn_loop_completion — via loops_manager (src/hermes_cli/loops_manager.c).
+ * _post_turn_loop_completion — via loops_manager (src/slermes_cli/loops_manager.c).
  * ════════════════════════════════════════════════════════════════ */
 
 #include "loops_pure.h"
@@ -4724,7 +4724,7 @@ static int gw_loop_wakeup_scan(void)
                 if (strcmp(warned_no_route[k], sid) == 0) { warned = true; break; }
             if (!warned && warned_n < 8) {
                 snprintf(warned_no_route[warned_n++], 192, "%s", sid);
-                hermes_log(LOG_DEBUG, "gateway",
+                slermes_log(LOG_DEBUG, "gateway",
                            "loop wakeup: no adapter for platform '%s' (session %s)",
                            platform_name, sid);
             }
@@ -4750,13 +4750,13 @@ static int gw_loop_wakeup_scan(void)
         if (!loops_manager_is_due(mgr, now)) { loops_manager_free(mgr); loops_state_free(st); continue; }
         char *wakeup = loops_manager_fire_tick(mgr, now, 0.0);
         if (!wakeup) { loops_manager_free(mgr); loops_state_free(st); continue; }
-        hermes_log(LOG_INFO, "gateway",
+        slermes_log(LOG_INFO, "gateway",
                    "loop wakeup \xe2\x80\x94 injecting for %s chat=%s thread=%s",
                    platform_name, source.chat_id, source.thread_id);
         bool ok = g_loop_wakeup.adapter_handle_message &&
                   g_loop_wakeup.adapter_handle_message(platform_name, &source, wakeup);
         if (!ok) {
-            hermes_log(LOG_WARNING, "gateway", "loop wakeup injection failed for %s", sid);
+            slermes_log(LOG_WARNING, "gateway", "loop wakeup injection failed for %s", sid);
             loops_manager_abandon_tick(mgr);
         } else {
             injected++;
@@ -4849,7 +4849,7 @@ json_node_t *gw_resolve_enabled_toolsets_for_source(const json_node_t *user_conf
  * _send_session_db_warning_notifications
  * ════════════════════════════════════════════════════════════════ */
 
-#include "hermes_state_db.h"
+#include "slermes_state_db.h"
 
 /* Injectable transport seam (gateway/delivery.py resolve_delivery_transport). */
 typedef struct {
@@ -4872,26 +4872,26 @@ void gw_send_session_db_warning_notifications(const json_node_t *platforms_cfg,
                                               const char *error)
 {
     if (!error || !error[0]) return;
-    const char *cause = hermes_state_classify_persistence_error(error);
-    char *hint = hermes_state_format_session_db_unavailable(NULL);
+    const char *cause = slermes_state_classify_persistence_error(error);
+    char *hint = slermes_state_format_session_db_unavailable(NULL);
     char message[2048];
     if (cause && strcmp(cause, "corrupt") == 0) {
         snprintf(message, sizeof message,
             "\xe2\x9a\xa0\xef\xb8\x8f Session database corruption detected. Messages may not be "
             "persisted. Recovery options:\n"
-            "1. Run `hermes doctor --fix`\n"
-            "2. Salvage with: sqlite3 ~/.hermes/state.db \".recover\" "
+            "1. Run `slermes doctor --fix`\n"
+            "2. Salvage with: sqlite3 ~/.slermes/state.db \".recover\" "
             "(then replace state.db)\n"
-            "3. Restore from a backup in ~/.hermes/backups/\n"
+            "3. Restore from a backup in ~/.slermes/backups/\n"
             "Error: %s", error);
     } else {
         snprintf(message, sizeof message,
             "\xe2\x9a\xa0\xef\xb8\x8f Session database unavailable \xe2\x80\x94 messages may not be "
-            "persisted. %s\nRun `hermes doctor` for diagnostics.",
+            "persisted. %s\nRun `slermes doctor` for diagnostics.",
             hint ? hint : "");
     }
     free(hint);
-    hermes_log(LOG_WARNING, "gateway",
+    slermes_log(LOG_WARNING, "gateway",
                "Broadcasting state.db failure warning to home channels: %s", error);
 
     if (!platforms_cfg || platforms_cfg->type != JSON_OBJECT) return;
@@ -4925,7 +4925,7 @@ void gw_send_session_db_warning_notifications(const json_node_t *platforms_cfg,
                   transport.send(name, chat_id, message, metadata);
         if (metadata) json_free(metadata);
         if (!ok) {
-            hermes_log(LOG_WARNING, "gateway",
+            slermes_log(LOG_WARNING, "gateway",
                        "state.db warning notification failed for %s:%s",
                        name, chat_id);
         }
@@ -5489,7 +5489,7 @@ static char *gw_fallback_text(const gw_turn_progress_ctx_t *ctx)
     size_t cap = 64 + ctx->task_count * 192;
     char *buf = malloc(cap);
     if (!buf) return NULL;
-    size_t len = (size_t)snprintf(buf, cap, "Hermes is working");
+    size_t len = (size_t)snprintf(buf, cap, "Slermes is working");
     int start = ctx->task_count > 8 ? ctx->task_count - 8 : 0;
     for (int i = start; i < ctx->task_count; i++) {
         const char *label = ctx->tasks[i].status;
@@ -5517,7 +5517,7 @@ static bool gw_publish_native_progress(gw_turn_progress_ctx_t *ctx)
         return true;
     if (!ctx->native_failed) {
         ctx->native_failed = 1;
-        hermes_log(LOG_WARNING, "gateway",
+        slermes_log(LOG_WARNING, "gateway",
                    "Slack native task-card progress failed; falling back to an editable text update");
     }
     /* Once the native rail fails, every later lifecycle event edits the same
@@ -5718,7 +5718,7 @@ int gw_notify_interrupted_cron_jobs(const json_node_t *job_ids,
         json_free(job);
     }
     if (nn > 0)
-        hermes_log(LOG_INFO, "gateway",
+        slermes_log(LOG_INFO, "gateway",
                    "Shutdown: delivered %d interrupted-cron-job notice(s)", nn);
     return nn;
 }
@@ -5733,12 +5733,12 @@ typedef struct {
     char arg[2048];   /* opaque finalize_session argument blob */
 } gw_finalize_job_t;
 
-extern int hermes_cli_lifecycle_finalize_session(const char *arg);
+extern int slermes_cli_lifecycle_finalize_session(const char *arg);
 
 static void gw_finalize_job_run(void *arg)
 {
     gw_finalize_job_t *job = arg;
-    hermes_cli_lifecycle_finalize_session(job->arg);
+    slermes_cli_lifecycle_finalize_session(job->arg);
 }
 
 /* PoP: gw_finalize_session_off_loop @ gateway/run.py:GatewayRunner._finalize_session_off_loop */
@@ -5768,7 +5768,7 @@ void gw_finalize_session_off_loop(const char *session_id, const char *platform,
  * _resolve_gateway_model_context
  *
  * Shared non-resident authority for status/session banners and slash
- * commands. Config seam: gw_load_gateway_config / hermes_config_t.
+ * commands. Config seam: gw_load_gateway_config / slermes_config_t.
  * ════════════════════════════════════════════════════════════════ */
 
 #include "gateway_run_pure2.h"
@@ -5791,7 +5791,7 @@ void gw_set_model_context_seams(json_node_t *(*raw_config)(void),
 void gw_resolve_gateway_model_context(const char *model, char *out_json, size_t cap)
 {
     char resolved_model[192] = "";
-    hermes_config_t *cfg = gw_load_gateway_config();
+    slermes_config_t *cfg = gw_load_gateway_config();
     if (model && model[0]) snprintf(resolved_model, sizeof resolved_model, "%s", model);
     else gw_resolve_gateway_model(cfg, resolved_model, sizeof resolved_model);
 
@@ -5983,7 +5983,7 @@ int gateway_runner_handle_message(GatewayRunner *self,
 
     /* Fail-closed profile-route ingress gate. */
     if (V->multiplex_profiles && !V->profile_name_for_source) {
-        hermes_log(LOG_WARNING, "gateway",
+        slermes_log(LOG_WARNING, "gateway",
                    "Dropping inbound message because its explicit profile route "
                    "targets an unserved profile");
         json_free(event);
@@ -5992,7 +5992,7 @@ int gateway_runner_handle_message(GatewayRunner *self,
     if (V->multiplex_profiles && V->profile_name_for_source) {
         const char *routed = V->profile_name_for_source(&source);
         if (!routed) {
-            hermes_log(LOG_WARNING, "gateway",
+            slermes_log(LOG_WARNING, "gateway",
                        "Dropping inbound message because its explicit profile route "
                        "targets an unserved profile");
             json_free(event);
@@ -6003,7 +6003,7 @@ int gateway_runner_handle_message(GatewayRunner *self,
     /* Ignored-channel guard runs FIRST — before queueing, hooks, auth (#51899). */
     if (!is_internal && strcmp(source.platform, "slack") == 0 &&
         V->slack_ignored_channel && V->slack_ignored_channel(source.chat_id)) {
-        hermes_log(LOG_INFO, "gateway",
+        slermes_log(LOG_INFO, "gateway",
                    "Dropping Slack message from configured ignored channel %s", source.chat_id);
         json_free(event);
         return 0;
@@ -6036,13 +6036,13 @@ int gateway_runner_handle_message(GatewayRunner *self,
     if (!is_internal) {
         if (!source.user_id[0]) {
             if (!(V->is_user_authorized && V->is_user_authorized(&source))) {
-                hermes_log(LOG_DEBUG, "gateway",
+                slermes_log(LOG_DEBUG, "gateway",
                            "Ignoring message with no user_id from %s", source.platform);
                 json_free(event);
                 return 0;
             }
         } else if (!(V->is_user_authorized && V->is_user_authorized(&source))) {
-            hermes_log(LOG_WARNING, "gateway",
+            slermes_log(LOG_WARNING, "gateway",
                        "Unauthorized user: %s (%s) on %s",
                        source.user_id, source.user_name, source.platform);
             /* DM pairing offer runs through the injectable seam. */
@@ -6058,7 +6058,7 @@ int gateway_runner_handle_message(GatewayRunner *self,
         }
     }
 
-    /* Global emergency stop (`hermes pause`): paused notice instead of a new
+    /* Global emergency stop (`slermes pause`): paused notice instead of a new
      * run; internal events and control traffic bypass the gate. */
     if (!is_internal && V->estop_paused_reply) {
         const char *paused = V->estop_paused_reply();
@@ -6191,7 +6191,7 @@ cold_dispatch: ;
 
     if (canonical && cmd_def) {
         if (!strcmp(canonical, "start")) {
-            hermes_log(LOG_INFO, "gateway",
+            slermes_log(LOG_INFO, "gateway",
                        "Ignoring /start platform ping for session %s", session_key);
             json_free(event);
             return 1;   /* empty reply */
@@ -6219,7 +6219,7 @@ cold_dispatch: ;
     /* External-drain new-turn gate: refuse NEW turns during maintenance drain;
      * internal events bypass. In-flight turns untouched. */
     if (g_external_drain_active && !is_internal) {
-        hermes_log(LOG_INFO, "gateway",
+        slermes_log(LOG_INFO, "gateway",
                    "Refusing new turn for session %s \xe2\x80\x94 external drain active.",
                    session_key);
         snprintf(response_out, response_size,
@@ -6284,7 +6284,7 @@ static void gw_warm_goals_db_construct(void)
     /* Warm the shared goals SessionDB cache (goals.py:_get_session_db).
      * NULL construct => cache-hit path only; a cold miss is filled by the
      * caller's bootstrap windows exactly as in Python. */
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     goal_get_session_db(home && home[0] ? home : NULL, false, NULL, NULL);
 }
 

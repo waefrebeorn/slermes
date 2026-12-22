@@ -1,5 +1,5 @@
 /*
- * noc_w21_targets_e73d84.h -- public C API for the port of upstream Hermes
+ * noc_w21_targets_e73d84.h -- public C API for the port of upstream Slermes
  *   gateway/outbound/targets.py (gate w21_targets_e73d84).
  *
  * Ported: the whole explicit-target syntax ladder of _parse_target_ref (plugin
@@ -13,7 +13,7 @@
 #ifndef NOC_W21_TARGETS_E73D84_H
 #define NOC_W21_TARGETS_E73D84_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

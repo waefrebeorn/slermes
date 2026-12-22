@@ -46,7 +46,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── growable buffer ─────────────────────────────────────────────────── */
 typedef struct { char *p; size_t n, cap; } ws_sb;

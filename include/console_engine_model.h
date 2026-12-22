@@ -1,10 +1,10 @@
 /* console_engine_model.h — shared model types for the C11 port of
- * hermes_cli/console_engine.py (HermesConsoleEngine + parser-tree helpers).
+ * slermes_cli/console_engine.py (SlermesConsoleEngine + parser-tree helpers).
  *
  * The Python module leans on argparse trees, importlib and namespaces; here
  * those become small plain-C structures defined in
- * src/hermes_cli/console_engine_pure.c and shared with
- * src/hermes_cli/console_engine_ports.c.
+ * src/slermes_cli/console_engine_pure.c and shared with
+ * src/slermes_cli/console_engine_ports.c.
  */
 #ifndef SLERMES_CONSOLE_ENGINE_MODEL_H
 #define SLERMES_CONSOLE_ENGINE_MODEL_H

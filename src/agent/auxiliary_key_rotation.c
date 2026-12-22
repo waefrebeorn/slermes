@@ -1,5 +1,5 @@
 /*
- * auxiliary_key_rotation.c — C port of upstream Hermes agent/auxiliary_key_rotation.py.
+ * auxiliary_key_rotation.c — C port of upstream Slermes agent/auxiliary_key_rotation.py.
  * PoP: auxkeyrot_rotate_runtime_main_api_key @ agent/auxiliary_key_rotation.py:rotate_runtime_main_api_key
  *
  * Faithful port of the pure in-place-swap decision. The ContextVar holding the

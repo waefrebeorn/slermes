@@ -1,5 +1,5 @@
 /*
- * tool_executor_deadline.c — C port of upstream Hermes
+ * tool_executor_deadline.c — C port of upstream Slermes
  * agent/tool_executor_deadline.py.
  * PoP: deadline_declared_floor @ agent/tool_executor_deadline.py:declared_deadline_floor
  * PoP: deadline_with_floor @ agent/tool_executor_deadline.py:deadline_with_floor

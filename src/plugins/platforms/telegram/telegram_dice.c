@@ -9,7 +9,7 @@
  * an authorized mention is handed on with group attribution applied. The adapter
  * is a PTB object (network seam); every decision it feeds is reproduced here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_telegramdi_2d8019.h"
 
 #include <math.h>

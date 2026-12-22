@@ -10,7 +10,7 @@
  * message, and ``close``'s identity-guarded removal.
  *
  * Seams (passed in, never called): the registry snapshot itself, the process
- * home key and the active home key -- ``hermes_home_key`` touches the filesystem
+ * home key and the active home key -- ``slermes_home_key`` touches the filesystem
  * (resolve/normcase) so its *result* is the input here; the threading lock and
  * the logger are the caller's.
  */
@@ -18,7 +18,7 @@
 #define W24_LIVE_416722_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

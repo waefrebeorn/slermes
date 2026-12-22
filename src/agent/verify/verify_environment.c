@@ -1,9 +1,9 @@
 /*
  * port_agent_verify_environment.c — Faithful C11 port of agent/verify/environment.py
  *
- * Manifest I/O: <root>/.hermes/environment.json is the user-editable source
+ * Manifest I/O: <root>/.slermes/environment.json is the user-editable source
  * of truth for a project's verification recipe. Any read/parse/shape problem
- * degrades to fresh detection instead of breaking `hermes verify`.
+ * degrades to fresh detection instead of breaking `slermes verify`.
  */
 #define _GNU_SOURCE
 #include <stdio.h>
@@ -20,14 +20,14 @@
 #define MANIFEST_VERSION 1
 #endif
 
-/* now_iso is declared in hermes_core_types.h / exposed via the agent
+/* now_iso is declared in slermes_core_types.h / exposed via the agent
  * timestamp port — used for the manifest updatedAt field. */
 /* PoP: verify_manifest_path @ agent/verify/environment.py:manifest_path */
 char *verify_manifest_path(const char *root)
 {
     if (!root || !*root) return NULL;
     char *p = NULL;
-    asprintf(&p, "%s/.hermes/environment.json", root);
+    asprintf(&p, "%s/.slermes/environment.json", root);
     return p;
 }
 
@@ -101,7 +101,7 @@ char *verify_save_manifest(const char *root, const recipe_t *recipe)
     if (!path) return NULL;
     /* parent dir */
     char parent[4096];
-    snprintf(parent, sizeof(parent), "%s/.hermes", root ? root : ".");
+    snprintf(parent, sizeof(parent), "%s/.slermes", root ? root : ".");
     if (mkdir_p(parent) != 0) { free(path); return NULL; }
     char *recipe_json = recipe_to_json(recipe);
     if (!recipe_json) { free(path); return NULL; }

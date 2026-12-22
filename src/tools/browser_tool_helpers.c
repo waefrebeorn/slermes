@@ -11,11 +11,11 @@
  *   - the orphan-reaper runs a real pthread scanning for dead daemons
  */
 
-#include "hermes_logger.h"
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
-#include "hermes_core_types.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+extern void slermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
+#include "slermes_core_types.h"
+#include "slermes_json.h"
 #include "browser_redact.h"
 #include "plugin.h"
 #include <stdio.h>
@@ -28,7 +28,7 @@ static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_u
 #include <sys/types.h>
 #include <dirent.h>
 #include <time.h>
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* ---- engine cache ----------------------------------------------------- */
 
@@ -41,8 +41,8 @@ const char *browser__get_browser_engine(void) {
     g_engine_resolved = 1;
     snprintf(g_engine, sizeof(g_engine), "auto"); /* safe default */
     /* config file takes priority */
-    hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+    slermes_config_load(&cfg, NULL);
     if (cfg.browser_cfg.browser_type[0]) {
         snprintf(g_engine, sizeof(g_engine), "%s", cfg.browser_cfg.browser_type);
     }
@@ -53,7 +53,7 @@ const char *browser__get_browser_engine(void) {
     }
     /* validate: only chrome/lightpanda/auto accepted */
     if (strcmp(g_engine, "auto") && strcmp(g_engine, "lightpanda") && strcmp(g_engine, "chrome")) {
-        hermes_log(LOG_WARNING, "browser", "Unknown browser engine '%s', falling back to 'auto'", g_engine);
+        slermes_log(LOG_WARNING, "browser", "Unknown browser engine '%s', falling back to 'auto'", g_engine);
         snprintf(g_engine, sizeof(g_engine), "auto");
     }
     return g_engine;
@@ -89,11 +89,11 @@ char *browser__get_cloud_provider(void) {
     static char provider[32];
     if (resolved) return provider[0] ? strdup(provider) : NULL;
     resolved = 1; provider[0] = '\0';
-    hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
+    slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+    slermes_config_load(&cfg, NULL);
     /* browser_config_t has no cloud_provider field; check env as the
      * honest local-mode signal (test fixtures set these). */
-    const char *cp = getenv("HERMES_BROWSER_CLOUD_PROVIDER");
+    const char *cp = getenv("SLERMES_BROWSER_CLOUD_PROVIDER");
     if (cp && *cp && strcasecmp(cp, "local") != 0) {
         snprintf(provider, sizeof(provider), "%s", cp);
     }
@@ -425,7 +425,7 @@ char *browser__chrome_fallback_screenshot(const char *task_id) {
 /* Start an ffmpeg capture of the display if a recorder is configured. Returns
  * a malloc'd recording id or NULL. */
 char *browser__maybe_start_recording(const char *task_id) {
-    const char *rec = getenv("HERMES_BROWSER_RECORD_DIR");
+    const char *rec = getenv("SLERMES_BROWSER_RECORD_DIR");
     if (!rec || !*rec) return NULL;
     char path[1024]; snprintf(path, sizeof(path), "%s/%s.mp4", rec, task_id ? task_id : "default");
     char cmd[1200]; snprintf(cmd, sizeof(cmd), "ffmpeg -y -f x11grab -i :0.0 %s >/dev/null 2>&1 &", path);
@@ -472,7 +472,7 @@ void browser__cleanup_old_recordings(const char *dir, long max_age_seconds) {
 /* Drop a <session>.pid file recording the owning pid for reaping. */
 void browser__write_owner_pid(const char *session_key, pid_t pid) {
     if (!session_key) return;
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
+    char home[1024]; const char *h = getenv("SLERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char path[2048]; snprintf(path, sizeof(path), "%s/browser_sessions/%s.pid", h, session_key);
     FILE *f = fopen(path, "w");
     if (f) { fprintf(f, "%d", (int)pid); fclose(f); }
@@ -482,7 +482,7 @@ void browser__write_owner_pid(const char *session_key, pid_t pid) {
 /* Return 1 if the pid in <session>.pid is dead (reapable), 0 otherwise. */
 int browser__verify_reapable_browser_daemon(const char *session_key) {
     if (!session_key) return 0;
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
+    char home[1024]; const char *h = getenv("SLERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char path[2048]; snprintf(path, sizeof(path), "%s/browser_sessions/%s.pid", h, session_key);
     FILE *f = fopen(path, "r"); if (!f) return 0;
     int pid = 0; fscanf(f, "%d", &pid); fclose(f);
@@ -492,7 +492,7 @@ int browser__verify_reapable_browser_daemon(const char *session_key) {
 
 /* PoP: browser__reap_orphaned_browser_sessions @ tools/browser_tool.py:_reap_orphaned_browser_sessions */
 int browser__reap_orphaned_browser_sessions(void) {
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
+    char home[1024]; const char *h = getenv("SLERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char dir[2048]; snprintf(dir, sizeof(dir), "%s/browser_sessions", h);
     DIR *d = opendir(dir); if (!d) return 0;
     int reaped = 0;
@@ -514,14 +514,14 @@ int browser__reap_orphaned_browser_sessions(void) {
 /* PoP: browser__cleanup_single_browser_session @ tools/browser_tool.py:_cleanup_single_browser_session */
 void browser__cleanup_single_browser_session(const char *session_key) {
     if (!session_key) return;
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
+    char home[1024]; const char *h = getenv("SLERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char pid[2048]; snprintf(pid, sizeof(pid), "%s/browser_sessions/%s.pid", h, session_key);
     unlink(pid);
 }
 
 /* PoP: browser__emergency_cleanup_all_sessions @ tools/browser_tool.py:_emergency_cleanup_all_sessions */
 void browser__emergency_cleanup_all_sessions(void) {
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
+    char home[1024]; const char *h = getenv("SLERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char dir[2048]; snprintf(dir, sizeof(dir), "%s/browser_sessions", h);
     DIR *d = opendir(dir); if (!d) return;
     struct dirent *e;
@@ -605,9 +605,9 @@ char *browser__resolve_cloud_provider_uncached(void) {
     static char provider[32];
     if (resolved) return provider[0] ? strdup(provider) : NULL;
 
-    hermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
-    hermes_config_load(&cfg, NULL);
-    const char *cp = getenv("HERMES_BROWSER_CLOUD_PROVIDER");
+    slermes_config_t cfg; memset(&cfg, 0, sizeof(cfg));
+    slermes_config_load(&cfg, NULL);
+    const char *cp = getenv("SLERMES_BROWSER_CLOUD_PROVIDER");
     char key[32] = "";
     if (cp && *cp) {
         snprintf(key, sizeof(key), "%s", cp);
@@ -675,7 +675,7 @@ double browser__socket_dir_idle_seconds(const char *socket_dir) {
     return idle > 0.0 ? idle : 0.0;
 }
 
-/* PoP: browser__legacy_kill_process_tree @ hermes_cli/_subprocess_compat.py:_legacy_kill_process_tree */
+/* PoP: browser__legacy_kill_process_tree @ slermes_cli/_subprocess_compat.py:_legacy_kill_process_tree */
 void browser__legacy_kill_process_tree(int pid) {
 #ifdef _WIN32
     char cmd[64];

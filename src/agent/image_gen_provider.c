@@ -50,7 +50,7 @@ ref_image_list_t normalize_reference_images(const char *value) {
  * port_agent_image_gen_provider.c — C port of agent/image_gen_provider.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -68,7 +68,7 @@ const char *cli_agent_image_gen_provider_display_name(const char *provider_id)
     if (strcmp(provider_id, "stability") == 0) return "Stability AI";
     if (strcmp(provider_id, "replicate") == 0) return "Replicate";
 
-    hermes_log(LOG_DEBUG, "port",
+    slermes_log(LOG_DEBUG, "port",
                "image_gen_provider: unknown provider '%s', using default", provider_id);
     return "Image Generation";
 }
@@ -90,7 +90,7 @@ char *cli_agent_image_gen_provider_list_models(const char *provider_id)
         return strdup("[\"dall-e-3\",\"dall-e-2\"]");
     }
 
-    hermes_log(LOG_DEBUG, "port",
+    slermes_log(LOG_DEBUG, "port",
                "image_gen_provider: listing models for provider '%s'", provider_id);
     return strdup("[]");
 }

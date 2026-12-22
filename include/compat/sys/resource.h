@@ -6,8 +6,8 @@
  * default) and setrlimit() is a no-op, so callers that size a fd budget
  * from it keep working instead of failing to compile.
  */
-#ifndef HERMES_COMPAT_SYS_RESOURCE_H
-#define HERMES_COMPAT_SYS_RESOURCE_H
+#ifndef SLERMES_COMPAT_SYS_RESOURCE_H
+#define SLERMES_COMPAT_SYS_RESOURCE_H
 
 #include <string.h>
 #include <sys/types.h>
@@ -69,4 +69,4 @@ static inline int getrusage(int who, struct rusage *usage)
     return 0;
 }
 
-#endif /* HERMES_COMPAT_SYS_RESOURCE_H */
+#endif /* SLERMES_COMPAT_SYS_RESOURCE_H */

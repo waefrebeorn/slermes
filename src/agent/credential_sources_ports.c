@@ -66,11 +66,11 @@ int crs_remove_claude_code(void) {
     return 0;
 }
 
-/* PoP: crs_remove_hermes_pkce @ agent/credential_sources.py:_remove_hermes_pkce */
-int crs_remove_hermes_pkce(void) {
-    /* Python: ~/.hermes/.anthropic_oauth.json — ours, delete. */
+/* PoP: crs_remove_slermes_pkce @ agent/credential_sources.py:_remove_slermes_pkce */
+int crs_remove_slermes_pkce(void) {
+    /* Python: ~/.slermes/.anthropic_oauth.json — ours, delete. */
     char *path = NULL;
-    asprintf(&path, "%s/.hermes/.anthropic_oauth.json", home_dir());
+    asprintf(&path, "%s/.slermes/.anthropic_oauth.json", home_dir());
     if (access(path, F_OK) == 0) {
         int rc = unlink(path);
         free(path);

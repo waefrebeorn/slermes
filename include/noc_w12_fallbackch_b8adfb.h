@@ -1,13 +1,13 @@
 #ifndef NOC_W12_FALLBACKCH_B8ADFB_H
 #define NOC_W12_FALLBACKCH_B8ADFB_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* PoP port of hermes_cli/fallback_check.py (gate w12_fallbackch_b8adfb). */
+/* PoP port of slermes_cli/fallback_check.py (gate w12_fallbackch_b8adfb). */
 
 /* _canonical_model_id(model): strip+lower, collapse a Vertex publisher path
  * to "<publisher>/<model>". */

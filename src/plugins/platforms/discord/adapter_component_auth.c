@@ -1,6 +1,6 @@
 /*
  * adapter_component_auth.c -- real C11 port of the pure authorization decisions of
- * upstream Hermes plugins/platforms/discord/adapter_component_auth.py.
+ * upstream Slermes plugins/platforms/discord/adapter_component_auth.py.
  *
  * PoP: w22_adaptercom_02f6a6_chat_context @ plugins/platforms/discord/adapter_component_auth.py:component_chat_context
  * PoP: w22_adaptercom_02f6a6_check_auth @ plugins/platforms/discord/adapter_component_auth.py:_component_check_auth
@@ -13,7 +13,7 @@
  * approval-actor refusal rule (`_authority_refusal` -> `_refusal` with no
  * command floor) -- is the live rule.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w22_adaptercom_02f6a6.h"
 
 #include <math.h>

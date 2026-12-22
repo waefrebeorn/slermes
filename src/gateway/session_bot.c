@@ -9,7 +9,7 @@
  * PoP: w7_sessionbot_29c875_refused_answer         @ gateway/session_bot.py:_refused_answer
  */
 #include "noc_w7_sessionbot_29c875.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

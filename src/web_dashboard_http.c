@@ -6,14 +6,14 @@
  * file serving. No file-scope state of its own.
  */
 #include "web_dashboard_http.h"
-#include "hermes_core_types.h"
-#include "hermes_cron.h"
-#include "hermes_skills.h"
-#include "hermes_json.h"
-#include "hermes_agent.h"
-#include "hermes_gateway.h"
-#include "hermes_gateway_lifecycle.h"
-#include "hermes_insights.h"
+#include "slermes_core_types.h"
+#include "slermes_cron.h"
+#include "slermes_skills.h"
+#include "slermes_json.h"
+#include "slermes_agent.h"
+#include "slermes_gateway.h"
+#include "slermes_gateway_lifecycle.h"
+#include "slermes_insights.h"
 #include "provider_metadata.h"
 #include "base64.h"
 #include "uuid.h"
@@ -55,8 +55,8 @@ bool is_loopback_client(uint32_t client_ip) {
 /* Generate a session token using UUID v4.
  * Port of Python: secrets.token_urlsafe(32) */
 void generate_session_token(void) {
-    /* First try HERMES_DASHBOARD_SESSION_TOKEN from env */
-    const char *env_token = getenv("HERMES_DASHBOARD_SESSION_TOKEN");
+    /* First try SLERMES_DASHBOARD_SESSION_TOKEN from env */
+    const char *env_token = getenv("SLERMES_DASHBOARD_SESSION_TOKEN");
     if (env_token && env_token[0]) {
         snprintf(g_session_token, sizeof(g_session_token), "%s", env_token);
         return;
@@ -76,14 +76,14 @@ void generate_session_token(void) {
 
 /* Check if the request carries a valid session token.
  * Port of Python _has_valid_session_token():
- *   - Checks X-Hermes-Session-Token header
+ *   - Checks X-Slermes-Session-Token header
  *   - Falls back to Bearer <token> in Authorization header */
 bool has_valid_token(const char *headers) {
     if (!headers || !g_session_token[0]) return false;
 
-    /* Check X-Hermes-Session-Token header */
-    const char *hdr = strstr(headers, "X-Hermes-Session-Token:");
-    if (!hdr) hdr = strstr(headers, "x-hermes-session-token:");
+    /* Check X-Slermes-Session-Token header */
+    const char *hdr = strstr(headers, "X-Slermes-Session-Token:");
+    if (!hdr) hdr = strstr(headers, "x-slermes-session-token:");
     if (hdr) {
         hdr = strchr(hdr, ':');
         if (hdr) {
@@ -144,7 +144,7 @@ void send_resp(int fd, int status, const char *st, const char *body,
         "HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n"
         "Access-Control-Allow-Origin: *\r\n"
         "Access-Control-Allow-Methods: GET,POST,PUT,DELETE,OPTIONS\r\n"
-        "Access-Control-Allow-Headers: Content-Type,Authorization,X-Hermes-Session-Token\r\n"
+        "Access-Control-Allow-Headers: Content-Type,Authorization,X-Slermes-Session-Token\r\n"
         "Connection: close\r\n\r\n",
         status, st, ctype ? ctype : "application/json",
         body ? strlen(body) : 0);
@@ -257,8 +257,8 @@ static const char *mime_type(const char *path) {
 
 
 void serve_static(int fd, const char *p) {
-    const char *root = g_dash_web_dir[0] ? g_dash_web_dir : getenv("HERMES_WEB_DIST");
-    if (!root) root = "/usr/share/hermes/web_dist";
+    const char *root = g_dash_web_dir[0] ? g_dash_web_dir : getenv("SLERMES_WEB_DIST");
+    if (!root) root = "/usr/share/slermes/web_dist";
     char fp[1024];
     if (strcmp(p,"/")==0 || strcmp(p,"/index.html")==0)
         snprintf(fp, sizeof(fp), "%s/index.html", root);
@@ -288,7 +288,7 @@ void serve_static(int fd, const char *p) {
                 size_t head_len = (size_t)(inject - c);
                 memcpy(newc, c, head_len);
                 int off = snprintf(newc + head_len, 512,
-                    "<meta name=\"hermes-session-token\" content=\"%s\">\n"
+                    "<meta name=\"slermes-session-token\" content=\"%s\">\n"
                     "</head>\n",
                     g_session_token);
                 memcpy(newc + head_len + off, inject + 7,

@@ -1,6 +1,6 @@
 /*
  * noc_w26_webserverf_e4be3e.h - C surface for upstream
- * hermes_cli/web_server_file_tickets.py (gate w26_webserverf_e4be3e).
+ * slermes_cli/web_server_file_tickets.py (gate w26_webserverf_e4be3e).
  *
  * The path-bound ticket store as a value machine: a ticket's scope is the route
  * plus the sorted query pairs, minting stamps an expiry and a download use
@@ -12,7 +12,7 @@
 #define NOC_W26_WEBSERVERF_E4BE3E_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

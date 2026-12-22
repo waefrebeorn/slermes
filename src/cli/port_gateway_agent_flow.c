@@ -1,6 +1,6 @@
 /*
  * port_gateway_agent_flow.c — gateway agent-bridge FLOW cores of
- * hermes_cli/gateway_agent.py. Decision sequences, call order, branch
+ * slermes_cli/gateway_agent.py. Decision sequences, call order, branch
  * conditions, state transitions and error paths; all connection/i18n/uuid I/O
  * via the universal seam (gwa_seams_t.call). See the header for the seam table
  * and the injected self-model `st`. No I/O is performed here.
@@ -98,7 +98,7 @@ static void emit_print(json_t *st, const gwa_seams_t *s, const char *text) {
 }
 
 /* ── _effort_word ── */
-/* PoP: gwa_effort_word @ hermes_cli/gateway_agent.py:_effort_word */
+/* PoP: gwa_effort_word @ slermes_cli/gateway_agent.py:_effort_word */
 char *gwa_effort_word(const json_t *config) {
     if (!is_obj(config)) return NULL;
     const json_t *en = json_obj_get(config, "enabled");
@@ -109,7 +109,7 @@ char *gwa_effort_word(const json_t *config) {
 }
 
 /* ── _route_off_session ── */
-/* PoP: gwa_route_off_session @ hermes_cli/gateway_agent.py:_route_off_session */
+/* PoP: gwa_route_off_session @ slermes_cli/gateway_agent.py:_route_off_session */
 json_t *gwa_route_off_session(json_t *st, const char *model, const char *provider,
                               const char *alias, const gwa_seams_t *s) {
     const json_t *info = state_info(st);
@@ -134,7 +134,7 @@ json_t *gwa_route_off_session(json_t *st, const char *model, const char *provide
 }
 
 /* ── _set_reasoning ── */
-/* PoP: gwa_set_reasoning @ hermes_cli/gateway_agent.py:_set_reasoning */
+/* PoP: gwa_set_reasoning @ slermes_cli/gateway_agent.py:_set_reasoning */
 bool gwa_set_reasoning(json_t *st, const json_t *config, bool explicit_, const gwa_seams_t *s) {
     json_set(st, "_reasoning_config", config ? json_copy(config) : json_null());
     char *effort = gwa_effort_word(config);
@@ -198,7 +198,7 @@ bool gwa_set_reasoning(json_t *st, const json_t *config, bool explicit_, const g
 }
 
 /* ── _sync_show_reasoning ── */
-/* PoP: gwa_sync_show_reasoning @ hermes_cli/gateway_agent.py:_sync_show_reasoning */
+/* PoP: gwa_sync_show_reasoning @ slermes_cli/gateway_agent.py:_sync_show_reasoning */
 void gwa_sync_show_reasoning(json_t *st, const gwa_seams_t *s) {
     bool show = jpresent(json_obj_get(st, "_reasoning_callback"));
     const char *sid = json_get_str(st, "session_id", "");
@@ -231,7 +231,7 @@ void gwa_sync_show_reasoning(json_t *st, const gwa_seams_t *s) {
 }
 
 /* ── service_tier setter ── */
-/* PoP: gwa_service_tier_set @ hermes_cli/gateway_agent.py:service_tier */
+/* PoP: gwa_service_tier_set @ slermes_cli/gateway_agent.py:service_tier */
 void gwa_service_tier_set(json_t *st, const char *tier, const gwa_seams_t *s) {
     json_set(st, "_service_tier", tier ? json_string(tier) : json_null());
     json_t *state = self_state(st);
@@ -257,7 +257,7 @@ void gwa_service_tier_set(json_t *st, const char *tier, const gwa_seams_t *s) {
 }
 
 /* ── _correct ── */
-/* PoP: gwa_correct @ hermes_cli/gateway_agent.py:_correct */
+/* PoP: gwa_correct @ slermes_cli/gateway_agent.py:_correct */
 json_t *gwa_correct(json_t *st, const char *verb, const char *text, const gwa_seams_t *s) {
     const json_t *gen = json_obj_get(st, "_generation");
     if (!jpresent(gen)) return json_bool(false);
@@ -295,7 +295,7 @@ json_t *gwa_correct(json_t *st, const char *verb, const char *text, const gwa_se
 }
 
 /* ── _take_turn_route ── */
-/* PoP: gwa_take_turn_route @ hermes_cli/gateway_agent.py:_take_turn_route */
+/* PoP: gwa_take_turn_route @ slermes_cli/gateway_agent.py:_take_turn_route */
 json_t *gwa_take_turn_route(json_t *st) {
     json_t *pending = json_obj_get(st, "_turn_route");
     json_t *reasoning = json_obj_get(st, "_turn_reasoning");
@@ -320,7 +320,7 @@ json_t *gwa_take_turn_route(json_t *st) {
 }
 
 /* ── _give_back_turn_route ── */
-/* PoP: gwa_give_back_turn_route @ hermes_cli/gateway_agent.py:_give_back_turn_route */
+/* PoP: gwa_give_back_turn_route @ slermes_cli/gateway_agent.py:_give_back_turn_route */
 void gwa_give_back_turn_route(json_t *st) {
     json_t *taken = json_obj_get(st, "_taken_turn_route");
     json_t *taken_copy = taken ? json_copy(taken) : NULL;
@@ -373,7 +373,7 @@ static char *lost_turn_notice(json_t *st, const gwa_seams_t *s) {
 }
 
 /* ── _prepare_submit ── */
-/* PoP: gwa_prepare_submit @ hermes_cli/gateway_agent.py:_prepare_submit */
+/* PoP: gwa_prepare_submit @ slermes_cli/gateway_agent.py:_prepare_submit */
 char *gwa_prepare_submit(json_t *st, const char *turn_session_id, const gwa_seams_t *s) {
     json_t *state = self_state(st);
     const json_t *gaps = state ? json_obj_get(state, "gaps") : NULL;
@@ -509,7 +509,7 @@ static json_t *stage_content_parts(json_t *st, const json_t *parts, const gwa_se
 }
 
 /* ── _submit_params ── */
-/* PoP: gwa_submit_params @ hermes_cli/gateway_agent.py:_submit_params */
+/* PoP: gwa_submit_params @ slermes_cli/gateway_agent.py:_submit_params */
 json_t *gwa_submit_params(json_t *st, const json_t *user_message,
                           const json_t *persist_user_message, const char *turn_author,
                           const gwa_seams_t *s) {
@@ -587,7 +587,7 @@ json_t *gwa_submit_params(json_t *st, const json_t *user_message,
 }
 
 /* ── clarify_reply ── */
-/* PoP: gwa_clarify_reply @ hermes_cli/gateway_agent.py:clarify_reply */
+/* PoP: gwa_clarify_reply @ slermes_cli/gateway_agent.py:clarify_reply */
 json_t *gwa_clarify_reply(bool callback_present, const json_t *params, const gwa_seams_t *s) {
     json_t *questions = json_array();
     const json_t *qs = is_obj(params) ? json_obj_get(params, "questions") : NULL;

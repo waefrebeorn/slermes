@@ -1,7 +1,7 @@
 /* Public C API for the tools/tts_tool_local.py parity port. */
 #ifndef NOC_W7_TTSTOOLLOC_4467F6_H
 #define NOC_W7_TTSTOOLLOC_4467F6_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 json_t *w7_ttstoolloc_4467f6_constants(void);
 json_t *w7_ttstoolloc_4467f6_voice_default(json_t *voice);

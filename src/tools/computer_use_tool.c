@@ -21,7 +21,7 @@
 extern char *handle_computer_use(const char *args_json, const char *task_id);
 extern int cu_has_global_backend(void);
 void cu_reset_global_backend(void);
-/* src/hermes_cli/tools_config_cua.c — port of cua_backend.resolve_cua_driver_cmd */
+/* src/slermes_cli/tools_config_cua.c — port of cua_backend.resolve_cua_driver_cmd */
 char *cua_backend_resolve_cua_driver_cmd(const char *override);
 /* src/tools/computer_use.c — port of schema.get_computer_use_schema */
 char *computer_use_get_computer_use_schema(void);

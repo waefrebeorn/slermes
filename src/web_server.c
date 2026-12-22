@@ -1,7 +1,7 @@
 /*
  * web_server.c — C11 HTTP Server for Slermes Web UI
  *
- * Serves the Hermes SPA with exact API schema matching and WebSocket upgrade.
+ * Serves the Slermes SPA with exact API schema matching and WebSocket upgrade.
  */
 
 #define _GNU_SOURCE
@@ -408,7 +408,7 @@ static void h_model_options(void) {
           "\"total_models\":3,\"is_current\":true,\"is_user_defined\":false,\"source\":\"config\""
         "},{"
           "\"name\":\"Nous Research\",\"slug\":\"nousresearch\","
-          "\"models\":[\"nousresearch/hermes-3-405b\",\"nousresearch/hermes-4-mid\"],"
+          "\"models\":[\"nousresearch/slermes-3-405b\",\"nousresearch/slermes-4-mid\"],"
           "\"total_models\":2,\"is_current\":false,\"is_user_defined\":false,\"source\":\"config\""
         "},{"
           "\"name\":\"Anthropic\",\"slug\":\"anthropic\","
@@ -1037,7 +1037,7 @@ static void h_skills(void) {
         "Content-Type: application/json\r\n"
         "Access-Control-Allow-Origin: *\r\n"
         "Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS\r\n"
-        "Access-Control-Allow-Headers: Content-Type,X-Hermes-Session-Token\r\n"
+        "Access-Control-Allow-Headers: Content-Type,X-Slermes-Session-Token\r\n"
         "Connection: close\r\n"
         "Content-Length: %d\r\n"
         "\r\n%s", slen, skills_json);
@@ -1849,7 +1849,7 @@ static void h_system_stats(void) {
     JSON("{"
         "\"os\":\"Linux\",\"os_release\":\"\",\"os_version\":\"WSL2\","
         "\"platform\":\"x86_64\",\"arch\":\"x86_64\",\"hostname\":\"%s\","
-        "\"hermes_version\":\"1.0.0-slermes\","
+        "\"slermes_version\":\"1.0.0-slermes\","
         "\"cpu_count\":%d,\"uptime_seconds\":%ld,"
         "\"memory_total_kb\":%ld,\"memory_free_kb\":%ld"
     "}", hostname, cpu_count, uptime_sec, total_ram, free_ram);
@@ -2523,9 +2523,9 @@ static void h_docs(void) {
         "</style>\n"
         "</head>\n<body>\n"
         "<h1>📚 Slermes Documentation <span class=\"badge\">v505</span></h1>\n"
-        "<p>Documentation for the Slermes C11 fork of Hermes Agent, sourced from the "
+        "<p>Documentation for the Slermes C11 fork of Slermes Agent, sourced from the "
         "upstream documentation set. Each section corresponds to a logical area of the "
-        "Hermes Agent project architecture.</p>\n"
+        "Slermes Agent project architecture.</p>\n"
         "\n"
         "<div class=\"card\">\n"
         "<h3><a href=\"/api/docs/readme\">README</a></h3>\n"
@@ -2562,10 +2562,10 @@ static void h_docs(void) {
         "<p>For the canonical, latest documentation including user guide, API reference, "
         "and tutorials:</p>\n"
         "<ul>\n"
-        "<li><a href=\"https://hermes-agent.nousresearch.com/docs/\">"
-        "hermes-agent.nousresearch.com/docs/</a></li>\n"
-        "<li><a href=\"https://hermes-agent.nousresearch.com/\">"
-        "hermes-agent.nousresearch.com</a></li>\n"
+        "<li><a href=\"https://slermes-agent.nousresearch.com/docs/\">"
+        "slermes-agent.nousresearch.com/docs/</a></li>\n"
+        "<li><a href=\"https://slermes-agent.nousresearch.com/\">"
+        "slermes-agent.nousresearch.com</a></li>\n"
         "</ul>\n"
         "</div>\n"
         "\n"
@@ -2975,10 +2975,10 @@ static void h_docs_guides(void) {
     const char *guide_files[] = {
         "tips.md", "automate-with-cron.md", "cron-script-only.md", "cron-troubleshooting.md",
         "automation-blueprints.md", "daily-briefing-bot.md", "pipe-script-output.md",
-        "work-with-skills.md", "delegation-patterns.md", "use-mcp-with-hermes.md",
-        "build-a-hermes-plugin.md", "python-library.md", "migrate-from-openclaw.md",
-        "use-soul-with-hermes.md", "use-voice-mode-with-hermes.md",
-        "run-hermes-with-nous-portal.md", "run-nemotron-3-ultra-free.md",
+        "work-with-skills.md", "delegation-patterns.md", "use-mcp-with-slermes.md",
+        "build-a-slermes-plugin.md", "python-library.md", "migrate-from-openclaw.md",
+        "use-soul-with-slermes.md", "use-voice-mode-with-slermes.md",
+        "run-slermes-with-nous-portal.md", "run-nemotron-3-ultra-free.md",
         "local-llm-on-mac.md", "local-ollama-setup.md",
         "google-gemini.md", "xai-grok-oauth.md", "minimax-oauth.md", "oauth-over-ssh.md",
         "aws-bedrock.md", "azure-foundry.md", "microsoft-graph-app-registration.md",
@@ -3143,7 +3143,7 @@ static const route_entry routes[] = {
     R("/api/dashboard/plugins", h_dash_plugins),
     R("/api/dashboard/themes", h_dash_themes),
     R("/api/dashboard/font", h_dash_font),
-    R("/api/hermes/update/check", h_update_check),
+    R("/api/slermes/update/check", h_update_check),
     R("/api/skills/hub/sources", h_hub_sources),
     R("/api/messaging/platforms", h_messaging),
     R("/api/profiles/active", h_profiles_active),
@@ -3173,7 +3173,7 @@ static const route_entry routes[] = {
     RP("/api/ops/", h_ops_hooks),
     RP("/api/skills/hub/", h_hub_sources),
     RP("/api/messaging/", h_messaging),
-    RP("/api/hermes/", h_update_check),
+    RP("/api/slermes/", h_update_check),
     RP("/api/analytics/", h_analytics_usage),
     /* Documentation endpoints */
     R("/api/docs", h_docs),
@@ -3230,7 +3230,7 @@ static void send_json(int fd) {
         "Content-Type: application/json\r\n"
         "Access-Control-Allow-Origin: *\r\n"
         "Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS\r\n"
-        "Access-Control-Allow-Headers: Content-Type,X-Hermes-Session-Token\r\n"
+        "Access-Control-Allow-Headers: Content-Type,X-Slermes-Session-Token\r\n"
         "Connection: close\r\n"
         "Content-Length: %d\r\n"
         "\r\n"
@@ -3414,7 +3414,7 @@ static void *handle_client(void *arg) {
             "HTTP/1.1 204 No Content\r\n"
             "Access-Control-Allow-Origin: *\r\n"
             "Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS\r\n"
-            "Access-Control-Allow-Headers: Content-Type,X-Hermes-Session-Token\r\n"
+            "Access-Control-Allow-Headers: Content-Type,X-Slermes-Session-Token\r\n"
             "Access-Control-Max-Age: 86400\r\n"
             "Connection: close\r\n"
             "\r\n");

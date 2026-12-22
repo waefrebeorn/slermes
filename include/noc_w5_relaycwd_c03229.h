@@ -9,7 +9,7 @@
  * already-resolved values in `facts` and reproduces the exact precedence
  * tree. Host-side path resolution is supplied as a resolved absolute path.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of _clean_cwd(value): strip, then "" for the sentinel set
  * {"", ".", "./", "auto", "cwd"} (case-insensitive), else the stripped value.
@@ -20,7 +20,7 @@ json_t *relaycwd_clean(const json_t *value);
  * Port of resolve_relay_scope_cwds(). `facts`:
  *   task_cwd      : get_session_cwd(task_id) result (str|null)
  *   scoped_cwd    : scoped_session_cwd() result (str|null)
- *   session_key   : HERMES_SESSION_KEY value (str)
+ *   session_key   : SLERMES_SESSION_KEY value (str)
  *   recorded      : {key: cwd} map used by get_session_cwd(key)
  *   agent_cwd     : agent.session_cwd (str|null)
  *   terminal_env  : TERMINAL_ENV value (str, default "local")

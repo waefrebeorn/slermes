@@ -1,10 +1,10 @@
 #ifndef NOC_W8_DOCTORLIVE_4EF4C4_H
 #define NOC_W8_DOCTORLIVE_4EF4C4_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes hermes_cli/doctor_live.py (gate w8_doctorlive_4ef4c4).
+/* C home for upstream Slermes slermes_cli/doctor_live.py (gate w8_doctorlive_4ef4c4).
  *
- * PoP: w8_doctorlive_classify_http_ex @ hermes_cli/doctor_live.py:_classify_http
+ * PoP: w8_doctorlive_classify_http_ex @ slermes_cli/doctor_live.py:_classify_http
  *
  * Faithful port of _classify_http(name, resp, key_hint).  `code` is the
  * response status code as a decimal string (or NULL for a response with no

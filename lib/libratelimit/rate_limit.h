@@ -1,5 +1,5 @@
-#ifndef HERMES_RATE_LIMIT_H
-#define HERMES_RATE_LIMIT_H
+#ifndef SLERMES_RATE_LIMIT_H
+#define SLERMES_RATE_LIMIT_H
 
 /*
  * rate_limit.h — Rate limit tracking for inference API responses.
@@ -109,4 +109,4 @@ void rate_limit_reset(void);
 }
 #endif
 
-#endif /* HERMES_RATE_LIMIT_H */
+#endif /* SLERMES_RATE_LIMIT_H */

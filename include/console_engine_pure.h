@@ -1,5 +1,5 @@
-#ifndef HERMES_CONSOLE_ENGINE_PURE_H
-#define HERMES_CONSOLE_ENGINE_PURE_H
+#ifndef SLERMES_CONSOLE_ENGINE_PURE_H
+#define SLERMES_CONSOLE_ENGINE_PURE_H
 
 #include <stddef.h>
 
@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* Pure, deterministic helpers ported from hermes_cli/console_engine.py.
+/* Pure, deterministic helpers ported from slermes_cli/console_engine.py.
  * All return freshly malloc'd strings (free with free()) or NULL. */
 
 int console_engine_capture_output(char *(*fn)(void), char *out, size_t outsz);
@@ -24,4 +24,4 @@ char *console_engine_clean_summary(const char *text);
 }
 #endif
 
-#endif /* HERMES_CONSOLE_ENGINE_PURE_H */
+#endif /* SLERMES_CONSOLE_ENGINE_PURE_H */

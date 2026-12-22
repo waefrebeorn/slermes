@@ -12,7 +12,7 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -23,7 +23,7 @@ static char *lowerdup(const char *s) {
 }
 
 /* PoP: lspi_is_windows @ agent/lsp/install.py:_is_windows */
-/* PoP: _is_windows @ hermes_cli/_install_repair.py:_is_windows */
+/* PoP: _is_windows @ slermes_cli/_install_repair.py:_is_windows */
 bool lspi_is_windows(void) {
     /* Python: os.name == "nt" — REAL uname probe. */
 #ifdef _WIN32
@@ -33,13 +33,13 @@ bool lspi_is_windows(void) {
 #endif
 }
 
-/* PoP: lspi_hermes_lsp_bin_dir @ agent/lsp/install.py:hermes_lsp_bin_dir */
-char *lspi_hermes_lsp_bin_dir(void) {
-    /* Python: hermes-owned staging dir. */
-    const char *h = getenv("HERMES_HOME");
+/* PoP: lspi_slermes_lsp_bin_dir @ agent/lsp/install.py:slermes_lsp_bin_dir */
+char *lspi_slermes_lsp_bin_dir(void) {
+    /* Python: slermes-owned staging dir. */
+    const char *h = getenv("SLERMES_HOME");
     char *out = NULL;
     if (h && *h) asprintf(&out, "%s/bin/lsp", h);
-    else asprintf(&out, "%s/.hermes/bin/lsp", getenv("HOME") ? getenv("HOME") : ".");
+    else asprintf(&out, "%s/.slermes/bin/lsp", getenv("HOME") ? getenv("HOME") : ".");
     return out;
 }
 
@@ -56,7 +56,7 @@ char *lspi_native_binary_candidates(const char *name) {
 char *lspi_existing_binary(const char *name) {
     /* Python: probe staging dir + PATH — REAL. */
     if (!name) return NULL;
-    char *dir = lspi_hermes_lsp_bin_dir();
+    char *dir = lspi_slermes_lsp_bin_dir();
     char *staged = NULL;
     asprintf(&staged, "%s/%s", dir, name);
     if (access(staged, X_OK) == 0) { free(dir); return staged; }
@@ -107,7 +107,7 @@ char *lspi_install_npm(const char *pkg, const char *bin_name) {
     /* Python: npm install --prefix staging. */
     if (!pkg) return NULL;
     char *cmd = NULL;
-    { char *_qp = hcsstuck_shlex_quote(lspi_hermes_lsp_bin_dir()); char *_qpkg = hcsstuck_shlex_quote(pkg); asprintf(&cmd, "npm install --prefix %s %s >/dev/null 2>&1", _qp ? _qp : "", _qpkg ? _qpkg : ""); free(_qp); free(_qpkg); }
+    { char *_qp = hcsstuck_shlex_quote(lspi_slermes_lsp_bin_dir()); char *_qpkg = hcsstuck_shlex_quote(pkg); asprintf(&cmd, "npm install --prefix %s %s >/dev/null 2>&1", _qp ? _qp : "", _qpkg ? _qpkg : ""); free(_qp); free(_qpkg); }
     int rc = system(cmd);
     free(cmd);
     return rc == 0 ? lspi_existing_binary(bin_name ? bin_name : pkg) : NULL;
@@ -117,7 +117,7 @@ char *lspi_install_npm(const char *pkg, const char *bin_name) {
 char *lspi_install_go(const char *module, const char *bin_name) {
     /* Python: GOBIN=<staging> go install. */
     if (!module) return NULL;
-    char *dir = lspi_hermes_lsp_bin_dir();
+    char *dir = lspi_slermes_lsp_bin_dir();
     char *cmd = NULL;
     asprintf(&cmd, "GOBIN=%s go install %s@latest >/dev/null 2>&1", dir, module);
     int rc = system(cmd);
@@ -128,10 +128,10 @@ char *lspi_install_go(const char *module, const char *bin_name) {
 
 /* PoP: lspi_install_pip @ agent/lsp/install.py:_install_pip */
 char *lspi_install_pip(const char *pkg, const char *bin_name) {
-    /* Python: pip into hermes-owned target. */
+    /* Python: pip into slermes-owned target. */
     if (!pkg) return NULL;
     char *cmd = NULL;
-    { char *_qd = hcsstuck_shlex_quote(lspi_hermes_lsp_bin_dir()); char *_qp = hcsstuck_shlex_quote(pkg); asprintf(&cmd, "pip install --target %s %s >/dev/null 2>&1", _qd ? _qd : "", _qp ? _qp : ""); free(_qd); free(_qp); }
+    { char *_qd = hcsstuck_shlex_quote(lspi_slermes_lsp_bin_dir()); char *_qp = hcsstuck_shlex_quote(pkg); asprintf(&cmd, "pip install --target %s %s >/dev/null 2>&1", _qd ? _qd : "", _qp ? _qp : ""); free(_qd); free(_qp); }
     int rc = system(cmd);
     free(cmd);
     return rc == 0 ? lspi_existing_binary(bin_name ? bin_name : pkg) : NULL;

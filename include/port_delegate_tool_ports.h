@@ -12,7 +12,7 @@
 #define PORT_DELEGATE_TOOL_PORTS_H
 
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ---- Existing ports (unchanged) ---- */
 int  dlg_interrupt_subagent(const char *subagent_id);

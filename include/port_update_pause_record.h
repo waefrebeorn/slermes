@@ -1,7 +1,7 @@
 /*
  * port_update_pause_record.h -- pure helpers ported from
- * hermes_cli/update_pause_record.py (the durable record of the gateways and
- * services `hermes update` paused on Windows).
+ * slermes_cli/update_pause_record.py (the durable record of the gateways and
+ * services `slermes update` paused on Windows).
  *
  * Only the network-free, subprocess-free slice is here. Everything that needs
  * a kernel mutex, git, psutil or the filesystem's atomic-replace semantics is

@@ -6,7 +6,7 @@
  * PoP: w10_promptturn_a4cf0e_is_successful_goal_turn @ tui_gateway/prompt_turn.py:_is_successful_goal_turn
  * PoP: w10_promptturn_a4cf0e_turn_outcome @ tui_gateway/prompt_turn.py:_turn_outcome
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w10_promptturn_a4cf0e.h"
 #include <stdio.h>

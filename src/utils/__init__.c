@@ -1,5 +1,5 @@
 /*
- * __init__.c — C home for upstream Hermes utils/__init__.py
+ * __init__.c — C home for upstream Slermes utils/__init__.py
  * Gate: w5_init_7d1849
  *
  * PoP: w5_init_7d1849_is_truthy @ utils/__init__.py:is_truthy_value
@@ -18,7 +18,7 @@
  * re-exports. Filesystem/network helpers are deliberately not mirrored here.
  */
 #include "noc_w5_init_7d1849.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <errno.h>
 #include <stdlib.h>

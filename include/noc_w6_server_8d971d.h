@@ -1,7 +1,7 @@
 #ifndef NOC_W6_SERVER_8D971D_H
 #define NOC_W6_SERVER_8D971D_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Public C API for the pure dispatch leaves of tui_gateway/server.py
  * (gate w6_server_8d971d). Every symbol is tuisrv_-prefixed to avoid

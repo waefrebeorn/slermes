@@ -1,5 +1,5 @@
 /*
- * plugin_keyless_inject.c — C port of upstream Hermes gateway/plugin_keyless_inject.py.
+ * plugin_keyless_inject.c — C port of upstream Slermes gateway/plugin_keyless_inject.py.
  *
  * PoP: w17_pluginkeyl_d5f537_local @ gateway/plugin_keyless_inject.py:_local
  * PoP: w17_pluginkeyl_d5f537_launched_by_classic_cli @ gateway/plugin_keyless_inject.py:_launched_by_classic_cli
@@ -10,7 +10,7 @@
  * all_authorities) are reproduced here as pure predicates over that data.
  */
 #include "noc_w17_pluginkeyl_d5f537.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

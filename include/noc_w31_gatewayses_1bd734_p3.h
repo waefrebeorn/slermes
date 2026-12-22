@@ -1,6 +1,6 @@
 /*
  * noc_w31_gatewayses_1bd734_p3.h - C surface for the launch-policy half of
- * upstream hermes_cli/gateway_session_store.py (gate w31_gatewayses_1bd734_p3).
+ * upstream slermes_cli/gateway_session_store.py (gate w31_gatewayses_1bd734_p3).
  *
  * The explicit launch flags as ``session.create`` policy -- identity-filtered
  * (0 is a value, False is not), toolsets joined then re-split, skills folded to
@@ -13,7 +13,7 @@
 #define NOC_W31_GATEWAYSES_1BD734_P3_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -24,7 +24,7 @@ extern "C" {
 json_t *w31_gatewayses_1bd734_p3_classic_only_policy(const json_t *launch);
 
 /* _creation_policy(launch, env) -> the session.create policy object.  ``env``
- * holds this shell's HERMES_* launch opt-ins, its five values read with
+ * holds this shell's SLERMES_* launch opt-ins, its five values read with
  * utils.is_truthy_value. */
 json_t *w31_gatewayses_1bd734_p3_creation_policy(const json_t *launch, const json_t *env);
 

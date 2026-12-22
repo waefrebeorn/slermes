@@ -1,12 +1,12 @@
 /*
  * port_update_windows.c
  *
- * Pure helpers ported from hermes_cli/update_cmd_windows.py (66 defs, previously
+ * Pure helpers ported from slermes_cli/update_cmd_windows.py (66 defs, previously
  * 0 ported) and gateway/status.py.
  *
  *   uw_lower_dir_prefix     <- _lower_dir_prefix
  *   uw_cwd_prefix           <- _cwd_prefix
- *   uw_holder_subcommand    <- hermes_holder_subcommand
+ *   uw_holder_subcommand    <- slermes_holder_subcommand
  *   uw_holder_kind          <- _venv_holder_kind
  *   uw_is_pausable_gateway  <- _is_pausable_gateway
  *   uw_gateway_subcommand   <- gateway/status.py:_gateway_command_subcommand
@@ -32,10 +32,10 @@
  *
  *  `resolved` is the resolve() answer, or NULL to use `path` verbatim (the
  *  OSError path). The trailing separator is what makes this a PREFIX match:
- *  "C:/hermes" matches "C:/hermes/bin" but not "C:/hermes2". Caller frees.
+ *  "C:/slermes" matches "C:/slermes/bin" but not "C:/slermes2". Caller frees.
  * =========================================================================== */
 
-/* PoP: uw_lower_dir_prefix @ hermes_cli/update_cmd_windows.py:_lower_dir_prefix */
+/* PoP: uw_lower_dir_prefix @ slermes_cli/update_cmd_windows.py:_lower_dir_prefix */
 char *uw_lower_dir_prefix(const char *path, const char *resolved)
 {
     const char *raw = (resolved && resolved[0]) ? resolved : (path ? path : "");
@@ -62,7 +62,7 @@ char *uw_lower_dir_prefix(const char *path, const char *resolved)
  *  path, which yields a bare separator). Caller frees.
  * =========================================================================== */
 
-/* PoP: uw_cwd_prefix @ hermes_cli/update_cmd_windows.py:_cwd_prefix */
+/* PoP: uw_cwd_prefix @ slermes_cli/update_cmd_windows.py:_cwd_prefix */
 char *uw_cwd_prefix(const char *cwd)
 {
     if (!cwd) return strdup("\\");   /* the except path */
@@ -82,17 +82,17 @@ char *uw_cwd_prefix(const char *cwd)
 /* ===========================================================================
  *  _gateway_command_subcommand  (gateway/status.py:_gateway_command_subcommand)
  *
- *  The canonical gateway matcher. No loose substring matches: it needs a Hermes
+ *  The canonical gateway matcher. No loose substring matches: it needs a Slermes
  *  entrypoint plus the `gateway` subcommand, or a gateway-dedicated entrypoint.
  *
  *      - shlex.split(posix=False) tokenisation, falling back to a plain split
  *      - strip surrounding quotes, normalise slashes, lower-case per token
- *      - desktop-gateway.py / hermes-gateway[.exe] basename => "run"
- *      - else require hermes_cli.main / hermes_cli/main.py / hermes[.exe]
+ *      - desktop-gateway.py / slermes-gateway[.exe] basename => "run"
+ *      - else require slermes_cli.main / slermes_cli/main.py / slermes[.exe]
  *      - drop --profile X / -p X / --profile=X / -p=X  (they can consume the
  *        value "gateway" too)
  *      - the first "gateway" token's successor is the subcommand; a bare
- *        `hermes gateway` defaults to "run"
+ *        `slermes gateway` defaults to "run"
  *
  *  Returns a malloc'd string, or NULL for "not a gateway command".
  * =========================================================================== */
@@ -159,19 +159,19 @@ char *uw_gateway_subcommand(const char *command)
     /* gateway-dedicated entrypoints */
     for (int i = 0; i < nt && !result; i++) {
         if (strcmp(base[i], "desktop-gateway.py") == 0 ||
-            strcmp(base[i], "hermes-gateway") == 0 ||
-            strcmp(base[i], "hermes-gateway.exe") == 0)
+            strcmp(base[i], "slermes-gateway") == 0 ||
+            strcmp(base[i], "slermes-gateway.exe") == 0)
             result = strdup("run");
     }
 
     if (!result) {
-        /* need a Hermes entrypoint */
+        /* need a Slermes entrypoint */
         int has_entry = 0;
         for (int i = 0; i < nt && !has_entry; i++) {
-            if (strstr(tokens[i], "hermes_cli.main") ||
-                strstr(tokens[i], "hermes_cli/main.py") ||
-                strcmp(base[i], "hermes") == 0 ||
-                strcmp(base[i], "hermes.exe") == 0)
+            if (strstr(tokens[i], "slermes_cli.main") ||
+                strstr(tokens[i], "slermes_cli/main.py") ||
+                strcmp(base[i], "slermes") == 0 ||
+                strcmp(base[i], "slermes.exe") == 0)
                 has_entry = 1;
         }
         if (has_entry) {
@@ -206,7 +206,7 @@ char *uw_gateway_subcommand(const char *command)
 }
 
 /* ===========================================================================
- *  _is_pausable_gateway  (hermes_cli/_scan_venv_blockers.py)
+ *  _is_pausable_gateway  (slermes_cli/_scan_venv_blockers.py)
  *
  *      try: from gateway.status import looks_like_gateway_command_line
  *      except Exception: return False
@@ -217,7 +217,7 @@ char *uw_gateway_subcommand(const char *command)
  *  refuse to stop a process it does not own.
  * =========================================================================== */
 
-/* PoP: uw_is_pausable_gateway @ hermes_cli/_scan_venv_blockers.py:_is_pausable_gateway */
+/* PoP: uw_is_pausable_gateway @ slermes_cli/_scan_venv_blockers.py:_is_pausable_gateway */
 int uw_is_pausable_gateway(const char *cmdline)
 {
     char *sub = uw_gateway_subcommand(cmdline);
@@ -228,22 +228,22 @@ int uw_is_pausable_gateway(const char *cmdline)
 }
 
 /* ===========================================================================
- *  hermes_holder_subcommand  (update_cmd_windows.py:hermes_holder_subcommand)
+ *  slermes_holder_subcommand  (update_cmd_windows.py:slermes_holder_subcommand)
  *
- *  Token-based, never substring: find the hermes_cli.main / hermes(.exe) entry
+ *  Token-based, never substring: find the slermes_cli.main / slermes(.exe) entry
  *  token, then return the first following token that is not a flag or a flag's
  *  value. Profile selectors (--profile X, -p X) are skipped.
  *
  *      def _is_entry(i, token):
  *          low = token.lower().strip("\"'").replace("\\", "/")
- *          return (low.endswith("hermes_cli.main") and i > 0 and tokens[i-1] == "-m") or (
- *              low.rsplit("/", 1)[-1] in ("hermes", "hermes.exe")) or low.endswith("hermes_cli/main.py")
+ *          return (low.endswith("slermes_cli.main") and i > 0 and tokens[i-1] == "-m") or (
+ *              low.rsplit("/", 1)[-1] in ("slermes", "slermes.exe")) or low.endswith("slermes_cli/main.py")
  *
  *  The value-flag set is the fallback table (the real one comes from the CLI
  *  parser); `--flag value` consumes two tokens, `--flag=value` one.
  * =========================================================================== */
 
-/* PoP: hermes_holder_subcommand @ hermes_cli/update_cmd_windows.py:_hermes_holder_subcommand */
+/* PoP: slermes_holder_subcommand @ slermes_cli/update_cmd_windows.py:_slermes_holder_subcommand */
 char *uw_holder_subcommand(const char *cmdline)
 {
     if (!cmdline || !cmdline[0]) return NULL;
@@ -296,9 +296,9 @@ char *uw_holder_subcommand(const char *cmdline)
         const char *low = tokens[i];
         const char *sl = strrchr(low, '/');
         const char *base = sl ? sl + 1 : low;
-        if ((strstr(low, "hermes_cli.main") && i > 0 && strcmp(tokens[i - 1], "-m") == 0) ||
-            strcmp(base, "hermes") == 0 || strcmp(base, "hermes.exe") == 0 ||
-            strstr(low, "hermes_cli/main.py"))
+        if ((strstr(low, "slermes_cli.main") && i > 0 && strcmp(tokens[i - 1], "-m") == 0) ||
+            strcmp(base, "slermes") == 0 || strcmp(base, "slermes.exe") == 0 ||
+            strstr(low, "slermes_cli/main.py"))
             entry = i;
     }
     if (entry >= 0) {
@@ -332,16 +332,16 @@ char *uw_holder_subcommand(const char *cmdline)
  *  _venv_holder_kind  (update_cmd_windows.py:_venv_holder_kind)
  *
  *      if _is_pausable_gateway(cmdline): return "gateway"
- *      subcommand = hermes_holder_subcommand(cmdline)
+ *      subcommand = slermes_holder_subcommand(cmdline)
  *      if subcommand in ("serve", "dashboard"): return "backend"
- *      if subcommand: return f"hermes:{subcommand}"
+ *      if subcommand: return f"slermes:{subcommand}"
  *      return "python"
  *
  *  Derived from the same classifiers the refusal path uses, so automation stops
  *  exactly what the guard would refuse on. Caller frees.
  * =========================================================================== */
 
-/* PoP: _venv_holder_kind @ hermes_cli/update_cmd_windows.py:_venv_holder_kind */
+/* PoP: _venv_holder_kind @ slermes_cli/update_cmd_windows.py:_venv_holder_kind */
 char *uw_holder_kind(const char *cmdline)
 {
     if (uw_is_pausable_gateway(cmdline)) return strdup("gateway");
@@ -355,7 +355,7 @@ char *uw_holder_kind(const char *cmdline)
     } else {
         size_t n = strlen(sub) + 8;
         out = (char *)malloc(n);
-        if (out) snprintf(out, n, "hermes:%s", sub);
+        if (out) snprintf(out, n, "slermes:%s", sub);
     }
     free(sub);
     return out;

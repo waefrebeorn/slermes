@@ -1,5 +1,5 @@
-#ifndef HERMES_KANBAN_DB_PURE_H
-#define HERMES_KANBAN_DB_PURE_H
+#ifndef SLERMES_KANBAN_DB_PURE_H
+#define SLERMES_KANBAN_DB_PURE_H
 
 #include <stddef.h>
 
@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-/* Pure, deterministic helpers ported from hermes_cli/kanban_db.py.
+/* Pure, deterministic helpers ported from slermes_cli/kanban_db.py.
  * All return freshly malloc'd strings (free with free()) or NULL. */
 
 char *kanban_normalize_reasoning_effort(const char *effort);
@@ -22,4 +22,4 @@ char *kanban_default_board_display_name(const char *slug);
 }
 #endif
 
-#endif /* HERMES_KANBAN_DB_PURE_H */
+#endif /* SLERMES_KANBAN_DB_PURE_H */

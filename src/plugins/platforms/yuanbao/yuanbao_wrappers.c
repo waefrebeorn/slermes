@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Forward declaration — defined below (heartbeat sender, line ~1125). */
 int yb_send_heartbeat_once(const char *arg);

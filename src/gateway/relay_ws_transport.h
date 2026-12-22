@@ -3,7 +3,7 @@
  * relay WebSocket transport frame handler (gateway/relay_ws_transport.py).
  *
  * Public surface consumed within the relay transport module. Faithful
- * extraction from the god header so callers no longer include hermes.h
+ * extraction from the god header so callers no longer include slermes.h
  * transitively.
  */
 

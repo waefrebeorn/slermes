@@ -1,5 +1,5 @@
-#ifndef HERMES_TOOL_BACKEND_H
-#define HERMES_TOOL_BACKEND_H
+#ifndef SLERMES_TOOL_BACKEND_H
+#define SLERMES_TOOL_BACKEND_H
 
 /*
  * tool_backend.h — Shared helpers for tool backend selection.
@@ -122,4 +122,4 @@ void tool_backend_reset(void);
 }
 #endif
 
-#endif /* HERMES_TOOL_BACKEND_H */
+#endif /* SLERMES_TOOL_BACKEND_H */

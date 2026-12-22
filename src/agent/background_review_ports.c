@@ -5,7 +5,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -817,19 +817,19 @@ static int brv_py_truthy(const json_t *v) {
 /* PoP: parent_can_emit_tool_calls @ agent/background_review.py:_parent_can_emit_tool_calls
  * agent is a json object: agent.client (instance attrs) then
  * agent.client_class (class attrs) are consulted for
- * SUPPORTS_HERMES_TOOL_CALLS; the first non-null value wins
+ * SUPPORTS_SLERMES_TOOL_CALLS; the first non-null value wins
  * (bool() truthiness); silence means capable (True). */
 bool parent_can_emit_tool_calls(const json_t *agent) {
     if (!agent || agent->type != JSON_OBJECT) return true;
     const json_t *client = json_obj_get(agent, "client");
     if (client && client->type != JSON_NULL) {
         if (client->type == JSON_OBJECT) {
-            const json_t *flag = json_obj_get(client, "SUPPORTS_HERMES_TOOL_CALLS");
+            const json_t *flag = json_obj_get(client, "SUPPORTS_SLERMES_TOOL_CALLS");
             if (flag && flag->type != JSON_NULL) return brv_py_truthy(flag) != 0;
         }
         const json_t *klass = json_obj_get(agent, "client_class");
         if (klass && klass->type == JSON_OBJECT) {
-            const json_t *flag = json_obj_get(klass, "SUPPORTS_HERMES_TOOL_CALLS");
+            const json_t *flag = json_obj_get(klass, "SUPPORTS_SLERMES_TOOL_CALLS");
             if (flag && flag->type != JSON_NULL) return brv_py_truthy(flag) != 0;
         }
     }
@@ -893,7 +893,7 @@ json_t *background_resolve_review_runtime(const json_t *agent) {
  * falsy attr wins the chain and is then filtered), likewise
  * execution_context ("foreground"); session_id /
  * _parent_session_id read `or ""`; platform reads agent.platform
- * or $HERMES_SESSION_SOURCE or "cli"; task_id/tool_call_id from
+ * or $SLERMES_SESSION_SOURCE or "cli"; task_id/tool_call_id from
  * kw `or None`; tool_name is "memory". Entries whose value is
  * None or "" are dropped. Caller frees. */
 static const json_t *brv_chain_or(const json_t *kw_v, const json_t *agent,
@@ -934,7 +934,7 @@ json_t *background_memory_write_metadata(const json_t *agent, const json_t *kw) 
     json_t *platform_owned = NULL;
     const json_t *platform = agent ? json_obj_get(agent, "platform") : NULL;
     if (!platform || !brv_py_truthy(platform)) {
-        const char *env = getenv("HERMES_SESSION_SOURCE");
+        const char *env = getenv("SLERMES_SESSION_SOURCE");
         platform_owned = json_string(env && env[0] ? env : "cli");
         platform = platform_owned;
     }

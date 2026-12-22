@@ -366,8 +366,8 @@ char *ttlf_translate_mounted_host_path(const char *path, const char *host_root,
  * cwd is any JSON value (non-string passes through unchanged). The POSIX
  * lexical normpath/relpath math is ported; the host facts enter via seams:
  *   is_container_launch_dir -> _is_container_launch_dir
- *   get_subprocess_home     -> hermes_constants.get_subprocess_home (malloc'd/NULL)
- *   get_real_home           -> hermes_constants.get_real_home (malloc'd/NULL;
+ *   get_subprocess_home     -> slermes_constants.get_subprocess_home (malloc'd/NULL)
+ *   get_real_home           -> slermes_constants.get_real_home (malloc'd/NULL;
  *                              called only when subprocess home is truthy)
  * Returns a NEW JSON node (string or null). */
 typedef struct ttlf_ssh_seams {

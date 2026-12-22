@@ -1,5 +1,5 @@
 /*
- * client.c — C port of upstream Hermes pm/client.py (gate w5_client_039ee5).
+ * client.c — C port of upstream Slermes pm/client.py (gate w5_client_039ee5).
  *
  * PoP: w5_client_039ee5_prepare_tools @ pm/client.py:prepare_tools
  * PoP: w5_client_039ee5_stage_tools @ pm/client.py:stage_tools

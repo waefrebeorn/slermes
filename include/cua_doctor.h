@@ -2,8 +2,8 @@
  * cua_doctor.h — C11 port of tools/computer_use/doctor.py (NS-610).
  */
 
-#ifndef HERMES_CUA_DOCTOR_H
-#define HERMES_CUA_DOCTOR_H
+#ifndef SLERMES_CUA_DOCTOR_H
+#define SLERMES_CUA_DOCTOR_H
 
 #include <stddef.h>
 #include <stdbool.h>
@@ -105,4 +105,4 @@ int cua_doctor_run(FILE *out, const json_t *maybe_report, bool report_available,
 }
 #endif
 
-#endif /* HERMES_CUA_DOCTOR_H */
+#endif /* SLERMES_CUA_DOCTOR_H */

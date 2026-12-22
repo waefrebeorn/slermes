@@ -9,7 +9,7 @@
 #define BOT_RELAY_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Directory / file names under the relay root (tools/bot_relay.py literals). */
 #define BR_RELAY_DIR_NAME            "bot_relay"

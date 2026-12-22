@@ -36,7 +36,7 @@
  *   mcp_server_rows             _mcp_server_rows() -> [servers, plugins]
  *   mcp_named_server            _mcp_named_server(rid, params) -> [name, servers, err]
  *   mcp_plugin_write_error      _mcp_plugin_write_error(rid, name, plugins) -> err|null
- *   mcp_config._get_mcp_servers hermes_cli.mcp_config._get_mcp_servers()
+ *   mcp_config._get_mcp_servers slermes_cli.mcp_config._get_mcp_servers()
  *   mcp_rpc_helpers.server_configs_with_sources
  *                               tui_gateway.mcp_rpc_helpers.server_configs_with_sources(cfg)
  *   busy_error                  _busy_error(rid, session, cmd) -> err|null [claimed]
@@ -52,10 +52,10 @@
  *   skills_hub_search.create_source_router  search.create_source_router(auth)
  *   skills_hub_search.unified_search  search.unified_search(query, router,
  *                               source_filter="all", limit=20) -> rows|null
- *   skills_hub.browse_skills    hermes_cli.skills_hub.browse_skills(page=, page_size=)
+ *   skills_hub.browse_skills    slermes_cli.skills_hub.browse_skills(page=, page_size=)
  *   os.getcwd                   os.getcwd() -> str
  *   capture_run_kwargs          _capture_run_kwargs(timeout) -> kwargs dict
- *   subprocess_compat.windows_hide_flags  hermes_cli._subprocess_compat.windows_hide_flags()
+ *   subprocess_compat.windows_hide_flags  slermes_cli._subprocess_compat.windows_hide_flags()
  *   subprocess.run              subprocess.run(cmd, cwd=, shell=, env=, **kwargs)
  *   on_result                   the on_result(CompletedProcess) callback
  *
@@ -81,7 +81,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -841,7 +841,7 @@ done:
 /* PoP: tmc2_mcp_server_rows @ tui_gateway/methods_tools.py:_mcp_server_rows */
 static json_t *tmc2_mcp_server_rows(tmc2_ctx_t *ctx, const json_t *args) {
     (void)args;
-    json_t *m1 = tmc2_tools_mod(ctx, "hermes_cli.mcp_config");
+    json_t *m1 = tmc2_tools_mod(ctx, "slermes_cli.mcp_config");
     if (tmc2_is_raise(m1)) return m1;
     json_free(m1);
     json_t *cfg = tmc2_call(ctx, "mcp_config._get_mcp_servers", tmc2_args0());
@@ -1216,7 +1216,7 @@ static json_t *tmc2_skills_browse(tmc2_ctx_t *ctx, const json_t *args) {
             pg = 1;
         }
     }
-    json_t *m = tmc2_tools_mod(ctx, "hermes_cli.skills_hub");
+    json_t *m = tmc2_tools_mod(ctx, "slermes_cli.skills_hub");
     if (tmc2_is_raise(m)) return m;
     json_free(m);
     /* page_size = int(params.get("page_size",20)) -- evaluated before browse() */
@@ -1242,7 +1242,7 @@ static json_t *tmc2_skills_browse(tmc2_ctx_t *ctx, const json_t *args) {
 /* PoP: tmc2_capture_run_kwargs @ tui_gateway/methods_tools.py:_capture_run_kwargs */
 static json_t *tmc2_capture_run_kwargs(tmc2_ctx_t *ctx, const json_t *args) {
     const json_t *timeout = json_obj_get(args, "timeout");
-    json_t *m = tmc2_tools_mod(ctx, "hermes_cli._subprocess_compat");
+    json_t *m = tmc2_tools_mod(ctx, "slermes_cli._subprocess_compat");
     if (tmc2_is_raise(m)) return m;
     json_free(m);
     json_t *flags = tmc2_call(ctx, "subprocess_compat.windows_hide_flags", tmc2_args0());

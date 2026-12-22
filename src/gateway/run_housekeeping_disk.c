@@ -1,5 +1,5 @@
 /*
- * run_housekeeping_disk.c — C port of upstream Hermes gateway/run_housekeeping_disk.py.
+ * run_housekeeping_disk.c — C port of upstream Slermes gateway/run_housekeeping_disk.py.
  *
  * PoP: w17_runhouseke_16c95d_clear_local_auto_prune_notice @ gateway/run_housekeeping_disk.py:clear_local_auto_prune_notice
  * PoP: w17_runhouseke_16c95d_maybe_post_auto_prune_prompt @ gateway/run_housekeeping_disk.py:maybe_post_auto_prune_prompt
@@ -8,7 +8,7 @@
  * the oracle from the fixture; this file reproduces the decision logic only.
  */
 #include "noc_w17_runhouseke_16c95d.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

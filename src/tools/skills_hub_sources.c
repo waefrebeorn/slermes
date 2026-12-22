@@ -1,5 +1,5 @@
 /*
- * skills_hub_sources.c — C home for upstream Hermes tools/skills_hub_sources.py.
+ * skills_hub_sources.c — C home for upstream Slermes tools/skills_hub_sources.py.
  * PoP: w11_skillshub_121926_query_to_index_url @ tools/skills_hub_sources.py:WellKnownSkillSource._query_to_index_url
  * PoP: w11_skillshub_121926_wrap_identifier @ tools/skills_hub_sources.py:WellKnownSkillSource._wrap_identifier
  * PoP: w11_skillshub_121926_parse_wellknown_identifier @ tools/skills_hub_sources.py:WellKnownSkillSource._parse_identifier
@@ -12,7 +12,7 @@
  * All network fetches stay in Python. These are the pure URL/identifier/name
  * helpers used by the four source adapters.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

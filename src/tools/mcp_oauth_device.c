@@ -1,5 +1,5 @@
 /*
- * mcp_oauth_device.c - C home for upstream Hermes tools/mcp_oauth_device.py.
+ * mcp_oauth_device.c - C home for upstream Slermes tools/mcp_oauth_device.py.
  *
  * PoP: w9_mcpoauthde_c3e807_positive_seconds @ tools/mcp_oauth_device.py:_positive_seconds
  * PoP: w9_mcpoauthde_c3e807_payload @ tools/mcp_oauth_device.py:_payload
@@ -7,7 +7,7 @@
  * PoP: w9_mcpoauthde_c3e807_device_grant_supported @ tools/mcp_oauth_device.py:_device_metadata
  */
 #include "noc_w9_mcpoauthde_c3e807.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,6 +1,6 @@
 /*
  * audio_bridge.c -- real C11 port of the virtual audio bridge in upstream
- * Hermes plugins/google_meet/audio_bridge.py.
+ * Slermes plugins/google_meet/audio_bridge.py.
  *
  * PoP: w20_audiobridg_4173c4_parse_module_id @ plugins/google_meet/audio_bridge.py:AudioBridge._parse_module_id
  * PoP: w20_audiobridg_4173c4_setup @ plugins/google_meet/audio_bridge.py:AudioBridge.setup
@@ -12,7 +12,7 @@
  * CompletedProcess results (or FileNotFoundError flags) and answers the same
  * dict or RuntimeError, plus the argv of each process it would have spawned.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_audiobridg_4173c4.h"
 
@@ -225,7 +225,7 @@ json_t *w20_audiobridg_4173c4_teardown(const json_t *module_ids) {
 
 json_t *w20_audiobridg_4173c4_setup(const char *system, const json_t *script) {
     const char *sysname = system ? system : "";
-    const char *prefix = ab_text(script, "prefix", "hermes_meet");
+    const char *prefix = ab_text(script, "prefix", "slermes_meet");
     json_t *calls = json_array();
     json_t *out;
     char sink_name[256], src_name[256], message[1024];
@@ -287,7 +287,7 @@ json_t *w20_audiobridg_4173c4_setup(const char *system, const json_t *script) {
         sink_argv[1] = "load-module";
         sink_argv[2] = "module-null-sink";
         sink_argv[3] = sink_name;      /* sink_name=<name> */
-        sink_argv[4] = "sink_properties=device.description=HermesMeetSink";
+        sink_argv[4] = "sink_properties=device.description=SlermesMeetSink";
         {
             static char sink_arg[320];
             snprintf(sink_arg, sizeof sink_arg, "sink_name=%s", sink_name);

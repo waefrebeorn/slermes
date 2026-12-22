@@ -6,15 +6,15 @@
  * infrastructure and provides the full gateway platform interface.
  */
 
-#ifndef HERMES_API_SERVER_ADAPTER_H
-#define HERMES_API_SERVER_ADAPTER_H
+#ifndef SLERMES_API_SERVER_ADAPTER_H
+#define SLERMES_API_SERVER_ADAPTER_H
 
-#include "hermes_core_types.h"
-#include "hermes_gateway.h"
-#include "hermes_gateway_config.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_api_server.h"
+#include "slermes_core_types.h"
+#include "slermes_gateway.h"
+#include "slermes_gateway_config.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_api_server.h"
 #include <stdbool.h>
 #include <time.h>
 #include <sqlite3.h>
@@ -22,7 +22,7 @@
 #include "uuid.h"
 #include "browser_control_broker.h"
 #include "browser_control_artifacts.h"
-#include "hermes_state_db.h"
+#include "slermes_state_db.h"
 
 /* Forward declarations for types defined in base.h */
 typedef struct {
@@ -256,14 +256,14 @@ void api_server_handle_run_job(api_server_adapter_t *adapter, int client_fd, con
 char *api_server_check_auth(api_server_adapter_t *adapter, const char *auth_header);
 
 /**
- * Parse and validate X-Hermes-Session-Key header.
+ * Parse and validate X-Slermes-Session-Key header.
  * @return Session key string (caller must free), or NULL if not present/error
  * Set error_out to error JSON string on validation failure.
  */
 char *api_server_parse_session_key_header(api_server_adapter_t *adapter, const char *header, char **error_out);
 
 /**
- * Parse X-Hermes-Session-Id header.
+ * Parse X-Slermes-Session-Id header.
  * @return Session ID string (caller must free), or NULL if not present
  * Set error_out to error JSON string on validation failure.
  */
@@ -390,14 +390,14 @@ struct api_server_adapter {
     int pending_agent_requests;            /* _pending_agent_requests */
     int inflight_agent_runs;               /* _inflight_agent_runs */
     json_t *model_routes;                  /* _model_routes (alias -> route) */
-    hermes_state_db_t *session_db_override;/* _session_db explicit override */
+    slermes_state_db_t *session_db_override;/* _session_db explicit override */
     int session_db_async_started;          /* _ensure_session_db_async gate */
     pthread_mutex_t session_db_cache_lock; /* _session_db_cache_lock */
     bool session_db_cache_closed;          /* _session_db_cache_closed */
 #define APIS_MAX_CACHED_DBS 8
     struct {
         char home[512];
-        hermes_state_db_t *db;
+        slermes_state_db_t *db;
     } session_dbs[APIS_MAX_CACHED_DBS];    /* _session_dbs */
     int session_db_count;
     bcb_broker_t *browser_control_broker;  /* _browser_control_broker */
@@ -469,4 +469,4 @@ void sse_write_event_fd(int fd, const char *event_type, const char *data);
 
 db_t *get_session_db(void);
 
-#endif /* HERMES_API_SERVER_ADAPTER_H */
+#endif /* SLERMES_API_SERVER_ADAPTER_H */

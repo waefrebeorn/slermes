@@ -5,9 +5,9 @@
  * for input and ImageMagick `import` for capture. No file-scope state.
  */
 #include "tools/computer_use_x11.h"
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
 #include "mcp.h"
 #include <stdio.h>
 #include <stdlib.h>

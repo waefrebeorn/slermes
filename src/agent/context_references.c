@@ -5,9 +5,9 @@
  * MIT License — WuBu Slermes Project
  */
 
-#include "hermes_context_refs.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_context_refs.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +17,7 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include <errno.h>
-#include "noc_w5_hermesconst_b6148b.h"
+#include "noc_w5_slermesconst_b6148b.h"
 
 /* ================================================================
  *  Constants
@@ -267,15 +267,15 @@ static bool is_sensitive_path(const char *path) {
         if (strncmp(path, sensitive, strlen(sensitive)) == 0) return true;
     }
 
-    /* Check hermes_home /.env */
-    const char *hermes_home = getenv("HERMES_HOME");
-    if (hermes_home) {
+    /* Check slermes_home /.env */
+    const char *slermes_home = getenv("SLERMES_HOME");
+    if (slermes_home) {
         char env_path[4096];
-        snprintf(env_path, sizeof(env_path), "%s/.env", hermes_home);
+        snprintf(env_path, sizeof(env_path), "%s/.env", slermes_home);
         if (strcmp(path, env_path) == 0) return true;
 
         char hub_path[4096];
-        snprintf(hub_path, sizeof(hub_path), "%s/skills/.hub", hermes_home);
+        snprintf(hub_path, sizeof(hub_path), "%s/skills/.hub", slermes_home);
         if (strncmp(path, hub_path, strlen(hub_path)) == 0) return true;
     }
 
@@ -1027,7 +1027,7 @@ char **rg_files(const char *path, const char *cwd, int *count, int limit) {
  * port_agent_context_references.c — C port of agent/context_references.py
  */
 
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1138,7 +1138,7 @@ int agent_context_references_format_reference_value(const char *arg) {
 }
 
 /* PoP: get_context_reference_providers @ agent/context_references.py:get_context_reference_providers */
-json_t *hermes_agent_context_references_get_context_reference_providers(void) {
+json_t *slermes_agent_context_references_get_context_reference_providers(void) {
     /* Python: return dict(_context_reference_providers) */
     return json_new_object();
 }

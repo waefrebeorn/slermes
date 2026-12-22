@@ -33,7 +33,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #define CJ2_ONESHOT_GRACE_SECONDS 120
 

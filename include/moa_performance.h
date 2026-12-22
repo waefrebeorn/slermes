@@ -1,5 +1,5 @@
 /*
- * moa_performance.h — MoA Performance & Consistency Module for Hermes C (slermes)
+ * moa_performance.h — MoA Performance & Consistency Module for Slermes C (slermes)
  * 
  * Provides:
  * - Thread pool reuse for parallel model queries
@@ -11,10 +11,10 @@
  * - Session history tracking
  */
 
-#ifndef HERMES_MOA_PERFORMANCE_H
-#define HERMES_MOA_PERFORMANCE_H
+#ifndef SLERMES_MOA_PERFORMANCE_H
+#define SLERMES_MOA_PERFORMANCE_H
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "online_research.h"
 #include <time.h>
 
@@ -96,4 +96,4 @@ void moa_http_pool_shutdown(void);
 
 void moa_performance_shutdown(void);
 
-#endif /* HERMES_MOA_PERFORMANCE_H */
+#endif /* SLERMES_MOA_PERFORMANCE_H */

@@ -1,5 +1,5 @@
 /*
- * browser_session_cloud.c — C home for upstream Hermes tools/browser_session_cloud.py.
+ * browser_session_cloud.c — C home for upstream Slermes tools/browser_session_cloud.py.
  *
  * PoP: w15_browserses_71b99f_command_timeout @ tools/browser_session_cloud.py:command_timeout
  * PoP: w15_browserses_71b99f_inactivity_timeout @ tools/browser_session_cloud.py:inactivity_timeout
@@ -17,7 +17,7 @@
  */
 #include "noc_w15_browserses_71b99f.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <errno.h>

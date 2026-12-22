@@ -1,8 +1,8 @@
-#ifndef HERMES_DASHBOARD_AUTH_COOKIES_H
-#define HERMES_DASHBOARD_AUTH_COOKIES_H
+#ifndef SLERMES_DASHBOARD_AUTH_COOKIES_H
+#define SLERMES_DASHBOARD_AUTH_COOKIES_H
 
 /*
- * dashboard_auth_cookies.h — C11 port of hermes_cli/dashboard_auth/cookies.py.
+ * dashboard_auth_cookies.h — C11 port of slermes_cli/dashboard_auth/cookies.py.
  */
 
 #include <stddef.h>
@@ -50,4 +50,4 @@ int dash_clear_sso_attempt_cookie(char *out[], int out_cap, const char *prefix);
 }
 #endif
 
-#endif /* HERMES_DASHBOARD_AUTH_COOKIES_H */
+#endif /* SLERMES_DASHBOARD_AUTH_COOKIES_H */

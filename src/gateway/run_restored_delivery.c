@@ -1,5 +1,5 @@
 /*
- * run_restored_delivery.c — C port of upstream Hermes gateway/run_restored_delivery.py.
+ * run_restored_delivery.c — C port of upstream Slermes gateway/run_restored_delivery.py.
  *
  * PoP: w17_runrestore_0acd81_resume_pending_candidates @ gateway/run_restored_delivery.py:resume_pending_candidates
  *
@@ -8,7 +8,7 @@
  * filter / guard decision and short-circuit order.
  */
 #include "noc_w17_runrestore_0acd81.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 

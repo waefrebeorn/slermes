@@ -1,5 +1,5 @@
 /*
- * ms_graph.c — Microsoft Graph REST client for Hermes C.
+ * ms_graph.c — Microsoft Graph REST client for Slermes C.
  * Port of Python tools/microsoft_graph_auth.py + microsoft_graph_client.py.
  *
  * OAuth2 app-only auth + REST client for Microsoft Graph API.

@@ -1,7 +1,7 @@
 /*
  * gateway_client.c — WebSocket client + JSON-RPC for gateway communication
  *
- * Connects to the Hermes gateway via WebSocket, sends JSON-RPC requests,
+ * Connects to the Slermes gateway via WebSocket, sends JSON-RPC requests,
  * and handles streaming responses.
  *
  * PoP: gateway_connect      @ apps/shared/src/json-rpc-gateway.ts
@@ -13,8 +13,8 @@
  */
 
 #include "gateway_client.h"
-#include "hermes_clock.h"
-#include "hermes_core_types.h"
+#include "slermes_clock.h"
+#include "slermes_core_types.h"
 #include "json.h"
 
 #include <stdio.h>

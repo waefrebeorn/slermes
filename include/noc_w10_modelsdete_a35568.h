@@ -1,8 +1,8 @@
 #ifndef NOC_W10_MODELDETE_A35568_H
 #define NOC_W10_MODELDETE_A35568_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* PoP port of hermes_cli/models_detect.py — live-catalog / credential guards.
+/* PoP port of slermes_cli/models_detect.py — live-catalog / credential guards.
  * External catalog + normalizer results are injected explicitly (the Python
  * module reads disk-cached catalogs and imports helpers lazily). */
 json_t *w10_modelsdete_a35568_current_provider_catalog_match(

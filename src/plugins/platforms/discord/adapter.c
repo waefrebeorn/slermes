@@ -1,5 +1,5 @@
 /*
- * adapter.c — C11 port of upstream Hermes plugins/platforms/discord/adapter.py
+ * adapter.c — C11 port of upstream Slermes plugins/platforms/discord/adapter.py
  *            (gate family w27_adapter_1f12c3_p1 .. _p14).
  *
  * The truth module is the 380 KB Discord platform adapter (391 defs).  This
@@ -138,7 +138,7 @@
 #include <ctype.h>
 #include <math.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ── small utilities ─────────────────────────────────────────────────── */
 
@@ -470,7 +470,7 @@ json_t *w27_adapter_1f12c3_p1_format_privileged_intents_guidance(const json_t *n
     w27a1f_sb_puts(&b, "Discord rejected the connection because privileged Gateway Intents "
                        "are not enabled for this bot in the Developer Portal.");
     w27a1f_sb_putc(&b, '\n');
-    w27a1f_sb_puts(&b, "Hermes is requesting:");
+    w27a1f_sb_puts(&b, "Slermes is requesting:");
     w27a1f_sb_putc(&b, '\n');
     w27a1f_sb_puts(&b, "  - Message Content Intent (required to read message text)");
     if (w27a1f_truthy(needs_members)) {
@@ -483,7 +483,7 @@ json_t *w27_adapter_1f12c3_p1_format_privileged_intents_guidance(const json_t *n
                        "\xE2\x86\x92 Bot \xE2\x86\x92 Privileged Gateway Intents \xE2\x86\x92 enable "
                        "the intent(s) listed above \xE2\x86\x92 Save Changes, then restart the gateway.");
     w27a1f_sb_putc(&b, '\n');
-    w27a1f_sb_puts(&b, "Docs: https://hermes-agent.nousresearch.com/docs/user-guide/messaging/discord");
+    w27a1f_sb_puts(&b, "Docs: https://slermes-agent.nousresearch.com/docs/user-guide/messaging/discord");
     return w27a1f_json_own(w27a1f_sb_take(&b));
 }
 
@@ -659,7 +659,7 @@ static int w27a1f_m_background(const char *s)
     return ok;
 }
 
-/* \s*(?:✅|❌)\s+Hermes update\s+(?:finished|failed|timed out)[\s\S]*$ */
+/* \s*(?:✅|❌)\s+Slermes update\s+(?:finished|failed|timed out)[\s\S]*$ */
 static int w27a1f_m_update(const char *s)
 {
     s = w27a1f_lstrip(s);
@@ -668,8 +668,8 @@ static int w27a1f_m_update(const char *s)
     else return 0;
     if (!*s || !isspace((unsigned char)*s)) return 0;
     s = w27a1f_lstrip(s);
-    if (!w27a1f_ci_prefix(s, "hermes update")) return 0;
-    s += strlen("hermes update");
+    if (!w27a1f_ci_prefix(s, "slermes update")) return 0;
+    s += strlen("slermes update");
     if (!*s || !isspace((unsigned char)*s)) return 0;
     s = w27a1f_lstrip(s);
     return w27a1f_ci_prefix(s, "finished") || w27a1f_ci_prefix(s, "failed")
@@ -1209,13 +1209,13 @@ W27A1F_BACKFILL_WRAPPER(w27_adapter_1f12c3_p4_missed_message_backfill_max_dispat
 W27A1F_BACKFILL_WRAPPER(w27_adapter_1f12c3_p4_missed_message_backfill_max_attempts,
                         "max_attempts", 3.0, "int", 1.0, json_number(100.0))
 
-/* \b(?:hermes|the agent|agent|the gateway|gateway|bmo)\s+(?:is|was|appears to
+/* \b(?:slermes|the agent|agent|the gateway|gateway|bmo)\s+(?:is|was|appears to
  * be|is currently|was currently)\s+(?:down|offline|unavailable|not running)\b */
 static int w27a1f_word_char(unsigned char c) { return isalnum(c) || c == '_'; }
 
 json_t *w27_adapter_1f12c3_p4_is_down_notice_content(const json_t *content)
 {
-    static const char *const subjects[] = { "hermes", "the agent", "agent", "the gateway", "gateway", "bmo" };
+    static const char *const subjects[] = { "slermes", "the agent", "agent", "the gateway", "gateway", "bmo" };
     static const char *const states[] = { "appears to be", "is currently", "was currently", "is", "was" };
     static const char *const conds[] = { "down", "offline", "unavailable", "not running" };
     char *t = w27a1f_strdup(w27a1f_str_or(content, ""));

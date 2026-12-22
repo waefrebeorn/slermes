@@ -1,5 +1,5 @@
 /*
- * port_send_cmd.h -- pure helpers ported from hermes_cli/send_cmd.py.
+ * port_send_cmd.h -- pure helpers ported from slermes_cli/send_cmd.py.
  *
  * The send path itself (channel directory, gateway config, the actual send)
  * stays in Python; the result interpretation is here.

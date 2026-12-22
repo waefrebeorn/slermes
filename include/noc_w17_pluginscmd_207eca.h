@@ -1,13 +1,13 @@
 /*
  * noc_w17_pluginscmd_207eca.h -- public C API for the deterministic dashboard
- * removal decision of hermes_cli/plugins_cmd_remove.py
+ * removal decision of slermes_cli/plugins_cmd_remove.py
  * (wave17 gate w17_pluginscmd_207eca).
  */
 #ifndef NOC_W17_PLUGINSCMD_207ECA_H
 #define NOC_W17_PLUGINSCMD_207ECA_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

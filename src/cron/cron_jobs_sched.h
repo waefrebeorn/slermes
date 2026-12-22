@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <stdbool.h>
 #include <time.h>
-#include "hermes_json.h"   /* json_t */
+#include "slermes_json.h"   /* json_t */
 
 int cronjobs_compute_grace_seconds(const json_t *schedule);
 char * cronjobs_compute_next_run(const json_t *schedule, const char *last_run_at);

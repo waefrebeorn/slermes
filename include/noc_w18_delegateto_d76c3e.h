@@ -1,9 +1,9 @@
 #ifndef NOC_W18_DELEGATETO_D76C3E_H
 #define NOC_W18_DELEGATETO_D76C3E_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes tools/delegate_tool_resumable.py.
+/* C home for upstream Slermes tools/delegate_tool_resumable.py.
  * Pure decision / identity helpers, ported verbatim:
  *   classify()          -> [state, resume_mode, next_attempt_at]
  *   endpoint_identity() -> [provider, sha256(base_url) | null]

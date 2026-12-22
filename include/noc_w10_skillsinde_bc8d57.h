@@ -1,7 +1,7 @@
 #ifndef NOC_W10_SKILLSINDE_BC8D57_H
 #define NOC_W10_SKILLSINDE_BC8D57_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
 /* C11 ports of agent/skills_index_delta.py.  Every symbol is prefixed
  * w10_skillsinde_bc8d57_.  Each takes one borrowed json_t *args object and

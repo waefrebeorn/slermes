@@ -5,11 +5,11 @@
  * resolution, URL building, time stamps, HMAC/SHA256 and URI encoding for
  * SigV4. No file-scope state.
  */
-#include "hermes_core_types.h"
-#include "hermes_logger.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_encode.h"
+#include "slermes_core_types.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_encode.h"
 #include "provider.h"
 #include <ctype.h>
 #include <stdio.h>

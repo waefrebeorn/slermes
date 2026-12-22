@@ -418,7 +418,7 @@ static json_t *sp3_policy_replace(const json_t *policy, const char *k1, const js
     if (k2) json_set(out, k2, v2 ? json_copy(v2) : json_null());
     return out;
 }
-/* _SECRET_CONFIG_KEYS (hermes_cli.config), exact membership of key.lower(). */
+/* _SECRET_CONFIG_KEYS (slermes_cli.config), exact membership of key.lower(). */
 static const char *SP3_SECRET_KEYS[] = {
     "api_key", "apikey", "key", "token", "access_token", "refresh_token", "id_token",
     "secret", "client_secret", "password", "passwd", "authorization",

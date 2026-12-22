@@ -6,7 +6,7 @@
  * PoP: w10_sessionrec_51b4df_recovered_row_allowed @ gateway/session_recovery.py:_recovered_row_allowed_for_active_profile
  * PoP: w10_sessionrec_51b4df_recovered_row_matches_source_scope @ gateway/session_recovery.py:_recovered_row_matches_source_scope
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w10_sessionrec_51b4df.h"
 #include <stdlib.h>
 #include <string.h>

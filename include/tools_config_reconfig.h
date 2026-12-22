@@ -1,5 +1,5 @@
 /* tools_config_reconfig.h — faithful C11 port of the reconfigure / MCP /
- * listing surface of hermes_cli/tools_config.py:
+ * listing surface of slermes_cli/tools_config.py:
  * _reconfigure_tool, _configure_tool_category_for_reconfig,
  * _reconfigure_provider, _reconfigure_simple_requirements,
  * _configure_mcp_tools_interactive, _apply_mcp_change, _print_tools_list,
@@ -10,7 +10,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 void tools_config_reconfigure_tool(json_t *config, bool force_fresh);
 void tools_config_configure_tool_category_for_reconfig(const char *ts_key,

@@ -7,7 +7,7 @@
  * expected types so the tool dispatcher receives correctly-typed args.
  */
 
-#include "hermes_tool_coerce.h"
+#include "slermes_tool_coerce.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdlib.h>

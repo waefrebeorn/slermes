@@ -2,7 +2,7 @@
 #define NOC_W11_GATEWAYREP_9B4876_H
 
 /* C API for the acp_adapter/gateway_reply.py port (gate w11_gatewayrep_9b4876). */
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* _text(payload) -> str (malloc'd) */
 char *w11_gatewayrep_9b4876_text(const json_t *payload);

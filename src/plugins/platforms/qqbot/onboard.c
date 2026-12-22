@@ -32,7 +32,7 @@ static const char *const ON_PORTAL_HOST = "q.qq.com";
 static const char *const ON_CREATE_PATH = "/lite/create_bind_task";
 static const char *const ON_POLL_PATH = "/lite/poll_bind_result";
 static const char *const ON_QR_TEMPLATE =
-    "https://q.qq.com/qqbot/openclaw/connect.html?task_id={task_id}&_wv=2&source=hermes";
+    "https://q.qq.com/qqbot/openclaw/connect.html?task_id={task_id}&_wv=2&source=slermes";
 static const double ON_API_TIMEOUT = 10.0;
 static const double ON_POLL_INTERVAL = 2.0;
 

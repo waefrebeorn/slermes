@@ -1,5 +1,5 @@
 /*
- * mattermost.c — Mattermost Bot API platform adapter for Hermes C.
+ * mattermost.c — Mattermost Bot API platform adapter for Slermes C.
  * REST-only polling. Polls channel posts via /api/v4/channels/{id}/posts.
  * Sends via /api/v4/posts.
  */
@@ -10,10 +10,10 @@
 
 /* PoP: Mattermost gateway platform (port of gateway/platforms/mattermost) */
 
-#include "hermes_core_types.h"
-#include "hermes_gateway_mattermost.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_core_types.h"
+#include "slermes_gateway_mattermost.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

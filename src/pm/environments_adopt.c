@@ -1,5 +1,5 @@
 /*
- * environments_adopt.c — C home for upstream Hermes pm/environments_adopt.py.
+ * environments_adopt.c — C home for upstream Slermes pm/environments_adopt.py.
  *
  * PoP: w8_environments_29900b_replace @ pm/environments_adopt.py:_replace
  * PoP: w8_environments_29900b_restart_needed_ex @ pm/environments_adopt.py:restart_needed
@@ -11,7 +11,7 @@
  */
 #include "noc_w8_environments_29900b.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

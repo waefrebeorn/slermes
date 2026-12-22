@@ -23,7 +23,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct rdf2_io_t {
     json_t *(*call)(struct rdf2_io_t *io, const char *name, json_t *args);
@@ -205,13 +205,13 @@ static json_t *rdf2_resolve_profile_policy(rdf2_io_t *io, json_t *in) {
     json_t *pending = NULL;
     if (rdf2_raised(r)) { pending = r; } else json_free(r);
     if (!pending) {
-        r = rdf2_call(io, "hermes_home_key", json_object());
+        r = rdf2_call(io, "slermes_home_key", json_object());
         if (rdf2_raised(r)) { pending = r; } else {
             const char *key = rdf2_scalar_str(r); json_free(r);
             json_t *env = rdf2_call(io, "load_env", json_object());
             if (rdf2_raised(env)) { pending = env; } else {
                 json_t *a = json_object(); json_set(a, "key", json_string(key));
-                json_t *ev = rdf2_get(env, "HERMES_REDACT_SECRETS");
+                json_t *ev = rdf2_get(env, "SLERMES_REDACT_SECRETS");
                 json_set(a, "value", ev ? json_copy(ev) : json_null());
                 json_t *nr = rdf2_call(io, "note_env_policy", a);
                 if (rdf2_raised(nr)) { pending = nr; } else json_free(nr);
@@ -889,7 +889,7 @@ static json_t *rdf2_redact_credential_shapes(rdf2_io_t *io, json_t *in) {
     json_t *kg = rdf2_call(io, "kv_connstr_gate_search", rdf2_args_kv("text", t)); bool kv = rdf2_truthy(kg); json_free(kg);
     if (kv) { r = rdf2_regex_sub(io, "kv_connstr_sub", t); if (rdf2_raised(r)) return r; free(t); t = rdf2_take_str(r); }
     if (rdf2_contains(t, "eyJ")) { r = rdf2_regex_sub(io, "jwt_sub", t); if (rdf2_raised(r)) return r; free(t); t = rdf2_take_str(r); }
-    if (rdf2_contains(t, "hermes-session=") || rdf2_contains(t, "/webapp/launch#")) { r = rdf2_regex_sub(io, "webapp_link_credential_sub", t); if (rdf2_raised(r)) return r; free(t); t = rdf2_take_str(r); }
+    if (rdf2_contains(t, "slermes-session=") || rdf2_contains(t, "/webapp/launch#")) { r = rdf2_regex_sub(io, "webapp_link_credential_sub", t); if (rdf2_raised(r)) return r; free(t); t = rdf2_take_str(r); }
     if (redir) { r = rdf2_regex_sub(io, "strict_url_credentials_sub", t); if (rdf2_raised(r)) return r; free(t); t = rdf2_take_str(r); }
     if (rdf2_contains(t, "&") && rdf2_contains(t, "=")) { r = rdf2_regex_sub(io, "form_body_sub", t); if (rdf2_raised(r)) return r; free(t); t = rdf2_take_str(r); }
     if (rdf2_contains(t, "+") && !keep_phone) { r = rdf2_regex_sub(io, "signal_phone_sub", t); free(t); return r; }

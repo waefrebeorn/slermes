@@ -1,5 +1,5 @@
 /*
- * tool_labels.c — C port of upstream Hermes tools/tool_labels.py.
+ * tool_labels.c — C port of upstream Slermes tools/tool_labels.py.
  *
  * PoP: toollabels_app_title @ tools/tool_labels.py:app_title
  * PoP: toollabels_action_phrase @ tools/tool_labels.py:_action_phrase
@@ -11,7 +11,7 @@
  */
 #include "noc_toollabels.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

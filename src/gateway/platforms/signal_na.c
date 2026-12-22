@@ -3,9 +3,9 @@
  * Functions that don't exist in any other port file.
  */
 
-#include "hermes_logger.h"
-#include "hermes_gateway_signal.h"
-#include "hermes_json.h"
+#include "slermes_logger.h"
+#include "slermes_gateway_signal.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,7 +16,7 @@
 bool remux_aac_to_m4a(const char* input_path, const char* output_path)
 {
     if (!input_path || !output_path) return false;
-    hermes_log(LOG_DEBUG, "port", "remux_aac_to_m4a: %s -> %s", input_path, output_path);
+    slermes_log(LOG_DEBUG, "port", "remux_aac_to_m4a: %s -> %s", input_path, output_path);
 
     char cmd[4096];
     snprintf(cmd, sizeof(cmd),
@@ -25,7 +25,7 @@ bool remux_aac_to_m4a(const char* input_path, const char* output_path)
 
     int ret = system(cmd);
     if (ret != 0) {
-        hermes_log(LOG_WARNING, "port", "remux_aac_to_m4a: ffmpeg failed");
+        slermes_log(LOG_WARNING, "port", "remux_aac_to_m4a: ffmpeg failed");
         return false;
     }
     return true;
@@ -35,7 +35,7 @@ bool remux_aac_to_m4a(const char* input_path, const char* output_path)
 bool quote_references_own_message(json_t* quote, const char* own_id)
 {
     if (!quote || !own_id) return false;
-    hermes_log(LOG_DEBUG, "port", "quote_references_own_message: own_id=%s", own_id);
+    slermes_log(LOG_DEBUG, "port", "quote_references_own_message: own_id=%s", own_id);
 
     json_t* author = json_object_get(quote, "author");
     if (author) {
@@ -56,13 +56,13 @@ bool quote_references_own_message(json_t* quote, const char* own_id)
 bool validate_send_result(json_t* result)
 {
     if (!result) return false;
-    hermes_log(LOG_DEBUG, "port", "validate_send_result: called");
+    slermes_log(LOG_DEBUG, "port", "validate_send_result: called");
 
     json_t* error = json_object_get(result, "error");
     if (error) {
         const char* err_str = json_node_get_string(error);
         if (err_str && err_str[0]) {
-            hermes_log(LOG_WARNING, "port", "validate_send_result: error=%s", err_str);
+            slermes_log(LOG_WARNING, "port", "validate_send_result: error=%s", err_str);
             return false;
         }
     }

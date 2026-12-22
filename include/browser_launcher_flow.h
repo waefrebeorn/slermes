@@ -49,15 +49,15 @@
  *   monotonic                       time.monotonic
  *   sleep                           time.sleep
  *   proc.poll                       subprocess.Popen.poll (no args)
- *   chromium_executable             hermes_cli.browser_runtime.chromium_executable
+ *   chromium_executable             slermes_cli.browser_runtime.chromium_executable
  *                                   (allow_override kwarg when passed)
- *   locate_command                  hermes_platform.resolver.locate_command
+ *   locate_command                  slermes_platform.resolver.locate_command
  *                                   (ret = {"command": [...]})
  *   command_timeout                 tools.browser_session_cloud.command_timeout
  *   is_headed_mode                  tools.browser_session_cloud.is_headed_mode
- *   windows_hide_flags              hermes_cli._subprocess_compat.windows_hide_flags
+ *   windows_hide_flags              slermes_cli._subprocess_compat.windows_hide_flags
  *   ns_tag                          tools.browser_launcher_holders.ns_tag
- *   hermes_home_key                 hermes_constants.hermes_home_key
+ *   slermes_home_key                 slermes_constants.slermes_home_key
  *   running_in_docker               module sibling (scripted in composite flows)
  *   apparmor_restricts_unprivileged_userns   module sibling
  *   _resolve_executable             module sibling

@@ -17,13 +17,13 @@
  *   - gw_retry_ordinal                  (metrics retry count extractor)
  *
  * Reuses: lib/libyaml (config reads), lib/libjson, secret_scope_*
- * (port_agent_secret_scope.c), hermes_get_home (slermes_home).
+ * (port_agent_secret_scope.c), slermes_get_home (slermes_home).
  */
 
-#include "hermes_gateway_config.h"
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_gateway_config.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "port_agent_secret_scope.h"
 #include "yaml.h"
 #include <string.h>
@@ -97,7 +97,7 @@ void gw_status_template_to_regex(const char *template, char *out, size_t out_sz)
 static int gw_compression_progress_notices_raw(void)
 {
     char home[1024];
-    hermes_get_home(home, sizeof(home));
+    slermes_get_home(home, sizeof(home));
     char path[1100];
     snprintf(path, sizeof(path), "%s/config.yaml", home);
     char *err = NULL;
@@ -192,7 +192,7 @@ typedef struct {
 } gw_profile_scope_token_t;
 
 /* PoP: gw_profile_runtime_scope_enter @ gateway/run.py:_profile_runtime_scope */
-/* Enter a profile runtime scope: install HERMES_HOME_OVERRIDE + the
+/* Enter a profile runtime scope: install SLERMES_HOME_OVERRIDE + the
  * profile's secret scope so config/skills/memory AND credentials resolve to
  * the profile for the duration of one turn. Returns a token to restore
  * (matching the Python contextmanager's finally-restore). */
@@ -201,13 +201,13 @@ int gw_profile_runtime_scope_enter(const char *profile_home,
 {
     if (!tok) return 0;
     memset(tok, 0, sizeof(*tok));
-    const char *prev = getenv("HERMES_HOME_OVERRIDE");
+    const char *prev = getenv("SLERMES_HOME_OVERRIDE");
     snprintf(tok->prev_home_override, sizeof(tok->prev_home_override),
              "%s", prev ? prev : "");
     if (profile_home && profile_home[0]) {
-        setenv("HERMES_HOME_OVERRIDE", profile_home, 1);
+        setenv("SLERMES_HOME_OVERRIDE", profile_home, 1);
     } else {
-        unsetenv("HERMES_HOME_OVERRIDE");
+        unsetenv("SLERMES_HOME_OVERRIDE");
     }
     json_t *scope = secret_scope_build_profile_secret_scope(profile_home);
     char *scope_json = scope ? json_serialize(scope) : NULL;
@@ -224,9 +224,9 @@ void gw_profile_runtime_scope_exit(gw_profile_scope_token_t *tok)
 {
     if (!tok) return;
     if (tok->prev_home_override[0])
-        setenv("HERMES_HOME_OVERRIDE", tok->prev_home_override, 1);
+        setenv("SLERMES_HOME_OVERRIDE", tok->prev_home_override, 1);
     else
-        unsetenv("HERMES_HOME_OVERRIDE");
+        unsetenv("SLERMES_HOME_OVERRIDE");
     secret_scope_reset_secret_scope(tok->prev_secret_scope);
 }
 
@@ -299,7 +299,7 @@ bool gw_is_slack_ignored_channel(
     return result;
 }
 
-/* PoP: gw_retry_ordinal @ hermes_cli/observability/relay_shared_metrics.py:_retry_ordinal */
+/* PoP: gw_retry_ordinal @ slermes_cli/observability/relay_shared_metrics.py:_retry_ordinal */
 /* Extract retry_count from event dict, validate it's a non-negative int. */
 /* (Python's dict.get + isinstance + value >= 0 check) */
 int gw_retry_ordinal(const json_t *event)

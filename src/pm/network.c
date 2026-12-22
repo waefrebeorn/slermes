@@ -1,5 +1,5 @@
 /*
- * network.c — C port of upstream Hermes pm/network.py (gate w5_network_5fdf96).
+ * network.c — C port of upstream Slermes pm/network.py (gate w5_network_5fdf96).
  *
  * PoP: w5_network_5fdf96_is_transient @ pm/network.py:is_transient
  * PoP: w5_network_5fdf96_edge_block  @ pm/network.py:edge_block
@@ -98,7 +98,7 @@ char *w5_network_5fdf96_edge_block(int code,
     if (vercel && *vercel) cdn = "Vercel";
     else {
         int lower_cf = (cf && *cf);
-        int r2 = !strcmp(host, "hermes-assets.nousresearch.com");
+        int r2 = !strcmp(host, "slermes-assets.nousresearch.com");
         int srv_cf = 0;
         if (server) {
             char tmp[128]; size_t n = strlen(server);

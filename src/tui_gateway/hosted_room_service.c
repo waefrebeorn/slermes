@@ -1,5 +1,5 @@
 /*
- * hosted_room_service.c — C11 port of upstream Hermes
+ * hosted_room_service.c — C11 port of upstream Slermes
  * tui_gateway/hosted_room_service.py (the same-gateway hosted Discussion room
  * coordinator: room/session state transitions, capability/status derivation,
  * payload and envelope shaping, predicates and coercion).
@@ -44,7 +44,7 @@
 #include <string.h>
 #include <math.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ------------------------------------------------------------------ utils */
 
@@ -558,7 +558,7 @@ json_t *hrs_live_status_sig(const json_t *fixture) {
     return out;
 }
 
-/* _hosted_room_turn_timeout_seconds(): (float(HERMES_AGENT_TIMEOUT or 1800) or 1800) + 30 */
+/* _hosted_room_turn_timeout_seconds(): (float(SLERMES_AGENT_TIMEOUT or 1800) or 1800) + 30 */
 json_t *hrs_turn_timeout_seconds(const json_t *env_value) {
     double agent_timeout = 1800.0;
     if (env_value && env_value->type == JSON_STRING && env_value->str_val) {

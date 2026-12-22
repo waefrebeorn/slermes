@@ -1,5 +1,5 @@
 /* noc_w11_eventrepla_0d019f.h — public C API for the faithful port of
- * upstream Hermes tui_gateway/event_replay.py.
+ * upstream Slermes tui_gateway/event_replay.py.
  *
  * PoP: w11_eventrepla_0d019f_batch @ tui_gateway/event_replay.py:events_since
  * PoP: w11_eventrepla_0d019f_stamp @ tui_gateway/event_replay.py:_stamp_event
@@ -7,7 +7,7 @@
 #ifndef NOC_W11_EVENTREPLA_0D019F_H
 #define NOC_W11_EVENTREPLA_0D019F_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Reset all replay state (Python reset_replay_state). */
 void w11_eventrepla_0d019f_reset(void);

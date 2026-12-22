@@ -1,5 +1,5 @@
 /*
- * session_local_editor.c - C home for upstream Hermes gateway/session_local_editor.py.
+ * session_local_editor.c - C home for upstream Slermes gateway/session_local_editor.py.
  * PoP: w16_sessionloc_eaa05a_validate_editor @ gateway/session_local_editor.py:validate_editor
  *
  * Faithful port of the create-path totality check. Each refusal branch reports
@@ -7,7 +7,7 @@
  * downstream mcp-server validation is the caller's concern (a no-op stub in the
  * oracle), matching validate_servers' success path.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>

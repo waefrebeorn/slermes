@@ -1,7 +1,7 @@
 #ifndef NOC_W6_RENDER_D7D0EB_H
 #define NOC_W6_RENDER_D7D0EB_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Public C API for the port of tui_gateway/render.py (gate w6_render_d7d0eb).
  * live._rich(name, *args, cols=cols) calls agent.rich_output.<name>(*args,

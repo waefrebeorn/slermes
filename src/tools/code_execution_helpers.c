@@ -16,7 +16,7 @@
 #include <signal.h>
 #include <dirent.h>
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Local dispatch helpers — real work behind the RPC loops. */
 static void code_exec_handle_rpc_line(const char *line) {
@@ -32,7 +32,7 @@ static void code_exec_handle_rpc_file(const char *req_path) {
     fclose(fp);
     unlink(req_path);
 }
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 extern void slermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; slermes_temp_dir(buf, sizeof buf); return buf; }
 
@@ -65,7 +65,7 @@ json_t *code_exec_scrub_child_env(json_t *parent_env) {
     json_t *clean = json_object();
     if (!parent_env) return clean;
     const char *scrub_keys[] = {
-        "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "HERMES_API_KEY",
+        "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "SLERMES_API_KEY",
         "AZURE_API_KEY", "AWS_SECRET_ACCESS_KEY", "GOOGLE_API_KEY",
         "DISCORD_BOT_TOKEN", "SLACK_BOT_TOKEN", "TELEGRAM_BOT_TOKEN",
         "WHATSAPP_CLOUD_TOKEN", "GITHUB_TOKEN", NULL
@@ -76,8 +76,8 @@ json_t *code_exec_scrub_child_env(json_t *parent_env) {
     return clean;
 }
 
-char *code_exec_generate_hermes_tools_module(void) {
-    return strdup("# Hermes tools module placeholder\n");
+char *code_exec_generate_slermes_tools_module(void) {
+    return strdup("# Slermes tools module placeholder\n");
 }
 
 /* PoP: code_exec_rpc_server_loop @ tools/code_execution_rpc.py:_rpc_server_loop */
@@ -188,7 +188,7 @@ void code_exec_kill_process_group(pid_t pgid) {
 
 /* PoP: code_exec_get_execution_mode @ tools/code_execution_tool.py:_get_execution_mode */
 const char *code_exec_get_execution_mode(void) {
-    const char *m = getenv("HERMES_CODE_EXEC_MODE");
+    const char *m = getenv("SLERMES_CODE_EXEC_MODE");
     return m && m[0] ? m : "local";
 }
 

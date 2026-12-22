@@ -1,13 +1,13 @@
 /*
  * port_gateway_relay_descriptor.c — Port of Python gateway/relay/descriptor.py
  */
-#include "hermes_logger.h"
-#include "hermes_gateway_core.h"
+#include "slermes_logger.h"
+#include "slermes_gateway_core.h"
 #include "relay_ws_transport.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 
 /* capability_descriptor_t now lives in port_gateway_relay_ws_transport.h. */
 
@@ -18,7 +18,7 @@ capability_descriptor_t capability_descriptor_from_platform_entry(
     bool supports_threads, const char *md_dialect) {
     
     capability_descriptor_t desc = {0};
-    hermes_strlcpy(desc.markdown_dialect, md_dialect ? md_dialect : "plain", 63);
+    slermes_strlcpy(desc.markdown_dialect, md_dialect ? md_dialect : "plain", 63);
     desc.supports_draft_streaming = supports_draft;
     desc.supports_edit = supports_edit;
     desc.supports_threads = supports_threads;

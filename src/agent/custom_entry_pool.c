@@ -1,5 +1,5 @@
 /*
- * custom_entry_pool.c — C home for upstream Hermes agent/custom_entry_pool.py.
+ * custom_entry_pool.c — C home for upstream Slermes agent/custom_entry_pool.py.
  *
  * Faithful C11 ports of the pure credential-ownership helpers. Registry and
  * OpenRouter values are injected through the args object (no live config or

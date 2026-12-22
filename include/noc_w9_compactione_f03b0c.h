@@ -1,9 +1,9 @@
 #ifndef NOC_W9_COMPACTIONE_F03B0C_H
 #define NOC_W9_COMPACTIONE_F03B0C_H
 
-#include <hermes_json.h>
+#include <slermes_json.h>
 
-/* C11 ports of the content-free hermes.compaction v1 payload builders in
+/* C11 ports of the content-free slermes.compaction v1 payload builders in
  * agent/compaction_events.py. Every symbol is prefixed w9_compactione_f03b0c_
  * and takes one borrowed json_t *args object, returning a NEW json_t *.
  * Unknown categorical values collapse to a closed-set default; no field ever

@@ -1,15 +1,15 @@
 #ifndef NOC_W22_WEBAPP_0BCAF2_H
 #define NOC_W22_WEBAPP_0BCAF2_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* Port of hermes_cli/subcommands/webapp.py (gate w22_webapp_0bcaf2).
+/* Port of slermes_cli/subcommands/webapp.py (gate w22_webapp_0bcaf2).
  *
- * build_webapp_parser registers the `hermes webapp` subcommand on an argparse
+ * build_webapp_parser registers the `slermes webapp` subcommand on an argparse
  * subparser collection and nothing else -- the handler is injected by the
  * caller. Everything it *decides* is the parser contract: which flags exist,
  * their dests, their help text, and which three are mutually exclusive. That
@@ -25,7 +25,7 @@ extern "C" {
  *   parser.set_defaults(func=cmd_webapp)
  */
 
-/* PoP: w22_webapp_0bcaf2_spec @ hermes_cli/subcommands/webapp.py:build_webapp_parser
+/* PoP: w22_webapp_0bcaf2_spec @ slermes_cli/subcommands/webapp.py:build_webapp_parser
  * The registered parser contract:
  *   {"prog_suffix": "webapp",
  *    "description": "...",
@@ -36,12 +36,12 @@ extern "C" {
  * Options appear in registration order. */
 json_t *w22_webapp_0bcaf2_spec(void);
 
-/* PoP: w22_webapp_0bcaf2_parse @ hermes_cli/subcommands/webapp.py:build_webapp_parser
+/* PoP: w22_webapp_0bcaf2_parse @ slermes_cli/subcommands/webapp.py:build_webapp_parser
  * One parse of the registered subcommand against argv (flags only, no values):
  *   {"ok": true, "values": {"no_open": false, ...}, "func": true}
  *   {"ok": false, "error": "argument --status: not allowed with argument --build-only", "exit": 2}
  *   {"ok": false, "error": "help", "exit": 0}          (-h/--help)
- * Errors carry argparse's own text, without the "hermes webapp: error: " prefix. */
+ * Errors carry argparse's own text, without the "slermes webapp: error: " prefix. */
 json_t *w22_webapp_0bcaf2_parse(const json_t *flags);
 
 #ifdef __cplusplus

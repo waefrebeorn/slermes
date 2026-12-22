@@ -1,7 +1,7 @@
 /* noc_w19_runnotific_6abf1f.h - public C API for gateway/run_notifications_update.py. */
 #ifndef NOC_W19_RUNNOTIFIC_6ABF1F_H
 #define NOC_W19_RUNNOTIFIC_6ABF1F_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -24,7 +24,7 @@ json_t *w19_runnotific_6abf1f_read_since(const char *data, long long offset);
 
 /* PoP: w19_runnotific_6abf1f_update_paths @ gateway/run_notifications_update.py:GatewayUpdateNotificationsMixin._update_paths
  * -> {"pending","claimed","output","exit_code","prompt","response"} as str(Path) renders them. */
-json_t *w19_runnotific_6abf1f_update_paths(const char *hermes_home);
+json_t *w19_runnotific_6abf1f_update_paths(const char *slermes_home);
 
 /* PoP: w19_runnotific_6abf1f_update_exit_code @ gateway/run_notifications_update.py:GatewayUpdateNotificationsMixin._update_exit_code
  * int(text.strip() or "1"); null where int() would raise (the watcher only sees numeric files). */

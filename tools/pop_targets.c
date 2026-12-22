@@ -175,7 +175,7 @@ int main(int argc, char **argv) {
         const char *e = getenv("WATERCUP_QUARRY");
         struct stat st;
         if (e && *e) g_py_root = e;
-        else if (stat("../slermes-agent/hermes_cli", &st) == 0) g_py_root = "../slermes-agent";
+        else if (stat("../slermes-agent/slermes_cli", &st) == 0) g_py_root = "../slermes-agent";
         else g_py_root = ".";
     }
     char src[MAX_PATH_LEN], lib[MAX_PATH_LEN];

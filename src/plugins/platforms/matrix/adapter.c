@@ -48,7 +48,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* ------------------------------------------------------------------ */
 /* shared helpers: Python value semantics over json_t                  */
@@ -2174,7 +2174,7 @@ json_t *w27_adapter_media_exts(void) {
 json_t *w27_adapter_txn_id(const json_t *ms, const json_t *rand_hex) {
     char tmp[64];
     long long v = (long long)w27_num(ms, 0.0);
-    snprintf(tmp, sizeof tmp, "hermes_%lld_", v);
+    snprintf(tmp, sizeof tmp, "slermes_%lld_", v);
     w27_sb b; w27_sb_init(&b);
     w27_sb_put(&b, tmp);
     w27_sb_put(&b, w27_cstr(rand_hex));

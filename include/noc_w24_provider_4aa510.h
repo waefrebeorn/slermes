@@ -5,7 +5,7 @@
  * The Tavily provider's value layer: the request headers for a keyed or opt-in
  * keyless call, the /search payload, the two response normalizers that map
  * Tavily's JSON onto the shared result shapes (key order is part of that
- * contract), the missing-key text, the auth triple and the `hermes tools`
+ * contract), the missing-key text, the auth triple and the `slermes tools`
  * setup entry.
  *
  * The HTTP client is a seam: ``_tavily_request`` is not ported, so nothing here
@@ -16,7 +16,7 @@
 #define W24_PROVIDER_4AA510_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -46,7 +46,7 @@ json_t *w24_provider_4aa510_missing_key_error(const json_t *action);
 json_t *w24_provider_4aa510_auth(const json_t *api_key, const json_t *keyless,
                                  const json_t *action);
 
-/* get_setup_schema() -> the `hermes tools` picker entry. */
+/* get_setup_schema() -> the `slermes tools` picker entry. */
 json_t *w24_provider_4aa510_setup_schema(void);
 
 /* NAME / DISPLAY_NAME / KEY_ENV / EXTRACT / KEYLESS / _CLIENT_NAME /

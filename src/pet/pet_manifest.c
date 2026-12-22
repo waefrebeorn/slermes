@@ -12,9 +12,9 @@
 #include <time.h>
 #include <pthread.h>
 #include "pet.h"
-#include "hermes_http.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_http.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── In-process cache ───────────────────────────────────────────────── */
 static pet_manifest_cache_t g_manifest_cache = {NULL, 0, 0.0};
@@ -51,7 +51,7 @@ void pet_clear_manifest_cache(void) {
 }
 
 /* PoP: pet_fetch_manifest @ agent/pet/manifest.py:fetch_manifest */
-/* PoP: pet_fetch_manifest @ hermes_cli/model_catalog.py:_fetch_manifest */
+/* PoP: pet_fetch_manifest @ slermes_cli/model_catalog.py:_fetch_manifest */
 int pet_fetch_manifest(pet_manifest_entry_t *out, int max_count, bool force) {
     if (!out || max_count <= 0) return 0;
 
@@ -72,7 +72,7 @@ int pet_fetch_manifest(pet_manifest_entry_t *out, int max_count, bool force) {
 
     http_resp_t *resp = http_get(client, PET_MANIFEST_URL, NULL);
     if (!resp || resp->status != 200 || !resp->body) {
-        hermes_log(LOG_WARNING, "pet", "manifest fetch failed: HTTP %d",
+        slermes_log(LOG_WARNING, "pet", "manifest fetch failed: HTTP %d",
                    resp ? resp->status : -1);
         if (resp) http_resp_free(resp);
         http_free(client);
@@ -86,14 +86,14 @@ int pet_fetch_manifest(pet_manifest_entry_t *out, int max_count, bool force) {
     http_free(client);
 
     if (!root) {
-        hermes_log(LOG_WARNING, "pet", "manifest parse failed: invalid JSON");
+        slermes_log(LOG_WARNING, "pet", "manifest parse failed: invalid JSON");
         free(body_copy);
         return 0;
     }
 
     json_t *pets = json_obj_get(root, "pets");
     if (!pets || pets->type != JSON_ARRAY) {
-        hermes_log(LOG_WARNING, "pet", "manifest has no 'pets' array");
+        slermes_log(LOG_WARNING, "pet", "manifest has no 'pets' array");
         json_free(root);
         free(body_copy);
         return 0;
@@ -201,7 +201,7 @@ void pet_prefetch_manifest(void) {
     pet_manifest_entry_t entries[128];
     int count = pet_fetch_manifest(entries, 128, false);
     if (count <= 0) {
-        hermes_log(LOG_DEBUG, "pet", "manifest prefetch returned %d entries", count);
+        slermes_log(LOG_DEBUG, "pet", "manifest prefetch returned %d entries", count);
     }
 
     pthread_mutex_lock(&g_manifest_lock);

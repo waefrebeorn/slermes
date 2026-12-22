@@ -1,5 +1,5 @@
 /*
- * port_auth_store.h — auth.json persistence layer ported from hermes_cli/auth.py.
+ * port_auth_store.h — auth.json persistence layer ported from slermes_cli/auth.py.
  *
  * Covers: auth-store load/save (atomic 0600 O_EXCL writes), cross-process
  * advisory flock with per-path reentrancy, provider-state read/write with
@@ -9,7 +9,7 @@
  * (invoke-JWT selection, shared cross-profile store, quarantine).
  *
  * Opaque txn struct + minimal includes (C11). JSON values use the libjson
- * json_t tree (hermes_json.h compat layer).
+ * json_t tree (slermes_json.h compat layer).
  */
 #ifndef PORT_AUTH_STORE_H
 #define PORT_AUTH_STORE_H
@@ -23,7 +23,7 @@
 extern "C" {
 #endif
 
-/* ── constants (mirror hermes_cli/auth.py module constants) ── */
+/* ── constants (mirror slermes_cli/auth.py module constants) ── */
 #define AUTH_STORE_VERSION_C            1
 #define AUTH_LOCK_TIMEOUT_SECONDS_C     15.0
 #define ACCESS_TOKEN_REFRESH_SKEW_SECONDS_C        120

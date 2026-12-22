@@ -198,7 +198,7 @@ static void compile_atom(struct rex_prog *p, const char *pat, int begin, int end
              * compiled into a class of the literal characters '[', ':', 's', 'p', ... and
              * matched essentially nothing -- silently, with no compile error. Ports of
              * Python re patterns hit it constantly because \s used to be translated to
-             * [[:space:]] (see hermes_regex.c) and because ported patterns copy POSIX
+             * [[:space:]] (see slermes_regex.c) and because ported patterns copy POSIX
              * classes verbatim from the Python source. */
             if (c == '[' && i + 1 < end && pat[i + 1] == ':') {
                 int j = i + 2;

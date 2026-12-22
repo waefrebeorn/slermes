@@ -5,9 +5,9 @@
 
 #include "api_server_adapter.h"
 #include "api_server_session_json.h"
-#include "hermes_json.h"
-#include "hermes_gateway_webhook.h"
-#include "hermes_gateway_config.h"
+#include "slermes_json.h"
+#include "slermes_gateway_webhook.h"
+#include "slermes_gateway_config.h"
 #include "../lib/libdb/db.h"  /* Use libdb directly */
 #include <stdio.h>
 #include <stdlib.h>
@@ -149,7 +149,7 @@ void api_server_handle_create_session(api_server_adapter_t *adapter, int client_
     json_free(req);
 
     json_t *root = json_object();
-    json_set(root, "object", json_string("hermes.session"));
+    json_set(root, "object", json_string("slermes.session"));
     json_set(root, "session", session);
     char *out = json_serialize(root);
     send_json_response(client_fd, 201, out);
@@ -170,7 +170,7 @@ void api_server_handle_get_session(api_server_adapter_t *adapter, int client_fd,
     if (!session) { send_error_response(client_fd, 404, "Session not found", "session_not_found"); return; }
 
     json_t *root = json_object();
-    json_set(root, "object", json_string("hermes.session"));
+    json_set(root, "object", json_string("slermes.session"));
     json_set(root, "session", session);
     char *out = json_serialize(root);
     send_json_response(client_fd, 200, out);
@@ -231,7 +231,7 @@ void api_server_handle_patch_session(api_server_adapter_t *adapter, int client_f
     json_free(req);
 
     json_t *root = json_object();
-    json_set(root, "object", json_string("hermes.session"));
+    json_set(root, "object", json_string("slermes.session"));
     json_set(root, "session", session);
     char *out = json_serialize(root);
     send_json_response(client_fd, 200, out);
@@ -253,7 +253,7 @@ void api_server_handle_delete_session(api_server_adapter_t *adapter, int client_
     bool deleted = db_delete(db, session_id);
 
     json_t *root = json_object();
-    json_set(root, "object", json_string("hermes.session.deleted"));
+    json_set(root, "object", json_string("slermes.session.deleted"));
     json_set(root, "id", json_string(session_id));
     json_set(root, "deleted", json_bool(deleted));
     char *out = json_serialize(root);

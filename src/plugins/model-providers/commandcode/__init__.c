@@ -1,9 +1,9 @@
 /*
- * __init__.c — real C port of upstream Hermes plugins/model-providers/commandcode/__init__.py constant tables.
+ * __init__.c — real C port of upstream Slermes plugins/model-providers/commandcode/__init__.py constant tables.
  * PoP: cn_a2ea107778_constants @ plugins/model-providers/commandcode/__init__.py:<module-constants>
  * Auto-generated from literal top-level constants; gated against live Python.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_cn_a2ea107778.h"
 
 json_t *cn_a2ea107778_constants(void) {

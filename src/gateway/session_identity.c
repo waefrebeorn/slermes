@@ -7,7 +7,7 @@
  * PoP: w10_sessionide_e2126e_authenticated_subject @ gateway/session_identity.py:authenticated_subject
  * PoP: w10_sessionide_e2126e_is_authenticated_identity @ gateway/session_identity.py:is_authenticated_identity
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w10_sessionide_e2126e.h"
 #include <ctype.h>

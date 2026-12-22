@@ -6,7 +6,7 @@
  * No file-scope state.
  */
 #include "models_dev_info.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,7 +28,7 @@
     size_t len = strlen(home) + 64;
     char *path = (char *)malloc(len);
     if (!path) return NULL;
-    snprintf(path, len, "%s/.hermes/%s", home, MODELS_DEV_CACHE_FILE);
+    snprintf(path, len, "%s/.slermes/%s", home, MODELS_DEV_CACHE_FILE);
     return path;
 }
 

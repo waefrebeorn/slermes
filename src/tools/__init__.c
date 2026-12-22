@@ -1,5 +1,5 @@
 /*
- * __init__.c — C home for upstream Hermes tools/__init__.py
+ * __init__.c — C home for upstream Slermes tools/__init__.py
  * Gate: w5_init_e47994
  *
  * PoP: w5_init_e47994_check_file_requirements @ tools/__init__.py:check_file_requirements
@@ -10,7 +10,7 @@
  * backend's requirement check; the injected value stands in for that backend.
  */
 #include "noc_w5_init_e47994.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 int w5_init_e47994_check_file_requirements(int delegated) {
     return delegated ? 1 : 0;

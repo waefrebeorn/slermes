@@ -1,5 +1,5 @@
 /*
- * base_delivery_ledger.c -- real C11 port of upstream Hermes
+ * base_delivery_ledger.c -- real C11 port of upstream Slermes
  *   gateway/platforms/base_delivery_ledger.py.
  *
  * PoP: w21_basedelive_f1f9e2_record_final @ gateway/platforms/base_delivery_ledger.py:record_final_obligation
@@ -13,7 +13,7 @@
  * message id names the row, the obligation id hash, and which redelivery arm a
  * failed send takes -- is implemented here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "hash.h"
 #include "noc_w21_basedelive_f1f9e2.h"
 

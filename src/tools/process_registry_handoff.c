@@ -1,5 +1,5 @@
 /*
- * process_registry_handoff.c -- real C11 port of upstream Hermes
+ * process_registry_handoff.c -- real C11 port of upstream Slermes
  *   tools/process_registry_handoff.py.
  *
  * PoP: w20_processreg_37cba9_handoff @ tools/process_registry_handoff.py:handoff_process
@@ -10,7 +10,7 @@
  * and terminal_tool._resolve_container_task_id -- are the `world` argument here;
  * every validation and every message is the module's own.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w20_processreg_37cba9.h"
 
 #include <math.h>

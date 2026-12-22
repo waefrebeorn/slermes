@@ -1,5 +1,5 @@
 /*
- * delegation_redaction.c - C home for upstream Hermes tools/delegation_redaction.py.
+ * delegation_redaction.c - C home for upstream Slermes tools/delegation_redaction.py.
  * PoP: w14_delegation_58ac47_redact_child_text @ tools/delegation_redaction.py:redact_child_text
  * PoP: w14_delegation_58ac47_redact_child_value @ tools/delegation_redaction.py:redact_child_value
  * PoP: w14_delegation_58ac47_redact_child_result @ tools/delegation_redaction.py:redact_child_result
@@ -13,7 +13,7 @@
  * that changes is returned early; one that does not change yields scrubbed==raw),
  * so the per-field pass reduces to redact_child_text on the value.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

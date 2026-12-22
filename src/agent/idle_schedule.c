@@ -1,5 +1,5 @@
 /*
- * idle_schedule.c — C port of upstream Hermes agent/idle_schedule.py.
+ * idle_schedule.c — C port of upstream Slermes agent/idle_schedule.py.
  *
  * PoP: w6_idleschedul_b709d3_parse_iso_ok @ agent/idle_schedule.py:parse_iso
  * PoP: w6_idleschedul_b709d3_interval_due @ agent/idle_schedule.py:interval_due
@@ -10,7 +10,7 @@
  * exercised by this differential gate.
  */
 #include "noc_w6_idleschedul_b709d3.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <string.h>
 

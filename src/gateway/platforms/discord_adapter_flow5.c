@@ -63,7 +63,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>
@@ -702,7 +702,7 @@ static json_t *da5_format_message(da5_ctx_t *ctx, const json_t *args) {
 static json_t *da5_is_down_notice_content(da5_ctx_t *ctx, const json_t *args) {
     char *text = da5_lower(json_get_str(args, "content", ""));
     const char *pattern =
-        "\\b(?:hermes|the agent|agent|the gateway|gateway|bmo)\\s+"
+        "\\b(?:slermes|the agent|agent|the gateway|gateway|bmo)\\s+"
         "(?:is|was|appears to be|is currently|was currently)\\s+"
         "(?:down|offline|unavailable|not running)\\b";
     json_t *a = json_object();

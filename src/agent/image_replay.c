@@ -1,5 +1,5 @@
 /*
- * image_replay.c — faithful C11 port of upstream Hermes agent/image_replay.py.
+ * image_replay.c — faithful C11 port of upstream Slermes agent/image_replay.py.
  *
  * PoP: imagereplay_resolve_recent @ agent/image_replay.py:resolve_replay_recent_images
  * PoP: imagereplay_frontier @ agent/image_replay.py:replay_frontier

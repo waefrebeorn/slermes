@@ -1,5 +1,5 @@
 /*
- * port_approval_transport.c — Port of hermes_cli/approval_transport.py::
+ * port_approval_transport.c — Port of slermes_cli/approval_transport.py::
  * _validate_decision: the pure decision gate that maps a worker result to a
  * failure code ("timeout"/"error"/"invalid"/"stale") or NULL when valid.
  *
@@ -23,7 +23,7 @@ static const char *dupcode(const char *c)
     return strdup(c);
 }
 
-/* PoP: atr_validate_decision @ hermes_cli/approval_transport.py:_validate_decision */
+/* PoP: atr_validate_decision @ slermes_cli/approval_transport.py:_validate_decision */
 const char *atr_validate_decision(
     const char *kind,
     int value_null,

@@ -7,7 +7,7 @@
  * copy used by md_realign_markdown_tables(). The two earlier pipelines that
  * used to live in this file (a byte-per-cell splitter/renderer at the top and
  * the mt_* "gaps" block at the bottom) are gone; the legacy names declared in
- * hermes_markdown_tables.h forward onto this implementation.
+ * slermes_markdown_tables.h forward onto this implementation.
  *
  * Display width is measured with our own UTF-8 decoder plus a range table
  * generated from the reference's own wcwidth 0.9.2 answers (one range per run
@@ -16,7 +16,7 @@
  * measured every multi-byte cell as zero cells and CJK columns collapsed.
  */
 
-#include "hermes_markdown_tables.h"
+#include "slermes_markdown_tables.h"
 #include "agent/markdown_tables.h"
 
 #include <stdbool.h>
@@ -1512,7 +1512,7 @@ fail:
 }
 
 /* ------------------------------------------------------------------ */
-/*  Legacy public surface (hermes_markdown_tables.h)                   */
+/*  Legacy public surface (slermes_markdown_tables.h)                   */
 /*  Thin forwards onto the implementation above -- no second copy.     */
 /* ------------------------------------------------------------------ */
 

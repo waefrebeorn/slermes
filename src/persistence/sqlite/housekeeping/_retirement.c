@@ -1,6 +1,6 @@
 /*
  * _retirement.c -- real C11 port of the deletion-tombstone reclaim of upstream
- * Hermes persistence/sqlite/housekeeping/_retirement.py.
+ * Slermes persistence/sqlite/housekeeping/_retirement.py.
  *
  * PoP: w21_retirement_867fec_prune_plan @ persistence/sqlite/housekeeping/_retirement.py:prune_retired_tombstones
  * PoP: w21_retirement_867fec_identity_key @ persistence/sqlite/conversation/_store/terminal.py:identity_key
@@ -12,7 +12,7 @@
  * two reclaim sweeps -- and takes the rows as data (the DB seam). `now` is the
  * clock seam; the identity pointer is the live `identity_key`, digest included.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_retirement_867fec.h"
 #include "crypto.h"
 

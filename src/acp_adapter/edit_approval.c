@@ -1,6 +1,6 @@
 /*
  * edit_approval.c - faithful C11 port of selected pure helpers from
- * upstream Hermes acp_adapter/edit_approval.py (gate w11_editapprov_59a256).
+ * upstream Slermes acp_adapter/edit_approval.py (gate w11_editapprov_59a256).
  *
  * PoP: w11_editapprov_59a256_extract_v4a_patch_paths @ acp_adapter/edit_approval.py:_extract_v4a_patch_paths
  * PoP: w11_editapprov_59a256_path_is_sensitive @ acp_adapter/edit_approval.py:_path_is_sensitive

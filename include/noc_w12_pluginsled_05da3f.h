@@ -1,8 +1,8 @@
-/* noc_w12_pluginsled_05da3f.h — public C API port of hermes_cli/plugins_ledger.py */
+/* noc_w12_pluginsled_05da3f.h — public C API port of slermes_cli/plugins_ledger.py */
 #ifndef NOC_W12_PLUGINSLED_05DA3F_H
 #define NOC_W12_PLUGINSLED_05DA3F_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

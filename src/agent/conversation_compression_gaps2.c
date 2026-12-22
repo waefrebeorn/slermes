@@ -7,8 +7,8 @@
 #include <stdint.h>
 #include <ctype.h>
 #include <math.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── agent/conversation_compression.py: revival wave 2 ──
  * Faithful C11 ports of the live defs, I/O via injected ccr_io_t seams.

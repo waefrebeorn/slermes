@@ -1,8 +1,8 @@
-#ifndef HERMES_KANBAN_DIAGNOSTICS_H
-#define HERMES_KANBAN_DIAGNOSTICS_H
+#ifndef SLERMES_KANBAN_DIAGNOSTICS_H
+#define SLERMES_KANBAN_DIAGNOSTICS_H
 
 /*
- * kanban_diagnostics.h — C11 port of hermes_cli/kanban_diagnostics.py helpers.
+ * kanban_diagnostics.h — C11 port of slermes_cli/kanban_diagnostics.py helpers.
  */
 
 #include "json.h"
@@ -25,4 +25,4 @@ json_t *kanban_generic_recovery_actions(const json_t *task, int running);
 }
 #endif
 
-#endif /* HERMES_KANBAN_DIAGNOSTICS_H */
+#endif /* SLERMES_KANBAN_DIAGNOSTICS_H */

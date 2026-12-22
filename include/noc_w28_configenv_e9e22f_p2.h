@@ -1,6 +1,6 @@
 /*
  * noc_w28_configenv_e9e22f_p2.h — C surface for upstream
- * hermes_cli/web_routers/config_env.py (gate w28_configenv_e9e22f_p2).
+ * slermes_cli/web_routers/config_env.py (gate w28_configenv_e9e22f_p2).
  *
  * The config-payload half of the dashboard config router: the GET
  * /api/config strip, the custom-endpoint listing payload, the entry
@@ -17,7 +17,7 @@
 #define NOC_W28_CONFIGENV_E9E22F_P2_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

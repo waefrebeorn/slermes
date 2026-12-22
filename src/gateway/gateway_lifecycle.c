@@ -3,9 +3,9 @@
  * Port of Python gateway/run.py GatewayRunner lifecycle.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_json.h"
-#include "hermes_gateway_core.h"
+#include "slermes_core_types.h"
+#include "slermes_json.h"
+#include "slermes_gateway_core.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,7 +24,7 @@ static char g_pidfile_path[1024] = "";
 static void pidfile_path(void) {
     if (g_pidfile_path[0]) return;
     const char *home = getenv("SLERMES_HOME");
-    if (!home) home = getenv("HERMES_HOME");
+    if (!home) home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
     if (!home) return;
     snprintf(g_pidfile_path, sizeof(g_pidfile_path), PIDFILE_PATH, home);
@@ -34,7 +34,7 @@ static void pidfile_path(void) {
     mkdir(dir, 0700);
 }
 
-/* Port of Python gateway/run.py: GatewayRunner saves PID to ~/.hermes/gateway.pid */
+/* Port of Python gateway/run.py: GatewayRunner saves PID to ~/.slermes/gateway.pid */
 void gw_lifecycle_write_pid(void) {
     pidfile_path();
     if (!g_pidfile_path[0]) return;

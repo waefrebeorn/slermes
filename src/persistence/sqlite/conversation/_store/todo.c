@@ -1,5 +1,5 @@
 /*
- * todo.c -- real C11 port of the resume-display decisions of upstream Hermes
+ * todo.c -- real C11 port of the resume-display decisions of upstream Slermes
  *   persistence/sqlite/conversation/_store/todo.py.
  *
  * PoP: w21_todo_138ed8_is_todo_call @ persistence/sqlite/conversation/_store/todo.py:is_todo_call
@@ -13,7 +13,7 @@
  * `_display_dedupe_key` hash) is the DB seam and stays upstream; every branch of
  * that walk is a pure decision and lives here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w21_todo_138ed8.h"
 
 #include <ctype.h>

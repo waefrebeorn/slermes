@@ -1,7 +1,7 @@
 /*
  * cli_gaps.c — CLI subprocess hook table + Python module registry.
  *
- * Every Python hermes_cli/ module is documented with its port status, C
+ * Every Python slermes_cli/ module is documented with its port status, C
  * equivalent (if any), and invocation path for subprocess delegation.
  *
  * THREE CLASSES:
@@ -10,17 +10,17 @@
  *   N/A    — Python SDK/async/platform-specific, invoked via subprocess
  *
  * SUBPROCESS PATTERN:
- *   hermes python <module> [args...]
- *   → hermes_cli/<module>.py entry point
+ *   slermes python <module> [args...]
+ *   → slermes_cli/<module>.py entry point
  *   → stdin/stdout pipe for data
  *   → Used for features that require Python deps (pyperclip, sounddevice…)
  *
  * See also: docs/how-it-works.md (full assembly documentation)
  */
 
-#include "hermes_core_types.h"
+#include "slermes_core_types.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,31 +28,31 @@
 #include <unistd.h>
 #include <libgen.h>
 
-/* ── Helper: resolve the upstream Hermes Python installation path ── */
+/* ── Helper: resolve the upstream Slermes Python installation path ── */
 
-/* Resolve the Python Hermes agent's cli module directory.
+/* Resolve the Python Slermes agent's cli module directory.
  * Returns a heap-allocated string (caller frees) or NULL on failure.
- * Strategy: check HERMES_HOME, then common install paths. */
-static char *resolve_hermes_python_dir(void) {
-    const char *home = getenv("HERMES_HOME");
+ * Strategy: check SLERMES_HOME, then common install paths. */
+static char *resolve_slermes_python_dir(void) {
+    const char *home = getenv("SLERMES_HOME");
     if (home && *home) {
-        /* Check <HERMES_HOME>/hermes_cli/ */
+        /* Check <SLERMES_HOME>/slermes_cli/ */
         size_t len = strlen(home) + 32;
         char *path = malloc(len);
         if (!path) return NULL;
-        snprintf(path, len, "%s/hermes_cli", home);
+        snprintf(path, len, "%s/slermes_cli", home);
         if (access(path, F_OK) == 0) return path;
-        /* Check <HERMES_HOME>/../hermes_cli/ */
-        snprintf(path, len, "%s/../hermes_cli", home);
+        /* Check <SLERMES_HOME>/../slermes_cli/ */
+        snprintf(path, len, "%s/../slermes_cli", home);
         if (access(path, F_OK) == 0) return path;
         free(path);
     }
 
     /* Check common locations */
     const char *checks[] = {
-        "/usr/local/lib/slermes-agent/hermes_cli",
-        "/usr/lib/slermes-agent/hermes_cli",
-        "/opt/slermes-agent/hermes_cli",
+        "/usr/local/lib/slermes-agent/slermes_cli",
+        "/usr/lib/slermes-agent/slermes_cli",
+        "/opt/slermes-agent/slermes_cli",
         NULL
     };
     for (int i = 0; checks[i]; i++) {
@@ -61,20 +61,20 @@ static char *resolve_hermes_python_dir(void) {
         }
     }
 
-    /* Try resolving from which hermes */
-    FILE *fp = popen("command -v hermes 2>/dev/null", "r");
+    /* Try resolving from which slermes */
+    FILE *fp = popen("command -v slermes 2>/dev/null", "r");
     if (fp) {
         char buf[4096];
         if (fgets(buf, sizeof(buf), fp)) {
             buf[strcspn(buf, "\n")] = '\0';
-            /* Resolve symlink and go up to find hermes_cli/ */
+            /* Resolve symlink and go up to find slermes_cli/ */
             char real[4096];
             if (realpath(buf, real)) {
                 char *dir = dirname(real);
                 size_t plen = strlen(dir) + 32;
                 char *path = malloc(plen);
                 if (path) {
-                    snprintf(path, plen, "%s/../hermes_cli", dir);
+                    snprintf(path, plen, "%s/../slermes_cli", dir);
                     char r2[4096];
                     if (realpath(path, r2)) {
                         free(path);
@@ -101,19 +101,19 @@ static char *resolve_hermes_python_dir(void) {
 
 const char *cli_subprocess_invoke(const char *module, const char *args) {
     /* Construct subprocess command:
-     *   python3 -m hermes_cli.<module> [args]
+     *   python3 -m slermes_cli.<module> [args]
      * Returns stdout result as heap string (caller frees),
      * or NULL if invocation failed.
      */
     if (!module || !*module) return NULL;
 
-    char *py_dir = resolve_hermes_python_dir();
+    char *py_dir = resolve_slermes_python_dir();
     if (!py_dir) {
-        /* Try as Python module: python3 -m hermes_cli.<module> */
+        /* Try as Python module: python3 -m slermes_cli.<module> */
         size_t cmd_len = 64 + strlen(module) + (args ? strlen(args) : 0);
         char *cmd = malloc(cmd_len);
         if (!cmd) return NULL;
-        snprintf(cmd, cmd_len, "python3 -m hermes_cli.%s %s 2>/dev/null",
+        snprintf(cmd, cmd_len, "python3 -m slermes_cli.%s %s 2>/dev/null",
                  module, args ? args : "");
 
         FILE *fp = popen(cmd, "r");
@@ -200,42 +200,42 @@ const char *cli_subprocess_invoke(const char *module, const char *args) {
  * ═══════════════════════════════════════════════════════════════ */
 
 /*
- *  hermes_cli/commands.py       → src/hermes_cli/commands.c   (93 cmds, PORTED)
- *  hermes_cli/main.py           → src/cli/main.c        (PORTED)
- *  hermes_cli/setup.py          → src/cli/setup_wizard.c (PORTED)
- *  hermes_cli/config.py         → src/cli/config.c      (PORTED)
- *  hermes_cli/display/*         → src/cli/display.c     (PORTED)
- *  hermes_cli/paths.py          → src/cli/paths.c       (PORTED)
- *  hermes_cli/doctor.py         → src/cli/doctor.c      (PORTED)
- *  hermes_cli/colors.py         → lib/libansi/ansi.c    (PORTED)
- *  hermes_cli/cli_output.py     → src/cli/display.c     (PORTED)
- *  hermes_cli/secret_prompt.py  → src/cli/cli.c         (PORTED)
- *  hermes_cli/build_info.py     → commands.c, /version   (PORTED)
- *  hermes_cli/platforms.py      → commands.c, /platform  (PORTED)
- *  hermes_cli/session_recap.py  → commands.c, /recap     (PORTED)
- *  hermes_cli/status.py         → commands.c, /status    (PORTED)
- *  hermes_cli/model_*.py        → commands.c, /model     (PORTED)
- *  hermes_cli/providers.py      → commands.c, /model set (PORTED)
- *  hermes_cli/skills_config.py  → commands.c, /skills    (PORTED)
- *  hermes_cli/fallback_cmd.py   → commands.c fallback    (PORTED)
- *  hermes_cli/cron.py           → cron_cli.c, /cron      (PORTED)
- *  hermes_cli/curator.py        → agent/curator.c        (PORTED)
- *  hermes_cli/timeouts.py       → config.c               (PORTED)
- *  hermes_cli/fallback_config.py→ config.c               (PORTED)
- *  hermes_cli/env_loader.py     → config.c + dotenv.c    (PORTED)
- *  hermes_cli/auth_commands.py  → commands.c, /auth      (PORTED)
- *  hermes_cli/pairing.py        → gateway/pairing.c      (PORTED)
- *  hermes_cli/completion.py     → commands.c, /completions (PORTED)
- *  hermes_cli/voice.py          → commands.c, /voice      (PORTED)
- *  hermes_cli/goals.py          → port_goals_data.c (GoalContract/parse_contract/GoalState data layer), port_goals_helpers.c (pure helpers)  (PARTIAL — data model + pure helpers ported; judge/loop/persistence still REAL_GAP)
- *  hermes_cli/secret_prompt.py  → cli.c (secret prompt)   (PORTED)
- *  hermes_cli/model_catalog.py  → commands.c, /model list (PORTED)
- *  hermes_cli/partial_compress.py→ commands.c,/compress   (PORTED)
- *  hermes_cli/plugins_cmd.py    → commands.c, /plugins    (PORTED)
- *  hermes_cli/profiles.py       → commands.c, /profile    (PORTED)
- *  hermes_cli/mcp_config.py     → commands.c, /mcp        (PORTED)
- *  hermes_cli/mcp_serve.py      → src/mcp_serve.c         (PORTED)
- *  hermes_cli/webhook.py        → commands.c, /webhook    (PORTED)
+ *  slermes_cli/commands.py       → src/slermes_cli/commands.c   (93 cmds, PORTED)
+ *  slermes_cli/main.py           → src/cli/main.c        (PORTED)
+ *  slermes_cli/setup.py          → src/cli/setup_wizard.c (PORTED)
+ *  slermes_cli/config.py         → src/cli/config.c      (PORTED)
+ *  slermes_cli/display/*         → src/cli/display.c     (PORTED)
+ *  slermes_cli/paths.py          → src/cli/paths.c       (PORTED)
+ *  slermes_cli/doctor.py         → src/cli/doctor.c      (PORTED)
+ *  slermes_cli/colors.py         → lib/libansi/ansi.c    (PORTED)
+ *  slermes_cli/cli_output.py     → src/cli/display.c     (PORTED)
+ *  slermes_cli/secret_prompt.py  → src/cli/cli.c         (PORTED)
+ *  slermes_cli/build_info.py     → commands.c, /version   (PORTED)
+ *  slermes_cli/platforms.py      → commands.c, /platform  (PORTED)
+ *  slermes_cli/session_recap.py  → commands.c, /recap     (PORTED)
+ *  slermes_cli/status.py         → commands.c, /status    (PORTED)
+ *  slermes_cli/model_*.py        → commands.c, /model     (PORTED)
+ *  slermes_cli/providers.py      → commands.c, /model set (PORTED)
+ *  slermes_cli/skills_config.py  → commands.c, /skills    (PORTED)
+ *  slermes_cli/fallback_cmd.py   → commands.c fallback    (PORTED)
+ *  slermes_cli/cron.py           → cron_cli.c, /cron      (PORTED)
+ *  slermes_cli/curator.py        → agent/curator.c        (PORTED)
+ *  slermes_cli/timeouts.py       → config.c               (PORTED)
+ *  slermes_cli/fallback_config.py→ config.c               (PORTED)
+ *  slermes_cli/env_loader.py     → config.c + dotenv.c    (PORTED)
+ *  slermes_cli/auth_commands.py  → commands.c, /auth      (PORTED)
+ *  slermes_cli/pairing.py        → gateway/pairing.c      (PORTED)
+ *  slermes_cli/completion.py     → commands.c, /completions (PORTED)
+ *  slermes_cli/voice.py          → commands.c, /voice      (PORTED)
+ *  slermes_cli/goals.py          → port_goals_data.c (GoalContract/parse_contract/GoalState data layer), port_goals_helpers.c (pure helpers)  (PARTIAL — data model + pure helpers ported; judge/loop/persistence still REAL_GAP)
+ *  slermes_cli/secret_prompt.py  → cli.c (secret prompt)   (PORTED)
+ *  slermes_cli/model_catalog.py  → commands.c, /model list (PORTED)
+ *  slermes_cli/partial_compress.py→ commands.c,/compress   (PORTED)
+ *  slermes_cli/plugins_cmd.py    → commands.c, /plugins    (PORTED)
+ *  slermes_cli/profiles.py       → commands.c, /profile    (PORTED)
+ *  slermes_cli/mcp_config.py     → commands.c, /mcp        (PORTED)
+ *  slermes_cli/mcp_serve.py      → src/mcp_serve.c         (PORTED)
+ *  slermes_cli/webhook.py        → commands.c, /webhook    (PORTED)
  */
 
 /* ═══════════════════════════════════════════════════════════════
@@ -243,93 +243,93 @@ const char *cli_subprocess_invoke(const char *module, const char *args) {
  * ═══════════════════════════════════════════════════════════════ */
 
 /*
- *  hermes_cli/curses_ui.py      → lib/libcurses_widget/ (STUB)
+ *  slermes_cli/curses_ui.py      → lib/libcurses_widget/ (STUB)
  *    Provides checklist/radiolist/picker/confirm widgets with arrow-key navigation,
  *    fuzzy search, and numbered fallback. Currently only numbered fallback active;
  *    ncurses interactive mode needs the `tui` build target.
  *
- *  hermes_cli/skin_engine.py    → lib/libskin/ (STUB)
+ *  slermes_cli/skin_engine.py    → lib/libskin/ (STUB)
  *    Theme engine. C lib/libskin/skin.c loads theme structs from YAML,
  *    applies ANSI colors. Missing: Python's dict-based skin blending.
  *
- *  hermes_cli/tips.py           → cli.c (STUB)
+ *  slermes_cli/tips.py           → cli.c (STUB)
  *    Random tip at startup. Tips data structure exists in C; random
  *    selection and display not yet wired.
  *
- *  hermes_cli/backup.py         → commands.c, /backup (PARTIAL)
+ *  slermes_cli/backup.py         → commands.c, /backup (PARTIAL)
  *    /backup command exists. Missing: tar-based full backup, dates in filename.
  *
- *  hermes_cli/uninstall.py      → commands.c, /uninstall (PARTIAL)
+ *  slermes_cli/uninstall.py      → commands.c, /uninstall (PARTIAL)
  *    /uninstall command exists. Missing: config purge prompt, path detection.
  *
- *  hermes_cli/hooks.py          → agent/hook_registry.c (PARTIAL)
+ *  slermes_cli/hooks.py          → agent/hook_registry.c (PARTIAL)
  *    Hook registry exists (register/hook/unhook). Missing: per-platform hooks,
  *    lifecycle hooks (pre/post agent step).
  *
- *  hermes_cli/skills_hub.py     → commands.c, /skills-hub (PARTIAL)
+ *  slermes_cli/skills_hub.py     → commands.c, /skills-hub (PARTIAL)
  *    /skills-hub command exists. Missing: skill search with fuzzy results.
  */
 
 /* ═══════════════════════════════════════════════════════════════
  *  N/A — Python SDK / platform-specific / async-only
- *  Invoke via: hermes python <module> [args...]
+ *  Invoke via: slermes python <module> [args...]
  * ═══════════════════════════════════════════════════════════════ */
 
 /*
  *  Module                   Invocation                  Reason
  *  ──────────────────────   ────────────────────────   ─────────────────────────
- *  _parser.py               hermes python _parser      argparse (Python stdlib)
- *  auth.py                  hermes python auth          OAuth flow orchestration
- *  banner.py                hermes python banner        ASCII art generation
- *  browser_connect.py       hermes python browser_connect   CDP browser launch
- *  bundles.py               hermes python bundles       skill YAML bundles
- *  callbacks.py             hermes python callbacks     callback registry
- *  checkpoints.py           hermes python checkpoints   agent checkpoint UI
- *  claw.py                  hermes python claw          one-shot assistant CLI
- *  clipboard.py             hermes python clipboard     pyperclip (platform dep)
- *  codex_models.py          hermes python codex_models  Codex API discovery
+ *  _parser.py               slermes python _parser      argparse (Python stdlib)
+ *  auth.py                  slermes python auth          OAuth flow orchestration
+ *  banner.py                slermes python banner        ASCII art generation
+ *  browser_connect.py       slermes python browser_connect   CDP browser launch
+ *  bundles.py               slermes python bundles       skill YAML bundles
+ *  callbacks.py             slermes python callbacks     callback registry
+ *  checkpoints.py           slermes python checkpoints   agent checkpoint UI
+ *  claw.py                  slermes python claw          one-shot assistant CLI
+ *  clipboard.py             slermes python clipboard     pyperclip (platform dep)
+ *  codex_models.py          slermes python codex_models  Codex API discovery
  *  codex_runtime_plugin_migration.py  (one-shot run)   migration script
  *  codex_runtime_switch.py  (one-shot run)              runtime switch
- *  container_boot.py        hermes python container_boot    Docker SDK
- *  copilot_auth.py          hermes python copilot_auth  GitHub OAuth flow
- *  dashboard_register.py    hermes python dashboard_register  web dashboard
+ *  container_boot.py        slermes python container_boot    Docker SDK
+ *  copilot_auth.py          slermes python copilot_auth  GitHub OAuth flow
+ *  dashboard_register.py    slermes python dashboard_register  web dashboard
  *  default_soul.py          (config data)               personality file
- *  dep_ensure.py            hermes python dep_ensure    pip package check
- *  dingtalk_auth.py         hermes python dingtalk_auth DingTalk OAuth
- *  dump.py                  hermes python dump          session dump/export
- *  gateway.py               hermes python gateway       gateway start/stop/status
+ *  dep_ensure.py            slermes python dep_ensure    pip package check
+ *  dingtalk_auth.py         slermes python dingtalk_auth DingTalk OAuth
+ *  dump.py                  slermes python dump          session dump/export
+ *  gateway.py               slermes python gateway       gateway start/stop/status
  *  gateway_windows.py       (Windows only)              Windows service mgmt
  *  gui_uninstall.py         (one-shot)                  GUI uninstaller
- *  inventory.py             hermes python inventory     system inventory
- *  kanban*.py               hermes python kanban        kanban orchestration
- *  logs.py                  hermes python logs          log viewer (tail/less)
- *  managed_uv.py            hermes python managed_uv    uv package manager
- *  memory_setup.py          hermes python memory_setup  memory provider setup
- *  middleware.py            hermes python middleware     middleware pipeline
+ *  inventory.py             slermes python inventory     system inventory
+ *  kanban*.py               slermes python kanban        kanban orchestration
+ *  logs.py                  slermes python logs          log viewer (tail/less)
+ *  managed_uv.py            slermes python managed_uv    uv package manager
+ *  memory_setup.py          slermes python memory_setup  memory provider setup
+ *  middleware.py            slermes python middleware     middleware pipeline
  *  migrate.py               (one-shot)                  migration script
  *  model_normalize.py       PORTED (src/cli/port_model_normalize.c)  model name normalize
- *  nous_account.py          hermes python nous_account  Nous Portal account API
- *  nous_subscription.py     hermes python nous_subscription Nous Portal billing
- *  oneshot.py               hermes python oneshot       one-shot execution
- *  portal_cli.py            hermes python portal_cli    Nous Portal CLI
- *  profile_describer.py     hermes python profile_describer  profile info
- *  profile_distribution.py  hermes python profile_distribution profile sync
- *  prompt_size.py           hermes python prompt_size   dynamic prompt estimation
- *  psutil_android.py        hermes python psutil_android    Android psutil
- *  pt_input_extras.py       hermes python pt_input_extras   prompt_toolkit extras
- *  pty_bridge.py            hermes python pty_bridge    PTY bridge to subprocess
- *  relaunch.py              hermes python relaunch      process relaunch
- *  runtime_provider.py      hermes python runtime_provider   runtime provider
- *  secrets_cli.py           hermes python secrets_cli   secrets management CLI
- *  security_advisories.py   hermes python security_advisories  advisory display
- *  security_audit.py        hermes python security_audit     security audit CLI
- *  send_cmd.py              hermes python send_cmd      message send CLI
- *  service_manager.py       hermes python service_manager    systemd/launchd
- *  slack_cli.py             hermes python slack_cli     Slack CLI integration
- *  stdio.py                 hermes python stdio         stdio transport
- *  telegram_managed_bot.py  hermes python telegram_managed_bot   Telegram bot
- *  tools_config.py          hermes python tools_config  tools configuration CLI
- *  web_server.py            hermes python web_server    web server CLI
+ *  nous_account.py          slermes python nous_account  Nous Portal account API
+ *  nous_subscription.py     slermes python nous_subscription Nous Portal billing
+ *  oneshot.py               slermes python oneshot       one-shot execution
+ *  portal_cli.py            slermes python portal_cli    Nous Portal CLI
+ *  profile_describer.py     slermes python profile_describer  profile info
+ *  profile_distribution.py  slermes python profile_distribution profile sync
+ *  prompt_size.py           slermes python prompt_size   dynamic prompt estimation
+ *  psutil_android.py        slermes python psutil_android    Android psutil
+ *  pt_input_extras.py       slermes python pt_input_extras   prompt_toolkit extras
+ *  pty_bridge.py            slermes python pty_bridge    PTY bridge to subprocess
+ *  relaunch.py              slermes python relaunch      process relaunch
+ *  runtime_provider.py      slermes python runtime_provider   runtime provider
+ *  secrets_cli.py           slermes python secrets_cli   secrets management CLI
+ *  security_advisories.py   slermes python security_advisories  advisory display
+ *  security_audit.py        slermes python security_audit     security audit CLI
+ *  send_cmd.py              slermes python send_cmd      message send CLI
+ *  service_manager.py       slermes python service_manager    systemd/launchd
+ *  slack_cli.py             slermes python slack_cli     Slack CLI integration
+ *  stdio.py                 slermes python stdio         stdio transport
+ *  telegram_managed_bot.py  slermes python telegram_managed_bot   Telegram bot
+ *  tools_config.py          slermes python tools_config  tools configuration CLI
+ *  web_server.py            slermes python web_server    web server CLI
  *  xai_retirement.py        (one-shot run)              xAI retirement notice
  */
 
@@ -337,12 +337,12 @@ const char *cli_subprocess_invoke(const char *module, const char *args) {
 
 const char *cli_gaps_module_path(const char *module_name) {
     /* Returns the path to the Python module for subprocess invocation.
-     * Format: /path/to/the upstream/hermes_cli/<module_name>.py
+     * Format: /path/to/the upstream/slermes_cli/<module_name>.py
      * Caller must free the returned string, or NULL if not found.
      */
     if (!module_name || !*module_name) return NULL;
 
-    char *py_dir = resolve_hermes_python_dir();
+    char *py_dir = resolve_slermes_python_dir();
     if (!py_dir) return NULL;
 
     size_t path_len = strlen(py_dir) + strlen(module_name) + 16;
@@ -661,10 +661,10 @@ static const char *cg1_type_name(const json_t *v) {
 }
 
 /* DEFERRED (no PoP credit): faithful port pending — internal stub only. */
-void *hermes_cli_plugins_registrars_make_scoped_provider_registrar(void) { return NULL; }
+void *slermes_cli_plugins_registrars_make_scoped_provider_registrar(void) { return NULL; }
 
-/* PoP: _is_pausable_gateway @ hermes_cli/_scan_venv_blockers.py:_is_pausable_gateway */
-json_t *hermes_cli_scan_venv_blockers_is_pausable_gateway(const json_t *in, const cg1_io *io, json_t *state, cg1_exc *e) {
+/* PoP: _is_pausable_gateway @ slermes_cli/_scan_venv_blockers.py:_is_pausable_gateway */
+json_t *slermes_cli_scan_venv_blockers_is_pausable_gateway(const json_t *in, const cg1_io *io, json_t *state, cg1_exc *e) {
     (void)state;
     if (!cg1_truthy(cg1_get(in, "import_ok"))) return json_bool(0);
     json_t *args = json_object();
@@ -672,8 +672,8 @@ json_t *hermes_cli_scan_venv_blockers_is_pausable_gateway(const json_t *in, cons
     return cg1_call(io, "looks_like_gateway_command_line", args, e);
 }
 
-/* PoP: probe_port @ hermes_cli/local_runtime/detect.py:probe_port */
-json_t *hermes_cli_local_runtime_detect_probe_port(const json_t *in, const cg1_io *io, json_t *state, cg1_exc *e) {
+/* PoP: probe_port @ slermes_cli/local_runtime/detect.py:probe_port */
+json_t *slermes_cli_local_runtime_detect_probe_port(const json_t *in, const cg1_io *io, json_t *state, cg1_exc *e) {
     (void)state;
     long long port = (long long)json_get_num(in, "port", 0);
     char root[64];
@@ -726,8 +726,8 @@ json_t *hermes_cli_local_runtime_detect_probe_port(const json_t *in, const cg1_i
     return out;
 }
 
-/* PoP: pairing_command @ hermes_cli/pairing.py:pairing_command */
-json_t *hermes_cli_pairing_pairing_command(const json_t *in, const cg1_io *io, json_t *state, cg1_exc *e) {
+/* PoP: pairing_command @ slermes_cli/pairing.py:pairing_command */
+json_t *slermes_cli_pairing_pairing_command(const json_t *in, const cg1_io *io, json_t *state, cg1_exc *e) {
     (void)state;
     json_t *args = cg1_get(in, "args");
     json_t *store = cg1_call0(io, "PairingStore", e);
@@ -736,11 +736,11 @@ json_t *hermes_cli_pairing_pairing_command(const json_t *in, const cg1_io *io, j
     json_t *res = NULL;
     if (!action) {
         json_t *p1 = json_object();
-        json_set(p1, "text", json_string("Usage: hermes pairing {list|approve|revoke|clear-pending}"));
+        json_set(p1, "text", json_string("Usage: slermes pairing {list|approve|revoke|clear-pending}"));
         json_t *pr1 = cg1_call(io, "print", p1, e); json_free(pr1);
         if (e && e->kind) { json_free(store); return NULL; }
         json_t *p2 = json_object();
-        json_set(p2, "text", json_string("Run 'hermes pairing --help' for details."));
+        json_set(p2, "text", json_string("Run 'slermes pairing --help' for details."));
         json_t *pr2 = cg1_call(io, "print", p2, e); json_free(pr2);
     } else if (strcmp(action, "list") == 0) {
         json_t *a = json_object(); json_set(a, "store", cg1_copy(store));
@@ -762,11 +762,11 @@ json_t *hermes_cli_pairing_pairing_command(const json_t *in, const cg1_io *io, j
         res = cg1_call(io, "_cmd_clear_pending", a, e);
     } else {
         json_t *p1 = json_object();
-        json_set(p1, "text", json_string("Usage: hermes pairing {list|approve|revoke|clear-pending}"));
+        json_set(p1, "text", json_string("Usage: slermes pairing {list|approve|revoke|clear-pending}"));
         json_t *pr1 = cg1_call(io, "print", p1, e); json_free(pr1);
         if (e && e->kind) { json_free(store); return NULL; }
         json_t *p2 = json_object();
-        json_set(p2, "text", json_string("Run 'hermes pairing --help' for details."));
+        json_set(p2, "text", json_string("Run 'slermes pairing --help' for details."));
         json_t *pr2 = cg1_call(io, "print", p2, e); json_free(pr2);
     }
     json_free(store);
@@ -774,8 +774,8 @@ json_t *hermes_cli_pairing_pairing_command(const json_t *in, const cg1_io *io, j
     return json_null();
 }
 
-/* PoP: extract_compress_flags @ hermes_cli/partial_compress.py:extract_compress_flags */
-json_t *hermes_cli_partial_compress_extract_compress_flags(const json_t *in, const cg1_io *io, json_t *state, cg1_exc *e) {
+/* PoP: extract_compress_flags @ slermes_cli/partial_compress.py:extract_compress_flags */
+json_t *slermes_cli_partial_compress_extract_compress_flags(const json_t *in, const cg1_io *io, json_t *state, cg1_exc *e) {
     (void)io; (void)state; (void)e;
     json_t *raw = cg1_get(in, "raw_args");
     const char *s = (raw && raw->type == JSON_STRING && cg1_truthy(raw)) ? raw->str_val : "";
@@ -823,8 +823,8 @@ json_t *hermes_cli_partial_compress_extract_compress_flags(const json_t *in, con
     return out;
 }
 
-/* PoP: summarize_compress_preview @ hermes_cli/partial_compress.py:summarize_compress_preview */
-json_t *hermes_cli_partial_compress_summarize_compress_preview(const json_t *in, const cg1_io *io, json_t *state, cg1_exc *e) {
+/* PoP: summarize_compress_preview @ slermes_cli/partial_compress.py:summarize_compress_preview */
+json_t *slermes_cli_partial_compress_summarize_compress_preview(const json_t *in, const cg1_io *io, json_t *state, cg1_exc *e) {
     (void)io; (void)state; (void)e;
     json_t *history = cg1_get(in, "history");
     int partial = cg1_truthy(cg1_get(in, "partial"));
@@ -2715,7 +2715,7 @@ void __getattr__(void) { }
 void __setattr__(void) { }
 void __delattr__(void) { }
 
-/* PoP: probe_single_zai_endpoint @ hermes_cli/auth_zai_kimi.py:_probe_single_zai_endpoint */
+/* PoP: probe_single_zai_endpoint @ slermes_cli/auth_zai_kimi.py:_probe_single_zai_endpoint */
 json_t *probe_single_zai_endpoint(cg2_io_t *io, json_t *in) {
     const char *api_key = json_get_str(in, "api_key", "");
     json_t *ep = json_obj_get(in, "endpoint"); /* [id, base_url, [models], label] */
@@ -2805,16 +2805,16 @@ json_t *probe_single_zai_endpoint(cg2_io_t *io, json_t *in) {
 void detect_zai_endpoint(void) { }
 
 /* deferred: auth-store persistence flow (lock/reload/store/save seams across
- * hermes_cli.auth internals) — deferred until the store port lands. */
+ * slermes_cli.auth internals) — deferred until the store port lands. */
 void resolve_zai_base_url(void) { }
 
-/* PoP: active_count @ hermes_cli/backend_retirement.py:active_count */
+/* PoP: active_count @ slermes_cli/backend_retirement.py:active_count */
 json_t *active_count(cg2_io_t *io, json_t *in) {
     (void)io;
     return json_number(json_get_num(in, "active", 0.0));
 }
 
-/* PoP: prepare @ hermes_cli/backend_retirement.py:prepare */
+/* PoP: prepare @ slermes_cli/backend_retirement.py:prepare */
 json_t *prepare(cg2_io_t *io, json_t *in) {
     json_t *f = json_obj_get(in, "fence");
     double now = json_get_num(in, "now", 0.0);
@@ -2881,7 +2881,7 @@ json_t *prepare(cg2_io_t *io, json_t *in) {
     return out;
 }
 
-/* PoP: get_custom_provider_entries @ hermes_cli/auth_commands.py:_get_custom_provider_entries */
+/* PoP: get_custom_provider_entries @ slermes_cli/auth_commands.py:_get_custom_provider_entries */
 json_t *get_custom_provider_entries(cg2_io_t *io, json_t *in) {
     (void)in;
     json_t *a = json_object();
@@ -2929,7 +2929,7 @@ json_t *get_custom_provider_entries(cg2_io_t *io, json_t *in) {
     return result;
 }
 
-/* PoP: is_current @ hermes_cli/browser_credential.py:is_current */
+/* PoP: is_current @ slermes_cli/browser_credential.py:is_current */
 json_t *is_current(cg2_io_t *io, json_t *in) {
     /* current_if reads the credential ONCE, before the recorded check */
     json_t *a = json_object();
@@ -2947,7 +2947,7 @@ json_t *is_current(cg2_io_t *io, json_t *in) {
     return json_bool(match != 0);
 }
 
-/* PoP: rotate @ hermes_cli/browser_credential.py:rotate */
+/* PoP: rotate @ slermes_cli/browser_credential.py:rotate */
 json_t *rotate(cg2_io_t *io, json_t *in) {
     const char *credential = json_get_str(in, "credential", "");
     json_t *a = json_object();
@@ -2972,7 +2972,7 @@ json_t *rotate(cg2_io_t *io, json_t *in) {
     return out;
 }
 
-/* PoP: _fail @ hermes_cli/bundles.py:_fail */
+/* PoP: _fail @ slermes_cli/bundles.py:_fail */
 json_t *_fail(cg2_io_t *io, json_t *in) {
     json_t *a = json_object();
     json_set_hdr(a, "message", json_get_str(in, "message", ""));
@@ -2992,7 +2992,7 @@ void _cmd_show(void) { }
 /* deferred: interactive skill prompt + save_bundle file flow. */
 void cmd_create__alt(void) { }
 
-/* PoP: _cmd_delete @ hermes_cli/moa_cmd.py:_cmd_delete */
+/* PoP: _cmd_delete @ slermes_cli/moa_cmd.py:_cmd_delete */
 json_t *cmd_delete(cg2_io_t *io, json_t *in) {
     /* moa = _moa_section(cfg) */
     json_t *sec_args = json_object();
@@ -3004,7 +3004,7 @@ json_t *cmd_delete(cg2_io_t *io, json_t *in) {
     char *pn = cgap_strip(json_get_str(in, "name", ""));
     if (!pn || !pn[0]) {
         free(pn);
-        return cg2_raise_spec("SystemExit", "Usage: hermes moa delete <name>");
+        return cg2_raise_spec("SystemExit", "Usage: slermes moa delete <name>");
     }
     json_t *moa = json_obj_get(json_obj_get(in, "cfg"), "moa");
     json_t *presets = moa ? json_obj_get(moa, "presets") : NULL;
@@ -3046,7 +3046,7 @@ json_t *cmd_delete(cg2_io_t *io, json_t *in) {
 /* deferred: argparse subcommand tree construction — parser wiring, not logic. */
 void register_cli(void) { }
 
-/* PoP: _confirm @ hermes_cli/checkpoints.py:_confirm */
+/* PoP: _confirm @ slermes_cli/checkpoints.py:_confirm */
 json_t *_confirm(cg2_io_t *io, json_t *in) {
     const char *prompt = json_get_str(in, "prompt", "");
     char *full = cg2_concat(prompt, " [y/N]: ");
@@ -3118,7 +3118,7 @@ static json_t *cg2_t(cg2_io_t *io, const char *key) {
     return cg2_seam(io, "t", a);
 }
 
-/* PoP: process_rows @ hermes_cli/cli_process_dock.py:process_rows */
+/* PoP: process_rows @ slermes_cli/cli_process_dock.py:process_rows */
 json_t *process_rows(cg2_io_t *io, json_t *in) {
     /* LIVE resolves `now` before touching the registry; keep seam order. */
     double now;
@@ -3227,7 +3227,7 @@ json_t *process_rows(cg2_io_t *io, json_t *in) {
     return rows;
 }
 
-/* PoP: process_activity @ hermes_cli/cli_process_dock.py:process_activity */
+/* PoP: process_activity @ slermes_cli/cli_process_dock.py:process_activity */
 json_t *process_activity(cg2_io_t *io, json_t *in) {
     json_t *row = json_obj_get(in, "row");
     const char *status = json_get_str(row, "status", "");
@@ -3280,7 +3280,7 @@ json_t *process_activity(cg2_io_t *io, json_t *in) {
     return out;
 }
 
-/* PoP: process_tail @ hermes_cli/cli_process_dock.py:process_tail */
+/* PoP: process_tail @ slermes_cli/cli_process_dock.py:process_tail */
 json_t *process_tail(cg2_io_t *io, json_t *in) {
     json_t *a = json_object();
     json_set_hdr(a, "id", json_get_str(in, "process_id", ""));

@@ -1,6 +1,6 @@
 /*
  * code_execution_lifecycle.c -- real C11 port of the static judgement half of
- * upstream Hermes tools/code_execution_lifecycle.py.
+ * upstream Slermes tools/code_execution_lifecycle.py.
  *
  * PoP: w20_codeexecut_b10023_is_inert_python @ tools/code_execution_lifecycle.py:_is_inert_python
  * PoP: w20_codeexecut_b10023_rejection @ tools/code_execution_lifecycle.py:lifecycle_guard_rejection
@@ -22,7 +22,7 @@
  * first_gateway_lifecycle_match) -- is bound to another module's regex tables
  * and stays upstream; its two predicates are arguments here.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w20_codeexecut_b10023.h"
 

@@ -1,5 +1,5 @@
 /*
- * served_model.c — faithful C11 port of upstream Hermes agent/served_model.py.
+ * served_model.c — faithful C11 port of upstream Slermes agent/served_model.py.
  *
  * PoP: servedmodel_from_headers @ agent/served_model.py:served_model_from_headers
  * PoP: servedmodel_result_fields @ agent/served_model.py:result_model_fields

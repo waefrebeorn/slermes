@@ -1,6 +1,6 @@
 /*
  * noc_w24_runtime_d45154.h - C surface for upstream
- * hermes_platform/host/runtime.py (gate w24_runtime_d45154).
+ * slermes_platform/host/runtime.py (gate w24_runtime_d45154).
  *
  * The cached runtime-environment predicates of WSL / container / Termux,
  * ported as the pure functions underneath them: an environment mapping or a
@@ -11,7 +11,7 @@
 #define NOC_W24_RUNTIME_D45154_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

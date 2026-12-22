@@ -58,10 +58,10 @@
  *   dispatch_handler             handler(rid, {"session_id","name","arg"})
  *   logger_debug                 logger.debug(fmt, *args, exc_info=True)
  *                                -> {"msg": fmt % args}  (exc_info is silent)
- *   load_goal                    hermes_cli.goals.load_goal(session_key)
- *   load_loop                    hermes_cli.loops.load_loop(session_key)
- *   load_heartbeat               hermes_cli.heartbeat.load_heartbeat(session_key)
- *   goal_blocks_loop_tick        hermes_cli.loops.goal_blocks_loop_tick(session_key)
+ *   load_goal                    slermes_cli.goals.load_goal(session_key)
+ *   load_loop                    slermes_cli.loops.load_loop(session_key)
+ *   load_heartbeat               slermes_cli.heartbeat.load_heartbeat(session_key)
+ *   goal_blocks_loop_tick        slermes_cli.loops.goal_blocks_loop_tick(session_key)
  *   contract_to_dict             goal_state.contract.to_dict()  (carrier must be
  *                                a dict double; null/str raise AttributeError
  *                                naming to_dict BEFORE any seam fires)
@@ -83,7 +83,7 @@
  *   manager_pause                manager.pause() -> heartbeat state dict or null
  *   manager_resume               manager.resume() -> heartbeat state dict or null
  *   manager_clear                manager.clear() -> bool
- *   format_interval              hermes_cli.heartbeat.format_interval(interval_seconds)
+ *   format_interval              slermes_cli.heartbeat.format_interval(interval_seconds)
  *   bind_module                  method_ctx.bind_module(globals(), server, skip=("_",))
  *                                (server is an opaque handle; only skip projects)
  *
@@ -132,7 +132,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 
 #include <ctype.h>

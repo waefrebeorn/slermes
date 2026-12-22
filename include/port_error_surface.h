@@ -1,7 +1,7 @@
 #ifndef PORT_ERROR_SURFACE_H
 #define PORT_ERROR_SURFACE_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Port of Python: agent/error_surface.py
  *
@@ -10,7 +10,7 @@
  * consume. Pure classification; never raises.
  *
  * The two advisory lookups `_provider_label` and `auth_kind`/`_api_key_env`
- * read hermes_cli.models / hermes_cli.provider_catalog, which have no
+ * read slermes_cli.models / slermes_cli.provider_catalog, which have no
  * comparable C registry yet, so this port takes their results as parameters:
  * pass NULL for provider/model-only descriptors, or the resolved strings when
  * the caller can supply them.
@@ -33,7 +33,7 @@ int esc_is_custom_endpoint(const char *provider);
 int esc_looks_like_stream_drop(const char *message);
 int esc_is_non_retryable_reason(const char *reason);
 
-/* Mirrors hermes_state_errors.is_disk_full_error for string input. */
+/* Mirrors slermes_state_errors.is_disk_full_error for string input. */
 int esc_disk_full(const char *text);
 
 /* Build one descriptor. layer/code are required; provider/model/label/

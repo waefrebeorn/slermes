@@ -1,15 +1,15 @@
 /*
- * run_inbound_media.c — C home for upstream Hermes gateway/run_inbound_media.py.
+ * run_inbound_media.c — C home for upstream Slermes gateway/run_inbound_media.py.
  *
  * PoP: w11_runinbound_aaf63b_rehome @ gateway/run_inbound_media.py:rehome_inbound_media
  *
  * The filesystem move is assumed to succeed (fixtures mark sources as existing)
- * and the hermes-home / agent-visible-path lookups are injected, so the string
+ * and the slermes-home / agent-visible-path lookups are injected, so the string
  * decisions of the live function are reproduced exactly.
  */
 #include "noc_w11_runinbound_aaf63b.h"
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -88,7 +88,7 @@ struct json_t *w11_runinbound_aaf63b_rehome(const struct json_t *event,
 
     const char *a = active_home ? active_home : "";
     const char *l = launch_home ? launch_home : "";
-    int noop = (strcmp(a, l) == 0); /* hermes_home_key(active) == hermes_home_key(launch) */
+    int noop = (strcmp(a, l) == 0); /* slermes_home_key(active) == slermes_home_key(launch) */
 
     json_t *textv = json_obj_get(event, "text");
     json_t *pendv = json_obj_get(event, "_gateway_pending_stt_text");

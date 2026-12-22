@@ -1,6 +1,6 @@
 /*
  * telegram_overflow_edit.c -- real C11 port of the oversized-edit split of
- * upstream Hermes plugins/platforms/telegram/telegram_overflow_edit.py.
+ * upstream Slermes plugins/platforms/telegram/telegram_overflow_edit.py.
  *
  * PoP: w20_telegramov_43149b_edit_overflow_split @ plugins/platforms/telegram/telegram_overflow_edit.py:edit_overflow_split
  *

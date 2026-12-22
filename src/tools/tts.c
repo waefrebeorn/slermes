@@ -1,14 +1,14 @@
 /*
- * tts.c — Text-to-speech tool for Hermes C.
+ * tts.c — Text-to-speech tool for Slermes C.
  * Converts text to speech audio using espeak-ng or edge-tts.
  */
 
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_tool_config.h"
-#include "hermes_tts_registry.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_tool_config.h"
+#include "slermes_tts_registry.h"
 #include "tts_provider.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,9 +17,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <time.h>
-extern void hermes_user_home(char *buf, size_t sz);
+extern void slermes_user_home(char *buf, size_t sz);
 extern void slermes_temp_dir(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
+static const char *slermes_home_fallback(void) { static char buf[1024]; slermes_user_home(buf, sizeof buf); return buf; }
 
 static const char *SCHEMA = "{"
     "\"type\":\"object\","
@@ -45,9 +45,9 @@ static const char *tts_default_path(char *buf, size_t buf_size) {
     const char *home = getenv("HOME");
     if (!home) home = slermes_home_fallback();
     char dir[4096];
-    snprintf(dir, sizeof(dir), "%s/.hermes/audio_cache", home);
+    snprintf(dir, sizeof(dir), "%s/.slermes/audio_cache", home);
     mkdir(dir, 0755);
-    snprintf(buf, buf_size, "%s/.hermes/audio_cache/tts_%ld.mp3",
+    snprintf(buf, buf_size, "%s/.slermes/audio_cache/tts_%ld.mp3",
              home, (long)time(NULL));
     return buf;
 }

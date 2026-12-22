@@ -14,7 +14,7 @@
  * The session-rules projection (`user_originated_turn_view`) is a seam: the
  * caller hands the per-row views in, and the ranking walk over them is ported.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_py_helpers.h"
 #include "noc_w21_apiservert_4998c3.h"
 

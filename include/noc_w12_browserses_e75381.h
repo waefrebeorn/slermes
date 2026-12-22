@@ -1,7 +1,7 @@
 #ifndef NOC_W12_BROWSERSES_E75381_H
 #define NOC_W12_BROWSERSES_E75381_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

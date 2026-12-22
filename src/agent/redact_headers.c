@@ -1,6 +1,6 @@
 /*
  * redact_headers.c — C11 port of the pure credential-predicate core of
- * upstream Hermes agent/redact_headers.py.
+ * upstream Slermes agent/redact_headers.py.
  *
  * PoP: w7_redactheade_29d7db_cookie_value_credential @ agent/redact_headers.py:cookie_value_is_credential
  * PoP: w7_redactheade_29d7db_json_header_credential @ agent/redact_headers.py:json_header_value_is_credential

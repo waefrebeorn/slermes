@@ -1,7 +1,7 @@
 /*
  * cron_suggestions.c — Port of Python: cron/suggestions.py
  *
- * Suggested cron jobs: a JSON file store (~/.hermes/cron/suggestions.json)
+ * Suggested cron jobs: a JSON file store (~/.slermes/cron/suggestions.json)
  * mirroring cron/jobs.py. A suggestion is a ready-to-run cron job spec the
  * user accepts (creates the real cron job via cron_add_job) or dismisses
  * (latched by dedup_key so it is never re-offered).
@@ -32,8 +32,8 @@
  */
 
 #include "cron_suggestions.h"   /* own prototypes: an implicit declaration is -Werror here */
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include "uuid.h"
 #include <stdbool.h>
 #include <stdlib.h>
@@ -54,9 +54,9 @@
  * returned pointer is to a static buffer: use it immediately. */
 static const char *home_fallback_dir(const char *dotdir) {
     static char buf[1024];
-    extern void hermes_user_home(char *, size_t);
+    extern void slermes_user_home(char *, size_t);
     char uh[1024];
-    hermes_user_home(uh, sizeof(uh));
+    slermes_user_home(uh, sizeof(uh));
     snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
     return buf;
 }
@@ -77,15 +77,15 @@ static pthread_mutex_t g_sugg_lock = PTHREAD_MUTEX_INITIALIZER;
 /* ---- path helpers ---- */
 static void sugg_dir(char *buf, size_t sz)
 {
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
     snprintf(buf, sz, "%s/cron", home);
 }
 
 static void sugg_path(char *buf, size_t sz)
 {
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = home_fallback_dir(".hermes");
+    const char *home = getenv("SLERMES_HOME");
+    if (!home) home = home_fallback_dir(".slermes");
     snprintf(buf, sz, "%s/cron/suggestions.json", home);
 }
 
@@ -133,7 +133,7 @@ json_t *cron_sugg_load_raw(void)
     json_t *data = json_parse_file(path, &err);
     if (err) free(err);
     if (!data) {
-        hermes_log(LOG_WARNING, "cron_sugg",
+        slermes_log(LOG_WARNING, "cron_sugg",
                    "suggestions.json unreadable; starting empty");
         return sugg_empty();
     }
@@ -148,7 +148,7 @@ json_t *cron_sugg_load_raw(void)
         return wrapped;
     }
     /* malformed -> empty */
-    hermes_log(LOG_WARNING, "cron_sugg",
+    slermes_log(LOG_WARNING, "cron_sugg",
                "suggestions.json malformed; starting empty");
     json_free(data);
     return sugg_empty();
@@ -166,7 +166,7 @@ bool cron_sugg_save_raw(json_t *suggestions_list)
     sugg_path(path, sizeof(path));
     char tmp[4200];
     snprintf(tmp, sizeof(tmp), "%s/cron/.sugg_XXXXXX",
-             getenv("HERMES_HOME") ? getenv("HERMES_HOME") : home_fallback_dir(".hermes"));
+             getenv("SLERMES_HOME") ? getenv("SLERMES_HOME") : home_fallback_dir(".slermes"));
     int fd = mkstemp(tmp);
     if (fd < 0) return false;
 
@@ -232,7 +232,7 @@ static bool sugg_valid_source(const char *source)
 
 /* PoP: cron_sugg_add @ cron/suggestions.py:add_suggestion */
 /* The reference RAISES ValueError for an unknown source; a C caller gets NULL, the same answer as a dedup
- * skip, so the distinction is logged (hermes_log LOG_ERROR) rather than encoded in the return value. A second
+ * skip, so the distinction is logged (slermes_log LOG_ERROR) rather than encoded in the return value. A second
  * entry point that carried the outcome as an out-param was tried and removed: bake compiles this area's source
  * into the harness as a seed AND would pull the rebuilt .o for the new symbol, which is a duplicate definition. */
 json_t *cron_sugg_add(const char *title, const char *description,
@@ -240,12 +240,12 @@ json_t *cron_sugg_add(const char *title, const char *description,
                        const char *dedup_key)
 {
     if (!sugg_valid_source(source)) {
-        hermes_log(LOG_ERROR, "cron_sugg", "unknown suggestion source: %s",
+        slermes_log(LOG_ERROR, "cron_sugg", "unknown suggestion source: %s",
                    source ? source : "");
         return NULL;
     }
     if (!title || !title[0] || !dedup_key || !dedup_key[0]) {
-        hermes_log(LOG_ERROR, "cron_sugg", "title and dedup_key are required");
+        slermes_log(LOG_ERROR, "cron_sugg", "title and dedup_key are required");
         return NULL;
     }
 
@@ -273,7 +273,7 @@ json_t *cron_sugg_add(const char *title, const char *description,
             pending_count++;
     }
     if (pending_count >= CRON_SUGG_MAX_PENDING) {
-        hermes_log(LOG_INFO, "cron_sugg", "Suggestion backlog full; dropping %s",
+        slermes_log(LOG_INFO, "cron_sugg", "Suggestion backlog full; dropping %s",
                    title);
         json_free(raw);
         pthread_mutex_unlock(&g_sugg_lock);

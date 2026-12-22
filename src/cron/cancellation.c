@@ -1,5 +1,5 @@
 /*
- * cancellation.c — C home for upstream Hermes cron/cancellation.py.
+ * cancellation.c — C home for upstream Slermes cron/cancellation.py.
  *
  * PoP: w6_cancellation_b52bf7_valid_execution_id @ cron/cancellation.py:_marker_path
  * PoP: w6_cancellation_b52bf7_marker_name @ cron/cancellation.py:_marker_path
@@ -13,7 +13,7 @@
  * logic and result shapes are ported verbatim.
  */
 #include "noc_w6_cancellation_b52bf7.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdio.h>

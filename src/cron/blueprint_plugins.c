@@ -1,5 +1,5 @@
 /*
- * blueprint_plugins.c — C port of upstream Hermes cron/blueprint_plugins.py.
+ * blueprint_plugins.c — C port of upstream Slermes cron/blueprint_plugins.py.
  *
  * PoP: blueprintpl_text @ cron/blueprint_plugins.py:_text
  * PoP: blueprintpl_strings @ cron/blueprint_plugins.py:_strings
@@ -13,7 +13,7 @@
  */
 #include "noc_w8_blueprintpl_9d3e14.h"
 #include "slermes_py_helpers.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>

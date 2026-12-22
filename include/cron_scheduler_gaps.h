@@ -74,7 +74,7 @@ json_t *scheduler_resolve_job_reasoning_config(const json_t *job,
  * 4. _inflight_min_allowance_minutes
  * ================================================================ */
 /* Floor for the stale in-flight allowance, in minutes. Config
- * cron.inflight_max_minutes wins, then env HERMES_CRON_INFLIGHT_MAX_MINUTES,
+ * cron.inflight_max_minutes wins, then env SLERMES_CRON_INFLIGHT_MAX_MINUTES,
  * then the module default 30.0. Only positive values are honored. */
 double scheduler_inflight_min_allowance_minutes(void);
 
@@ -133,9 +133,9 @@ const char *scheduler_resolve_cron_surface_mode(const json_t *extra,
  * cron.bot_chat_delivery_timeout_seconds; default 600; >0 enforced). */
 int scheduler_get_bot_chat_delivery_timeout(void);
 /* Deliver job output into a profile's canonical Bot Chat via
- * `hermes [-p <profile>] chat --in ~ -c "Bot Chat" --create-if-missing
+ * `slermes [-p <profile>] chat --in ~ -c "Bot Chat" --create-if-missing
  * -Q --query-file <tmp>`. profile=="" inherits this scheduler's
- * HERMES_HOME (and pops it from the child env so -p is unshadowed).
+ * SLERMES_HOME (and pops it from the child env so -p is unshadowed).
  * Returns NULL on success or a malloc'd error string for
  * last_delivery_error. The query temp file is always unlinked. */
 char *scheduler_deliver_to_bot_chat(const json_t *job, const char *content,
@@ -149,7 +149,7 @@ json_t *scheduler_resolve_bot_chat_target(const json_t *job,
 /* ================================================================
  * 15. _get_media_send_timeout
  * ================================================================ */
-/* Env HERMES_CRON_MEDIA_SEND_TIMEOUT wins, then config
+/* Env SLERMES_CRON_MEDIA_SEND_TIMEOUT wins, then config
  * cron.media_send_timeout_seconds, then default 300. Positive only. */
 int scheduler_get_media_send_timeout(void);
 

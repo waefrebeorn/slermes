@@ -4,7 +4,7 @@
  */
 
 #include "port_access_policy.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #include <ctype.h>
 #include <stdlib.h>

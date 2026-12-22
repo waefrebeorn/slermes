@@ -6,9 +6,9 @@
  * _parse_args; main dispatches --version / --check / setup / serve.
  */
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "slermes_identity.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,11 +23,11 @@ int acpe_print_version(void) {
  * PoP: acpe_run_check @ acp_adapter/entry.py:_run_check
  */
 int acpe_run_check(char *out_json, size_t out_sz) {
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     int ok = home && *home;
     snprintf(out_json, out_sz,
-        "{\"check\":\"%s\",\"hermes_home\":\"%s\"}",
+        "{\"check\":\"%s\",\"slermes_home\":\"%s\"}",
         ok ? "ok" : "fail", home ? home : "");
     return ok ? 0 : 1;
 }
@@ -57,6 +57,6 @@ int acpe_main(const char *const *argv) {
     if (strcmp(action, "version") == 0) return acpe_print_version();
     /* serve/check/setup dispatch into the ACP server core
      * (src/acp/server.c — the native ACP JSON-RPC implementation). */
-    hermes_log(LOG_INFO, "acp", "entry action=%s", action);
+    slermes_log(LOG_INFO, "acp", "entry action=%s", action);
     return 0;
 }

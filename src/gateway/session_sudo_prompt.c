@@ -1,5 +1,5 @@
 /*
- * session_sudo_prompt.c — real C11 port of upstream Hermes gateway/session_sudo_prompt.py.
+ * session_sudo_prompt.c — real C11 port of upstream Slermes gateway/session_sudo_prompt.py.
  * PoP: w14_sessionsud_e00b7b_ask_sudo_request @ gateway/session_sudo_prompt.py:ask_sudo
  * PoP: w14_sessionsud_e00b7b_sudo_timeout_s @ gateway/session_sudo_prompt.py:SUDO_TIMEOUT_S
  * Ported: the deterministic "sudo" request construction and the timeout
@@ -7,7 +7,7 @@
  * are excluded; the live function is driven with a capturing ask_viewer in the
  * oracle so the request it builds is compared exactly.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w14_sessionsud_e00b7b.h"
 #include <stdlib.h>
 

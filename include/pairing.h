@@ -2,7 +2,7 @@
  * pairing.h — DM pairing system (faithful C11 port of gateway/pairing.py).
  *
  * Code-based approval flow for authorizing new users on messaging platforms.
- * Backed by per-platform JSON files under <dir>/ (e.g. ~/.hermes/pairing/):
+ * Backed by per-platform JSON files under <dir>/ (e.g. ~/.slermes/pairing/):
  *   - {platform}-pending.json   : pending requests {entry_id: {hash,salt,...}}
  *   - {platform}-approved.json  : approved users   {user_id: {user_name,approved_at}}
  *   - _rate_limits.json         : rate-limit / lockout / failure tracking

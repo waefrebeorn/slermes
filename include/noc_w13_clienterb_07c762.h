@@ -1,10 +1,10 @@
 #ifndef NOC_W13_CLIENTERB_07C762_H
 #define NOC_W13_CLIENTERB_07C762_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* C port of the fast-input-burst state machine in
- * hermes_cli/cli_enter_burst.py (gate w13_clienterb_07c762).
+ * slermes_cli/cli_enter_burst.py (gate w13_clienterb_07c762).
  *
  * Time and the cli/event/buf object state are injected as explicit args (the
  * live module uses monotonic() and mutable attributes) so the decision logic

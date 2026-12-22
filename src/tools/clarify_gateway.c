@@ -15,10 +15,10 @@
  *   2. Text fallback — adapters without rich UI render a numbered list.
  */
 
-#include "hermes_logger.h"
-#include "hermes_json.h"
-#include "hermes_core_types.h"
-#include "hermes_yaml.h"
+#include "slermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_core_types.h"
+#include "slermes_yaml.h"
 #define _POSIX_C_SOURCE 200809L
 #include <time.h>
 #include <stdio.h>
@@ -66,7 +66,7 @@ int cli_tools_clarify_gateway_resolve_gateway_clarify(const char *clarify_id, co
      * Returns 1 if an entry was found and resolved, 0 otherwise.
      */
     if (!clarify_id || !response) {
-        hermes_log(LOG_WARNING, "clarify_gateway", "resolve: NULL clarify_id or response");
+        slermes_log(LOG_WARNING, "clarify_gateway", "resolve: NULL clarify_id or response");
         return 0;
     }
     clarify_entry_t *cur = g_entries;
@@ -74,13 +74,13 @@ int cli_tools_clarify_gateway_resolve_gateway_clarify(const char *clarify_id, co
         if (strcmp(cur->clarify_id, clarify_id) == 0 && cur->is_active) {
             cur->is_active = 0;
             snprintf(cur->response, sizeof(cur->response), "%s", response);
-            hermes_log(LOG_INFO, "clarify_gateway",
+            slermes_log(LOG_INFO, "clarify_gateway",
                        "resolve: clarified id=%.30s response=%.50s", clarify_id, response);
             return 1;
         }
         cur = cur->next;
     }
-    hermes_log(LOG_DEBUG, "clarify_gateway", "resolve: no active entry for id=%.30s", clarify_id);
+    slermes_log(LOG_DEBUG, "clarify_gateway", "resolve: no active entry for id=%.30s", clarify_id);
     return 0;
 }
 
@@ -94,7 +94,7 @@ clarify_entry_t* cli_tools_clarify_gateway_get_pending_for_session(const char *s
     clarify_entry_t *cur = g_entries;
     while (cur) {
         if (cur->is_active && cur->awaiting_text && strcmp(cur->session_key, session_key) == 0) {
-            hermes_log(LOG_DEBUG, "clarify_gateway",
+            slermes_log(LOG_DEBUG, "clarify_gateway",
                        "get_pending: found awaiting entry for session=%.40s", session_key);
             return cur;
         }
@@ -114,13 +114,13 @@ int cli_tools_clarify_gateway_mark_awaiting_text(const char *clarify_id) {
     while (cur) {
         if (strcmp(cur->clarify_id, clarify_id) == 0 && cur->is_active) {
             cur->awaiting_text = 1;
-            hermes_log(LOG_INFO, "clarify_gateway",
+            slermes_log(LOG_INFO, "clarify_gateway",
                        "mark_awaiting_text: id=%.30s now awaiting free-form text", clarify_id);
             return 1;
         }
         cur = cur->next;
     }
-    hermes_log(LOG_DEBUG, "clarify_gateway",
+    slermes_log(LOG_DEBUG, "clarify_gateway",
                "mark_awaiting_text: no active entry for id=%.30s", clarify_id);
     return 0;
 }
@@ -155,9 +155,9 @@ int cli_tools_clarify_gateway_get_clarify_timeout(void) {
     /* Python: resolve_clarify_timeout(load_config()) with a 90 s default. This
      * returned a hardcoded 600 and never read config.yaml, so an unanswered
      * prompt held the agent thread ten minutes where Python frees it in 90 s. */
-    hermes_config_t cfg;
+    slermes_config_t cfg;
     memset(&cfg, 0, sizeof cfg);
-    if (!hermes_config_load(&cfg, NULL)) return 90;
+    if (!slermes_config_load(&cfg, NULL)) return 90;
     char *err = NULL;
     yaml_doc_t *doc = yaml_parse_file(cfg.config_path, &err);
     if (!doc) { free(err); return 90; }
@@ -165,7 +165,7 @@ int cli_tools_clarify_gateway_get_clarify_timeout(void) {
     yaml_free(doc);
     int timeout = tools_clarify_gateway_resolve_clarify_timeout(all ? all : "{}");
     free(all);
-    hermes_log(LOG_DEBUG, "clarify_gateway", "get_clarify_timeout: %d seconds", timeout);
+    slermes_log(LOG_DEBUG, "clarify_gateway", "get_clarify_timeout: %d seconds", timeout);
     return timeout;
 }
 
@@ -177,7 +177,7 @@ void cli_tools_clarify_gateway_register_notify(const char *session_key, void *ca
      * schedules the adapter send_clarify call on the event loop.
      */
     if (!session_key || !callback) {
-        hermes_log(LOG_WARNING, "clarify_gateway", "register_notify: NULL key or callback");
+        slermes_log(LOG_WARNING, "clarify_gateway", "register_notify: NULL key or callback");
         return;
     }
     /* Mirrors Python's _notify_cbs dict: upsert per-session callback. */
@@ -224,7 +224,7 @@ void cli_tools_clarify_gateway_unregister_notify(const char *session_key) {
         }
         cur = cur->next;
     }
-    hermes_log(LOG_INFO, "clarify_gateway",
+    slermes_log(LOG_INFO, "clarify_gateway",
                "unregister_notify: session=%.40s cancelled=%d", session_key, cancelled);
 }
 

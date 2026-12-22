@@ -1,7 +1,7 @@
 #ifndef NOC_W12_DELEGATETO_66D55C_H
 #define NOC_W12_DELEGATETO_66D55C_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* PoP port of tools/delegate_tool_tasks.py (gate w12_delegateto_66d55c). */
 

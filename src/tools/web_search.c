@@ -6,13 +6,13 @@
  * state.
  */
 #include "web_search.h"
-#include "hermes_core_types.h"
-#include "hermes_agent.h"
-#include "hermes_json.h"
-#include "hermes_http.h"
-#include "hermes_tool_config.h"
+#include "slermes_core_types.h"
+#include "slermes_agent.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
+#include "slermes_tool_config.h"
 #include "base64.h"
-#include "hermes_url_safety.h"
+#include "slermes_url_safety.h"
 #include "html.h"
 #include <stdio.h>
 #include <stdlib.h>

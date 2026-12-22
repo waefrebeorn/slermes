@@ -2,8 +2,8 @@
  * open_preview_tool.c — canonical C11 port of tools/open_preview_tool.py.
  */
 
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -46,7 +46,7 @@ int tools_open_preview_tool_open_preview_tool(const char *arg) {
     const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
     const char *state = t1 ? t1 + 1 : "";
     if (strcmp(state, "no_desktop") == 0) {
-        printf("error: The preview pane is only available in the Hermes desktop app.\n");
+        printf("error: The preview pane is only available in the Slermes desktop app.\n");
         return 0;
     }
     if (strcmp(state, "emit_error") == 0) {
@@ -59,9 +59,9 @@ int tools_open_preview_tool_open_preview_tool(const char *arg) {
 
 /* PoP: tools_open_preview_tool_check_open_preview_requirements @ tools/open_preview_tool.py:check_open_preview_requirements */
 int tools_open_preview_tool_check_open_preview_requirements(const char *arg) {
-    /* Python: env_var_enabled("HERMES_DESKTOP") — desktop GUI only. */
+    /* Python: env_var_enabled("SLERMES_DESKTOP") — desktop GUI only. */
     (void)arg;
-    const char *v = getenv("HERMES_DESKTOP");
+    const char *v = getenv("SLERMES_DESKTOP");
     int enabled = v && *v && strcmp(v, "0") != 0 && strcasecmp(v, "false") != 0;
     printf("%d\n", enabled);
     return 0;

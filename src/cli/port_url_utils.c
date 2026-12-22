@@ -1,5 +1,5 @@
 /*
- * port_url_utils.c — pure helpers from hermes_cli/url_utils.py.
+ * port_url_utils.c — pure helpers from slermes_cli/url_utils.py.
  */
 
 #include "port_url_utils.h"
@@ -41,7 +41,7 @@ static char *bracket_ipv6(const char *s)
     return out;
 }
 
-/* PoP: format_url_host @ hermes_cli/url_utils.py:format_url_host */
+/* PoP: format_url_host @ slermes_cli/url_utils.py:format_url_host */
 char *format_url_host(const char *host)
 {
     if (!host)

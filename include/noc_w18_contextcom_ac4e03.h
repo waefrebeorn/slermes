@@ -1,9 +1,9 @@
 #ifndef NOC_W18_CONTEXTCOM_AC4E03_H
 #define NOC_W18_CONTEXTCOM_AC4E03_H
 
-#include "hermes_json.h"
+#include "slermes_json.h"
 
-/* C home for upstream Hermes agent/context_compressor_prune.py (pure helpers). */
+/* C home for upstream Slermes agent/context_compressor_prune.py (pure helpers). */
 
 json_t *w18_contextcom_ac4e03_changed_rows(const json_t *messages, const json_t *pruned);
 json_t *w18_contextcom_ac4e03_keep_running_turn(const json_t *messages, const json_t *pruned,

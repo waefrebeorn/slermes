@@ -1083,7 +1083,7 @@ json_t *ccflow_warn_summary_or_aux_fallback(const json_t *in)
                 json_set(agent, "_last_aux_fallback_warning_key", key);
                 char *text = NULL;
                 if (asprintf(&text,
-                             "\xe2\x84\xb9 Configured compression model '%s' failed, so Hermes summarised "
+                             "\xe2\x84\xb9 Configured compression model '%s' failed, so Slermes summarised "
                              "with your main model instead. Check auxiliary.compression.model in your config.",
                              model) >= 0) {
                     json_t *ew = act("emit_warning");
@@ -1164,7 +1164,7 @@ json_t *ccflow_reset_read_dedup_caches(const json_t *in)
 
 /* _rebind_session_context: session ContextVar, env fallback, log context.
  * SEAM: gateway.session_context.set_current_session_id +
- *       hermes_logging.set_session_context. */
+ *       slermes_logging.set_session_context. */
 /* PoP: ccflow_rebind_session_context @ agent/conversation_compression.py:_rebind_session_context */
 json_t *ccflow_rebind_session_context(const json_t *in)
 {
@@ -1177,7 +1177,7 @@ json_t *ccflow_rebind_session_context(const json_t *in)
     push(log, sc);
     if (set_raises) {
         json_t *env = act("env_set");
-        set_str(env, "key", "HERMES_SESSION_ID");
+        set_str(env, "key", "SLERMES_SESSION_ID");
         set_str(env, "value", sid);
         push(log, env);
     }
@@ -1199,7 +1199,7 @@ static char *ascii_lower(const char *s)
 }
 
 /* _aux_inherits_main_route: same model on the same (normalized) endpoint.
- * SEAM: hermes_cli.route_identity.normalize_route_base_url (scripted map). */
+ * SEAM: slermes_cli.route_identity.normalize_route_base_url (scripted map). */
 /* PoP: ccflow_aux_inherits_main_route @ agent/conversation_compression.py:_aux_inherits_main_route */
 json_t *ccflow_aux_inherits_main_route(const json_t *in)
 {

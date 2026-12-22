@@ -16,7 +16,7 @@
 #define NOC_W33_SERVERS_A4580E_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

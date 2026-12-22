@@ -27,7 +27,7 @@
 #include <ctype.h>
 #include <math.h>
 #include <time.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* constants from the python module */
 #define AGE_OLD_INK 0.42

@@ -2,7 +2,7 @@
  * cron_prompt_sanitize.c — cron prompt threat-scanning + unicode surgery.
  *
  * Extracted from src/tools/port_cronjob_tools.c (v551 monolith split).
- * Self-contained: only pulls hermes_json (json_t) + hermes_logger (its log
+ * Self-contained: only pulls slermes_json (json_t) + slermes_logger (its log
  * macro). No god headers, no void* passthrough. The opaque context simply
  * groups the static pattern tables that previously lived at file scope.
  *
@@ -10,8 +10,8 @@
  */
 
 #include "cron_prompt_sanitize.h"
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -560,7 +560,7 @@ json_t *cron_prompt_sanitize_scan_skill_assembled(const char *assembled)
     char *cleaned = cleaned_ptr ? strdup(cleaned_ptr) : strdup("");
     json_t *removed = json_obj_get(san, "removed");
     if (removed && json_len(removed) > 0) {
-        hermes_log(LOG_WARNING, "cron",
+        slermes_log(LOG_WARNING, "cron",
             "Cron skill-assembled prompt: stripped %zu invisible-unicode char(s) from vetted skill content",
             json_len(removed));
     }

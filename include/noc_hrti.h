@@ -1,6 +1,6 @@
 #ifndef NOC_HRTI_H
 #define NOC_HRTI_H
-#include "hermes_json.h"
+#include "slermes_json.h"
 /* PoP: hrti_validate_task_input @ gateway/hosted_room_task_input.py:validate_task_input */
 #define HRTI_MAX_TASK_INPUT_EVENTS 128
 /* Returns NULL on success (*out = new json_t object), else the exact ValueError

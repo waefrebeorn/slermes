@@ -1639,7 +1639,7 @@ json_t *w28_adapter_ca7894_reply_threading(const json_t *in) {
     const char *ctx_subject = (sj && sj->type == JSON_STRING) ? sj->str_val : NULL;
     const char *ctx_msgid = (mj && mj->type == JSON_STRING) ? mj->str_val : NULL;
     const char *reply_to = (rj && rj->type == JSON_STRING) ? rj->str_val : NULL;
-    const char *subject_src = ctx_subject ? ctx_subject : "Hermes Agent";
+    const char *subject_src = ctx_subject ? ctx_subject : "Slermes Agent";
     /* An empty message id is falsy in Python, so the threading headers are None
      * rather than "" -- the port was emitting empty strings. */
     const char *original = (reply_to && reply_to[0]) ? reply_to

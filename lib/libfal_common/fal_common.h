@@ -13,8 +13,8 @@
 #ifndef FAL_COMMON_H
 #define FAL_COMMON_H
 
-#include "hermes_json.h"
-#include "hermes_http.h"
+#include "slermes_json.h"
+#include "slermes_http.h"
 
 #ifdef __cplusplus
 extern "C" {

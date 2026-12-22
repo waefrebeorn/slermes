@@ -15,7 +15,7 @@
 #include "libjson/json.h"
 #include "context_compressor_constants.h"
 #include "context_compressor_pure.h"
-#include "hermes_sanitize.h"
+#include "slermes_sanitize.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -913,7 +913,7 @@ char *cc_compress(const char *messages_json) {
 #include <time.h>
 
 #include "context_compressor_constants.h"
-#include "hermes_logger.h"
+#include "slermes_logger.h"
 
 /* _STRUCTURAL_NO_OP_BACKOFF_SECONDS @ agent/context_compressor.py */
 #define CC_STRUCTURAL_NO_OP_BACKOFF_SECONDS 300.0
@@ -963,7 +963,7 @@ void cc_record_structural_no_op(double *structural_no_op_backoff_until,
     double now = (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
     *structural_no_op_backoff_until = now + CC_STRUCTURAL_NO_OP_BACKOFF_SECONDS;
     if (!quiet_mode) {
-        hermes_log(LOG_WARNING, "context_compressor",
+        slermes_log(LOG_WARNING, "context_compressor",
                    "Compression skipped (%s): retrying in %.0fs "
                    "(structural no-op backoff)", reason ? reason : "",
                    CC_STRUCTURAL_NO_OP_BACKOFF_SECONDS);
@@ -986,7 +986,7 @@ void cc_record_rejected_compaction(int *ineffective_compression_count,
     if (persist)
         persist(count, persist_ctx);
     if (!quiet_mode) {
-        hermes_log(LOG_WARNING, "context_compressor",
+        slermes_log(LOG_WARNING, "context_compressor",
                    "Compaction rejected before commit (would grow the "
                    "transcript); ineffective_compression_count=%d", count);
     }
@@ -1067,7 +1067,7 @@ json_t *cc_demote_stale_tail_tools(json_t *messages, long tail_start,
         demoted++;
     }
     if (demoted && !quiet_mode) {
-        hermes_log(LOG_INFO, "context_compressor",
+        slermes_log(LOG_INFO, "context_compressor",
                    "Lean tail: demoted %ld stale tool result(s)", demoted);
     }
     return result;
@@ -1137,7 +1137,7 @@ char *cc_build_chunk_digests(json_t *turns, json_t *pristine)
             char *stripped = strip_think_blocks(resp);   /* malloc'd */
             body = stripped ? stripped : strdup(resp);
         } else {
-            hermes_log(LOG_WARNING, "context_compressor",
+            slermes_log(LOG_WARNING, "context_compressor",
                        "lean chunk digest %ld/%ld failed", ci + 1, n_chunks);
         }
         free(resp);

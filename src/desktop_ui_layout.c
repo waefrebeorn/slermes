@@ -48,7 +48,7 @@ void init_colors_for_theme(desktop_theme_t theme) {
         init_pair(CP_DIALOG_BG,        COLOR_BLACK,   COLOR_WHITE);
         init_pair(CP_DIALOG_HL,        COLOR_WHITE,   COLOR_BLUE);
     } else {
-        /* ── DARK THEME (Hermes Teal match) ────────────────────────────
+        /* ── DARK THEME (Slermes Teal match) ────────────────────────────
          * Near-black background, muted teal accents matching #0c5c43.
          * Redefine COLOR_CYAN to muted teal if terminal supports it.
          */

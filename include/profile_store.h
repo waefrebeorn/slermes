@@ -1,8 +1,8 @@
 /*
- * profile_store.h — Multi-profile Hermes home directory management.
+ * profile_store.h — Multi-profile Slermes home directory management.
  *
- * Faithful C11 port of hermes_cli/profiles.py. Each profile is an independent
- * HERMES_HOME (config.yaml, .env, memories, sessions, skills, cron, logs).
+ * Faithful C11 port of slermes_cli/profiles.py. Each profile is an independent
+ * SLERMES_HOME (config.yaml, .env, memories, sessions, skills, cron, logs).
  * The "default" profile is slermes_home() itself; named profiles live under
  * <slermes_home()>/profiles/<id>/.
  *
@@ -25,7 +25,7 @@
 /* ── Path helpers ──────────────────────────────────────────────────── */
 /* Root where named profiles live: <default_home>/profiles. Caller free(). */
 char *profile_profiles_root(void);
-/* The default (pre-profile) HERMES_HOME (== slermes_home()). */
+/* The default (pre-profile) SLERMES_HOME (== slermes_home()). */
 char *profile_default_home(void);
 /* Path to the sticky active_profile file. Caller free(). */
 char *profile_active_profile_path(void);
@@ -43,25 +43,25 @@ bool profile_validate_name(const char *name, char **err);
 bool profile_validate_alias_name(const char *name, char **err);
 
 /* ── Resolution ────────────────────────────────────────────────────── */
-/* Resolve a profile name to its HERMES_HOME directory. Caller free(). */
+/* Resolve a profile name to its SLERMES_HOME directory. Caller free(). */
 char *profile_dir_for(const char *name);
 
-/* PoP: profile_list_profile_names @ hermes_cli/profiles.py:list_profile_names
+/* PoP: profile_list_profile_names @ slermes_cli/profiles.py:list_profile_names
  * Cheap name-only listing ("default" + sorted profile dirs matching
  * _PROFILE_ID_RE). Returns a malloc'd JSON array string; caller frees. */
 char *profile_list_profile_names(void);
 
-/* PoP: profile_set_profile_display_name @ hermes_cli/profiles.py:set_profile_display_name
+/* PoP: profile_set_profile_display_name @ slermes_cli/profiles.py:set_profile_display_name
  * Set (or clear with "") a profile's presentation-only display name.
  * 0 on success (*out_stored = malloc'd stored value), -1 on error with *err. */
 int profile_set_profile_display_name(const char *profile_name,
                                      const char *display_name,
                                      char **out_stored, char **err);
-/* True when the HERMES profile directory exists (default always true).
- * This is the hermes_cli/profiles.py semantic (checks the profile's
- * HERMES_HOME dir); DISTINCT from kanban_db.c's profile_exists (which lists
+/* True when the SLERMES profile directory exists (default always true).
+ * This is the slermes_cli/profiles.py semantic (checks the profile's
+ * SLERMES_HOME dir); DISTINCT from kanban_db.c's profile_exists (which lists
  * kanban profiles). Defined here as profile_dir_exists to avoid the symbol /
- * semantic collision while keeping correct hermes behavior. Returns int (0/1). */
+ * semantic collision while keeping correct slermes behavior. Returns int (0/1). */
 int profile_dir_exists(const char *name);
 
 /* ── Alias / wrapper scripts ───────────────────────────────────────── */
@@ -71,7 +71,7 @@ int profile_dir_exists(const char *name);
 char *profile_check_alias_collision(const char *name);
 /* True when ~/.local/bin is present in PATH. */
 bool profile_wrapper_dir_in_path(void);
-/* Create a POSIX shell wrapper at ~/.local/bin/<name> invoking hermes -p <profile>.
+/* Create a POSIX shell wrapper at ~/.local/bin/<name> invoking slermes -p <profile>.
  * Returns true on success (best-effort: print warning, return false on fail). */
 bool profile_create_wrapper_script(const char *name, const char *target);
 /* Remove our wrapper for a profile. Returns true if a wrapper was removed. */
@@ -116,7 +116,7 @@ char *profile_get_active(void);
 /* Set the sticky active profile ("default" clears the file). Returns true on
  * success. Validates and (for non-default) requires the profile to exist. */
 bool profile_set_active(const char *name);
-/* Infer the current profile name from HERMES_HOME: "default" when unset or
+/* Infer the current profile name from SLERMES_HOME: "default" when unset or
  * == default_home; the profile id when under profiles/<id>; else "custom".
  * Returns malloc'd string. Caller free(). */
 char *profile_get_active_name(void);
@@ -221,7 +221,7 @@ void profile_migrate_honcho_profile_host(const char *old_name,
 bool profile_gateway_running(const char *profile_dir);
 
 /* ── Profile env resolution ────────────────────────────────────────── */
-/* Resolve a profile name to its HERMES_HOME path string. Caller free().
+/* Resolve a profile name to its SLERMES_HOME path string. Caller free().
  * Returns NULL when the profile doesn't exist (non-default). */
 char *profile_resolve_env(const char *profile_name);
 

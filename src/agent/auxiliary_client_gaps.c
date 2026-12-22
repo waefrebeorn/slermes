@@ -5,8 +5,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <ctype.h>
-#include "hermes_json.h"
-#include "hermes_logger.h"
+#include "slermes_json.h"
+#include "slermes_logger.h"
 
 /* ── agent/auxiliary_client.py: 24 missing functions ── */
 
@@ -157,9 +157,9 @@ int resolve_compression_fast_lane(const char *actual_provider_norm, const char *
  *
  * Python: provider not in {"", "auto"} and model.lower() not in {"", "auto"} and non_reasoning,
  * where non_reasoning means parse_reasoning_effort() answered {"enabled": False} -- only an
- * EXPLICIT disablement certifies a non-reasoning route (hermes_constants.parse_reasoning_effort:
+ * EXPLICIT disablement certifies a non-reasoning route (slermes_constants.parse_reasoning_effort:
  * "none" / "false" / "disabled" / YAML false, or a dict with enabled:false). A missing or
- * unparseable value is not a claim. The canonical effort parser lives in hermes_constants; this is
+ * unparseable value is not a claim. The canonical effort parser lives in slermes_constants; this is
  * the subset that decides the flag, kept here so the predicate has one owner.
  */
 int compression_config_claims_fast_lane(const char *config_json) {
@@ -237,7 +237,7 @@ int managed_local_netloc(const char *netloc) {
     time_t now = time(NULL);
     if (cached >= 0 && now - cached_at < 5) return cached;   /* _MANAGED_LOCAL_STATE_TTL_S */
 
-    const char *home = getenv("HERMES_HOME");
+    const char *home = getenv("SLERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
     cached = 0;
     if (home && *home) {

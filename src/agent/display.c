@@ -7,7 +7,7 @@
 #include <ctype.h>
 #include <stdbool.h>
 #include <time.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 /* Port of Python: _delegate_task_goal_parts */

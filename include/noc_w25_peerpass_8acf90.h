@@ -1,6 +1,6 @@
 /*
  * noc_w25_peerpass_8acf90.h - C surface for upstream
- * hermes_cli/dashboard_auth/peer_pass.py (gate w25_peerpass_8acf90).
+ * slermes_cli/dashboard_auth/peer_pass.py (gate w25_peerpass_8acf90).
  *
  * Bearer check for ``/api/peer/...``: only a pass minted for this agent opens
  * it.  The provider registry, the threadpool hop into ``verify_peer_pass``, the
@@ -12,7 +12,7 @@
 #define NOC_W25_PEERPASS_8ACF90_H
 
 #include <stddef.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifdef __cplusplus
 extern "C" {

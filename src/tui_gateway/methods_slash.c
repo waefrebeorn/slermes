@@ -1,10 +1,10 @@
 /*
- * methods_slash.c — C port of upstream Hermes tui_gateway/methods_slash.py.
+ * methods_slash.c — C port of upstream Slermes tui_gateway/methods_slash.py.
  *
  * PoP: w13_methodssla_fe7885_format_live_model_output @ tui_gateway/methods_slash.py:_format_live_model_output
  */
 #include "noc_w13_methodssla_fe7885.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdio.h>
 #include <string.h>
 
