@@ -429,7 +429,12 @@ static json_t *ai_set_union(const json_t *a, const json_t *b) {
             bool dup = false;
             for (size_t k = 0; k < n; k++) if (ai_str_eq(tmp[k], s)) { dup = true; break; }
             if (dup) continue;
-            if (n == cap) { cap = cap ? cap * 2 : 8; tmp = (const char **)realloc(tmp, cap * sizeof(char *)); }
+            if (n == cap) {
+                cap = cap ? cap * 2 : 8;
+                const char **rtmp = realloc(tmp, cap * sizeof(char *));
+                if (!rtmp) { free(tmp); tmp = NULL; n = 0; cap = 0; }
+                else tmp = rtmp;
+            }
             if (tmp) tmp[n++] = s;
         }
     }
@@ -646,6 +651,7 @@ static bool ai_urlparse(ai_ctx *ctx, const char *url_in, ai_url *out) {
     for (const char *p = b; *p; p++)
         if (*p != '\t' && *p != '\r' && *p != '\n') ai_sb_putc(&sb, *p);
     char *url = sb.p ? sb.p : strdup("");
+    if(!url) return false;
     char *scheme = NULL, *netloc = NULL, *query = NULL, *fragment = NULL;
     /* scheme detection */
     const char *colon = strchr(url, ':');
@@ -657,13 +663,13 @@ static bool ai_urlparse(ai_ctx *ctx, const char *url_in, ai_url *out) {
             scheme = ai_strndup(url, i);
             for (char *p = scheme; *p; p++) *p = (char)tolower((unsigned char)*p);
             char *rest = strdup(colon + 1);
-            free(url); url = rest;
+            free(url); url = rest ? rest : strdup("");
         }
     }
-    if (url[0] == '/' && url[1] == '/') {
+    if (url && url[0] == '/' && url[1] == '/') {
         char *rest = NULL;
         ai_splitnetloc(url, 2, &netloc, &rest);
-        free(url); url = rest;
+        free(url); url = rest ? rest : strdup("");
         bool lb = strchr(netloc, '[') != NULL, rb = strchr(netloc, ']') != NULL;
         if (lb != rb) {
             ai_raise(ctx, "ValueError", "Invalid IPv6 URL");
@@ -677,6 +683,7 @@ static bool ai_urlparse(ai_ctx *ctx, const char *url_in, ai_url *out) {
             return false;
         }
     }
+    if(!url){ free(scheme); free(netloc); return false; }
     char *hash = strchr(url, '#');
     if (hash) { *hash = '\0'; fragment = strdup(hash + 1); }
     char *qmark = strchr(url, '?');

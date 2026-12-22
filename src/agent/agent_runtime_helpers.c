@@ -449,6 +449,7 @@ static char *ar49_render_route(const json_t *fx, const json_t *source, const jso
     char *a_dump = api ? json_dumps_default(api) : strdup("null");
     size_t cap = 16384, len = 0;
     char *out = malloc(cap);
+    if(!out){ free(s_dump); free(a_dump); return strdup(""); }
     out[0] = '\0';
     const char *parts[3];
     char rbuf[4096];
@@ -481,7 +482,12 @@ static char *ar49_render_route(const json_t *fx, const json_t *source, const jso
     parts[2] = rbuf;
     for (int i = 0; i < 3; i++) {
         size_t pl = strlen(parts[i]);
-        if (len + pl + 2 > cap) { cap = (len + pl + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+        if (len + pl + 2 > cap) {
+            cap = (len + pl + 2) * 2 + 64;
+            char *rtmp = (char *)realloc(out, cap);
+            if (!rtmp) { free(out); free(s_dump); free(a_dump); return strdup(""); }
+            out = rtmp;
+        }
         if (len) out[len++] = '|';
         memcpy(out + len, parts[i], pl);
         len += pl;

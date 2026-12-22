@@ -1137,6 +1137,7 @@ static int count_jobs(const char *json) {
 /* Renamed: libjson/json.h declares json_get_str with a different signature; a static of the same
  * name is a conflicting-types error once both are in one link. */
 static char *web_json_get_str(const char *json, const char *key, const char *endp) {
+    if(!json) return NULL;
     char search[256];
     snprintf(search, sizeof(search), "\"%s\"", key);
     const char *p = json;
@@ -1158,6 +1159,7 @@ static char *web_json_get_str(const char *json, const char *key, const char *end
         const char *e = strchr(v, '"');
         if (!e) return NULL;
         char *result = malloc(e - v + 1);
+        if(!result) return NULL;
         memcpy(result, v, e - v);
         result[e - v] = '\0';
         return result;
@@ -1231,6 +1233,7 @@ static void h_cron_selected(void) {
         /* Copy object */
         int obj_len = (int)(obj_end - obj_start);
         char *obj = malloc(obj_len + 1);
+        if(!obj){ p = obj_end; continue; }
         memcpy(obj, obj_start, obj_len);
         obj[obj_len] = '\0';
 
@@ -1349,6 +1352,7 @@ static void h_cron_export_schedule(void) {
         }
         int obj_len = (int)(obj_end - obj_start);
         char *obj = malloc(obj_len + 1);
+        if(!obj){ p = obj_end; continue; }
         memcpy(obj, obj_start, obj_len);
         obj[obj_len] = '\0';
 
