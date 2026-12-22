@@ -11,4 +11,4 @@ jobs:
   git-outta-here-claude:
     runs-on: ubuntu-latest
     steps:
-      - uses: sfumato-ai/git-outta-here-claude@v1
+      - uses: sfumato-ai/git-outta-here-claude@16d12057b6d21115e7ebb1dddb5dd3335ff50e51 # v1
