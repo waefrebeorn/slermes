@@ -222,6 +222,17 @@ def classify(gdir: Path, port: set[str], shim_names: set[str]) -> tuple[str, str
             pass
         return "PORT", base
     if base and re.search(r"\b%s\s*\(" % re.escape(base), txt):
+        # Respect the gate's own classification when it is a clear non-MISSING
+        # class (stub/withdrawn/phantom/duplicate/gap/placeholder/stale). A
+        # withdrawn stub legitimately calls a symbol the built port does not
+        # export; counting that as MISSING inflated the ratchet with stub noise.
+        # Only a gate with no such classification is a real missing port.
+        gj_cls = (g.get("classification") or "").strip().upper()
+        note = (g.get("relabel_note") or "")
+        if gj_cls in ("STUB_GATE", "DUPLICATE", "GAP", "REAL_GAP", "PLACEHOLDER", "STALE"):
+            return gj_cls, base
+        if re.search(r"withdrawn|phantom|tautological", note, re.I):
+            return "STUB_GATE", base
         return "MISSING", base  # calls a symbol the built port does not export
     return "UNKNOWN", base
 

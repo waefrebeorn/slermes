@@ -78,7 +78,10 @@ def shallow_gates() -> set[str]:
 
 
 def measure() -> dict:
-    if not PROV.exists():
+    # Regenerate the provenance when the audit script is newer than the cached
+    # rows, so the ratchet never reads a stale classification (it once hid the
+    # MISSING fix behind a cached JSON).
+    if not PROV.exists() or AUDIT.stat().st_mtime > PROV.stat().st_mtime:
         run_audit()
     rows = json.loads(PROV.read_text())
     stubs = stub_symbols()
