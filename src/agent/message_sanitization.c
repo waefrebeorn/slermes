@@ -21743,11 +21743,13 @@ char *cc227_keyed_matches_json(const json_t *fx) {
             char *configured_url = NULL;
             if (entry && entry->type == JSON_OBJECT) {
                 configured_url = cc227_norm_url(json_obj_get(entry, "base_url"));
-            } else {
-                configured_url = strdup("");
-            }
-            int url_eq = strcmp(runtime_url, configured_url) == 0;
-            free(configured_url);
+                                if (!configured_url) configured_url = strdup("");
+                            } else {
+                                configured_url = strdup("");
+                            }
+                            if (!configured_url) configured_url = (char *)"";
+                            int url_eq = strcmp(runtime_url, configured_url) == 0;
+                            if (configured_url != (char *)"") free(configured_url);
             if (strcmp(provider_norm, "custom") == 0) {
                 free(result);
                 result = strdup(url_eq ? "True" : "False");
@@ -22533,7 +22535,7 @@ char *cc232_kanban_roots_json(const json_t *fx) {
     free(ovr);
     {
         char *kr = strdup(cc232_str_or_empty(json_obj_get(fx, "kanban_root")));
-        if (!kr) kr = strdup("");
+                if (!kr) kr = (char *)"";
         /* strip trailing slashes for join parity with Path */
         size_t kl = strlen(kr);
         while (kl > 1 && (kr[kl - 1] == '/' || kr[kl - 1] == '\\')) kr[--kl] = 0;
@@ -23040,7 +23042,7 @@ char *cc235_run_hook_json(const json_t *fx) {
             /* warning: "[%s] %s hook failed: %s" % (name.title(), hook_name, "boom") */
             const char *pv = cc235_str_or_empty(json_obj_get(fx, "platform_value"));
             char *name_dup = strdup(pv);
-            if (!name_dup) name_dup = strdup("");
+                        if (!name_dup) name_dup = (char *)"";
             int prev_alpha = 0;
             for (size_t i = 0; name_dup[i]; i++) {
                 unsigned char c = (unsigned char)name_dup[i];
@@ -24070,7 +24072,7 @@ char *cc241_thread_metadata_json(const json_t *fx) {
     const json_t *thread_v = src ? json_obj_get(src, "thread_id") : NULL;
     const char *plat_raw = src ? cc241_str_or_empty(json_obj_get(src, "platform_value")) : "";
     char *plat_low = strdup(plat_raw ? plat_raw : "");
-    if (!plat_low) plat_low = strdup("");
+        if (!plat_low) plat_low = (char *)"";
     for (size_t i = 0; plat_low[i]; i++) {
         if (plat_low[i] >= 'A' && plat_low[i] <= 'Z') plat_low[i] = (char)(plat_low[i] + 32);
     }
@@ -26177,8 +26179,9 @@ char *cc258_kanban_home_json(const json_t *fx) {
     char *st = cc258_strip_dup(raw);
     if (st[0]) {
         char *out = strdup(st);
-        free(st);
-        for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+                if (!out) { free(st); return strdup(""); }
+                free(st);
+                for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
         return out;
     }
     free(st);
@@ -26424,9 +26427,10 @@ static char *cc259_board_path(const json_t *fx, const char *env_key_kind) {
     while (hl > 0 && home_buf[hl - 1] == '\\') home_buf[--hl] = 0;
     if (pin[0] && (!present || pinned)) {
         char *out = strdup(pin);
-        free(pin);
-        free(slug);
-        for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+                if (!out) { free(pin); free(slug); return strdup(""); }
+                free(pin);
+                free(slug);
+                for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
         return out;
     }
     free(pin);
