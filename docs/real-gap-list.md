@@ -1,6 +1,6 @@
 # Slermes REAL_GAP List — Function Level (live scanner)
 
-> Generated 2026-12-14T14:22:55Z from `live_parity_scan.json`. **28,773 REAL_GAP across 2625 modules** (of 50,359 total functions).
+> Generated 2026-12-22T05:36:40Z from `live_parity_scan.json`. **31,949 REAL_GAP across 2806 modules** (of 55,438 total functions).
 
 > This is the forward work plan. Never hand-edit — regenerate via the scanner.
 
@@ -194,7 +194,7 @@
 - _is_compression_end (function)
 - build_session_provenance (function)
 
-### acp_adapter/server.py (44 gaps)
+### acp_adapter/server.py (45 gaps)
 
 - _flatten_history_text (function)
 - _history_summary_meta (function)
@@ -233,6 +233,7 @@
 - HermesACPAgent._rewrite_prompt_for_interrupt (method)
 - HermesACPAgent._claim_turn_or_queue (method)
 - HermesACPAgent._run_agent_turn (method)
+- async HermesACPAgent._run_prompt (method)
 - HermesACPAgent._flush_turn_tool_calls (method)
 - HermesACPAgent._wire_turn_callbacks (method)
 - async HermesACPAgent._finish_turn (method)
@@ -288,9 +289,10 @@
 
 - _is_finite_num (function)
 
-### agent/acp_client.py (14 gaps)
+### agent/acp_client.py (15 gaps)
 
 - _acp_supported (function)
+- _send_line (function)
 - _never_disabled (function)
 - _fs_read_text_file (function)
 - _fs_write_text_file (function)
@@ -392,12 +394,15 @@
 
 - hidden_interrupt_placeholder_row (function)
 
-### agent/anthropic_adapter.py (11 gaps)
+### agent/anthropic_adapter.py (14 gaps)
 
 - _require_sdk (function)
 - _claude_code_candidates (function)
 - find_claude_code_cli (function)
 - _claude_code_identity_version (function)
+- _request_origin (function)
+- _redirect_refused_type (function)
+- _refuse_cross_origin_redirects (function)
 - _new_sdk_client (function)
 - _pin_bedrock_auth (function)
 - _oauth_wire_namer (function)
@@ -761,9 +766,10 @@
 - claude_output_ceiling (function)
 - bedrock_table_context_length (function)
 
-### agent/billing_links.py (1 gaps)
+### agent/billing_links.py (2 gaps)
 
 - _nous_billing_url (function)
+- format_provider_billing_guidance (function)
 
 ### agent/billing_usage.py (6 gaps)
 
@@ -1337,7 +1343,7 @@
 - _skill_row (function)
 - _table (function)
 
-### agent/context_compressor.py (19 gaps)
+### agent/context_compressor.py (20 gaps)
 
 - _is_checkpoint_item (function)
 - _is_demotable_text (function)
@@ -1352,6 +1358,7 @@
 - ContextCompressor._tail_row_pricer (method)
 - ContextCompressor._fallback_anchors (method)
 - ContextCompressor._call_summary_llm (method)
+- ContextCompressor._record_terminal_summary_failure (method)
 - ContextCompressor._reappend_inflight_user_task (method)
 - ContextCompressor._scan_window_handoffs (method)
 - ContextCompressor.lift_structural_backoff_if_grown (method)
@@ -1414,10 +1421,13 @@
 
 - typed_summary_messages (function)
 
-### agent/context_default_record.py (2 gaps)
+### agent/context_default_record.py (5 gaps)
 
 - mark_context_defaulted (function)
+- mark_context_unconfirmed (function)
+- confirm_context_length (function)
 - last_defaulted_context_length (function)
+- was_context_confirmed (function)
 
 ### agent/context_engine.py (9 gaps)
 
@@ -1450,6 +1460,14 @@
 - advertised_context_length (function)
 - warn_once_on_pin_disagreement (function)
 - configured_context_length_for_runtime (function)
+
+### agent/context_references.py (5 gaps)
+
+- inert_references (function)
+- _starts_touching (function)
+- _other_profile_homes (function)
+- _ensure_own_profile_path (function)
+- _ensure_git_repo_outside_other_profiles (function)
 
 ### agent/conversation_compression.py (10 gaps)
 
@@ -1521,8 +1539,17 @@
 - compress_now (function)
 - render_compress_result (function)
 
-### agent/conversation_compression_reply_anchor.py (8 gaps)
+### agent/conversation_compression_reply_anchor.py (17 gaps)
 
+- _durable_row_id (function)
+- _row_ids (function)
+- _latest_reply_region (function)
+- _reply_turn_start_candidates (function)
+- _row_matches_original (function)
+- _is_valid_reply_slice (function)
+- _slot_allows_slice (function)
+- _log_skip_reason (function)
+- _insert_missing_reply_slice (function)
 - _ensure_compressed_keeps_last_assistant_reply (function)
 - _is_todo_snapshot_row (function)
 - _continuation_marker_outcome (function)
@@ -1689,10 +1716,11 @@
 - is_terminal_plugin_refresh_error (function)
 - recover_failed_plugin_refresh (function)
 
-### agent/credential_pool_selection.py (25 gaps)
+### agent/credential_pool_selection.py (28 gaps)
 
 - _unavailable_probe_atomic_write (function)
 - _serving (function)
+- _endpoint_scope (function)
 - borrowed_pool_root (function)
 - CredentialPoolSelectionMixin._store_synced (method)
 - CredentialPoolSelectionMixin._refresh_locked (method)
@@ -1706,6 +1734,8 @@
 - CredentialPoolSelectionMixin._refresh_cooling_codex_grant (method)
 - CredentialPoolSelectionMixin._adopt_store_rows (method)
 - CredentialPoolSelectionMixin._adopt_written_rows (method)
+- CredentialPoolSelectionMixin._still_available (method)
+- CredentialPoolSelectionMixin._persist_loaded (method)
 - CredentialPoolSelectionMixin._select_unlocked (method)
 - CredentialPoolSelectionMixin._rotate_to (method)
 - CredentialPoolSelectionMixin._record_pick (method)
@@ -1823,7 +1853,7 @@
 - _cron_summary (function)
 - rollback (function)
 
-### agent/custom_entry_pool.py (15 gaps)
+### agent/custom_entry_pool.py (27 gaps)
 
 - row_owned_by_entry (function)
 - entry_scoped_pool (function)
@@ -1831,12 +1861,24 @@
 - _row_serves (function)
 - bind_unrecorded_rows (function)
 - custom_entry_for_endpoint (function)
+- bare_custom_owner (function)
+- bare_custom_key_owner (function)
+- bare_custom_withheld (function)
+- _model_block_credential (function)
+- _literal_key (function)
+- _key_env_name (function)
+- _entry_holds_credential (function)
+- bare_custom_owns_keyed_pool (function)
+- pool_matches_runtime (function)
+- snapshot_pool_matches (function)
 - named_custom_entry (function)
 - custom_entry_for_identity (function)
 - pool_for_aux_provider (function)
 - _custom_identity (function)
 - is_custom_runtime (function)
 - custom_runtime_name (function)
+- custom_header_name (function)
+- runtime_header_name (function)
 - runtime_entry_owner (function)
 - load_runtime_pool (function)
 - load_route_pool (function)
@@ -1890,9 +1932,11 @@
 - _available (function)
 - backend_status (function)
 
-### agent/display.py (3 gaps)
+### agent/display.py (5 gaps)
 
 - _clip (function)
+- edit_runs_on_local_backend (function)
+- _cached_env_is_local (function)
 - _CuteRow.__new__ (method)
 - _CuteRow.__reduce__ (method)
 
@@ -1951,9 +1995,10 @@
 - _candidate_sentinel_paths (function)
 - pause_command (function)
 
-### agent/fallback_cooldown.py (1 gaps)
+### agent/fallback_cooldown.py (2 gaps)
 
 - _fallback_chain_exhausted (function)
+- primary_still_benched (function)
 
 ### agent/fallback_notice.py (6 gaps)
 
@@ -2020,6 +2065,10 @@
 - normalize_gemini_base_url (function)
 - is_gemini_openai_compat_base_url (function)
 - gemini_accepts_parameters_json_schema (function)
+
+### agent/header_merge.py (1 gaps)
+
+- merge_headers_ci (function)
 
 ### agent/history_commentary.py (7 gaps)
 
@@ -2146,8 +2195,10 @@
 
 - _accepts_message (function)
 
-### agent/interrupt_control.py (18 gaps)
+### agent/interrupt_control.py (24 gaps)
 
+- is_user_stop (function)
+- settle_turn_end_steer (function)
 - _fence_cancel_before_commit (function)
 - _ic_lock (function)
 - _ic_slot (function)
@@ -2158,8 +2209,12 @@
 - _ic_codex_method (function)
 - _ic_abort_active_request (function)
 - _ic_signal_tool_workers (function)
+- _reset_interrupt_flags (function)
+- _clear_interrupt_signals (function)
+- _drop_pending_steers (function)
 - InterruptControlMixin.interrupt (method)
 - InterruptControlMixin.hard_interrupt (method)
+- InterruptControlMixin._settle_turn_end_steer (method)
 - InterruptControlMixin.redirect (method)
 - InterruptControlMixin._has_pending_redirect (method)
 - InterruptControlMixin._drain_pending_redirect (method)
@@ -2174,10 +2229,11 @@
 - bind_interrupt_scope (function)
 - track_in_interrupt_scope (function)
 
-### agent/iteration_budget.py (2 gaps)
+### agent/iteration_budget.py (3 gaps)
 
 - normalize_budget_warning_ratio (function)
 - IterationBudget.used (method)
+- allows_another_model_call (function)
 
 ### agent/lazy_forward.py (1 gaps)
 
@@ -2432,10 +2488,9 @@
 - serves_caller (function)
 - in_owner_home (function)
 
-### agent/memory_context.py (5 gaps)
+### agent/memory_context.py (4 gaps)
 
 - fence_recalled_context (function)
-- StreamingContextScrubber.feed (method)
 - StreamingContextScrubber.flush (method)
 - StreamingContextScrubber._ends_at_block_boundary (method)
 - build_memory_context_block (function)
@@ -2551,10 +2606,9 @@
 - _auxiliary_picks_pool_key (function)
 - _call_runtime (function)
 
-### agent/model_metadata.py (14 gaps)
+### agent/model_metadata.py (13 gaps)
 
 - _extract_pricing (function)
-- _apply_llamacpp_props (function)
 - parse_context_limit_from_error (function)
 - parse_available_output_tokens_from_error (function)
 - _allowlisted_900k_base (function)
@@ -2593,10 +2647,12 @@
 - resolve_verify (function)
 - stream (function)
 
-### agent/model_metadata_llamacpp.py (2 gaps)
+### agent/model_metadata_llamacpp.py (4 gaps)
 
 - _json_object (function)
 - llamacpp_context (function)
+- launch_ctx_from_args (function)
+- _apply_llamacpp_props (function)
 
 ### agent/model_metadata_memo_bounds.py (1 gaps)
 
@@ -2761,6 +2817,10 @@
 - reminder (function)
 - turn_note (function)
 - finish_reminder (function)
+
+### agent/oneshot.py (1 gaps)
+
+- _commit_message_template (function)
 
 ### agent/oneshot_footprint.py (2 gaps)
 
@@ -2959,13 +3019,16 @@
 - prepared_for (function)
 - remember_prepared (function)
 
-### agent/primary_auth_fallback.py (8 gaps)
+### agent/primary_auth_fallback.py (11 gaps)
 
 - primary_auth_failure_from_exc (function)
 - attach_primary_auth_failure (function)
 - route_snapshot (function)
 - set_pending_primary_auth_failure (function)
 - take_pending_primary_auth_failure (function)
+- set_pending_fallback (function)
+- take_pending_fallback (function)
+- fallback_for_route (function)
 - _discontinued_login_lead (function)
 - primary_auth_lead (function)
 - lead_failed_turn_with_primary_auth (function)
@@ -3878,7 +3941,7 @@
 - _is_plain_json_data (function)
 - bypass_chat_sdk_request_transform (function)
 
-### agent/secret_scope.py (22 gaps)
+### agent/secret_scope.py (17 gaps)
 
 - set_multiplex_context (function)
 - reset_multiplex_context (function)
@@ -3894,13 +3957,8 @@
 - _environ_or (function)
 - secret_source_label (function)
 - get_secret_str (function)
-- env_file_generation (function)
-- invalidate_env_file_cache (function)
-- _decode_env_bytes (function)
-- _parse_env_text (function)
 - _owns (function)
 - _expand_dotenv_templates (function)
-- _is_process_home (function)
 - refresh_installed_secret_scope (function)
 
 ### agent/secret_sources/_cache.py (6 gaps)
@@ -3941,9 +3999,11 @@
 - _missing_binary_error (function)
 - skip_reason (function)
 
-### agent/secret_sources/registry.py (7 gaps)
+### agent/secret_sources/registry.py (9 gaps)
 
 - _validate_source (function)
+- _bootstrap_decl (function)
+- bootstrap_token_names (function)
 - _section (function)
 - enabled_source_names (function)
 - _Applier.apply_source (method)
@@ -3955,6 +4015,10 @@
 
 - served_model_from_headers (function)
 - install_served_model_capture (function)
+
+### agent/session_activity.py (1 gaps)
+
+- compaction_persists_session_activity (function)
 
 ### agent/session_client_env.py (7 gaps)
 
@@ -4060,7 +4124,7 @@
 - _log_audit (function)
 - ask_text_only (function)
 
-### agent/skill_commands.py (24 gaps)
+### agent/skill_commands.py (28 gaps)
 
 - _skills_off (function)
 - skills_loaded_by_scaffold (function)
@@ -4072,11 +4136,15 @@
 - _scaffold_header (function)
 - skill_command_collision_note (function)
 - _scan_skill_md (function)
+- _register_skill_command (function)
+- _profile_signature_from (function)
 - _publish_scope (function)
 - _recent_watched_scopes (function)
 - published_scope_baseline_differs (function)
 - published_scopes_signature (function)
 - _skill_dirs_signature (function)
+- skill_commands_reload_generation (function)
+- published_skill_signature (function)
 - invalidate_plugin_skill_commands (function)
 - get_plugin_skill_commands (function)
 - _scan_plugin_skill_commands (function)
@@ -4092,12 +4160,13 @@
 - load_skills_config (function)
 - _is_community_hub_skill (function)
 
-### agent/skill_utils.py (22 gaps)
+### agent/skill_utils.py (25 gaps)
 
 - _detect_kanban (function)
 - _detect_docker (function)
 - skill_matches_apps (function)
 - _config_cache_key (function)
+- _load_skill_config (function)
 - _skills_cfg (function)
 - _skills_cfg_get (function)
 - _expand_path (function)
@@ -4116,6 +4185,8 @@
 - _expand_skill_config_path (function)
 - get_skill_desc_limit (function)
 - clip_skill_description (function)
+- _is_ancestor_or_same (function)
+- _is_dir_redirect (function)
 
 ### agent/skills_index_delta.py (2 gaps)
 
@@ -5117,7 +5188,7 @@
 - turn_author_env (function)
 - a2a_key (function)
 
-### agent/turn_context.py (37 gaps)
+### agent/turn_context.py (38 gaps)
 
 - _str_attr (function)
 - _preflight_request_tokens (function)
@@ -5155,6 +5226,7 @@
 - _append_multimodal_context (function)
 - _persist_turn_start (function)
 - _sanitize_model_for (function)
+- _backfill_committed_api_content (function)
 - build_api_messages (function)
 
 ### agent/turn_context_compaction.py (14 gaps)
@@ -5256,7 +5328,7 @@
 - _handoff_echo_action (function)
 - finish_text_response (function)
 
-### agent/turn_finalizer.py (22 gaps)
+### agent/turn_finalizer.py (23 gaps)
 
 - _assistant_row_missing_visible_text (function)
 - _record_kanban_budget_exhausted (function)
@@ -5280,6 +5352,15 @@
 - fence_result_reply (function)
 - public_pre_transform (function)
 - _mirror_turn_to_memory (function)
+- _settle_leftover_steer (function)
+
+### agent/turn_finite_completions.py (5 gaps)
+
+- _wait_seconds (function)
+- _owned_completion_texts (function)
+- _hold_owned_processes (function)
+- _can_continue_turn (function)
+- finite_completion_note (function)
 
 ### agent/turn_iteration_prep.py (8 gaps)
 
@@ -5287,7 +5368,7 @@
 - _maybe_inject_iteration_budget_warning (function)
 - _neutralise_replay_echo_ghosts (function)
 - prepare_iteration (function)
-- _inject_steer_after_newest_tool_result (function)
+- _deliver_pending_steer_at_tool_tail (function)
 - announce_api_call (function)
 - begin_iteration (function)
 - apply_retry_restarts (function)
@@ -5311,8 +5392,9 @@
 
 - handle_outer_loop_error (function)
 
-### agent/turn_overflow.py (11 gaps)
+### agent/turn_overflow.py (12 gaps)
 
+- _summary_server_failure_aborted (function)
 - _Recovery.done (method)
 - _Recovery.fail_turn (method)
 - _Recovery.count_attempt (method)
@@ -5341,7 +5423,7 @@
 - turn_start_cold_prune (function)
 - offload_cold_history (function)
 
-### agent/turn_recovery.py (46 gaps)
+### agent/turn_recovery.py (48 gaps)
 
 - _runtime_uses_ascii_encoding (function)
 - _vlines (function)
@@ -5360,6 +5442,8 @@
 - _reject_all_turns (function)
 - _usage_window_reset_context (function)
 - _recover_rejected_effort (function)
+- _drop_rejected_effort (function)
+- _recover_reasoning_rejection (function)
 - recover_after_classification (function)
 - _failed_turn_result (function)
 - settle_delivered_partial (function)
@@ -5493,13 +5577,14 @@
 - _with_declared_write_tier (function)
 - record_response_usage (function)
 
-### agent/usage_anchor.py (9 gaps)
+### agent/usage_anchor.py (10 gaps)
 
 - message_fingerprint (function)
 - _priced_prefix_fingerprint (function)
 - _anchor_matches (function)
 - anchored_reading (function)
 - _serialize (function)
+- _known_window (function)
 - persist_usage_anchor (function)
 - set_usage_anchor (function)
 - restore_usage_anchor (function)
@@ -5743,8 +5828,11 @@
 - VisionMessagePrepMixin._anthropic_preserve_dots (method)
 - VisionMessagePrepMixin._is_qwen_portal (method)
 
-### agent/voice_turn_route.py (9 gaps)
+### agent/voice_turn_route.py (12 gaps)
 
+- review_reasoning_scope (function)
+- review_reasoning (function)
+- _runtime_key (function)
 - _route_target (function)
 - _fits (function)
 - _lowest_effort (function)
@@ -5782,6 +5870,120 @@
 ### apps/desktop/scripts/prepare_dmgbuild.py (1 gaps)
 
 - prepare_dmgbuild (function)
+
+### apps/docs/og/design/build.py (2 gaps)
+
+- inline_font (function)
+- uri (function)
+
+### apps/docs/scripts/check_doc_links.py (7 gaps)
+
+- is_generated (function)
+- frontmatter_slug (function)
+- route_for (function)
+- route_map (function)
+- relative_link (function)
+- iter_links (function)
+- process_tree (function)
+
+### apps/docs/scripts/extract-plugins.py (18 gaps)
+
+- _log (function)
+- _is_allowed_image_url (function)
+- _is_https_url (function)
+- _cosmetic (function)
+- maintainer_slug (function)
+- readme_url (function)
+- _screenshots (function)
+- _str_list (function)
+- _normalize_capabilities (function)
+- load_stars (function)
+- _repo_stars (function)
+- load_git_dates (function)
+- load_catalog_entries (function)
+- _stars_fetched_at (function)
+- load_removed (function)
+- count_removed (function)
+- load_raw_entries (function)
+- load_featured (function)
+
+### apps/docs/scripts/extract-skills.py (10 gaps)
+
+- _extract_overview (function)
+- _docs_page_path (function)
+- _install_command (function)
+- _source_url (function)
+- extract_local_skills (function)
+- _label_for_github_identifier (function)
+- extract_unified_index_skills (function)
+- extract_legacy_cache_skills (function)
+- _guess_category (function)
+- _consolidate_small_categories (function)
+
+### apps/docs/scripts/fetch-plugin-stars.py (8 gaps)
+
+- _log (function)
+- github_slug (function)
+- catalog_slugs (function)
+- _http_json (function)
+- load_previous (function)
+- _graphql (function)
+- stars_query (function)
+- probe_stars (function)
+
+### apps/docs/scripts/generate-llms-txt.py (20 gaps)
+
+- strip_anchor_suffix (function)
+- _unquote (function)
+- read_frontmatter (function)
+- slug_for (function)
+- doc_path (function)
+- iter_docs (function)
+- section_for (function)
+- resolve_meta (function)
+- resolve_desc (function)
+- _entry (function)
+- emit_llms_index (function)
+- _code_spans (function)
+- _line_kinds (function)
+- _callout_label (function)
+- _convert_callouts (function)
+- _published_url (function)
+- _opens_link (function)
+- _rewrite_document_links (function)
+- _strip_authoring_syntax (function)
+- emit_llms_full (function)
+
+### apps/docs/scripts/generate-skill-docs.py (17 gaps)
+
+- _wrap_ascii_art_code_blocks (function)
+- mdx_escape_body (function)
+- rewrite_relative_links (function)
+- parse_skill_md (function)
+- sanitize_yaml_string (function)
+- derive_skill_meta (function)
+- page_id (function)
+- page_output_path (function)
+- sidebar_doc_id (function)
+- render_skill_page (function)
+- discover_skills (function)
+- build_catalog_md_bundled (function)
+- build_catalog_md_optional (function)
+- build_sidebar_items (function)
+- _render_sidebar_item (function)
+- write_sidebar (function)
+- prune_stale_pages (function)
+
+### apps/docs/scripts/normalize_content_syntax.py (8 gaps)
+
+- _remap_moved_paths (function)
+- _convert_admonition_line (function)
+- _convert_anchor_line (function)
+- _convert_comments (function)
+- iter_fence_aware_lines (function)
+- iter_markdown_link_targets (function)
+- normalize_fumadocs_syntax (function)
+- risky_admonition_titles (function)
 
 ### cli.py (13 gaps)
 
@@ -6045,8 +6247,9 @@
 - plan_hold (function)
 - hold_notice (function)
 
-### cron/scheduler.py (22 gaps)
+### cron/scheduler.py (23 gaps)
 
+- _note_restart_safe_waiter (function)
 - drain_delivery_queue (function)
 - _run_cron_cleanup_with_timeout (function)
 - _run_no_agent_job (function)
@@ -6076,8 +6279,11 @@
 - adopt_with_retry (function)
 - raise_if_never_adopted (function)
 
-### cron/scheduler_authority.py (7 gaps)
+### cron/scheduler_authority.py (10 gaps)
 
+- job_executes_in_gateway (function)
+- external_worker_is_restart_safe (function)
+- external_worker_work_label (function)
 - journal_path (function)
 - _pause_identity (function)
 - pause_for_unknown (function)
@@ -6141,7 +6347,7 @@
 - defer_teardown_to_running_worker (function)
 - reap_terminal_worker_in_background (function)
 
-### cron/scheduler_failure_copy.py (9 gaps)
+### cron/scheduler_failure_copy.py (13 gaps)
 
 - cron_output_dir_display (function)
 - classify_cron_failure_reason (function)
@@ -6151,6 +6357,10 @@
 - delivery_failed_notice (function)
 - script_timeout_notice (function)
 - inactivity_notice (function)
+- script_failed_notice (function)
+- _vetted_detail (function)
+- script_failure_summary (function)
+- source_failure_notice (function)
 - blocked_config_notice (function)
 
 ### cron/scheduler_gateway_gate.py (2 gaps)
@@ -6171,7 +6381,7 @@
 - live_gateway_ticking (function)
 - _claim_owner_is_dead (function)
 
-### cron/scheduler_preflight.py (16 gaps)
+### cron/scheduler_preflight.py (22 gaps)
 
 - _is_transient_provider_resolve_error (function)
 - cron_default_provider (function)
@@ -6181,10 +6391,16 @@
 - _resolved_profile_dir (function)
 - _primary_route_tables_for_current_home (function)
 - _primary_routes (function)
+- _platform_key (function)
+- _snapshot (function)
+- SharedRouteAdapters._live_own (method)
+- SharedRouteAdapters._live_owned (method)
 - SharedRouteAdapters.__bool__ (method)
 - SharedRouteAdapters.serves (method)
 - SharedRouteAdapters._dispatch_winner (method)
 - shared_route_adapters_for_current_home (function)
+- _resolve_own_adapters (function)
+- cron_delivery_adapters (function)
 - has_credential_platform (function)
 - shared_route_serves (function)
 - _empty_requested_mcp_toolsets (function)
@@ -6369,7 +6585,7 @@
 - picker_refusal (function)
 - update_prompt_refusal (function)
 
-### gateway/authz_mixin.py (44 gaps)
+### gateway/authz_mixin.py (45 gaps)
 
 - _space_has_thread_of_another_profile (function)
 - _env_truthy (function)
@@ -6406,6 +6622,7 @@
 - GatewayAuthorizationMixin._own_policy_authorizes_scope (method)
 - GatewayAuthorizationMixin._adapter_extra_allowlist_authorizes (method)
 - GatewayAuthorizationMixin._adapter_resolved_allowlist_ids (method)
+- GatewayAuthorizationMixin._adapter_allowlist_aliases (method)
 - GatewayAuthorizationMixin._chat_scoped_grant (method)
 - GatewayAuthorizationMixin._legacy_telegram_chat_grant (method)
 - GatewayAuthorizationMixin._bot_loop_guard_instance (method)
@@ -6435,9 +6652,11 @@
 
 - automatic_notices_allowed (function)
 
-### gateway/bridged_env.py (2 gaps)
+### gateway/bridged_env.py (4 gaps)
 
 - bridged_env_digest (function)
+- bridged_text (function)
+- check_bridged_env (function)
 - follow_bridged_env (function)
 
 ### gateway/cgroup_cleanup.py (3 gaps)
@@ -6524,7 +6743,7 @@
 - builtin_platform_status (function)
 - _only_keys (function)
 
-### gateway/config_loader.py (27 gaps)
+### gateway/config_loader.py (30 gaps)
 
 - load_legacy_gateway_json (function)
 - bridged_allow_all_users (function)
@@ -6547,11 +6766,14 @@
 - bridge_platform_shared_keys (function)
 - apply_plugin_yaml_hooks (function)
 - bridge_core_env_settings (function)
+- seed_core_bridge_extra (function)
 - read_yaml_layers (function)
 - with_yaml_fallback (function)
+- read_systemd_watchdog_setting (function)
 - load_yaml_layer (function)
 - _load_yaml_layer (function)
 - _yaml_platform_blocks (function)
+- _merge_yaml_platform_blocks (function)
 - load_gateway_config_file (function)
 
 ### gateway/control_dispatch.py (1 gaps)
@@ -6568,11 +6790,12 @@
 - resolve_profile (function)
 - resolve_profile_handler (function)
 
-### gateway/control_socket.py (24 gaps)
+### gateway/control_socket.py (25 gaps)
 
 - _fits_sun_path (function)
 - _private_runtime_dir (function)
 - _private_directory (function)
+- _nothing_listens_at (function)
 - _squat_proof_fallback (function)
 - _publish_pointer (function)
 - _structured_login_subject (function)
@@ -6769,13 +6992,6 @@
 - HostedRoomAttachmentStore.read_range (method)
 - HostedRoomAttachmentStore.read_viewer (method)
 
-### gateway/hosted_room_authority_history.py (4 gaps)
-
-- _gateway (function)
-- validate_history (function)
-- origin_gateway_id (function)
-- read_history_locked (function)
-
 ### gateway/hosted_room_context.py (5 gaps)
 
 - _local_authority (function)
@@ -6911,77 +7127,18 @@
 
 - validate_task_input (function)
 
-### gateway/hosted_room_work_lineage.py (2 gaps)
-
-- validate_provenance (function)
-- task_origins (function)
-
-### gateway/hosted_room_work_records.py (22 gaps)
-
-- encode (function)
-- digest (function)
-- _fields (function)
-- _integer (function)
-- _id (function)
-- _sha (function)
-- _validate_tasks (function)
-- _validate_receipts (function)
-- _validate_stop (function)
-- _validate_availability (function)
-- validate (function)
-- _budget (function)
-- history_anchor (function)
-- _capture_tasks (function)
-- capture_transition_locked (function)
-- capture_locked (function)
-- _validate_roster (function)
-- prepare_delivery_locked (function)
-- delivery_status_locked (function)
-- roster_digest (function)
-- acknowledgement (function)
-- acknowledge_locked (function)
-
-### gateway/hosted_room_work_storage.py (11 gaps)
-
-- _initialize_locked (function)
-- scope_disposition (function)
-- _guards (function)
-- retained_fields (function)
-- row_size_sql (function)
-- usage_sql (function)
-- validate_stored (function)
-- validate_stored_locked (function)
-- scope (function)
-- save_locked (function)
-- _invalid_guards (function)
-
-### gateway/hosted_rooms.py (31 gaps)
+### gateway/hosted_rooms.py (16 gaps)
 
 - _actor_id (function)
 - _require_positive_int (function)
 - _bounded_limit (function)
 - _non_negative (function)
-- _system_actor_json (function)
-- _claim_payload_json (function)
-- _remote_run_schema_current (function)
-- _initialize_schema (function)
-- _store_ready (function)
-- _initialize_store (function)
-- _connect (function)
-- _reload (function)
-- _room_from_row (function)
-- _event_from_row (function)
-- _load_event (function)
-- _event_content (function)
-- _gateway_event_bytes (function)
-- _room_ids (function)
 - prune_disbanded_rooms (function)
 - owe_room_grant_revoke (function)
 - owes_room_grant_revokes (function)
 - hold_room_grant_revoke (function)
 - held_room_grant_revokes (function)
 - reserve_peer_room (function)
-- _read_one (function)
 - peer_room_grant_is_current (function)
 - upsert_remote_run_receipt (function)
 - rename_room (function)
@@ -6989,13 +7146,9 @@
 - claim_authority (function)
 - disband_room (function)
 
-### gateway/hosted_rooms_common.py (5 gaps)
+### gateway/hosted_rooms_common.py (1 gaps)
 
 - clock (function)
-- connect (function)
-- fenced_update (function)
-- table_columns (function)
-- transaction (function)
 
 ### gateway/hosted_rooms_gateway_import.py (6 gaps)
 
@@ -7005,13 +7158,6 @@
 - handed_room_ids (function)
 - import_standalone_rooms (function)
 - import_after_ready (function)
-
-### gateway/hosted_rooms_legacy_import.py (4 gaps)
-
-- source_path (function)
-- _select_expressions (function)
-- _copy_rows (function)
-- import_legacy_rooms (function)
 
 ### gateway/inbound_reply_context.py (4 gaps)
 
@@ -7148,8 +7294,10 @@
 - todo_state (function)
 - prompt_timeout_s (function)
 
-### gateway/media_fetch.py (2 gaps)
+### gateway/media_fetch.py (4 gaps)
 
+- _without_profile_dirs (function)
+- _is_denied (function)
 - _active_remote_env (function)
 - fetch_remote_media (function)
 
@@ -7278,11 +7426,10 @@
 - _legacy_gateway_json_names (function)
 - configured_plugin_entries (function)
 
-### gateway/platform_env.py (15 gaps)
+### gateway/platform_env.py (14 gaps)
 
 - csv_list (function)
 - int_or (function)
-- truthy_token (function)
 - mention_patterns (function)
 - csv_extras (function)
 - env_extras (function)
@@ -7301,8 +7448,9 @@
 - registered_trait (function)
 - PlatformRegistry.loaded_entry_any_scope (method)
 
-### gateway/platforms/_shared.py (38 gaps)
+### gateway/platforms/_shared.py (40 gaps)
 
+- bearer_token (function)
 - secrets_match (function)
 - timestamp_fresh (function)
 - get_scoped_secret (function)
@@ -7341,6 +7489,7 @@
 - env_is_connected (function)
 - config_connected_extra (function)
 - coerce_port (function)
+- loopback_peer_uid (function)
 
 ### gateway/platforms/access_policy_mixin.py (6 gaps)
 
@@ -7662,10 +7811,11 @@
 
 - _open_link_bracket (function)
 
-### gateway/platforms/base_delivery_ledger.py (3 gaps)
+### gateway/platforms/base_delivery_ledger.py (4 gaps)
 
 - async ledger_bracket (function)
 - async ledger_attempted (function)
+- reply_is_private (function)
 - async record_final_obligation (function)
 
 ### gateway/platforms/base_exec_approval.py (16 gaps)
@@ -7715,7 +7865,7 @@
 - async dispatch_active_session_command (function)
 - async _restore_after_refused_command (function)
 
-### gateway/platforms/docker_media_paths.py (8 gaps)
+### gateway/platforms/docker_media_paths.py (11 gaps)
 
 - _scope (function)
 - _cwd_mount_enabled (function)
@@ -7723,10 +7873,13 @@
 - _mounted_workspace_cwd (function)
 - _session_mounted_workspace (function)
 - _shared_cwd_mount_guess (function)
+- _workspace_volume_taken (function)
+- _task_workspace_roots (function)
+- docker_media_mounts (function)
 - async hand_back_unreadable_media (function)
 - _hand_back_files (function)
 
-### gateway/platforms/event.py (19 gaps)
+### gateway/platforms/event.py (21 gaps)
 
 - MessageEvent.set_turn_origin (method)
 - MessageEvent.turn_origin (method)
@@ -7747,6 +7900,8 @@
 - MessageEvent.extend_media (method)
 - MessageEvent._command_text (method)
 - MessageEvent.is_command (method)
+- shared_sender_suffix (function)
+- text_batch_slot (function)
 
 ### gateway/platforms/helpers.py (38 gaps)
 
@@ -7829,9 +7984,11 @@
 - has_live_listener (function)
 - async start_tcp_site (function)
 
-### gateway/platforms/webhook.py (33 gaps)
+### gateway/platforms/webhook.py (35 gaps)
 
 - _header_delivery_id (function)
+- _signed_content_id (function)
+- _pre_upgrade_delivery_id (function)
 - _WebhookDeliveryIdentity.from_parts (method)
 - _WebhookDeliveryIdentity.session_chat_id (method)
 - _WebhookDeliveryIdentity.route_from_chat_id (method)
@@ -7885,7 +8042,7 @@
 - _op_contains (function)
 - _op_regex (function)
 
-### gateway/platforms/webhook_ingress.py (16 gaps)
+### gateway/platforms/webhook_ingress.py (22 gaps)
 
 - async producer_scope (function)
 - _refuse_parked (function)
@@ -7899,8 +8056,14 @@
 - async _delivery_turn (function)
 - async _release_preparation (function)
 - async _prepared (function)
+- _principal (function)
 - _committed (function)
 - async _webhook_retry (function)
+- _same_delivery (function)
+- _duplicate (function)
+- _pre_upgrade_retry (function)
+- _keyed_as (function)
+- _received_forms (function)
 - finalize_webhook (function)
 - async recover_webhook_finalizations (function)
 
@@ -7979,6 +8142,13 @@
 - bound_route (function)
 - _publish_local (function)
 - async post (function)
+
+### gateway/pool_claim.py (4 gaps)
+
+- async _swap_cron_scheduler (function)
+- async _connect_relay (function)
+- async apply_claim (function)
+- apply_claim_verb (function)
 
 ### gateway/profile_routing.py (4 gaps)
 
@@ -8108,8 +8278,9 @@
 - async RelayTransport.disconnect (method)
 - async RelayTransport.get_chat_info (method)
 
-### gateway/relay/ws_transport.py (8 gaps)
+### gateway/relay/ws_transport.py (9 gaps)
 
+- async _LoopbackConnect.create_connection (method)
 - forget_credentials_refusal (function)
 - _credentials_missing_message (function)
 - async WebSocketRelayTransport.connect (method)
@@ -8271,7 +8442,7 @@
 - GatewayAdapterLifecycleMixin._primary_platform_event_handler (method)
 - async GatewayAdapterLifecycleMixin._create_adapter_off_loop_deps (method)
 
-### gateway/run_adapters_recovery.py (34 gaps)
+### gateway/run_adapters_recovery.py (35 gaps)
 
 - _adapter_unavailable_message (function)
 - discount_suspended_wait (function)
@@ -8306,6 +8477,7 @@
 - GatewaySecondaryReconnectMixin._note_unbuilt_secondary_platform (method)
 - async GatewaySecondaryReconnectMixin._secondary_reconnect_attempt (method)
 - GatewaySecondaryReconnectMixin._end_secondary_reconnect (method)
+- GatewaySecondaryReconnectMixin._release_secondary_reconnect_slot (method)
 - GatewaySecondaryReconnectMixin._schedule_secondary_profile_startup_reconnect (method)
 
 ### gateway/run_agent_cache.py (15 gaps)
@@ -8326,11 +8498,12 @@
 - GatewayAgentCacheMixin._spawn_release_thread (method)
 - GatewayAgentCacheMixin._run_release_in_profile_scope (method)
 
-### gateway/run_api.py (20 gaps)
+### gateway/run_api.py (21 gaps)
 
 - GatewayDashboardMount.loaded (method)
 - GatewayDashboardMount.state (method)
 - GatewayDashboardMount._bind_state (method)
+- GatewayDashboardMount.refresh_public_url (method)
 - GatewayDashboardMount._unbind_state (method)
 - async GatewayDashboardMount.close (method)
 - _listener_socket (function)
@@ -8390,10 +8563,22 @@
 - _start_gateway_own_process_env (function)
 - async _start_gateway_runtime (function)
 
-### gateway/run_busy.py (32 gaps)
+### gateway/run_busy.py (44 gaps)
 
 - async _busy_accepted (function)
+- GatewayBusySessionMixin._defer_past_failed_settlement (method)
+- GatewayBusySessionMixin._adapter_drains_after_turn (method)
+- GatewayBusySessionMixin._take_steer_before_eviction (method)
+- GatewayBusySessionMixin._return_steer_on_receipt (method)
+- GatewayBusySessionMixin._queue_steer_after_eviction (method)
+- GatewayBusySessionMixin._discard_pending_command (method)
+- GatewayBusySessionMixin._follow_up_turn_event (method)
 - GatewayBusySessionMixin._follow_up_turn_scope (method)
+- async GatewayBusySessionMixin._rotate_durable_active_turn (method)
+- async GatewayBusySessionMixin._private_turn_may_start (method)
+- GatewayBusySessionMixin._turn_resume_skipped (method)
+- GatewayBusySessionMixin._restart_resume_skipped (method)
+- GatewayBusySessionMixin._turn_marker_stored (method)
 - GatewayBusySessionMixin._rescue_orphaned_overflow (method)
 - GatewayBusySessionMixin._get_max_concurrent_sessions (method)
 - GatewayBusySessionMixin._steer_running_agent (method)
@@ -8535,17 +8720,20 @@
 - async unmanaged_idle_exit_watcher (function)
 - arm_unmanaged_idle_exit (function)
 
-### gateway/run_idle_gates.py (5 gaps)
+### gateway/run_idle_gates.py (6 gaps)
 
 - _profile_session_db_probe (function)
 - _gate (function)
+- profile_active_heartbeat_ids (function)
 - profile_has_active_loop (function)
 - profile_has_pending_handoff (function)
 - async off_loop_gate (function)
 
-### gateway/run_inbound.py (1 gaps)
+### gateway/run_inbound.py (3 gaps)
 
 - async GatewayInboundMixin._hm_pre_turn_intercepts (method)
+- GatewayInboundMixin._reply_is_private (method)
+- GatewayInboundMixin._running_turn_reply_is_private (method)
 
 ### gateway/run_inbound_consumer.py (2 gaps)
 
@@ -8627,11 +8815,30 @@
 
 - _json_payload_media_paths (function)
 
-### gateway/run_notifications.py (3 gaps)
+### gateway/run_notifications.py (5 gaps)
 
 - _process_event_turn_origin (function)
+- GatewayNotificationsMixin._queued_ledger_event (method)
 - async GatewayNotificationsMixin._deliver_async_delegation_group_scoped (method)
+- GatewayNotificationsMixin._delegation_ledger_ops_live (method)
 - async GatewayNotificationsMixin._watch_process (method)
+
+### gateway/run_notifications_ledger.py (14 gaps)
+
+- _op_done (function)
+- _submit_op (function)
+- _submit (function)
+- quiesce (function)
+- async _landed (function)
+- async settle_claims (function)
+- async claim (function)
+- _LateClaim.landed (method)
+- _LateClaim.give_up (method)
+- async claim_async_delegation_siblings (function)
+- async run_orphan_sweep (function)
+- start_async_delivery (function)
+- async deliver_async_events (function)
+- async deliver_async_delegation_groups (function)
 
 ### gateway/run_notifications_ownership.py (8 gaps)
 
@@ -8763,10 +8970,17 @@
 - async GatewayPluginInjectionMixin._dispatch_plugin_origin_injection (method)
 - async GatewayPluginInjectionMixin._admit_plugin_injection (method)
 
-### gateway/run_plugin_rewire.py (4 gaps)
+### gateway/run_plugin_rewire.py (11 gaps)
 
 - GatewayPluginRewireMixin._subscribe_plugin_rewire (method)
 - reload_plugins_verb (function)
+- _snapshot_native_handlers (function)
+- _build_native_handler_cleanup (function)
+- _drop_native_entries (function)
+- _retire_native_handlers (function)
+- snapshot_platform_factories (function)
+- wire_platform_handlers (function)
+- factory_owner_module (function)
 - _reconcile_plugin_mcp_servers (function)
 - async _count_adapters (function)
 
@@ -8775,7 +8989,7 @@
 - _served_names (function)
 - async completion_event_scope_or_refuse (function)
 
-### gateway/run_profile_reconcile.py (30 gaps)
+### gateway/run_profile_reconcile.py (31 gaps)
 
 - _stat_signature (function)
 - profile_serve_signature (function)
@@ -8805,6 +9019,7 @@
 - _for_each_served_profile (function)
 - profile_scoped_chore (function)
 - _identity_verb_error (function)
+- _refresh_live_local_policies (function)
 - migrate_profile_identity_verb (function)
 - purge_profile_identity_verb (function)
 
@@ -8878,10 +9093,13 @@
 - GatewayRuntimeInitMixin.persistence (method)
 - GatewayRuntimeInitMixin._init_registries_and_clocks (method)
 
-### gateway/run_runtime_listener.py (5 gaps)
+### gateway/run_runtime_listener.py (8 gaps)
 
 - async _wait_for_address_retry (function)
 - async _close_listener_if_stopping (function)
+- private_listener_port (function)
+- _start_private_listener (function)
+- exit_on_invalid_api_port (function)
 - async _start_gateway_api_waiting_for_address (function)
 - _webapp_unavailable_reason (function)
 - async start_gateway_runtime_api (function)
@@ -9016,7 +9234,7 @@
 - GatewayTopicThreadsMixin._recover_discord_auto_thread_source (method)
 - GatewayTopicThreadsMixin._schedule_rename_from_title_thread (method)
 
-### gateway/run_turn.py (42 gaps)
+### gateway/run_turn.py (41 gaps)
 
 - _tool_call_logger (function)
 - _unexpected_silence_reply (function)
@@ -9038,7 +9256,6 @@
 - GatewayTurnMixin._run_agent_progress_threading (method)
 - async GatewayTurnMixin._run_agent_write_tool_log (method)
 - GatewayTurnMixin._run_agent_start_streaming_tts (method)
-- async GatewayTurnMixin._run_agent_stream_consumer_task (method)
 - async GatewayTurnMixin._await_stream_task (method)
 - async GatewayTurnMixin._run_agent_track_agent (method)
 - async GatewayTurnMixin._run_agent_fire_pending_interrupt (method)
@@ -9141,15 +9358,18 @@
 - async GatewayTurnPersistenceMixin._hmwa_content_policy_error_reply (method)
 - GatewayTurnPersistenceMixin._hmwa_discard_stale_result (method)
 
-### gateway/run_turn_prepare.py (18 gaps)
+### gateway/run_turn_prepare.py (21 gaps)
 
 - _resolve_policy_agent_runtime (function)
 - _default_model_if_unset (function)
+- _oauth_registry_row (function)
 - _managed_oauth_env_host (function)
 - _session_override_uses_managed_oauth (function)
+- resolve_override_runtime_kwargs (function)
 - _resolve_session_override_runtime (function)
 - _log_missing_session_override (function)
 - _session_override_snapshot (function)
+- _channel_override (function)
 - _resolve_channel_runtime (function)
 - GatewayTurnPrepareMixin._run_still_current_fn (method)
 - async GatewayTurnPrepareMixin._hmwa_resolve_session (method)
@@ -9208,8 +9428,9 @@
 - GatewayTurnProgressMixin._send_status_text (method)
 - local_viewer_turn (function)
 
-### gateway/run_turn_runner.py (35 gaps)
+### gateway/run_turn_runner.py (36 gaps)
 
+- async run_turn_stream_consumer (function)
 - _settled_result (function)
 - _renders_exec_approval_buttons (function)
 - _clarify_expired_notice (function)
@@ -9424,8 +9645,9 @@
 - async reopen_if_reattached (function)
 - end_idle_acp_sessions (function)
 
-### gateway/session_active_list.py (1 gaps)
+### gateway/session_active_list.py (2 gaps)
 
+- _statuses (function)
 - async active_list (function)
 
 ### gateway/session_ancillary.py (33 gaps)
@@ -9489,7 +9711,7 @@
 - compact_settled_api_payloads (function)
 - rehydrate_api_images (function)
 
-### gateway/session_api_turn.py (27 gaps)
+### gateway/session_api_turn.py (28 gaps)
 
 - api_settings (function)
 - check_api_turn (function)
@@ -9502,6 +9724,7 @@
 - schedule_orphan (function)
 - admit_api_steps (function)
 - _admit_api_payload (function)
+- _has_running_loop (function)
 - recover_api_turns (function)
 - _collect_unheld_api_images_off_loop (function)
 - recover_authority_api_turns (function)
@@ -9518,6 +9741,13 @@
 - publish_api_tool_event (function)
 - api_runtime_locked (function)
 - prepare_api_runtime (function)
+
+### gateway/session_approval_mode.py (4 gaps)
+
+- profile_approval_mode (function)
+- note_approval_mode (function)
+- publish_approval_mode (function)
+- poll_approval_modes (function)
 
 ### gateway/session_authorities.py (29 gaps)
 
@@ -9551,7 +9781,7 @@
 - async async_owner_scope (function)
 - owner_scope (function)
 
-### gateway/session_authority.py (16 gaps)
+### gateway/session_authority.py (18 gaps)
 
 - async keyed_turn (function)
 - SessionAuthority.agent (method)
@@ -9561,6 +9791,8 @@
 - async SessionAuthority.admit_native (method)
 - async SessionAuthority._route_turn (method)
 - async SessionAuthority._admit_native (method)
+- SessionAuthority.take_admission_raw (method)
+- SessionAuthority._wake_full_fifo (method)
 - SessionAuthority.with_running_generation (method)
 - async SessionAuthority.with_running_generation_async (method)
 - async SessionAuthority._return_claim (method)
@@ -9613,7 +9845,7 @@
 - route_wake_identity (function)
 - async admit_route_wake (function)
 
-### gateway/session_bot.py (44 gaps)
+### gateway/session_bot.py (45 gaps)
 
 - _canonical_record_error (function)
 - _is_pre_admission_pin (function)
@@ -9624,6 +9856,7 @@
 - _legacy_order (function)
 - async _target (function)
 - displaceable_bot_chat (function)
+- unadoptable_bot_chat (function)
 - _row_fields (function)
 - release_superseded_bot_chat (function)
 - release_superseded_bot_chat_at_boot (function)
@@ -9711,7 +9944,7 @@
 
 - ask_clarify_batch (function)
 
-### gateway/session_cli_turn.py (13 gaps)
+### gateway/session_cli_turn.py (14 gaps)
 
 - submit_cli_turn_fields (function)
 - admit_cli_turn (function)
@@ -9724,6 +9957,7 @@
 - classic_cli_turn (function)
 - clarify_batch_turn (function)
 - one_turn_route (function)
+- turn_selects_route (function)
 - one_turn_reasoning (function)
 - run_classic_cli_turn (function)
 
@@ -9816,13 +10050,15 @@
 - bound_webhook_delivery_platforms (function)
 - bound_session_env (function)
 
-### gateway/session_context_refs.py (5 gaps)
+### gateway/session_context_refs.py (7 gaps)
 
 - async expand_references (function)
 - _inbound_cwd (function)
 - async inbound_references (function)
 - async turn_references (function)
+- async authored_reference_context (function)
 - async managed_turn_text (function)
+- _managed_own_home (function)
 
 ### gateway/session_contract.py (3 gaps)
 
@@ -9839,7 +10075,7 @@
 - _publish_snapshot (function)
 - async control (function)
 
-### gateway/session_controls.py (31 gaps)
+### gateway/session_controls.py (32 gaps)
 
 - _log_abandoned_teardown (function)
 - AuthorityConnection.client (method)
@@ -9871,9 +10107,10 @@
 - async AuthorityConnection._resume_local_info (method)
 - async AuthorityConnection.close (method)
 - async AuthorityConnection._teardown (method)
+- async AuthorityConnection._stop_orphaned_oneshot (method)
 - AuthorityConnection._release (method)
 
-### gateway/session_cron.py (14 gaps)
+### gateway/session_cron.py (16 gaps)
 
 - bind_owner (function)
 - unbind_owner (function)
@@ -9889,6 +10126,8 @@
 - async rpc (function)
 - scheduler_execution_id (function)
 - _run_identified (function)
+- _local_cron_policy (function)
+- refuses_input (function)
 
 ### gateway/session_cron_commands.py (2 gaps)
 
@@ -9989,9 +10228,12 @@
 - GatewaySessionAgentMixin._build_fresh_agent (method)
 - GatewaySessionAgentMixin._resolve_turn_agent (method)
 
-### gateway/session_finite.py (1 gaps)
+### gateway/session_finite.py (4 gaps)
 
+- is_finite_turn (function)
 - hermes_launched_turn (function)
+- hold_for_finite_turn (function)
+- held_for_finite_turn (function)
 
 ### gateway/session_group_controls.py (18 gaps)
 
@@ -10040,8 +10282,9 @@
 - async _adopt_before_restore (function)
 - _skin_etag (function)
 
-### gateway/session_history_mount.py (5 gaps)
+### gateway/session_history_mount.py (6 gaps)
 
+- _binding (function)
 - _reader (function)
 - is_history_mount (function)
 - require_history_leaf (function)
@@ -10210,7 +10453,7 @@
 
 - channel_override_route (function)
 
-### gateway/session_ingress.py (23 gaps)
+### gateway/session_ingress.py (24 gaps)
 
 - async admit_message (function)
 - _marker_adopters (function)
@@ -10227,6 +10470,7 @@
 - async _release_turn_marker (function)
 - row_turn_author (function)
 - async execute_admission (function)
+- _adapter_turn (function)
 - _launch_body_if_launch_owner (function)
 - async _admission_scope (function)
 - async _execution_scope (function)
@@ -10309,11 +10553,13 @@
 - release_unheld_media (function)
 - restore_native_media (function)
 
-### gateway/session_kanban.py (1 gaps)
+### gateway/session_kanban.py (3 gaps)
 
 - kanban_launch_policy (function)
+- _holds_steer (function)
+- _run_card_turn (function)
 
-### gateway/session_lifecycle.py (15 gaps)
+### gateway/session_lifecycle.py (22 gaps)
 
 - _new_session_id (function)
 - _iso (function)
@@ -10321,6 +10567,13 @@
 - is_delegate_child_row (function)
 - chat_owned (function)
 - auto_continue_freshness_window (function)
+- SessionLifecycleMixin._ensure_loaded_locked (method)
+- SessionLifecycleMixin._save_entry (method)
+- SessionLifecycleMixin._persist_entry_candidate (method)
+- SessionLifecycleMixin._routing_data_locked (method)
+- SessionLifecycleMixin._next_full_snapshot_generation_locked (method)
+- SessionLifecycleMixin._persist_routing_data (method)
+- SessionLifecycleMixin._drop_routes_locked (method)
 - SessionLifecycleMixin._is_delegate_child_in_db (method)
 - SessionLifecycleMixin._owned_row (method)
 - SessionLifecycleMixin._local_receipt_target (method)
@@ -10329,7 +10582,7 @@
 - SessionLifecycleMixin._update_entry (method)
 - SessionLifecycleMixin._update_entry_metadata (method)
 - SessionLifecycleMixin._update_all_entries_locked (method)
-- SessionLifecycleMixin._set_turn_marker_locked (method)
+- SessionLifecycleMixin._persist_turn_marker (method)
 
 ### gateway/session_listing.py (11 gaps)
 
@@ -10345,12 +10598,15 @@
 - _closed_local_session (function)
 - _stored_closed (function)
 
-### gateway/session_live_listing.py (5 gaps)
+### gateway/session_live_listing.py (8 gaps)
 
 - _store_facts (function)
 - shown_before_read (function)
 - masked_pending (function)
 - _readable (function)
+- _masks (function)
+- _read_batch (function)
+- _mounts (function)
 - async live_entries (function)
 
 ### gateway/session_llm_oneshot.py (8 gaps)
@@ -10495,7 +10751,7 @@
 - writer_held (function)
 - registry_unprovable (function)
 
-### gateway/session_local_recovery.py (31 gaps)
+### gateway/session_local_recovery.py (32 gaps)
 
 - local_adapter_map (function)
 - local_adapter (function)
@@ -10511,6 +10767,7 @@
 - prepare_local_session (function)
 - restore_local_session (function)
 - publish_local_session (function)
+- _publish_local_route_locked (function)
 - _route_already_restored (function)
 - transcript_target (function)
 - stored_transcript_target (function)
@@ -10595,6 +10852,15 @@
 
 - _append (function)
 
+### gateway/session_messaging_compress.py (6 gaps)
+
+- is_chat_compress (function)
+- _countable_messages (function)
+- async _lookup_session_entry (function)
+- async _load_history (function)
+- _check_durable_idle (function)
+- async apply_chat_compress (function)
+
 ### gateway/session_messaging_picks.py (5 gaps)
 
 - is_chat_pick (function)
@@ -10612,9 +10878,10 @@
 - arm_admitted_moa (function)
 - async queue_busy_moa (function)
 
-### gateway/session_mutation_compress.py (10 gaps)
+### gateway/session_mutation_compress.py (11 gaps)
 
 - compress_request (function)
+- compress_preview_fields (function)
 - async prepare_compress (function)
 - _engine_compress (function)
 - _end_engine (function)
@@ -10705,7 +10972,7 @@
 - PendingControls.waiting_kinds (method)
 - PendingControls.snapshot (method)
 
-### gateway/session_persistence.py (40 gaps)
+### gateway/session_persistence.py (61 gaps)
 
 - authority_persistence (function)
 - owner_rule (function)
@@ -10731,22 +10998,43 @@
 - SessionPersistenceMixin.persistence (method)
 - SessionPersistenceMixin._persistence_beside (method)
 - SessionPersistenceMixin.close_all_db_handles (method)
+- SessionPersistenceMixin._retry_routing_db_sync_unlocked (method)
+- SessionPersistenceMixin._cold_load_unlocked (method)
+- SessionPersistenceMixin._reopen_handed_back_owners_unlocked (method)
+- SessionPersistenceMixin._reconcile_recovered_routing_unlocked (method)
+- SessionPersistenceMixin._reconcile_durable_rows_unlocked (method)
+- SessionPersistenceMixin._parsed_routing_rows (method)
+- SessionPersistenceMixin._merge_recovered_routing_locked (method)
 - SessionPersistenceMixin._entry_locked (method)
 - SessionPersistenceMixin._routing_scope (method)
 - SessionPersistenceMixin.record_chat_labels (method)
 - SessionPersistenceMixin.chat_labels (method)
+- SessionPersistenceMixin._load_routing_rows_into (method)
 - SessionPersistenceMixin._load_routing_rows_locked (method)
 - SessionPersistenceMixin._keep_unparsed_route (method)
 - SessionPersistenceMixin._promote_held_routes_locked (method)
 - SessionPersistenceMixin._routing_entry_from_json (method)
 - SessionPersistenceMixin._heal_missing_origins (method)
 - SessionPersistenceMixin._stored_origin (method)
+- SessionPersistenceMixin._import_legacy_sessions_json_into (method)
 - SessionPersistenceMixin._import_legacy_sessions_json (method)
+- SessionPersistenceMixin._prune_stale_entries_dict (method)
 - SessionPersistenceMixin._prune_stale_sessions_locked (method)
 - SessionPersistenceMixin._stale_entry_verdict (method)
 - SessionPersistenceMixin._entries_as_dicts (method)
+- SessionPersistenceMixin._next_full_snapshot_generation_locked (method)
 - SessionPersistenceMixin._reconcile_recovered_routing_locked (method)
+- SessionPersistenceMixin._routing_save_locked (method)
 - SessionPersistenceMixin._routing_data_locked (method)
+- SessionPersistenceMixin._mark_routing_db_sync (method)
+- SessionPersistenceMixin._routing_db_retry_due (method)
+- SessionPersistenceMixin._write_routing_mirror (method)
+- SessionPersistenceMixin._db_index_replace_allowed (method)
+- SessionPersistenceMixin._key_write_lock (method)
+- SessionPersistenceMixin._bump_key_revision_locked (method)
+- SessionPersistenceMixin._publish_route_locked (method)
+- SessionPersistenceMixin.publish_external_route (method)
+- SessionPersistenceMixin._persist_entry_candidate (method)
 
 ### gateway/session_picker_fields.py (4 gaps)
 
@@ -10755,17 +11043,22 @@
 - current_segments (function)
 - live_picker_page (function)
 
-### gateway/session_plugin_rpc.py (4 gaps)
+### gateway/session_plugin_rpc.py (6 gaps)
 
 - async _off_loop (function)
 - async resolve_plugin_rpc (function)
 - async call_plugin_rpc (function)
 - publish_session_event (function)
+- ask_session_client (function)
+- _find_live (function)
 
-### gateway/session_policy.py (17 gaps)
+### gateway/session_policy.py (21 gaps)
 
+- _read_profile_config (function)
+- secret_skip (function)
 - LocalSessionPolicy.client_env_scope (method)
 - LocalSessionPolicy.effective (method)
+- LocalSessionPolicy.follows_mcp (method)
 - LocalSessionPolicy.followed_sections (method)
 - LocalSessionPolicy.read_profile (method)
 - LocalSessionPolicy.current_toolsets (method)
@@ -10775,6 +11068,7 @@
 - LocalSessionPolicy.max_turns (method)
 - LocalSessionPolicy.run_budget_seconds (method)
 - LocalSessionPolicy.reasoning_config (method)
+- _drop_replaced_route_pins (function)
 - launch_skills (function)
 - _stored_cwd_is_absolute (function)
 - restore_policy (function)
@@ -10830,12 +11124,14 @@
 - drop_session_terminal (function)
 - async _publish (function)
 
-### gateway/session_presence.py (14 gaps)
+### gateway/session_presence.py (18 gaps)
 
 - ClientPresence.seen (method)
 - ClientPresence.reported (method)
 - ClientPresence._keep (method)
 - ClientPresence.forget_report (method)
+- ClientPresence.read_client (method)
+- _read_pair (function)
 - touch (function)
 - seen (function)
 - _session_id (function)
@@ -10845,7 +11141,9 @@
 - _attached (function)
 - _attached_elsewhere (function)
 - detached (function)
+- _client_entry (function)
 - viewers (function)
+- active_clients (function)
 
 ### gateway/session_producer_lifecycle.py (9 gaps)
 
@@ -10874,9 +11172,11 @@
 - _drain (function)
 - _redacted (function)
 
-### gateway/session_prompt_pin.py (2 gaps)
+### gateway/session_prompt_pin.py (4 gaps)
 
 - sanitize_prompt_pin (function)
+- SessionPromptPinMixin._entry_locked (method)
+- SessionPromptPinMixin._persist_entry_candidate (method)
 - SessionPromptPinMixin.set_prompt_pin (method)
 
 ### gateway/session_prune.py (2 gaps)
@@ -11023,10 +11323,12 @@
 - _skipped (function)
 - secret_prompt_scope (function)
 
-### gateway/session_server_requests.py (10 gaps)
+### gateway/session_server_requests.py (12 gaps)
 
 - owned_by (function)
 - may_settle (function)
+- _is_decline (function)
+- _all_declined (function)
 - ask_viewer (function)
 - ask_viewer_result (function)
 - ask_transport (function)
@@ -11166,11 +11468,12 @@
 
 - bounded_result (function)
 
-### gateway/session_transcript.py (1 gaps)
+### gateway/session_transcript.py (2 gaps)
 
+- SessionTranscriptMixin._persistence_for_key (method)
 - SessionTranscriptMixin.live_input_row (method)
 
-### gateway/session_tui_config.py (20 gaps)
+### gateway/session_tui_config.py (21 gaps)
 
 - handlers (function)
 - _word (function)
@@ -11190,6 +11493,7 @@
 - async _set_fast (function)
 - _set_personality (function)
 - _set_profile_leaf (function)
+- _publish_approval_mode (function)
 - _set_approval_mode (function)
 - async _set_command_setting (function)
 
@@ -11209,7 +11513,7 @@
 - _fit_frame (function)
 - async _rewind_last_turn (function)
 
-### gateway/session_tui_reads.py (15 gaps)
+### gateway/session_tui_reads.py (18 gaps)
 
 - tui_read (function)
 - _stored_id (function)
@@ -11223,8 +11527,11 @@
 - _idle_gauge (function)
 - _idle_window (function)
 - _idle_lookup (function)
+- _saved_window (function)
+- _configured_url (function)
 - _idle_route (function)
 - _provider_url (function)
+- _named_entry_url (function)
 - _agent_context_marks (function)
 
 ### gateway/session_tui_side.py (11 gaps)
@@ -11248,12 +11555,14 @@
 - settle_recovered_unattended (function)
 - async settle_unattended_unknown (function)
 
-### gateway/session_usage.py (22 gaps)
+### gateway/session_usage.py (24 gaps)
 
 - _finite (function)
 - _context (function)
 - _rate_limit (function)
+- _gauge_payload (function)
 - plan_gauge (function)
+- account_plan_gauge (function)
 - usage_stats (function)
 - safe_warm_until (function)
 - stored_warm_until (function)
@@ -11432,7 +11741,7 @@
 - policy_for_chat_type (function)
 - policy_for_runner_source (function)
 
-### gateway/slash_commands.py (30 gaps)
+### gateway/slash_commands.py (32 gaps)
 
 - _nested_dict (function)
 - _write_raw_config_leaf (function)
@@ -11452,6 +11761,8 @@
 - GatewaySlashCommandsMixin._terminal_cwd (method)
 - GatewaySlashCommandsMixin._display_config_target (method)
 - async GatewaySlashCommandsMixin._kanban_auto_subscribe (method)
+- GatewaySlashCommandsMixin._snapshot_slash_confirm_ids (method)
+- GatewaySlashCommandsMixin._revoke_slash_confirm_for_stop (method)
 - async GatewaySlashCommandsMixin._handle_autoprune_command (method)
 - GatewaySlashCommandsMixin._catalog_options (method)
 - async GatewaySlashCommandsMixin._handle_mute_command (method)
@@ -11523,7 +11834,7 @@
 - GatewayModelCommandsMixin._set_reasoning_override (method)
 - GatewayModelCommandsMixin._apply_fast_selection (method)
 
-### gateway/slash_commands_session.py (35 gaps)
+### gateway/slash_commands_session.py (37 gaps)
 
 - _sattr (function)
 - _telegram_private_chat_owner (function)
@@ -11538,6 +11849,7 @@
 - async discard_lost_turns (function)
 - async paused_followers (function)
 - discard_command_for (function)
+- async _compress_codex_app_server_outcome (function)
 - async GatewaySessionCommandsMixin._cleanup_old_agent_for_reset (method)
 - async GatewaySessionCommandsMixin._fire_session_reset_hooks (method)
 - async GatewaySessionCommandsMixin._fire_plugin_session_reset (method)
@@ -11553,6 +11865,7 @@
 - GatewaySessionCommandsMixin._retry_authority_refusal (method)
 - GatewaySessionCommandsMixin._record_model_friction (method)
 - async GatewaySessionCommandsMixin._run_manual_compression (method)
+- async GatewaySessionCommandsMixin._run_manual_compression_outcome (method)
 - async GatewaySessionCommandsMixin._build_manual_compression_agent (method)
 - async GatewaySessionCommandsMixin._persist_manual_compression (method)
 - async GatewaySessionCommandsMixin._resume_listing_rows (method)
@@ -11838,10 +12151,6 @@
 - StreamTransportMixin._enter_fallback_mode (method)
 - async StreamTransportMixin._on_edit_failure (method)
 
-### gateway/stream_dispatch.py (1 gaps)
-
-- GatewayEventDispatcher._dispatch (method)
-
 ### gateway/streaming_tts_consumer.py (5 gaps)
 
 - StreamingTTSConsumer._streamer_format (method)
@@ -11935,7 +12244,7 @@
 - async present_notification (function)
 - warning_notifications_enabled (function)
 
-### gateway/webapp_listener.py (25 gaps)
+### gateway/webapp_listener.py (28 gaps)
 
 - WebappSettings.bind (method)
 - _config_document (function)
@@ -11952,6 +12261,9 @@
 - bind_origin (function)
 - dial_host (function)
 - dial_origin (function)
+- parse_listen_address (function)
+- resolve_listen_override (function)
+- scoped_listen_override (function)
 - listener_plan (function)
 - use_own_sign_in (function)
 - browser_session_token (function)
@@ -12182,14 +12494,16 @@
 - prompt_index (function)
 - disable_secret_source (function)
 
-### hermes_cli/_startup_fast.py (4 gaps)
+### hermes_cli/_startup_fast.py (6 gaps)
 
 - _read_text (function)
 - normalize_hermes_home_env (function)
 - _realpath_or_self (function)
 - _default_home (function)
+- _parse_openai_version_text (function)
+- _read_openai_version_source (function)
 
-### hermes_cli/_subprocess_compat.py (20 gaps)
+### hermes_cli/_subprocess_compat.py (33 gaps)
 
 - run (function)
 - restore_ambient_pythonpath (function)
@@ -12202,7 +12516,20 @@
 - _user_safe_directories (function)
 - selected_git_env (function)
 - expose_pm_git (function)
+- _honours_no_lazy_fetch (function)
+- supports_no_lazy_fetch (function)
+- workspace_git_requirement (function)
+- _discovery_probe (function)
+- _round_trips (function)
+- _child_expanduser (function)
+- _repo_filter_names (function)
+- _initialized_submodules (function)
+- _read_git_version (function)
+- _workspace_git (function)
+- _workspace_base (function)
 - noninteractive_repo_git_env (function)
+- _guarded_workspace (function)
+- workspace_git (function)
 - posix_is_zombie (function)
 - win32_pid_exists (function)
 - pid_exists_stdlib (function)
@@ -12391,14 +12718,16 @@
 - _user_approved_tool_call_ids (function)
 - _glob_matches_source (function)
 
-### hermes_cli/approvals_test.py (2 gaps)
+### hermes_cli/approvals_test.py (3 gaps)
 
 - _docker_host_access (function)
+- _user_deny_detail (function)
 - approvals_test_command (function)
 
-### hermes_cli/archive_safe.py (7 gaps)
+### hermes_cli/archive_safe.py (8 gaps)
 
 - _fsync_parent (function)
+- archive_parts_or_empty (function)
 - _reject_drive_qualified_parts (function)
 - _create_archive_symlinks (function)
 - _symlink (function)
@@ -12723,12 +13052,16 @@
 
 - read_store_text (function)
 
-### hermes_cli/auth_xai.py (14 gaps)
+### hermes_cli/auth_xai.py (18 gaps)
 
 - _clean (function)
 - _xai_jwt_exp (function)
 - _is_xai_origin_host (function)
 - _xai_url_problem (function)
+- _is_xai_grok_proxy_url (function)
+- _configured_xai_grok_client_version (function)
+- xai_grok_proxy_headers_for (function)
+- apply_xai_grok_proxy_headers (function)
 - _xai_is_retired_token_endpoint (function)
 - _xai_resolve_token_endpoint (function)
 - _xai_tokens_from_payload (function)
@@ -12767,9 +13100,11 @@
 - RetirementFence.commit (method)
 - RetirementFence.cancel (method)
 
-### hermes_cli/backup.py (1 gaps)
+### hermes_cli/backup.py (3 gaps)
 
 - _foreign_db_holder_pids (function)
+- _archived_record_name (function)
+- _records_of_live_profiles (function)
 
 ### hermes_cli/backup_atomic.py (4 gaps)
 
@@ -12792,7 +13127,7 @@
 
 - _query_ro_sqlite (function)
 
-### hermes_cli/backup_keep_host.py (52 gaps)
+### hermes_cli/backup_keep_host.py (53 gaps)
 
 - _env_name (function)
 - _host_lines (function)
@@ -12810,6 +13145,7 @@
 - _is_auth_store (function)
 - kept_summary (function)
 - create_undo_point (function)
+- _hold_external_originals (function)
 - _profile_names (function)
 - _merge_auth_store (function)
 - KeepHostImport.homes (method)
@@ -12847,7 +13183,7 @@
 - _had_profiles (function)
 - keep_host_import (function)
 
-### hermes_cli/backup_restore.py (15 gaps)
+### hermes_cli/backup_restore.py (28 gaps)
 
 - _is_store_file (function)
 - _foreign_db_holder_pids (function)
@@ -12857,6 +13193,19 @@
 - _restore_destination_epoch (function)
 - _restore_db_pages (function)
 - _restore_snapshot_entry (function)
+- display_text (function)
+- _profile_reproduces (function)
+- rerun_lines (function)
+- ExternalRestoreRoots.target (method)
+- ExternalRestoreRoots.plan (method)
+- ExternalPlan.settled (method)
+- ExternalPlan.unless_rerun (method)
+- ExternalPlan.incomplete (method)
+- ExternalPlan.restorable (method)
+- ExternalPlan.confirm (method)
+- ExternalPlan.undo_names (method)
+- _declared_roots (function)
+- external_restore_roots (function)
 - _restored_file_metadata (function)
 - _apply_restored_file_metadata (function)
 - _count_session_rows (function)
@@ -12865,7 +13214,7 @@
 - _import_db_member_exclusive (function)
 - _set_config_path_value (function)
 
-### hermes_cli/backup_sqlite.py (8 gaps)
+### hermes_cli/backup_sqlite.py (9 gaps)
 
 - _close_quietly (function)
 - _stepped_attempt (function)
@@ -12875,6 +13224,7 @@
 - _OffThreadCopy.run (method)
 - _OffThreadCopy.running (method)
 - _fsync_parent_dir (function)
+- _exit_on_sigterm (function)
 
 ### hermes_cli/backup_staging.py (12 gaps)
 
@@ -12983,15 +13333,195 @@
 - _portable (function)
 - run_export_signins (function)
 
-### hermes_cli/browser_runtime.py (7 gaps)
+### hermes_cli/browser_runtime.py (8 gaps)
 
 - _configured_executable (function)
 - _pm_executable (function)
+- baked_marker_present (function)
 - _baked_executable (function)
 - _pm_has_no_chromium (function)
 - _system_executable (function)
 - chromium_executable (function)
 - chromium_missing_hint (function)
+
+### hermes_cli/bundle_migration/__main__.py (2 gaps)
+
+- _add_shared_args (function)
+- main (function)
+
+### hermes_cli/bundle_migration/_paths.py (11 gaps)
+
+- _norm_path_key (function)
+- _paths_overlap (function)
+- _is_bundle_path_text (function)
+- _profile_homes (function)
+- _extract_path_candidates (function)
+- _norm_slash_path (function)
+- _token_matches_path_prefix (function)
+- _token_matches_install_key (function)
+- _source_match_targets (function)
+- _argv_references_source (function)
+- _text_references_source (function)
+
+### hermes_cli/bundle_migration/cleanup.py (17 gaps)
+
+- _remove_path_safe (function)
+- _remove_source_shims (function)
+- _source_path_prefixes (function)
+- _entry_matches_source_prefix (function)
+- _rewrite_posix_path_line (function)
+- _rewrite_fish_path_line (function)
+- _strip_source_only_shell_path_lines (function)
+- _normalize_windows_path_entry (function)
+- _path_is_same_or_inside (function)
+- _clean_windows_source_env (function)
+- _prune_stale_update_installs (function)
+- _remove_source_runtime_trees (function)
+- _remove_gui_leftovers (function)
+- _windows_removed_path_dirs (function)
+- _cleanup_dangling_artifacts_only (function)
+- migrate_from_source (function)
+- _migrate_from_source_locked (function)
+
+### hermes_cli/bundle_migration/cli.py (3 gaps)
+
+- _print_dry_run_preview (function)
+- _confirm_cli_migration (function)
+- cleanup_source_install_cli (function)
+
+### hermes_cli/bundle_migration/git_safety.py (17 gaps)
+
+- _unquote_git_path (function)
+- _is_disposable_ignored_path (function)
+- _parse_porcelain_status (function)
+- is_official_origin_url (function)
+- parse_semver (function)
+- _compare_prerelease (function)
+- compare_versions (function)
+- _run_git (function)
+- read_checkout_version (function)
+- _has_unpushed_commits (function)
+- _has_linked_worktrees (function)
+- _is_link_or_junction (function)
+- _default_path_redirects_outside_home (function)
+- inspect_git_state (function)
+- _read_state_db_schema_version (function)
+- _bundle_schema_version (function)
+- assess_downgrade_risk (function)
+
+### hermes_cli/bundle_migration/inspect.py (2 gaps)
+
+- detect_source_root (function)
+- inspect_source_install (function)
+
+### hermes_cli/bundle_migration/launchers.py (31 gaps)
+
+- _extract_source_root_from_text (function)
+- _source_root_from_distlib_exe (function)
+- _source_root_from_shim (function)
+- is_valid_source_checkout (function)
+- _candidate_shim_paths (function)
+- _process_argv (function)
+- _process_cmdline (function)
+- _process_matches_source (function)
+- _extract_source_root_from_path_token (function)
+- _extract_source_root_from_argv (function)
+- _source_root_from_active_gateways (function)
+- find_source_cli_shims (function)
+- _is_bundled_mac_app (function)
+- _is_source_owned_mac_app (function)
+- _is_source_owned_windows_gui (function)
+- find_source_gui_leftovers (function)
+- find_stale_install_keys (function)
+- _is_absolute_target_path (function)
+- _linux_pid_hermes_home (function)
+- _argv_hermes_home (function)
+- _lexical_path_key (function)
+- _pid_hermes_home (function)
+- _dangling_roots_by_home (function)
+- _verified_pid_for_home_fallback (function)
+- _pid_is_bundled (function)
+- _pid_matches_any_missing_root (function)
+- capture_pid_start_times (function)
+- find_surviving_dangling_gateway_targets (function)
+- find_surviving_dangling_gateway_pids (function)
+- find_running_source_gateway_pids (function)
+- collect_live_work_units (function)
+
+### hermes_cli/bundle_migration/pending_state.py (10 gaps)
+
+- _lock_entry_for_home (function)
+- pending_reregister_path (function)
+- migration_lock_path (function)
+- bundle_migration_lock (function)
+- load_pending_reregister_services (function)
+- _write_pending_unlocked (function)
+- save_pending_reregister_services (function)
+- _pending_pairs (function)
+- record_pending_reregister_service (function)
+- clear_pending_reregister_service (function)
+
+### hermes_cli/bundle_migration/service_handoff.py (16 gaps)
+
+- _preflight_service_removability (function)
+- _stop_and_remove_service_checked (function)
+- _remove_systemd_service_checked (function)
+- _remove_launchd_service (function)
+- _windows_task_exists (function)
+- _remove_windows_service_checked (function)
+- _remove_windows_service (function)
+- _write_planned_stop_markers (function)
+- _verify_live_pid_matches_any_source (function)
+- _classify_live_gateway_pid (function)
+- _stop_source_gateway_pids (function)
+- _default_reregister_service (function)
+- _service_still_present_after_failed_remove (function)
+- _remove_source_services (function)
+- _reregister_bundled_services (function)
+- _collect_handoff_failures (function)
+
+### hermes_cli/bundle_migration/services.py (40 gaps)
+
+- _profile_from_service_name (function)
+- _resolve_service_profile (function)
+- _allowed_home_keys (function)
+- _service_account_home (function)
+- _native_default_home (function)
+- _windows_startup_dir (function)
+- _read_windows_script_text (function)
+- _service_belongs_to_home (function)
+- _target_service_suffix (function)
+- _check_pinned_owner (function)
+- _parse_windows_startup_target (function)
+- _home_from_gateway_service_path (function)
+- _owner_from_windows_launcher_ref (function)
+- _owner_from_windows_script (function)
+- _windows_task_absent_via_csv (function)
+- _query_windows_task_xml (function)
+- _launcher_ref_from_task_xml (function)
+- check_windows_task_ownership (function)
+- _find_foreign_systemd_service (function)
+- _find_foreign_launchd_service (function)
+- _find_foreign_windows_service (function)
+- find_foreign_target_service (function)
+- _parse_systemd_hermes_home (function)
+- _parse_launchd_hermes_home (function)
+- _parse_windows_script_hermes_home (function)
+- _dangling_source_root_from_text (function)
+- _is_dangling_source_text (function)
+- discover_source_services_with_foreign (function)
+- discover_source_services (function)
+- discover_dangling_source_services (function)
+- _discover_systemd_services (function)
+- _split_shell_command_argv (function)
+- _extract_embedded_shell_from_script (function)
+- _expand_shell_c_command (function)
+- _extract_launchd_command (function)
+- _dangling_source_root_from_argv (function)
+- _is_dangling_source_argv (function)
+- _discover_launchd_services (function)
+- _windows_startup_effective_text (function)
+- _discover_windows_services (function)
 
 ### hermes_cli/bundled_app.py (4 gaps)
 
@@ -13058,12 +13588,13 @@
 - _confirmed (function)
 - register_cli (function)
 
-### hermes_cli/cli_abandoned_turn.py (5 gaps)
+### hermes_cli/cli_abandoned_turn.py (6 gaps)
 
 - adopt_turn_state (function)
 - stamp_settled_session (function)
 - wait_for_abandoned_turn (function)
 - deliver_leftover_steer (function)
+- take_leftover_steers (function)
 - defer_message (function)
 
 ### hermes_cli/cli_agent_setup_mixin.py (26 gaps)
@@ -13457,7 +13988,7 @@
 - CLILoopsMixin._last_assistant_response_text (method)
 - CLILoopsMixin._maybe_continue_goal_after_turn (method)
 
-### hermes_cli/cli_modal_mixin.py (52 gaps)
+### hermes_cli/cli_modal_mixin.py (60 gaps)
 
 - _raise_if_unanswered (function)
 - _approval_outcome_label (function)
@@ -13467,6 +13998,14 @@
 - ClarifyLine.withdraw (method)
 - _approval_gate_on (function)
 - _gated_confirm (function)
+- connection_display_action (function)
+- connection_launch_lines (function)
+- connection_primary_label (function)
+- connection_title (function)
+- connection_field_lines (function)
+- _connection_connected_rows (function)
+- connection_page_launch (function)
+- connection_render_layout (function)
 - CLIModalMixin._prefill_input_buffer (method)
 - CLIModalMixin._prompt_text_input (method)
 - CLIModalMixin._poll_modal_queue (method)
@@ -13547,10 +14086,19 @@
 - CLIModelSwitchMixin._should_handle_model_command_inline (method)
 - CLIModelSwitchMixin._cmd_moa (method)
 
-### hermes_cli/cli_modern_layout.py (33 gaps)
+### hermes_cli/cli_modern_layout.py (42 gaps)
 
 - is_modern (function)
 - layout_from_config (function)
+- answer_wrap_from_config (function)
+- _cells (function)
+- _is_table_row (function)
+- wrap_prose (function)
+- _fence_marker (function)
+- _next_fence (function)
+- wrap_stream_row (function)
+- _strip_markdown (function)
+- wrap_answer_rows (function)
 - _skin_hex (function)
 - _fg (function)
 - _brand_glyph (function)
@@ -13824,7 +14372,7 @@
 - _run_beside_turn (function)
 - enter_inline_command (function)
 
-### hermes_cli/cli_tui_mixin.py (27 gaps)
+### hermes_cli/cli_tui_mixin.py (28 gaps)
 
 - CLITuiMixin._get_slash_confirm_display_fragments (method)
 - CLITuiMixin._get_approval_display_fragments (method)
@@ -13840,6 +14388,7 @@
 - CLITuiMixin._get_connection_display_fragments (method)
 - CLITuiMixin._tui_handle_voice_record (method)
 - CLITuiMixin._tui_cancel_voice_recording (method)
+- CLITuiMixin._tui_connection_page (method)
 - CLITuiMixin._tui_collapse_paste (method)
 - CLITuiMixin._tui_handle_paste (method)
 - CLITuiMixin._tui_on_text_changed (method)
@@ -14009,8 +14558,10 @@
 - reconnect (function)
 - forget (function)
 
-### hermes_cli/cloud_agents/passes.py (12 gaps)
+### hermes_cli/cloud_agents/passes.py (14 gaps)
 
+- actor_of (function)
+- _slot (function)
 - _find (function)
 - url_key_in (function)
 - _listed (function)
@@ -14162,7 +14713,7 @@
 - _sorted_subcommands (function)
 - _zsh_describe_lines (function)
 
-### hermes_cli/config.py (15 gaps)
+### hermes_cli/config.py (16 gaps)
 
 - validate_env_var_name_for_write (function)
 - _secure_dir (function)
@@ -14172,6 +14723,7 @@
 - warn_deprecated_cwd_env_vars (function)
 - _env_expand_match (function)
 - _strip_default_values (function)
+- _raw_config_cache_last (function)
 - require_writable_config (function)
 - _publish_env_value (function)
 - use_anthropic_claude_code_credentials (function)
@@ -14180,7 +14732,7 @@
 - _is_plugin_dir_name (function)
 - _manifest_env_info (function)
 
-### hermes_cli/config_backend.py (7 gaps)
+### hermes_cli/config_backend.py (8 gaps)
 
 - ConfigBackend.locked (method)
 - ConfigBackend.boot (method)
@@ -14189,10 +14741,14 @@
 - FileBackend.locked (method)
 - FileBackend.boot (method)
 - config_write_generation (function)
+- create_config_if_absent (function)
 
-### hermes_cli/config_backups.py (3 gaps)
+### hermes_cli/config_backups.py (6 gaps)
 
 - backups_dir (function)
+- _file_size (function)
+- _prune_backups (function)
+- backup_before_shrink (function)
 - load_newest_good_backup (function)
 - _sweep_legacy_siblings (function)
 
@@ -14218,15 +14774,22 @@
 - _is_ascii_credential_env_name (function)
 - normalize_env_value_for_write (function)
 
-### hermes_cli/config_effective.py (4 gaps)
+### hermes_cli/config_effective.py (9 gaps)
 
+- _record_parsed_user_raw (function)
+- _store_effective_cache (function)
+- _effective_cache_hit (function)
+- _unlocked_effective_hit (function)
 - _effective (function)
 - _recover_user_raw (function)
 - load_user_config_effective (function)
+- load_user_config_raw_last_good (function)
 - load_root_config (function)
 
-### hermes_cli/config_env_refs.py (1 gaps)
+### hermes_cli/config_env_refs.py (3 gaps)
 
+- process_env_key (function)
+- refs_read_from (function)
 - one_override_scope_per_read (function)
 
 ### hermes_cli/config_env_routing.py (7 gaps)
@@ -14252,10 +14815,20 @@
 - resolve_display_language (function)
 - display_language_error (function)
 
-### hermes_cli/config_migrations.py (2 gaps)
+### hermes_cli/config_migrations.py (12 gaps)
 
+- _defer (function)
+- _keep (function)
+- _print (function)
+- finish_migration_effects (function)
+- commit_migration (function)
+- _record (function)
+- _clear_legacy_model_env (function)
+- _clean_legacy_souls (function)
 - _migrate_to_55 (function)
 - _migrate_to_56 (function)
+- _disable_suspicious_mcp_servers (function)
+- migration_due (function)
 
 ### hermes_cli/config_provider_env.py (5 gaps)
 
@@ -14265,8 +14838,9 @@
 - sync_registered_providers (function)
 - core_declared_env_names (function)
 
-### hermes_cli/config_providers.py (8 gaps)
+### hermes_cli/config_providers.py (9 gaps)
 
+- _canonical_api_mode (function)
 - _pick_provider_base_url (function)
 - _normalize_provider_models (function)
 - _entries_for_route (function)
@@ -14276,11 +14850,17 @@
 - _named_route_entry (function)
 - get_custom_provider_session_affinity_header (function)
 
-### hermes_cli/config_read_errors.py (7 gaps)
+### hermes_cli/config_read_errors.py (13 gaps)
 
 - _yaml_error_location (function)
 - format_config_parse_failure (function)
+- section_mapping (function)
 - _failure_version (function)
+- EmptyConfigRead.copy (method)
+- EmptyConfigRead.carry (method)
+- _lost_on_disk_paths (function)
+- _refuse_empty_read_overwrite (function)
+- _mark_empty_read_saved (function)
 - _read_error_fix (function)
 - _refuse_failed_read (function)
 - _refuse_overwrite (function)
@@ -14337,8 +14917,9 @@
 
 - _guard_section_overwrite (function)
 
-### hermes_cli/config_set_scalars.py (1 gaps)
+### hermes_cli/config_set_scalars.py (2 gaps)
 
+- _legacy_boolean_word (function)
 - _quoted_bool (function)
 
 ### hermes_cli/config_show.py (8 gaps)
@@ -14352,17 +14933,23 @@
 - _show_aux_overrides (function)
 - _show_skill_settings (function)
 
+### hermes_cli/config_strict_read.py (2 gaps)
+
+- _strict_read_cache_hit (function)
+- require_readable_strict_config (function)
+
 ### hermes_cli/config_value_checks.py (3 gaps)
 
 - _validate_voice (function)
 - _container_slots (function)
 - _validate_quoted_containers (function)
 
-### hermes_cli/config_version_stamp.py (4 gaps)
+### hermes_cli/config_version_stamp.py (5 gaps)
 
 - read_config_version_stamp (function)
 - newer_stamp_message (function)
 - note_first_stamp (function)
+- stamp_new_config (function)
 - stamp_missing_config (function)
 
 ### hermes_cli/config_worker_save.py (4 gaps)
@@ -14731,7 +15318,7 @@
 - _log_section (function)
 - collect_public_summary (function)
 
-### hermes_cli/default_plugins.py (50 gaps)
+### hermes_cli/default_plugins.py (51 gaps)
 
 - _is_remote_config_backend (function)
 - _live_catalog_unreachable (function)
@@ -14776,6 +15363,7 @@
 - _write_settled (function)
 - _is_settled_for (function)
 - _fast_settled_hit (function)
+- _note_home_settled (function)
 - _settled_on_stale_cache (function)
 - refresh_in_background (function)
 - _child_argv (function)
@@ -14819,11 +15407,12 @@
 
 - desktop_launch_notice (function)
 
-### hermes_cli/desktop_plugin_halves.py (17 gaps)
+### hermes_cli/desktop_plugin_halves.py (22 gaps)
 
 - _is_link (function)
 - _list_dirs (function)
 - _package_origin (function)
+- _package_version (function)
 - mtime_ms (function)
 - read_package_marker (function)
 - _write_marker (function)
@@ -14836,6 +15425,10 @@
 - _desktop_entry (function)
 - materialize_desktop_half (function)
 - _source_gone (function)
+- _package_profile (function)
+- _homes (function)
+- _followed_packages (function)
+- adopt_desktop_half (function)
 - reconcile_desktop_halves (function)
 - reconcile_desktop_halves_report (function)
 
@@ -15012,6 +15605,20 @@
 
 - _check_web_surface (function)
 
+### hermes_cli/dotenv_parser.py (11 gaps)
+
+- decode_dotenv_bytes (function)
+- parse_dotenv_text (function)
+- parse_dotenv_file (function)
+- resolve_dotenv_assignments (function)
+- load_dotenv_dict (function)
+- outside_env_reads (function)
+- parse_dotenv_bindings_text (function)
+- dotenv_bindings (function)
+- dotenv_multiline (function)
+- dotenv_assigned (function)
+- dotenv_has_quoted_name (function)
+
 ### hermes_cli/dump.py (6 gaps)
 
 - _git_output (function)
@@ -15021,7 +15628,7 @@
 - _api_key_lines (function)
 - _openai_version (function)
 
-### hermes_cli/env_loader.py (52 gaps)
+### hermes_cli/env_loader.py (48 gaps)
 
 - _record_supplied_names (function)
 - secret_source_names (function)
@@ -15033,20 +15640,20 @@
 - env_provenance (function)
 - adopt_env_provenance (function)
 - _cleaned_credential (function)
-- parse_dotenv_text (function)
-- _parse_dotenv_file (function)
 - _dotenv_lookup_env (function)
 - _peel_dotenv_output (function)
 - dotenv_publication_lock (function)
 - dotenv_publication_record (function)
 - dotenv_lookup_from (function)
-- _resolve_dotenv_assignments (function)
 - _capture_launch_environ (function)
+- publish_env_changes (function)
 - disown_launch_value (function)
 - launch_supplied (function)
 - environ_before_dotenv (function)
+- environ_before_dotenv_all (function)
 - resolve_project_dotenv (function)
 - resolve_home_dotenv (function)
+- resolve_home_dotenv_layers (function)
 - _release_bridge_claim (function)
 - _warn_launch_only_key (function)
 - bridge_config_scalars (function)
@@ -15057,10 +15664,6 @@
 - selected_config_backend_name (function)
 - apply_config_bootstrap_env (function)
 - dotenv_unreadable (function)
-- _dotenv_bindings (function)
-- dotenv_multiline (function)
-- dotenv_assigned (function)
-- _quoted_name (function)
 - remove_whole_dotenv_assignments (function)
 - _load_user_dotenv (function)
 - load_hermes_dotenv (function)
@@ -15177,8 +15780,9 @@
 
 - rmtree_force (function)
 
-### hermes_cli/gateway.py (6 gaps)
+### hermes_cli/gateway.py (7 gaps)
 
+- _extract_listen_arg (function)
 - _await_gateway_exit (function)
 - _force_kill_survivors (function)
 - _systemctl_cmd (function)
@@ -15186,7 +15790,7 @@
 - _make_exit_diag (function)
 - run_gateway (function)
 
-### hermes_cli/gateway_agent.py (36 gaps)
+### hermes_cli/gateway_agent.py (37 gaps)
 
 - _stats_from_snapshot_usage (function)
 - _Turn.spoken (method)
@@ -15224,6 +15828,7 @@
 - GatewayAgent._anchor_display (method)
 - GatewayAgent._apply_usage (method)
 - _vault_panel (function)
+- terminal_answers (function)
 
 ### hermes_cli/gateway_automation.py (32 gaps)
 
@@ -15373,7 +15978,7 @@
 - outside_restart_wait (function)
 - async connect_gateway (function)
 
-### hermes_cli/gateway_connection.py (31 gaps)
+### hermes_cli/gateway_connection.py (32 gaps)
 
 - hold_wait (function)
 - release_wait (function)
@@ -15393,6 +15998,7 @@
 - async GatewayConnection._resubscribe (method)
 - async GatewayConnection._resume (method)
 - async GatewayConnection._pump (method)
+- async GatewayConnection._decline_window_request (method)
 - GatewayConnection._take_side (method)
 - GatewayConnection._take_owned (method)
 - GatewayConnection.owned_requests (method)
@@ -15597,6 +16203,13 @@
 - _work_lines (function)
 - refuse_while_sessions_live (function)
 
+### hermes_cli/gateway_lock_repair.py (4 gaps)
+
+- may_repair_lock (function)
+- decided (function)
+- holding (function)
+- lock_decision (function)
+
 ### hermes_cli/gateway_migrate.py (27 gaps)
 
 - ProfileGateway.is_default (method)
@@ -15650,7 +16263,7 @@
 - format_report (function)
 - cmd_backends_report (function)
 
-### hermes_cli/gateway_migrate_backends_apply.py (112 gaps)
+### hermes_cli/gateway_migrate_backends_apply.py (114 gaps)
 
 - rec_enabled (function)
 - env_writes (function)
@@ -15670,6 +16283,7 @@
 - _wait (function)
 - _verify_hosts (function)
 - _old_host (function)
+- _is_serve_manifest (function)
 - gateway_serving (function)
 - _wait_port_free (function)
 - _replaced (function)
@@ -15680,6 +16294,7 @@
 - _changed_since_check (function)
 - _turns_now (function)
 - _late_activity (function)
+- _system_gateway (function)
 - _chats_started (function)
 - _stop_stray_gateway (function)
 - _replace_legacy_units (function)
@@ -15900,8 +16515,9 @@
 - prune_stale_acks (function)
 - wait_ack (function)
 
-### hermes_cli/gateway_migrate_backends_plan.py (75 gaps)
+### hermes_cli/gateway_migrate_backends_plan.py (76 gaps)
 
+- BackendPlan.is_serve (method)
 - BackendPlan.nothing_to_do (method)
 - BackendPlan.old_probe_host (method)
 - BackendPlan.verify_hosts (method)
@@ -15914,6 +16530,7 @@
 - parse_address (function)
 - _canonical (function)
 - backend_address (function)
+- backend_mode (function)
 - _address_of (function)
 - _address_text (function)
 - pin_hermes_home (function)
@@ -15942,7 +16559,6 @@
 - _credentials (function)
 - _env_line_names (function)
 - launcher_template_blocker (function)
-- _outside_reads (function)
 - resolve_public_url (function)
 - backend_url_env (function)
 - _loopback_public_url (function)
@@ -16082,13 +16698,14 @@
 - observe (function)
 - loaded (function)
 
-### hermes_cli/gateway_profile_lifecycle.py (19 gaps)
+### hermes_cli/gateway_profile_lifecycle.py (20 gaps)
 
 - ack_confirmed (function)
 - ack_failure (function)
 - _settle_pending (function)
 - serve_profile_hot (function)
 - unserve_profile (function)
+- _planned_stop_note (function)
 - mark_planned_stop (function)
 - host_needs_start (function)
 - clear_host_for_all_start (function)
@@ -16141,12 +16758,14 @@
 - rollback (function)
 - _restored (function)
 
-### hermes_cli/gateway_runtime.py (23 gaps)
+### hermes_cli/gateway_runtime.py (27 gaps)
 
 - endpoint_payload (function)
 - _canonical_home (function)
 - gateway_profile_home (function)
 - _overlay_owner_home (function)
+- _checked_lock (function)
+- _owner_state (function)
 - control_home_for (function)
 - _starting_multiplexer_root (function)
 - _standalone_multiplexer_reason (function)
@@ -16158,6 +16777,7 @@
 - _refused (function)
 - _missing_owner_verdict (function)
 - discover_gateway_endpoint (function)
+- _discover_gateway_endpoint (function)
 - _update_fenced (function)
 - _fenced_verdict (function)
 - run_elsewhere_verdict (function)
@@ -16166,6 +16786,7 @@
 - _owner_has_live_work (function)
 - _spawn_mode (function)
 - ensure_gateway_runtime (function)
+- _ensure_gateway_runtime (function)
 
 ### hermes_cli/gateway_runtime_attach.py (5 gaps)
 
@@ -16286,13 +16907,27 @@
 - _reply (function)
 - cmd_gateway_tickets (function)
 
-### hermes_cli/gateway_service_owner.py (12 gaps)
+### hermes_cli/gateway_service_owner.py (26 gaps)
 
 - pinned_home (function)
 - service_home_for_unit (function)
 - definition_belongs_to_home (function)
 - unit_belongs_to_caller (function)
 - foreign_systemd_unit_home (function)
+- service_operation (function)
+- separate_service_operations (function)
+- note_adopted_system_home (function)
+- note_system_unit_home (function)
+- _home_key (function)
+- _unit_account (function)
+- adopted_foreign_service_account (function)
+- foreign_service_home_account (function)
+- _home_decision (function)
+- reads_local_config_only (function)
+- _installed_unit_uid (function)
+- watchdog_setting (function)
+- timeout_config (function)
+- api_server_config (function)
 - refuse_foreign_systemd_unit (function)
 - refuse_foreign_launchd_plist (function)
 - service_definition_homes (function)
@@ -16300,6 +16935,24 @@
 - temp_home_in_service_definition (function)
 - refuse_service_write (function)
 - refuse_temp_home_service_write (function)
+
+### hermes_cli/gateway_service_writes.py (15 gaps)
+
+- write_account_here (function)
+- settings_read_only (function)
+- timeout_config (function)
+- api_server_config (function)
+- skips_write (function)
+- running_gateway_pid (function)
+- refuse_unconfirmed_stop (function)
+- account_groups (function)
+- launcher_root (function)
+- open_launcher_dirs (function)
+- _checked_route (function)
+- keep_account_launcher (function)
+- refuse_unknown_unit_account (function)
+- account_to_regenerate (function)
+- require_known_unit_account (function)
 
 ### hermes_cli/gateway_session_store.py (42 gaps)
 
@@ -16408,6 +17061,21 @@
 - restart_externally_supervised_gateway (function)
 - refuse_restart_of_service_managed_gateway (function)
 - start_restart_replacement (function)
+
+### hermes_cli/gateway_systemd_unit_text.py (12 gaps)
+
+- render_systemd_unit (function)
+- repair_command_prefix (function)
+- repair_command (function)
+- generated_service_keys (function)
+- _unit_lines (function)
+- unit_service_user (function)
+- installed_unit_account (function)
+- _passwd (function)
+- account_identity (function)
+- unknown_group (function)
+- account_ids (function)
+- resolved_unit_account (function)
 
 ### hermes_cli/gateway_tools.py (21 gaps)
 
@@ -16637,13 +17305,14 @@
 - _subgoal_remove (function)
 - is_subgoal_form (function)
 
-### hermes_cli/goals.py (5 gaps)
+### hermes_cli/goals.py (6 gaps)
 
 - GoalGate.changed_frozen_paths (method)
 - _file_sha256 (function)
 - _freeze_entries (function)
 - freeze_digest (function)
 - _gate_env (function)
+- GoalManager.unless_replaced (method)
 
 ### hermes_cli/guest_handoff.py (25 gaps)
 
@@ -16679,18 +17348,24 @@
 - _env_dir (function)
 - desktop_install_record (function)
 
-### hermes_cli/heartbeat.py (5 gaps)
+### hermes_cli/heartbeat.py (6 gaps)
 
 - interval_seconds (function)
+- store_active_heartbeat_ids (function)
 - store_has_active_heartbeat (function)
 - HeartbeatManager.state (method)
 - HeartbeatManager._set_status (method)
 - HeartbeatManager.abandon_fire (method)
 
-### hermes_cli/home_data_layout.py (2 gaps)
+### hermes_cli/home_data_layout.py (7 gaps)
 
 - provider_plugin_snapshot_dir (function)
 - profile_root_entry (function)
+- is_proxy_token_path (function)
+- _directory_identity (function)
+- _home_relative_by_identity (function)
+- is_proxy_token_under (function)
+- external_lands_on_proxy_token (function)
 
 ### hermes_cli/hooks.py (2 gaps)
 
@@ -16705,8 +17380,9 @@
 - own_cloud_machine_id (function)
 - on_hermes_cloud_machine (function)
 
-### hermes_cli/image_provenance.py (1 gaps)
+### hermes_cli/image_provenance.py (2 gaps)
 
+- reads_image_markers (function)
 - _optional_string (function)
 
 ### hermes_cli/init_command.py (1 gaps)
@@ -16792,8 +17468,9 @@
 - _clamp (function)
 - _lookup_node (function)
 
-### hermes_cli/kanban.py (2 gaps)
+### hermes_cli/kanban.py (3 gaps)
 
+- _cmd_init (function)
 - _commented (function)
 - run_slash (function)
 
@@ -16811,10 +17488,11 @@
 - _fire_dispatch_tick_hook (function)
 - request_changes (function)
 
-### hermes_cli/kanban_db_boards.py (2 gaps)
+### hermes_cli/kanban_db_boards.py (3 gaps)
 
 - _dir_holds_board (function)
 - _default_board_display_name (function)
+- retarget_project_owner (function)
 
 ### hermes_cli/kanban_db_connect.py (18 gaps)
 
@@ -16892,11 +17570,13 @@
 - _cas_cursor (function)
 - record_notify_ping (function)
 
-### hermes_cli/kanban_db_project_link.py (3 gaps)
+### hermes_cli/kanban_db_project_link.py (5 gaps)
 
 - same_dir_workspace (function)
 - _canonical (function)
 - _slug_or_none (function)
+- board_project_link (function)
+- lookup_project (function)
 
 ### hermes_cli/kanban_db_respawn_guard.py (3 gaps)
 
@@ -17576,20 +18256,34 @@
 - _cmd_memory_reset (function)
 - _dict_or_empty (function)
 
-### hermes_cli/main_container.py (2 gaps)
+### hermes_cli/main_container.py (14 gaps)
 
+- _unusable_field (function)
+- routing_off_at_launch (function)
+- _fields (function)
+- parse_container_mode (function)
+- _names (function)
+- _module_profile (function)
+- _real_entry (function)
+- _reaches (function)
+- _launch_home (function)
+- _expand_in (function)
+- read_root_copy (function)
+- _refuse_root_copy (function)
 - container_exec_info (function)
 - exec_in_container (function)
 
-### hermes_cli/main_dashboard.py (32 gaps)
+### hermes_cli/main_dashboard.py (35 gaps)
 
 - _extract_dashboard_bind (function)
 - _parse_dashboard_runtime (function)
 - _dashboard_probe_host (function)
 - _run_probe (function)
+- _pid_cgroup_text (function)
 - _pid_unified_cgroup_entries (function)
+- _pid_systemd_cgroup_entries (function)
 - _get_systemd_service_for_pid (function)
-- _unit_main_pid_is (function)
+- _unit_main_pid_manager (function)
 - _get_pid_cgroup_path (function)
 - _systemd_owner_for_pid (function)
 - _systemd_restart_commands (function)
@@ -17612,6 +18306,7 @@
 - _explicit_endpoint_flags (function)
 - _endpoint_conflict (function)
 - _attach_to_host_backend (function)
+- _open_attached_dashboard (function)
 - _route_named_profile_dashboard (function)
 - _resolve_dashboard_web_dist (function)
 - _dashboard_validate_serve_args (function)
@@ -17716,8 +18411,9 @@
 - _write_web_ui_build_stamp (function)
 - _console_print (function)
 
-### hermes_cli/managed_scope.py (7 gaps)
+### hermes_cli/managed_scope.py (8 gaps)
 
+- default_managed_dir (function)
 - _raise_if_managed_dir_unreadable (function)
 - _load_managed_file (function)
 - _parse_managed_config (function)
@@ -17733,7 +18429,7 @@
 - resolve_uv (function)
 - rebuild_venv (function)
 
-### hermes_cli/mcp_config.py (44 gaps)
+### hermes_cli/mcp_config.py (45 gaps)
 
 - _credential_header_names (function)
 - _probe_redaction_res (function)
@@ -17759,6 +18455,7 @@
 - save_mcp_server_tools_filter (function)
 - save_mcp_server_enabled (function)
 - probe_or_live_mcp_server (function)
+- _oauth_tokens_saved (function)
 - _configure_http_auth (function)
 - _choose_tools (function)
 - _add_probe_timeout (function)
@@ -17867,7 +18564,7 @@
 - _claim_attempt (function)
 - recover_at_startup (function)
 
-### hermes_cli/memory_setup.py (9 gaps)
+### hermes_cli/memory_setup.py (10 gaps)
 
 - memory_provider_dependency_inputs (function)
 - prepare_memory_provider_dependencies (function)
@@ -17875,6 +18572,7 @@
 - _find_provider (function)
 - _catalog_install_hint (function)
 - _post_setup_hook (function)
+- _finish_post_setup (function)
 - _prompt_schema_fields (function)
 - _save_active_provider (function)
 - _mark (function)
@@ -18354,6 +19052,15 @@
 - get_nous_subscription_features (function)
 - _has_managed_default_direct (function)
 - _krea_image_default (function)
+
+### hermes_cli/oauth_callback_page.py (6 gaps)
+
+- _load_brand_data_uris (function)
+- _render_brand_mark (function)
+- _normalize_status (function)
+- render_oauth_callback_page (function)
+- render_provider_callback_page (function)
+- send_callback_html (function)
 
 ### hermes_cli/observability/relay_shared_metrics.py (3 gaps)
 
@@ -18945,10 +19652,11 @@
 - begin_boot (function)
 - _store (function)
 
-### hermes_cli/onboarding_run.py (5 gaps)
+### hermes_cli/onboarding_run.py (6 gaps)
 
 - _root_config (function)
 - latch_first_install (function)
+- _apply_onboarding_fields (function)
 - set_run (function)
 - guide_progress (function)
 - retire_conversational_runs (function)
@@ -18986,8 +19694,10 @@
 - _plugin_label (function)
 - platform_label (function)
 
-### hermes_cli/plugin_capabilities.py (3 gaps)
+### hermes_cli/plugin_capabilities.py (5 gaps)
 
+- capability_disclosure (function)
+- validate_install_consent (function)
 - _known (function)
 - _plugin_entry (function)
 - _child_dict (function)
@@ -19077,10 +19787,11 @@
 - removal_in_effect (function)
 - summary_lines (function)
 
-### hermes_cli/plugin_dev.py (8 gaps)
+### hermes_cli/plugin_dev.py (9 gaps)
 
 - _deny_network (function)
 - _stage_copy (function)
+- _refuse_to_run (function)
 - _is_plugin_module (function)
 - _load_model_provider (function)
 - _candidate_dirs (function)
@@ -19207,7 +19918,7 @@
 - _profile_proxy (function)
 - _as_method (function)
 
-### hermes_cli/plugin_host_wire.py (23 gaps)
+### hermes_cli/plugin_host_wire.py (24 gaps)
 
 - error_payload (function)
 - Opaque.__bool__ (method)
@@ -19226,6 +19937,7 @@
 - bind_serving_request (function)
 - Channel.closed_reason (method)
 - Channel.context_of (method)
+- Channel.thread_of (method)
 - Channel.request (method)
 - Channel._serve (method)
 - Channel.result_of (method)
@@ -19233,12 +19945,13 @@
 - Channel._close (method)
 - Channel.close (method)
 
-### hermes_cli/plugin_identity.py (17 gaps)
+### hermes_cli/plugin_identity.py (18 gaps)
 
 - is_skipped_plugin_dir (function)
 - tree_key (function)
 - plugin_identity (function)
 - manifest_identity (function)
+- keyed_identity (function)
 - plugin_listed (function)
 - _native_manifest_name (function)
 - _manifest_name (function)
@@ -19253,7 +19966,7 @@
 - path_tree (function)
 - tree_identity (function)
 
-### hermes_cli/plugin_isolation.py (15 gaps)
+### hermes_cli/plugin_isolation.py (16 gaps)
 
 - _plugins_config (function)
 - isolation_mode (function)
@@ -19264,6 +19977,7 @@
 - launcher_for (function)
 - extraction_launcher (function)
 - lending_launcher (function)
+- in_process_provider_refusal (function)
 - import_user_code (function)
 - user_plugin_host (function)
 - requested_plugin_host (function)
@@ -19376,12 +20090,13 @@
 - _declared_providers (function)
 - credentialed_provider_request (function)
 
-### hermes_cli/plugin_rpc.py (2 gaps)
+### hermes_cli/plugin_rpc.py (3 gaps)
 
 - emit_to_session (function)
+- request_client (function)
 - plugin_rpc_handler (function)
 
-### hermes_cli/plugin_session.py (15 gaps)
+### hermes_cli/plugin_session.py (16 gaps)
 
 - _active_policy (function)
 - session_key (function)
@@ -19390,6 +20105,7 @@
 - turn_origin (function)
 - webhook_delivery_platforms (function)
 - session_viewers (function)
+- active_clients (function)
 - session_source (function)
 - in_delegated_child (function)
 - fork_origin (function)
@@ -19732,7 +20448,7 @@
 - forget_inspection (function)
 - _inspect (function)
 
-### hermes_cli/plugins_cmd_install.py (29 gaps)
+### hermes_cli/plugins_cmd_install.py (31 gaps)
 
 - shared_dependency_answers (function)
 - shared_clones (function)
@@ -19763,6 +20479,8 @@
 - _resolve_source (function)
 - _place_tree (function)
 - _enable_placed (function)
+- _installed_revision_for_consent (function)
+- _finish_dashboard_install (function)
 
 ### hermes_cli/plugins_cmd_listing.py (2 gaps)
 
@@ -19813,7 +20531,7 @@
 - plugin_skill_owners (function)
 - register_automation_blueprint (function)
 
-### hermes_cli/plugins_context.py (54 gaps)
+### hermes_cli/plugins_context.py (55 gaps)
 
 - _facade (function)
 - PluginContext._abandon_load (method)
@@ -19847,6 +20565,7 @@
 - PluginContext.turn_origin (method)
 - PluginContext.webhook_delivery_platforms (method)
 - PluginContext.session_viewers (method)
+- PluginContext.active_clients (method)
 - PluginContext.session_source (method)
 - PluginContext.in_delegated_child (method)
 - PluginContext.fork_origin (method)
@@ -20016,7 +20735,7 @@
 - _ignore_after_abandoned_load (function)
 - ignore_registrars_after_abandoned_load (function)
 
-### hermes_cli/plugins_loader.py (37 gaps)
+### hermes_cli/plugins_loader.py (39 gaps)
 
 - in_plugin_load_worker (function)
 - _resolve_plugin_load_timeout (function)
@@ -20038,6 +20757,8 @@
 - adopt_published_dependencies (function)
 - PluginLoaderMixin.on_plugin_loaded (method)
 - PluginLoaderMixin._notify_plugin_loaded (method)
+- PluginLoaderMixin.on_plugins_reloaded (method)
+- PluginLoaderMixin._notify_plugins_reloaded (method)
 - PluginLoaderMixin.rearm_failed_platform (method)
 - PluginLoaderMixin.failed_loads (method)
 - PluginLoaderMixin.ran (method)
@@ -20056,7 +20777,7 @@
 - PluginLoaderMixin._directory_module_name (method)
 - PluginLoaderMixin._policy_module_name (method)
 
-### hermes_cli/plugins_manifest.py (21 gaps)
+### hermes_cli/plugins_manifest.py (23 gaps)
 
 - _plugins_debug (function)
 - _portable_data_namespace (function)
@@ -20078,6 +20799,8 @@
 - portable_plugin_manifest (function)
 - _manifest_kind (function)
 - _env_name_list (function)
+- declared_version (function)
+- package_manifest_version (function)
 - parse_manifest_file (function)
 
 ### hermes_cli/plugins_provenance.py (2 gaps)
@@ -20167,6 +20890,13 @@
 - run_checks (function)
 - _default_pypi_latest (function)
 
+### hermes_cli/pool_claim.py (4 gaps)
+
+- claim_secret (function)
+- claim_marker (function)
+- is_pool_unclaimed (function)
+- async pool_claim_auth_middleware (function)
+
 ### hermes_cli/portal_cli.py (2 gaps)
 
 - _heading (function)
@@ -20251,7 +20981,6 @@
 - _env_file_has_key (function)
 - _profile_status (function)
 - _profile_list (function)
-- _unfinished_deletes (function)
 - _shared_credential_warnings (function)
 - _profile_use (function)
 - _print_channel_clone_notice (function)
@@ -20261,6 +20990,7 @@
 - _profile_delete (function)
 - _describe_target_dir (function)
 - _profile_describe (function)
+- _no_profile_error (function)
 - _profile_show (function)
 - _profile_alias (function)
 - _profile_rename (function)
@@ -20299,7 +21029,17 @@
 - update_distribution (function)
 - describe_distribution (function)
 
-### hermes_cli/profile_identity.py (8 gaps)
+### hermes_cli/profile_env.py (7 gaps)
+
+- is_global_env (function)
+- is_process_home (function)
+- global_env_snapshot (function)
+- env_file_generation (function)
+- invalidate_env_file_cache (function)
+- _parse_env_text (function)
+- load_env_file (function)
+
+### hermes_cli/profile_identity.py (9 gaps)
 
 - migrate_profile_identity (function)
 - purge_profile_identity (function)
@@ -20307,6 +21047,7 @@
 - _store_error_text (function)
 - _gateway_accepts_profile_identity_verb (function)
 - _migrate_checkpoint_identity (function)
+- _migrate_kanban_board_owners (function)
 - _migrate_profile_identity (function)
 - _record_profile_rename (function)
 
@@ -20330,7 +21071,7 @@
 - prepare_inherited_endpoint_seed (function)
 - _merge_endpoint_seed (function)
 
-### hermes_cli/profile_provision.py (22 gaps)
+### hermes_cli/profile_provision.py (23 gaps)
 
 - _create_lock (function)
 - ProfileCreateRequest.fresh (method)
@@ -20353,6 +21094,7 @@
 - inherit_launch_model (function)
 - _is_root (function)
 - _logins_home (function)
+- _pool_providers_with_rows (function)
 - mirror_launch_credentials (function)
 
 ### hermes_cli/profile_provision_gateway.py (9 gaps)
@@ -20404,17 +21146,19 @@
 
 - _mask_secret_envelopes (function)
 
-### hermes_cli/profiles_initialization.py (5 gaps)
+### hermes_cli/profiles_initialization.py (6 gaps)
 
 - clone_staging_dir (function)
+- is_profile_staging (function)
 - publish_staging (function)
 - discard_unpublished_vault_key (function)
 - prepare_imported_tree (function)
 - finish_profile_layout (function)
 
-### hermes_cli/profiles_remove.py (6 gaps)
+### hermes_cli/profiles_remove.py (7 gaps)
 
 - delete_incomplete_message (function)
+- unfinished_deletes (function)
 - delete_failed_error (function)
 - record_delete_finished (function)
 - wait_profile_unowned (function)
@@ -20480,9 +21224,15 @@
 - _db_command (function)
 - _flag_command (function)
 
-### hermes_cli/projects_db.py (1 gaps)
+### hermes_cli/projects_db.py (7 gaps)
 
 - is_active_project_id (function)
+- _profile_project_rows (function)
+- _profile_project (function)
+- list_profile_projects (function)
+- list_agent_projects (function)
+- canonical_agent (function)
+- get_profile_project (function)
 
 ### hermes_cli/prompt_stash.py (1 gaps)
 
@@ -20514,12 +21264,17 @@
 - _has_staged_local_models (function)
 - _llamacpp_pdef (function)
 
-### hermes_cli/proxy/cli.py (1 gaps)
+### hermes_cli/proxy/cli.py (4 gaps)
 
 - _err (function)
+- _stderr_is_terminal (function)
+- _write_token_file (function)
+- _reusable_token (function)
 
-### hermes_cli/proxy/server.py (8 gaps)
+### hermes_cli/proxy/server.py (10 gaps)
 
+- proxy_token_is_sendable (function)
+- _request_is_authorized (function)
 - _require_aiohttp (function)
 - _canonical_host (function)
 - _parse_authority (function)
@@ -20646,10 +21401,9 @@
 
 - relaunch (function)
 
-### hermes_cli/relay_plugin_migrate.py (14 gaps)
+### hermes_cli/relay_plugin_migrate.py (13 gaps)
 
 - RelayMigrationResult.migrated (method)
-- _truthy (function)
 - _s (function)
 - relay_plugin_payload_from_legacy_env (function)
 - _toml_scalar (function)
@@ -20700,7 +21454,7 @@
 
 - provider_bound_base_url (function)
 
-### hermes_cli/runtime_provider.py (39 gaps)
+### hermes_cli/runtime_provider.py (42 gaps)
 
 - frozen_runtime_config (function)
 - deferred_token_mint (function)
@@ -20711,6 +21465,9 @@
 - _api_key_provider_api_mode (function)
 - pool_row_route_override (function)
 - is_foreign_provider_endpoint (function)
+- _is_other_provider_inference_host (function)
+- _warn_ignored_codex_base_url (function)
+- _codex_config_base_url (function)
 - _anthropic_cfg_base_url (function)
 - _anthropic_token_or_raise (function)
 - _anthropic_model_reset (function)
@@ -20750,7 +21507,7 @@
 - _resolve_bedrock_runtime (function)
 - _resolve_external_process_runtime (function)
 
-### hermes_cli/runtime_provider_custom.py (45 gaps)
+### hermes_cli/runtime_provider_custom.py (46 gaps)
 
 - _rp (function)
 - _route_key (function)
@@ -20779,6 +21536,7 @@
 - _select_named_custom_provider (function)
 - _compatible_entry_path (function)
 - codex_model_provider_id (function)
+- _matching_custom_identities (function)
 - _find_custom_identity (function)
 - _entry_serves_model (function)
 - routed_custom_identity (function)
@@ -20798,8 +21556,9 @@
 - _resolve_direct_alias_runtime (function)
 - _opencode_family_for_custom (function)
 
-### hermes_cli/runtime_provider_missing_key.py (4 gaps)
+### hermes_cli/runtime_provider_missing_key.py (5 gaps)
 
+- switch_probe_key (function)
 - _declared_key_env (function)
 - where_to_set_key (function)
 - named_profile_key_hint (function)
@@ -20932,11 +21691,6 @@
 - show_subagent_sessions (function)
 - subagent_listing_scope (function)
 - parse_session_listing_parts (function)
-
-### hermes_cli/session_recap.py (2 gaps)
-
-- _latest_text (function)
-- _join_capped (function)
 
 ### hermes_cli/session_reset_retirement.py (2 gaps)
 
@@ -21167,6 +21921,14 @@
 
 - _local_origin (function)
 - configure_tui_attachment (function)
+
+### hermes_cli/single_query_steer.py (5 gaps)
+
+- pop_pending_steer (function)
+- drain_buffered_steer (function)
+- may_run_steer_turns (function)
+- report_undelivered_steers (function)
+- deliver_leftover_steers (function)
 
 ### hermes_cli/skills_hub.py (42 gaps)
 
@@ -21554,12 +22316,13 @@
 
 - build_fallback_parser (function)
 
-### hermes_cli/subcommands/gateway.py (4 gaps)
+### hermes_cli/subcommands/gateway.py (5 gaps)
 
 - _GatewayCommandParser.parse_known_args (method)
 - _GatewayCommandParser.error (method)
 - _flag (function)
 - _add_system_flag (function)
+- _add_gateway_run_parser (function)
 
 ### hermes_cli/subcommands/gui.py (1 gaps)
 
@@ -21714,6 +22477,17 @@
 
 - read_breadcrumb (function)
 
+### hermes_cli/terminal_env.py (8 gaps)
+
+- _warn_legacy_terminal_key_once (function)
+- terminal_config_value_is_bridgeable (function)
+- normalize_terminal_mapping (function)
+- format_terminal_env_value (function)
+- _pick_terminal_key (function)
+- resolve_terminal_env (function)
+- apply_legacy_sudo_password (function)
+- apply_terminal_env (function)
+
 ### hermes_cli/terminal_notify.py (15 gaps)
 
 - write_tty (function)
@@ -21787,7 +22561,7 @@
 - _mcp_preselected (function)
 - _apply_mcp_checklist (function)
 
-### hermes_cli/tools_config_post_setup.py (12 gaps)
+### hermes_cli/tools_config_post_setup.py (14 gaps)
 
 - _info_lines (function)
 - _post_setup_lightpanda (function)
@@ -21795,9 +22569,11 @@
 - _python_hook (function)
 - _post_setup_python (function)
 - _post_setup_xai_grok (function)
+- _post_setup_xai_oauth (function)
 - _codex_credentials_present (function)
 - _post_setup_openai_codex (function)
 - _xai_credentials_ready (function)
+- _xai_oauth_credentials_ready (function)
 - valid_post_setup_keys (function)
 - _browser_harness_installed (function)
 - _lightpanda_installed (function)
@@ -21870,7 +22646,7 @@
 - _merge (function)
 - write_preferences (function)
 
-### hermes_cli/uninstall.py (27 gaps)
+### hermes_cli/uninstall.py (28 gaps)
 
 - _logger (function)
 - _print_box (function)
@@ -21890,6 +22666,7 @@
 - _remove_path_or_tree (function)
 - remove_legacy_runtime_trees (function)
 - run_data_uninstall (function)
+- dispatch_uninstall (function)
 - _guarded_home (function)
 - _remove_step (function)
 - _rmtree (function)
@@ -21909,12 +22686,13 @@
 - _warn_stale_serve_runtimes (function)
 - _owed_stale_serve_rows (function)
 
-### hermes_cli/update_backend_notice.py (9 gaps)
+### hermes_cli/update_backend_notice.py (10 gaps)
 
 - _serves_this_home (function)
 - backends_serving_home (function)
 - _describe (function)
 - plan_command (function)
+- _chats_relayed_to_gateway (function)
 - old_backend_notice (function)
 - _sibling_profiles (function)
 - update_saw_old_backend (function)
@@ -21942,7 +22720,7 @@
 - record_cancelled_action (function)
 - read_cancelled_action_state (function)
 
-### hermes_cli/update_channel.py (28 gaps)
+### hermes_cli/update_channel.py (33 gaps)
 
 - published_canary_timestamp (function)
 - published_release_version (function)
@@ -21952,6 +22730,7 @@
 - tag_kind (function)
 - tag_core (function)
 - release_version (function)
+- artifact_version (function)
 - canary_tag_for_date (function)
 - commit_tag_for_date (function)
 - install_id (function)
@@ -21961,6 +22740,10 @@
 - _install_records (function)
 - channel_record (function)
 - _package_channel (function)
+- _is_packaged_desktop (function)
+- _packaged_channel_from_stamp (function)
+- _channel_build_branding (function)
+- _packaged_channel_refusal_hint (function)
 - default_channel (function)
 - _tracks_official_origin (function)
 - rides_default_channel (function)
@@ -22044,9 +22827,10 @@
 - _check_and_apply_config_migration (function)
 - _print_items (function)
 
-### hermes_cli/update_cmd_drain_report.py (10 gaps)
+### hermes_cli/update_cmd_drain_report.py (11 gaps)
 
 - _fmt_elapsed (function)
+- _own_store (function)
 - _cron_job_name (function)
 - _single_line (function)
 - read_active_work (function)
@@ -22173,7 +22957,7 @@
 - _ensure_non_trampoline_git (function)
 - _no_move (function)
 
-### hermes_cli/update_cmd_maint.py (30 gaps)
+### hermes_cli/update_cmd_maint.py (31 gaps)
 
 - _prepare_updated_checkout (function)
 - _sqlite_partial_completion_lines (function)
@@ -22196,6 +22980,7 @@
 - _verify_state_db_after_snapshot (function)
 - _run_quick_snapshots (function)
 - _run_full_backup (function)
+- _compile_checkout_bytecode (function)
 - _sweep_bytecode_after_update (function)
 - _profile_skill_sync_status (function)
 - _sync_profiles_after_update (function)
@@ -22751,9 +23536,15 @@
 
 - repair_windows_home_acl (function)
 
-### hermes_cli/urllib_security.py (1 gaps)
+### hermes_cli/urllib_security.py (7 gaps)
 
+- require_tls_or_loopback (function)
+- dials_loopback (function)
+- _credential_scope (function)
 - _strip_headers (function)
+- _with_loopback_bypass (function)
+- open_tls_or_loopback_url (function)
+- _open_with (function)
 
 ### hermes_cli/vault.py (7 gaps)
 
@@ -22799,11 +23590,17 @@
 - _sync_source_dependencies (function)
 - relaunch_command (function)
 
+### hermes_cli/vercel_auth.py (3 gaps)
+
+- _home_as_default_root_spells_it (function)
+- _gateway_missing_token_vars (function)
+- _session_auth (function)
+
 ### hermes_cli/verify_cmd.py (1 gaps)
 
 - _readiness_status (function)
 
-### hermes_cli/version_info.py (14 gaps)
+### hermes_cli/version_info.py (15 gaps)
 
 - VersionInfo.display_version (method)
 - _git_unusable (function)
@@ -22816,6 +23613,7 @@
 - _reset_version_info_cache (function)
 - _stamp_or_none (function)
 - get_version_info (function)
+- prefetch_version_info (function)
 - get_code_identity (function)
 - read_checkout_sha (function)
 - installed_commit_sha (function)
@@ -22863,7 +23661,7 @@
 - _is_case_only_same_entry (function)
 - rename_local (function)
 
-### hermes_cli/web_git.py (19 gaps)
+### hermes_cli/web_git.py (21 gaps)
 
 - _run (function)
 - _git_in (function)
@@ -22873,12 +23671,14 @@
 - _git_ok (function)
 - _numstat (function)
 - _untracked_insertions (function)
+- _revision_arg (function)
 - _branch_base (function)
 - _default_branch_name (function)
 - _walk_entries (function)
 - repo_status (function)
 - review_list (function)
 - review_diff (function)
+- repo_root (function)
 - _review_commit_env (function)
 - review_commit (function)
 - review_commit_context (function)
@@ -22956,7 +23756,7 @@
 - corrupt_store_as_status (function)
 - is_transient_store_error (function)
 
-### hermes_cli/web_routers/actions.py (23 gaps)
+### hermes_cli/web_routers/actions.py (27 gaps)
 
 - _update_start_lock (function)
 - _server_path (function)
@@ -22976,6 +23776,10 @@
 - _finalize_observed_update_exit (function)
 - async cancel_hermes_update (function)
 - _source_release_label (function)
+- _update_channel_config_locked (function)
+- _backend_channel_selectable (function)
+- async _build_update_check_payload (function)
+- async set_hermes_update_channel (function)
 - _completed_exit_code (function)
 - _import_report (function)
 - async get_action_status (function)
@@ -23014,7 +23818,7 @@
 - async transcribe_stream_ws (function)
 - async speak_stream_ws (function)
 
-### hermes_cli/web_routers/backend_migration.py (40 gaps)
+### hermes_cli/web_routers/backend_migration.py (41 gaps)
 
 - _authorized (function)
 - _host (function)
@@ -23039,6 +23843,7 @@
 - _status_view (function)
 - _respond (function)
 - _refuse (function)
+- _already_running (function)
 - _unfinished (function)
 - _parse_address (function)
 - _Detached.own_unit (method)
@@ -23217,7 +24022,7 @@
 - async save_model_routes (function)
 - async save_profile_routes (function)
 
-### hermes_cli/web_routers/desktop_plugins.py (8 gaps)
+### hermes_cli/web_routers/desktop_plugins.py (9 gaps)
 
 - _inside_root (function)
 - _list (function)
@@ -23225,6 +24030,7 @@
 - _root_reconciled (function)
 - async desktop_plugins_root_route (function)
 - async reconcile_desktop_plugins (function)
+- async adopt_desktop_plugin_half (function)
 - async list_desktop_plugins (function)
 - async read_desktop_plugin_file (function)
 
@@ -23237,7 +24043,7 @@
 - async _open_rfb (function)
 - async _bridge (function)
 
-### hermes_cli/web_routers/files.py (60 gaps)
+### hermes_cli/web_routers/files.py (61 gaps)
 
 - _local_stores (function)
 - _is_home_only_store (function)
@@ -23262,6 +24068,7 @@
 - async get_media (function)
 - async _media_proxy_get (function)
 - async proxy_remote_media (function)
+- _transcode_heif_to_png (function)
 - async upload_chat_image (function)
 - list_managed_files (function)
 - _managed_readable_file (function)
@@ -23327,7 +24134,7 @@
 - async ssh_connect (function)
 - async ssh_disconnect (function)
 
-### hermes_cli/web_routers/git.py (6 gaps)
+### hermes_cli/web_routers/git.py (8 gaps)
 
 - async _git_op (function)
 - _git_path (function)
@@ -23335,6 +24142,8 @@
 - _clear_gh_auth_probe_task (function)
 - _github_pr_semaphore (function)
 - async github_pr_preview_route (function)
+- _within (function)
+- _diff_target (function)
 
 ### hermes_cli/web_routers/linear.py (2 gaps)
 
@@ -23618,7 +24427,11 @@
 - async _outside_the_bot_chat (function)
 - async peer_forward (function)
 
-### hermes_cli/web_routers/profiles.py (14 gaps)
+### hermes_cli/web_routers/pool_claim.py (1 gaps)
+
+- async claim_pool_instance (function)
+
+### hermes_cli/web_routers/profiles.py (15 gaps)
 
 - _read_profile_db (function)
 - _managed_config_fingerprint (function)
@@ -23631,6 +24444,7 @@
 - get_profiles_sessions (function)
 - _sidebar_sessions_payload (function)
 - get_profiles_sessions_sidebar (function)
+- _unfinished_delete_rows (function)
 - async update_profile_description_endpoint (function)
 - _build_export_download_archive (function)
 - async download_profile_export_endpoint (function)
@@ -23819,18 +24633,20 @@
 
 - async upload_chat_file (function)
 
-### hermes_cli/web_routers/webapp.py (21 gaps)
+### hermes_cli/web_routers/webapp.py (23 gaps)
 
 - _require_private_webapp (function)
 - async host_terminal_ws (function)
 - _mint_handoff_ticket (function)
 - mint_launch_ticket (function)
+- launch_link (function)
+- launch_url (function)
 - mint_printed_launch_ticket (function)
-- _loopback_peer_uid (function)
 - _peer_is_server_user (function)
 - async issue_window_ticket (function)
 - _ticket_principal (function)
 - mint_socket_ticket (function)
+- _relay_portal_token (function)
 - _socket_ticket_response (function)
 - async _read_bounded_body (function)
 - async _batch_socket_names (function)
@@ -23861,11 +24677,12 @@
 - async stop_webapp_access (function)
 - async restart_webapp_access (function)
 
-### hermes_cli/web_routers/webapp_relay_proxy.py (18 gaps)
+### hermes_cli/web_routers/webapp_relay_proxy.py (19 gaps)
 
 - relay_client (function)
 - _available (function)
 - _background (function)
+- _actor (function)
 - _target (function)
 - _signed_in (function)
 - _without_dot_segments (function)
@@ -23886,17 +24703,21 @@
 
 - _ssh_runtime_intact (function)
 
-### hermes_cli/web_server_app.py (5 gaps)
+### hermes_cli/web_server_app.py (6 gaps)
 
 - _unlink_pty_markers (function)
 - async standalone_lifespan (function)
 - _list_cloud_machines_at_boot (function)
 - async http_lifespan (function)
+- async _host_terminals (function)
 - async app_lifespan (function)
 
-### hermes_cli/web_server_boundary.py (12 gaps)
+### hermes_cli/web_server_boundary.py (15 gaps)
 
 - DashboardAuthRefusal.exit_status (method)
+- is_provisioned_session_token (function)
+- matches_loopback_session_token (function)
+- loopback_browser_token (function)
 - public_url_hosts (function)
 - public_hosts_engage_gate (function)
 - listener_auth_required (function)
@@ -24110,10 +24931,12 @@
 - _sansio_strike_base (function)
 - strike_keepalive_protocol (function)
 
-### hermes_cli/web_server_lifecycle.py (6 gaps)
+### hermes_cli/web_server_lifecycle.py (8 gaps)
 
 - _parent_start_marker_mismatch_is_conclusive (function)
 - _eager_reconcile_own_session_db (function)
+- _terminal_stdout (function)
+- _announce_launch_link (function)
 - _request_orphan_shutdown (function)
 - _port_bind_conflict (function)
 - _uvicorn_console_logging (function)
@@ -24235,7 +25058,7 @@
 - byte_range (function)
 - remote_media_response (function)
 
-### hermes_cli/web_server_session_relay.py (25 gaps)
+### hermes_cli/web_server_session_relay.py (28 gaps)
 
 - sessions_mode (function)
 - desktop_pool_backend (function)
@@ -24243,14 +25066,17 @@
 - hosted_rooms_on_gateway (function)
 - start_session_relay (function)
 - ticket_subject (function)
+- signed_in (function)
 - _reason_text (function)
 - async _cancel_task (function)
 - async _settle_dial (function)
 - async _dial_with_client_watch (function)
 - attach_only_reason (function)
+- _dial_left (function)
 - _resolve_gateway (function)
 - _local_owner (function)
 - async dial_gateway (function)
+- async _client_dial (function)
 - _create_params (function)
 - fix_up_old_shape (function)
 - SessionRelay._note (method)
@@ -24518,9 +25344,10 @@
 - perform (function)
 - _wait (function)
 
-### hermes_cli/worktree_archive.py (23 gaps)
+### hermes_cli/worktree_archive.py (24 gaps)
 
 - _env (function)
+- with_env (function)
 - _run (function)
 - _raw_attrs (function)
 - _run_bytes (function)
@@ -24684,11 +25511,12 @@
 - _bind (function)
 - display_vendor_ids (function)
 
-### hermes_platform/host/facts.py (35 gaps)
+### hermes_platform/host/facts.py (36 gaps)
 
 - normalize_arch (function)
 - has_interface_address (function)
 - os_family (function)
+- machine_name (function)
 - process_arch (function)
 - _wow64_native_machine (function)
 - _darwin_translated (function)
@@ -24732,12 +25560,14 @@
 - is_nvidia_n1x_pci_id (function)
 - nvidia_platform (function)
 
-### hermes_platform/host/runtime.py (5 gaps)
+### hermes_platform/host/runtime.py (7 gaps)
 
 - is_termux (function)
 - _read_proc (function)
 - _proc_file_has_marker (function)
+- is_container_in (function)
 - _detect_container (function)
+- _container_files_present (function)
 - _root_mount_has_marker (function)
 
 ### hermes_platform/host/summary.py (12 gaps)
@@ -24939,7 +25769,7 @@
 - AdmissionRepository.settled_media (method)
 - AdmissionRepository.retired_candidates (method)
 
-### persistence/authority/bindings.py (33 gaps)
+### persistence/authority/bindings.py (34 gaps)
 
 - local_session_id (function)
 - cron_request_id (function)
@@ -24972,6 +25802,7 @@
 - SessionBindingRepository.declared_session (method)
 - SessionBindingRepository.legacy_adoption_scan (method)
 - SessionBindingRepository.history_binding (method)
+- SessionBindingRepository.history_bindings (method)
 - SessionBindingRepository.handoff_head (method)
 - SessionBindingRepository.boot_session_ids (method)
 
@@ -25426,7 +26257,7 @@
 - held_sections (function)
 - check_storage_io (function)
 
-### persistence/gateway/hosted_rooms.py (51 gaps)
+### persistence/gateway/hosted_rooms.py (52 gaps)
 
 - grant_digest (function)
 - _task_identifier (function)
@@ -25439,6 +26270,7 @@
 - HostedRoomRepository.replace_members (method)
 - HostedRoomRepository.save_room_settings (method)
 - HostedRoomRepository.disband_room (method)
+- HostedRoomRepository.claim_authority (method)
 - HostedRoomRepository.claim_router_call (method)
 - HostedRoomRepository.release_router_call (method)
 - HostedRoomRepository.record_member_home (method)
@@ -25647,7 +26479,7 @@
 - StoreHolder._stop_token_writer (method)
 - StoreHolder._drain_token_queue_at_exit (method)
 
-### persistence/sqlite/_registry.py (18 gaps)
+### persistence/sqlite/_registry.py (20 gaps)
 
 - _open_holder (function)
 - _teardown (function)
@@ -25663,6 +26495,8 @@
 - close_all_under (function)
 - _release_header_probes_under (function)
 - other_generations_for_path (function)
+- wal_active (function)
+- wal_active_on (function)
 - live_shared_session_dbs (function)
 - borrow_live_shared_session_dbs (function)
 - stats (function)
@@ -25770,7 +26604,21 @@
 - fts_rebuild_admission (function)
 - path_is_under (function)
 
-### persistence/sqlite/_state/dbfile.py (19 gaps)
+### persistence/sqlite/_state/darwinfds.py (11 gaps)
+
+- _ScanPass._run (method)
+- _DarwinHolderScan._reset (method)
+- _DarwinHolderScan.holders (method)
+- _DarwinHolderScan._give_up (method)
+- _DarwinHolderScan._start (method)
+- _DarwinHolderScan._pass_ended (method)
+- _register_fork_reset (function)
+- _darwin_libproc (function)
+- _darwin_all_pids (function)
+- iter_darwin_fd_targets (function)
+- scan_sidecar_holders (function)
+
+### persistence/sqlite/_state/dbfile.py (16 gaps)
 
 - _prepare_connection_retirement (function)
 - refuse_planted_state_db_link (function)
@@ -25780,9 +26628,6 @@
 - inodes_with_other_descriptors (function)
 - close_header_probe_if_unchanged (function)
 - _iter_proc_fd_targets (function)
-- _darwin_libproc (function)
-- _darwin_all_pids (function)
-- _iter_darwin_fd_targets (function)
 - _iter_darwin_sidecar_holders (function)
 - _fsync_path (function)
 - _copy_range (function)
@@ -25847,7 +26692,7 @@
 - state_db_write_lock_holders (function)
 - log_write_lock_holders (function)
 
-### persistence/sqlite/_state/readpool.py (18 gaps)
+### persistence/sqlite/_state/readpool.py (22 gaps)
 
 - slot_generation (function)
 - notify_slot_returned (function)
@@ -25865,6 +26710,10 @@
 - _PathReadBudget.note_writer_read (method)
 - _PathReadBudget.stats (method)
 - _PathReadBudget._maybe_log_stats (method)
+- _PathReadBudget.admit_long_read (method)
+- _PathReadBudget.long_read_opened (method)
+- _PathReadBudget.release_long_read (method)
+- _PathReadBudget.long_reads (method)
 - read_pool_stats (function)
 - note_read_pool_exhausted (function)
 
@@ -26183,13 +27032,14 @@
 - bind_api (function)
 - _heal_replacement (function)
 
-### persistence/sqlite/authority/_binding_history.py (8 gaps)
+### persistence/sqlite/authority/_binding_history.py (9 gaps)
 
 - _history_row (function)
 - _owner_user (function)
 - import_history_control (function)
 - authorize_history (function)
 - history_binding (function)
+- history_bindings (function)
 - same_history_owner (function)
 - require_history_claim (function)
 - authorize_history_read (function)
@@ -26361,7 +27211,7 @@
 - SQLiteAdmissionRepository.settled_media (method)
 - SQLiteAdmissionRepository.retired_candidates (method)
 
-### persistence/sqlite/authority/bindings.py (21 gaps)
+### persistence/sqlite/authority/bindings.py (22 gaps)
 
 - SQLiteSessionBindingRepository.adopt_untracked_compression (method)
 - SQLiteSessionBindingRepository.reset_target (method)
@@ -26382,6 +27232,7 @@
 - SQLiteSessionBindingRepository.declared_session (method)
 - SQLiteSessionBindingRepository.legacy_adoption_scan (method)
 - SQLiteSessionBindingRepository.history_binding (method)
+- SQLiteSessionBindingRepository.history_bindings (method)
 - SQLiteSessionBindingRepository.handoff_head (method)
 - SQLiteSessionBindingRepository.boot_session_ids (method)
 
@@ -27359,7 +28210,7 @@
 - _replica_row_state (function)
 - _store_replica (function)
 
-### persistence/sqlite/gateway/hosted_rooms.py (52 gaps)
+### persistence/sqlite/gateway/hosted_rooms.py (53 gaps)
 
 - _reload (function)
 - _room_from_row (function)
@@ -27396,6 +28247,7 @@
 - SQLiteHostedRoomRepository.replace_members (method)
 - SQLiteHostedRoomRepository.save_room_settings (method)
 - SQLiteHostedRoomRepository.disband_room (method)
+- SQLiteHostedRoomRepository.claim_authority (method)
 - SQLiteHostedRoomRepository.claim_router_call (method)
 - SQLiteHostedRoomRepository.release_router_call (method)
 - SQLiteHostedRoomRepository.prune_disbanded_rooms (method)
@@ -27517,10 +28369,11 @@
 - SQLiteSessionMaintenance.retained_tree_is_live (method)
 - SQLiteSessionMaintenance.tree_served_sessions (method)
 
-### persistence/sqlite/housekeeping/profile_identity.py (5 gaps)
+### persistence/sqlite/housekeeping/profile_identity.py (6 gaps)
 
 - _optional_table_columns (function)
 - _rekey_entry (function)
+- _rebind_config_reference (function)
 - _rekey_session_receipts (function)
 - SQLiteProfileIdentityRepository.rekey_profile (method)
 - SQLiteProfileIdentityRepository.purge_profile (method)
@@ -27530,6 +28383,10 @@
 - SQLiteStateMetaRepository.set (method)
 - SQLiteStateMetaRepository.replace (method)
 - SQLiteStateMetaRepository.list_prefix (method)
+
+### persistence/sqlite/long_read.py (1 gaps)
+
+- side_reader (function)
 
 ### persistence/sqlite/services.py (2 gaps)
 
@@ -28362,8 +29219,11 @@
 - xai_storage_notice_text (function)
 - maybe_mark_xai_storage_notice_seen (function)
 
-### plugins/kanban/dashboard/plugin_api.py (3 gaps)
+### plugins/kanban/dashboard/plugin_api.py (6 gaps)
 
+- _dashboard_author (function)
+- _host_user (function)
+- _project_names (function)
 - get_workflow (function)
 - _EventTail._close (method)
 - async _EventTail.shutdown (method)
@@ -28586,7 +29446,7 @@
 - is_connected (function)
 - interactive_setup (function)
 
-### plugins/platforms/a2a/adapter.py (65 gaps)
+### plugins/platforms/a2a/adapter.py (67 gaps)
 
 - _reply_timeout (function)
 - _orphan_timeout (function)
@@ -28622,11 +29482,13 @@
 - A2AAdapter._activate_task (method)
 - A2AAdapter._note_forwarded_input (method)
 - A2AAdapter._forget_forwarded_input (method)
+- A2AAdapter._claim_context (method)
 - A2AAdapter._pop_pending (method)
 - A2AAdapter._resolve_locked (method)
 - A2AAdapter._resolve_task (method)
 - A2AAdapter._resolve_oldest_for_context (method)
 - A2AAdapter._scope_for_agent (method)
+- A2AAdapter._task_scope (method)
 - A2AAdapter._end_task (method)
 - A2AAdapter._prepare_task (method)
 - A2AAdapter._forward_to_profile (method)
@@ -28664,7 +29526,7 @@
 - verify_card_signatures (function)
 - load_trusted_signers (function)
 
-### plugins/platforms/a2a/protocol.py (44 gaps)
+### plugins/platforms/a2a/protocol.py (50 gaps)
 
 - max_pingpong_turns (function)
 - build_agent_card (function)
@@ -28705,13 +29567,19 @@
 - TaskStore.fail_orphans (method)
 - TaskStore._trim_locked (method)
 - TaskStore.to_task (method)
+- _file_stem (function)
 - _conv_path (function)
+- is_file_safe_context_id (function)
 - persist_message (function)
+- _owner_line (function)
+- stamp_owner (function)
+- context_owner (function)
 - logged_input (function)
+- _log_entries (function)
 - load_conversation (function)
 - list_conversations (function)
 
-### plugins/platforms/a2a/security.py (22 gaps)
+### plugins/platforms/a2a/security.py (24 gaps)
 
 - _startup_env (function)
 - verify_peer_card (function)
@@ -28720,6 +29588,7 @@
 - _unbracket (function)
 - A2ASecurityContext.capture (method)
 - A2ASecurityContext.localhost_only (method)
+- A2ASecurityContext.owner_key (method)
 - A2ASecurityContext.resolve_bind_host (method)
 - A2ASecurityContext.authenticate (method)
 - A2ASecurityContext.is_loopback_bind (method)
@@ -28727,6 +29596,7 @@
 - A2ASecurityContext.is_trusted_peer (method)
 - A2ASecurityContext.sign_push_payload (method)
 - browser_post_refusal (function)
+- other_user_refusal (function)
 - localhost_only (function)
 - filter_inbound (function)
 - wrap_inbound (function)
@@ -28878,9 +29748,10 @@
 - async _standalone_read_text_limited (function)
 - async _standalone_response_json_or_error (function)
 
-### plugins/platforms/discord/adapter_authorization.py (1 gaps)
+### plugins/platforms/discord/adapter_authorization.py (2 gaps)
 
 - is_automated_message (function)
+- DiscordAuthorizationMixin._role_grants (method)
 
 ### plugins/platforms/discord/adapter_command_sync.py (2 gaps)
 
@@ -28901,8 +29772,9 @@
 
 - build_exec_approval_view (function)
 
-### plugins/platforms/discord/adapter_live_gates.py (7 gaps)
+### plugins/platforms/discord/adapter_live_gates.py (8 gaps)
 
+- DiscordLiveGatesMixin.allowlist_user_id_alias (method)
 - DiscordLiveGatesMixin._mark_live_gate_baseline (method)
 - DiscordLiveGatesMixin._derive_connect_gates (method)
 - DiscordLiveGatesMixin._get_allowed_users (method)
@@ -28911,8 +29783,9 @@
 - DiscordLiveGatesMixin._rederive_live_gates (method)
 - DiscordLiveGatesMixin._current_gate_sets (method)
 
-### plugins/platforms/discord/adapter_media.py (8 gaps)
+### plugins/platforms/discord/adapter_media.py (9 gaps)
 
+- files_not_the_senders (function)
 - _ogg_opus_duration (function)
 - DiscordMediaMixin.reply_message_count (method)
 - async DiscordMediaMixin.send_reply_document (method)
@@ -28990,6 +29863,12 @@
 - async _retry_after (function)
 - multipart (function)
 - async post_paced (function)
+
+### plugins/platforms/discord/voice/speaker.py (3 gaps)
+
+- sole_allowed_speaker (function)
+- packet_speaker (function)
+- note_packet_speaker (function)
 
 ### plugins/platforms/discord/voice_mixer.py (11 gaps)
 
@@ -29231,7 +30110,7 @@
 - ParkedVoices.park (method)
 - ParkedVoices.claim (method)
 
-### plugins/platforms/mattermost/adapter.py (25 gaps)
+### plugins/platforms/mattermost/adapter.py (26 gaps)
 
 - _with_mentions_disabled (function)
 - _channel_id_set (function)
@@ -29241,6 +30120,7 @@
 - check_mattermost_requirements (function)
 - validate_mattermost_config (function)
 - MattermostAdapter._is_configured_bot_user (method)
+- async MattermostAdapter._sender_is_bot (method)
 - MattermostAdapter._auth_header (method)
 - async MattermostAdapter._api (method)
 - MattermostAdapter._last_post_failure_is_broken_thread_root (method)
@@ -29480,7 +30360,7 @@
 - SimplexAdapter._prepare_image (method)
 - async SimplexAdapter.get_chat_info (method)
 
-### plugins/platforms/slack/adapter.py (35 gaps)
+### plugins/platforms/slack/adapter.py (37 gaps)
 
 - slack_deps_present (function)
 - check_slack_requirements (function)
@@ -29512,11 +30392,21 @@
 - SlackAdapter._thread_cache_key (method)
 - SlackAdapter._thread_root_message (method)
 - async SlackAdapter._thread_context_line (method)
-- SlackAdapter._stash_slash_context (method)
+- SlackAdapter.claim_follow_up_event (method)
+- SlackAdapter.claim_admission_turn (method)
+- SlackAdapter.reply_is_private (method)
 - SlackAdapter._slack_require_mention (method)
 - SlackAdapter._extra_or_env_channel_set (method)
 - async _standalone_upload_file (function)
 - _write_slack_manifest_and_instruct (function)
+
+### plugins/platforms/slack/adapter_authorship.py (5 gaps)
+
+- special_label_spans (function)
+- inert_special_labels (function)
+- splice_mentions (function)
+- unfurl_part (function)
+- not_senders_file (function)
 
 ### plugins/platforms/slack/adapter_config_readers.py (1 gaps)
 
@@ -29554,6 +30444,20 @@
 ### plugins/platforms/slack/adapter_slash_payload.py (1 gaps)
 
 - slash_thread_id (function)
+
+### plugins/platforms/slack/adapter_slash_reply.py (11 gaps)
+
+- attach_reply_owner (function)
+- claim_pending_turn (function)
+- slash_reply_owner (function)
+- _first_dm_attempt (function)
+- _owner_of (function)
+- _raw_owner (function)
+- reply_is_private (function)
+- bind_reply_owner (function)
+- reply_owner_bound (function)
+- raw_owner_bound (function)
+- follow_up_owner_bound (function)
 
 ### plugins/platforms/slack/adapter_socket_lifecycle.py (2 gaps)
 
@@ -29596,6 +30500,13 @@
 - _clamp_text_obj (function)
 - sanitize_blocks (function)
 
+### plugins/platforms/slack/file_urls.py (4 gaps)
+
+- is_slack_file_url (function)
+- is_slack_signin_redirect (function)
+- _is_slack_host (function)
+- _is_slack_file_path (function)
+
 ### plugins/platforms/sms/adapter.py (9 gaps)
 
 - _twiml_response (function)
@@ -29612,13 +30523,17 @@
 
 - _api_key (function)
 
-### plugins/platforms/teams/adapter.py (26 gaps)
+### plugins/platforms/teams/adapter.py (30 gaps)
 
 - _probe_teams_sdk_available (function)
 - _bf_token_request (function)
 - _is_allowed_https_host (function)
 - _is_botframework_attachment_url (function)
 - _validate_teams_service_url (function)
+- _key_lookup_retry_after (function)
+- _check_key_lookup (function)
+- _offload_webhook_validation (function)
+- _AiohttpBridgeAdapter.set_auth_precheck (method)
 - _AiohttpBridgeAdapter.register_route (method)
 - _credentials (function)
 - _suppress_third_party_dotenv (function)
@@ -29944,10 +30859,9 @@
 - async delete_message_confirmed (function)
 - _over_budget (function)
 
-### plugins/platforms/telegram/telegram_group_observe.py (2 gaps)
+### plugins/platforms/telegram/telegram_group_observe.py (1 gaps)
 
 - apply_group_observe_attribution (function)
-- shared_sender_suffix (function)
 
 ### plugins/platforms/telegram/telegram_held_inbound.py (14 gaps)
 
@@ -29972,8 +30886,9 @@
 - parse_telegram_username_target (function)
 - parse_telegram_message_id (function)
 
-### plugins/platforms/telegram/telegram_ingress.py (4 gaps)
+### plugins/platforms/telegram/telegram_ingress.py (5 gaps)
 
+- venue_lines (function)
 - contact_text (function)
 - async TelegramContactMixin._handle_contact_message (method)
 - TelegramContactMixin._discard_text_debounce (method)
@@ -30640,11 +31555,15 @@
 
 - _record_selection (function)
 
-### pm/build_operations.py (8 gaps)
+### pm/build_operations.py (12 gaps)
 
 - check_project_lock (function)
 - export_requirements (function)
 - build_requirements_environment (function)
+- _tool_workers (function)
+- _is_tool_current (function)
+- _verify_one_tool (function)
+- _install_waves (function)
 - prepare_tools (function)
 - _copy_links (function)
 - VerifiedTools.environment (method)
@@ -30799,7 +31718,7 @@
 - PythonEnvironment.install_wheelhouse (method)
 - PythonEnvironment.prune_cache (method)
 
-### pm/environments.py (44 gaps)
+### pm/environments.py (46 gaps)
 
 - dependency_home_root (function)
 - named_install_state_dir (function)
@@ -30839,6 +31758,8 @@
 - _foreign_python (function)
 - _loads_foreign_tree (function)
 - _skip_foreign_environment (function)
+- _warn_publication_recovery_failure (function)
+- _publication_may_expose_plugin_code (function)
 - activate_dependencies (function)
 - remember_inherited_path (function)
 - inherited_path (function)
@@ -31257,7 +32178,7 @@
 - encode (function)
 - decode (function)
 
-### pm/plugins_state.py (13 gaps)
+### pm/plugins_state.py (17 gaps)
 
 - _profiles_root (function)
 - _selection_readers (function)
@@ -31269,6 +32190,10 @@
 - dependency_homes (function)
 - enabled_plugins_ordered (function)
 - enabled_selection (function)
+- _model_provider_manifest_name (function)
+- _model_provider_disabled (function)
+- _model_providers_from_home (function)
+- is_active_model_provider_dir (function)
 - _provider_from_config (function)
 - _parked (function)
 - plugin_spellings (function)
@@ -31298,7 +32223,7 @@
 - LiveTail._emit (method)
 - run_contained (function)
 
-### pm/publication.py (9 gaps)
+### pm/publication.py (10 gaps)
 
 - _metadata_records (function)
 - candidate_members (function)
@@ -31307,6 +32232,7 @@
 - selection_snapshot (function)
 - validate_manifest (function)
 - _admitted (function)
+- _durable_create_bytes (function)
 - PluginSelection._render (method)
 - _warn_acl_not_inherited (function)
 
@@ -31398,7 +32324,7 @@
 - posix_bash_candidates (function)
 - bash (function)
 
-### pm/store.py (23 gaps)
+### pm/store.py (24 gaps)
 
 - _native_machine (function)
 - _is_bionic_libc (function)
@@ -31415,6 +32341,7 @@
 - flatten_single_dir (function)
 - merge_tree (function)
 - tree_digest (function)
+- matching_tree_digest (function)
 - digest_matches (function)
 - _tree_digest (function)
 - Store.entry (method)
@@ -31509,7 +32436,7 @@
 - _read_controls (function)
 - _serve (function)
 
-### pm/workspace.py (42 gaps)
+### pm/workspace.py (43 gaps)
 
 - _member_ignored (function)
 - member_sources (function)
@@ -31529,6 +32456,7 @@
 - enabled_plugin_entries (function)
 - selected_plugin_dir (function)
 - enabled_plugin_dirs (function)
+- staged_plugin_active (function)
 - enabled_member_dirs (function)
 - build_member_dirs (function)
 - _member_key (function)
@@ -31893,40 +32821,267 @@
 - is_compression_continuation_marker (function)
 - _merge_assistant_into (function)
 
-### tools/ansi_strip.py (1 gaps)
+### tools/ansi_strip.py (2 gaps)
 
-- _forward (function)
+- strip_tool_metadata_text (function)
+- strip_unicode_tags_deep (function)
 
-### tools/approval.py (1 gaps)
+### tools/approval.py (43 gaps)
 
-- _forward (function)
+- _entry_for_request (function)
+- restrict_gateway_approval_card_to_deny (function)
+- resolve_gateway_approval_card (function)
+- withdraw_gateway_approval (function)
+- list_gateway_approval_authority (function)
+- register_gateway_settle (function)
+- observe_gateway_settle (function)
+- pending_gateway_approval_count (function)
+- _set_session_yolo (function)
+- enable_session_yolo (function)
+- disable_session_yolo (function)
+- is_session_yolo_enabled (function)
+- is_current_session_yolo_enabled (function)
+- _yolo_active (function)
+- _permanent_set (function)
+- _sync_permanent_from_disk (function)
+- _session_grant_key (function)
+- _approval_scope (function)
+- _persist_choice (function)
+- _read_permanent_allowlist (function)
+- _baseline_key (function)
+- _user_summary (function)
+- _denied (function)
+- _blocked (function)
+- _scan_incomplete_block (function)
+- _user_approved (function)
+- _gateway_notify_cb (function)
+- _pending_result (function)
+- _Unattended.exec_tail (method)
+- _unattended_contexts (function)
+- _command_findings (function)
+- _pending_findings (function)
+- _unapproved_findings (function)
+- _approved_with_provenance (function)
+- _allowlisted (function)
+- _unattended_deny (function)
+- canonical_approval_choice (function)
+- _smart_gate (function)
+- _human_decision (function)
+- _presence (function)
+- _user_deny_block (function)
+- _floor_block (function)
+- _is_local_viewer_turn (function)
 
-### tools/approval_context.py (1 gaps)
+### tools/approval_ansi_c.py (6 gaps)
 
-- _forward (function)
+- _decode_escape (function)
+- _ansi_c_span_end (function)
+- _single_quoted (function)
+- _is_shell_comment_start (function)
+- _skip_continuations (function)
+- _step (function)
 
-### tools/approval_notify_lease.py (1 gaps)
+### tools/approval_applescript.py (10 gaps)
 
-- _forward (function)
+- _program_name (function)
+- classify_osascript (function)
+- _classify (function)
+- _mentions_osascript (function)
+- _runs_its_arguments (function)
+- _expands (function)
+- _mask_redirect_targets (function)
+- _osascript_program (function)
+- _heredoc_operator (function)
+- _heredoc_body (function)
 
-### tools/approval_wrappers.py (1 gaps)
+### tools/approval_context.py (11 gaps)
 
-- _forward (function)
+- _ctx (function)
+- gateway_approval_surface (function)
+- is_local_interactive_session (function)
+- is_viewer_turn_with_approver (function)
+- reset_current_observability_context (function)
+- get_current_session_key (function)
+- _session_env (function)
+- prompt_authority (function)
+- _no_user_can_answer (function)
+- approval_timeout_notice_kwargs (function)
+- _binary_approval_mode (function)
 
-### tools/approval_yolo.py (1 gaps)
+### tools/approval_detection.py (19 gaps)
 
-- _forward (function)
+- _PipeRemoteToShellMatcher._scan (method)
+- _contains_shell_carrier (function)
+- _hardline_fallback (function)
+- hardline_scan_incomplete (function)
+- _detect_hardline_command (function)
+- _powershell_command_payload (function)
+- _eval_payloads (function)
+- _nested_payloads (function)
+- _deobfuscate_shell_word (function)
+- _shell_command_segment (function)
+- _dequoted_escape (function)
+- _deny_command_variants (function)
+- _single_command_detection_variants (function)
+- _upload_flag_owner_ranges (function)
+- _upload_flag_owned_by_curl_or_wget (function)
+- _word_may_run_curl_or_wget (function)
+- _quoted_text_is_executed (function)
+- _iter_dangerous_descriptions (function)
+- detect_content_rule_keys (function)
 
-### tools/arg_coercion.py (8 gaps)
+### tools/approval_env_split.py (1 gaps)
+
+- _split_env_string (function)
+
+### tools/approval_fetch_exec.py (8 gaps)
+
+- _launcher_wrappers_re (function)
+- _base (function)
+- DownloadThenRunMatcher._syntax_check_only (method)
+- DownloadThenRunMatcher._split_args (method)
+- DownloadThenRunMatcher._check_only (method)
+- DownloadThenRunMatcher._operand_ran (method)
+- DownloadThenRunMatcher._runs_content (method)
+- heredoc_scan_sources (function)
+
+### tools/approval_floors.py (2 gaps)
+
+- _evaluates_quoted_subscript (function)
+- _matching_permanent_allowlist_entry (function)
+
+### tools/approval_gateway_wait.py (5 gaps)
+
+- _identity_digest (function)
+- _poll_event (function)
+- _cancel_cause (function)
+- _finish (function)
+- _hook_choice (function)
+
+### tools/approval_grep_spans.py (1 gaps)
+
+- _quoted_grep_pattern_spans (function)
+
+### tools/approval_home_fold.py (9 gaps)
+
+- _spell_component (function)
+- _fold_matches (function)
+- _home_prefix_fold_regex (function)
+- _fold_home_prefixes (function)
+- _msys_drive_spellings (function)
+- _home_spellings (function)
+- _rewrite_resolved_user_home (function)
+- _rewrite_resolved_hermes_home (function)
+- _bare_home_fold_regex (function)
+
+### tools/approval_human_wait.py (5 gaps)
+
+- human_wait_ceiling (function)
+- _resolve_key (function)
+- activity_heartbeat (function)
+- human_wait_window (function)
+- human_wait_seconds (function)
+
+### tools/approval_notify_lease.py (6 gaps)
+
+- NotifyLease._target_locked (method)
+- NotifyLease.notify (method)
+- acquire (function)
+- revoke_session_locked (function)
+- stranded_denial (function)
+- run (function)
+
+### tools/approval_parser_budget.py (14 gaps)
+
+- _Budget.spend (method)
+- parser_budget (function)
+- active (function)
+- charge (function)
+- memo (function)
+- _scan_key (function)
+- record_scan (function)
+- recorded_scan (function)
+- _quoted_heredoc_body_spans (function)
+- _scan_shell (function)
+- _scan_dollar_paren_end (function)
+- _dollar_paren_end (function)
+- _scan_backtick_end (function)
+- _backtick_end (function)
+
+### tools/approval_prompt.py (8 gaps)
+
+- Unanswered.__new__ (method)
+- _read_choice (function)
+- callback_accepts (function)
+- _ask_human (function)
+- get_plugin_manager (function)
+- _attempt (function)
+- _transport_choice (function)
+- _remembered_consent (function)
+
+### tools/approval_provenance.py (2 gaps)
+
+- allowlisted_result (function)
+- preapproval_note (function)
+
+### tools/approval_quoted_newlines.py (1 gaps)
+
+- _mask_quoted_newlines_span (function)
+
+### tools/approval_shell_tokens.py (1 gaps)
+
+- _backtick_end_from (function)
+
+### tools/approval_smart.py (4 gaps)
+
+- _next_comment (function)
+- _has_heredoc (function)
+- _verdict_reasoning (function)
+- _smart_verdict (function)
+
+### tools/approval_windows_hardline.py (4 gaps)
+
+- whatif_preview_is_real (function)
+- windows_whatif_strict_patterns (function)
+- _win_cmdpos (function)
+- windows_hardline_patterns (function)
+
+### tools/approval_wrappers.py (17 gaps)
+
+- _short_bundle (function)
+- _long_option (function)
+- _skip_redirects (function)
+- _option_kind (function)
+- _is_query_option (function)
+- _is_env_split_option (function)
+- _timeout_duration_end (function)
+- _wrapper_prefix_end (function)
+- strip_wrapper_prefixes (function)
+- _su_command_payload (function)
+- _carried_payloads (function)
+- carried_command_variants (function)
+- hardline_detection_variants (function)
+- _blank_literal_heredoc_bodies (function)
+- dequote_rm_operands (function)
+- _continues (function)
+- literal_heredoc_bodies (function)
+
+### tools/approval_yolo.py (5 gaps)
+
+- restore_session_yolo (function)
+- apply_launch_yolo (function)
+- restore_gateway_yolo (function)
+- transfer_session_yolo (function)
+- with_session_yolo (function)
+
+### tools/arg_coercion.py (6 gaps)
 
 - coerce_tool_args (function)
-- _union_branch_types (function)
 - _schema_accepts_kind (function)
 - _normalize_json_strings_for_schema (function)
 - _coerce_value (function)
 - _schema_allows_null (function)
 - _coerce_json (function)
-- _exact_integer (function)
 
 ### tools/arg_validation.py (7 gaps)
 
@@ -31938,93 +33093,335 @@
 - flag_unknown_args (function)
 - call_with_arg_checks (function)
 
-### tools/binary_extensions.py (5 gaps)
+### tools/async_delegation.py (41 gaps)
+
+- _scope (function)
+- _ledger_exists (function)
+- _ledger (function)
+- _ledger_reader (function)
+- record_unit_child (function)
+- _recovered_results (function)
+- _owner_liveness (function)
+- _recoveries (function)
+- _offer_pending (function)
+- completion_copy_id (function)
+- mark_copy_held (function)
+- unmark_copy_held (function)
+- _queued_completion_ids (function)
+- _copy_may_be_live (function)
+- _note_reoffers (function)
+- sweep_orphaned_completions (function)
+- maybe_sweep_orphaned_completions (function)
+- is_interim_delegation_event (function)
+- defer_completion_delivery (function)
+- requeue_admitted_completion (function)
+- return_completion_offer (function)
+- _event_delivery (function)
+- failed_delegations_for_session (function)
+- _session_records (function)
+- _single_crash (function)
+- _batch_crash (function)
+- _batch_status (function)
+- _dispatch_admitted (function)
+- _keep_finished_children (function)
+- completion_event (function)
+- push_task_failure_notice (function)
+- _sweep_stale_locked (function)
+- _call_interrupt (function)
+- _stalled_error_text (function)
+- _stall_meta (function)
+- _stalled_result (function)
+- _interrupt_records (function)
+- refuse_for_session (function)
+- refused_for_session (function)
+- allow_for_session (function)
+- _unfence (function)
+
+### tools/async_delegation_recovery_hints.py (2 gaps)
+
+- transcript_tails (function)
+- git_state_hint (function)
+
+### tools/async_delegation_worker.py (8 gaps)
+
+- bind_worker_delegation_store (function)
+- worker_ledger (function)
+- require_ledger_owner (function)
+- WorkerDelegationLedger.claim (method)
+- WorkerDelegationLedger.ack (method)
+- WorkerDelegationLedger.defer (method)
+- WorkerDelegationLedger.drop (method)
+- WorkerDelegationLedger.unscheduled (method)
+
+### tools/binary_extensions.py (4 gaps)
 
 - _lower_suffix (function)
 - _strip_sidecar_marker (function)
 - _has_extension_in (function)
-- is_sqlite_database (function)
 - is_sqlite_sidecar (function)
 
-### tools/bot_delivery_status.py (1 gaps)
+### tools/bot_delivery_status.py (8 gaps)
 
-- _forward (function)
+- delivery_state (function)
+- _failure_reason (function)
+- _preview (function)
+- _read_receipt (function)
+- stored_admission_status (function)
+- stored_live_state (function)
+- _receipts (function)
+- list_sender_deliveries (function)
 
-### tools/bot_desktop/__init__.py (1 gaps)
+### tools/bot_desktop/browser.py (9 gaps)
 
-- _forward (function)
+- profile_dir (function)
+- executable (function)
+- _managed_executable (function)
+- _is_headless_shell (function)
+- _system_executable (function)
+- _userns_restricted (function)
+- dock_launch (function)
+- dock_argv (function)
+- dock_exec_line (function)
 
-### tools/bot_desktop/browser.py (1 gaps)
+### tools/bot_desktop/install.py (7 gaps)
 
-- _forward (function)
+- _try_flock (function)
+- claim (function)
+- install_packages (function)
+- _sudo_nopasswd (function)
+- _run (function)
+- _drain_until (function)
+- _kill_group (function)
 
-### tools/bot_desktop/idle_watch.py (1 gaps)
+### tools/bot_desktop/lease.py (12 gaps)
 
-- _forward (function)
+- Lease.as_dict (method)
+- public_view (function)
+- _read (function)
+- _private_dir (function)
+- _open_private (function)
+- on_change (function)
+- _notify (function)
+- _transition (function)
+- acquire (function)
+- human_holds (function)
+- viewer_may_send_input (function)
+- assert_agent_may_act (function)
 
-### tools/bot_desktop/install.py (1 gaps)
+### tools/bot_desktop/placement.py (5 gaps)
 
-- _forward (function)
+- _setting (function)
+- _terminal_backend (function)
+- _plugin_streams (function)
+- _plugin_host_isolated (function)
+- terminal_environment (function)
 
-### tools/bot_desktop/lease.py (1 gaps)
+### tools/bot_desktop/resources.py (7 gaps)
 
-- _forward (function)
-
-### tools/bot_desktop/placement.py (1 gaps)
-
-- _forward (function)
-
-### tools/bot_desktop/resources.py (1 gaps)
-
-- _forward (function)
+- _meminfo (function)
+- _stat_value (function)
+- _cgroup_limit_and_usage (function)
+- memory_info (function)
+- min_free_mb (function)
+- tight_headroom_mb (function)
+- memory_blocker (function)
 
 ### tools/bot_desktop/rfb_filter.py (1 gaps)
 
-- _forward (function)
+- RfbClientFilter.feed (method)
 
-### tools/bot_desktop/runtime.py (1 gaps)
+### tools/bot_desktop/runtime.py (46 gaps)
 
-- _forward (function)
+- state_dir (function)
+- is_supported_host (function)
+- missing_binaries (function)
+- package_manager (function)
+- install_command (function)
+- is_root (function)
+- installable (function)
+- DesktopStatus.as_dict (method)
+- _read (function)
+- _pid_alive (function)
+- _create_time (function)
+- _launcher_identity (function)
+- _launcher_pid (function)
+- _recorded_launcher_pid (function)
+- _x_lock_pid (function)
+- _x_socket_bound (function)
+- _display_in_use (function)
+- _reap_orphaned_server (function)
+- _kill_group_then_wait (function)
+- _flocked (function)
+- _pick_display (function)
+- desktop_env (function)
+- host_published_env (function)
+- ensure_started_for_tool (function)
+- tool_placement (function)
+- _should_auto_start (function)
+- touch_activity (function)
+- idle_seconds (function)
+- idle_stop_seconds (function)
+- _idle_due (function)
+- stop_if_idle (function)
+- published_env (function)
+- rfb_socket_path (function)
+- in_sandbox (function)
+- sandbox_screen_running (function)
+- _owned_sandbox_env (function)
+- is_running (function)
+- open_rfb_stream (function)
+- geometry (function)
+- _sandbox_status (function)
+- _profile_name (function)
+- _spawn_and_wait (function)
+- _sandbox_env (function)
+- _start_in_sandbox (function)
+- _sandbox_published_env (function)
+- _stop_locked (function)
 
-### tools/bot_desktop/sandbox_host.py (1 gaps)
+### tools/bot_desktop/sandbox_host.py (18 gaps)
 
-- _forward (function)
+- plugin_image_advice (function)
+- _marker (function)
+- _read_marker (function)
+- _owner_identity (function)
+- marker_sandbox_alive (function)
+- _remote_dir (function)
+- desktop_home (function)
+- browser_profile_dir (function)
+- grab_jpeg (function)
+- _user_for (function)
+- missing_binaries (function)
+- _published (function)
+- _valid_published (function)
+- parse_published (function)
+- published_env (function)
+- _record (function)
+- open_rfb_stream (function)
+- cua_mcp_invocation (function)
 
-### tools/bot_desktop/thumbnail.py (1 gaps)
+### tools/bot_failure_reasons.py (3 gaps)
 
-- _forward (function)
+- turn_failure_text (function)
+- result_retry_action (function)
+- delivery_failure_reason (function)
 
-### tools/bot_failure_reasons.py (1 gaps)
+### tools/bot_live_delivery.py (22 gaps)
 
-- _forward (function)
+- _bot_chat_tip (function)
+- find_canonical_live_owner (function)
+- authority_delivery (function)
+- authority_settle (function)
+- _authority_rpc (function)
+- _owner (function)
+- _delivery_id (function)
+- _root (function)
+- _dir_owner (function)
+- _unusable (function)
+- _prepare (function)
+- _locked (function)
+- _read (function)
+- deliver_to_live_owner (function)
+- settle_held_delivery (function)
+- _door (function)
+- owner_holds_delivery (function)
+- cancel_queued_delivery (function)
+- read_delivery_result (function)
+- _poll_receipt (function)
+- await_delivery (function)
+- async await_delivery_async (function)
 
-### tools/bot_live_delivery.py (1 gaps)
+### tools/bot_mode_dm.py (20 gaps)
 
-- _forward (function)
+- _default_home (function)
+- message_agent_authorized (function)
+- _local_claims (function)
+- Sender.roster_err (method)
+- _envelope (function)
+- _wants_reply (function)
+- _live_intent_file (function)
+- _dm_delivery_id (function)
+- _unavailable_payload (function)
+- _settled_no_send (function)
+- _held_disposition (function)
+- _admit_live_dm (function)
+- _wait_live_dm (function)
+- _live_target_state (function)
+- _local_delivery_home (function)
+- _live_outcome_unknown (function)
+- _runner_argv (function)
+- _with_target_state (function)
+- _persist_reply_when_done (function)
+- _wait_reply_main (function)
 
-### tools/bot_mode_dm.py (1 gaps)
+### tools/bot_mode_dm_chain.py (6 gaps)
 
-- _forward (function)
+- recipient_key (function)
+- _relay_row (function)
+- _peer_key (function)
+- _peer_url (function)
+- send_gated (function)
+- _release_failed (function)
 
-### tools/bot_mode_dm_chain.py (1 gaps)
+### tools/bot_mode_dm_coordination.py (8 gaps)
 
-- _forward (function)
-
-### tools/bot_mode_dm_coordination.py (1 gaps)
-
-- _forward (function)
+- split_targets (function)
+- _destination (function)
+- fan_out (function)
+- _start_combined (function)
+- _runner_output (function)
+- run_fan_out (function)
+- _outcome (function)
+- cancel_own_delivery (function)
 
 ### tools/bot_mode_dm_outcome.py (1 gaps)
 
-- _forward (function)
+- combined_summary (function)
 
-### tools/bot_mode_probe.py (1 gaps)
+### tools/bot_mode_probe.py (17 gaps)
 
-- _forward (function)
+- strip_legacy_protocol (function)
+- _default_home (function)
+- _resolve_home (function)
+- _swallow (function)
+- _profile_for_handle (function)
+- _read_yaml_dict (function)
+- _bots_meta (function)
+- _any_managed (function)
+- _role_line (function)
+- _bullet (function)
+- _friendly_names (function)
+- _display_name (function)
+- alias_forms (function)
+- local_alias_map (function)
+- _remote_roster (function)
+- local_taken_forms (function)
+- _model_prompt_capability_surface (function)
 
-### tools/bot_relay.py (1 gaps)
+### tools/bot_relay.py (22 gaps)
 
-- _forward (function)
+- _atomic_write_json (function)
+- _bot_mode_cfg (function)
+- _normalize_roster_row (function)
+- write_remote_roster (function)
+- _target_ids (function)
+- _target_aliases (function)
+- _title_slug (function)
+- qualify_sender_stamp (function)
+- _envelope_ttl_seconds (function)
+- _target_liveness (function)
+- _expire_if_stale (function)
+- _queued_at (function)
+- _replay_unanswered (function)
+- _settle_pre_upgrade_claim (function)
+- _sweep_stale (function)
+- cleanup_bot_relay_artifacts (function)
+- DeliveryAuthor.__eq__ (method)
+- DeliveryAuthor.__repr__ (method)
+- delivery_turn_author (function)
+- _delivery_child_session_env_names (function)
+- relaying_principal_author (function)
+- delivery_env (function)
 
 ### tools/browser_cdp_tool.py (7 gaps)
 
@@ -32050,21 +33447,230 @@
 - private_user_runtime_dir (function)
 - claim_private_dir (function)
 
-### tools/browser_session.py (1 gaps)
+### tools/browser_launcher.py (28 gaps)
 
-- _forward (function)
+- _chromium_missing_hint (function)
+- _configured_chromium_args (function)
+- _foreign_holder (function)
+- _foreign_record_names (function)
+- _record_names (function)
+- _pid_naming_dir (function)
+- _browser_running_on (function)
+- _devtools_endpoint_live (function)
+- _pid_alive (function)
+- _start_time (function)
+- _attach_running (function)
+- _bind_launch_record (function)
+- _attach_foreign (function)
+- _live_local_holder (function)
+- _attach_local (function)
+- _foreign_unreachable (function)
+- _start_shared (function)
+- _key_lock (function)
+- _cmdline_names_dir (function)
+- _inside_ephemeral_root (function)
+- _is_recorded_browser (function)
+- _reap_record (function)
+- _reap_home (function)
+- _reap_shared_profiles (function)
+- _reap_state_dir (function)
+- _reclaim_throwaway_dirs (function)
+- _served_home_keys (function)
+- reap_orphaned_browsers (function)
 
-### tools/browser_session_cloud.py (1 gaps)
+### tools/browser_launcher_holders.py (17 gaps)
 
-- _forward (function)
+- ns_identity (function)
+- ns_tag (function)
+- same_namespace (function)
+- held_here (function)
+- nt_lock_failure (function)
+- _lock_nt (function)
+- _lock_posix (function)
+- records_lock (function)
+- _lease_path (function)
+- process_alive (function)
+- write_lease (function)
+- drop_lease (function)
+- _holder_gone (function)
+- other_live_holders (function)
+- drop_dead_leases (function)
+- successor (function)
+- hand_over (function)
 
-### tools/browser_supervisor.py (1 gaps)
+### tools/browser_lightpanda.py (15 gaps)
 
-- _forward (function)
+- LightpandaServer.cdp_url (method)
+- LightpandaServer.is_alive (method)
+- merge_sane_path (function)
+- _pick_free_loopback_port (function)
+- _state_dir (function)
+- _binary_supports_http_cache (function)
+- _cdp_ready (function)
+- _terminate (function)
+- _safe_start_time (function)
+- _tree_kill (function)
+- _write_record (function)
+- stop_lightpanda (function)
+- stop_all_lightpanda (function)
+- reap_orphaned_lightpanda (function)
+- using_lightpanda_engine (function)
 
-### tools/browser_supervisor_capture.py (1 gaps)
+### tools/browser_real_profile_logins.py (9 gaps)
 
-- _forward (function)
+- _login_data_paths (function)
+- login_data_present (function)
+- read_login_metadata (function)
+- _cdp_call (function)
+- _page_target (function)
+- _same_origin (function)
+- resolve_login_password (function)
+- _wait_for_field_point (function)
+- _wait_for_autofill (function)
+
+### tools/browser_session.py (19 gaps)
+
+- build_browser_env (function)
+- shares_bot_desktop_browser (function)
+- human_holds_shared_browser (function)
+- run_fenced (function)
+- ensure_screen_for_headed_chromium (function)
+- _session_record (function)
+- owner_task_id (function)
+- real_profile_note (function)
+- session_for_task (function)
+- _bot_desktop_target (function)
+- _launch_target (function)
+- _create_chromium_session (function)
+- _create_lightpanda_session (function)
+- _create_cloud_session_or_fallback (function)
+- _create_session_for_key (function)
+- _backend_dead (function)
+- _reuse_or_evict (function)
+- _publish (function)
+- _atexit_cleanup (function)
+
+### tools/browser_session_cdp.py (9 gaps)
+
+- live_cdp_override (function)
+- set_live_cdp_override (function)
+- live_cdp_generation (function)
+- env_cdp_url (function)
+- get_cdp_override_raw (function)
+- get_cdp_override (function)
+- get_dialog_policy_config (function)
+- ensure_cdp_supervisor (function)
+- stop_cdp_supervisor (function)
+
+### tools/browser_session_cloud.py (20 gaps)
+
+- browser_section (function)
+- browser_cfg (function)
+- _memo (function)
+- reset_caches (function)
+- _truthy (function)
+- command_timeout (function)
+- chromium_args (function)
+- executable_path (function)
+- user_data_dir (function)
+- get_browser_engine (function)
+- is_headed_mode (function)
+- auto_local_for_private_urls (function)
+- allow_private_urls (function)
+- _registry_generation (function)
+- _instantiate_explicit_provider (function)
+- _autodetect_provider (function)
+- _resolve_provider_uncached (function)
+- get_cloud_provider (function)
+- is_local_backend (function)
+- browser_backend_name (function)
+
+### tools/browser_session_lifecycle.py (21 gaps)
+
+- _bs (function)
+- session_has_expired (function)
+- _best_effort (function)
+- update_session_activity (function)
+- _session_owner_scope (function)
+- _forget_session_tracking (function)
+- _launcher_key_in_use (function)
+- _close_cloud_session (function)
+- release_session_backend (function)
+- cleanup_single_session (function)
+- cleanup_profile_browsers (function)
+- _cleanup_in_owner_scope (function)
+- emergency_cleanup_all_sessions (function)
+- reap_orphaned_browser_sessions (function)
+- _human_holds_shared_browser (function)
+- _force_reap (function)
+- _cleanup_one_inactive (function)
+- cleanup_inactive_sessions (function)
+- _janitor (function)
+- start_cleanup_thread (function)
+- stop_cleanup_thread (function)
+
+### tools/browser_session_real_profile.py (8 gaps)
+
+- real_profile_fallback_note (function)
+- _unsupported_reason (function)
+- _snapshot_error (function)
+- _home_lock (function)
+- real_profile_key (function)
+- terminate_real_profile_browser (function)
+- _consent_revoked (function)
+- _launch (function)
+
+### tools/browser_session_sandbox.py (11 gaps)
+
+- _sandbox (function)
+- _live_devtools (function)
+- _shared_key (function)
+- _start_chromium (function)
+- _wait_for_port (function)
+- _key_lock (function)
+- _spawn_owned (function)
+- create_sandbox_session (function)
+- sandbox_browser_alive (function)
+- stop_sandbox_browser (function)
+- _stop_launched (function)
+
+### tools/browser_supervisor.py (15 gaps)
+
+- _schedule (function)
+- _err (function)
+- CDPSupervisor._set_active (method)
+- CDPSupervisor._document_of (method)
+- CDPSupervisor.current_page_session (method)
+- CDPSupervisor.insert_text (method)
+- CDPSupervisor.set_driven_target (method)
+- CDPSupervisor.focus_page (method)
+- CDPSupervisor._fail_start (method)
+- async CDPSupervisor._close_ws (method)
+- CDPSupervisor._reconnect_budget_spent (method)
+- _SupervisorRegistry.get (method)
+- _SupervisorRegistry._pop (method)
+- _SupervisorRegistry.capture (method)
+- _SupervisorRegistry.stop_home (method)
+
+### tools/browser_supervisor_capture.py (2 gaps)
+
+- CapturedCDP.call (method)
+- capture (function)
+
+### tools/browser_supervisor_dialogs.py (7 gaps)
+
+- _trim_ring (function)
+- _dialog_dict (function)
+- async DialogSupervisionMixin._cdp_quiet (method)
+- DialogSupervisionMixin._admit_dialog (method)
+- async DialogSupervisionMixin._respond (method)
+- async DialogSupervisionMixin._respond_quiet (method)
+- DialogSupervisionMixin._retire_dialog (method)
+
+### tools/browser_supervisor_frames.py (2 gaps)
+
+- async FrameTrackingMixin._enable_page_domains (method)
+- FrameTrackingMixin._set_frame (method)
 
 ### tools/browser_url_policy.py (11 gaps)
 
@@ -32125,7 +33731,7 @@
 - run_preview_vault (function)
 - redact_preview_result (function)
 
-### tools/browser_vault_tool.py (38 gaps)
+### tools/browser_vault_tool.py (36 gaps)
 
 - _check_vault_available (function)
 - _page_backend (function)
@@ -32142,10 +33748,8 @@
 - _current_page_origin (function)
 - _focus_bound_origin (function)
 - _current_page_check (function)
-- _unreadable_page_refusal (function)
 - _bound_page_origin (function)
 - browser_vault_list (function)
-- _prompt_unavailable (function)
 - browser_vault_unlock (function)
 - browser_vault_save_login (function)
 - _looks_like_phone (function)
@@ -32165,6 +33769,416 @@
 - _bot_desktop_browser_session (function)
 - _fenced_page_op (function)
 - _handle_vault (function)
+
+### tools/builtin/files/__init__.py (1 gaps)
+
+- __dir__ (function)
+
+### tools/builtin/files/binary.py (6 gaps)
+
+- _lower_suffix (function)
+- _strip_sidecar_marker (function)
+- _has_extension_in (function)
+- is_sqlite_database (function)
+- is_sqlite_sidecar (function)
+- has_opaque_document_extension (function)
+
+### tools/builtin/files/escapes.py (7 gaps)
+
+- _halve_backslash_runs (function)
+- _all_backslash_runs_even (function)
+- maybe_correct_backslash_doubling (function)
+- _strip_spurious_quote_escapes (function)
+- _quote_escapes_all_spurious (function)
+- maybe_correct_quote_escaping (function)
+- maybe_correct_escape_drift (function)
+
+### tools/builtin/files/extract.py (36 gaps)
+
+- _extension (function)
+- _anydoc (function)
+- is_extractable_document (function)
+- _check_size (function)
+- _temp_copy (function)
+- extract_document_text (function)
+- extract_document_bytes (function)
+- _anydoc_missing_error (function)
+- _hosted_ocr_config (function)
+- _needs_ocr_warning (function)
+- _finalize_anydoc_text (function)
+- _ocr_scanned_pdf (function)
+- _extract_anydoc (function)
+- _extract_anydoc_bytes (function)
+- _pdf_page_texts (function)
+- _gap_map (function)
+- _pdf_coverage_note (function)
+- _pdf_coverage_note_from_bytes (function)
+- _joined (function)
+- _source_text (function)
+- _human_size (function)
+- _base64_bytes (function)
+- _clean_stream_text (function)
+- _notebook_output_text (function)
+- _notebook_outputs (function)
+- _extract_notebook (function)
+- _open_zip (function)
+- _zip_xml (function)
+- _extract_docx (function)
+- _xlsx_string_text (function)
+- _extract_xlsx (function)
+- _col_index (function)
+- _sheet_rows (function)
+- _cell_value (function)
+- _extract_sqlite (function)
+- _sqlite_cell (function)
+
+### tools/builtin/files/fuzzy.py (2 gaps)
+
+- _strategy_whitespace_collapsed (function)
+- _detect_escape_drift (function)
+
+### tools/builtin/files/guards.py (22 gaps)
+
+- _get_hermes_config_resolved (function)
+- _get_real_hermes_home (function)
+- _hermes_exempt_homes (function)
+- _resolved_or_raw (function)
+- _writes_host_filesystem (function)
+- _same_existing_file (function)
+- _check_sensitive_path (function)
+- _name_key (function)
+- _protected_instruction_config (function)
+- _protected_instruction_reason (function)
+- _request_protected_instruction_approval (function)
+- _check_protected_instruction_write (function)
+- _check_approval_required_write (function)
+- _get_container_mirror_prefix_for_task (function)
+- _check_cross_profile_path (function)
+- _target_regular_file_state (function)
+- _check_binary_document_write (function)
+- _stale_overwrite_blocker (function)
+- _stale_write_refusal (function)
+- _is_internal_file_status_text (function)
+- _looks_like_read_file_line_numbered_content (function)
+- _is_internal_file_tool_content (function)
+
+### tools/builtin/files/lint.py (19 gaps)
+
+- _looks_like_linter_unusable (function)
+- _lint_json_inproc (function)
+- _lint_yaml_inproc (function)
+- _lint_toml_inproc (function)
+- _lint_python_inproc (function)
+- Linter._run_managed_node_linter (method)
+- Linter.delta (method)
+- Linter._lsp_local_only (method)
+- Linter._local_workspace_untrusted (method)
+- Linter._lsp_service (method)
+- Linter.handles_extension (method)
+- Linter._has_ancestor_tsconfig (method)
+- Linter._lsp_call (method)
+- Linter._lsp_will_handle (method)
+- Linter.record_write (method)
+- Linter.lsp_diagnostics (method)
+- _format_lsp_block (function)
+- _post_deferred (function)
+- _queue_late_verdict (function)
+
+### tools/builtin/files/models.py (18 gaps)
+
+- SearchResult._densify_matches (method)
+- count_conflict_blocks (function)
+- _strip_terminal_fence_leaks (function)
+- filename_match_key (function)
+- _detect_line_ending (function)
+- _normalize_line_endings (function)
+- _strip_bom (function)
+- _has_bom (function)
+- normalize_read_pagination (function)
+- normalize_search_pagination (function)
+- tail_request (function)
+- tail_start (function)
+- cell_read_fields (function)
+- _dir_entry (function)
+- _dir_row (function)
+- directory_listing (function)
+- tail_offset (function)
+- settle_tail (function)
+
+### tools/builtin/files/native.py (3 gaps)
+
+- _open_regular (function)
+- probe (function)
+- sha256_of (function)
+
+### tools/builtin/files/operations.py (76 gaps)
+
+- identify_binary_bytes (function)
+- describe_binary_file (function)
+- FileOperations.read_file_raw (method)
+- FileOperations.patch_replace (method)
+- FileOperations.patch_v4a (method)
+- FileOperations.entry_write_denied (method)
+- FileOperations.delete_file (method)
+- FileOperations.move_file (method)
+- _new_sentinel (function)
+- _split_segments (function)
+- _json_nonstandard_constant (function)
+- _refuse_introduced_json_constant (function)
+- Shell.cwd (method)
+- Shell.host_fs (method)
+- Shell.host_mount (method)
+- Shell.native_path (method)
+- Shell.session_cwd_usable (method)
+- Shell.lookup_cwd (method)
+- Shell.run (method)
+- Shell.has_command (method)
+- Shell.quote (method)
+- Shell.quote_native (method)
+- Shell.expand_path (method)
+- Shell.fenced_read (method)
+- ShellFileOperations._command_cache (method)
+- ShellFileOperations._cat (method)
+- ShellFileOperations._head (method)
+- ShellFileOperations._fenced_read (method)
+- ShellFileOperations._matches_size (method)
+- ShellFileOperations._sample_file_bytes (method)
+- ShellFileOperations._read_exact_bytes (method)
+- ShellFileOperations._bounded (method)
+- ShellFileOperations._failed_read (method)
+- ShellFileOperations._read_exact_bytes_hex (method)
+- ShellFileOperations._decode_base64_sample (method)
+- ShellFileOperations._is_likely_binary_bytes (method)
+- ShellFileOperations._is_likely_binary (method)
+- ShellFileOperations._is_image (method)
+- ShellFileOperations._expand_path (method)
+- ShellFileOperations._escape_shell_arg (method)
+- ShellFileOperations._escape_native_tool_arg (method)
+- ShellFileOperations._file_has_bom (method)
+- ShellFileOperations._unified_diff (method)
+- ShellFileOperations._not_regular_error (method)
+- ShellFileOperations._probe_regular_file (method)
+- ShellFileOperations._env_unavailable_error (method)
+- ShellFileOperations._detect_binary (method)
+- ShellFileOperations._python_interpreter_cmd (method)
+- ShellFileOperations._exec_python_snippet (method)
+- ShellFileOperations._try_read_utf16 (method)
+- ShellFileOperations._native_read_enabled (method)
+- ShellFileOperations._native_path (method)
+- ShellFileOperations._read_file_native (method)
+- ShellFileOperations._image_redirect_result (method)
+- ShellFileOperations._read_probe_cmd (method)
+- ShellFileOperations._read_file_missing (method)
+- ShellFileOperations._read_binary_file (method)
+- ShellFileOperations._read_file_sequential (method)
+- ShellFileOperations._assemble_read_result (method)
+- ShellFileOperations._unicode_variant_match (method)
+- ShellFileOperations._suggest_similar_files (method)
+- ShellFileOperations.read_file_raw (method)
+- ShellFileOperations.entry_write_denied (method)
+- ShellFileOperations.delete_file (method)
+- ShellFileOperations.move_file (method)
+- ShellFileOperations._reject_unencodable (method)
+- ShellFileOperations._fail_closed_syntax_error (method)
+- ShellFileOperations._write_probe_cmd (method)
+- ShellFileOperations._probe_write_target (method)
+- ShellFileOperations._probe_write_target_sequential (method)
+- ShellFileOperations._verify_written_hash (method)
+- ShellFileOperations._no_match_result (method)
+- ShellFileOperations._verify_patch_persisted (method)
+- ShellFileOperations.patch_replace (method)
+- ShellFileOperations.patch_v4a (method)
+- ShellFileOperations.hidden_match_counts (method)
+
+### tools/builtin/files/search.py (65 gaps)
+
+- _macos_protected_search_exclusions (function)
+- _normalized_filename_search_root (function)
+- _filename_search_root_keys (function)
+- _acquire_filename_search_roots (function)
+- _release_filename_search_roots (function)
+- _search_stdout_and_limit (function)
+- _missing_session_cwd_error (function)
+- _bundled_rg (function)
+- _mark_rows (function)
+- _split_tool_diagnostics (function)
+- _omitted_diagnostics_line (function)
+- _omitted_diagnostic_count (function)
+- _is_permission_only_error (function)
+- _extract_unreadable_paths (function)
+- _compact_unreadable_paths (function)
+- _skipped_unreadable_warning (function)
+- _skipped_fields (function)
+- _skipped_sentence (function)
+- _prepend_skipped_paths_warning (function)
+- _merge_child_warnings (function)
+- _split_find_output (function)
+- _find_exit_verdict (function)
+- _drain_stderr_capped (function)
+- _parse_search_context_line (function)
+- _pattern_has_regex_newline (function)
+- _is_line_oriented_newline_error (function)
+- _maybe_warn_line_oriented_newline_pattern (function)
+- _match_window (function)
+- _parse_search_output (function)
+- _posix_roots (function)
+- _find_literal_path_expressions (function)
+- Searcher._modified_rg_capability_error (method)
+- Searcher._rg_spawn_cwd (method)
+- Searcher._run_rg_native (method)
+- Searcher._run_rg_bounded (method)
+- Searcher._quote_executable (method)
+- Searcher._macos_search_exclusions (method)
+- Searcher._protected_prune_paths (method)
+- Searcher._effective_macos_search_exclusions (method)
+- Searcher._macos_protected_search_warning (method)
+- Searcher._hidden_prune_expr (method)
+- Searcher._prune_expr (method)
+- Searcher._root_under_hidden_dir (method)
+- Searcher._rg_exclusion_globs (method)
+- Searcher._path_exists_probe (method)
+- Searcher._dispatch_search (method)
+- Searcher._path_not_found_result (method)
+- Searcher._try_multi_path_search (method)
+- Searcher._search_prune_glob_args (method)
+- Searcher._zero_match_probe (method)
+- Searcher.hidden_match_counts (method)
+- Searcher._is_broad_local_search_root (method)
+- Searcher._filter_hidden_descendants (method)
+- Searcher._filter_gitignored_paths (method)
+- Searcher._sort_paths_by_mtime (method)
+- Searcher._search_directories_with_find (method)
+- Searcher._search_files (method)
+- Searcher._search_files_rg (method)
+- Searcher._search_content (method)
+- Searcher._run_search_pipeline (method)
+- Searcher._search_with_rg (method)
+- Searcher._window_long_matches (method)
+- Searcher._grep_cmd (method)
+- Searcher._search_with_grep (method)
+- Searcher._search_with_grep_pruned (method)
+
+### tools/builtin/files/state.py (33 gaps)
+
+- version_from_snapshot (function)
+- version_metadata_prefix (function)
+- version_sha256 (function)
+- guard_disabled (function)
+- _fmt_ts (function)
+- _evict_oldest (function)
+- _current_scope_key (function)
+- _host_version_for_compat (function)
+- FileLedger._scope (method)
+- FileLedger._next_seq (method)
+- FileLedger._put_view (method)
+- FileLedger.saw (method)
+- FileLedger.wrote (method)
+- FileLedger.note_blind_patch (method)
+- FileLedger.invalidate (method)
+- FileLedger.view_of (method)
+- FileLedger.has_complete_view (method)
+- FileLedger.known_sha256 (method)
+- FileLedger.snapshot_views (method)
+- FileLedger.drop_views_matching (method)
+- FileLedger.decide (method)
+- FileLedger.known_reads (method)
+- FileLedger.writes_since (method)
+- FileLedger.record_read (method)
+- FileLedger.note_write (method)
+- FileLedger.check_stale (method)
+- get_ledger (function)
+- use_ledger (function)
+- record_read (function)
+- note_write (function)
+- check_stale (function)
+- writes_since (function)
+- known_reads (function)
+
+### tools/builtin/files/tool.py (35 gaps)
+
+- _get_max_read_chars (function)
+- _truncate_to_char_budget (function)
+- _apply_char_budget (function)
+- _current_version_for_ops (function)
+- _file_ops_uses_host_paths (function)
+- _rewrite_v4a_patch_paths_for_host (function)
+- _is_blocked_device (function)
+- _resolved_match_path (function)
+- _filter_read_blocked_search_results (function)
+- _is_expected_write_exception (function)
+- _create_terminal_env_for_file_ops (function)
+- _get_file_ops (function)
+- clear_file_ops_cache (function)
+- _special_file_kind (function)
+- _read_extracted_document (function)
+- _dedup_stub_or_block (function)
+- _record_successful_read (function)
+- _read_device_base (function)
+- _denied_or_directory_listing (function)
+- _resolve_or_none (function)
+- _write_precheck_error (function)
+- _edit_warnings (function)
+- _record_patch_ledger_writes (function)
+- _note_edited (function)
+- _whole_file_rewrite_hint (function)
+- _collect_v4a_header_paths (function)
+- _note_search_complete (function)
+- _check_file_reqs (function)
+- _is_openai_family_main (function)
+- _handle_read_file (function)
+- _handle_write_file (function)
+- _owned (function)
+- _handle_patch (function)
+- _handle_search_files (function)
+- _patch_schema_overrides (function)
+
+### tools/builtin/files/tracking.py (25 gaps)
+
+- _PerAgentTracker.__getitem__ (method)
+- _PerAgentTracker.__setitem__ (method)
+- _PerAgentTracker.__contains__ (method)
+- _PerAgentTracker.pop (method)
+- _task_data (function)
+- _record_patch_failure (function)
+- _reset_patch_failures (function)
+- _cap_read_tracker_data (function)
+- _resolved_or_none (function)
+- _pop_not_found (function)
+- _check_not_found_cache (function)
+- _record_not_found (function)
+- programmatic_file_read (function)
+- is_programmatic_read (function)
+- _dedup_lookup (function)
+- _note_read_served (function)
+- _bump_consecutive (function)
+- _view_metadata_drifted (function)
+- reset_file_dedup (function)
+- notify_other_tool_call (function)
+- _invalidate_dedup_for_path (function)
+- _on_host (function)
+- _file_version (function)
+- _note_read_coverage (function)
+- _mark_verification_stale (function)
+
+### tools/builtin/files/v4a.py (17 gaps)
+
+- patch_shape (function)
+- _split_hunk (function)
+- _no_match_hint (function)
+- _hint_ambiguity (function)
+- _overlay_key (function)
+- _backend_is_windows (function)
+- _entry_refusal (function)
+- _validate_operations (function)
+- _written (function)
+- _unified_diff (function)
+- apply_v4a_operations (function)
+- _write_file_accepts_pre_content (function)
+- _apply_add (function)
+- _apply_delete (function)
+- _apply_move (function)
+- _insert_addition_only (function)
+- _apply_update (function)
 
 ### tools/calls.py (15 gaps)
 
@@ -32188,9 +34202,14 @@
 
 - _forward (function)
 
-### tools/clarify_gateway.py (1 gaps)
+### tools/clarify_gateway.py (6 gaps)
 
-- _forward (function)
+- get_pending (function)
+- _match_label (function)
+- _split_tokens (function)
+- _is_int (function)
+- attempt_text_response (function)
+- _attempt_text_response (function)
 
 ### tools/clarify_tool.py (4 gaps)
 
@@ -32199,10 +34218,6 @@
 - _result (function)
 - check_clarify_requirements (function)
 
-### tools/code_execution_env.py (1 gaps)
-
-- _child_cwd_ladder (function)
-
 ### tools/code_execution_lifecycle.py (4 gaps)
 
 - _statement_bindings (function)
@@ -32210,9 +34225,8 @@
 - _stmt_may_reach_process (function)
 - _is_inert_python (function)
 
-### tools/code_execution_rpc.py (3 gaps)
+### tools/code_execution_rpc.py (2 gaps)
 
-- dispatch_sandbox_call (function)
 - _default_dispatch (function)
 - _handle_rpc_request (function)
 
@@ -32224,7 +34238,7 @@
 - _run_remote_per_call (function)
 - _execute_remote (function)
 
-### tools/code_kernel.py (34 gaps)
+### tools/code_kernel.py (33 gaps)
 
 - CellAuthority.retire (method)
 - _BoundedBuffer.append (method)
@@ -32258,7 +34272,6 @@
 - _with_stderr (function)
 - _sanitize_cell_spill (function)
 - _cell_result (function)
-- _cwd_fallback_fields (function)
 - _run_cell (function)
 
 ### tools/code_kernel_remote.py (13 gaps)
@@ -32282,7 +34295,7 @@
 - ComputerUseProvider.create_backend (method)
 - ComputerUseProvider.doctor (method)
 
-### tools/computer_use/cua_backend.py (14 gaps)
+### tools/computer_use/cua_backend.py (11 gaps)
 
 - _cua_configured_permission_mode (function)
 - _cua_configured_ax_max_elements (function)
@@ -32293,13 +34306,10 @@
 - _run_quiet (function)
 - _run_driver (function)
 - cua_daemon_listening (function)
-- CuaDriverBackend._prepare_runtime (method)
-- CuaDriverBackend._open_transport (method)
-- CuaDriverBackend._declare_session (method)
 - CuaDriverBackend._best_effort (method)
 - CuaDriverBackend._set_active_target (method)
 
-### tools/computer_use/cua_backend_capture.py (14 gaps)
+### tools/computer_use/cua_backend_capture.py (13 gaps)
 
 - _is_cua_driver_self_window (function)
 - _sorted_windows (function)
@@ -32307,7 +34317,6 @@
 - _gws_is_empty (function)
 - _png_metrics (function)
 - _is_desktop_window (function)
-- _CaptureMixin._set_active_target (method)
 - _CaptureMixin._disarming (method)
 - _CaptureMixin._cli_refetch (method)
 - _CaptureMixin._fetch_or_refetch (method)
@@ -32356,15 +34365,13 @@
 - _tool_envelope (function)
 - _int_or_none (function)
 
-### tools/computer_use/cua_backend_session.py (10 gaps)
+### tools/computer_use/cua_backend_session.py (8 gaps)
 
 - _AsyncBridge.run (method)
 - _outcome_unknown (function)
 - _tool_field (function)
-- cli_json (function)
 - _cli_run_json (function)
 - _cli_result (function)
-- _CuaDriverSession._record_tool_list (method)
 - _CuaDriverSession.supports_input_value (method)
 - _CuaDriverSession._redeclare_session (method)
 - _CuaDriverSession._recreate_session (method)
@@ -32476,9 +34483,9 @@
 
 ### tools/connectors/data_use.py (3 gaps)
 
+- record_data_use (function)
 - bind_session_data_use (function)
 - session_data_use (function)
-- record_data_use (function)
 
 ### tools/connectors/dispatch.py (1 gaps)
 
@@ -32585,11 +34592,9 @@
 - is_connector_name (function)
 - format_connector_name (function)
 
-### tools/connectors/gateway/wire.py (3 gaps)
+### tools/connectors/gateway/wire.py (1 gaps)
 
 - execute_error_family (function)
-- ConnectorExecuteFailure._ignore_unknown_details_kind (method)
-- ConnectorExecuteFailure._check_details_code_pairing (method)
 
 ### tools/connectors/live.py (5 gaps)
 
@@ -32599,7 +34604,7 @@
 - find_target (function)
 - close (function)
 
-### tools/connectors/managed.py (21 gaps)
+### tools/connectors/managed.py (22 gaps)
 
 - managed_client (function)
 - managed_kind (function)
@@ -32611,6 +34616,7 @@
 - _live (function)
 - _park (function)
 - _observe (function)
+- _mark_misrouted (function)
 - _unknown_slug (function)
 - _mark_unknown (function)
 - _prepare (function)
@@ -32623,12 +34629,21 @@
 - _rename_result (function)
 - run_managed_action (function)
 
-### tools/connectors/mcp.py (27 gaps)
+### tools/connectors/mcp.py (47 gaps)
 
+- _catalog_names (function)
 - _configured_names (function)
 - validate_mcp_names (function)
-- _McpBackend.start_oauth (method)
-- _McpBackend.enable (method)
+- _catalog_entry (function)
+- _CatalogBackend.required_env (method)
+- _CatalogBackend.start_oauth (method)
+- _CatalogBackend.installs_with_oauth (method)
+- _CatalogBackend.start_install_oauth (method)
+- _CatalogBackend.install (method)
+- _CatalogBackend._install (method)
+- _CatalogBackend.enable (method)
+- _check_declared (function)
+- _save_env (function)
 - _default_backend (function)
 - _Runner.run (method)
 - _Runner._prepare_together (method)
@@ -32638,15 +34653,26 @@
 - adopt_late_connections (function)
 - open_runner (function)
 - _detail (function)
+- _catalog_instructions (function)
 - _move (function)
 - _register_connected (function)
 - _registered_tool_names (function)
 - _connect (function)
 - _actor (function)
 - _start_oauth (function)
+- _declare_env (function)
+- _missing_required (function)
+- _start_install (function)
+- _installs_with_oauth (function)
+- _start_install_oauth (function)
+- _fail_install (function)
 - _do_enable (function)
+- _install_now (function)
 - _observe_oauth (function)
+- _observe_install (function)
+- _observe_worker (function)
 - _nothing (function)
+- _answer_env (function)
 - apply_answer (function)
 - _cancel_attempt (function)
 - retry (function)
@@ -32688,6 +34714,23 @@
 - choose_callback_receiver (function)
 - _ssh_detail (function)
 - OAuthAttempt.poll (method)
+
+### tools/connectors/mcp_ops.py (14 gaps)
+
+- plugin_owner_of (function)
+- build_install_plan (function)
+- validate_env_writable (function)
+- commit_env_secrets (function)
+- sync_live_mcp_runtime (function)
+- reconcile_and_register_server (function)
+- _live_server_registration_state (function)
+- probe_and_commit_plain_install (function)
+- set_plain_server_enabled (function)
+- remove_plain_server (function)
+- _normalize_mcp_state (function)
+- build_mcp_status_rows (function)
+- _has_interactive_approver (function)
+- request_interactive_mcp_approval (function)
 
 ### tools/connectors/operation.py (16 gaps)
 
@@ -32767,12 +34810,14 @@
 - connector_entries_by_group (function)
 - remote_schemas_for (function)
 
-### tools/connectors/targets.py (5 gaps)
+### tools/connectors/targets.py (7 gaps)
 
 - _bad_alias (function)
 - validate_action (function)
 - _validate_accounts (function)
+- catalog_names (function)
 - hosted_names (function)
+- misrouted_to_hosted_error (function)
 - misrouted_to_mcp_error (function)
 
 ### tools/connectors/tool.py (1 gaps)
@@ -32813,11 +34858,18 @@
 - tool_progress_payload (function)
 - CallIds.hook_kwargs (method)
 
-### tools/credential_files.py (1 gaps)
+### tools/credential_files.py (8 gaps)
 
-- _forward (function)
+- _contained_host_path (function)
+- _is_mountable_service_token (function)
+- _read_guard_allows_mount (function)
+- _skill_dir_roots (function)
+- _walk_skill_tree (function)
+- _cache_dir_roots (function)
+- _remap_cache_path (function)
+- _terminal_backend (function)
 
-### tools/cronjob_tools.py (35 gaps)
+### tools/cronjob_tools.py (34 gaps)
 
 - _dumps (function)
 - _relay_fronted_delivery_platforms (function)
@@ -32850,14 +34902,13 @@
 - _update_run_fields (function)
 - _action_update (function)
 - _action_cancel (function)
-- _job_state_result_or_missing (function)
 - _resolve_job_or_error (function)
 - _script_description (function)
 - _cronjob_schema_overrides (function)
 
 ### tools/daemon_pool.py (1 gaps)
 
-- _forward (function)
+- DaemonThreadPoolExecutor.submit (method)
 
 ### tools/debug_helpers.py (2 gaps)
 
@@ -32910,11 +34961,263 @@
 - adopt_session_delegation_mode (function)
 - _model_background_value (function)
 
+### tools/delegate_tool.py (17 gaps)
+
+- _parent_live_home (function)
+- check_delegate_requirements (function)
+- _open_child_session_db (function)
+- _open_child_persistence (function)
+- _apply_child_cache_ttl (function)
+- _child_compression_cap_tokens (function)
+- _apply_child_compression_cap (function)
+- _credential_overrides (function)
+- _route_overrides (function)
+- _build_children (function)
+- _routes_for (function)
+- _settle_refused_transcripts (function)
+- _oneshot_spawn_budget (function)
+- _p (function)
+- oneshot_delegate_function (function)
+- session_joins_delegation (function)
+- adopt_session_delegation_mode (function)
+
+### tools/delegate_tool_auto_resume.py (39 gaps)
+
+- enabled (function)
+- _deadline_s (function)
+- _first_stopped_at (function)
+- _hhmm (function)
+- give_up_reason (function)
+- promise (function)
+- gave_up (function)
+- _scheduler_runs (function)
+- waiting_text (function)
+- notice_line (function)
+- gave_up_line (function)
+- boot_notice (function)
+- _state (function)
+- _note (function)
+- _owes_any (function)
+- _settle_disabled (function)
+- _candidates (function)
+- _unit_row (function)
+- _route_row (function)
+- superseded_reason (function)
+- _due (function)
+- _blocked (function)
+- _cause (function)
+- resume_message (function)
+- _claim (function)
+- take_claim (function)
+- confirm_start (function)
+- _settle_refusal (function)
+- _resume (function)
+- _verdict (function)
+- gave_up_delegation_id (function)
+- _gave_up_completion (function)
+- _give_up (function)
+- waiting_entries (function)
+- refuse_waiting_duplicates (function)
+- waiting_on_resume (function)
+- supersede_for_session (function)
+- dismiss (function)
+- _dismissable (function)
+
+### tools/delegate_tool_child_run.py (15 gaps)
+
+- _diag_threads (function)
+- _defer_close_after_timeout (function)
+- _ChildRun.elapsed (method)
+- _ChildRun.relay_text (method)
+- _ChildRun.attach_worktree (method)
+- _ChildRun.seed_workspace (method)
+- _ChildRun.finish_failed (method)
+- _ChildRun.close_steering (method)
+- _ChildRun.wait_liveness_aware (method)
+- _ChildRun.await_child (method)
+- _ChildRun.append_sibling_write_reminder (method)
+- _ChildRun.account_background_processes (method)
+- _ChildRun.emit_complete (method)
+- _ChildRun.cleanup (method)
+- _ChildRun.close_resources (method)
+
+### tools/delegate_tool_config.py (19 gaps)
+
+- _knob (function)
+- _warn_once (function)
+- _get_oneshot_max_children (function)
+- _get_independent_completions (function)
+- gateway_delegation_inline (function)
+- gateway_delegation_inline_scope (function)
+- agent_joins_delegation (function)
+- _inherit_parent_endpoint (function)
+- _loaded_pool (function)
+- _pool_serves_endpoint (function)
+- _merge_request_overrides (function)
+- _require_pinned_command (function)
+- _credential_bundle (function)
+- _direct_endpoint_credentials (function)
+- _runtime_provider_credentials (function)
+- _resolver_kept_endpoint (function)
+- _resolve_child_fallback_chain (function)
+- _child_reasoning (function)
+- _resolve_child_runtime (function)
+
+### tools/delegate_tool_continue.py (9 gaps)
+
+- _claim_resume (function)
+- _release_resume (function)
+- _transcript_store (function)
+- _conversation (function)
+- _durable_spec (function)
+- _claim (function)
+- _segment_tip (function)
+- _start (function)
+- continue_subagent (function)
+
+### tools/delegate_tool_prefix_gate.py (4 gaps)
+
+- _caches_prompts (function)
+- _first_response_started (function)
+- _stop_requested (function)
+- PrefixCacheGate.follows (method)
+
+### tools/delegate_tool_progress.py (4 gaps)
+
+- _ChildProgressRelay._relay (method)
+- _ChildProgressRelay._on_complete (method)
+- _ChildProgressRelay._on_progress (method)
+- _ChildProgressRelay._on_tool_started (method)
+
+### tools/delegate_tool_registry.py (4 gaps)
+
+- _mark_subagent_resumable (function)
+- _resume_spec (function)
+- _subagent_transport_matches (function)
+- _list_payload (function)
+
+### tools/delegate_tool_results.py (7 gaps)
+
+- _sanitize_targets (function)
+- _input_summary (function)
+- _head_tail_with_footer (function)
+- _parent_prompt_size_tokens (function)
+- _notify_memory_manager (function)
+- _fire_subagent_stop_hooks (function)
+- _rollup_children_cost (function)
+
+### tools/delegate_tool_resumable.py (48 gaps)
+
+- _settings (function)
+- _db_path_for (function)
+- _as_record (function)
+- _row (function)
+- _limits (function)
+- _subagent_write (function)
+- _upsert (function)
+- _apply_limits (function)
+- _git_lines (function)
+- _worktrees_of (function)
+- _toplevel (function)
+- _new_worktrees (function)
+- _pin_paths (function)
+- _live_pins (function)
+- _note_repo (function)
+- _owner_identity (function)
+- _spec (function)
+- record_start (function)
+- _ancestor_sessions (function)
+- _child_cwd (function)
+- checkpoint (function)
+- stop_cause_live (function)
+- keeps_worktree (function)
+- stamp_entry (function)
+- record_stop (function)
+- _finish (function)
+- _stopped (function)
+- note_gateway_shutdown (function)
+- _abandoned_entry (function)
+- plan_recovery (function)
+- recovery_plan (function)
+- _still_abandoned (function)
+- recovered_records (function)
+- subagent_recoveries (function)
+- continuable_of (function)
+- _reclaim_dead_owner (function)
+- claim (function)
+- _hand_back (function)
+- hold_claim (function)
+- release_unstarted (function)
+- _hand_back_pending (function)
+- retry_hand_backs (function)
+- last_workspace (function)
+- _profile_dbs (function)
+- _settings_of (function)
+- _read_pins (function)
+- pinned_worktrees (function)
+- pin_reason (function)
+
+### tools/delegate_tool_routes.py (20 gaps)
+
+- TaskRoute.report (method)
+- TaskRoute.refused_entry (method)
+- _active_provider (function)
+- _declared_parameters (function)
+- schema_extension (function)
+- _clean_route (function)
+- _profile_home (function)
+- delegated_profile_scope (function)
+- child_profile_scope (function)
+- _profile_model_request (function)
+- _refuse_under_worker_snapshot (function)
+- _profile_route (function)
+- _with_inherited_fallback (function)
+- _resolve_route (function)
+- _route_to_task_route (function)
+- _check_backend_effort (function)
+- _undeclared_error (function)
+- _route_one (function)
+- resolve_task_routes (function)
+- route_for_config (function)
+
+### tools/delegate_tool_sessions.py (3 gaps)
+
+- _lineage_reader (function)
+- _continues (function)
+- _delegated_from (function)
+
 ### tools/delegate_tool_tasks.py (3 gaps)
 
 - _normalize_task_list (function)
 - _coerce_task_schemas (function)
 - _coerce_task_images (function)
+
+### tools/delegate_tool_toolsets.py (1 gaps)
+
+- _resolve_child_toolsets (function)
+
+### tools/delegate_tool_tuning.py (3 gaps)
+
+- _offered_tier_overrides (function)
+- task_service_tier (function)
+- pin_child_service_tier (function)
+
+### tools/delegation_live_log.py (5 gaps)
+
+- _best_effort (function)
+- _joined (function)
+- _dump_json (function)
+- LiveTranscriptWriter._line (method)
+- LiveTranscriptWriter._on_complete (method)
+
+### tools/delegation_redaction.py (6 gaps)
+
+- parent_copy (function)
+- _redact_field (function)
+- redact_child_value (function)
+- redact_summary (function)
+- redact_child_result (function)
+- redact_completion_event (function)
 
 ### tools/desktop_ui.py (2 gaps)
 
@@ -32934,25 +35237,350 @@
 - _create_thread (function)
 - _mutation (function)
 
-### tools/env_passthrough.py (1 gaps)
+### tools/env_passthrough.py (2 gaps)
 
-- _forward (function)
+- _accepted (function)
+- scoped_passthrough_additions (function)
 
-### tools/environments/__init__.py (1 gaps)
+### tools/env_probe.py (3 gaps)
 
-- _forward (function)
+- _plugin_backend_is_remote (function)
+- _py_out (function)
+- _resolve_terminal_backend (function)
 
-### tools/environments/base.py (1 gaps)
+### tools/environments/base.py (24 gaps)
 
-- _forward (function)
+- shell_state_scope (function)
+- _enter_foreground_spawn (function)
+- _leave_foreground_spawn (function)
+- _quiet_kill (function)
+- kill_live_foreground_processes (function)
+- get_activity_callback (function)
+- _update_json_store (function)
+- env_uses_host_filesystem (function)
+- BaseEnvironment.fetch_file (method)
+- BaseEnvironment.fetch_realpath (method)
+- BaseEnvironment._secret_dump_args (method)
+- BaseEnvironment._snapshot_write_path (method)
+- BaseEnvironment._task_snapshot_path (method)
+- BaseEnvironment._snapshot_script_kwargs (method)
+- BaseEnvironment._probe_nonlogin_fallback (method)
+- BaseEnvironment._shell_state_paths (method)
+- BaseEnvironment._staged_stdin_path (method)
+- BaseEnvironment._redirect_stdin_from_file (method)
+- BaseEnvironment._force_kill_process (method)
+- BaseEnvironment._parse_cwd_marker (method)
+- BaseEnvironment._mark_recreated (method)
+- BaseEnvironment._usable_cwd (method)
+- BaseEnvironment._kill_spawned_tree (method)
+- BaseEnvironment.__del__ (method)
 
-### tools/environments/local.py (1 gaps)
+### tools/environments/base_output.py (13 gaps)
 
-- _forward (function)
+- _BoundedOutputCollector._take_control_line (method)
+- _BoundedOutputCollector._release_pending (method)
+- _BoundedOutputCollector._append_locked (method)
+- _new_output_collector (function)
+- ProcessHandle.poll (method)
+- ProcessHandle.wait (method)
+- _ThreadedProcessHandle.poll (method)
+- _ThreadedProcessHandle.wait (method)
+- _drain_stdout (function)
+- _drain_fd_select (function)
+- _drain_fd_waiter (function)
+- _drain_fd_windows (function)
+- _start_drain_thread (function)
 
-### tools/environments/sudo_password_note.py (1 gaps)
+### tools/environments/base_processes.py (10 gaps)
 
-- _forward (function)
+- LongLivedProcessMixin._long_lived (method)
+- LongLivedProcessMixin._long_lived_lock (method)
+- LongLivedProcessMixin._spawn_long_lived (method)
+- LongLivedProcessMixin.start_process (method)
+- LongLivedProcessMixin.attach_process (method)
+- LongLivedProcessMixin.stop_process (method)
+- LongLivedProcessMixin.stop_all_processes (method)
+- LongLivedProcessMixin._stop_remote_service (method)
+- LongLivedProcessMixin._reap_long_lived (method)
+- LongLivedProcessMixin._stream (method)
+
+### tools/environments/base_session_env.py (18 gaps)
+
+- _secret_fd_token (function)
+- _secret_gen_token (function)
+- _secret_src_token (function)
+- _secret_restore_token (function)
+- _cwd_fallback_marker (function)
+- _cd_with_fallback (function)
+- _pipe_marker (function)
+- _pipe_marker_printf (function)
+- _eval_capturing_pipestatus (function)
+- _can_capture_pipestatus (function)
+- _cwd_marker_printf (function)
+- _any_case (function)
+- _secret_handoff_snippet (function)
+- _secret_restore_lines (function)
+- _snapshot_bootstrap_script (function)
+- _passthrough_save_restore (function)
+- _wrap_command_script (function)
+- _split_cwd_marker (function)
+
+### tools/environments/base_wait.py (8 gaps)
+
+- _WaitTrace._emit (method)
+- _WaitTrace._elapsed (method)
+- _WaitTrace.enter (method)
+- _WaitTrace.interrupted (method)
+- _WaitTrace.timed_out (method)
+- _WaitTrace.heartbeat (method)
+- _WaitTrace.exception_exit (method)
+- _WaitTrace.natural_exit (method)
+
+### tools/environments/docker.py (14 gaps)
+
+- _container_identity (function)
+- _is_volatile_mount_spec (function)
+- _reuse_environment_fingerprint (function)
+- _is_executable (function)
+- docker_runtime_name (function)
+- docker_runtime_start_hint (function)
+- _docker_unavailable (function)
+- _name_only_env_args (function)
+- _readonly_skill_mount_args (function)
+- DockerEnvironment._docker_client_env (method)
+- DockerEnvironment._remove_bind_dirs (method)
+- DockerEnvironment.stop_idle (method)
+- DockerEnvironment._start_teardown (method)
+- DockerEnvironment.wait_for_all_teardowns (method)
+
+### tools/environments/docker_egress.py (6 gaps)
+
+- _env_flag_value (function)
+- _collision_guard (function)
+- check_forward_env_collisions (function)
+- check_docker_env_collisions (function)
+- check_extra_args_collisions (function)
+- merge_egress_env (function)
+
+### tools/environments/docker_ownership.py (18 gaps)
+
+- _daemon_remaps_users (function)
+- _handback_ids (function)
+- _record_path (function)
+- _inspect (function)
+- _runs_as_root (function)
+- _may_set_file_caps (function)
+- _sandbox_binds (function)
+- _owned (function)
+- walk_argv (function)
+- _walk (function)
+- _docker (function)
+- _chown (function)
+- _throwaway (function)
+- strip_sandbox_privileges (function)
+- hand_back_sandbox_files (function)
+- hand_back_media_file (function)
+- _hand_back_media_file (function)
+- reclaim_sandbox_files (function)
+
+### tools/environments/fd_wait.py (2 gaps)
+
+- FdWaiter.close (method)
+- open_fd_waiter (function)
+
+### tools/environments/file_sync.py (8 gaps)
+
+- _sync_back_max_bytes (function)
+- _sync_back_temp_prefix (function)
+- _temp_entry_owner_alive (function)
+- _cleanup_stale_sync_back_temp (function)
+- _resolve_host_path_str (function)
+- FileSyncManager._plan_sync (method)
+- FileSyncManager._push (method)
+- FileSyncManager._apply_staged_file (method)
+
+### tools/environments/local.py (24 gaps)
+
+- cleanup_terminal_temp_cache (function)
+- _prune_terminal_temp_once (function)
+- _filter_secret_env (function)
+- _finalize_child_env (function)
+- _scrubbed_env (function)
+- _scrub_credentials (function)
+- served_profile_child_env (function)
+- drop_deployment_stamps (function)
+- _profile_child_env (function)
+- keep_deployment_stamps (function)
+- gateway_child_env (function)
+- host_gateway_child_env (function)
+- _is_routed_home (function)
+- strip_launch_profile_env (function)
+- restore_managed_env (function)
+- _user_local_bin_entries (function)
+- routed_terminal_base (function)
+- LocalEnvironment._additional_profile_scoped_passthrough_names (method)
+- LocalEnvironment._snapshot_excluded_passthrough_names (method)
+- LocalEnvironment._secret_dump_args (method)
+- LocalEnvironment._spawn_cwd (method)
+- LocalEnvironment._wait_for_process (method)
+- LocalEnvironment._spawn_long_lived (method)
+- LocalEnvironment.cleanup (method)
+
+### tools/environments/local_env_policy.py (20 gaps)
+
+- _secret_source_bootstrap_env (function)
+- _left_core_env (function)
+- _build_adapter_secret_env (function)
+- _home_adapter_secret_env (function)
+- _registry_adapter_secret_env (function)
+- _registered_adapter_secret_env (function)
+- _home_declared_key_env (function)
+- _expanded_key_env_pointers (function)
+- _is_provider_env_blocklisted (function)
+- carry_gateway_profile_pin (function)
+- strip_supervised_process_identity (function)
+- _snake_field (function)
+- _config_declared_key_envs (function)
+- _config_credential_env_refs (function)
+- _raw_config_behind_effective (function)
+- hermes_consumed_credentials (function)
+- _static_gate_env_prefixes (function)
+- _platform_gate_env_prefixes (function)
+- is_profile_gate_env (function)
+- strip_profile_gate_env (function)
+
+### tools/environments/local_pythonpath.py (3 gaps)
+
+- _state (function)
+- _strip_hermes_owned_pythonpath_and_runtime_markers (function)
+- _strip_hermes_owned_pythonpath (function)
+
+### tools/environments/local_secret_handoff.py (11 gaps)
+
+- profile_secret_names (function)
+- _parse_records (function)
+- _named_generation (function)
+- _pipe_with (function)
+- _file_generation (function)
+- SecretHandoff.new_generation (method)
+- SecretHandoff.open_source (method)
+- SecretHandoff.start_reader (method)
+- SecretHandoff._collect (method)
+- SecretHandoff.names (method)
+- SecretHandoff.forget (method)
+
+### tools/environments/managed_modal.py (4 gaps)
+
+- _result (function)
+- ManagedModalEnvironment._result_from_body (method)
+- ManagedModalEnvironment._poll_exec (method)
+- ManagedModalEnvironment.cleanup (method)
+
+### tools/environments/modal.py (10 gaps)
+
+- _snapshot_store (function)
+- _update_snapshots (function)
+- async _stream_stdin (function)
+- _as_text (function)
+- _routed_token_pair (function)
+- async _profile_client (function)
+- _on_client_built (function)
+- _settle_client_flight (function)
+- _abandon_client_flights (function)
+- ModalEnvironment._before_execute (method)
+
+### tools/environments/remote_common.py (6 gaps)
+
+- load_hermes_env_vars (function)
+- resolve_passthrough_env (function)
+- client_env_with (function)
+- run_capture (function)
+- bash_argv (function)
+- ensure_lazy_dep (function)
+
+### tools/environments/sandbox_conformance.py (37 gaps)
+
+- hosted_scope_for (function)
+- RecordingSandboxEnvironment._record (method)
+- RecordingSandboxEnvironment.get_temp_dir (method)
+- RecordingSandboxEnvironment.fetch_realpath (method)
+- RecordingSandboxEnvironment.cleanup (method)
+- RecordingSandboxEnvironment.start_process (method)
+- RecordingSandboxEnvironment.attach_process (method)
+- RecordingSandboxEnvironment.stop_idle (method)
+- RecordingSandboxEnvironment.stop_process (method)
+- RecordingSandboxEnvironment._stream (method)
+- RecordingSandboxProvider.name (method)
+- RecordingSandboxProvider.create_environment (method)
+- _bind (function)
+- call_tool (function)
+- _identity (function)
+- _env_for (function)
+- _marker (function)
+- check_tools_address_own_sandbox (function)
+- check_foreign_handle_refused (function)
+- _watched (function)
+- _audit (function)
+- _observe_metadata (function)
+- _watch_host (function)
+- _drive_file_tools (function)
+- _plant (function)
+- check_file_tools_never_touch_host (function)
+- check_host_backend_refused (function)
+- check_background_process_invisible (function)
+- _age_sandbox (function)
+- check_idle_sandbox_kept_while_working (function)
+- check_idle_sandbox_suspended_not_destroyed (function)
+- _drain_all (function)
+- check_process_notifications_private (function)
+- check_oversized_results_stay_in_sandbox (function)
+- check_media_never_read_on_host (function)
+- check_host_tools_refused (function)
+- checks (function)
+
+### tools/environments/ssh.py (7 gaps)
+
+- _is_private_runtime_dir (function)
+- _open_control_dir (function)
+- SSHEnvironment._control_socket_for (method)
+- SSHEnvironment._control_sockets (method)
+- SSHEnvironment._target_flags (method)
+- SSHEnvironment._run_ssh (method)
+- SSHEnvironment._run_ssh_checked (method)
+
+### tools/environments/streams.py (15 gaps)
+
+- exec_prefix (function)
+- _plugin_exec_prefix (function)
+- sandbox_temp_dir (function)
+- remote_argv (function)
+- shell_joined (function)
+- remote_command (function)
+- open_stream (function)
+- run_in (function)
+- PortForward._accept_loop (method)
+- PortForward._serve (method)
+- PortForward.close (method)
+- _stale_browser_path (function)
+- _exited_nonzero (function)
+- forward_failures (function)
+- forward_port (function)
+
+### tools/environments/sudo_password_note.py (2 gaps)
+
+- backend_label (function)
+- _reset_noted_backends (function)
+
+### tools/environments/vercel_sandbox.py (8 gaps)
+
+- _transport_error_types (function)
+- _result_parts (function)
+- _snapshot_store (function)
+- _is_terminal (function)
+- VercelSandboxEnvironment._require_sandbox (method)
+- VercelSandboxEnvironment._remote_hermes_dir (method)
+- VercelSandboxEnvironment._attach_fresh_sandbox (method)
+- VercelSandboxEnvironment._run_checked (method)
 
 ### tools/escape_drift_autocorrect.py (6 gaps)
 
@@ -32973,15 +35601,26 @@
 - submit_managed_fal_with_rate_limit_retry (function)
 - _require (function)
 
-### tools/file_operations.py (8 gaps)
+### tools/feishu_drive_tool.py (3 gaps)
+
+- _comment_op (function)
+- _file_type (function)
+- _paged_queries (function)
+
+### tools/feishu_lark.py (4 gaps)
+
+- get_client (function)
+- build_request (function)
+- lark_call (function)
+- raw_body (function)
+
+### tools/file_operations.py (6 gaps)
 
 - FileOperations.patch_replace (method)
-- FileOperations.entry_write_denied (method)
 - ShellFileOperations._is_image (method)
 - ShellFileOperations._file_has_bom (method)
 - ShellFileOperations._native_read_enabled (method)
 - ShellFileOperations._suggest_similar_files (method)
-- ShellFileOperations.entry_write_denied (method)
 - ShellFileOperations.patch_replace (method)
 
 ### tools/file_operations_common.py (9 gaps)
@@ -32996,14 +35635,13 @@
 - tail_offset (function)
 - settle_tail (function)
 
-### tools/file_operations_lint.py (7 gaps)
+### tools/file_operations_lint.py (6 gaps)
 
 - LintMixin._check_lint (method)
 - LintMixin._check_lint_delta (method)
 - LintMixin._lsp_local_only (method)
 - LintMixin._lsp_handles_extension (method)
 - LintMixin._lsp_will_handle (method)
-- LintMixin._record_tool_write (method)
 - LintMixin._maybe_lsp_diagnostics (method)
 
 ### tools/file_operations_native.py (2 gaps)
@@ -33011,11 +35649,10 @@
 - _open_regular (function)
 - probe (function)
 
-### tools/file_operations_search.py (52 gaps)
+### tools/file_operations_search.py (45 gaps)
 
 - _acquire_filename_search_roots (function)
 - _release_filename_search_roots (function)
-- _missing_session_cwd_error (function)
 - _bundled_rg (function)
 - _mark_rows (function)
 - _omitted_diagnostics_line (function)
@@ -33032,15 +35669,10 @@
 - _find_exit_verdict (function)
 - _drain_stderr_capped (function)
 - _is_line_oriented_newline_error (function)
-- _match_window (function)
 - _parse_search_output (function)
 - _posix_roots (function)
 - _find_literal_path_expressions (function)
-- SearchMixin._native_read_enabled (method)
 - SearchMixin._modified_rg_capability_error (method)
-- SearchMixin._session_cwd_usable (method)
-- SearchMixin._lookup_cwd (method)
-- SearchMixin._rg_spawn_cwd (method)
 - SearchMixin._run_rg_native (method)
 - SearchMixin._run_rg_bounded (method)
 - SearchMixin._protected_prune_paths (method)
@@ -33061,7 +35693,6 @@
 - SearchMixin._search_content (method)
 - SearchMixin._run_search_pipeline (method)
 - SearchMixin._search_with_rg (method)
-- SearchMixin._window_long_matches (method)
 - SearchMixin._grep_cmd (method)
 - SearchMixin._search_with_grep (method)
 - SearchMixin._search_with_grep_pruned (method)
@@ -33081,9 +35712,20 @@
 - _denied_or_directory_listing (function)
 - _note_search_complete (function)
 
-### tools/file_tools_paths.py (1 gaps)
+### tools/file_tools_paths.py (12 gaps)
 
-- _forward (function)
+- _expand_sandbox_tilde (function)
+- _hosted_tilde (function)
+- container_backend_for_task (function)
+- _registered_task_cwd_override (function)
+- _host_text (function)
+- _anchor (function)
+- _ssh_remote_anchor (function)
+- _live_or_started_env (function)
+- _ssh_remote_home (function)
+- _resolve_ssh_path (function)
+- _container_default_cwd (function)
+- _resolve_entry_for_task (function)
 
 ### tools/file_tools_read_tracking.py (21 gaps)
 
@@ -33124,18 +35766,24 @@
 - _stale_overwrite_blocker (function)
 - _stale_write_refusal (function)
 
-### tools/fuzzy_match.py (2 gaps)
+### tools/fuzzy_match.py (1 gaps)
 
-- _strategy_whitespace_collapsed (function)
 - _detect_escape_drift (function)
 
-### tools/hosted_tool_policy.py (1 gaps)
+### tools/hosted_tool_policy.py (6 gaps)
 
-- _forward (function)
+- _hosted (function)
+- _message (function)
+- _home_elsewhere (function)
+- host_feature_enabled (function)
+- host_feature_refusal (function)
+- require_host_feature (function)
 
-### tools/human_input_hooks.py (1 gaps)
+### tools/human_input_hooks.py (3 gaps)
 
-- _forward (function)
+- _identity (function)
+- _fire (function)
+- human_input_request (function)
 
 ### tools/image_generation_catalog.py (1 gaps)
 
@@ -33158,11 +35806,12 @@
 - _ensure_container_env (function)
 - _detect_video_mime (function)
 
-### tools/interpreter_shutdown.py (1 gaps)
+### tools/interrupt.py (2 gaps)
 
-- _forward (function)
+- request_yield (function)
+- consume_yield (function)
 
-### tools/kanban_tools.py (12 gaps)
+### tools/kanban_tools.py (11 gaps)
 
 - _persisted_identity (function)
 - _kanban_handler (function)
@@ -33170,7 +35819,6 @@
 - _existing_task (function)
 - _redact_metadata (function)
 - _goal_gate (function)
-- _throttled (function)
 - register_current_worker_from_env (function)
 - _store_attachment (function)
 - _persisted_session_id (function)
@@ -33204,7 +35852,7 @@
 - _vendor_gateway (function)
 - resolve_free_search_gateway (function)
 
-### tools/mcp/auth/coordinator.py (63 gaps)
+### tools/mcp/auth/coordinator.py (79 gaps)
 
 - request_authorization (function)
 - interactive_login (function)
@@ -33220,6 +35868,12 @@
 - redirect_iss_for_issuer (function)
 - google_offline_access_params (function)
 - bind_issuer_from_context (function)
+- _metadata_names_server (function)
+- bind_configured_client (function)
+- settle_configured_client_evidence (function)
+- _issuer_names_server (function)
+- configured_secret_belongs_at (function)
+- configured_client_owner_elsewhere (function)
 - enforce_refresh_token_issuer (function)
 - prepare_oauth_config (function)
 - build_provider_kwargs (function)
@@ -33228,6 +35882,11 @@
 - HermesMCPOAuthProvider._hermes_storage (method)
 - HermesMCPOAuthProvider._log_nonfatal (method)
 - async HermesMCPOAuthProvider._initialize (method)
+- HermesMCPOAuthProvider._hermes_configured_secret_target (method)
+- HermesMCPOAuthProvider._hermes_metadata_label (method)
+- HermesMCPOAuthProvider._hermes_presents_configured_secret_elsewhere (method)
+- HermesMCPOAuthProvider._hermes_drop_refresh_elsewhere (method)
+- HermesMCPOAuthProvider._expected_issuer (method)
 - HermesMCPOAuthProvider._hermes_pin_configured_scope (method)
 - async HermesMCPOAuthProvider._perform_authorization (method)
 - HermesMCPOAuthProvider._normalize_redirect_iss (method)
@@ -33239,6 +35898,7 @@
 - HermesMCPOAuthProvider._hermes_pin_registration_scope (method)
 - async HermesMCPOAuthProvider._hermes_inspect_response (method)
 - HermesMCPOAuthProvider._prepare_token_request (method)
+- HermesMCPOAuthProvider._hermes_stamp_token_request (method)
 - HermesMCPOAuthProvider._coerce_client_secret_post (method)
 - async HermesMCPOAuthProvider._exchange_token_authorization_code (method)
 - async HermesMCPOAuthProvider._refresh_token (method)
@@ -33249,15 +35909,19 @@
 - HermesMCPOAuthProvider._hermes_install_disk_pair (method)
 - async HermesMCPOAuthProvider._store_tokens (method)
 - async HermesMCPOAuthProvider._handle_token_response (method)
+- HermesMCPOAuthProvider._hermes_signed_in_issuer (method)
+- HermesMCPOAuthProvider._hermes_discovered_issuer (method)
 - async HermesMCPOAuthProvider._handle_refresh_response (method)
 - async HermesMCPOAuthProvider._hermes_handle_refresh_response (method)
 - async HermesMCPOAuthProvider._hermes_reload_tokens_after_refresh_failure (method)
 - async HermesMCPOAuthProvider._prefetch_oauth_metadata (method)
+- HermesMCPOAuthProvider._hermes_prefetched_metadata_names_server (method)
 - HermesMCPOAuthProvider._persist_oauth_metadata_if_changed (method)
 - async HermesMCPOAuthProvider._is_invalid_client_at_token_endpoint (method)
 - async HermesMCPOAuthProvider._maybe_flag_poisoned_client (method)
 - async HermesMCPOAuthProvider._maybe_reject_fabricated_registration (method)
 - async HermesMCPOAuthProvider._drive_sdk_auth_flow (method)
+- HermesMCPOAuthProvider._hermes_token_due_soon (method)
 - async HermesMCPOAuthProvider.async_auth_flow (method)
 - MCPOAuthManager.get_or_build_provider (method)
 - MCPOAuthManager._build_provider (method)
@@ -33329,7 +35993,7 @@
 - async _authorize (function)
 - async login_device (function)
 
-### tools/mcp/auth/storage.py (33 gaps)
+### tools/mcp/auth/storage.py (42 gaps)
 
 - _refresh_lock_path (function)
 - async acquire_refresh_fence (function)
@@ -33343,6 +36007,7 @@
 - _write_json (function)
 - _remaining_seconds (function)
 - _model_json (function)
+- HermesTokenStorage._binding_lock (method)
 - HermesTokenStorage._state_paths (method)
 - HermesTokenStorage._load_model (method)
 - HermesTokenStorage._rebase_expires_in (method)
@@ -33354,10 +36019,18 @@
 - HermesTokenStorage.strip_refresh_token (method)
 - HermesTokenStorage._coerce_secret_auth_method (method)
 - async HermesTokenStorage.get_client_info (method)
+- HermesTokenStorage.write_configured_client_info (method)
 - async HermesTokenStorage.set_client_info (method)
 - HermesTokenStorage.save_oauth_metadata (method)
 - HermesTokenStorage.load_oauth_metadata (method)
 - HermesTokenStorage.mark_cimd_rejected (method)
+- HermesTokenStorage.configured_client_issuer (method)
+- HermesTokenStorage.configured_client_evidence (method)
+- HermesTokenStorage._configured_client_field (method)
+- HermesTokenStorage.bind_configured_client (method)
+- HermesTokenStorage.record_configured_client_evidence (method)
+- HermesTokenStorage._record_configured_client_evidence_locked (method)
+- HermesTokenStorage.forget_configured_client (method)
 - HermesTokenStorage.cimd_rejected (method)
 - HermesTokenStorage.snapshot (method)
 - HermesTokenStorage.poison_client_registration (method)
@@ -33365,8 +36038,9 @@
 - HermesTokenStorage.credential_stamp (method)
 - remove_oauth_tokens (function)
 
-### tools/mcp/connection.py (60 gaps)
+### tools/mcp/connection.py (61 gaps)
 
+- _ping_error_rules_out_fallback (function)
 - _header_auth_park_key (function)
 - MCPServerTask._is_recycled_stdio (method)
 - MCPServerTask._advance_generation (method)
@@ -33465,14 +36139,13 @@
 - ElicitationHandler._on_turn_thread (method)
 - ElicitationHandler._ask (method)
 
-### tools/mcp/errors.py (33 gaps)
+### tools/mcp/errors.py (32 gaps)
 
 - _managed_node_binary (function)
 - _addon_package_of (function)
 - _node_abi_remedy (function)
 - node_abi_error (function)
 - _jsonrpc_matches (function)
-- _handshake_rejected_as_modern (function)
 - _handshake_answered_with_unsupported_version (function)
 - _is_streamable_http_rejection (function)
 - _tools_call_id (function)
@@ -33532,7 +36205,7 @@
 - _consent_error (function)
 - _make_events_handler (function)
 
-### tools/mcp/handlers.py (63 gaps)
+### tools/mcp/handlers.py (65 gaps)
 
 - _acquire_call_server (function)
 - _mcp_loop_running (function)
@@ -33547,6 +36220,8 @@
 - _close_unscheduled (function)
 - _run_admitted (function)
 - async _track_inflight_rpc (function)
+- async _answer_input_requests (function)
+- async _call_tool_answering_input (function)
 - async _call_tool_racing_stdio_death (function)
 - _error_result_text (function)
 - _render_content_blocks (function)
@@ -33874,21 +36549,447 @@
 - _warn_deprecated_timing_knobs (function)
 - _load_mcp_config (function)
 
-### tools/mcp_elicitation_form.py (1 gaps)
+### tools/mcp_dashboard_oauth.py (3 gaps)
 
-- _forward (function)
+- contextvar_set (function)
+- exception_message (function)
+- DashboardOAuthFlow._reopen_ended_attempt (method)
 
-### tools/mcp_oauth.py (1 gaps)
+### tools/mcp_elicitation_form.py (19 gaps)
 
-- _forward (function)
+- bound_form_asker (function)
+- current_form_asker (function)
+- _options (function)
+- parse_form (function)
+- _hint (function)
+- _choices (function)
+- _question (function)
+- _match_option (function)
+- _coerce_multi (function)
+- _is_rfc3339_date_time (function)
+- _format_error (function)
+- _coerce_string (function)
+- _coerce_boolean (function)
+- _coerce_enum (function)
+- coerce_answer (function)
+- _ask_batch (function)
+- _collect (function)
+- ask_consent (function)
+- ask_form (function)
 
-### tools/mcp_tool_agent.py (1 gaps)
+### tools/mcp_liveness.py (5 gaps)
 
-- _forward (function)
+- Liveness.app_definition (method)
+- parse_liveness (function)
+- liveness_for (function)
+- _action (function)
+- unavailable_details (function)
 
-### tools/mcp_tool_discovery.py (1 gaps)
+### tools/mcp_oauth.py (9 gaps)
 
-- _forward (function)
+- _stdin_is_console (function)
+- _model_json (function)
+- HermesTokenStorage._state_paths (method)
+- HermesTokenStorage.bind_issuer (method)
+- HermesTokenStorage.credential_stamp (method)
+- _parse_redirect_query (function)
+- _result_taken (function)
+- _announce_authorization_url (function)
+- async _close_callback_server (function)
+
+### tools/mcp_oauth_device.py (6 gaps)
+
+- async _discover (function)
+- async _device_metadata (function)
+- async _register (function)
+- _positive_seconds (function)
+- async _authorize (function)
+- async login_device (function)
+
+### tools/mcp_oauth_manager.py (10 gaps)
+
+- HermesMCPOAuthProvider._hermes_storage (method)
+- HermesMCPOAuthProvider._log_nonfatal (method)
+- async HermesMCPOAuthProvider._initialize (method)
+- async HermesMCPOAuthProvider._prefetch_oauth_metadata (method)
+- HermesMCPOAuthProvider._persist_oauth_metadata_if_changed (method)
+- async HermesMCPOAuthProvider._is_invalid_client_at_token_endpoint (method)
+- async HermesMCPOAuthProvider._maybe_flag_poisoned_client (method)
+- async HermesMCPOAuthProvider._maybe_reject_fabricated_registration (method)
+- async HermesMCPOAuthProvider.async_auth_flow (method)
+- async MCPOAuthManager._recover_401 (method)
+
+### tools/mcp_oauth_provider.py (30 gaps)
+
+- _default_auth_request_user_agent (function)
+- stamp_default_user_agent (function)
+- _with_discovery_context (function)
+- async HermesProviderMixin._perform_authorization (method)
+- HermesProviderMixin._tolerate_missing_iss_for_known_server (method)
+- HermesProviderMixin._request_google_offline_access (method)
+- async HermesProviderMixin._hermes_accept_origin_issued_metadata (method)
+- HermesProviderMixin._prepare_token_request (method)
+- HermesProviderMixin._coerce_client_secret_post (method)
+- async HermesProviderMixin._exchange_token_authorization_code (method)
+- async HermesProviderMixin.async_auth_flow (method)
+- async HermesProviderMixin._refresh_token (method)
+- HermesProviderMixin._hermes_live_ttl (method)
+- async HermesProviderMixin._hermes_acquire_refresh_fence (method)
+- async HermesProviderMixin._hermes_release_refresh_fence (method)
+- async HermesProviderMixin._hermes_rotated_candidate (method)
+- HermesProviderMixin._hermes_install_disk_pair (method)
+- async HermesProviderMixin._initialize (method)
+- async HermesProviderMixin._store_tokens (method)
+- async HermesProviderMixin._handle_token_response (method)
+- async HermesProviderMixin._handle_refresh_response (method)
+- async HermesProviderMixin._hermes_handle_refresh_response (method)
+- async HermesProviderMixin._hermes_reload_tokens_after_refresh_failure (method)
+- _metadata_issuer (function)
+- metadata_issued_by_origin (function)
+- google_offline_access_params (function)
+- bind_issuer_from_context (function)
+- enforce_refresh_token_issuer (function)
+- prepare_oauth_config (function)
+- build_provider_kwargs (function)
+
+### tools/mcp_schema_cache.py (1 gaps)
+
+- _list_field (function)
+
+### tools/mcp_tool.py (5 gaps)
+
+- async _preflight_stdio_command (function)
+- _load_sdk_names (function)
+- _describe_import_error (function)
+- _client_session_accepts (function)
+- _server_visible_in_scope (function)
+
+### tools/mcp_tool_agent.py (18 gaps)
+
+- _def_name (function)
+- _agent_tool_defs (function)
+- _resolve_refresh_toolsets (function)
+- _tool_defs_content_changed (function)
+- _drop_session_tools (function)
+- _frozen_tool_names (function)
+- _publish_tool_snapshot (function)
+- tool_pin_version (function)
+- persist_agent_tool_names (function)
+- _pinned_snapshot_key (function)
+- _record_pinned_snapshot (function)
+- _pin_restore_held (function)
+- _config_permitted_names (function)
+- _drop_gated_carried_tools (function)
+- _pinned_tool_defs (function)
+- _refresh_name_dependent_defs (function)
+- pinned_tool_defs (function)
+- _reinject_authorized_dynamic_tools (function)
+
+### tools/mcp_tool_common.py (5 gaps)
+
+- exact_mcp_identifier (function)
+- mcp_server_enabled (function)
+- write_mcp_server_enabled (function)
+- drop_legacy_disabled_for_key (function)
+- _get_lifecycle_seconds (function)
+
+### tools/mcp_tool_config.py (19 gaps)
+
+- _close_mcp_stderr_logs (function)
+- _StderrTee._pump (method)
+- _StderrTee._write_lines (method)
+- _StderrTee.close (method)
+- _tail_server_stderr (function)
+- _workspace_basename (function)
+- _RenderedStr.__new__ (method)
+- _which_with_config_pathext (function)
+- _managed_launcher (function)
+- _outside_package (function)
+- _is_hermes_managed_bin_dir (function)
+- _pathext_suffixes (function)
+- _first_user_which_hit (function)
+- _packaged_npx_entry (function)
+- _require_rendered_remote (function)
+- _malformed_cost_table (function)
+- _suspicious_mcp_issues (function)
+- _render_portable_mcp_servers (function)
+- _portable_mcp_servers (function)
+
+### tools/mcp_tool_content.py (6 gaps)
+
+- _base_mime (function)
+- _decode_block_b64 (function)
+- _write_block_cache (function)
+- _cache_mcp_media_block (function)
+- _mcp_native_image_part (function)
+- _mcp_result_with_native_images (function)
+
+### tools/mcp_tool_costs.py (21 gaps)
+
+- _number (function)
+- _parse_cost (function)
+- parse_cost_policy (function)
+- config_cost_policy (function)
+- _fmt (function)
+- bind_run (function)
+- unbind_run (function)
+- transfer_session (function)
+- rekey_unscoped (function)
+- _live (function)
+- Charge.spent (method)
+- Charge.over_limit (method)
+- Charge.reserve_within_limit (method)
+- Charge.book (method)
+- Charge._add_locked (method)
+- Charge.asking (method)
+- Charge.cost_sentence (method)
+- Charge.spend_sentence (method)
+- Charge.lines (method)
+- pending_charge (function)
+- unknown_cost_keys (function)
+
+### tools/mcp_tool_discovery.py (27 gaps)
+
+- _discovery_connect_concurrency (function)
+- _owner_scope_home (function)
+- async _install_owner_secret_scope (function)
+- _owner_secret_mapping (function)
+- _owner_secret_scope (function)
+- _note_connect_failure (function)
+- _stderr_tail_note (function)
+- _note_connect_success (function)
+- _adopt_server (function)
+- _select_new_servers (function)
+- _register_lazy_from_cache (function)
+- async _discover_all (function)
+- _run_discovery_pass (function)
+- _connected_summary (function)
+- _log_summary (function)
+- _register_mcp_servers (function)
+- _acquire_discovery_lock_with_retry (function)
+- reconcile_mcp_servers_with_config (function)
+- _awaiting_connect (function)
+- _enabled_config_names (function)
+- _not_connected (function)
+- mcp_servers_not_connected (function)
+- mcp_servers_ready (function)
+- mcp_servers_awaiting_connect (function)
+- restart_mcp_servers_with_new_inputs (function)
+- _forget_lazy_server (function)
+- mcp_server_reconnecting (function)
+
+### tools/mcp_tool_errors.py (14 gaps)
+
+- _jsonrpc_matches (function)
+- _handshake_answered_with_unsupported_version (function)
+- _is_streamable_http_rejection (function)
+- _make_http_rejection_recorder (function)
+- _describe_http_failure (function)
+- _unwrap_exception_group (function)
+- _auth_error_detail (function)
+- _mcp_call_failed_message (function)
+- _classify_mcp_failure (function)
+- _shown_url (function)
+- _make_mcp_body_cap_transport (function)
+- _exc_children (function)
+- _iter_exception_nodes (function)
+- _optional_types (function)
+
+### tools/mcp_tool_events.py (27 gaps)
+
+- events_enabled (function)
+- _route_name (function)
+- _new_secret (function)
+- _callback_base (function)
+- _server_routes (function)
+- _event_prompt (function)
+- _mcp_error (function)
+- _subscribe_params (function)
+- _load_state (function)
+- _mutate_state (function)
+- _store_grant (function)
+- store_cursor (function)
+- drop_state (function)
+- _refresh_due_at (function)
+- _write_route (function)
+- _load_routes (function)
+- async _subscribe_route (function)
+- _wake_refresh_loops (function)
+- async refresh_server_subscriptions (function)
+- async run_refresh_loop (function)
+- start_refresh_task (function)
+- async _list_event_types (function)
+- async _subscribe_event (function)
+- async _unsubscribe_event (function)
+- _subscribe_args_error (function)
+- _consent_error (function)
+- _make_events_handler (function)
+
+### tools/mcp_tool_handlers.py (39 gaps)
+
+- _tool_is_read_only (function)
+- _trust_granted (function)
+- _is_secret_argument_name (function)
+- _mask_secret_fields (function)
+- _format_trust_gate_arguments (function)
+- _raw_server_entry_trust (function)
+- _configured_trust (function)
+- _trust_gate_check (function)
+- _untrusted (function)
+- async _refuse_unconsented_write (function)
+- _never_reached_server (function)
+- _ask_for_call (function)
+- _check_circuit_breaker (function)
+- _acquire_call_server (function)
+- _result_is_error (function)
+- _record_call_outcome (function)
+- _strike (function)
+- _mcp_loop_running (function)
+- _lookup_reconnectable_server (function)
+- _retry_once (function)
+- _handle_stdio_child_exited_and_retry (function)
+- async _call_tool_racing_stdio_death (function)
+- _error_result_text (function)
+- _render_content_blocks (function)
+- _capped_structured_content (function)
+- _content_dual_emits_structured (function)
+- _text_blocks (function)
+- _collapse_sdk_wrapped_copy (function)
+- _text_is_value (function)
+- _json_type_stable_equal (function)
+- _render_call_tool_result (function)
+- async _tool_call_scope (function)
+- _make_utility_handler (function)
+- _pick (function)
+- _render_resource_list (function)
+- _render_read_resource (function)
+- _render_prompt_list (function)
+- _render_get_prompt (function)
+- _declared_app_offerable (function)
+
+### tools/mcp_tool_health.py (2 gaps)
+
+- MCPServerHealthMixin._stdio_recycle_deadlines (method)
+- MCPServerHealthMixin._deregister_owned (method)
+
+### tools/mcp_tool_lifecycle.py (6 gaps)
+
+- _leader_start_time (function)
+- _clear_connect_cooldowns (function)
+- _reregister_orphaned_adopters (function)
+- _signal_mcp_process (function)
+- _kill_windows_process_tree (function)
+- _group_alive (function)
+
+### tools/mcp_tool_loop.py (1 gaps)
+
+- _running_loop (function)
+
+### tools/mcp_tool_node_abi.py (3 gaps)
+
+- _managed (function)
+- _remedy (function)
+- node_abi_error (function)
+
+### tools/mcp_tool_registration.py (23 gaps)
+
+- _record_cost_policy (function)
+- _record_tool_trust_metadata (function)
+- _warn_unknown_cost_keys (function)
+- _record_scope_trust (function)
+- _server_key_for_task (function)
+- _deregister_mcp_tool_all_scopes (function)
+- _restore_server_toolset_alias (function)
+- _remove_server_scope (function)
+- _make_tool_filter (function)
+- _cached_tools (function)
+- _Candidate.is_utility (method)
+- _tool_candidates (function)
+- _utility_candidates (function)
+- _resolve_name_collisions (function)
+- _register_candidates (function)
+- _write_schema_cache (function)
+- _connection_identity (function)
+- _auth_type (function)
+- _identity_digest (function)
+- _adopter_identity_digest (function)
+- _same_server_route (function)
+- register_connected_into_current_scope (function)
+- _register_connected_into_current_scope (function)
+
+### tools/mcp_tool_sampling.py (12 gaps)
+
+- _tool_use_id (function)
+- _tool_result_text (function)
+- _content_part (function)
+- _tool_call_dict (function)
+- _convert_sampling_message (function)
+- SamplingHandler._log_response (method)
+- SamplingHandler._admit (method)
+- SamplingHandler._build_llm_call (method)
+- _accepted_consent_content (function)
+- ElicitationHandler._result (method)
+- ElicitationHandler._on_turn_thread (method)
+- ElicitationHandler._ask (method)
+
+### tools/mcp_tool_schema.py (4 gaps)
+
+- _rewrite_local_refs (function)
+- _repair_object_shape (function)
+- _strip_schema_child (function)
+- strip_schema_annotations (function)
+
+### tools/mcp_tool_scope.py (5 gaps)
+
+- _server_key (function)
+- _key_scope (function)
+- _key_visible_in_scope (function)
+- _resolve_server_key (function)
+- rekey_unscoped_connections (function)
+
+### tools/mcp_tool_server_run.py (20 gaps)
+
+- async MCPServerRunMixin._cancel_waiters (method)
+- MCPServerRunMixin._event_waiters (method)
+- MCPServerRunMixin._recycle_if_due (method)
+- async MCPServerRunMixin._wait_for_rpc_idle (method)
+- MCPServerRunMixin._log_park (method)
+- async MCPServerRunMixin._park (method)
+- MCPServerRunMixin._still_configured_enabled (method)
+- MCPServerRunMixin._next_park_probe_timeout (method)
+- async MCPServerRunMixin._prepare_run (method)
+- MCPServerRunMixin._publish_error (method)
+- MCPServerRunMixin._refresh_remote_config (method)
+- async MCPServerRunMixin.run (method)
+- async MCPServerRunMixin._on_clean_return (method)
+- async MCPServerRunMixin._park_and_rearm (method)
+- async MCPServerRunMixin._park_initial_failure (method)
+- async MCPServerRunMixin._backoff_sleep (method)
+- async MCPServerRunMixin._on_transport_error (method)
+- async MCPServerRunMixin._on_initial_connect_error (method)
+- async MCPServerRunMixin._on_permanent_error (method)
+- MCPServerRunMixin._arm_auth_park (method)
+
+### tools/mcp_tool_transport.py (18 gaps)
+
+- _is_2xx (function)
+- _present (function)
+- _mcp_proxy_mounts (function)
+- _pgroup_alive (function)
+- _live_endpoint (function)
+- _http_endpoint (function)
+- _stdio_launch (function)
+- _connect_inputs (function)
+- _sdk_unavailable_error (function)
+- MCPServerTransportMixin._session_kwargs (method)
+- async MCPServerTransportMixin._complete_handshake_at_offered_version (method)
+- async MCPServerTransportMixin._serve_session (method)
+- async MCPServerTransportMixin._serve_transport (method)
+- MCPServerTransportMixin._track_spawned_children (method)
+- MCPServerTransportMixin._release_spawned_children (method)
+- MCPServerTransportMixin._build_oauth_auth (method)
+- MCPServerTransportMixin._sse_transport (method)
+- MCPServerTransportMixin._streamable_http_transport (method)
 
 ### tools/memory_tool.py (8 gaps)
 
@@ -33945,23 +37046,17 @@
 - _local_fs_path (function)
 - _is_existing_directory (function)
 
-### tools/patch_parser.py (11 gaps)
+### tools/patch_parser.py (9 gaps)
 
-- patch_shape (function)
 - _split_hunk (function)
 - _no_match_hint (function)
 - _hint_ambiguity (function)
 - _overlay_key (function)
 - _backend_is_windows (function)
-- _entry_refusal (function)
 - _written (function)
 - _unified_diff (function)
 - _write_file_accepts_pre_content (function)
 - _insert_addition_only (function)
-
-### tools/path_security.py (1 gaps)
-
-- _forward (function)
 
 ### tools/plugin_guard.py (1 gaps)
 
@@ -33972,9 +37067,36 @@
 - _list_processes (function)
 - _handle_process (function)
 
-### tools/process_registry.py (1 gaps)
+### tools/process_registry.py (28 gaps)
 
-- _forward (function)
+- _checkpoint_path (function)
+- _default_user_runtime_dir (function)
+- _secure_user_runtime_dir (function)
+- systemd_user_bus_env (function)
+- _systemd_scope_cached (function)
+- _warn_scope_degraded_once (function)
+- scoped_spawn_lost_user_bus (function)
+- ProcessSession.__post_init__ (method)
+- ProcessRegistry.arm_heartbeat (method)
+- ProcessRegistry._ensure_heartbeat_thread (method)
+- ProcessRegistry._heartbeat_loop (method)
+- ProcessRegistry._emit_heartbeat (method)
+- ProcessRegistry._emit_watch_disabled (method)
+- ProcessRegistry._watch_event_base (method)
+- ProcessRegistry._config_value (method)
+- ProcessRegistry._config_seconds (method)
+- ProcessRegistry._new_session (method)
+- ProcessRegistry._spawn_env (method)
+- ProcessRegistry._spawn_local_pty (method)
+- ProcessRegistry._reader_finalizing (method)
+- ProcessRegistry._surface_child_process_notifications (method)
+- ProcessRegistry._owns_event (method)
+- ProcessRegistry._stop_scope (method)
+- ProcessRegistry._stdin_op (method)
+- ProcessRegistry._any_running (method)
+- ProcessRegistry.running_owned_by (method)
+- transform_process_output (function)
+- _list_processes (function)
 
 ### tools/process_registry_access.py (3 gaps)
 
@@ -33982,32 +37104,95 @@
 - session_action_allowed (function)
 - resolve_actionable (function)
 
-### tools/process_registry_awaiting.py (1 gaps)
+### tools/process_registry_awaiting.py (6 gaps)
 
-- _forward (function)
+- _owner (function)
+- _adjust (function)
+- take_ready (function)
+- drained_for (function)
+- retained_for_delivery (function)
+- awaits_notification (function)
+
+### tools/process_registry_checkpoint.py (1 gaps)
+
+- ProcessCheckpointMixin._foreign_handoffs (method)
+
+### tools/process_registry_env_log.py (2 gaps)
+
+- log_delta_command (function)
+- fallback_exit_code (function)
+
+### tools/process_registry_env_scope.py (2 gaps)
+
+- _in_env (function)
+- ProcessEnvScopeMixin.settle_env_closed (method)
 
 ### tools/process_registry_handoff.py (1 gaps)
 
 - handoff_process (function)
 
-### tools/process_registry_stdin.py (16 gaps)
+### tools/process_registry_notifications.py (15 gaps)
+
+- ProcessNotificationBatch._live (method)
+- ProcessNotificationBatch.display_text (method)
+- _delegation_model_not_found (function)
+- _failure_recovery_lines (function)
+- _auto_resume_lines (function)
+- _notice_lines (function)
+- _preamble (function)
+- _format_task_failure_notice (function)
+- _recovery_lines (function)
+- _format_batch_delegation (function)
+- async_delegation_display_text (function)
+- heartbeat_display_text (function)
+- TimelineNotification.__new__ (method)
+- TimelineNotification.__getnewargs_ex__ (method)
+- TimelineNotification.for_delegation (method)
+
+### tools/process_registry_output_log.py (7 gaps)
+
+- output_dir (function)
+- worker_output_log (function)
+- open_output_log (function)
+- _exit_path (function)
+- record_exit_command (function)
+- recorded_exit_code (function)
+- ProcessOutputLogMixin._log_reader_loop (method)
+
+### tools/process_registry_ownership.py (7 gaps)
+
+- ProcessOwnershipMixin._owns_job (method)
+- ProcessOwnershipMixin._spawn_job (method)
+- ProcessOwnershipMixin._own_pty_job (method)
+- ProcessOwnershipMixin._take_handoff_group (method)
+- ProcessOwnershipMixin._return_handoff_group (method)
+- ProcessOwnershipMixin._release_job_group (method)
+- ProcessOwnershipMixin._reap_untracked (method)
+
+### tools/process_registry_results.py (4 gaps)
+
+- _result_paths (function)
+- save_completed_result (function)
+- _owns_result (function)
+- load_completed_results (function)
+
+### tools/process_registry_stdin.py (3 gaps)
 
 - _pty_available (function)
 - _no_pty_reason (function)
 - stdin_unavailable_error (function)
-- _input (function)
-- _line_attrs (function)
-- write_pty (function)
-- _record_write (function)
-- _cc (function)
-- _canonical_feed (function)
-- _control_actions (function)
-- _map_cr_nl (function)
-- _erase_char (function)
-- _erase_word_linux (function)
-- _erase_word_bsd (function)
-- send_pty_eof (function)
-- _eofs_needed (function)
+
+### tools/process_registry_termination.py (5 gaps)
+
+- ProcessTerminationMixin._proc_alive (method)
+- ProcessTerminationMixin._terminate_host_pid (method)
+- ProcessTerminationMixin._live_descendants (method)
+- ProcessTerminationMixin._post_kill_survivors (method)
+- ProcessTerminationMixin._probe_survivors (method)
+
+### tools/process_registry_wait.py (1 gaps)
+
+- process_deadline_floor (function)
 
 ### tools/process_registry_wait_policy.py (9 gaps)
 
@@ -34027,9 +37212,10 @@
 - _activated (function)
 - _calling_session_project_id (function)
 
-### tools/pty_query_responder.py (1 gaps)
+### tools/pty_query_responder.py (2 gaps)
 
-- _forward (function)
+- PtyQueryResponder.process (method)
+- PtyQueryResponder.flush (method)
 
 ### tools/react_to_message_tool.py (1 gaps)
 
@@ -34054,11 +37240,12 @@
 
 - read_pane (function)
 
-### tools/registry.py (22 gaps)
+### tools/registry.py (23 gaps)
 
 - session_tool_scope (function)
 - current_session_tool_scope (function)
 - _session_slot_key (function)
+- _tool_module_candidates (function)
 - check_fn_cache_epoch (function)
 - check_fn_verdict_window (function)
 - _note_verdict_expiry (function)
@@ -34175,17 +37362,24 @@
 - check_toolset_requirements (function)
 - check_tool_availability (function)
 
-### tools/self_repo_guard.py (1 gaps)
+### tools/self_repo_guard.py (9 gaps)
 
-- _forward (function)
+- _executes_heredoc_body (function)
+- _group_token (function)
+- _pipeline_end (function)
+- _shell_consumes_heredoc (function)
+- _join_continued_line (function)
+- _record_alias (function)
+- _has_flag (function)
+- _inspect_shell (function)
+- guard_active (function)
 
-### tools/session_search_tool.py (33 gaps)
+### tools/session_search_tool.py (32 gaps)
 
 - _quiet (function)
 - _loud (function)
 - _get_session_meta (function)
 - _session_meta_block (function)
-- _record_returned_data_use (function)
 - _parse_iso_bound (function)
 - _coerce_started_ts (function)
 - _in_time_window (function)
@@ -34227,6 +37421,18 @@
 - _connector_slugs (function)
 - _suggest_from (function)
 - _card (function)
+
+### tools/shell_heredoc.py (9 gaps)
+
+- _span_end (function)
+- _mask_simple_quotes (function)
+- _parse_heredoc_operator (function)
+- _is_fd_redirect_ampersand (function)
+- _heredoc_feeds_only_inert_owner (function)
+- iter_heredoc_bodies (function)
+- _inert_heredoc_body_ranges (function)
+- _replace_ranges (function)
+- mask_heredoc_bodies_for_shell_scan (function)
 
 ### tools/skill_ledger.py (16 gaps)
 
@@ -34357,16 +37563,6 @@
 ### tools/skills_ast_audit.py (1 gaps)
 
 - _scan_file (function)
-
-### tools/skills_guard.py (7 gaps)
-
-- _ShellWords.feed (method)
-- _ShellWords.next_word_is_argument (method)
-- _ShellWords._add (method)
-- _ShellWords._end_word (method)
-- _ShellWords._bare (method)
-- _ShellWords._quoted (method)
-- _continued_argument_lines (function)
 
 ### tools/skills_guard_credentials.py (5 gaps)
 
@@ -34505,11 +37701,8 @@
 - _iter_optional_skills (function)
 - _relocated_dest (function)
 
-### tools/skills_tool.py (4 gaps)
+### tools/skills_tool.py (1 gaps)
 
-- _walk_dir_tree_signature (function)
-- root_signature_memo (function)
-- _root_inode_key (function)
 - check_skills_requirements (function)
 
 ### tools/skills_tool_dedup.py (3 gaps)
@@ -34535,26 +37728,68 @@
 
 ### tools/slash_confirm.py (1 gaps)
 
-- _forward (function)
+- _is_stale (function)
+
+### tools/spill_safety.py (1 gaps)
+
+- ensure_owned_private_dir (function)
+
+### tools/stt_lease.py (1 gaps)
+
+- warm_stt_provider (function)
+
+### tools/subagent_worktree.py (3 gaps)
+
+- _run_git (function)
+- _base_payload (function)
+- _archive_finished_worktree (function)
 
 ### tools/terminal_hints.py (1 gaps)
 
 - annotate_masked_success (function)
 
-### tools/terminal_scope.py (1 gaps)
+### tools/terminal_scope.py (11 gaps)
 
-- _forward (function)
+- set_terminal_scope (function)
+- reset_terminal_scope (function)
+- enforce_no_refusal (function)
+- terminal_env (function)
+- _apply_terminal_mapping (function)
+- _code_default_terminal_scope (function)
+- default_terminal_scope (function)
+- _resolve_scope_cwd_placeholder (function)
+- prepare_profile_terminal_scope (function)
+- install_profile_terminal_scope (function)
+- install_and_reset_profile_terminal_scope (function)
 
-### tools/terminal_tool.py (4 gaps)
+### tools/terminal_tool.py (2 gaps)
 
 - _maybe_reap_docker_orphans (function)
-- session_cwd_key (function)
-- tool_session_cwd (function)
 - _SessionScope.docker_profile_scoped (method)
 
-### tools/terminal_tool_backends.py (1 gaps)
+### tools/terminal_tool_backends.py (21 gaps)
 
-- _forward (function)
+- _reject (function)
+- _record_unavailable_reason (function)
+- terminal_backend_unavailable_reason (function)
+- _resources (function)
+- _modal_unavailable_reason (function)
+- _build_local_env (function)
+- _build_docker_env (function)
+- _build_modal_env (function)
+- _build_sandbox_env (function)
+- _build_ssh_env (function)
+- _stamp_sandbox_home (function)
+- _refuse_plugin_host_provider (function)
+- _stamp_plugin_env (function)
+- _build_plugin_env (function)
+- _build_hosted_env (function)
+- _check_vercel (function)
+- _modal_pre (function)
+- _ssh_pre (function)
+- _daytona_post (function)
+- _check_requirements (function)
+- _check_plugin_requirements (function)
 
 ### tools/terminal_tool_background.py (5 gaps)
 
@@ -34563,6 +37798,22 @@
 - _register_completion_watcher (function)
 - yield_to_background_handler (function)
 - _stamp_routing_if_gateway (function)
+
+### tools/terminal_tool_config.py (13 gaps)
+
+- _quiet (function)
+- home_profile_name (function)
+- profile_container_key (function)
+- _is_windows_drive_path (function)
+- cwd_follows_host_mount (function)
+- _plugin_registry_lookup (function)
+- plugin_sandbox_home (function)
+- _in_sandbox_home (function)
+- _launch_dirs (function)
+- _is_container_launch_dir (function)
+- _is_mounted_host_cwd (function)
+- _tenv (function)
+- _tenv_bool (function)
 
 ### tools/terminal_tool_guards.py (29 gaps)
 
@@ -34596,13 +37847,24 @@
 - self_repo_block (function)
 - locked_skill_block (function)
 
-### tools/terminal_tool_lifecycle.py (1 gaps)
+### tools/terminal_tool_lifecycle.py (11 gaps)
 
-- _forward (function)
+- _create_configured_env (function)
+- _cleanup_env (function)
+- _settle_env_processes (function)
+- _teardown_env (function)
+- _clear_file_ops_cache (function)
+- _unregister_env (function)
+- _call_in_flight (function)
+- _hosts_running_process (function)
+- _suspends_when_idle (function)
+- _is_sandbox_key (function)
+- _is_workspace_key (function)
 
-### tools/terminal_tool_macos_open.py (1 gaps)
+### tools/terminal_tool_macos_open.py (2 gaps)
 
-- _forward (function)
+- _osascript_app (function)
+- _transform_macos_open_command (function)
 
 ### tools/terminal_tool_result.py (8 gaps)
 
@@ -34615,13 +37877,37 @@
 - _redact_spill_file (function)
 - _verification_evidence (function)
 
-### tools/terminal_tool_sudo.py (1 gaps)
+### tools/terminal_tool_sudo.py (6 gaps)
 
-- _forward (function)
+- get_sudo_prompt_command (function)
+- _handle_sudo_failure (function)
+- _release_tty (function)
+- _read_hidden_password (function)
+- _scan_shell (function)
+- _no_sudo_user (function)
 
-### tools/thread_context.py (1 gaps)
+### tools/terminal_tool_sudo_askpass.py (8 gaps)
 
-- _forward (function)
+- build_prologue (function)
+- fill_timeout_token (function)
+- _option_words_carry_own_input (function)
+- has_own_stdin_or_askpass (function)
+- _counted_sudo_words (function)
+- sudo_command_words (function)
+- has_background_sudo (function)
+- sudo_askpass_supported_once (function)
+
+### tools/thread_context.py (3 gaps)
+
+- _get_tool_whitelist (function)
+- _set_tool_whitelist (function)
+- capture_thread_callbacks (function)
+
+### tools/threat_patterns.py (3 gaps)
+
+- mask_negated_forget (function)
+- _collapse_ws (function)
+- _window_has_match (function)
 
 ### tools/todo_tool.py (9 gaps)
 
@@ -34635,11 +37921,10 @@
 - is_todo_tool_name (function)
 - is_todo_tool_call (function)
 
-### tools/tool_backend_helpers.py (7 gaps)
+### tools/tool_backend_helpers.py (6 gaps)
 
 - _dotenv_value (function)
 - _env_source_suppressed (function)
-- _own_pool_row_ids (function)
 - selection_config_keys (function)
 - _raw_section (function)
 - read_web_capability_selection (function)
@@ -34658,17 +37943,65 @@
 - _bridge_labels (function)
 - labels_for_call (function)
 
-### tools/tool_output_limits.py (1 gaps)
+### tools/tool_output_truncate.py (2 gaps)
 
-- _forward (function)
+- head_tail_split (function)
+- truncate_head_tail (function)
 
-### tools/tool_result_storage.py (1 gaps)
+### tools/tool_result_storage.py (36 gaps)
 
-- _forward (function)
+- _spillover_retention_hours (function)
+- expired_archive_fields (function)
+- referenced_spillover_names (function)
+- referenced_archive_refs (function)
+- _sweep_archive_dir (function)
+- _prune_spillover_once (function)
+- _is_host_side_env (function)
+- _write_to_spillover (function)
+- _sandbox_visible_spillover_path (function)
+- _archive_backend (function)
+- _backend_reads_host_files (function)
+- _archive_stub_path (function)
+- write_pruned_original (function)
+- has_archive_pointer (function)
+- _with_pointer (function)
+- _readback_archive_path (function)
+- _calls_for_rows (function)
+- archive_pruned_originals (function)
+- archive_compaction_drops (function)
+- strip_archive_list (function)
+- _row_text (function)
+- pruned_archive_refs (function)
+- archive_list_for_summary (function)
+- discard_archives (function)
+- _Pageable.content (method)
+- _tool_metadata_block (function)
+- _pageable_tool_json (function)
+- _pageable_text (function)
+- is_pruned_archive (function)
+- _json_archive_text (function)
+- pageable_archive_text (function)
+- _head_tail_preview (function)
+- _inline_truncated (function)
+- _persist_hosted (function)
+- _content_text_size (function)
+- _spill_largest_text_part (function)
 
-### tools/tool_search.py (1 gaps)
+### tools/tool_search.py (13 gaps)
 
-- _forward (function)
+- _tri_state (function)
+- _clamped_int (function)
+- _config_from_loader (function)
+- _tool_def_names (function)
+- session_tool_names (function)
+- _deferrable_in (function)
+- _bridge_schema (function)
+- _search_description (function)
+- _clip_description (function)
+- _string_list_arg (function)
+- _record_search_metric (function)
+- out_of_scope_reason (function)
+- scope_block_reason (function)
 
 ### tools/tool_search_catalog.py (6 gaps)
 
@@ -34679,9 +38012,14 @@
 - _required_term_coverage (function)
 - hidden_declared_sources (function)
 
-### tools/tool_search_validation.py (1 gaps)
+### tools/tool_search_validation.py (6 gaps)
 
-- _forward (function)
+- _validation_error (function)
+- normalize_tool_call_entries (function)
+- local_batch_error (function)
+- unavailable_in_session_reason (function)
+- session_unavailable_error (function)
+- not_deferrable_error (function)
 
 ### tools/toolsets.py (48 gaps)
 
@@ -34734,6 +38072,115 @@
 - _merge_mcp_servers (function)
 - _warn_all_invalid_platform_toolsets (function)
 
+### tools/transcription_audio.py (3 gaps)
+
+- _find_binary (function)
+- _run_quiet (function)
+- _probe_audio_duration (function)
+
+### tools/transcription_cloud.py (7 gaps)
+
+- _has_xai_stt_credentials (function)
+- _with_openai_client (function)
+- _cloud_failure (function)
+- _sdk_prompt_kwargs (function)
+- _post_audio_multipart (function)
+- _rest_provider (function)
+- _direct_openai_credentials (function)
+
+### tools/transcription_command.py (3 gaps)
+
+- _normalize_command_stt_input (function)
+- _dispatch_to_plugin_provider (function)
+- _apply_pre_transcription_hook (function)
+
+### tools/transcription_local.py (5 gaps)
+
+- _normalize_local_stt_language (function)
+- _get_local_command_template (function)
+- _hub_cache_miss_error (function)
+- _create_whisper_model (function)
+- _transcribe_local_command (function)
+
+### tools/transcription_streaming.py (40 gaps)
+
+- StreamingSession.set_input_rate (method)
+- StreamingSession._take_audio (method)
+- StreamingSession.push_audio (method)
+- StreamingSession.end_audio (method)
+- StreamingSession.cancel (method)
+- StreamingSession.partial_transcript (method)
+- StreamingSession._set_partial (method)
+- StreamingSession._finish (method)
+- StreamingSession._run (method)
+- StreamingSession._session (method)
+- _WebSocketSession._session (method)
+- _WebSocketSession._loop (method)
+- _WebSocketSession._drain_audio (method)
+- _WebSocketSession._ready (method)
+- _WebSocketSession._flush_backlog (method)
+- _WebSocketSession._open (method)
+- _WebSocketSession._send_audio (method)
+- _WebSocketSession._end (method)
+- _WebSocketSession._event (method)
+- OpenAIRealtimeSession._open (method)
+- OpenAIRealtimeSession._send_audio (method)
+- OpenAIRealtimeSession._end (method)
+- OpenAIRealtimeSession._event (method)
+- XAIStreamingSession._ready (method)
+- XAIStreamingSession._send_audio (method)
+- XAIStreamingSession._end (method)
+- XAIStreamingSession._text (method)
+- XAIStreamingSession._event (method)
+- ElevenLabsRealtimeSession._chunk (method)
+- ElevenLabsRealtimeSession._send_audio (method)
+- ElevenLabsRealtimeSession._end (method)
+- ElevenLabsRealtimeSession._text (method)
+- ElevenLabsRealtimeSession._event (method)
+- _PluginSession._session (method)
+- streaming_enabled (function)
+- _openai_credentials (function)
+- _builtin_session (function)
+- _plugin_session (function)
+- streaming_available (function)
+- open_streaming_session (function)
+
+### tools/transcription_tools.py (19 gaps)
+
+- _load_stt_config (function)
+- _openai_audio_unavailable_reason (function)
+- _has_key (function)
+- _has_xai_stt_credentials_quietly (function)
+- _resolve_explicit_openai (function)
+- _detect_local_backend (function)
+- _resolve_explicit_local (function)
+- _resolve_explicit_local_command (function)
+- _resolve_explicit_provider (function)
+- _configured_idle_unload_seconds (function)
+- _get_or_load_local_model (function)
+- _replace_cached_model_on_cpu (function)
+- _transcribe_local (function)
+- _read_block_error (function)
+- _limit_model_name (function)
+- _builtin_model_name (function)
+- _resolve_dispatch_hints (function)
+- _route_stt_provider (function)
+- _no_provider_error (function)
+
+### tools/tts_command_provider.py (11 gaps)
+
+- render_command_template (function)
+- _signal_process_tree (function)
+- terminate_command_process_tree (function)
+- command_env_passthrough (function)
+- command_failure_detail (function)
+- provider_popen_group_kwargs (function)
+- run_command_provider (function)
+- _named_provider_config (function)
+- _resolve_command_config (function)
+- _command_timeout (function)
+- _command_output_format (function)
+
 ### tools/tts_elevenlabs_voices.py (4 gaps)
 
 - _voice_row (function)
@@ -34741,16 +38188,26 @@
 - _next_page (function)
 - search_voices (function)
 
-### tools/tts_streaming.py (1 gaps)
+### tools/tts_streaming.py (7 gaps)
 
-- _forward (function)
+- _gemini_key (function)
+- SentenceChunker.from_config (method)
+- _plugin_streamer (function)
+- _sample_rate_from_headers (function)
+- _put_unless_stopped (function)
+- XAIStreamer._queued_frames (method)
+- async XAIStreamer._pump (method)
 
-### tools/tts_tool.py (25 gaps)
+### tools/tts_text_normalize.py (2 gaps)
+
+- _is_dense_identifier (function)
+- prune_identifier_tokens_for_tts (function)
+
+### tools/tts_tool.py (24 gaps)
 
 - _sdk_importer (function)
 - _importable (function)
 - _package_installed (function)
-- wants_opus_voice (function)
 - _error_json (function)
 - _run_edge_tts (function)
 - _select_builtin_engine (function)
@@ -34773,9 +38230,104 @@
 - _output_path_description (function)
 - _tts_schema_overrides (function)
 
-### tools/url_safety.py (1 gaps)
+### tools/tts_tool_delivery.py (10 gaps)
 
-- _forward (function)
+- _origin (function)
+- _section (function)
+- AudioDeliveryProfile.target_file_bytes (method)
+- _pack_under_cap (function)
+- _ffmpeg_run (function)
+- _remove_quietly (function)
+- _wav_sidecar_path (function)
+- _finalize_wav_output (function)
+- _write_wav_bytes_as (function)
+- _concat_audio_files (function)
+
+### tools/tts_tool_lifecycle.py (12 gaps)
+
+- _signal_user_tts_provider (function)
+- warm_tts_provider (function)
+- _signal_release (function)
+- _drop_local_models (function)
+- _run_as_owner (function)
+- _owners_keep_warm_seconds_locked (function)
+- _keep_warm_seconds (function)
+- _cancel_keep_warm_locked (function)
+- _schedule_release_locked (function)
+- _release_after_keep_warm (function)
+- release_tts_lease (function)
+- _reset_tts_leases_for_tests (function)
+
+### tools/tts_tool_local.py (1 gaps)
+
+- _run_helper (function)
+
+### tools/tts_tool_openai.py (4 gaps)
+
+- _managed_openai_audio_route (function)
+- _has_openai_audio_backend (function)
+- _openai_extra_body (function)
+- _openai_speech_create_with_format_fallback (function)
+
+### tools/tts_tool_plugins.py (4 gaps)
+
+- _lookup_plugin_provider (function)
+- _plugin_route_key (function)
+- _plugin_pcm_streaming_provider (function)
+- _plugin_provider_is_available (function)
+
+### tools/tts_tool_providers.py (9 gaps)
+
+- _require_key (function)
+- _response_has_explicit_stream (function)
+- _parse_json_body (function)
+- _write_bytes (function)
+- _auxiliary_reply_text (function)
+- _rewrite_with_auxiliary_model (function)
+- _clamped_number (function)
+- _raise_minimax_api_error (function)
+- _gemini_error_detail (function)
+
+### tools/tts_tool_speaker.py (15 gaps)
+
+- _align_int16_chunks (function)
+- _play_via_tempfile (function)
+- _first_written_artifact (function)
+- _StreamerPlayback._create_output_stream (method)
+- _StreamerPlayback._device_usable (method)
+- _StreamerPlayback._ensure_output_stream (method)
+- _StreamerPlayback.close_output_stream (method)
+- _StreamerPlayback._consume_to_queue (method)
+- _StreamerPlayback._play_sentence_via_tempfile (method)
+- _StreamerPlayback._for_each_sentence (method)
+- _StreamerPlayback._write_pcm (method)
+- _StreamerPlayback._recover_stream (method)
+- _StreamerPlayback._play_sentence_via_stream (method)
+- _StreamerPlayback._playback_worker (method)
+- _StreamerPlayback.finish (method)
+
+### tools/url_safety.py (20 gaps)
+
+- _global_allow_private_urls (function)
+- _managed_allow_private_urls (function)
+- _policy_config (function)
+- _resolve_fake_ip_ranges (function)
+- _global_fake_ip_ranges (function)
+- _normalize_hostname (function)
+- _url_hostname (function)
+- _authority_ambiguity (function)
+- _parse_ip (function)
+- _iter_resolved_ips (function)
+- _getaddrinfo (function)
+- _embedded_ipv4 (function)
+- _is_always_blocked_ip (function)
+- _is_declared_fake_ip (function)
+- _resolved_ip_block_reason (function)
+- _SSRFGuardedBackendBase._connect_ips (method)
+- _SSRFGuardedBackendBase._connect_errors (method)
+- _SSRFGuardedBackendBase._no_usable_ips (method)
+- _origin_scope (function)
+- _with_default_user_agent (function)
 
 ### tools/user_device/binding.py (7 gaps)
 
@@ -34876,6 +38428,99 @@
 - _validate_raster_image_decodable (function)
 - _crop_image_region (function)
 
+### tools/voice_client_config.py (8 gaps)
+
+- _client_direct_enabled (function)
+- _section (function)
+- _direct (function)
+- stt_hallucination_filter (function)
+- _deepinfra_model (function)
+- _resolve_stt_client_config (function)
+- _resolve_tts_client_config (function)
+- resolve_client_voice_config (function)
+
+### tools/voice_live.py (9 gaps)
+
+- voice_live_turn_note (function)
+- _voice_section (function)
+- _live_section (function)
+- voice_chat_mode (function)
+- _resolve_credentials (function)
+- live_instructions (function)
+- resolve_gpt_live_status (function)
+- build_session_config (function)
+- create_webrtc_session (function)
+
+### tools/voice_mode.py (35 gaps)
+
+- _write_wav_frames (function)
+- _unlink_quietly (function)
+- _audio_unavailable_reason (function)
+- _rms (function)
+- _default_input_samplerate (function)
+- _portaudio_missing_message (function)
+- _run_quiet (function)
+- _pulse_socket_candidates (function)
+- _probe_audio_libraries (function)
+- _sd_play_blocking (function)
+- _new_recording_path (function)
+- _park_live_session (function)
+- _take_live_session (function)
+- _RecorderBase._open_live_session (method)
+- _RecorderBase._detach_live (method)
+- TermuxAudioRecorder._reset_state (method)
+- AudioRecorder._reset_detection_state (method)
+- AudioRecorder._max_duration_reached (method)
+- AudioRecorder._track_speech (method)
+- AudioRecorder._should_auto_stop (method)
+- AudioRecorder._fire_silence_callback (method)
+- AudioRecorder._on_audio_block (method)
+- AudioRecorder._stop_capture (method)
+- AudioRecorder._discard (method)
+- _live_result (function)
+- _set_active_playback (function)
+- _play_wav_via_sounddevice (function)
+- _wsl_powershell_player_cmd (function)
+- _system_player_candidates (function)
+- _run_system_player (function)
+- _capture_until_quiet (function)
+- _BargeDetector._floor (method)
+- _BargeDetector._calibrate (method)
+- _BargeDetector._track_playback (method)
+- _BargeDetector.feed (method)
+
+### tools/voice_mode_transcript.py (1 gaps)
+
+- _voice_config (function)
+
+### tools/wake_word.py (15 gaps)
+
+- _clamped (function)
+- _input_channels (function)
+- _local_input_device_ready (function)
+- _resample_audio_frame (function)
+- WakeWordDetector.feed (method)
+- WakeWordDetector._open_capture (method)
+- WakeWordDetector._note_silence (method)
+- WakeWordDetector._fire (method)
+- WakeWordDetector._recover_capture (method)
+- _flock (function)
+- _teardown_locked (function)
+- _owned_detector (function)
+- _owned_call (function)
+- _current_detector (function)
+- feed_audio (function)
+
+### tools/wake_word_engines.py (7 gaps)
+
+- _ww (function)
+- _ensure_dep (function)
+- _Engine._build (method)
+- _sub (function)
+- _OpenWakeWordEngine._build (method)
+- _SherpaKwsEngine._build (method)
+- _PorcupineEngine._build (method)
+
 ### tools/web_result_cache.py (12 gaps)
 
 - cache_enabled (function)
@@ -34891,14 +38536,12 @@
 - extract_cache_record_final_url (function)
 - extract_cache_put (function)
 
-### tools/web_tools.py (9 gaps)
+### tools/web_tools.py (7 gaps)
 
 - _registry_call (function)
 - _probe (function)
 - _autodetect_backend (function)
 - _keyless_backend (function)
-- _finish_debug (function)
-- _finish_debug (function)
 - _finish_debug (function)
 - _memoized_search (function)
 - _provider_is_ready (function)
@@ -34934,9 +38577,36 @@
 - _require_mapping (function)
 - _require_type (function)
 
-### tools/write_approval.py (1 gaps)
+### tools/write_approval.py (10 gaps)
 
-- _forward (function)
+- _pending_path (function)
+- _pending_files (function)
+- _slash_review_surface (function)
+- _staged (function)
+- _prompt_inline_memory_approval (function)
+- _find_skill_path (function)
+- _staged_base (function)
+- _fold_patch (function)
+- _fold_staged (function)
+- _batch_pending_diff (function)
+
+### tools/x_search_tool.py (5 gaps)
+
+- _get_x_search_int (function)
+- _message_contents (function)
+- _error_json (function)
+- _post_with_retries (function)
+- _build_x_search_tool_def (function)
+
+### tools/xai_http.py (2 gaps)
+
+- _dict_get (function)
+- _xai_base_url_override (function)
+
+### tools/xai_video_tools.py (2 gaps)
+
+- _xai_video_schema (function)
+- _run_xai_video_tool (function)
 
 ### tui_gateway/_env.py (1 gaps)
 
@@ -35050,11 +38720,15 @@
 - ChangeNoticeLog.next_projects_seq (method)
 - diff_profile_sessions (function)
 
-### tui_gateway/change_watcher.py (48 gaps)
+### tui_gateway/change_watcher.py (62 gaps)
 
+- _launch_home (function)
+- _event_frame (function)
+- _broadcast_global_event (function)
 - resolve_skin (function)
 - skin_payload (function)
 - skin_etag (function)
+- resolve_skin_snapshot (function)
 - resolve_skin_with_etag (function)
 - _watcher_home (function)
 - _watcher_mtime_ns (function)
@@ -35062,10 +38736,19 @@
 - _newest_mtime_ns (function)
 - _files_sig (function)
 - _skin_sig (function)
+- _skin_sig_key (function)
+- _seed_skin_baseline (function)
 - _skin_home_for (function)
 - _under_home (function)
 - _note_skin_broadcast (function)
-- _skin_peers_by_home (function)
+- _skin_payload_for_profile (function)
+- _skin_transports (function)
+- _write_skin_frame (function)
+- _deliver_skin (function)
+- _served_skin_roots (function)
+- _off_stock (function)
+- resolve_served_profile_skins (function)
+- _broadcast_profile_skin (function)
 - _broadcast_skin_if_changed (function)
 - _active_pet (function)
 - _pet_sig (function)
@@ -35099,6 +38782,7 @@
 - _due_watch_interval (function)
 - _process_watch_event (function)
 - _broadcast_watched_changes (function)
+- _push_approval_mode_changes (function)
 - _ensure_skin_watcher (function)
 
 ### tui_gateway/checkpoints.py (4 gaps)
@@ -35108,7 +38792,7 @@
 - undo_rollback_hint_for (function)
 - undo_hint_fields (function)
 
-### tui_gateway/command_discovery.py (12 gaps)
+### tui_gateway/command_discovery.py (27 gaps)
 
 - _item (function)
 - _skill_usage_lookup (function)
@@ -35120,6 +38804,21 @@
 - _catalog_quick_commands (function)
 - _catalog_plugin_commands (function)
 - _catalog_skills (function)
+- note_skills_changed (function)
+- clear_command_catalog_cache (function)
+- _stat_stamp (function)
+- _plugin_registration_tag (function)
+- _catalog_scope_state (function)
+- _copy_command_meta (function)
+- _copy_catalog (function)
+- _lookup_catalog_entry (function)
+- _next_build_seq (function)
+- _store_catalog_entry_locked (function)
+- _store_catalog_entry (function)
+- _build_command_catalog (function)
+- _make_catalog_entry (function)
+- _disk_skill_sig_moved (function)
+- _schedule_catalog_refresh (function)
 - command_catalog (function)
 - slash_completions (function)
 
@@ -35555,9 +39254,10 @@
 - HandlerRegistry.profile_scoped (method)
 - HandlerRegistry.install (method)
 
-### tui_gateway/methods_bot_relay.py (1 gaps)
+### tui_gateway/methods_bot_relay.py (2 gaps)
 
 - _relay_root (function)
+- _roster_root (function)
 
 ### tui_gateway/methods_browser.py (6 gaps)
 
@@ -35740,7 +39440,7 @@
 - _coalesced_tree_build (function)
 - _finish_tree_build (function)
 
-### tui_gateway/methods_prompt.py (36 gaps)
+### tui_gateway/methods_prompt.py (37 gaps)
 
 - _history_user_indices (function)
 - _message_row_id (function)
@@ -35777,9 +39477,10 @@
 - _spawn_side_agent (function)
 - _side_agent_args (function)
 - _approval_reply (function)
+- _owner_approvals (function)
 - _approval_respond_session_fallback (function)
 
-### tui_gateway/methods_session.py (25 gaps)
+### tui_gateway/methods_session.py (24 gaps)
 
 - _create_session (function)
 - _Resume.mint (method)
@@ -35789,7 +39490,6 @@
 - _Resume.child_history (method)
 - _Resume.messages (method)
 - _Resume.read_history (method)
-- _Resume.display_prefix (method)
 - _resume_live_unpersisted (function)
 - _resume_adopt_stranded (function)
 - _resume_materialize_minted (function)
@@ -35859,8 +39559,9 @@
 - _route_namespaces (function)
 - _failed_delegations (function)
 
-### tui_gateway/methods_tools.py (1 gaps)
+### tui_gateway/methods_tools.py (2 gaps)
 
+- _notify_catalog_refreshed (function)
 - _plugins_check (function)
 
 ### tui_gateway/methods_tools_processes.py (2 gaps)
@@ -35868,18 +39569,29 @@
 - _session_process_keys (function)
 - _session_processes (function)
 
-### tui_gateway/methods_voice.py (10 gaps)
+### tui_gateway/methods_voice.py (7 gaps)
 
+- _emit_on (function)
 - _voice_capture_callback (function)
 - _tts_lease_async (function)
 - _tts_stream_begin (function)
 - _tts_stream_stop (function)
-- _fd_tts_pending (function)
-- _full_duplex_listener (function)
-- _fd_trip (function)
-- _speak_text_with_barge (function)
 - _wake_resume_if_owner (function)
 - _wake_detect_handler (function)
+
+### tui_gateway/methods_voice_listener.py (11 gaps)
+
+- _fd_owner_from_context (function)
+- _fd_spawn_listener (function)
+- _fd_next_owner (function)
+- _fd_listener_exit (function)
+- _release_fd_listener_owner (function)
+- _fd_tts_pending (function)
+- _fd_scope_missing (function)
+- _full_duplex_listener (function)
+- _fd_trip (function)
+- _fd_emit (function)
+- _speak_text_with_barge (function)
 
 ### tui_gateway/model_switch.py (19 gaps)
 
@@ -36072,6 +39784,12 @@
 - _rich (function)
 - render_diff (function)
 - make_stream_renderer (function)
+
+### tui_gateway/resume.py (3 gaps)
+
+- read_with_retry (function)
+- child_history (function)
+- read_history (function)
 
 ### tui_gateway/rpc_dispatch.py (1 gaps)
 
@@ -36367,7 +40085,7 @@
 - _compact_then_close (function)
 - _start_cache_expiry_compactor (function)
 
-### tui_gateway/session_registry.py (16 gaps)
+### tui_gateway/session_registry.py (17 gaps)
 
 - _wait_agent_for_prompt (function)
 - _wire_session_agent (function)
@@ -36380,6 +40098,7 @@
 - _deferred_session_record (function)
 - _schedule_agent_build (function)
 - _load_resume_transcript (function)
+- _read_resume_transcript (function)
 - _schedule_resume_hydration (function)
 - _session_live_item (function)
 - _fallback_session_info (function)
