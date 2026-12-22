@@ -52,6 +52,7 @@ static char *py_str_stripped(const json_t *v)
 static char *lower_dup(const char *s)
 {
     char *o = strdup(s ? s : "");
+    if(!o) return NULL;
     for (char *p = o; *p; p++) if (*p >= 'A' && *p <= 'Z') *p = (char)(*p + 32);
     return o;
 }
@@ -129,6 +130,7 @@ static json_t *builtin_addr(const char *pool_key, json_t *openrouter_url, json_t
     while (s < e && is_ws(raw[s])) s++;
     while (e > s && is_ws(raw[e - 1])) e--;
     char *k = (char *)malloc(e - s + 1);
+    if(!k) return NULL;
     memcpy(k, raw + s, e - s);
     k[e - s] = '\0';
     for (char *p = k; *p; p++) if (*p >= 'A' && *p <= 'Z') *p = (char)(*p + 32);

@@ -272,6 +272,7 @@ static void ccg_render(char **buf, size_t *len, size_t *cap, const json_t *v, in
 static char *ccg_py_str(const json_t *v)
 {
     char *buf = malloc(16);
+    if(!buf) return NULL;
     size_t len = 0, cap = 16;
     buf[0] = 0;
     ccg_render(&buf, &len, &cap, v, 0);
@@ -289,6 +290,7 @@ static char *ccg_strip_ws(const char *s)
         else break;
     }
     char *r = malloc(n + 1);
+    if(!r) return NULL;
     memcpy(r, s, n);
     r[n] = 0;
     return r;

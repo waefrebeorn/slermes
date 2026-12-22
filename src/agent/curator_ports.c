@@ -1393,6 +1393,7 @@ char *cur_build_rename_summary(const char *rename_map_json) {
     /* Collect removed names sorted. */
     size_t n = map->c.count;
     const char **keys = calloc(n, sizeof(char *));
+    if(!keys) return NULL;
     size_t ki = 0;
     for (size_t i = 0; i < map->c.count && ki < n; i++) {
         keys[ki++] = map->c.keys[i];

@@ -430,6 +430,7 @@ json_t *w9_compactione_f03b0c_closed(json_t *a)
     json_free(r);
     /* Build allowed[] from the JSON array. */
     const char **buf = (const char **)calloc(json_is_array(out) ? json_len(out) + 1 : 1, sizeof(char *));
+    if(!buf) return NULL;
     size_t n = json_is_array(out) ? json_len(out) : 0;
     for (size_t i = 0; i < n; i++) buf[i] = json_string_value(json_get(out, i));
     r = ce_closed(json_obj_get(a, "value"), buf, (int)n, dflt);

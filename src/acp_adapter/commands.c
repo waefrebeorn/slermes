@@ -81,6 +81,7 @@ json_t *w7_commands_7ff5d7_parse_slash(const char *text) {
         size_t toklen = (size_t)(p - tok);
         while (toklen && *tok == '/') { tok++; toklen--; }
         cmd = (char *)malloc(toklen + 1);
+        if(!cmd) return NULL;
         for (size_t i = 0; i < toklen; i++) cmd[i] = (char)tolower((unsigned char)tok[i]);
         cmd[toklen] = '\0';
 
@@ -88,6 +89,7 @@ json_t *w7_commands_7ff5d7_parse_slash(const char *text) {
         size_t n = strlen(p);
         while (n && is_ws(p[n - 1])) n--; /* args = parts[1].strip() */
         args = (char *)malloc(n + 1);
+        if(!args) return NULL;
         memcpy(args, p, n);
         args[n] = '\0';
     }

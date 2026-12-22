@@ -352,6 +352,7 @@ static char *acv2_strip_lower(const char *s) {
         b = k;
     }
     char *out = (char *)malloc(b - a + 1);
+    if(!out) return NULL;
     for (size_t i = a; i < b; i++) {
         char c = s[i];
         out[i - a] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;

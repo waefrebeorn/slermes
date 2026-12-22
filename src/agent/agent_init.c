@@ -181,6 +181,7 @@ char *agent_agent_init_u_normalize_custom_provider_name(const char *value) {
     const char *s = value ? value : "";
     while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r' || *s == '\f' || *s == '\v') s++;
     char *out = strdup(s);
+    if(!out) return NULL;
     size_t n = strlen(out);
     while (n > 0) {
         char c = out[n-1];

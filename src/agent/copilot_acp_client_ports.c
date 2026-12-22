@@ -233,6 +233,7 @@ char *cac_format_messages_as_prompt(const char *messages_json) {
                 char *role = cac_strip_dup(role_n && role_n->type == JSON_STRING
                                            ? json_node_get_string(role_n) : "unknown");
                 if (!role || !*role) { free(role); role = strdup("unknown"); }
+                if(!role) return NULL;
                 for (char *r = role; *r; r++) if (*r >= 'A' && *r <= 'Z') *r = (char)(*r + 32);
                 if (!strcmp(role, "system")) label = "System";
                 else if (!strcmp(role, "user")) label = "User";

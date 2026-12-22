@@ -315,6 +315,7 @@ static char *mantle_host_region(const char *host) {
             return NULL;
     }
     char *r = malloc(mlen + 1);
+    if(!r) return NULL;
     memcpy(r, host + pl, mlen);
     r[mlen] = '\0';
     return r;
@@ -376,6 +377,7 @@ static json_t *image_block_from_data_url(const char *url) {
     size_t hlen = comma ? (size_t)(comma - url) : strlen(url);
     const char *data = comma ? comma + 1 : "";
     char *header = malloc(hlen + 1);
+    if(!header) return NULL;
     memcpy(header, url, hlen);
     header[hlen] = '\0';
     char *media = strdup("");
@@ -384,11 +386,13 @@ static json_t *image_block_from_data_url(const char *url) {
         size_t mlen = semi ? (size_t)(semi - (header + 5)) : strlen(header + 5);
         free(media);
         media = malloc(mlen + 1);
+        if(!media) return NULL;
         memcpy(media, header + 5, mlen);
         media[mlen] = '\0';
     }
     free(header);
     if (!media[0]) { free(media); media = strdup("image/jpeg"); }
+    if(!media) return NULL;
     char *format;
     char *slash = strrchr(media, '/');
     if (slash) format = strdup(slash + 1);
@@ -422,6 +426,7 @@ static json_t *image_block_from_data_url(const char *url) {
     if (!raw) {  /* decode raised -> data.encode("utf-8") */
         rawlen = strlen(data);
         raw = malloc(rawlen + 1);
+        if(!raw) return NULL;
         memcpy(raw, data, rawlen);
     }
     char *enc = b64_encode(raw, rawlen);
@@ -473,6 +478,7 @@ static json_t *convert_content_to_converse(const json_t *content) {
                 } else {
                     size_t n = strlen(url) + 16;
                     char *txt = malloc(n);
+                    if(!txt) return NULL;
                     snprintf(txt, n, "[Image: %s]", url);
                     json_t *b = json_object();
                     json_set(b, "text", json_string(txt));
@@ -732,6 +738,7 @@ char *brd_flow_bedrock_region_from_runtime_url(const char *base_url) {
         if (e > q && *e == '.') {
             size_t n = (size_t)(e - q);
             char *r = malloc(n + 1);
+            if(!r) return NULL;
             memcpy(r, q, n);
             r[n] = '\0';
             return r;
@@ -753,6 +760,7 @@ json_t *brd_flow_parse_bedrock_openai_model_id(const json_t *model_id) {
     if (dot) {
         size_t plen = (size_t)(dot - norm);
         char *pfx = malloc(plen + 1);
+        if(!pfx) return NULL;
         memcpy(pfx, norm, plen);
         pfx[plen] = '\0';
         bool known = false;
@@ -994,6 +1002,7 @@ json_t *brd_flow_reasoning_filter(const char *policy, const char *issuer,
     else {
         size_t n = strlen(policy) + 3;
         char *msg = malloc(n);
+        if(!msg) return NULL;
         snprintf(msg, n, "'%s'", policy);
         json_t *e = raise_desc("KeyError", msg);
         free(msg);

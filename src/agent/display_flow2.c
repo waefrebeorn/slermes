@@ -267,6 +267,7 @@ static json_t *df2_catalog_thinking_verbs(df2_io_t *io) {
         const char *comma = strchr(p, ',');
         size_t len = comma ? (size_t)(comma - p) : strlen(p);
         char *tok = malloc(len + 1);
+        if(!tok) return NULL;
         memcpy(tok, p, len);
         tok[len] = '\0';
         char *st = df2_strip(tok);

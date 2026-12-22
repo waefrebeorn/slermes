@@ -427,6 +427,7 @@ char *cc_serialize_for_summary(const char *messages_json) {
             /* Flatten multimodal parts. */
             size_t tcap = 4096;
             char *tbuf = malloc(tcap);
+            if(!tbuf) return NULL;
             size_t tlen = 0;
             tbuf[0] = '\0';
             for (size_t j = 0; j < json_len(content); j++) {

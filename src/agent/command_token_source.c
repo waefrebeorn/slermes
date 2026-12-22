@@ -260,6 +260,7 @@ command_token_source_t *build_command_token_provider(const char *key_cmd,
     while (e > b && isspace((unsigned char)e[-1])) e--;
     if (e == b) return NULL;
     char *command = malloc((size_t)(e - b) + 1);
+    if(!command) return NULL;
     memcpy(command, b, (size_t)(e - b));
     command[e - b] = '\0';
     command_token_source_t *s = malloc(sizeof *s);

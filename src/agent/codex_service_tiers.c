@@ -51,6 +51,7 @@ json_t *w11_codexservi_5c6a93_advertised_tiers(json_t *entry) {
         }
         if (tiers->c.count > 0) {
             char **v=(char **)calloc(tiers->c.count,sizeof(char *));
+            if(!v) return NULL;
             for (size_t i=0;i<tiers->c.count;i++) {
                 json_t *id=json_obj_get(json_get(tiers,i),"id");
                 v[i]=w11cs_dup(id->str_val);
@@ -69,6 +70,7 @@ json_t *w11_codexservi_5c6a93_advertised_tiers(json_t *entry) {
         }
         if (all_str) {
             char **v=(char **)calloc(speeds->c.count ? speeds->c.count : 1,sizeof(char *));
+            if(!v) return NULL;
             for (size_t i=0;i<speeds->c.count;i++) {
                 const char *s=json_get(speeds,i)->str_val;
                 v[i]=w11cs_dup(strcmp(s,"fast")==0 ? "priority" : s);
@@ -93,6 +95,7 @@ json_t *w11_codexservi_5c6a93_advertised_cyber_programs(json_t *entry) {
             if (!it || it->type!=JSON_STRING) return null_out;
         }
         char **v=(char **)calloc(cyber->c.count ? cyber->c.count : 1,sizeof(char *));
+        if(!v) return NULL;
         for (size_t i=0;i<cyber->c.count;i++) v[i]=w11cs_dup(json_get(cyber,i)->str_val);
         json_t *out=w11cs_strset_to_arr(v,cyber->c.count);
         for (size_t i=0;i<cyber->c.count;i++) free(v[i]);

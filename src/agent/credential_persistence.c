@@ -278,6 +278,7 @@ char *agent_credential_persistence_u_fingerprint_secret_value(const char *arg) {
     unsigned char d[32]; crypto_sha256((const unsigned char *)t, strlen(t), d);
     char hex[33]; _hx2(d, hex, 32);
     char *out = malloc(24);
+    if(!out) return NULL;
     /* "sha256:" + first 16 hex chars */
     snprintf(out, 24, "sha256:%.16s", hex);
     return out;

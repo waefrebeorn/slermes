@@ -1245,6 +1245,7 @@ static json_t *arh2_connection_candidates(arh2_ctx *ctx, json_t *start);
 static char *arh2_lower_dup(const char *s) {
     if (!s) return strdup("");
     char *r = strdup(s);
+    if(!r) return NULL;
     for (char *p = r; *p; p++) *p = (char)tolower((unsigned char)*p);
     return r;
 }
@@ -1960,6 +1961,7 @@ static json_t *arh2_resolve_switch_destination(arh2_ctx *ctx, json_t *agent,
         const char *new_model, const char *new_provider, const char *base_url,
         const char *api_mode, json_t *capabilities, const char *old_norm, const char *new_norm) {
     char *mode = strdup(api_mode ? api_mode : "");
+    if(!mode) return NULL;
     char *url = strdup(base_url ? base_url : "");
     if (!mode[0]) {
         json_t *dm = arh2_determine_api_mode(ctx, new_provider, url, new_model);
@@ -1968,7 +1970,9 @@ static json_t *arh2_resolve_switch_destination(arh2_ctx *ctx, json_t *agent,
         json_free(dm);
     }
     if (!url[0] && arh2_str_eq(new_norm, "openai")) { free(url); url = strdup("https://api.openai.com/v1"); }
+    if(!url) return NULL;
     char *eff = strdup(url);
+    if(!eff) return NULL;
     if (!eff[0] && arh2_str_eq(old_norm, new_norm)) { free(eff); eff = strdup(arh2_sdef(agent, "base_url", "")); }
     json_t *actual = arh2_is_actual_route(ctx, new_provider, eff);
     bool is_actual = arh2_truthy(actual); json_free(actual);

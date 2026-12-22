@@ -23,6 +23,7 @@ static char *normalize_key(const char *key) {
     while (a < b && isspace((unsigned char)key[a])) a++;
     while (b > a && isspace((unsigned char)key[b - 1])) b--;
     char *out = (char *)malloc(b - a + 1);
+    if(!out) return NULL;
     for (size_t i = a; i < b; i++) out[i - a] = (char)tolower((unsigned char)key[i]);
     out[b - a] = 0;
     return out;

@@ -884,6 +884,7 @@ static json_t *at2_raw_skill_view(at2_io_t*io,const char*tn,json_t*data,json_t*a
     const char*p=content; while(*p){
         const char*e=strchr(p,'\n'); size_t len=e?(size_t)(e-p):strlen(p);
         char*line=(char*)malloc(len+1); memcpy(line,p,len); line[len]=0;
+        if(!line) return NULL;
         if(len&&line[len-1]=='\r')line[len-1]=0;
         char*sl=at2_strip(line); free(line);
         if(sl[0]=='#'){ char*h=at2_lstrip_hashes(sl); if(h[0]&&nh<8)heads[nh++]=h; else free(h); }
@@ -1346,6 +1347,7 @@ static json_t *at2__parse_unified_diff_content(at2_io_t*io,const json_t*argv,con
     while(*p){
         const char*e=strchr(p,'\n'); size_t len=e?(size_t)(e-p):strlen(p);
         char*line=(char*)malloc(len+1); memcpy(line,p,len); line[len]=0;
+        if(!line) return NULL;
         if(len&&line[len-1]=='\r')line[len-1]=0;
         if(strncmp(line,"--- ",4)==0){ FLUSH(); char*s=at2_strip(line+4); oldp=json_string(s); free(s); }
         else if(strncmp(line,"+++ ",4)==0){ char*s=at2_strip(line+4); newp=json_string(s); free(s); }

@@ -29,6 +29,7 @@ static char *py_strip(const char *s) {
     n = strlen(s);
     while (n && is_space(s[n - 1])) n--;
     out = (char *)malloc(n + 1);
+    if(!out) return NULL;
     memcpy(out, s, n);
     out[n] = '\0';
     return out;
@@ -114,9 +115,11 @@ struct json_t *w6_tools_9c1fca_failure(const struct json_t *data, const char *pr
     } else err = NULL;
     if (!failed) return json_null();
     if (!err) etxt = strdup("unknown error");
+    if(!etxt) return NULL;
     else etxt = py_str(err);
     n = strlen(prefix) + strlen(": ") + strlen(etxt) + 1;
     out = (char *)malloc(n);
+    if(!out) return NULL;
     snprintf(out, n, "%s: %s", prefix, etxt);
     free(etxt);
     { json_t *r = json_string(out); free(out); return r; }
@@ -133,10 +136,12 @@ struct json_t *w6_tools_9c1fca_truncate_text(const char *text, long long limit) 
         long long keep = limit - 100;
         if (keep < 0) keep = 0;
         head = (char *)malloc((size_t)keep + 1);
+        if(!head) return NULL;
         memcpy(head, text, (size_t)keep);
         head[keep] = '\0';
     }
     out = (char *)malloc(strlen(head) + 128);
+    if(!out) return NULL;
     snprintf(out, strlen(head) + 128, "%s\n... (%zu chars total, truncated)", head, len);
     free(head);
     r = json_string(out);
@@ -162,6 +167,7 @@ struct json_t *w6_tools_9c1fca_fenced_text(const char *text, const char *languag
     if (fence_len < 3) fence_len = 3;
     n = fence_len + strlen(language) + 1 + strlen(text) + 1 + fence_len + 1;
     out = (char *)malloc(n);
+    if(!out) return NULL;
     for (i = 0; i < fence_len; i++) out[pos++] = '`';
     pos += (size_t)snprintf(out + pos, n - pos, "%s\n%s\n", language, text);
     for (i = 0; i < fence_len; i++) out[pos++] = '`';
@@ -208,6 +214,7 @@ static char *first_json_value(const char *s) {
     have = i > start;
     if (!have) return NULL;
     out = (char *)malloc(i - start + 1);
+    if(!out) return NULL;
     memcpy(out, s + start, i - start);
     out[i - start] = '\0';
     return out;
@@ -220,6 +227,7 @@ static json_t *parse_any(const char *s) {
     if (p) return p;
     {
         char *wrapped = (char *)malloc(strlen(s) + 3);
+        if(!wrapped) return NULL;
         json_t *arr, *item;
         snprintf(wrapped, strlen(s) + 3, "[%s]", s);
         arr = json_parse(wrapped, NULL);
@@ -268,6 +276,7 @@ struct json_t *w6_tools_9c1fca_coerce_args(const struct json_t *raw) {
         }
         /* libjson rejects bare top-level scalars; wrap to test if s is valid JSON. */
         wrapped = (char *)malloc(strlen(s) + 3);
+        if(!wrapped) return NULL;
         snprintf(wrapped, strlen(s) + 3, "[%s]", s);
         w = json_parse(wrapped, NULL);
         free(wrapped);

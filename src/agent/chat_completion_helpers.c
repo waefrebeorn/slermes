@@ -423,6 +423,7 @@ char *chat_completion_helpers__rewrite_prompt_model_identity(const char *sp, con
             size_t vlen = strlen(value);
             size_t tail = curlen - (size_t)best_end;
             char *out = malloc((size_t)best_start + plen + vlen + tail + 1);
+            if(!out) return NULL;
             memcpy(out, cur, (size_t)best_start);
             memcpy(out + best_start, prefix, plen);
             memcpy(out + best_start + plen, value, vlen);

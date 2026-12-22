@@ -212,6 +212,7 @@ char *brd_normalize_converse_response(const char *response_json) {
             total += strlen(p->str_val) + 1;
         }
         content = malloc(total + 1);
+        if(!content) return NULL;
         content[0] = '\0';
         for (size_t i = 0; i < json_len(text_parts); i++) {
             if (i) strcat(content, "\n");

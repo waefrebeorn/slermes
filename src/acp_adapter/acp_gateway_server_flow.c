@@ -208,6 +208,7 @@ static json_t *agsf__slash_command(agsf_io_t *io,const json_t *argv,const json_t
     if(stripped[0]!='/'){ free(stripped); return json_null(); }
     const char*p=stripped+1; size_t tl=0; while(p[tl]&&!agsf_isspace((unsigned char)p[tl]))tl++;
     char*name=(char*)malloc(tl+1); memcpy(name,p,tl); name[tl]=0; free(stripped);
+    if(!name) return NULL;
     if(tl==0||strchr(name,'/')){ free(name); return json_null(); }
     json_t*r=agsf_seam(io,"resolve_command",agsf_A1("name",json_string(name)));
     if(agsf_is_raise(r)){ free(name); return r; }

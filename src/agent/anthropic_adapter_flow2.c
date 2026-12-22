@@ -65,6 +65,7 @@ static char *aa2_lower_dup(const char *s) {
     if (!s) s = "";
     size_t n = strlen(s);
     char *out = (char *)malloc(n + 1);
+    if(!out) return NULL;
     for (size_t i = 0; i < n; i++)
         out[i] = (s[i] >= 'A' && s[i] <= 'Z') ? (char)(s[i] - 'A' + 'a') : s[i];
     out[n] = '\0';
@@ -113,6 +114,7 @@ static char *aa2_rstrip_slash(const char *s) {
     if (!s) s = "";
     size_t n = strlen(s);
     char *out = (char *)malloc(n + 1);
+    if(!out) return NULL;
     memcpy(out, s, n + 1);
     while (n > 0 && out[n - 1] == '/') out[--n] = '\0';
     return out;
@@ -123,6 +125,7 @@ static char *aa2_strip_v1(const char *s) {
     if (!s) s = "";
     size_t n = strlen(s);
     char *out = (char *)malloc(n + 1);
+    if(!out) return NULL;
     memcpy(out, s, n + 1);
     if (n >= 4 && strcmp(out + n - 4, "/v1/") == 0) out[n - 4] = '\0';
     else if (n >= 3 && strcmp(out + n - 3, "/v1") == 0) out[n - 3] = '\0';
@@ -240,6 +243,7 @@ static json_t *aa2_normalize_to_mcp_wire(aa2_ctx *ctx, json_t *name) {
     const char *rest = (strncmp(s, "mcp_", 4) == 0) ? s + 4 : s;
     size_t n = strlen(rest);
     char *out = (char *)malloc(n + 6);
+    if(!out) return NULL;
     memcpy(out, "mcp__", sizeof("mcp__") - 1);
     memcpy(out + 5, rest, n + 1);
     json_t *r = json_string(out);
@@ -273,6 +277,7 @@ static json_t *aa2_attribution_headers(aa2_ctx *ctx) {
     json_set(out, "X-Title", json_string("Hermes Agent"));
     size_t n = strlen(bvcopy);
     char *ua = (char *)malloc(n + 16);
+    if(!ua) return NULL;
     snprintf(ua, n + 16, "HermesAgent/%s", bvcopy);
     json_set(out, "User-Agent", json_string(ua));
     free(ua);

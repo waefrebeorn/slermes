@@ -101,6 +101,7 @@ char *context_breakdown_split_tools(const char *tools_json)
     free(out);
     size_t cap = strlen(builtin) + strlen(mcp) + strlen(subagent) + 48;
     out = malloc(cap);
+    if(!out) return NULL;
     snprintf(out, cap, "{\"builtin\":%s,\"mcp\":%s,\"subagent\":%s}", builtin, mcp, subagent);
     free(builtin); free(mcp); free(subagent);
     json_free(tools);
@@ -116,6 +117,7 @@ char *context_breakdown_strip_blocks(const char *text, const char *block)
     if (!block || !block[0]) return strdup(text);
     /* naive: allocate generous buffer and replace occurrences */
     char *out = malloc(strlen(text) + 1);
+    if(!out) return NULL;
     strcpy(out, text);
     char *pos = out;
     while ((pos = strstr(pos, block)) != NULL) {
@@ -143,6 +145,7 @@ static char *extract_skills_block(const char *text)
     const char *start = open + strlen("<available_skills>");
     size_t len = (size_t)(close - start);
     char *out = malloc(len + 1);
+    if(!out) return NULL;
     memcpy(out, start, len);
     out[len] = '\0';
     return out;
@@ -176,6 +179,7 @@ char *context_breakdown_compute(const char *messages_json,
     if (!messages_json) messages_json = "[]";
 
     char *skills = strdup(skills_index);
+    if(!skills) return NULL;
     if (!skills[0]) { free(skills); skills = extract_skills_block(stable); }
 
     char *memory_text = malloc(strlen(memory_block) + strlen(user_block) + 8);
@@ -431,6 +435,7 @@ char **context_breakdown_render_category_lines(const char *payload_json, size_t 
 
     size_t cap = (cats && cats->type == JSON_ARRAY) ? cats->c.count + 2 : 3;
     char **lines = malloc(sizeof(char *) * cap);
+    if(!lines) return NULL;
     size_t n = 0;
     lines[n++] = strdup("Estimated usage by category");
     if (!cats || cats->type != JSON_ARRAY || cats->c.count == 0) {

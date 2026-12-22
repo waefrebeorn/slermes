@@ -322,6 +322,7 @@ char *cb_strip_blocks_json(const json_t *fx) {
     while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' || q[len-1] == '\n' ||
                         q[len-1] == '\r' || q[len-1] == '\f' || q[len-1] == '\v')) len--;
     char *res = malloc(len + 1);
+    if(!res) return NULL;
     memcpy(res, q, len);
     res[len] = '\0';
     free(text);

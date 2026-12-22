@@ -226,6 +226,7 @@ static char *cr3_strip(const char *s) {
     while (b < e && cr3_ws(s[b])) b++;
     while (e > b && cr3_ws(s[e - 1])) e--;
     char *out = malloc(e - b + 1);
+    if(!out) return NULL;
     memcpy(out, s + b, e - b);
     out[e - b] = '\0';
     return out;
@@ -262,6 +263,7 @@ static char *cr3_join(const json_t *arr, const char *sep) {
     size_t total = 1, n = arr->c.count;
     for (size_t i = 0; i < n; i++) total += strlen(cr3_sval(json_get(arr, i))) + 1;
     char *out = malloc(total + 8);
+    if(!out) return NULL;
     out[0] = '\0';
     for (size_t i = 0; i < n; i++) {
         if (i) strcat(out, sep);
@@ -281,6 +283,7 @@ static json_t *cr3_lines(const char *s) {
                && (unsigned char)s[i] != 0x1c && (unsigned char)s[i] != 0x1d
                && (unsigned char)s[i] != 0x1e) i++;
         char *ln = malloc(i - b + 1);
+        if(!ln) return NULL;
         memcpy(ln, s + b, i - b); ln[i - b] = '\0';
         char *t = cr3_strip(ln);
         if (t[0]) json_append(out, json_string(t));
@@ -366,6 +369,7 @@ static json_t *cr3_swr(const char *s) {
     size_t n = strlen(s);
     if (n >= 2 && s[0] == s[n - 1] && strchr("`\"'", s[0])) {
         char *buf = malloc(n - 1);
+        if(!buf) return NULL;
         memcpy(buf, s + 1, n - 2); buf[n - 2] = '\0';
         json_t *r = json_string(buf); free(buf); return r;
     }
@@ -406,10 +410,12 @@ static json_t *cr3_pfrv(const char *s) {
     size_t pl = colon;
     if (pl >= 2 && strchr("`\"'", prefix[0]) && prefix[0] == prefix[pl - 1]) {
         char *buf = malloc(pl - 1);
+        if(!buf) return NULL;
         memcpy(buf, prefix + 1, pl - 2); buf[pl - 2] = '\0';
         json_append(out, json_string(buf)); free(buf);
     } else {
         char *buf = malloc(pl + 1);
+        if(!buf) return NULL;
         memcpy(buf, prefix, pl); buf[pl] = '\0';
         json_append(out, json_string(buf)); free(buf);
     }
@@ -1226,6 +1232,7 @@ static json_t *cr3_iter_visible_entries(cr3_seams_t *sp, const char *path, const
     if (rg_ok) {
         /* sort by (not is_dir, str(path)) */
         json_t **arr = malloc((out->c.count + 1) * sizeof(*arr));
+        if(!arr) return NULL;
         for (size_t i = 0; i < out->c.count; i++) arr[i] = json_get(out, i);
         qsort(arr, out->c.count, sizeof(*arr), cr3_cmp_paths);
         json_t *sorted = json_array();

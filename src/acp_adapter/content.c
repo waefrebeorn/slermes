@@ -148,6 +148,7 @@ json_t *acpcont_resource_display_name(const char *uri, const json_t *name, const
         char *candidate = acpcont_url_path(uri ? uri : "");
         char *unq = acpcont_unquote(candidate);
         char *leafbuf = (char *)malloc(strlen(unq) + 1);
+        if(!leafbuf) return NULL;
         acpcont_path_name(unq, leafbuf, strlen(unq) + 1);
         if (*leafbuf) out = acpcont_dup(leafbuf);
         else if (uri && *uri) out = acpcont_dup(uri);

@@ -414,6 +414,7 @@ int cli_agent_codex_runtime__consume_codex_event_stream(
 static char *codex_build_responses_body(const char *model, const char **messages_json, int message_count)
 {
     char *body = malloc(1);
+    if(!body) return NULL;
     size_t cap = 1, len = 0;
     body[0] = '\0';
 

@@ -830,12 +830,14 @@ char *coding_context_parse_git_status(const char *porcelain)
             while (*q == ' ') q++;
             if (*q == '+') {
                 ahead = strdup(q + 1);
+                if(!ahead) return NULL;
                 char *sp = strchr(ahead, ' '); if (sp) *sp = '\0';
                 while (*q && *q != ' ') q++;
             }
             while (*q == ' ') q++;
             if (*q == '-') {
                 behind = strdup(q + 1);
+                if(!behind) return NULL;
                 char *sp = strchr(behind, ' '); if (sp) *sp = '\0';
             }
         } else if (strncmp(line, "1 ", 2) == 0 || strncmp(line, "2 ", 2) == 0) {
@@ -905,6 +907,7 @@ char *coding_context_project_facts(const char *root)
     char line[2048];
     size_t cap = 1024;
     char *out = malloc(cap);
+    if(!out) return NULL;
     out[0] = '\0';
     size_t len = 0;
 
@@ -1488,6 +1491,7 @@ char *coding_context_coding_instructions(const hermes_config_t *config)
         /* strip surrounding whitespace */
         while (*s == ' ' || *s == '\t' || *s == '\n') s++;
         char *out = strdup(s);
+        if(!out) return NULL;
         size_t n = strlen(out);
         while (n > 0 && (out[n-1] == ' ' || out[n-1] == '\t' || out[n-1] == '\n')) out[--n] = '\0';
         yaml_free(doc);

@@ -24,6 +24,7 @@ char *agent_account_usage_u_codex_backend_urls(const char *base_url) {
     n = strlen(s);
     while (n && s[n-1] == '/') s[--n] = 0;
     if (!s[0]) { free(s); s = strdup("https://chatgpt.com/backend-api/codex"); }
+    if(!s) return NULL;
     n = strlen(s);
     if (n >= 6 && strcmp(s + n - 6, "/codex") == 0) s[n-6] = 0;
     const char *suffix = strstr(s, "/backend-api") ? "/wham" : "/api/codex";

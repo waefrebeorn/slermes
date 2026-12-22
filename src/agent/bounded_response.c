@@ -132,6 +132,7 @@ char *bounded_error_body_join(const json_t *fx) {
         free(buf);
         total += (long)blen;
         if (len + 1 > cap) { cap = len + 1; out = realloc(out, cap); }
+        if(!out) return NULL;
         out[len] = '\0';
     }
     if (len + 1 > cap) { cap = len + 1; out = realloc(out, cap); }

@@ -872,6 +872,7 @@ context_ref_result_t *context_ref_expand(const char *message,
                 break;
             default:
                 warning = malloc(512);
+                if(!warning) return NULL;
                 snprintf(warning, 512, "%s: unsupported reference type", result->refs[i].raw);
                 break;
         }

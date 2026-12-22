@@ -126,6 +126,7 @@ char *w13_gatewayser_dc3e2a_slash_command(const char *text,
     if (nlen == 0) return NULL;
     for (size_t i = 0; i < nlen; i++) if (s[i] == '/') return NULL;
     char *name = (char *)malloc(nlen + 1);
+    if(!name) return NULL;
     memcpy(name, s, nlen); name[nlen] = '\0';
 
     const json_t *cmd = (commands && commands->type == JSON_OBJECT)

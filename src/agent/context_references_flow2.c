@@ -249,6 +249,7 @@ static json_t *cr2_format_reference_value(const json_t *value) {
 static json_t *cr2_strip_trailing_punctuation(const json_t *value) {
     const char *src = cr2_sval(value);
     char *s = strdup(src);
+    if(!s) return NULL;
     size_t n = strlen(s);
     while (n > 0 && strchr(".,;!?", s[n - 1])) s[--n] = '\0';
     /* while stripped.endswith((")"," "]","}")) and count(c) > count(opener) */
@@ -276,6 +277,7 @@ static json_t *cr2_strip_reference_wrappers(const json_t *value) {
     size_t n = strlen(s);
     if (n >= 2 && s[0] == s[n - 1] && strchr("`\"'", s[0])) {
         char *buf = malloc(n - 1);
+        if(!buf) return NULL;
         memcpy(buf, s + 1, n - 2);
         buf[n - 2] = '\0';
         json_t *r = json_string(buf);
@@ -334,12 +336,14 @@ static json_t *cr2_parse_file_reference_value(const json_t *value) {
     size_t pl = colon;
     if (pl >= 2 && strchr("`\"'", prefix[0]) && prefix[0] == prefix[pl - 1]) {
         char *buf = malloc(pl - 1);
+        if(!buf) return NULL;
         memcpy(buf, prefix + 1, pl - 2);
         buf[pl - 2] = '\0';
         path = json_string(buf);
         free(buf);
     } else {
         char *buf = malloc(pl + 1);
+        if(!buf) return NULL;
         memcpy(buf, prefix, pl);
         buf[pl] = '\0';
         path = json_string(buf);

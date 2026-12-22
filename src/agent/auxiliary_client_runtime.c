@@ -343,6 +343,7 @@ static char *aux_rt_cfg_model_str(const char *key)
     size_t len = strlen(v);
     while (len > 0 && isspace((unsigned char)v[len-1])) len--;
     char *out = malloc(len + 1);
+    if(!out) return NULL;
     memcpy(out, v, len); out[len] = '\0';
     return out;
 }
@@ -583,6 +584,7 @@ char *aux__runtime_cache_discriminator(const char *field, const char *value)
         if (hex) {
             size_t n = strlen(hex) + 32;
             char *out = malloc(n);
+            if(!out) return NULL;
             snprintf(out, n, "api-key-digest:%.32s", hex);
             free(hex);
             return out;

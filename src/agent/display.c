@@ -270,6 +270,7 @@ char *disp_strip_pipe_tail_json(const json_t *fx) {
     while (ll > 0 && (q[ll-1] == ' ' || q[ll-1] == '\t' || q[ll-1] == '\n' ||
                        q[ll-1] == '\r' || q[ll-1] == '\f' || q[ll-1] == '\v')) ll--;
     char *res = malloc(ll + 1);
+    if(!res) return NULL;
     memcpy(res, q, ll);
     res[ll] = '\0';
     free(out);
@@ -316,6 +317,7 @@ static char *disp_tail_trunc(const char *text, long limit) {
     if ((long)cps <= limit) return strdup(text);
     if (limit <= 3) {
         char *out = malloc((size_t)limit + 1);
+        if(!out) return NULL;
         memset(out, '.', (size_t)limit);
         out[limit] = '\0';
         return out;

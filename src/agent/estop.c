@@ -176,6 +176,7 @@ char *estop_get_state(void)
         FILE *fp = fopen(path, "r");
         if (fp) {
             raw = malloc(st.st_size + 1);
+            if(!raw) return NULL;
             size_t rd = fread(raw, 1, st.st_size, fp);
             raw[rd] = '\0';
             fclose(fp);

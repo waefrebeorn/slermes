@@ -630,6 +630,7 @@ char *antr_image_source_from_openai_url(const char *url) {
         const char *s = url;
         while (*s == ' ' || *s == '\t' || *s == '\n') s++;
         clean = strdup(s);
+        if(!clean) return NULL;
         size_t cl = strlen(clean);
         while (cl > 0 && (clean[cl-1] == ' ' || clean[cl-1] == '\t' || clean[cl-1] == '\n')) clean[--cl] = '\0';
     }

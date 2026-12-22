@@ -461,6 +461,7 @@ char *alp_build_learn_prompt(const char *user_request)
         if (req) { memcpy(req, a, n); req[n] = '\0'; }
     }
     if (!req || !*req) { free(req); req = strdup(ALP_LEARN_DEFAULT_REQ); }
+    if(!req) return NULL;
     size_t total = strlen(ALP_LEARN_PREFIX) + strlen(req) + strlen(ALP_LEARN_SUFFIX) + 1;
     char *out = (char *)malloc(total);
     if (!out) { free(req); return strdup(""); }

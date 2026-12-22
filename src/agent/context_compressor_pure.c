@@ -507,10 +507,12 @@ char *cc_summarize_tool_result_unguarded(const char *tool_name,
 
     if (strcmp(tool_name, "terminal") == 0) {
         char *cmd = args ? cc_str_arg(args, "command", "") : strdup("");
+        if(!cmd) return NULL;
         if ((int)strlen(cmd) > 80) { cmd[77] = '.'; cmd[78] = '.'; cmd[79] = '.'; cmd[80] = '\0'; }
         const char *exit_code = extract_group("\"exit_code\"\\s*:\\s*(-?\\d+)", content);
         size_t cap = strlen(cmd) + 64;
         out = malloc(cap);
+        if(!out) return NULL;
         snprintf(out, cap, "[terminal] ran `%s` -> exit %s, %d lines output", cmd, exit_code, line_count);
         free(cmd);
     } else if (strcmp(tool_name, "read_file") == 0) {
@@ -518,6 +520,7 @@ char *cc_summarize_tool_result_unguarded(const char *tool_name,
         int offset = args ? (int)json_get_num(args, "offset", 1) : 1;
         size_t cap = strlen(path) + 64;
         out = malloc(cap);
+        if(!out) return NULL;
         snprintf(out, cap, "[read_file] read %s from line %d (%d chars)", path, offset, content_len);
     } else if (strcmp(tool_name, "write_file") == 0) {
         const char *path = args ? json_get_str(args, "path", "?") : "?";
@@ -531,6 +534,7 @@ char *cc_summarize_tool_result_unguarded(const char *tool_name,
         snprintf(wbuf, sizeof(wbuf), "%d", written);
         size_t cap = strlen(path) + 64;
         out = malloc(cap);
+        if(!out) return NULL;
         snprintf(out, cap, "[write_file] wrote to %s (%s lines)", path, wc ? wbuf : "?");
     } else if (strcmp(tool_name, "search_files") == 0) {
         const char *pattern = args ? json_get_str(args, "pattern", "?") : "?";
@@ -539,11 +543,13 @@ char *cc_summarize_tool_result_unguarded(const char *tool_name,
         const char *count = extract_group("\"total_count\"\\s*:\\s*(\\d+)", content);
         size_t cap = strlen(pattern) + strlen(path) + strlen(target) + 64;
         out = malloc(cap);
+        if(!out) return NULL;
         snprintf(out, cap, "[search_files] %s search for '%s' in %s -> %s matches",
                  target, pattern, path, count);
     } else {
         size_t cap = strlen(tool_name) + 64;
         out = malloc(cap);
+        if(!out) return NULL;
         snprintf(out, cap, "[%s] completed (%d chars output)", tool_name, content_len);
     }
 
@@ -859,6 +865,7 @@ char *cc_with_summary_prefix(const char *summary) {
     }
     size_t need = strlen(CC_SUMMARY_PREFIX) + strlen(body) + 2;
     char *out = malloc(need);
+    if(!out) return NULL;
     snprintf(out, need, "%s\n%s", CC_SUMMARY_PREFIX, body);
     free(body);
     return out;
@@ -2458,6 +2465,7 @@ char *rolling_summary_from_marker(const char *content) {
 char *render_micro_marker_content(const char *summary_text) {
     char *stripped = cc_str_strip(strdup(summary_text ? summary_text : ""));
     if (!stripped) stripped = strdup("");
+    if(!stripped) return NULL;
     size_t len = strlen(CC_SUMMARY_PREFIX) + 2 + strlen(CC_HISTORICAL_TASK_HEADING) + 1
                  + strlen(stripped) + 2 + 1 + strlen(CC_SUMMARY_END_MARKER) + 1;
     char *r = (char *)malloc(len);

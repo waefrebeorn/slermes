@@ -411,6 +411,7 @@ static char *cc_coalesce_id(const json_t *tc) {
         value = cc_strip(raw->str_val);
         if (!value[0]) { free(value); continue; }
         head = strdup(value);
+        if(!head) return NULL;
         cut = strchr(head, '|');
         if (cut) *cut = '\0';
         stripped = cc_strip(head);

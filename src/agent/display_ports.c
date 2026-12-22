@@ -1313,6 +1313,7 @@ char *disp_preview_memory(const char *args_json, long max_len) {
     json_t *action = op ? json_obj_get(op, "action") : NULL;
     json_t *target = json_obj_get(a, "target");
     char *acts = action ? pd_py_str(action) : strdup("");
+    if(!acts) return NULL;
     char *tgs = target ? pd_py_str(target) : strdup("");
     char *res = NULL;
     if (strcmp(acts, "add") == 0) {

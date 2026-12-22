@@ -160,6 +160,7 @@ json_t *w26_auxiliarys_818f2b_route_key(const json_t *req) {
     netloc = aux_netloc(base_v && base_v->type == JSON_STRING ? base_v->str_val : "");
     lower = aux_lower(netloc);
     out_s = strdup(lower);
+    if(!out_s) return NULL;
     free(lower);
     if (!out_s[0]) {
         /* str(provider or "").strip().lower() */

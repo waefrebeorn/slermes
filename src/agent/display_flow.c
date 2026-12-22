@@ -195,6 +195,7 @@ static char *dp_lstrip_char(const char *s, char ch) {
 }
 static char *dp_lower(const char *s) {
     char *o = strdup(s ? s : "");
+    if(!o) return NULL;
     for (char *p = o; *p; p++) if (*p >= 'A' && *p <= 'Z') *p += 32;
     return o;
 }
@@ -395,6 +396,7 @@ static json_t *dp_memory_first_op(dp_io_t *io, json_t *args) {
         json_free(tr);
         size_t n = strlen(ts) + 4;
         more = malloc(n);
+        if(!more) return NULL;
         snprintf(more, n, " (%s)", ts);
         free(ts);
     }
@@ -527,6 +529,7 @@ static json_t *dp_cute_row_fn(dp_io_t *io, const char *emoji, const char *verb, 
     char *pad = dp_ljust9(label);
     size_t n = strlen(DP_CUTE_PREFIX) + strlen(emoji) + 1 + strlen(pad) + 1 + strlen(detail) + 1;
     char *text = malloc(n);
+    if(!text) return NULL;
     snprintf(text, n, "%s%s %s %s", DP_CUTE_PREFIX, emoji, pad, detail);
     json_t *r = dp_cute_row_new(text, emoji, label, detail);
     free(text); free(pad); free(label);
@@ -567,6 +570,7 @@ static json_t *dp_cute_fallback_row(dp_io_t *io, const char *tool_name, json_t *
     char *pad = dp_ljust9(t9);
     size_t n = strlen(DP_CUTE_PREFIX) + strlen(emoji) + 1 + strlen(pad) + 1 + strlen(detail) + 1;
     char *text = malloc(n);
+    if(!text) return NULL;
     snprintf(text, n, "%s%s %s %s", DP_CUTE_PREFIX, emoji, pad, detail);
     json_t *r = dp_cute_row_new(text, emoji, tool_name, detail);
     free(text); free(pad); free(t9); free(emoji); free(detail);
@@ -633,6 +637,7 @@ static json_t *dp_cute_web_extract(dp_io_t *io, json_t *a_args, json_t *result) 
     json_free(ct);
     size_t n = strlen(cts) + strlen(extra) + 1;
     char *detail = malloc(n);
+    if(!detail) return NULL;
     snprintf(detail, n, "%s%s", cts, extra);
     json_t *ca = json_object();
     json_set_hdr(ca, "emoji", "\xf0\x9f\x93\x84");
@@ -771,6 +776,7 @@ static json_t *dp_cute_memory(dp_io_t *io, json_t *a_args, json_t *result) {
         json_free(ct);
         size_t n = strlen(target) + strlen(cts) + strlen(more) + 8;
         char *detail = malloc(n);
+        if(!detail) return NULL;
         snprintf(detail, n, "+%s: \"%s\"%s", target, cts, more);
         json_t *ca = json_object();
         json_set_hdr(ca, "emoji", "\xf0\x9f\xa7\xa0"); /* 🧠 */
@@ -799,6 +805,7 @@ static json_t *dp_cute_memory(dp_io_t *io, json_t *a_args, json_t *result) {
         const char *sign = strcmp(action, "remove") == 0 ? "-" : "~";
         size_t n = strlen(target) + strlen(cts) + strlen(more) + 8;
         char *detail = malloc(n);
+        if(!detail) return NULL;
         snprintf(detail, n, "%s%s: \"%s\"%s", sign, target, cts, more);
         json_t *ca = json_object();
         json_set_hdr(ca, "emoji", "\xf0\x9f\xa7\xa0");
@@ -838,6 +845,7 @@ static json_t *dp_cute_skill_view(dp_io_t *io, json_t *a_args, json_t *result) {
         if (label[0]) {
             size_t n = strlen(label) + strlen(DP_ARROW) + strlen(fps) + 1;
             lab = malloc(n);
+            if(!lab) return NULL;
             snprintf(lab, n, "%s%s%s", label, DP_ARROW, fps);
         } else {
             lab = strdup(fps);
@@ -934,6 +942,7 @@ static json_t *dp_cute_cronjob(dp_io_t *io, json_t *a_args, json_t *result) {
     const char *job_id = dp_get_str(a_args, "job_id", "");
     size_t n = strlen(action) + 1 + strlen(job_id) + 1;
     char *detail = malloc(n);
+    if(!detail) return NULL;
     snprintf(detail, n, "%s %s", action, job_id);
     json_t *ca = json_object();
     json_set_hdr(ca, "emoji", "\xe2\x8f\xb0");
@@ -1065,6 +1074,7 @@ static json_t *dp_cute_delegate(dp_io_t *io, json_t *a_args, json_t *result) {
                 free(gs);
             }
             joined = malloc(total);
+            if(!joined) return NULL;
             joined[0] = '\0';
             for (size_t i = 0; i < json_len(goals); i++) {
                 char *gs = dp_pystr(json_get(goals, i));
@@ -1092,6 +1102,7 @@ static json_t *dp_cute_delegate(dp_io_t *io, json_t *a_args, json_t *result) {
         long count = ngoals ? ngoals : ntasks;
         size_t n = strlen(cts) + 32;
         char *detail = malloc(n);
+        if(!detail) return NULL;
         snprintf(detail, n, "%ldx: %s", count, cts);
         json_t *ca = json_object();
         json_set_hdr(ca, "emoji", "\xf0\x9f\x94\x80");
@@ -1148,6 +1159,7 @@ static json_t *dp_cute_process_manage(dp_io_t *io, json_t *a_args, json_t *resul
     } else {
         size_t n = strlen(action) + 1 + strlen(sid) + 1;
         detail = malloc(n);
+        if(!detail) return NULL;
         snprintf(detail, n, "%s %s", action, sid);
     }
     json_t *ca = json_object();
@@ -1186,6 +1198,7 @@ static json_t *dp_cute_scroll(dp_io_t *io, json_t *a_args, json_t *result) {
         if (strcmp(DP_SCROLL_DIRS[i], direction) == 0) { arrow = DP_SCROLL_ARROWS[i]; break; }
     size_t en = strlen(arrow) + 2;
     char *emoji = malloc(en);
+    if(!emoji) return NULL;
     snprintf(emoji, en, "%s ", arrow);
     json_t *ca = json_object();
     json_set_hdr(ca, "emoji", emoji);
@@ -1234,11 +1247,13 @@ static json_t *dp_cute_bridge_rows(dp_io_t *io, const char *tool_name, json_t *a
             json_free(pt);
             size_t pn = strlen(pts) + 4;
             preview_part = malloc(pn);
+            if(!preview_part) return NULL;
             snprintf(preview_part, pn, "  %s", pts);
             free(pts);
         }
         size_t n = strlen(DP_CUTE_PREFIX) + strlen(emoji) + 1 + strlen(tts) + strlen(preview_part) + 1;
         char *row = malloc(n);
+        if(!row) return NULL;
         snprintf(row, n, "%s%s %s%s", DP_CUTE_PREFIX, emoji, tts, preview_part);
         json_append(out, json_string(row));
         free(row); free(tts); free(preview_part);
@@ -1279,6 +1294,7 @@ static json_t *dp_entry_failure_suffix(dp_io_t *io, json_t *entry) {
         json_free(trimmed);
         size_t n = strlen(ts) + 4;
         char *out = malloc(n);
+        if(!out) return NULL;
         snprintf(out, n, " [%s]", ts);
         json_t *r = json_string(out);
         free(out); free(ts);
@@ -1639,6 +1655,7 @@ static json_t *dp_catalog_thinking_verbs(dp_io_t *io) {
             const char *comma = strchr(p, ',');
             size_t len = comma ? (size_t)(comma - p) : strlen(p);
             char *tok = malloc(len + 1);
+            if(!tok) return NULL;
             memcpy(tok, p, len);
             tok[len] = '\0';
             char *st = dp_strip(tok);

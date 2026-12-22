@@ -1061,6 +1061,7 @@ char *agent_checkpoints_manager_u_ref_name(const char *arg) {
     const char *h = arg ? arg : "";
     size_t need = strlen("refs/hermes/") + strlen(h) + 1;
     char *r = malloc(need);
+    if(!r) return NULL;
     snprintf(r, need, "refs/hermes/%s", h);
     return r;
 }

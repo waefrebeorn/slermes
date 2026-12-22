@@ -219,6 +219,7 @@ static char *flow_flatten_message_text(const json_t *content, const char *sep)
             else free(t);
         }
         char *out = (char *)malloc(cap);
+        if(!out) return NULL;
         out[0] = '\0'; size_t used = 0;
         for (size_t i = 0; i < np; i++) {
             if (i && seplen) { memcpy(out + used, sep, seplen); used += seplen; }
@@ -251,6 +252,7 @@ static char *flow_separate_glued(const char *previous, const json_t *delta)
     if (glued) {
         size_t dl = strlen(d);
         char *out = (char *)malloc(dl + 3);
+        if(!out) return NULL;
         out[0] = '\n'; out[1] = '\n';
         memcpy(out + 2, d, dl + 1);
         free(d);
@@ -496,6 +498,7 @@ static char *flow_pse_format_message(int status_code, const json_t *body)
     int code_truthy = error_obj ? jtruth(jget(error_obj, "code")) : 0;
     size_t cap = strlen(head) + strlen(http_part) + (code ? strlen(code) : 0) + 16;
     char *text = (char *)malloc(cap);
+    if(!text) return NULL;
     text[0] = '\0';
     strcat(text, head);
     if (status_code > 0) { strcat(text, " - "); strcat(text, http_part); }
@@ -719,6 +722,7 @@ static int *tc_sorted_slots(const json_t *acc, int *out_n)
 {
     int n = (acc && acc->type == JSON_OBJECT) ? (int)acc->c.count : 0;
     int *slots = (int *)malloc((size_t)(n > 0 ? n : 1) * sizeof(int));
+    if(!slots) return NULL;
     for (int i = 0; i < n; i++) slots[i] = atoi(acc->c.keys[i]);
     for (int i = 0; i < n; i++)
         for (int j = i + 1; j < n; j++)
@@ -1216,6 +1220,7 @@ json_t *cch_flow_partial_stream_stub(const json_t *in)
         size_t cap = 64;
         for (int i = 0; i < nn && i < 3; i++) cap += strlen(jgets(json_get((json_t *)names, i), "")) + 4;
         char *name_str = (char *)malloc(cap);
+        if(!name_str) return NULL;
         name_str[0] = '\0';
         for (int i = 0; i < nn && i < 3; i++) {
             if (i) strcat(name_str, ", ");
@@ -1229,11 +1234,13 @@ json_t *cch_flow_partial_stream_stub(const json_t *in)
                                "Ask me to retry if you want to continue.";
         size_t wlen = strlen(warn_tpl) + strlen(name_str) + 8;
         char *warn = (char *)malloc(wlen);
+        if(!warn) return NULL;
         snprintf(warn, wlen, warn_tpl, name_str);
         free(name_str);
         /* _partial_text = (_partial_text or "") + _warn */
         size_t plen = partial_text ? strlen(partial_text) : 0;
         char *joined = (char *)malloc(plen + strlen(warn) + 1);
+        if(!joined) return NULL;
         memcpy(joined, partial_text ? partial_text : "", plen);
         memcpy(joined + plen, warn, strlen(warn) + 1);
         free(partial_text);

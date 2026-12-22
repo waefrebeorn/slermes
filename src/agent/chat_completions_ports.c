@@ -237,6 +237,7 @@ char *cct_add_prompt_cache_key(const char *api_kwargs_json,
     }
     char *prefix = cct_static_prompt_instructions(messages_json);
     if (!prefix) prefix = strdup("");
+    if(!prefix) return NULL;
     size_t need = strlen(prefix) + (tools_json ? strlen(tools_json) : 1) + 1;
     char *blob = malloc(need);
     if (blob) {
