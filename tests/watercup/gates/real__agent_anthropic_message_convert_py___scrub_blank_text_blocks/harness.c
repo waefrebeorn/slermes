@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 extern char *cc1933_scrub_blank_text_blocks_json(const json_t *fx);

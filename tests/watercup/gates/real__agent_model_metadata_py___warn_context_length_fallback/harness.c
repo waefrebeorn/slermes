@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern void mm_warn_context_length_fallback(const char *model, const char *base_url);
 extern void mm_context_push_defaulted(int *flag);

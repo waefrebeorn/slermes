@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 extern char *cc565_pytest_owns_checkout_json(const json_t *fx);

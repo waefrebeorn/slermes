@@ -11,7 +11,7 @@
 #include <string.h>
 #include <time.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <direct.h>
 
 extern void mm_local_probe_disk_put(const char *kind, const char *key, const char *value_json);

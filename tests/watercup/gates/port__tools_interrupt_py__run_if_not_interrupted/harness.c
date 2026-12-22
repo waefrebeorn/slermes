@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 extern bool ctx46_run_if_not_interrupted_json(const json_t *fx);

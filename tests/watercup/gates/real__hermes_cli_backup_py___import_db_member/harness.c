@@ -14,7 +14,7 @@
 #define LK_UNLCK 4
 #endif
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "libdb/sqlite3.h"
 extern int import_db_member(const char *zip_path, const char *member, const char *target, int new_file_mode, int count_mode, char *result_buf, size_t result_cap);
 extern int count_session_rows(const char *db_path, long *out_sessions, long *out_messages);

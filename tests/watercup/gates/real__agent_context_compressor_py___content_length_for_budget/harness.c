@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int cc_content_length_for_budget(const json_t *raw_content);
 

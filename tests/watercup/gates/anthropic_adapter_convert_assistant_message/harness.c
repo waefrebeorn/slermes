@@ -15,7 +15,7 @@
 json_t *anthropic_convert_assistant_message(const json_t *m);
 
 /* out-of-path externals pulled in by provider_anthropic.c */
-void hermes_log(int lvl, const char *tag, const char *fmt, ...) {(void)lvl;(void)tag;(void)fmt;}
+void slermes_log(int lvl, const char *tag, const char *fmt, ...) {(void)lvl;(void)tag;(void)fmt;}
 void apply_provider_profile(json_t *a, const char *b) {(void)a;(void)b;}
 void crypto_pkce_challenge(char *a, size_t b, char *c, size_t d) {(void)a;(void)b;(void)c;(void)d;}
 void crypto_pkce_verifier(char *a, size_t b) {(void)a;(void)b;}

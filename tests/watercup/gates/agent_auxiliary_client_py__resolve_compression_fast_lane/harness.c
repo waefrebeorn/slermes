@@ -17,7 +17,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int resolve_compression_fast_lane(const char *actual_provider_norm,
                                          const char *actual_model,

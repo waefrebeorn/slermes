@@ -6,7 +6,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 static void py_dumps_into2(const json_t *v, char *buf, size_t bufsz, size_t *pos);
 static void py_append2(char *buf, size_t bufsz, size_t *pos, const char *s) {

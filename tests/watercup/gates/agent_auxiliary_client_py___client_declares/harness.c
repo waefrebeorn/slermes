@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int client_declares(const char *client_obj, const char *flag);
 extern int client_declare(const char *client_obj, const char *flag);

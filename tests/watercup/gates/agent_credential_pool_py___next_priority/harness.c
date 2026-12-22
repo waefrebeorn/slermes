@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern long cpl_next_priority_json(const json_t *entries);
 

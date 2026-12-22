@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int cc_find_context_summaries(const json_t *messages, int start, int end,
                                      int *out_idx, char **out_bodies, int limit);

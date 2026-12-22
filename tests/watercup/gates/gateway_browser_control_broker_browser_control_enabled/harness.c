@@ -17,11 +17,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 int bcb_browser_control_enabled(const json_t *config);
 
-void hermes_get_home(char *out, size_t n) { snprintf(out, n, "%s", "/nonexistent-home-for-gate"); }
+void slermes_home(char *out, size_t n) { snprintf(out, n, "%s", "/nonexistent-home-for-gate"); }
 bool crypto_random_bytes(unsigned char *buf, size_t n) { (void)buf; (void)n; return false; } /* stub: not on the traced path */
 
 static void trace_one(const char *config_json) {

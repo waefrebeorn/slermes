@@ -9,7 +9,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int agent_credential_pool_u_normalize_pool_auth_type(const char *input);
 

@@ -15,7 +15,7 @@
 #include <direct.h>
 #include <sys/stat.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern void debug_sweep_expired_pastes(const char *hermes_home, double now,
                                        int (*delete_cb)(const char *url),

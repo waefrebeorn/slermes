@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern char *st_multimodal_text_summary_json(const char *arg);
 

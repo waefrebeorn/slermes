@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern int *review_input_token_budget(const json_t *task_cfg, long context_length, int has_context);
 
 static int home_ready = 0;

@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern char *aux__compat_model_resolved(const char *const base_urls[], const char *model,
                                         const char *cached_default);

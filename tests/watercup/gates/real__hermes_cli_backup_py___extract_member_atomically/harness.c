@@ -6,7 +6,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern int extract_member_atomically(const char *zip, const char *member, const char *dst, int new_file_mode);
 static uint32_t wc_crc32(const unsigned char *data, size_t len){ uint32_t c=0xFFFFFFFFu; for(size_t i=0;i<len;i++){ c^=data[i]; for(int k=0;k<8;k++) c=(c&1)?(0xEDB88320u^(c>>1)):(c>>1); } return c^0xFFFFFFFFu; }
 static void wc_w16(FILE *f, uint16_t v){ fputc(v&0xFF,f); fputc((v>>8)&0xFF,f); }

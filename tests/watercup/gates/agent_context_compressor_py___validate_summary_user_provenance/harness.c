@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int cc_validate_summary_user_provenance(const char *summary,
                                                int has_user_turn);

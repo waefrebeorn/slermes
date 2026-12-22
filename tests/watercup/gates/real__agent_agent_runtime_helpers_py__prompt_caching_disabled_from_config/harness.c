@@ -16,7 +16,7 @@
 #include <strings.h>
 #include <ctype.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern bool agent_runtime_helpers_prompt_caching_disabled_from_config(void);
 
 static int home_ready = 0;

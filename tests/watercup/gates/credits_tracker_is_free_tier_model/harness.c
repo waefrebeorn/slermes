@@ -13,7 +13,7 @@
 bool cli_agent_credits_tracker_is_free_tier_model(const char *model, const char *base_url);
 
 /* out-of-path externals from credits_tracker.o (not on this fn's path) */
-void hermes_log(int lvl, const char *fmt, ...) {(void)lvl; (void)fmt;}
+void slermes_log(int lvl, const char *fmt, ...) {(void)lvl; (void)fmt;}
 
 static void run_one(const char *input) {
     WCUP_BEGIN("is_free_tier_model");

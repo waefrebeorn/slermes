@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern const char *msf_prompt_auth_credentials_choice(long curses_idx, const char *ask_raw);
 int main(int argc,char**argv){ if(argc<3)return 2;
  for(int i=2;i<argc;i++){ char *err=NULL; json_t *fx=json_parse(argv[i],&err);

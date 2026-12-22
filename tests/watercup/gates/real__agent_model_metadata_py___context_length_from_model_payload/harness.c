@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int mm_context_length_from_model_payload(const json_t *payload, long long *out);
 

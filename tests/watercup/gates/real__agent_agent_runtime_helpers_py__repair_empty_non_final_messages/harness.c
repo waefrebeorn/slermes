@@ -13,7 +13,7 @@
 #include <strings.h>
 #include <ctype.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern json_t *repair_empty_non_final_messages(const json_t *messages);
 
 static const char *const PLACEHOLDER = "[interrupt: no assistant output for this turn]";

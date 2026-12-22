@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern long mm_endpoint_scoped_context_length(const char *model, const char *base_url);
 

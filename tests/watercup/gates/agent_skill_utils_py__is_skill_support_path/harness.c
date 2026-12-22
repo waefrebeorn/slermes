@@ -7,7 +7,7 @@
 #include <unistd.h>
 #include <windows.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 extern bool skill_is_support_path_root(const char *path, const char *root);

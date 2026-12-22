@@ -21,7 +21,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 static const char *const KNOWN[] = {"command","args","env","cwd","url",

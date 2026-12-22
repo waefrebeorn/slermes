@@ -5,7 +5,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct cp_flow_io_t {
     json_t *(*call)(struct cp_flow_io_t *io, const char *name, json_t *args);

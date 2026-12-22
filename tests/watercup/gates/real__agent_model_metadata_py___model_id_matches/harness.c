@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int model_id_matches(const char *candidate, const char *lookup);
 

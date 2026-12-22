@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int is_managed_local_endpoint(const char *base_url, const char *managed_netloc);
 

@@ -22,7 +22,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 static void decode_escapes(char *s) {
     char *o = s;

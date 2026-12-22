@@ -22,7 +22,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 static int wc_json_body_message(const char *raw, char *out, int outsz);

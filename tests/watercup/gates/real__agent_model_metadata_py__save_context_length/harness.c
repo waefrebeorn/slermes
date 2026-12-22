@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <direct.h>
 
 extern void mm_save_context_length(const char *model, const char *base_url, long length,

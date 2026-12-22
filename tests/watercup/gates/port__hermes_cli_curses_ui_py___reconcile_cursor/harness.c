@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "json.h"
 extern void json_free(json_t *);
 extern char *json_serialize(const json_t *);

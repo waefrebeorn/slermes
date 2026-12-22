@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern int ucf_receipt_reports_stale_runtime(const json_t *receipt, const json_t *expected_arg,
                                              const json_t *current_sha, const char **exc_type);
 int main(int argc, char **argv) {

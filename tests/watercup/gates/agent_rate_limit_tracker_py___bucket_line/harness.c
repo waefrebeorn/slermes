@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <math.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 extern char *rt_bucket_line_json(const json_t *fx);

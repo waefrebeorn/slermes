@@ -13,7 +13,7 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "sqlite3.h"
 
 extern int pdb_connect(const char *db_path);

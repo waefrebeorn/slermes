@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "hermes_file_safety.h"
 
 extern sandbox_mirror_info_t *classify_sandbox_mirror_target(const char *path);

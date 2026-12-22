@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern int default_new_file_mode(void);
 int main(int argc,char**argv){ if(argc<3)return 2;
  for(int i=2;i<argc;i++){ WCUP_BEGIN("_default_new_file_mode");

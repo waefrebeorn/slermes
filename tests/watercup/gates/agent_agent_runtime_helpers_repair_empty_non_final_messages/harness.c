@@ -20,12 +20,12 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 json_t *repair_empty_non_final_messages(const json_t *messages);
 
 /* stub: logging not on the traced path */
-void hermes_log(int level, const char *cat, const char *fmt, ...) {
+void slermes_log(int level, const char *cat, const char *fmt, ...) {
     (void)level; (void)cat; (void)fmt;
 }
 

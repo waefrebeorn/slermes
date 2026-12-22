@@ -19,9 +19,9 @@
 #include "watercup.h"
 #include <json.h>
 
-/* linked real module needs hermes_log but the traced path never reaches it;
+/* linked real module needs slermes_log but the traced path never reaches it;
  * provide the symbol locally so the link succeeds without liblogger. */
-void hermes_log(int lvl, const char *src, const char *fmt, ...)
+void slermes_log(int lvl, const char *src, const char *fmt, ...)
 { (void)lvl; (void)src; (void)fmt; }
 
 static bool json_is_truthy(const json_t *v)

@@ -22,7 +22,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <sys/stat.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 static bool wc_expand(wcup_t *wcp, json_t *val)

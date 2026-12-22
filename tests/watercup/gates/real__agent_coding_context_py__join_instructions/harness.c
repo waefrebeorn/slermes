@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 char *coding_context_join_instructions(const json_t *raw);
 static void to_hex(const char *s, char *out, size_t cap) {
     size_t p = 0;

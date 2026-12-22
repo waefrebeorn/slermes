@@ -19,7 +19,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 static const char *STRIP_KEYS[] = {"pattern", "format", NULL};

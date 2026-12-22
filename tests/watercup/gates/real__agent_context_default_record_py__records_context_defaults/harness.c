@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern long mm_recorded_resolution(int (*resolve)(void *), void *arg, const char *profile_home,
                                    const char *model, const char *base_url);

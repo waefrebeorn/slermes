@@ -21,7 +21,7 @@
 #include <strings.h>
 #include <ctype.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 char *plugin_pack_validate_config_seed(const char *plugin_id, const char *seed_json);
 

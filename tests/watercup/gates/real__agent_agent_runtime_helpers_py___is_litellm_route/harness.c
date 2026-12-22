@@ -13,7 +13,7 @@
 #include <strings.h>
 #include <ctype.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern bool agent_runtime_helpers__is_litellm_route(const char *provider_lower, const char *base_url);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;

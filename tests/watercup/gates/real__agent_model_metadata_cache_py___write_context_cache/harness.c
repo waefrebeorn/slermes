@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <direct.h>
 
 extern int mm_write_context_cache(const json_t *cache, const json_t *confirmed);

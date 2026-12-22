@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern char *agent_anthropic_adapter_u_safe_text(const char *arg);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;

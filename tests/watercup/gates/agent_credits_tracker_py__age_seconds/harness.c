@@ -4,7 +4,7 @@
 #include <string.h>
 #include <math.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern double credits_age_seconds(double captured_at, double now);
 

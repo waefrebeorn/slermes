@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 extern char *cli_gateway_platforms_signal_rate_limit__format_wait(int seconds, char *buf, size_t bufsz);

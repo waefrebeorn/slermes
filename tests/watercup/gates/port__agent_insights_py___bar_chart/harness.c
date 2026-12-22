@@ -20,7 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern char *ins_bar_chart(const long *values, long count, long max_bar);
 

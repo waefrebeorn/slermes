@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 char *cct_snake_case_gemini_thinking_config(const char *config_json);

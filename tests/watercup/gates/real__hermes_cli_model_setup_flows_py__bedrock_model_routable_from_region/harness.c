@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w19_modelsetup_405db7.h"
 static const char *jstr(json_t *o,const char*k){ json_t*v=json_obj_get(o,k); return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:""; }
 int main(int argc,char**argv){ if(argc<3)return 2;

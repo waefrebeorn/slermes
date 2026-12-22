@@ -5,7 +5,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern char *sibling_profile_homes(const char *invoking_home, const char *default_home, const char *profiles_root);
 int main(int argc,char**argv){ if(argc<3)return 2;
  for(int i=2;i<argc;i++){ char *err=NULL; json_t *fx=json_parse(argv[i],&err);

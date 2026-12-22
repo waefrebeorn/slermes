@@ -9,7 +9,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern char *hermes_cli_profile_distribution_read_manifest_json(const char *path);
 

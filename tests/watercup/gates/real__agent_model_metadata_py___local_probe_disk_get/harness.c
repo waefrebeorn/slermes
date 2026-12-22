@@ -9,7 +9,7 @@
 #include <string.h>
 #include <time.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <direct.h>
 
 extern char *mm_local_probe_disk_get(const char *kind, const char *key);

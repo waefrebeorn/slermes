@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 const char *coding_ctx_mode(json_t *config);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;

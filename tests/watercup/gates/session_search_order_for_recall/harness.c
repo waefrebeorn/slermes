@@ -18,7 +18,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* faithful traced copy of the port body (returns a fresh array) */
 static json_t *order_port(const json_t *results) {

@@ -14,7 +14,7 @@
 #include <strings.h>
 #include <ctype.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern json_t *classify_tool_call_orphans(const json_t *messages);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;

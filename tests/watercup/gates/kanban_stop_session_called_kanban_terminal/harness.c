@@ -9,7 +9,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 static bool tools_has(const char *tools, const char *name) {
     const char *tp = tools;

@@ -84,7 +84,7 @@ int main(int argc, char **argv) {
 
 /* Minimal argv -> repair_msg_t parser over the libjson API (kept local so
  * the traced path stays exactly the port under test). */
-#include "hermes_json.h"
+#include "slermes_json.h"
 int rs_parse(const char *text, repair_msg_t *out, int max) {
     json_t *arr = json_parse(text, NULL);
     if (!arr || arr->type != JSON_ARRAY) return 0;

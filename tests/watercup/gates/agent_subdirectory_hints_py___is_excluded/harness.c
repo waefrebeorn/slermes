@@ -7,7 +7,7 @@
 #include <unistd.h>
 #include <windows.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 static void mkdirs(const char *p) {

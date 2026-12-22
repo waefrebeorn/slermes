@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #ifndef SYNTH_FN
 #define SYNTH_FN cc_is_synthetic_compression_user_turn

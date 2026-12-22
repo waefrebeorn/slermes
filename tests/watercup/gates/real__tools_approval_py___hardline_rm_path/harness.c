@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern char *_hardline_rm_path(const char *path_alt, const char *tail);
 

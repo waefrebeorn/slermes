@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern const char *gaps_dcl_dump(void);   /* "key=value;key=value;..." sorted, malloc'd */
 

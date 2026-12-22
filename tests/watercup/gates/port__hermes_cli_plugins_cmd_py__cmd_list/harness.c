@@ -11,7 +11,7 @@
 #include <unistd.h>
 #include <direct.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern void cmd_list(int opt_json, int opt_plain, int opt_no_bundled_or_user,
                      int opt_enabled_only);

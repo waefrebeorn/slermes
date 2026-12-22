@@ -17,7 +17,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* trace helper: takes explicit wcup_t so we can call wcup_* directly
  * (WCUP_BRANCH macro binds to the _wc local in main) */

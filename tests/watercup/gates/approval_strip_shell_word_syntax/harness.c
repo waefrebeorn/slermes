@@ -13,7 +13,7 @@
 char *strip_shell_word_syntax(const char *word);
 
 /* out-of-path externals from approval.o (not on this fn's path) */
-void hermes_log(int lvl, const char *fmt, ...) {(void)lvl; (void)fmt;}
+void slermes_log(int lvl, const char *fmt, ...) {(void)lvl; (void)fmt;}
 void audit_log_security(const char *fmt, ...) {(void)fmt;}
 void registry_register(void) {}
 int apr_has_allowlist_shell_operator(const char *a) {(void)a; return 0;}

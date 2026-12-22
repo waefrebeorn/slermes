@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern json_t *cub_read_manifest_doc(const char *snap_dir);
 
 static void render_scalar(char *buf, size_t bufsz, const json_t *v) {

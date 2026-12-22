@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 unsigned char *yuanbao_proto_encode_forward_msg_data(const char *data_json,

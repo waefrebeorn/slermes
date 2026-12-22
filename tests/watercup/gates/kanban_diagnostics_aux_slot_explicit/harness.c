@@ -18,7 +18,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 /* Faithful traced copy of src/hermes_cli/ports_wrappers.c::
  * hermes_cli_kanban_diagnostics_u_aux_slot_explicit (that file drags in

@@ -15,7 +15,7 @@
 #include <strings.h>
 #include <ctype.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "hermes_logger.h"
 extern char *session_id_for_heal_log(void);
 int main(int argc, char **argv) {

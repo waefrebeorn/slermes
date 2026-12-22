@@ -13,7 +13,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "hermes_curator.h"
 
 int classify_removed_skills(const char *removed[], int n_removed,

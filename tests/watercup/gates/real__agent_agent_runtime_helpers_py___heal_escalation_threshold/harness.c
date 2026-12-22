@@ -15,7 +15,7 @@
 #include <strings.h>
 #include <ctype.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern int heal_escalation_threshold(void);
 
 static int home_ready = 0;

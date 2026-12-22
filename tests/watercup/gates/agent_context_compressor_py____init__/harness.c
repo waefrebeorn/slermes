@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern void cc_init_compressor_state(json_t *state, const json_t *args);
 extern double cc_state_num(const json_t *state, const char *key, double def);

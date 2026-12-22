@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern json_t *mm_longest_key_match(const json_t *table, const char *model_lower,
                                     char *key_out, size_t key_cap);

@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern json_t *curator_classify_removed_skills_json(const json_t *removed, const json_t *added,
                                                     const json_t *after_names, const json_t *tool_calls);
 

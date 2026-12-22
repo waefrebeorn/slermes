@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern char *profiles_format_profile_label(const char *name, const char *display_name);
 int main(int argc,char**argv){ if(argc<3)return 2;
  for(int i=2;i<argc;i++){ WCUP_BEGIN("format_profile_label");

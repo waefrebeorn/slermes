@@ -14,7 +14,7 @@
 #include <strings.h>
 #include <ctype.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern bool fill_empty_non_final_wire_payload(json_t *msg, int is_final);
 
 static int py_truthy(json_t *v) {

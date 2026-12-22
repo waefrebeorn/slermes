@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern bool mm_endpoint_blackholed(const char *base_url);
 extern void mm_note_endpoint_blackholed(const char *base_url);

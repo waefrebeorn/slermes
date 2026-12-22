@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern char *agent_x_search_tool_u_extract_response_text(const char *arg);
 int main(int argc,char**argv){ if(argc<3)return 2;
  for(int i=2;i<argc;i++){ WCUP_BEGIN("_extract_response_text");

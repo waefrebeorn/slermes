@@ -3,7 +3,7 @@
  * cli_tools_skills_guard__load_skill_ignore, wrapped in the two-filename
  * loop that LIVE tools/skills_guard.py::_load_skill_ignore performs
  * (.skillignore then .clawhubignore). Linking the real port is not clean:
- * it pulls hermes_log deps and reads one caller-chosen file, so this is a
+ * it pulls slermes_log deps and reads one caller-chosen file, so this is a
  * verbatim traced copy of its fgets/trim/skip ladder.
  *
  * LIVE twin: tools/skills_guard.py::_load_skill_ignore (parse half).

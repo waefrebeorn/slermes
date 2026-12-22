@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern char *hermes_cli_skin_engine_load_skin_from_yaml_json(const char *path);
 

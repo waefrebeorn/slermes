@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 char *brd_normalize_converse_response(const char *response_json);

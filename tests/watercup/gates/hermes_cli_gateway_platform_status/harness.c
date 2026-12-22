@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern char *cgw_platform_status(const char *catalog_badge, int catalog_blocked, const char *token_var);
 

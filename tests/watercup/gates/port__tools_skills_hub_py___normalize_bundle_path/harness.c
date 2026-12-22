@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern char *skills_hub_normalize_bundle_path(const char *path_value);
 

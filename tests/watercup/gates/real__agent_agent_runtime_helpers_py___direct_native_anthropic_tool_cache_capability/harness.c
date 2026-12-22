@@ -15,7 +15,7 @@
 #include <strings.h>
 #include <ctype.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern bool direct_native_anthropic_tool_cache_capability(const char *provider, const char *base_url, const char *api_mode, const char *model);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;

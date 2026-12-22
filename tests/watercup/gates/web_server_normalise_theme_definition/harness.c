@@ -14,7 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 json_t *ws_theme_normalise_definition(const json_t *data);
 

@@ -9,7 +9,7 @@
 #include <stdbool.h>
 #include <direct.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern bool cur_is_paused(const char *hermes_home);
 

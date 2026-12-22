@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 extern bool should_probe_ollama_vision(const char *provider, const char *base_url);

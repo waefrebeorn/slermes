@@ -25,7 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 /* Copy of antr_sanitize_tool_id (src/agent/anthropic_adapter_ports.c). */

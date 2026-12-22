@@ -11,12 +11,12 @@
 #include "watercup.h"
 
 extern char *real_profile_copy_dir(const char *browser);
-extern void hermes_get_home(char *buf, size_t sz);
+extern void slermes_home(char *buf, size_t sz);
 
 static void home_norm(char *s)
 {
     char home[1024];
-    hermes_get_home(home, sizeof home);
+    slermes_home(home, sizeof home);
     size_t hl = strlen(home);
     if (!hl) return;
     char *hit;

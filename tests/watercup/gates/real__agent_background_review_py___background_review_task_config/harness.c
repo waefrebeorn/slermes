@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern json_t *background_review_task_config(const json_t *task_cfg);
 
 static int py_falsy(json_t *v) {

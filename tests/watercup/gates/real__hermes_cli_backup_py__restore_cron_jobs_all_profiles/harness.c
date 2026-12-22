@@ -5,7 +5,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern char *restore_cron_jobs_all_profiles(const json_node_t *profile_snapshots, const char *invoking_home, const char *default_home, const char *profiles_root);
 static void mkparents(const char *path){ char buf[1400]; snprintf(buf,sizeof(buf),"%s",path); for(char *p=buf+1;*p;p++){ if(*p=='/'){ *p='\0'; mkdir(buf,0777); *p='/'; } } }
 static void write_text_file(const char *path, const char *content){ mkparents(path); FILE *f=fopen(path,"wb"); if(f){ fwrite(content,1,strlen(content),f); fclose(f); } }

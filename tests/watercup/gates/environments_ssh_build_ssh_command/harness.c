@@ -1,6 +1,6 @@
 /* gate: environments_ssh_build_ssh_command — traced copy of
  * src/hermes_cli/environments_ssh.c::cli_tools_environments_ssh__build_ssh_command
- * (hermes_log stubbed; body verbatim). LIVE twin drives the REAL
+ * (slermes_log stubbed; body verbatim). LIVE twin drives the REAL
  * tools/environments/ssh.py::SSHEnvironment._build_ssh_command via an
  * uninitialized instance (the constructor opens a live SSH connection).
  *
@@ -25,7 +25,7 @@ static void decode_escapes(char *s) {
     *o = '\0';
 }
 
-/* verbatim port body minus hermes_log */
+/* verbatim port body minus slermes_log */
 static int build_ssh_command(char *buf, size_t bufsz,
                              const char *user, const char *host,
                              int port, const char *key_path,

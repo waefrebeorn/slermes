@@ -13,7 +13,7 @@
 #include <strings.h>
 #include <ctype.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern json_t *ccflow_message_contains_busy_steer(const json_t *in);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;

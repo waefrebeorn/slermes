@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern char *ks_tool_call_name(const json_t *tc);
 
 static void run_one(const char *arg) {

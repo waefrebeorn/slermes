@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int mm_skip_persistent_context_cache(const char *base_url, const char *provider);
 

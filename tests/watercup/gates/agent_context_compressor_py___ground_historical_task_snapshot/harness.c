@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern char *cc_ground_historical_task_snapshot(const char *summary,
                                                 const json_t *messages);

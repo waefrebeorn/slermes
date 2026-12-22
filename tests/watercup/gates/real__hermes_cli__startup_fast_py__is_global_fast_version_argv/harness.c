@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern int hermes_cli__startup_fast_u_is_global_fast_version_argv(const char *arg);
 int main(int argc,char**argv){ if(argc<3)return 2;
  for(int i=2;i<argc;i++){ WCUP_BEGIN("is_global_fast_version_argv");

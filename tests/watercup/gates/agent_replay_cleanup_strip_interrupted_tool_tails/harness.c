@@ -22,7 +22,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 /* faithful copies of replay_cleanup.c's static helpers */

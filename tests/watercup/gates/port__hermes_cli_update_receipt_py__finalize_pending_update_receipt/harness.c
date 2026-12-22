@@ -12,7 +12,7 @@
 #include <unistd.h>
 #include <direct.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 extern char * finalize_pending_update_receipt(int exit_code, const char *stop_reason);

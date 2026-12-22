@@ -7,7 +7,7 @@
 #include <unistd.h>
 #include <windows.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 extern bool is_moonshot_model(const char *model);

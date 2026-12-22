@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern const char *resolve_bedrock_region(void);
 
 static void apply_env(json_t *fx, const char *key) {

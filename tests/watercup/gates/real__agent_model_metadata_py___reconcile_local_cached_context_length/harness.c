@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <direct.h>
 
 extern int mm_reconcile_local_cached_context_length(const char *model, const char *base_url, int cached, const char *api_key);

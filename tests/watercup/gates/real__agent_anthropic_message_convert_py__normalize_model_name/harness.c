@@ -10,7 +10,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern char *normalize_model_name(const char *model, bool preserve_dots);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;

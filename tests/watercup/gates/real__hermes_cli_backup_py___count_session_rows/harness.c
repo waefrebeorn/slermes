@@ -5,7 +5,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "libdb/sqlite3.h"
 extern int count_session_rows(const char *db_path, long *out_sessions, long *out_messages);
 int main(int argc,char**argv){ if(argc<3)return 2;

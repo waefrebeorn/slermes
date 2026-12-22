@@ -9,7 +9,7 @@
 #include <string.h>
 #include <time.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern json_t *cc_flow_should_compress_info(void *io, const json_t *state,
                                             int has_prompt_tokens,

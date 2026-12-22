@@ -6,7 +6,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "battery.h"
 
 extern battery_status_t *battery_read_cached_raw(bool use_cache, const json_t *raw,

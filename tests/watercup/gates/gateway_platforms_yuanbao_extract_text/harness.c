@@ -28,7 +28,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 char *yb2_extract_text(const char *msg_body_json);
 

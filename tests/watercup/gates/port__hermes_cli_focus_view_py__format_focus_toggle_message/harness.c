@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern char *fv_format_focus_toggle_message(int enabled, const char *mode, int mode_is_bool, int mode_bool_val);
 int main(int argc,char**argv){ if(argc<3)return 2;
  for(int i=2;i<argc;i++){ WCUP_BEGIN("format_focus_toggle_message");

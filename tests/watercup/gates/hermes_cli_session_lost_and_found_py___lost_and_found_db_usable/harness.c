@@ -10,7 +10,7 @@
 #include <direct.h>
 #include <unistd.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "sqlite3.h"
 
 extern int laf_lost_and_found_db_usable(const char *input);

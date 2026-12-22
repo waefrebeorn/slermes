@@ -20,7 +20,7 @@ int url_is_safe(const char *a){(void)a;return 1;}
 void gw_approval_set_context(void){}
 void hermes_config_load(void){}
 void registry_register(void){}
-void hermes_log(int lvl,const char *fmt,...){(void)lvl;(void)fmt;}
+void slermes_log(int lvl,const char *fmt,...){(void)lvl;(void)fmt;}
 
 static void run_one(const char *line) {
     WCUP_BEGIN("heredoc_specs");

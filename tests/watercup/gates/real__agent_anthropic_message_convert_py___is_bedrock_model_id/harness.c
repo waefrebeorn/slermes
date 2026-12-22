@@ -10,7 +10,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern bool is_bedrock_model_id(const char *model);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;

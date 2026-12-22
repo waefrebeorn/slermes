@@ -9,7 +9,7 @@
 #include <string.h>
 #include <time.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <direct.h>
 
 extern json_t *mm_endpoint_disk_cache_get(const char *normalized);

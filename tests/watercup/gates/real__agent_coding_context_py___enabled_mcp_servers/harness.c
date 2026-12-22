@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 json_t *coding_context_mcp_names_json(const json_t *config);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;

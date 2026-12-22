@@ -17,7 +17,7 @@
 int msg_sanitize_reapply_reasoning_echo(json_t *api_messages, int needs_thinking_pad);
 
 /* out-of-path externals (not on this fn's path) */
-void hermes_log(int lvl, const char *fmt, ...) {(void)lvl; (void)fmt;}
+void slermes_log(int lvl, const char *fmt, ...) {(void)lvl; (void)fmt;}
 void crypto_sha256(const unsigned char *d, size_t l, unsigned char o[32]) {(void)d; (void)l; (void)o;}
 
 static void run_one(const char *input) {

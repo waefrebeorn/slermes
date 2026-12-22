@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 static const char *fx_str(json_t *fx, const char *key) {
     const json_t *v = fx ? json_obj_get(fx, key) : NULL;

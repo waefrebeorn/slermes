@@ -7,7 +7,7 @@
  *   - missing required arg    -> structured error JSON naming the missing key
  * Compiled against the real libjson + hermes_tool_result.
  */
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "hermes_tool_result.h"
 #include <stdio.h>
 #include <stdlib.h>

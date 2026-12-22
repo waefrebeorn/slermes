@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern char *format_steer_marker(const char *steer_text);
 
 static int wc_lines(const char *s) {

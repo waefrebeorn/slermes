@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern char *curator_build_rename_summary_json(const json_t *before_names, const json_t *after_report,
                                                const json_t *tool_calls, const char *model_final);
 int main(int argc, char **argv) {

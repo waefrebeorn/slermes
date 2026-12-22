@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 int ths_tag_find_first(const char *buf, const char *const *tags, int n, int *out_len);
 int main(int argc,char**argv){ if(argc<3)return 2;
  for(int i=2;i<argc;i++){ WCUP_BEGIN("_find_first_tag");

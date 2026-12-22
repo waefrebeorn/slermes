@@ -13,7 +13,7 @@
 #include <strings.h>
 #include <ctype.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "agent_runtime_pure.h"
 int main(int argc, char **argv) {
     if (argc < 3) return 2;

@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <math.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern double rt_remaining_seconds_json(const json_t *fx);
 static void run_one(const char *arg) {

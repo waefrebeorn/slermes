@@ -10,7 +10,7 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include <signal.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 static char *local_read_proc_field(pid_t pid, const char *key) {

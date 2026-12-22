@@ -10,12 +10,12 @@
 #include "watercup.h"
 
 extern char *bcd_chrome_debug_args(long port);
-extern void hermes_get_home(char *buf, size_t sz);
+extern void slermes_home(char *buf, size_t sz);
 
 /* The Hermes home prefix is an environment fact (runner sandbox vs normal shell vs the port's own
  * SLERMES home), not behaviour: both sides normalise it to <HOME>. */
 static void home_norm(char *s) {
-    char home[1024]; hermes_get_home(home, sizeof home);
+    char home[1024]; slermes_home(home, sizeof home);
     size_t hl = strlen(home);
     if (!hl) return;
     /* The cup is a Python repr, so the home appears with DOUBLED backslashes inside it --

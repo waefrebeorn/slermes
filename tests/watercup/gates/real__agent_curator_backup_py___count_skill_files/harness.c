@@ -9,7 +9,7 @@
 #include <string.h>
 #include <dirent.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern long cub_count_skill_files(const char *base);
 
 static void make_parents(const char *path) {

@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern bool ks_session_called_terminal(const json_t *messages);
 
 static void run_one(const char *arg) {

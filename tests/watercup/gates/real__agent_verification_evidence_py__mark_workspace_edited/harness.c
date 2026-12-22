@@ -13,7 +13,7 @@
 #include <direct.h>
 #include <unistd.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "verification_evidence.h"
 
 static const char *mv_str(const json_t *o, const char *key, const char *def) {

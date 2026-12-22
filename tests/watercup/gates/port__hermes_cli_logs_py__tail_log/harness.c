@@ -14,7 +14,7 @@
 #include <unistd.h>
 #include <direct.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern void cli_logs_tail(const char *log_name, int num_lines, int follow,
                           const char *level, const char *session,

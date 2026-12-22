@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 long ths_tag_max_partial(const char *buf, const char *const *tags, int n, int max_tag_len);
 int main(int argc,char**argv){ if(argc<3)return 2;
  for(int i=2;i<argc;i++){ WCUP_BEGIN("_max_partial_suffix");

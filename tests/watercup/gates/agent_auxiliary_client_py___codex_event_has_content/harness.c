@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int codex_event_has_content(const json_t *event);
 

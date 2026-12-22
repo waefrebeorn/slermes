@@ -14,7 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int mm_catalog_key_matches(const char *key, const char *model_lower);
 

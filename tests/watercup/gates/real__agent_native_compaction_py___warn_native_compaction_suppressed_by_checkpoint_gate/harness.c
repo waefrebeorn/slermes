@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 extern char *cc1588_warn_native_compaction_suppressed_by_checkpoint_gate_json(const json_t *fx);

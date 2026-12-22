@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 json_t *coding_context_toolset_selection(const char *profile_name, const char *config_mode, const json_t *config);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;

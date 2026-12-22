@@ -14,7 +14,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern json_t *ve_split_shell_segments(const char *command, bool posix);
 
 static void apnd(char *buf, size_t bufsz, size_t *off, const char *s) {

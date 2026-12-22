@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 extern char *cc1117_CredentialPool_sync_anthropic_entry_from_credentials_file_json(const json_t *fx);

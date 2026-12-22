@@ -11,7 +11,7 @@
 #include <sys/stat.h>
 #include <utime.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <direct.h>
 
 extern int mm_model_metadata_disk_cache_age_seconds(double *out);

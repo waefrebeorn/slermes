@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern char **verify_find_ad_hoc_match(const char *command, const char *root, int exit_code, int *out_n);
 
 static void apnd(char *buf, size_t bufsz, size_t *off, const char *s) {

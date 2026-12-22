@@ -18,7 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern json_t *provider_extract_pricing(const json_t *payload);
 

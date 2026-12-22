@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "hermes_insights.h"
 
 char *insights_format_terminal(const insights_report_t *r);
@@ -26,7 +26,7 @@ void *db_list_with_meta(void *a, const char *b, int c) { (void)a; (void)b; (void
 void *db_load(const char *i) { (void)i; return NULL; }
 void *db_load_meta(const char *i) { (void)i; return NULL; }
 void *db_query_tool_stats(void *a, int b) { (void)a; (void)b; return NULL; }
-int hermes_log(int lvl, const char *fmt, ...) { (void)lvl; (void)fmt; return 0; }
+int slermes_log(int lvl, const char *fmt, ...) { (void)lvl; (void)fmt; return 0; }
 double usage_pricing_estimate(const char *m, long long i, long long o) { (void)m; (void)i; (void)o; return 0.0; }
 char *usage_pricing_format_cost(double c) { (void)c; return strdup("$0.00"); }
 char *usage_pricing_format_cost_label(double c) { (void)c; return strdup("$0.00"); }

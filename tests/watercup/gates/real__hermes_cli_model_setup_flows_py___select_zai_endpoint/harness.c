@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 struct json_t *w16_modelsetup_5e0304_select_zai_endpoint(const char *current_base, const struct json_t *selected, const char *override);
 static const char *jstr(json_node_t *o,const char *k){ json_node_t *n=o?json_object_get(o,k):NULL; return (n&&n->type==JSON_STRING)?json_string_value(n):NULL; }
 int main(int argc,char**argv){ if(argc<3)return 2;

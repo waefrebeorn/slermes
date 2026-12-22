@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "codex_responses_adapter.h"
 static const char *jstr(json_t *fx, const char *k){ json_node_t *n=fx?json_object_get(fx,k):NULL; return (n&&n->type==JSON_STRING)?json_string_value(n):NULL; }
 int main(int argc,char**argv){ if(argc<3)return 2;

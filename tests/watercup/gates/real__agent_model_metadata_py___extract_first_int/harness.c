@@ -14,7 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int extract_first_int(const json_t *payload, const char **keys);
 

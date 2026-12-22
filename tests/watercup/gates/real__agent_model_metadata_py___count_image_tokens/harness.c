@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern long mmd_count_image_tokens(const char *msg_json, long cost_per_image);
 

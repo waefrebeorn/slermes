@@ -10,7 +10,7 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern char *hermes_cli_env_loader_env_keys(const char *path);
 

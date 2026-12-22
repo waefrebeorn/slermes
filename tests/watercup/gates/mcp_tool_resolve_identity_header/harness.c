@@ -12,7 +12,7 @@
 json_t *mcp_resolve_identity_header(const char *server_name, const json_t *config);
 
 /* out-of-path externals (not on traced inputs' path) */
-void hermes_log(int lvl, const char *fmt, ...) {(void)lvl; (void)fmt;}
+void slermes_log(int lvl, const char *fmt, ...) {(void)lvl; (void)fmt;}
 void slermes_home_ensure(void) {}
 const char *slermes_home(void) { return "/tmp/wc-fake-hermes-home"; }
 const char *gw_active_profile_name(void) { return "default"; }

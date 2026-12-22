@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 char *sanitize_borrowed_credential_payload(const json_t *payload, const char *provider_id);
 int main(int argc,char**argv){ if(argc<3)return 2;
  for(int i=2;i<argc;i++){ WCUP_BEGIN("sanitize_borrowed_credential_payload");

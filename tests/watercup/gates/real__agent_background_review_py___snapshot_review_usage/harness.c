@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern json_t *snapshot_review_usage(const json_t *review_agent);
 
 static void render_val(char *buf, size_t bufsz, const json_t *v) {

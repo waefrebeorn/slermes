@@ -14,7 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 char *moa_peel_reference_guidance(const char *messages_json, const char *guidance);
 

@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <stdbool.h>
 bool is_borrowed_credential_source(const char *source, const char *provider_id);
 int main(int argc,char**argv){ if(argc<3)return 2;

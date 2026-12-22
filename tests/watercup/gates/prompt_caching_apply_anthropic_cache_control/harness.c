@@ -25,7 +25,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "libjson/json.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 static const char *int_str(int v);

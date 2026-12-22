@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern char *cli_assistant_copy_text(const json_t *content);
 
 static int ct_hexval(char c) {

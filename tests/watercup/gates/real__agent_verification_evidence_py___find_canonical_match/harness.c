@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "verification_evidence.h"
 
 static void apnd(char *buf, size_t bufsz, size_t *off, const char *s) {

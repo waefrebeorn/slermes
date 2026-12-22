@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int mm_extract_flat_context_length(const json_t *payload, long long *out);
 

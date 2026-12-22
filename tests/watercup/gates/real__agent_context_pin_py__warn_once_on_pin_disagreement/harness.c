@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "noc_w6_contextpin_633375.h"
 
 extern char *mm_get_model_metadata_cache_path(void);

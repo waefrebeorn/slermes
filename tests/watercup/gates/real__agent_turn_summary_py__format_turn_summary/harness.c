@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "port_turn_summary.h"
 
 static char *dup_s(const char *s){ return strdup(s ? s : ""); }

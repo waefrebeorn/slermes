@@ -17,7 +17,7 @@
 #include <io.h>
 #include <sys/wait.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 extern void cmd_install(const char *identifier, int force, int enable, const char *ref);

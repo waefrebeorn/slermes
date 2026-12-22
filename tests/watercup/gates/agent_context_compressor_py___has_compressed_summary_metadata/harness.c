@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int cc_has_compressed_summary_metadata(const json_t *message);
 

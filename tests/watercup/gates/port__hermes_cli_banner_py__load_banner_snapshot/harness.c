@@ -13,7 +13,7 @@
 #include <unistd.h>
 #include <direct.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 extern void banner_load_snapshot(char *out_json, size_t out_sz);

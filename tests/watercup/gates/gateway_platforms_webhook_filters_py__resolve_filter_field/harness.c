@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 static void wf_ctx(const json_t *fx, const char **event_type, json_t **headers_out) {

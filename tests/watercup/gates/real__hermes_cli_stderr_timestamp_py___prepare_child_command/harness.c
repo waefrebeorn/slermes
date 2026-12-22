@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 void stderr_ts_prepare_child_command(char **argv, int argc, const char *xpc_service_name,
                                      char **out, int *outc);
 int main(int argc,char**argv){ if(argc<3)return 2;

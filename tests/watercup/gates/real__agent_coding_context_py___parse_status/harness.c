@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 char *coding_context_parse_git_status(const char *porcelain);
 static void put(const json_t *o, const char *k, char *out, size_t cap, int *first) {
     const json_t *v = o ? json_obj_get(o, k) : NULL;

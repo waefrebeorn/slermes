@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 typedef struct acf_io acf_io_t;
 extern json_t *acf_affordable_max_tokens_from_error(acf_io_t *io, json_t *in);

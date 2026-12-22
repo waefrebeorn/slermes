@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 #define CUA_DOC_OK 0
 #define CUA_DOC_UNAVAILABLE 1

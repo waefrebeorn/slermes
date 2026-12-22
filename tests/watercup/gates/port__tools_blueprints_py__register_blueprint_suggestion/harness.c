@@ -15,7 +15,7 @@
 #include <unistd.h>
 #include <direct.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int cli_tools_blueprints_register_blueprint_suggestion(
     const char *skill_name, const char *schedule, const char *deliver,

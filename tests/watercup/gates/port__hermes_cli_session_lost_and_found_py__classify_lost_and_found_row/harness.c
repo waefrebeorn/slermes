@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 
 extern char * laf_classify_row(int nfield, const char *cells_json);

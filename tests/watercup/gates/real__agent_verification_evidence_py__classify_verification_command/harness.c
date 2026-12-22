@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "verification_evidence.h"
 
 static const char *cv_kind(verify_kind_t k) {

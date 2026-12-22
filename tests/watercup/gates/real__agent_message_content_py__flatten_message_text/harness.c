@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern char *st_flatten_message_text_json(const char *arg, const char *sep);
 

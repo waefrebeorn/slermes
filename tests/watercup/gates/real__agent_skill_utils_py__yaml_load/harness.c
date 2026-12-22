@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern json_t *skill_yaml_load_json(const char *content);
 

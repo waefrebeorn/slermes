@@ -12,7 +12,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern json_t *background_resolve_review_runtime(const json_t *agent);
 
 static void render_scalar(char *buf, size_t bufsz, const json_t *v) {

@@ -12,7 +12,7 @@
 #define LK_UNLCK 4
 #endif
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "libdb/sqlite3.h"
 extern int safe_restore_db(const char *src, const char *dst);
 extern int count_session_rows(const char *db_path, long *out_sessions, long *out_messages);

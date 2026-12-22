@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 static void py_dumps_into(const json_t *v, char *buf, size_t bufsz, size_t *pos);
 static void py_append(char *buf, size_t bufsz, size_t *pos, const char *s) {

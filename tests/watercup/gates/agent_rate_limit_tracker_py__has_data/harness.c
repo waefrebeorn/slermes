@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <math.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern bool rt_has_data_json(const json_t *state);
 static void run_one(const char *arg) {

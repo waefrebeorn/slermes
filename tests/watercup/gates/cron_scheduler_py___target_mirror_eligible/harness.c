@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 typedef struct al_exc { char *kind; char *msg; } al_exc;

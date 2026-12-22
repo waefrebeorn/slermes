@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern long cc_ensure_last_n_user_messages_in_tail(const json_t *messages, long cut_idx, long head_end, long n);
 

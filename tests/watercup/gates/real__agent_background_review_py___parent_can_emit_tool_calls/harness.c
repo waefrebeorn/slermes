@@ -11,7 +11,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern bool parent_can_emit_tool_calls(const json_t *agent);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;

@@ -16,7 +16,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern int coerce_reasonable_int(const char *value, int minimum, int maximum);
 

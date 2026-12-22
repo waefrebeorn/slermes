@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 extern int inchannel_seed_allowed(int is_dm, const char *user_id);

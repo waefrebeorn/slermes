@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 long long cli_tools_environments_file_sync_sync_back_max_bytes_resolve(const json_t *raw);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;

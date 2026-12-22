@@ -23,7 +23,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include "watercup.h"
 
 char *msz_strip_non_ascii(const char *text);

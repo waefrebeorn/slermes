@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern void add_model_aliases(json_t *cache, const char *model_id, json_t *entry);
 

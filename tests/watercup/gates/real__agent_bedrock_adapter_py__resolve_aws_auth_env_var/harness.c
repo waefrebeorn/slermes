@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern const char *resolve_aws_auth_env_var(void);
 
 static const char *const k_vars[] = {

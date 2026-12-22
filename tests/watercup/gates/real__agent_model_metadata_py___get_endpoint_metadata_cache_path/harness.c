@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern char *mm_get_endpoint_metadata_cache_path(void);
 

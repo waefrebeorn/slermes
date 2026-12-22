@@ -15,7 +15,7 @@
 #include <strings.h>
 #include <ctype.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern char *agent_runtime_helpers_configured_cache_ttl(void);
 
 static int home_ready = 0;

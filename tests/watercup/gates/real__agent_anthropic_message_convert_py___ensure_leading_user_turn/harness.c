@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern void amc_ensure_leading_user(json_t *result);
 
 static void render_proj(char *buf, size_t bufsz, json_t *arr) {

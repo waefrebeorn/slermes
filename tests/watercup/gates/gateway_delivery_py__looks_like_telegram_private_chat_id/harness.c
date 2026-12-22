@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern bool looks_like_telegram_private_chat_id(const char *chat_id);
 static void run_one(const char *arg) {

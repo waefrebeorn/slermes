@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern void mm_note_if_connect_timeout(const char *exc_type, const char *base_url);
 extern bool mm_endpoint_blackholed(const char *base_url);

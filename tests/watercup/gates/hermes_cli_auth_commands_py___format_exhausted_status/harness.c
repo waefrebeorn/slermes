@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 
 extern char *ac_format_exhausted_json(const json_t *fx);
 static void run_one(const char *arg) {

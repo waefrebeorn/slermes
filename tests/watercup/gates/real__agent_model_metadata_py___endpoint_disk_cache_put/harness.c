@@ -10,7 +10,7 @@
 #include <string.h>
 #include <time.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 #include <direct.h>
 
 extern void mm_endpoint_disk_cache_put(const char *normalized, const json_t *models);

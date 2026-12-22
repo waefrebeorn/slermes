@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-#include "hermes_json.h"
+#include "slermes_json.h"
 extern void fuzzy_match_strategy_indentation_flexible(const char *content, const char *pattern,
                                                      long **matches, size_t *nmatch);
 int main(int argc,char**argv){ if(argc<3)return 2;
