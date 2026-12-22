@@ -57,7 +57,7 @@ if not _has_yaml(PY):
 WORKFLOWS = {
     'make-help': ('make help', 120, False),
     'make-workflow-check': ('make workflow-check', 120, False),  # runs parity+dead-ports+health (~55s)
-    'make-watercup-index': ('make watercup-index', 120, False),
+    'make-watercup-index': ('make watercup-index', 120, True),  # heavy index rebuild ~84s (>60s order); FULL=1 includes it
     'gate-apply-verdicts': ('"%s" tests/watercup/wc_apply_verdicts.py --help' % PY, 60, False),
     'watercup-one-gate': ('"%s" tests/watercup/wc_run.py real__hermes_state_py__workspace_key' % PY, 120, False),
     'watercup-list': ('"%s" tests/watercup/wc_run.py --list' % PY, 120, False),
