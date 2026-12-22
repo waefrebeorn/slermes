@@ -717,6 +717,80 @@ static yaml_entry_t *parse_map(yaml_line_t *lines, size_t count,
  *  Public API
  * ================================================================ */
 
+/* Flow-bracket balance: reject documents with an unclosed/mismatched { or [ outside
+ * quotes, comments, and block scalars (those are content, not structure). */
+static int yaml_brackets_balanced(const yaml_line_t *lines, size_t count, char **error_msg) {
+    int stack[256], sp = 0;
+    int in_dq = 0, in_sq = 0, in_comment = 0;
+    int block_indent = -1;            /* -1 = not in a block scalar */
+    for (size_t i = 0; i < count; i++) {
+        const char *line = lines[i].line;
+        int indent = 0;
+        while (line[indent] == ' ' || line[indent] == '\t') indent++;
+        if (block_indent >= 0) {      /* still inside block-scalar content: skip */
+            if (indent <= block_indent) block_indent = -1;   /* dedent: block ended */
+            else continue;                                        /* still inside: skip */
+        }
+        /* detect a block-scalar header: key: | / > / |- / >- / |+ / >+ (optionally commented) */
+        const char *p = line;
+        while (*p == ' ' || *p == '\t') p++;
+        if (*p == '-' && (p[1] == ' ' || p[1] == '\t')) p++;   /* list item dash */
+        const char *colon = strchr(p, ':');
+        if (colon) {
+            const char *q = colon + 1;
+            while (*q == ' ' || *q == '\t') q++;
+            if (*q == '|' || *q == '>') {
+                const char *r = q + 1;
+                while (*r == '+' || *r == '-') r++;
+                const char *s = r;
+                while (*s == ' ' || *s == '\t') s++;
+                if (*s == '#' || *s == '\0') {
+                    block_indent = indent;   /* this line's indent is the block's */
+                    continue;
+                }
+            }
+        }
+        /* scan the line, honoring quotes/comments and carrying quote state across lines */
+        for (const char *c = line; *c; c++) {
+            if (in_comment) break;                 /* comment to EOL */
+            if (in_dq) {
+                if (*c == '\\') { c++; continue; } /* escaped char */
+                if (*c == '"') in_dq = 0;
+                continue;
+            }
+            if (in_sq) {
+                if (*c == '\'') {
+                    if (c[1] == '\'') { c++; continue; }  /* doubled quote = escape */
+                    in_sq = 0;
+                }
+                continue;
+            }
+            if (*c == '#') { in_comment = 1; break; }       /* comment to EOL */
+            if (*c == '"') { in_dq = 1; continue; }
+            if (*c == '\'') { in_sq = 1; continue; }
+            if (*c == '{' || *c == '[') {
+                if (sp < 256) stack[sp++] = (*c == '{');
+                else if (error_msg) *error_msg = xstrdup("flow nesting too deep");
+                continue;
+            }
+            if (*c == '}' || *c == ']') {
+                if (sp == 0) { if (error_msg) *error_msg = xstrdup("unbalanced flow closer"); return 0; }
+                int want = stack[--sp];
+                if ((want && *c != '}') || (!want && *c != ']')) {
+                    if (error_msg) *error_msg = xstrdup("mismatched flow brackets");
+                    return 0;
+                }
+            }
+        }
+        in_comment = 0;   /* comment does not carry across lines */
+    }
+    if (sp != 0) {
+        if (error_msg) *error_msg = xstrdup("unclosed flow collection");
+        return 0;
+    }
+    return 1;
+}
+
 yaml_doc_t *yaml_parse(const char *input, char **error_msg) {
     oom_flag = false;
     if (!input) {
@@ -745,6 +819,13 @@ yaml_doc_t *yaml_parse(const char *input, char **error_msg) {
             lines = nb;
         }
         lines[count++] = ln;
+    }
+
+    /* reject unclosed/mismatched flow before parsing (the parser was lenient before). */
+    if (!yaml_brackets_balanced(lines, count, error_msg)) {
+        for (size_t i = 0; i < count; i++) line_free(&lines[i]);
+        free(lines);
+        return NULL;
     }
 
     yaml_doc_t *doc = (yaml_doc_t *)xmalloc(sizeof(yaml_doc_t));

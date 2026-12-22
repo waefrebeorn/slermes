@@ -3037,6 +3037,7 @@ char *auxc_fallback_provider_from_label(const char *label) {
     if (open && close && close > open + 1) {
         size_t len = (size_t)(close - open - 1);
         char *out = malloc(len + 1);
+        if (!out) return strdup("");   // handle alloc failure; do NOT memcpy/deref NULL
         memcpy(out, open + 1, len);
         out[len] = '\0';
         /* strip */

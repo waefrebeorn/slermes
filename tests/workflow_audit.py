@@ -92,6 +92,14 @@ def run(name, cmd, timeout, with_env=True):
 
 
 def main():
+    # Windows cp1252 stdout can't encode workflow output containing UTF-8/replacement
+    # chars (crashes at the print on line 121). Reconfigure to utf-8 with replace so
+    # printing never aborts the audit.
+    try:
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+        sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+    except Exception:
+        pass
     ap = argparse.ArgumentParser()
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--only', default='')
