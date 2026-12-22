@@ -258,18 +258,58 @@ def main():
                     help="print only the final pipeline line")
     ap.add_argument("--full", action="store_true",
                     help="run the exhaustive 22k-gate watercup sweep (default: fast structural subset)")
+    ap.add_argument("--resume", action="store_true",
+                    help="skip stages already checkpointed for the current commit SHA "
+                         "(marker .parity_checkpoint.json stores commit+completed stages)")
+    ap.add_argument("--checkpoint-dir", default=None,
+                    help="directory for the checkpoint marker (default: repo root)")
     args = ap.parse_args()
 
     requested = [s for s in args.stage if s in STAGES] or STAGES
     skipped = [s for s in args.stage if s not in STAGES]
 
+    # ── checkpointing (marker=commit SHA): resume skips completed stages ──
+    import subprocess as _sp
+    def _head_sha():
+        try:
+            return _sp.run(["git", "rev-parse", "HEAD"], capture_output=True,
+                           text=True, cwd=REPO).stdout.strip()
+        except Exception:
+            return "nogit"
+    ckpt_dir = args.checkpoint_dir or REPO
+    ckpt_path = os.path.join(ckpt_dir, ".parity_checkpoint.json")
+    ckpt = {"commit": _head_sha(), "completed": [], "updated": None}
+    if args.resume and os.path.isfile(ckpt_path):
+        try:
+            with open(ckpt_path) as f:
+                prev = json.load(f)
+            if prev.get("commit") == ckpt["commit"]:
+                ckpt["completed"] = prev.get("completed", [])
+        except Exception:
+            pass  # corrupt/mismatched checkpoint: start clean
+
+    def _mark(stage):
+        ckpt["completed"] = [s for s in ckpt["completed"] if s != stage] + [stage]
+        ckpt["commit"] = _head_sha()
+        ckpt["updated"] = datetime_now()
+        try:
+            with open(ckpt_path, "w") as f:
+                json.dump(ckpt, f, indent=1)
+        except Exception:
+            pass  # checkpoint is best-effort; never block the run on it
+
+    def _done(stage):
+        return stage in ckpt["completed"]
+
     # ── stage 1: scan ──────────────────────────────────────────────
-    if "scan" in requested:
+    if "scan" in requested and (not args.resume or not _done("scan")):
         stage_scan()
+        _mark("scan")
 
     # ── stage 2: watercup ──────────────────────────────────────────
-    if "watercup" in requested:
+    if "watercup" in requested and (not args.resume or not _done("watercup")):
         stage_watercup(full=args.full)
+        _mark("watercup")
 
     # ── gather live parity data for stage 3 ───────────────────────
     with open(os.path.join(REPO, "live_parity_scan.json")) as f:
@@ -373,7 +413,12 @@ def main():
         return 0
 
     # ── stage 3: walkway (writes files) ───────────────────────────
-    stage_walkway(check=args.check)
+        if args.resume and _done("walkway"):
+            print("parity: walkway already checkpointed for %s — skipping (docs current)"
+                  % ckpt["commit"][:8])
+        else:
+            stage_walkway(check=args.check)
+            _mark("walkway")
 
     print("Live: PORTED %d/%d (%s%%) real %d partial %d bootleg %d"
           % (d["ported"], d["total"], d["pct"], d["real"], d["partial"],
