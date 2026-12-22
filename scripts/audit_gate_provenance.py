@@ -179,10 +179,10 @@ def _oracle_named_anywhere(py_module: str, py_fn: str) -> bool | None:
 
 
 def classify(gdir: Path, port: set[str], shim_names: set[str]) -> tuple[str, str]:
-    g = json.loads((gdir / "gate.json").read_text())
+    g = json.loads((gdir / "gate.json").read_text(encoding="utf-8"))
     cfn = g.get("c_fn") or ""
     try:
-        src = (gdir / "harness.c").read_text(errors="ignore")
+        src = (gdir / "harness.c").read_text(encoding="utf-8", errors="replace")
     except OSError:
         return "BROKEN", "no harness.c"
     txt = re.sub(r"/\*.*?\*/", " ", src, flags=re.S)
@@ -271,10 +271,10 @@ def main() -> int:
         shim_names = set()
         shim = gdir / "shims.c"
         if shim.exists():
-            txt = shim.read_text(errors="ignore")
+            txt = shim.read_text(encoding="utf-8", errors="replace")
             shim_names = {m.group(1) for m in DEF_RE.finditer(txt)} - C_KEYWORDS
         cls, sym = classify(gdir, port, shim_names)
-        gj = json.loads((gdir / "gate.json").read_text())
+        gj = json.loads((gdir / "gate.json").read_text(encoding="utf-8"))
         rows.append({"gate": gdir.name, "class": cls, "symbol": sym,
                      "input_used": _input_used(gdir),
                      "input_independent": (_fn_ignores_input(gj.get("py_module") or "",

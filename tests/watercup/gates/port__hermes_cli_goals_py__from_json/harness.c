@@ -30,7 +30,7 @@ static void run_one(const char *arg) {
         }
     }
     char *r = gl27_from_json_json(fx);
-    WCUP_VALSTR(r ? r : "null");
+        WCUP_VALSTR(r ? r : "null");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);

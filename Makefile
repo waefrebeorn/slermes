@@ -141,6 +141,10 @@ workflow-audit:
 	@$(PYTHON) tests/workflow_audit.py $(if $(FULL),--all,)
 
 workflow-check:
+	@. build/winlibs-env.sh && $(PYTHON) scripts/workflow_check.py --only parity,dead,health
+workflow-check-evidence:
+	@. build/winlibs-env.sh && $(PYTHON) scripts/workflow_check.py --only evidence
+workflow-check-all:
 	@. build/winlibs-env.sh && $(PYTHON) scripts/workflow_check.py
 
 # ── Watercup: self-describing verification, any OS ─────────────────────
