@@ -45,11 +45,13 @@ char *agent_message_sanitization_u_deterministic_call_id(const char *arg) {
     }
     size_t need = strlen(fn) + strlen(args) + 40;
     char *seed = malloc(need);
-    snprintf(seed, need, "%s:%s:%ld", fn, args, index);
-    unsigned char d[32]; crypto_sha256((const unsigned char *)seed, strlen(seed), d);
-    char hex[33]; _hx2(d, hex, 32);
-    char *out = malloc(24);
-    snprintf(out, 24, "call_%.12s", hex);
+        if (!seed) { if (o) json_free(o); return strdup(""); }
+        snprintf(seed, need, "%s:%s:%ld", fn, args, index);
+        unsigned char d[32]; crypto_sha256((const unsigned char *)seed, strlen(seed), d);
+        char hex[33]; _hx2(d, hex, 32);
+        char *out = malloc(24);
+        if (!out) { free(seed); if (o) json_free(o); return strdup(""); }
+        snprintf(out, 24, "call_%.12s", hex);
     free(seed);
     if (o) json_free(o);
     return out;
@@ -1293,8 +1295,9 @@ char *ms98_uniquify_ids_json(const json_t *fx) {
                 raw = ms98_strip_dup(raw_v->str_val);
             } else {
                 raw = strdup("");
-            }
-            char *bar = strchr(raw, '|');
+                            }
+                            if (!raw) continue;
+                            char *bar = strchr(raw, '|');
             char cidbuf[1024];
             const char *cid_src = raw;
             if (bar) {
@@ -4628,8 +4631,9 @@ char *cc119_reference_messages_json(const json_t *fx) {
                 }
                 if (!blank) {
                     free(last_user);
-                    last_user = strdup(use_text);
-                    json_t *entry = json_object();
+                                        last_user = strdup(use_text);
+                                        if (!last_user) last_user = strdup("");
+                                        json_t *entry = json_object();
                     json_set(entry, "role", json_string("user"));
                     json_set(entry, "content", json_string(use_text));
                     json_append(rendered, entry);
@@ -5626,7 +5630,7 @@ char *cc128_strip_skill_scaffolding_json(const json_t *fx) {
                 typed = cc128_strip_dup_range(tail, strlen(tail));
             }
         }
-        if (!typed[0]) { free(typed); return strdup("None"); }
+        if (!typed || !typed[0]) { free(typed); return strdup("None"); }
         return typed;
     }
     if (strncmp(content, INVOCATION_PREFIX, strlen(INVOCATION_PREFIX)) != 0) {
@@ -26931,11 +26935,11 @@ char *cc262_match_draft_json(const json_t *fx) {
         }
     }
     char *lr = (char *)malloc(65536);
-    lr[0] = 0;
-    if (lr) {
-        size_t pos = 0;
-        ms96_render_sorted(lr, 65536, &pos, logs);
-    }
+        if (lr) {
+            lr[0] = 0;
+            size_t pos = 0;
+            ms96_render_sorted(lr, 65536, &pos, logs);
+        }
     json_free(logs);
     char *out = (char *)malloc(strlen(result ? result : "None") + (lr ? strlen(lr) : 2) + 4);
     if (!out) { free(result_buf); free(lr); return strdup(""); }
@@ -28107,9 +28111,7 @@ static int cc270_eol_only(const char *p1_out, int p1_rc, const char *p2_out, int
         if (len > 0) {
             if (nall == cap) { cap = cap ? cap * 2 : 16; all = (char **)realloc(all, cap * sizeof(char *)); }
             char *s = (char *)malloc(len + 1);
-            memcpy(s, p, len);
-            s[len] = 0;
-            all[nall++] = s;
+                        if (s) { memcpy(s, p, len); s[len] = 0; all[nall++] = s; }
         }
         p += len + 1;
         if (!*p && len == 0) break;
@@ -28140,12 +28142,14 @@ static int cc270_eol_only(const char *p1_out, int p1_rc, const char *p2_out, int
             }
             if (tabs >= 2 && t2 + 1 < b) {
                 char *path = (char *)malloc(b - (t2 + 1) + 1);
-                memcpy(path, q + t2 + 1, b - (t2 + 1));
-                path[b - (t2 + 1)] = 0;
-                if (path[0]) {
-                    if (nreal == rcap) { rcap = rcap ? rcap * 2 : 16; real = (char **)realloc(real, rcap * sizeof(char *)); }
-                    real[nreal++] = path;
-                } else free(path);
+                                if (path) {
+                                memcpy(path, q + t2 + 1, b - (t2 + 1));
+                                path[b - (t2 + 1)] = 0;
+                                if (path[0]) {
+                                    if (nreal == rcap) { rcap = rcap ? rcap * 2 : 16; real = (char **)realloc(real, rcap * sizeof(char *)); }
+                                    real[nreal++] = path;
+                                } else free(path);
+                                }
             }
         }
         if (!eol) break;
@@ -28340,9 +28344,7 @@ char *cc271_error_tail_json(const json_t *fx) {
         if (!blank) {
             if (n == cap) { cap = cap ? cap * 2 : 16; lines = (char **)realloc(lines, cap * sizeof(char *)); }
             char *s = (char *)malloc(len + 1);
-            memcpy(s, p, len);
-            s[len] = 0;
-            lines[n++] = s;
+                        if (s) { memcpy(s, p, len); s[len] = 0; lines[n++] = s; }
         }
         if (!eol) break;
         p = eol + 1;
@@ -29144,16 +29146,18 @@ char *cc278_unit_env_value_json(const json_t *fx) {
             char *unq = rest;
             if (blen >= 2 && rest[0] == '"' && rest[blen - 1] == '"') {
                 char *inner = (char *)malloc(blen - 1);
-                memcpy(inner, rest + 1, blen - 2);
-                inner[blen - 2] = 0;
-                free(rest);
-                char *s1 = cc278_replace_all(inner, "\\\"", "\"");
-                free(inner);
-                char *s2 = cc278_replace_all(s1, "\\\\", "\\");
-                free(s1);
-                char *s3 = cc278_replace_all(s2, "%%", "%");
-                free(s2);
-                unq = s3;
+                                if (inner) {
+                                memcpy(inner, rest + 1, blen - 2);
+                                inner[blen - 2] = 0;
+                                free(rest);
+                                char *s1 = cc278_replace_all(inner, "\\\"", "\"");
+                                free(inner);
+                                char *s2 = cc278_replace_all(s1, "\\\\", "\\");
+                                free(s1);
+                                char *s3 = cc278_replace_all(s2, "%%", "%");
+                                free(s2);
+                                unq = s3;
+                                }
             }
             if (strncmp(unq, name_eq, strlen(name_eq)) == 0) {
                 char *val = cc278_strip_dup(unq + strlen(name_eq), strlen(unq + strlen(name_eq)));
@@ -29247,7 +29251,8 @@ char *cc279_parse_kv_json(const json_t *fx) {
             if (!eq) continue;
             size_t klen = (size_t)(eq - it->str_val);
             char *key = (char *)malloc(klen + 1);
-            memcpy(key, it->str_val, klen);
+                        if (!key) continue;
+                        memcpy(key, it->str_val, klen);
             key[klen] = 0;
             char *val = cc279_strip_dup(eq + 1);
             json_set(out, key, json_string(val));
@@ -29400,9 +29405,7 @@ char *cc279_systemctl_show_json(const json_t *fx) {
         size_t len = eol ? (size_t)(eol - p) : strlen(p);
         if (len > 0 && p[len - 1] == '\r') len--;
         char *line = (char *)malloc(len + 1);
-        memcpy(line, p, len);
-        line[len] = 0;
-        json_array_append(items, json_string(line));
+                if (line) { memcpy(line, p, len); line[len] = 0; json_array_append(items, json_string(line)); }
         free(line);
         if (!eol) break;
         p = eol + 1;
@@ -30755,9 +30758,7 @@ static void cc292_tokens_after_first(const char *cmd, json_t *arr) {
         while (*p && *p != ' ' && *p != 9 && *p != 10 && *p != 13) p++;
         if (p > s) {
             char *tok = (char *)malloc((size_t)(p - s) + 1);
-            memcpy(tok, s, (size_t)(p - s));
-            tok[p - s] = 0;
-            json_array_append(arr, json_string(tok));
+                        if (tok) { memcpy(tok, s, (size_t)(p - s)); tok[p - s] = 0; json_array_append(arr, json_string(tok)); }
             free(tok);
         }
         while (*p == ' ' || *p == 9) p++;
@@ -35871,6 +35872,7 @@ static char *cc363_render_any(const json_t *v) {
 }
 
 static void cc363_win(char *s) {
+    if (!s) return;
     for (size_t i = 0; s[i]; i++) if (s[i] == '/') s[i] = 92;
 }
 
@@ -37078,10 +37080,13 @@ char *cc377_nous_shared_path_json(const json_t *fx) {
             cc377_win(real_full);
         }
         char *win_resolved = strdup(resolved);
-        cc377_win(win_resolved);
-        int equal = real_full && strcmp(win_resolved, real_full) == 0;
-        free(real_path);
-        free(win_resolved);
+                int equal = 0;
+                if (win_resolved) {
+                    cc377_win(win_resolved);
+                    equal = real_full && strcmp(win_resolved, real_full) == 0;
+                    free(win_resolved);
+                }
+                free(real_path);
         if (equal) {
             size_t cap = strlen(path) + 160;
             char *out = (char *)malloc(cap);
@@ -38601,7 +38606,8 @@ char *cc395_set_whitelist_json(const json_t *fx) {
     if (!allowed || allowed->type == JSON_NULL) ar = strdup("None");
     else ar = cc395_render_any(allowed);
     const char *fmt = cc395_str_or_empty(json_obj_get(fx, "fmt"));
-    size_t cap = strlen(ar) + strlen(fmt) + 4;
+        if (!ar) ar = strdup("");
+        size_t cap = strlen(ar) + strlen(fmt) + 4;
     char *out = (char *)malloc(cap);
     if (!out) { free(ar); return strdup(""); }
     snprintf(out, cap, "%s|%s", ar, fmt);
@@ -40972,7 +40978,8 @@ static char *cc424_strip_dup(const char *s) {
     size_t b = n;
     while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
     char *out = (char *)malloc(b - a + 1);
-    memcpy(out, s + a, b - a);
+        if (!out) return strdup("");
+        memcpy(out, s + a, b - a);
     out[b - a] = 0;
     return out;
 }
@@ -41045,7 +41052,8 @@ char *cc425_capture_head_sha_json(const json_t *fx) {
     while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
     if (a >= b) return strdup("None");
     char *out = (char *)malloc(b - a + 1);
-    memcpy(out, s + a, b - a);
+        if (!out) return strdup("");
+        memcpy(out, s + a, b - a);
     out[b - a] = 0;
     return out;
 }
@@ -41089,7 +41097,8 @@ char *cc426_strip_paste_wrappers_json(const json_t *fx) {
     const char *text = cc426_str_or_empty(json_obj_get(fx, "text"));
     if (!text[0]) return strdup("");
     char *buf = (char *)malloc(strlen(text) + 64);
-    strcpy(buf, text);
+        if (!buf) return strdup("");
+        strcpy(buf, text);
     const char *wraps[4] = {cc426_str_or_empty(json_obj_get(fx, "w0")),
                             cc426_str_or_empty(json_obj_get(fx, "w1")),
                             cc426_str_or_empty(json_obj_get(fx, "w2")),
@@ -41380,7 +41389,8 @@ static const char *cc431_str_or_empty(const json_t *v) {
 
 static char *cc431_rstrip_slash(const char *s) {
     char *out = strdup(s);
-    size_t n = strlen(out);
+        if (!out) return strdup("");
+        size_t n = strlen(out);
     while (n > 0 && out[n - 1] == '/') out[--n] = 0;
     return out;
 }
@@ -41491,7 +41501,8 @@ char *cc433_cleanup_stale_json(const json_t *fx) {
     if (!ks || ks->type != JSON_ARRAY || ks->c.count == 0) return strdup("[]");
     /* bubble sort string items */
     const char **items = (const char **)malloc(ks->c.count * sizeof(char *));
-    for (size_t i = 0; i < ks->c.count; i++) {
+        if (!items) return strdup("[]");
+        for (size_t i = 0; i < ks->c.count; i++) {
         const json_t *it = ks->c.items[i];
         items[i] = (it && it->type == JSON_STRING && it->str_val) ? it->str_val : "";
     }
@@ -42370,7 +42381,7 @@ char *cc477_get_aux_tasks_json(const json_t *fx){
  const json_t*m=json_obj_get(fx,"tasks");json_t*arr=json_array();
  if(m&&m->type==JSON_OBJECT){
   const char**keys=(const char**)malloc((m->c.count?m->c.count:1)*sizeof(char*));size_t nn=0;
-  for(size_t i=0;i<m->c.count;i++)keys[nn++]=m->c.keys[i];
+  if(keys) for(size_t i=0;i<m->c.count;i++)keys[nn++]=m->c.keys[i];
   for(size_t i=0;i<nn;i++)for(size_t j=i+1;j<nn;j++)if(strcmp(keys[i],keys[j])>0){const char*t=keys[i];keys[i]=keys[j];keys[j]=t;}
   for(size_t i=0;i<nn;i++){const json_t*v=json_obj_get(m,keys[i]);char*r=cc477_render(v?v:json_null());json_t*c=json_parse(r,NULL);free(r);json_append(arr,c?c:json_null());}
   free(keys);}
