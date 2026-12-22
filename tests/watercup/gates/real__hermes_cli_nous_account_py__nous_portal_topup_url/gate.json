@@ -16,7 +16,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/nous_account_ports.c"
+    "src/slermes_cli/nous_account_ports.c"
   ],
   "cflags": [
     "-I",
@@ -29,7 +29,7 @@
     "src"
   ],
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): new nf65_*_json fixture ports in src/hermes_cli/nous_account_ports.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "relabel_note": "PORTED (measured 2026-12-10): new nf65_*_json fixture ports in src/slermes_cli/nous_account_ports.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_nous_account_py__nous_portal_topup_url"
   ],

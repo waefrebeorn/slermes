@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/sqlite_runtime.c"
+    "src/slermes_cli/sqlite_runtime.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_sqlite_runtime_py__probe_sqlite_runtime"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/sqlite_runtime.c (defines c_fn hermes_cli_sqlite_runtime_probe_sqlite_runtime; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/sqlite_runtime.c (defines c_fn hermes_cli_sqlite_runtime_probe_sqlite_runtime; the harness never linked it) 2026-12-13"
   ]
 }

@@ -14,11 +14,11 @@
     "{\"value\": null, \"redacted\": \"R\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/kanban_db.c",
+    "src/slermes_cli/kanban_db.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\kanban_db.c",
     "src\\hermes_cli\\lifecycle.c"
   ],
@@ -37,7 +37,7 @@
   "relabel_note": "PORTED (measured 2026-12-08): new kb31_redact_review_value_json (redact seam). wc_fast MATCH, 5 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [1] {\"value\": {\"k\": \"v1\", \"n  C=df5ae05a3cc9  PY=b72c0a8206f3  <<< CUP MISMATCH (FAP) ; [2] {\"value\": [\"a\", 1, true,  C=8dd9521fbdb6  PY=488568505b89  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/kanban_db.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/kanban_db.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

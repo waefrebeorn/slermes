@@ -13,7 +13,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/mcp_picker.c"
+    "src/slermes_cli/mcp_picker.c"
   ],
   "cflags": [
     "-I",
@@ -36,7 +36,7 @@
   "moved_from": "hermes_cli/mcp_picker.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/mcp_picker.py -> hermes_cli/sessions_cmd_browse.py (upstream split: the module exists, the function moved)",
-    "extra_src += src/hermes_cli/mcp_picker.c (defines c_fn mcpk_format_row_json; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/mcp_picker.c (defines c_fn mcpk_format_row_json; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "GATE DEFECT: the LIVE function raised on all 3 input(s) -- TypeError: _format_row() missing 1 required positional argument: 'max_x' -- so the fixture does not fit the signature and this gate cannot measure the port"
 }

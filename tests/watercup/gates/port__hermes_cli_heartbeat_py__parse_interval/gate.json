@@ -19,7 +19,7 @@
     "{\"text\": \"  5m  \"}"
   ],
   "extra_src": [
-    "src/hermes_cli/heartbeat.c",
+    "src/slermes_cli/heartbeat.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -38,7 +38,7 @@
   "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/heartbeat.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/heartbeat.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

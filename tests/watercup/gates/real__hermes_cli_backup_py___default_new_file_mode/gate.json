@@ -11,7 +11,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/backup_gaps.c"
+    "src/slermes_cli/backup_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +30,7 @@
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [
-    "extra_src += src/hermes_cli/backup_gaps.c (defines c_fn default_new_file_mode; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/backup_gaps.c (defines c_fn default_new_file_mode; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

@@ -23,7 +23,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/security_audit.c"
+    "src/slermes_cli/security_audit.c"
   ],
   "cflags": [
     "-I",
@@ -44,7 +44,7 @@
     "port__hermes_cli_security_audit_py___discover_venv"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/security_audit.c (defines c_fn hermes_cli_security_audit_u_discover_venv; the harness never linked it) 2026-12-13",
+    "extra_src += src/slermes_cli/security_audit.c (defines c_fn hermes_cli_security_audit_u_discover_venv; the harness never linked it) 2026-12-13",
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ],
   "last_verdict": "CONSTANT DIVERGENCE: C answers 0c472122ca06429b and Python answers ae9a0ccf89cfd3bf on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"

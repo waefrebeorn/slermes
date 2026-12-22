@@ -40,7 +40,7 @@
     "  Mixed Case Name  "
   ],
   "extra_src": [
-    "src/hermes_cli/fallback_config.c",
+    "src/slermes_cli/fallback_config.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -58,7 +58,7 @@
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "REAL_GAP",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port fallback_config_normalize_base_url @ src/hermes_cli/fallback_config.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port fallback_config_normalize_base_url @ src/slermes_cli/fallback_config.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"

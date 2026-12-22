@@ -11,7 +11,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/main_wrappers.c"
+    "src/slermes_cli/main_wrappers.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +33,7 @@
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [
-    "extra_src += src/hermes_cli/main_wrappers.c (defines c_fn main_u_write_web_ui_build_stamp; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/main_wrappers.c (defines c_fn main_u_write_web_ui_build_stamp; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "-> all 1 cups MATCH LIVE Python"
 }

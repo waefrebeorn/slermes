@@ -11,7 +11,7 @@
     "{\"path\": \"rel/path.json\", \"reason\": \"\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/image_provenance.c"
+    "src/slermes_cli/image_provenance.c"
   ],
   "cflags": [
     "-I",

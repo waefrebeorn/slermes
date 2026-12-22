@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/cron.c"
+    "src/slermes_cli/cron.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_cron_py__cron_create"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/cron.c (defines c_fn hermes_cli_cron_cron_create; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/cron.c (defines c_fn hermes_cli_cron_cron_create; the harness never linked it) 2026-12-13"
   ]
 }

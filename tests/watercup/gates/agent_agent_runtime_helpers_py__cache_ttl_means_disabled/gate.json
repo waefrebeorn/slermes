@@ -22,8 +22,8 @@
     "src/agent/agent_runtime_pure.c",
     "lib/libjson/json.c",
     "src/agent/runtime_helpers_ports.c",
-    "src/hermes_cli/config_py_io.c",
-    "src/hermes_cli/provider_registry.c"
+    "src/slermes_cli/config_py_io.c",
+    "src/slermes_cli/provider_registry.c"
   ],
   "cflags": [
     "-I",

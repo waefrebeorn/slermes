@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/kanban_workers.c"
+    "src/slermes_cli/kanban_workers.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +33,7 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "previous_py_module": "hermes_cli/kanban_db.py",
   "notes": [
-    "extra_src += src/hermes_cli/kanban_workers.c (defines c_fn kdb_dispatch_tick_lock_acquire; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/kanban_workers.c (defines c_fn kdb_dispatch_tick_lock_acquire; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "ERROR: hermes_cli/kanban_db_connect.py._dispatch_tick_lock is a generator/contextmanager; its value cannot be compared"
 }

@@ -45,7 +45,7 @@
     "NULL"
   ],
   "notes": [
-    "Harness LINKS the real C port (src/hermes_cli/config_py_pure.c::config_py_unset_nested) with libjson and no-op stubs for unrelated symbols in that translation unit. Ladder mirrors segment-split/walk/delete verdicts; LIVE's empty-dict pruning is post-removal cleanup outside the traced return path."
+    "Harness LINKS the real C port (src/slermes_cli/config_py_pure.c::config_py_unset_nested) with libjson and no-op stubs for unrelated symbols in that translation unit. Ladder mirrors segment-split/walk/delete verdicts; LIVE's empty-dict pruning is post-removal cleanup outside the traced return path."
   ],
   "ldflags": [
     "-lpcre2-8",

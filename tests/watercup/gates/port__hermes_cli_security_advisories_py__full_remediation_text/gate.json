@@ -17,10 +17,10 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\security_advisories.c",
     "src\\hermes_cli\\config_py_io.c",
-    "src/hermes_cli/security_advisories.c"
+    "src/slermes_cli/security_advisories.c"
   ],
   "cflags": [
     "-I",
@@ -39,6 +39,6 @@
   "previous_classification": "PORTED",
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "notes": [
-    "extra_src += src/hermes_cli/security_advisories.c (defines c_fn cli_security_advisories_full_remediation_text; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/security_advisories.c (defines c_fn cli_security_advisories_full_remediation_text; the harness never linked it) 2026-12-13"
   ]
 }

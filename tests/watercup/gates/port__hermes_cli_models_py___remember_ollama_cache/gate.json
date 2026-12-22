@@ -17,11 +17,11 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/models_gaps.c",
-    "src/hermes_cli/models_helpers.c",
-    "src/hermes_cli/port_models_pure.c",
-    "src/hermes_cli/moa_pure_helpers.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/models_gaps.c",
+    "src/slermes_cli/models_helpers.c",
+    "src/slermes_cli/port_models_pure.c",
+    "src/slermes_cli/moa_pure_helpers.c"
   ],
   "cflags": [
     "-I",

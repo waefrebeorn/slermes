@@ -16,11 +16,11 @@
     "allfail"
   ],
   "extra_src": [
-    "src/hermes_cli/clipboard_helpers.c",
+    "src/slermes_cli/clipboard_helpers.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\clipboard_helpers.c",
     "src/hermes_posix_compat.c"
   ],
@@ -42,7 +42,7 @@
   "note": "PORTED via PATH shims (was NON_DISCRIMINATING). _linux_save is a dispatcher: enabled backends WSL -> Wayland -> X11, first successful save wins. All three fakes share one argv log so order and short-circuiting are cupped. Twin patches _is_wsl per fixture; C mirrors via clipboard_linux_set_wsl_override. C defect fixed: old PoP popped TEXT into xclip stdin and returned pclose status -- a different function; now bool dispatcher over wsl/wayland/xclip saves with LIVE is_wsl semantics (/proc/version, lowercase, cached).",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/clipboard_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/clipboard_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

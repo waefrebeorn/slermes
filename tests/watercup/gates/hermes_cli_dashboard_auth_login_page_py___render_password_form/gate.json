@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/dashboard_auth/login_page.c"
+    "src/slermes_cli/dashboard_auth/login_page.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_dashboard_auth_login_page_py___render_password_form"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/dashboard_auth/login_page.c (defines c_fn hermes_cli_dashboard_auth_logi_u_render_password_form; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/dashboard_auth/login_page.c (defines c_fn hermes_cli_dashboard_auth_logi_u_render_password_form; the harness never linked it) 2026-12-13"
   ]
 }

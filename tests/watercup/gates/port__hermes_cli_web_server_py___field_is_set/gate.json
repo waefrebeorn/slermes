@@ -16,7 +16,7 @@
     "{\"field\": {\"kind\": \"text\", \"key\": \"name\"}, \"data\": {}, \"env_val\": null, \"field_value\": 0}"
   ],
   "extra_src": [
-    "src/hermes_cli/web_server_config.c",
+    "src/slermes_cli/web_server_config.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,7 +35,7 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/web_server_config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/web_server_config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

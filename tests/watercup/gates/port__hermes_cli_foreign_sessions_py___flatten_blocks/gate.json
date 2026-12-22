@@ -25,9 +25,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\foreign_sessions_pure.c",
-    "src/hermes_cli/foreign_sessions_pure.c"
+    "src/slermes_cli/foreign_sessions_pure.c"
   ],
   "cflags": [
     "-I",
@@ -46,7 +46,7 @@
   "previous_classification": "STUB_GATE",
   "relabel_note": "| PORT BLIND: the twin answered 12 distinct cups but the C side answered ONE (3255b332d93e) for all 13 inputs -- the port ignores its argument or the fixture neve",
   "notes": [
-    "extra_src += src/hermes_cli/foreign_sessions_pure.c (defines c_fn foreign_sessions_flatten_blocks; the harness never linked it) 2026-12-13",
+    "extra_src += src/slermes_cli/foreign_sessions_pure.c (defines c_fn foreign_sessions_flatten_blocks; the harness never linked it) 2026-12-13",
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ],
   "relabeled_at": "2026-12-13"

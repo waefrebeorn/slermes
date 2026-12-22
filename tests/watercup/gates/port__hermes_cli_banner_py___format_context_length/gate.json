@@ -42,7 +42,7 @@
   ],
   "classification": "PORTED",
   "extra_src": [
-    "src/hermes_cli/banner_pure.c"
+    "src/slermes_cli/banner_pure.c"
   ],
   "relabel_note": "measured MISMATCH, cause in the GATE: the generated harness ran snprintf('%d', result) on a char* return, cupping a truncated pointer. Harness rewritten; fixtures cover the branch boundaries (999/1000/1000000), the 0.05 rounding window (1049/1050/1051), the banker's-rounding exact halves (2500000) and a negative value.",
   "previous_classification": "REAL_GAP",

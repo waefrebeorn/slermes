@@ -20,10 +20,10 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/config.c",
-    "src/hermes_cli/config_ports.c",
-    "src/hermes_cli/config_pure.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/config.c",
+    "src/slermes_cli/config_ports.c",
+    "src/slermes_cli/config_pure.c"
   ],
   "cflags": [
     "-I",

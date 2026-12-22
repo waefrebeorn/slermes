@@ -13,7 +13,7 @@
     "{\"provider_id\": \"deepseek\", \"pconfig\": {\"name\": \"DeepSeek\"}, \"secret\": {\"key\": \"sk-ds\", \"source\": \"DEEPSEEK_API_KEY\"}}"
   ],
   "extra_src": [
-    "src/hermes_cli/model_setup_flows_common.c",
+    "src/slermes_cli/model_setup_flows_common.c",
     "lib/libjson/json.c"
   ],
   "cflags": [

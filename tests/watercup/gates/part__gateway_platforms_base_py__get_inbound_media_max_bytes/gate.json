@@ -18,7 +18,7 @@
   "extra_src": [
     "lib/libjson/json.c",
     "src/gateway/platforms/base_adapter.c",
-    "src/hermes_cli/nous_account_ports.c"
+    "src/slermes_cli/nous_account_ports.c"
   ],
   "cflags": [
     "-I",

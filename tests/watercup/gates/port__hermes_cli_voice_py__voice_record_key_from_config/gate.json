@@ -16,11 +16,11 @@
     "{\"cfg\": {\"voice\": {\"record_key\": 7}}}"
   ],
   "extra_src": [
-    "src/hermes_cli/voice.c",
+    "src/slermes_cli/voice.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\voice.c"
   ],
   "cflags": [
@@ -38,7 +38,7 @@
   "relabel_note": "PORTED (measured 2026-12-09): new vc38_record_key_from_config_json. wc_fast MATCH, 7 fixtures.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/voice.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/voice.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

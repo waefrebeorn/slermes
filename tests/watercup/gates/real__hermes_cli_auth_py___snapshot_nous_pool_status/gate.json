@@ -19,7 +19,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/auth.c"
+    "src/slermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -32,7 +32,7 @@
     "src"
   ],
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): new auth62_*_json fixture ports in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth62_*_json fixture ports in src/slermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_classification": "REAL_GAP",
   "supersedes": [
     "hermes_cli_auth_py___snapshot_nous_pool_status"

@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/verification_stop_helpers.c"
+    "src/slermes_cli/verification_stop_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__agent_verification_stop_py___workspace_has_runnable_recipe"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/verification_stop_helpers.c (defines c_fn verification_stop_workspace_has_runnable_recipe; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/verification_stop_helpers.c (defines c_fn verification_stop_workspace_has_runnable_recipe; the harness never linked it) 2026-12-13"
   ]
 }

@@ -12,12 +12,12 @@
     "{\"platform\": \"darwin\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/stdio.c",
+    "src/slermes_cli/stdio.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/gateway_platform.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/gateway_platform.c"
   ],
   "cflags": [
     "-I",
@@ -36,7 +36,7 @@
   "relabel_note": "PORTED (measured 2026-12-09): new sio37_is_windows_json. wc_fast MATCH, 3 fixtures.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/stdio.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/stdio.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

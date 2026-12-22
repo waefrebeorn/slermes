@@ -17,9 +17,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\cli\\setup_wizard_select.c",
-    "src/hermes_cli/setup.c"
+    "src/slermes_cli/setup.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
   "previous_classification": "STUB_GATE",
   "relabel_note": "REAL_GAP (name collision, not a port): the Python select_terminal_backend is an async FastAPI route handler taking a pydantic body and persisting terminal.backend through config_write_scope; the C symbol select_terminal_backend is the CLI setup wizard's interactive menu (src/cli/setup_wizard_select.c). The web route's behaviour is NOT ported anywhere. The gate fails honestly (GATE DEFECT: the LIVE function raises AttributeError: 'str' object has no attribute 'backend') -- a str fixture cannot feed a body model. The harness was also UB (argv strings as out buffers, sizes from strtol(fixture)) and its prompt_int spun forever on stdin EOF (26 CPU-hours); harness now uses local buffers and the EOF hang is fixed in setup_wizard_ui.c/setup.c.",
   "notes": [
-    "extra_src += src/hermes_cli/setup.c (defines c_fn select_terminal_backend; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/setup.c (defines c_fn select_terminal_backend; the harness never linked it) 2026-12-13"
   ]
 }

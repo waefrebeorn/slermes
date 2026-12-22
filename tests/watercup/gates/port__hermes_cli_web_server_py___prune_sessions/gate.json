@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/web_server_prune.c"
+    "src/slermes_cli/web_server_prune.c"
   ],
   "cflags": [
     "-I",
@@ -32,7 +32,7 @@
   "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
-    "extra_src += src/hermes_cli/web_server_prune.c (defines c_fn ws_prune_endpoint; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/web_server_prune.c (defines c_fn ws_prune_endpoint; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'str' object has no attribute 'started_before' -- so the fixture does not fit the sig"
 }

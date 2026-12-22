@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/auth_commands.c"
+    "src/slermes_cli/auth_commands.c"
   ],
   "cflags": [
     "-I",
@@ -36,6 +36,6 @@
     "port__hermes_cli_auth_commands_py___interactive_auth"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/auth_commands.c (defines c_fn hermes_cli_auth_commands_u_interactive_auth; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/auth_commands.c (defines c_fn hermes_cli_auth_commands_u_interactive_auth; the harness never linked it) 2026-12-13"
   ]
 }

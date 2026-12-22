@@ -20,7 +20,7 @@
   "extra_src": [
     "src/agent/provider_bedrock.c",
     "lib/libjson/json.c",
-    "src/hermes_cli/bedrock_adapter.c"
+    "src/slermes_cli/bedrock_adapter.c"
   ],
   "cflags": [
     "-I",

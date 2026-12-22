@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/web_server_sessions_admin.c"
+    "src/slermes_cli/web_server_sessions_admin.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__hermes_state_py__delete_empty_sessions"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/web_server_sessions_admin.c (defines c_fn ws_sessions_delete_empty; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/web_server_sessions_admin.c (defines c_fn ws_sessions_delete_empty; the harness never linked it) 2026-12-13"
   ]
 }

@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/security_audit_startup.c"
+    "src/slermes_cli/security_audit_startup.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_security_audit_startup_py___path_is_mounted"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/security_audit_startup.c (defines c_fn hermes_cli_security_audit_star_u_path_is_mounted; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/security_audit_startup.c (defines c_fn hermes_cli_security_audit_star_u_path_is_mounted; the harness never linked it) 2026-12-13"
   ]
 }

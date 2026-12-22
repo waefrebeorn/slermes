@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/main_ports.c"
+    "src/slermes_cli/main_ports.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__hermes_cli_main_py___restore_tui_workspace"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/main_ports.c (defines c_fn mn_restore_tui_workspace; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/main_ports.c (defines c_fn mn_restore_tui_workspace; the harness never linked it) 2026-12-13"
   ]
 }

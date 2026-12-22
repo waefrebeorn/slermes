@@ -20,9 +20,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/clipboard_gaps3.c",
-    "src/hermes_cli/clipboard_helpers.c",
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/clipboard_gaps3.c",
+    "src/slermes_cli/clipboard_helpers.c",
     "src/hermes_posix_compat.c"
   ],
   "cflags": [

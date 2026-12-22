@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/profile_distribution.c"
+    "src/slermes_cli/profile_distribution.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_profile_distribution_py___git_clone"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/profile_distribution.c (defines c_fn hermes_cli_profile_distributio_u_git_clone; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/profile_distribution.c (defines c_fn hermes_cli_profile_distributio_u_git_clone; the harness never linked it) 2026-12-13"
   ]
 }

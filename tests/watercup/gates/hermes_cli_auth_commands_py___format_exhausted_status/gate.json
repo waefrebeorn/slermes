@@ -23,7 +23,7 @@
     "{\"now\": 1700000000.0, \"entry\": {\"last_status\": \"exhausted\", \"last_error_code\": 429, \"last_error_reset_at\": \"2030-01-01T00:00:00+00:00\"}}"
   ],
   "extra_src": [
-    "src/hermes_cli/auth_commands.c",
+    "src/slermes_cli/auth_commands.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -45,7 +45,7 @@
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [
-    "extra_src += src/hermes_cli/auth_commands.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/auth_commands.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 14 cups MATCH LIVE Python"
 }

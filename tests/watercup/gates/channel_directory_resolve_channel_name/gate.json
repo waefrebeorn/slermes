@@ -21,7 +21,7 @@
   "inputs": [
     "{\"fx_hex\": \"7b7d\"}"
   ],
-  "notes": "Channel-name resolution (REAL src/hermes_cli/channel_directory.c::resolve_channel_name linked via extra_src vs LIVE gateway/channel_directory.py::resolve_channel_name). credfiles_get_hermes_home is shimmed in the harness and LIVE DIRECTORY_PATH is pointed at the identical deterministic fixture (written before tracing; no I/O inside the traced rungs). Coarse rung ladder (resolved/unresolved + id value) per the libansi_strip precedent; behavior parity is carried by the values across exact-id, #-normalized, case-insensitive, guild-qualified, unique-prefix, ambiguous-prefix, target-label and unknown-platform queries. Divergences avoided: none observed on these inputs.",
+  "notes": "Channel-name resolution (REAL src/slermes_cli/channel_directory.c::resolve_channel_name linked via extra_src vs LIVE gateway/channel_directory.py::resolve_channel_name). credfiles_get_hermes_home is shimmed in the harness and LIVE DIRECTORY_PATH is pointed at the identical deterministic fixture (written before tracing; no I/O inside the traced rungs). Coarse rung ladder (resolved/unresolved + id value) per the libansi_strip precedent; behavior parity is carried by the values across exact-id, #-normalized, case-insensitive, guild-qualified, unique-prefix, ambiguous-prefix, target-label and unknown-platform queries. Divergences avoided: none observed on these inputs.",
   "previous_classification": "PORTED",
   "classification": "STUB_GATE",
   "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"None\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",

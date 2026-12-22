@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/models.c"
+    "src/slermes_cli/models.c"
   ],
   "cflags": [
     "-I",
@@ -32,7 +32,7 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): new md93_*_json fixture ports in src/hermes_cli/models.c (hex-wrapped fixtures; catalog/route/config seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "relabel_note": "PORTED (measured 2026-12-10): new md93_*_json fixture ports in src/slermes_cli/models.c (hex-wrapped fixtures; catalog/route/config seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

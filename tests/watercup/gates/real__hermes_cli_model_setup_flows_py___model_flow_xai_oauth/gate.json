@@ -14,7 +14,7 @@
     "{\"logged_in\": true, \"curses_idx\": 1, \"login_ok\": true, \"creds_ok\": true, \"creds_base\": \"https://api.x.ai/v1\", \"models\": [], \"selected\": null}"
   ],
   "extra_src": [
-    "src/hermes_cli/model_setup_flows.c",
+    "src/slermes_cli/model_setup_flows.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -36,7 +36,7 @@
   "relabel_note": "re-measured: all cups MATCH LIVE Python (seam-stubbed twin) | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [0] {\"logged_in\": true, \"cur  C=fbd0c986280e  PY=6914aff2be57  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/model_setup_flows.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/model_setup_flows.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

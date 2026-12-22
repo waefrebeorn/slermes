@@ -40,7 +40,7 @@
     "  Mixed Case Name  "
   ],
   "extra_src": [
-    "src/hermes_cli/kanban_cmd_gaps.c",
+    "src/slermes_cli/kanban_cmd_gaps.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -59,7 +59,7 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "superseded_by": "hermes_cli_kanban_py___check_dispatcher_presence",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port check_dispatcher_presence @ src/hermes_cli/kanban_cmd_gaps.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port check_dispatcher_presence @ src/slermes_cli/kanban_cmd_gaps.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"

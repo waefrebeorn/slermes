@@ -18,8 +18,8 @@
     "src/cron/jobs.c",
     "src/cron/port_jobs_pure.c",
     "src/cron/cron_jobs_fields.c",
-    "src/hermes_cli/config_pure.c",
-    "src/hermes_cli/config_py_pure.c"
+    "src/slermes_cli/config_pure.c",
+    "src/slermes_cli/config_py_pure.c"
   ],
   "cflags": [
     "-I",

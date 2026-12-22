@@ -12,7 +12,7 @@
     "{\"fx_hex\": \"7b2270656e64696e67223a207b226b31223a203139392c20226b32223a203230302c20226b33223a203230317d2c2022697373756564223a207b227a223a203230307d2c20226e6f77223a203230307d\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/dashboard_auth/native_flow.c",
+    "src/slermes_cli/dashboard_auth/native_flow.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -26,14 +26,14 @@
     "src"
   ],
   "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-10): new nf55_*_json fixture ports in src/hermes_cli/dashboard_auth/native_flow.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (REFUSEDn = PY-raised error cases agreed via ERROR cups). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "relabel_note": "PORTED (measured 2026-12-10): new nf55_*_json fixture ports in src/slermes_cli/dashboard_auth/native_flow.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (REFUSEDn = PY-raised error cases agreed via ERROR cups). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_native_flow_py___gc_locked"
   ],
   "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/dashboard_auth/native_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/dashboard_auth/native_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

@@ -18,9 +18,9 @@
     "src/agent/error_classifier.c",
     "src/agent/error_classifier_message.c",
     "src/agent/error_classifier_bits.c",
-    "src/hermes_cli/model_catalog.c",
-    "src/hermes_cli/models_helpers.c",
-    "src/hermes_cli/model_normalize.c",
+    "src/slermes_cli/model_catalog.c",
+    "src/slermes_cli/models_helpers.c",
+    "src/slermes_cli/model_normalize.c",
     "lib/libhttp/http.c",
     "lib/libcredentialfiles/credential_files.c"
   ],

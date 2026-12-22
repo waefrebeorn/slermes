@@ -17,11 +17,11 @@
     "{\"config\": {\"telemetry\": {\"shared_metrics\": {\"enabled\": true, \"send\": true, \"endpoint\": \"  https://t.example.com/v1  \"}}}, \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}"
   ],
   "extra_src": [
-    "src/hermes_cli/observability/shared_metrics_send_config.c",
+    "src/slermes_cli/observability/shared_metrics_send_config.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c"
+    "src/slermes_cli/fs_replace.c"
   ],
   "cflags": [
     "-I",
@@ -41,7 +41,7 @@
   "relabel_note": "PORTED (measured 2026-12-09): new sc35_resolve_send_config_json; stale extra_src dropped. wc_fast MATCH, 8 fixtures.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/observability/shared_metrics_send_config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/observability/shared_metrics_send_config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

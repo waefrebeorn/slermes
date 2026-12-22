@@ -17,7 +17,7 @@
   ],
   "notes": [
     "Traced copy of kanban_workers.c::kdb_classify_worker_exit vs LIVE hermes_cli/kanban_db.py::_classify_worker_exit over wait raw-status integers (pid fixed 4242, 'none' = registry miss). Covers clean_exit / nonzero_exit / rate_limited(75) / signaled / unknown rungs.",
-    "extra_src += src/hermes_cli/kanban_db_dispatch.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/kanban_db_dispatch.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "classification": "GREEN",
   "relabel_note": "PORTED (measured 2026-12-08): new kd_classify_worker_exit_json (registry seam). wc_fast MATCH, 7 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
@@ -27,7 +27,7 @@
   "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",
   "extra_src": [
-    "src/hermes_cli/kanban_db_dispatch.c"
+    "src/slermes_cli/kanban_db_dispatch.c"
   ],
   "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

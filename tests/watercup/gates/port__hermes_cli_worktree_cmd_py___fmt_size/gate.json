@@ -14,11 +14,11 @@
     -7
   ],
   "extra_src": [
-    "src/hermes_cli/worktree_cmd.c",
+    "src/slermes_cli/worktree_cmd.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\worktree_cmd.c"
   ],
   "cflags": [
@@ -39,7 +39,7 @@
   "relabel_note": "REWIRED: the harness passed the fixture as has_size and a neighbouring fixture as size_mb, so size_mb -- the only value Python formats -- was never under test; its cups were Python's answers for the NEXT fixture, which identifies the wiring error rather than a port error.\n\nKNOWN UNREACHABLE: the Optional branch (size_mb is None -> \"?\") cannot be gated from argv. The runner sends a null fixture as the literal \"None\", and this twin's coercion turns it into 0 (_strtol), so Python answers \"0M\" where the C answers \"?\". The branch is implemented and reviewed but is NOT covered by this gate; adding a None fixture silently re-tests the 0 case instead. Fixing it needs a coercion change inside the shared twin runtime, not in this gate.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/worktree_cmd.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/worktree_cmd.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

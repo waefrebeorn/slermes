@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/mcp_startup.c"
+    "src/slermes_cli/mcp_startup.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_mcp_startup_py__ensure_mcp_discovery_before_agent_build"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/mcp_startup.c (defines c_fn hermes_cli_mcp_startup_ensure_mcp_discovery_before_agent_build; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/mcp_startup.c (defines c_fn hermes_cli_mcp_startup_ensure_mcp_discovery_before_agent_build; the harness never linked it) 2026-12-13"
   ]
 }

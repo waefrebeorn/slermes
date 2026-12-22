@@ -17,9 +17,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\skills_guard.c",
-    "src/hermes_cli/skills_guard.c"
+    "src/slermes_cli/skills_guard.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
   "previous_classification": "PORTED",
   "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
   "notes": [
-    "extra_src += src/hermes_cli/skills_guard.c (defines c_fn cli_tools_skills_guard_content_hash; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/skills_guard.c (defines c_fn cli_tools_skills_guard_content_hash; the harness never linked it) 2026-12-13"
   ]
 }

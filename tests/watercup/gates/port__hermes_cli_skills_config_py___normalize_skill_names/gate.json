@@ -7,7 +7,7 @@
   "py_module": "hermes_cli/skills_config.py",
   "py_fn": "_normalize_skill_names",
   "extra_src": [
-    "src/hermes_cli/skills_config.c",
+    "src/slermes_cli/skills_config.c",
     "lib/libjson/json.c"
   ],
   "classification": "PORTED",
@@ -41,7 +41,7 @@
   "evidence_level": "unclassified_form",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
-    "extra_src += src/hermes_cli/skills_config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/skills_config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 20 cups MATCH LIVE Python"
 }

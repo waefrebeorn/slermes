@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/memory_setup.c"
+    "src/slermes_cli/memory_setup.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_memory_setup_py___install_dependencies"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/memory_setup.c (defines c_fn cli_hermes_cli_memory_setup__install_dependencies; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/memory_setup.c (defines c_fn cli_hermes_cli_memory_setup__install_dependencies; the harness never linked it) 2026-12-13"
   ]
 }

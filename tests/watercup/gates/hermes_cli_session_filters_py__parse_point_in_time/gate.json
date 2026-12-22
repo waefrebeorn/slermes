@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/session_filters.c"
+    "src/slermes_cli/session_filters.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_session_filters_py__parse_point_in_time"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/session_filters.c (defines c_fn hermes_cli_session_filters_parse_point_in_time; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/session_filters.c (defines c_fn hermes_cli_session_filters_parse_point_in_time; the harness never linked it) 2026-12-13"
   ]
 }

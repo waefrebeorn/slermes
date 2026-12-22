@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/codex_runtime_plugin_migration.c"
+    "src/slermes_cli/codex_runtime_plugin_migration.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_codex_runtime_plugin_migration_py___query_codex_plugins"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/codex_runtime_plugin_migration.c (defines c_fn hermes_cli_codex_runtime_plugi_u_query_codex_plugins; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/codex_runtime_plugin_migration.c (defines c_fn hermes_cli_codex_runtime_plugi_u_query_codex_plugins; the harness never linked it) 2026-12-13"
   ]
 }

@@ -23,7 +23,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/profile_distribution.c"
+    "src/slermes_cli/profile_distribution.c"
   ],
   "cflags": [
     "-I",
@@ -42,7 +42,7 @@
     "port__hermes_cli_profile_distribution_py___env_template_from_manifest"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/profile_distribution.c (defines c_fn hermes_cli_profile_distributio_u_env_template_from_manifest; the harness never linked it) 2026-12-13",
+    "extra_src += src/slermes_cli/profile_distribution.c (defines c_fn hermes_cli_profile_distributio_u_env_template_from_manifest; the harness never linked it) 2026-12-13",
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ],
   "last_verdict": "| GATE DEFECT: the LIVE function raised on all 13 input(s) -- AttributeError: 'str' object has no attribute 'env_requires' -- so the fixture does not fit the sign"

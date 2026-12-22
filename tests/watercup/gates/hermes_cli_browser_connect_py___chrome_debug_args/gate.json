@@ -14,7 +14,7 @@
     "-7"
   ],
   "extra_src": [
-    "src/hermes_cli/browser_connect.c",
+    "src/slermes_cli/browser_connect.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,7 +35,7 @@
   "note": " PORTED 5/5. The old C function PRINTED the flags and returned 0, so the harness's VALINT folded a constant and the gate reported PORT BLIND forever; it now returns the str(list) rendering (`bcd_chrome_debug_args`). The cup normalises the Hermes home to <HOME> on both sides -- and because the cup is a Python repr, the home appears there with DOUBLED backslashes, so the raw form alone never matched.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/browser_connect.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/browser_connect.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

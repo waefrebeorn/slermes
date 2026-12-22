@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/windows_ssh_runtime.c"
+    "src/slermes_cli/windows_ssh_runtime.c"
   ],
   "cflags": [
     "-I",
@@ -36,6 +36,6 @@
     "port__hermes_cli_windows_ssh_runtime_py__main"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/windows_ssh_runtime.c (defines c_fn wss_main; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/windows_ssh_runtime.c (defines c_fn wss_main; the harness never linked it) 2026-12-13"
   ]
 }

@@ -15,7 +15,7 @@
     "{\"region\": \"af-south-1\", \"existing_key\": \"k2\", \"existing_source\": \"s2\", \"ask\": null, \"selection\": \"m1\", \"current_model\": \"\", \"model_count\": 4, \"cfg0\": {\"providers\": {\"bedrock-mantle\": \"scalar\"}, \"bedrock\": {\"region\": \"r\"}}}"
   ],
   "extra_src": [
-    "src/hermes_cli/model_setup_flows_common.c",
+    "src/slermes_cli/model_setup_flows_common.c",
     "lib/libjson/json.c"
   ],
   "cflags": [

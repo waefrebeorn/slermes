@@ -14,7 +14,7 @@
     "{\"tool_name\": \"terminal\", \"args\": {\"command\": \"echo hi\"}}"
   ],
   "extra_src": [
-    "src/hermes_cli/display_tool_preview.c",
+    "src/slermes_cli/display_tool_preview.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,7 +33,7 @@
   "note": " PORTED 5/5. The gate was TWIN BLIND because the reference takes args as a DICT: string fixtures fell through isinstance(args, dict) and came back unchanged. Fixtures are now JSON objects keyed by parameter name (TwinBase.call binds those), the harness parses the same object and passes args re-serialised as JSON to the port, and both sides canonicalise to compact sorted JSON so a string-vs-dict SHAPE difference cannot masquerade as a value divergence. Redaction itself agrees for browser_type secrets and passes unchanged args through for other tools.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/display_tool_preview.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/display_tool_preview.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

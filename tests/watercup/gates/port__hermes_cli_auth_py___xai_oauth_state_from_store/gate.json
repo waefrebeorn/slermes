@@ -40,7 +40,7 @@
     "  Mixed Case Name  "
   ],
   "extra_src": [
-    "src/hermes_cli/auth_helpers2.c",
+    "src/slermes_cli/auth_helpers2.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -58,7 +58,7 @@
   "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port ath_xai_oauth_state_from_store @ src/hermes_cli/auth_helpers2.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port ath_xai_oauth_state_from_store @ src/slermes_cli/auth_helpers2.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"

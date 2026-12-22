@@ -14,7 +14,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/gateway.c"
+    "src/slermes_cli/gateway.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +33,7 @@
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): new gw75_*_json fixture ports in src/hermes_cli/gateway.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "relabel_note": "PORTED (measured 2026-12-10): new gw75_*_json fixture ports in src/slermes_cli/gateway.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

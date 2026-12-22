@@ -14,11 +14,11 @@
     "{\"provider_id\": null, \"registry\": {\"\": \"Empty\"}}"
   ],
   "extra_src": [
-    "src/hermes_cli/auth_helpers.c",
+    "src/slermes_cli/auth_helpers.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\auth_store.c",
     "src\\agent\\credential_pool_custom.c",
     "src\\hermes_cli\\auth.c",
@@ -45,7 +45,7 @@
   "relabel_note": "PORTED (measured 2026-12-08): new au_display_name_json (registry seam). wc_fast MATCH, 5 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/auth_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/auth_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

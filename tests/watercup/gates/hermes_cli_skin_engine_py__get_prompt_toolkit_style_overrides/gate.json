@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/skin_engine.c"
+    "src/slermes_cli/skin_engine.c"
   ],
   "cflags": [
     "-I",
@@ -36,6 +36,6 @@
     "port__hermes_cli_skin_engine_py__get_prompt_toolkit_style_overrides"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/skin_engine.c (defines c_fn hermes_cli_skin_engine_get_prompt_toolkit_style_overrides; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/skin_engine.c (defines c_fn hermes_cli_skin_engine_get_prompt_toolkit_style_overrides; the harness never linked it) 2026-12-13"
   ]
 }

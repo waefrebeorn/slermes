@@ -14,11 +14,11 @@
     -2.5
   ],
   "extra_src": [
-    "src/hermes_cli/util_helpers.c",
+    "src/slermes_cli/util_helpers.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\util_helpers.c",
     "src\\persistence\\sqlite\\_state\\hermes_state_msgs.c",
     "src\\hermes_cli\\kanban_schema.c",
@@ -50,7 +50,7 @@
   "relabel_note": "5/5 MATCH LIVE Python after honouring coerce_epoch's EPOCH_MIN..EPOCH_MAX window: a negative or out-of-range timestamp renders \"N/A\", not a 1969 date.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/util_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/util_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

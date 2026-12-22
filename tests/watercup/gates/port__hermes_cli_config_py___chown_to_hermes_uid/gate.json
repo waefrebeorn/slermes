@@ -15,9 +15,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/config_py_pure.c",
-    "src/hermes_cli/config_pure.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/config_py_pure.c",
+    "src/slermes_cli/config_pure.c"
   ],
   "cflags": [
     "-I",

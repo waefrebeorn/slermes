@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/credential_lifecycle.c"
+    "src/slermes_cli/credential_lifecycle.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_credential_lifecycle_py__remove_provider_env_credential"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/credential_lifecycle.c (defines c_fn hermes_cli_credential_lifecycl_remove_provider_env_credential; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/credential_lifecycle.c (defines c_fn hermes_cli_credential_lifecycl_remove_provider_env_credential; the harness never linked it) 2026-12-13"
   ]
 }

@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/subcommands/_shared.c"
+    "src/slermes_cli/subcommands/_shared.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_subcommands__shared_py__add_accept_hooks_flag"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/subcommands/_shared.c (defines c_fn hermes_cli_subcommands__shared_add_accept_hooks_flag; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/subcommands/_shared.c (defines c_fn hermes_cli_subcommands__shared_add_accept_hooks_flag; the harness never linked it) 2026-12-13"
   ]
 }

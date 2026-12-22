@@ -17,9 +17,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\doctor.c",
-    "src/hermes_cli/doctor.c"
+    "src/slermes_cli/doctor.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
   "previous_classification": "PORTED",
   "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
   "notes": [
-    "extra_src += src/hermes_cli/doctor.c (defines c_fn doctor_probe_browser; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/doctor.c (defines c_fn doctor_probe_browser; the harness never linked it) 2026-12-13"
   ]
 }

@@ -17,13 +17,13 @@
     "C:/Users/eman5/slermes/../../nope/x"
   ],
   "extra_src": [
-    "src/hermes_cli/kanban_db_ports.c",
+    "src/slermes_cli/kanban_db_ports.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/kanban_db.c",
-    "src/hermes_cli/lifecycle.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/kanban_db.c",
+    "src/slermes_cli/lifecycle.c"
   ],
   "cflags": [
     "-I",
@@ -40,11 +40,11 @@
   ],
   "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED 2026-12-15: was STUB_GATE (sentinel history). Harness calls the real kdb_nearest_existing_path @ src/hermes_cli/kanban_db_ports.c; fixtures refit to absolute cwd-independent paths; the port now normalizes separators to backslashes and renders a drive root as 'C:\\' to match ntpath str(Path). 8/8 cups match live Python.",
+  "relabel_note": "PORTED 2026-12-15: was STUB_GATE (sentinel history). Harness calls the real kdb_nearest_existing_path @ src/slermes_cli/kanban_db_ports.c; fixtures refit to absolute cwd-independent paths; the port now normalizes separators to backslashes and renders a drive root as 'C:\\' to match ntpath str(Path). 8/8 cups match live Python.",
   "last_verdict": "all 8 cups match live Python (2026-12-15)",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port kdb_nearest_existing_path @ src/hermes_cli/kanban_db_ports.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port kdb_nearest_existing_path @ src/slermes_cli/kanban_db_ports.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",

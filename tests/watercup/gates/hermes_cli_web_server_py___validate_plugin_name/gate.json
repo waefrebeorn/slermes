@@ -19,7 +19,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/web_server.c"
+    "src/slermes_cli/web_server.c"
   ],
   "cflags": [
     "-I",
@@ -33,12 +33,12 @@
   ],
   "previous_classification": "STUB_GATE",
   "classification": "GREEN",
-  "relabel_note": "PORTED 2026-12-15: was STUB_GATE (stale traced-copy note). Harness calls the real web_validate_plugin_name @ src/hermes_cli/web_server.c; the C port was an alnum/_- allowlist with a 64-char cap, replaced with the live strip('/') + reject empty/'..'/'\\' semantics; the twin maps HTTPException(400) to false. Fixtures now include valid dots/slashes/spaces and invalid '..'/empty. 9/9 cups match live Python. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "relabel_note": "PORTED 2026-12-15: was STUB_GATE (stale traced-copy note). Harness calls the real web_validate_plugin_name @ src/slermes_cli/web_server.c; the C port was an alnum/_- allowlist with a 64-char cap, replaced with the live strip('/') + reject empty/'..'/'\\' semantics; the twin maps HTTPException(400) to false. Fixtures now include valid dots/slashes/spaces and invalid '..'/empty. 9/9 cups match live Python. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "last_verdict": "all 9 cups match live Python (2026-12-15)",
   "supersedes": [
     "port__hermes_cli_web_server_py___validate_plugin_name"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/web_server.c (defines c_fn web_validate_plugin_name; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/web_server.c (defines c_fn web_validate_plugin_name; the harness never linked it) 2026-12-13"
   ]
 }

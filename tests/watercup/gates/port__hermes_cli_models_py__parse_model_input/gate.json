@@ -16,7 +16,7 @@
     "{\"raw\": \"unknownprov:model-x\", \"current_provider\": \"openai\", \"known\": [\"openai\"], \"custom_ids\": [], \"normalize_map\": {}}"
   ],
   "extra_src": [
-    "src/hermes_cli/models.c",
+    "src/slermes_cli/models.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,7 +35,7 @@
   "note": "PORTED (measured shape). Parse model input colon-provider arm (probe-adjusted).",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/models.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/models.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

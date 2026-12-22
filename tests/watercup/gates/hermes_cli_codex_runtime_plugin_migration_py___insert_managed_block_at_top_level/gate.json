@@ -23,7 +23,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/codex_runtime_plugin_migration.c"
+    "src/slermes_cli/codex_runtime_plugin_migration.c"
   ],
   "cflags": [
     "-I",
@@ -42,7 +42,7 @@
     "port__hermes_cli_codex_runtime_plugin_migration_py___insert_managed_block_at_top_level"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/codex_runtime_plugin_migration.c (defines c_fn hermes_cli_codex_runtime_plugi_u_insert_managed_block_at_top_el; the harness never linked it) 2026-12-13",
+    "extra_src += src/slermes_cli/codex_runtime_plugin_migration.c (defines c_fn hermes_cli_codex_runtime_plugi_u_insert_managed_block_at_top_el; the harness never linked it) 2026-12-13",
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ],
   "relabeled_at": "2026-12-13"

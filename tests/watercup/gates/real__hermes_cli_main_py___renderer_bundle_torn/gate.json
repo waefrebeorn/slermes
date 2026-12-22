@@ -40,7 +40,7 @@
     "  Mixed Case Name  "
   ],
   "extra_src": [
-    "src/hermes_cli/main_ports.c",
+    "src/slermes_cli/main_ports.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -60,7 +60,7 @@
     "hermes_cli_main_py___renderer_bundle_torn"
   ],
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port mn_renderer_bundle_torn @ src/hermes_cli/main_ports.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port mn_renderer_bundle_torn @ src/slermes_cli/main_ports.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
   ],
   "fixtures_previous": [

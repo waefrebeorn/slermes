@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/cli_billing_mixin.c"
+    "src/slermes_cli/cli_billing_mixin.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__hermes_cli_cli_billing_mixin_py___subscription_change_menu"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/cli_billing_mixin.c (defines c_fn hermes_cli_cli_billing_mixin_u_subscription_change_menu; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/cli_billing_mixin.c (defines c_fn hermes_cli_cli_billing_mixin_u_subscription_change_menu; the harness never linked it) 2026-12-13"
   ]
 }

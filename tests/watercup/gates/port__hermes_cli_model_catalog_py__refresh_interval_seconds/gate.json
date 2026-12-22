@@ -14,12 +14,12 @@
     "{\"ttl_hours\": 2.5}"
   ],
   "extra_src": [
-    "src/hermes_cli/model_catalog.c",
+    "src/slermes_cli/model_catalog.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/model_catalog_gaps3.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/model_catalog_gaps3.c"
   ],
   "cflags": [
     "-I",
@@ -41,7 +41,7 @@
   "relabel_note": "PORTED (measured 2026-12-08): new mct33_refresh_interval_json. wc_fast MATCH, 5 fixtures.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/model_catalog.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/model_catalog.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

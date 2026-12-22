@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/claw.c"
+    "src/slermes_cli/claw.c"
   ],
   "cflags": [
     "-I",
@@ -36,6 +36,6 @@
     "port__hermes_cli_claw_py___cmd_migrate"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/claw.c (defines c_fn hermes_cli_claw_u_cmd_migrate; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/claw.c (defines c_fn hermes_cli_claw_u_cmd_migrate; the harness never linked it) 2026-12-13"
   ]
 }

@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/model_catalog.c"
+    "src/slermes_cli/model_catalog.c"
   ],
   "cflags": [
     "-I",
@@ -36,6 +36,6 @@
     "port__hermes_cli_model_catalog_py___load_catalog_config"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/model_catalog.c (defines c_fn hermes_cli_model_catalog_u_load_catalog_config; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/model_catalog.c (defines c_fn hermes_cli_model_catalog_u_load_catalog_config; the harness never linked it) 2026-12-13"
   ]
 }

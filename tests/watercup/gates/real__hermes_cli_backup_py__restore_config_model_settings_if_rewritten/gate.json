@@ -15,7 +15,7 @@
     "{\"snap\": \"model:\\n  default: 0\\n\", \"live\": \"model:\\n  default: x\\n\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/backup_gaps.c",
+    "src/slermes_cli/backup_gaps.c",
     "lib/libjson/json.c",
     "lib/libyaml/yaml.c"
   ],
@@ -35,7 +35,7 @@
   "relabel_note": "re-measured: all cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"snap\": \"model:\\n  prov  C=fa21530d31b9  PY=b78eac1acd61  <<< CUP MISMATCH (FAP) ; [1] {\"snap\": \"model:\\n  prov  C=f2a5991c8cb0  PY=9260deb12685  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: json_serialize int_lit fix re-measure; all cups MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/backup_gaps.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/backup_gaps.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all cups MATCH LIVE Python"
 }

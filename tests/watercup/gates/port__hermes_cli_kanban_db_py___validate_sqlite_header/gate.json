@@ -15,13 +15,13 @@
     "{\"kind\": \"content\", \"head_hex\": \"16030300106162636465666768696a\", \"path\": \"DBPATH\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/kanban_db_connect.c",
+    "src/slermes_cli/kanban_db_connect.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/kanban_db.c",
-    "src/hermes_cli/lifecycle.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/kanban_db.c",
+    "src/slermes_cli/lifecycle.c"
   ],
   "cflags": [
     "-I",
@@ -39,7 +39,7 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/kanban_db_connect.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/kanban_db_connect.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

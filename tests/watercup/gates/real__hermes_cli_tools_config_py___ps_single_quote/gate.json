@@ -16,7 +16,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/tools_config_cua.c"
+    "src/slermes_cli/tools_config_cua.c"
   ],
   "cflags": [
     "-I",
@@ -29,7 +29,7 @@
     "src"
   ],
   "classification": "PORTED",
-  "relabel_note": "New port 2026-12-13: _ps_single_quote was never implemented in C (no symbol anywhere in src). Ported to src/hermes_cli/tools_config_cua.c as the reference reads (wrap in ' and double every ' inside), harness wired to the port, fixtures given real PowerShell-quoting values. 6/6 MATCH.",
+  "relabel_note": "New port 2026-12-13: _ps_single_quote was never implemented in C (no symbol anywhere in src). Ported to src/slermes_cli/tools_config_cua.c as the reference reads (wrap in ' and double every ' inside), harness wired to the port, fixtures given real PowerShell-quoting values. 6/6 MATCH.",
   "previous_classification": "REAL_GAP",
   "previous_inputs": [
     "hello",

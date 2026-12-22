@@ -28,7 +28,7 @@
     ""
   ],
   "extra_src": [
-    "src/hermes_cli/moa_config_pure.c",
+    "src/slermes_cli/moa_config_pure.c",
     "lib/libjson/json.c"
   ],
   "cflags": [

@@ -15,16 +15,16 @@
     "{\"hex_str\": \"#000000\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/cli.c",
+    "src/slermes_cli/cli.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src/cli/cli_gaps_2026_08_25.c",
     "src/agent/checkpoint.c",
     "src/cli/cli_helpers2.c",
-    "src/hermes_cli/_subprocess_compat.c",
-    "src/hermes_cli/lifecycle.c",
+    "src/slermes_cli/_subprocess_compat.c",
+    "src/slermes_cli/lifecycle.c",
     "src/persistence/sqlite/_state/hermes_state_ops.c",
     "src/persistence/sqlite/_state/hermes_state_ports.c"
   ],
@@ -48,7 +48,7 @@
   "moved_from": "cli.py",
   "notes": [
     "py_module re-pointed 2026-12-13: cli.py -> hermes_cli/cli_render.py (upstream split: the module exists, the function moved)",
-    "extra_src += src/hermes_cli/cli.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/cli.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

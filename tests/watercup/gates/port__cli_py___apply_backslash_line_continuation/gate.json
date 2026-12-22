@@ -17,11 +17,11 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/cli.c",
-    "src/hermes_cli/voice.c",
-    "src/hermes_cli/browser_connect.c",
-    "src/hermes_cli/plugins_wrappers.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/cli.c",
+    "src/slermes_cli/voice.c",
+    "src/slermes_cli/browser_connect.c",
+    "src/slermes_cli/plugins_wrappers.c"
   ],
   "cflags": [
     "-I",

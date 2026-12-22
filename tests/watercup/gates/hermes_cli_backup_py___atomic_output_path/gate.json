@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/backup.c"
+    "src/slermes_cli/backup.c"
   ],
   "cflags": [
     "-I",
@@ -36,7 +36,7 @@
   "moved_from": "hermes_cli/backup.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/backup.py -> hermes_cli/backup_atomic.py (upstream split: the module exists, the function moved)",
-    "extra_src += src/hermes_cli/backup.c (defines c_fn hermes_cli_backup_u_atomic_output_path; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/backup.c (defines c_fn hermes_cli_backup_u_atomic_output_path; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "ERROR: hermes_cli/backup_atomic.py._atomic_output_path is a generator/contextmanager; its value cannot be compared"
 }

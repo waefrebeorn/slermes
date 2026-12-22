@@ -9,7 +9,7 @@
   "extra_src": [
     "lib/libjson/json.c",
     "src/gateway/platforms/base_adapter.c",
-    "src/hermes_cli/nous_account_ports.c"
+    "src/slermes_cli/nous_account_ports.c"
   ],
   "inputs": [
     "{\"fx_hex\": \"7b22636f6e6669675f6578747261223a207b226368616e6e656c5f70726f6d707473223a207b226331223a2022202042652074657273652e20222c20227031223a2022506172656e742070726f6d7074227d7d2c20226368616e6e656c5f6964223a20226331222c2022706172656e745f6964223a20227031227d\"}",

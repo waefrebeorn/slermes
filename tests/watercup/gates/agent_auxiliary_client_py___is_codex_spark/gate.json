@@ -23,8 +23,8 @@
     "src/agent/llm_client.c",
     "src/agent/logger.c",
     "src/cli/config.c",
-    "src/hermes_cli/moa_config.c",
-    "src/hermes_cli/provider_registry.c"
+    "src/slermes_cli/moa_config.c",
+    "src/slermes_cli/provider_registry.c"
   ],
   "cflags": [
     "-I",

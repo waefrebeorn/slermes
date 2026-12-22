@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/azure_detect.c"
+    "src/slermes_cli/azure_detect.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_azure_detect_py___probe_openai_models"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/azure_detect.c (defines c_fn hermes_cli_azure_detect_u_probe_openai_models; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/azure_detect.c (defines c_fn hermes_cli_azure_detect_u_probe_openai_models; the harness never linked it) 2026-12-13"
   ]
 }

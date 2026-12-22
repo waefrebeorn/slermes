@@ -17,9 +17,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/kanban_db.c",
-    "src/hermes_cli/lifecycle.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/kanban_db.c",
+    "src/slermes_cli/lifecycle.c"
   ],
   "cflags": [
     "-I",

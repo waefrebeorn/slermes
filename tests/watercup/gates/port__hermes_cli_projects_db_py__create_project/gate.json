@@ -11,7 +11,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/projects_db.c"
+    "src/slermes_cli/projects_db.c"
   ],
   "cflags": [
     "-I",
@@ -27,7 +27,7 @@
   "relabel_note": "-> all 1 cups MATCH LIVE Python",
   "note": "PORTED (measured shape). Create project arm (probe-adjusted).",
   "notes": [
-    "extra_src += src/hermes_cli/projects_db.c (defines c_fn projects_db_create_project; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/projects_db.c (defines c_fn projects_db_create_project; the harness never linked it) 2026-12-13"
   ],
   "previous_classification": "STUB_GATE",
   "relabeled_at": "2026-12-13",

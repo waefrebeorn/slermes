@@ -26,7 +26,7 @@
     "nonexistent|string"
   ],
   "extra_src": [
-    "src/hermes_cli/toolset_scope.c"
+    "src/slermes_cli/toolset_scope.c"
   ],
   "cflags": [
     "-I",
@@ -39,14 +39,14 @@
     "src"
   ],
   "classification": "GREEN",
-  "relabel_note": "gate repointed: it named hermes_cli/tools_config.py:_toolset_allowed_for_platform, which that module does not expose (and which does not exist anywhere upstream), and c_fn 'toolset_allowed_for_platform', which exists only as a seam call in src/cli/tools_config_flow2.c -- no implementation. The real port is tscope_toolset_allowed_for_platform in src/hermes_cli/toolset_scope.c; fixtures are now tailored instead of the generator placeholders. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "relabel_note": "gate repointed: it named hermes_cli/tools_config.py:_toolset_allowed_for_platform, which that module does not expose (and which does not exist anywhere upstream), and c_fn 'toolset_allowed_for_platform', which exists only as a seam call in src/cli/tools_config_flow2.c -- no implementation. The real port is tscope_toolset_allowed_for_platform in src/slermes_cli/toolset_scope.c; fixtures are now tailored instead of the generator placeholders. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "previous_classification": "STUB_GATE",
   "supersedes": [
     "port__hermes_cli_toolset_scope_py__toolset_allowed_for_platform"
   ],
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/toolset_scope.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/toolset_scope.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 17 cups MATCH LIVE Python"
 }

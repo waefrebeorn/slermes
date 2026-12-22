@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/kanban_db.c"
+    "src/slermes_cli/kanban_db.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__hermes_cli_kanban_db_py__count_running_tasks_other_boards"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/kanban_db.c (defines c_fn kdb_count_running_tasks_other_boards; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/kanban_db.c (defines c_fn kdb_count_running_tasks_other_boards; the harness never linked it) 2026-12-13"
   ]
 }

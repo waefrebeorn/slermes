@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/web_server.c"
+    "src/slermes_cli/web_server.c"
   ],
   "cflags": [
     "-I",
@@ -32,6 +32,6 @@
   "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
-    "extra_src += src/hermes_cli/web_server.c (defines c_fn get_memory_provider_config; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/web_server.c (defines c_fn get_memory_provider_config; the harness never linked it) 2026-12-13"
   ]
 }

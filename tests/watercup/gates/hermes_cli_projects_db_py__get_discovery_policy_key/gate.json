@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/projects_db.c"
+    "src/slermes_cli/projects_db.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_projects_db_py__get_discovery_policy_key"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/projects_db.c (defines c_fn hermes_cli_projects_db_get_discovery_policy_key; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/projects_db.c (defines c_fn hermes_cli_projects_db_get_discovery_policy_key; the harness never linked it) 2026-12-13"
   ]
 }

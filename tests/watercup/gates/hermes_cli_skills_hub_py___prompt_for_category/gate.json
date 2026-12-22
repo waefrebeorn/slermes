@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/skills_hub.c"
+    "src/slermes_cli/skills_hub.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_skills_hub_py___prompt_for_category"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/skills_hub.c (defines c_fn hermes_cli_skills_hub_u_prompt_for_category; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/skills_hub.c (defines c_fn hermes_cli_skills_hub_u_prompt_for_category; the harness never linked it) 2026-12-13"
   ]
 }

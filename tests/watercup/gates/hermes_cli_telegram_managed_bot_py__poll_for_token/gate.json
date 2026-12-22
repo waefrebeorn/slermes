@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/telegram_managed_bot.c"
+    "src/slermes_cli/telegram_managed_bot.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__hermes_cli_telegram_managed_bot_py__poll_for_token"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/telegram_managed_bot.c (defines c_fn hermes_cli_telegram_managed_bo_poll_for_token; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/telegram_managed_bot.c (defines c_fn hermes_cli_telegram_managed_bo_poll_for_token; the harness never linked it) 2026-12-13"
   ]
 }

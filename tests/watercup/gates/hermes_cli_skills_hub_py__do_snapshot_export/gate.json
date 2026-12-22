@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/partial_compress.c"
+    "src/slermes_cli/partial_compress.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_skills_hub_py__do_snapshot_export"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/partial_compress.c (defines c_fn hermes_cli_skills_hub_do_snapshot_export; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/partial_compress.c (defines c_fn hermes_cli_skills_hub_do_snapshot_export; the harness never linked it) 2026-12-13"
   ]
 }

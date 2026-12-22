@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/backup.c"
+    "src/slermes_cli/backup.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_backup_py___write_full_zip_backup_locked"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/backup.c (defines c_fn hermes_cli_backup_u_write_full_zip_backup_locked; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/backup.c (defines c_fn hermes_cli_backup_u_write_full_zip_backup_locked; the harness never linked it) 2026-12-13"
   ]
 }

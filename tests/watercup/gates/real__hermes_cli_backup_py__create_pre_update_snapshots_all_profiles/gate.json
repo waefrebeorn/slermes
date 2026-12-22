@@ -12,7 +12,7 @@
     "{\"max_file_size\": 10}"
   ],
   "extra_src": [
-    "src/hermes_cli/backup_gaps.c",
+    "src/slermes_cli/backup_gaps.c",
     "lib/libjson/json.c",
     "lib/libdb/sqlite3.c"
   ],
@@ -32,7 +32,7 @@
   "relabel_note": "re-measured: all cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {}  C=347caed994cf  PY=f0f2fd49e3f7  <<< CUP MISMATCH (FAP) ; [1] {\"with_olds\": true, \"kee  C=347caed994cf  PY=f0f2fd49e3f7  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/backup_gaps.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/backup_gaps.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

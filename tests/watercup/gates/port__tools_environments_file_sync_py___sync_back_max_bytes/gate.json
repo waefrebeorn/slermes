@@ -8,7 +8,7 @@
   "py_fn": "_sync_back_max_bytes",
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/environments_file_sync.c"
+    "src/slermes_cli/environments_file_sync.c"
   ],
   "cflags": [
     "-I",

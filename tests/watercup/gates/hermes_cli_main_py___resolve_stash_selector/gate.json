@@ -16,7 +16,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/update_cmd_git.c"
+    "src/slermes_cli/update_cmd_git.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +30,7 @@
   ],
   "previous_classification": "STUB_GATE",
   "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-10): new ug77_*_json fixture ports in src/hermes_cli/update_cmd_git.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. Spot-checks of pre-existing PORTED siblings also MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "relabel_note": "PORTED (measured 2026-12-10): new ug77_*_json fixture ports in src/slermes_cli/update_cmd_git.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. Spot-checks of pre-existing PORTED siblings also MATCH. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "previous_py_module": "hermes_cli/main.py",
   "evidence_level": "unclassified_form",

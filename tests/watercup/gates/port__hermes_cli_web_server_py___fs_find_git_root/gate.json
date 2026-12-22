@@ -40,7 +40,7 @@
     "  Mixed Case Name  "
   ],
   "extra_src": [
-    "src/hermes_cli/web_server.c",
+    "src/slermes_cli/web_server.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -58,7 +58,7 @@
   "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port fs_find_git_root @ src/hermes_cli/web_server.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port fs_find_git_root @ src/slermes_cli/web_server.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"

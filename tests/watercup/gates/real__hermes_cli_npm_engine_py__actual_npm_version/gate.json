@@ -40,7 +40,7 @@
     "  Mixed Case Name  "
   ],
   "extra_src": [
-    "src/hermes_cli/npm_engine.c",
+    "src/slermes_cli/npm_engine.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -58,7 +58,7 @@
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: hermes_cli/npm_engine.py does not expose actual_npm_version (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port ne_actual_npm_version @ src/hermes_cli/npm_engine.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port ne_actual_npm_version @ src/slermes_cli/npm_engine.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
   ],
   "fixtures_previous": [

@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/models_net.c"
+    "src/slermes_cli/models_net.c"
   ],
   "cflags": [
     "-I",
@@ -32,7 +32,7 @@
   "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
-    "extra_src += src/hermes_cli/models_net.c (defines c_fn models_xai_curated_models; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/models_net.c (defines c_fn models_xai_curated_models; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "CONSTANT DIVERGENCE: C answers fecb81aa89e2b129 and Python answers a9304c2ab9f24be6 on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

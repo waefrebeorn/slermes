@@ -18,7 +18,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/update_cmd.c"
+    "src/slermes_cli/update_cmd.c"
   ],
   "cflags": [
     "-I",
@@ -31,7 +31,7 @@
     "src"
   ],
   "classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): new uc74_*_json fixture ports in src/hermes_cli/update_cmd.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | STUB_GATE 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): reference/twin load error: ERROR: BUILD FAIL (link) for port__hermes_cli_update_cmd_py___format_update_failure_stage",
+  "relabel_note": "PORTED (measured 2026-12-10): new uc74_*_json fixture ports in src/slermes_cli/update_cmd.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | STUB_GATE 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): reference/twin load error: ERROR: BUILD FAIL (link) for port__hermes_cli_update_cmd_py___format_update_failure_stage",
   "note": "PORTED (measured shape). Format update failure stage git arm (probe-adjusted).",
   "twin_source_exec": true,
   "previous_classification": "PORTED",

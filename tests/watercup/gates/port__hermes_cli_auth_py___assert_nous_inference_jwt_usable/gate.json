@@ -14,7 +14,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/auth.c"
+    "src/slermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -28,7 +28,7 @@
   ],
   "classification": "GREEN",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): new auth68_*_json fixture ports in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth68_*_json fixture ports in src/slermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "moved_from": "hermes_cli/auth.py",
   "notes": [

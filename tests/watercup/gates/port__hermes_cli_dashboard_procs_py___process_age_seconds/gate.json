@@ -17,9 +17,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\dashboard_procs.c",
-    "src/hermes_cli/dashboard_procs.c"
+    "src/slermes_cli/dashboard_procs.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
   "previous_classification": "UNMEASURED",
   "relabel_note": "GAP 2026-12-16: no Python implementation exists for this gate's py_fn (grep across the labeled module finds no `def`). The C PoP/sentinel cannot be measured against a missing Python port \u2014 no parity possible. Reclassified from STUB_GATE.",
   "notes": [
-    "extra_src += src/hermes_cli/dashboard_procs.c (defines c_fn dashboard_procs_process_age_seconds; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/dashboard_procs.c (defines c_fn dashboard_procs_process_age_seconds; the harness never linked it) 2026-12-13"
   ]
 }

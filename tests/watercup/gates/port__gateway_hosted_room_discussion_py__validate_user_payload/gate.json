@@ -25,7 +25,7 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\gateway\\hosted_room_discussion_gaps.c",
     "src/gateway/hosted_room_discussion.c"
   ],

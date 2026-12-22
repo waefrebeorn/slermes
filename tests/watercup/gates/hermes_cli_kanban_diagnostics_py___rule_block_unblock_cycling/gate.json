@@ -12,7 +12,7 @@
     "{\"task\": {}, \"events\": [], \"now\": 1700000000, \"cfg\": {}}"
   ],
   "extra_src": [
-    "src/hermes_cli/kanban_diagnostics.c",
+    "src/slermes_cli/kanban_diagnostics.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,7 +33,7 @@
   ],
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/kanban_diagnostics.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/kanban_diagnostics.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

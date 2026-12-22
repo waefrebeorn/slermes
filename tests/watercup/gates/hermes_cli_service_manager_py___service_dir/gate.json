@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/service_manager.c"
+    "src/slermes_cli/service_manager.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__hermes_cli_service_manager_py___service_dir"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/service_manager.c (defines c_fn hermes_cli_service_manager_u_service_dir; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/service_manager.c (defines c_fn hermes_cli_service_manager_u_service_dir; the harness never linked it) 2026-12-13"
   ]
 }

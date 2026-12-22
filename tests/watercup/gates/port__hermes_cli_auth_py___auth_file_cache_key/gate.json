@@ -13,7 +13,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/auth.c"
+    "src/slermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -28,7 +28,7 @@
   "classification": "GREEN",
   "note": "PORTED (measured shape). Auth file cache key missing-file arm (seams primed).",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): new auth52_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (env-override gates: MATCH REFUSED1 - all cups identical incl. the ERROR:UnscopedSecretError raise-spec case, verified via wc_run -v). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth52_*_json fixture port in src/slermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (env-override gates: MATCH REFUSED1 - all cups identical incl. the ERROR:UnscopedSecretError raise-spec case, verified via wc_run -v). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

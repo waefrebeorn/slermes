@@ -13,11 +13,11 @@
     "{\"key\": \"terminal.\", \"map\": {\"\": \"EMPTY\"}}"
   ],
   "extra_src": [
-    "src/hermes_cli/config.c",
+    "src/slermes_cli/config.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\config.c"
   ],
   "cflags": [
@@ -35,7 +35,7 @@
   "relabel_note": "PORTED (measured 2026-12-08): new cfg25_terminal_env_var_json (map seam). wc_fast MATCH, 4 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [3] {\"key\": \"terminal.\", \"ma  C=2ec19ec2d5a0  PY=9958a5cbf06b  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: twin seam patched the wrong module (hermes_cli.config.TERMINAL_CONFIG_ENV_MAP; function globals live in hermes_cli.terminal_env); re-measured all 4 cups MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

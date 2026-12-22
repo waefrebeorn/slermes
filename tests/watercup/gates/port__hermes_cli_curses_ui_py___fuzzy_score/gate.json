@@ -18,8 +18,8 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/curses_ui.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/curses_ui.c"
   ],
   "cflags": [
     "-I",

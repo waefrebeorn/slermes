@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/pty_session.c"
+    "src/slermes_cli/pty_session.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__hermes_cli_pty_session_py__attach_or_spawn"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/pty_session.c (defines c_fn hermes_cli_pty_session_attach_or_spawn; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/pty_session.c (defines c_fn hermes_cli_pty_session_attach_or_spawn; the harness never linked it) 2026-12-13"
   ]
 }

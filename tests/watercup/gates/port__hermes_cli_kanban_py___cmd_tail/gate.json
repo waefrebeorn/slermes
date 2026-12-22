@@ -17,12 +17,12 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/kanban_cmd_gaps.c",
-    "src/hermes_cli/kanban_specify.c",
-    "src/hermes_cli/kanban_format.c",
-    "src/hermes_cli/kanban_diagnostics.c",
-    "src/hermes_cli/kanban_helpers.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/kanban_cmd_gaps.c",
+    "src/slermes_cli/kanban_specify.c",
+    "src/slermes_cli/kanban_format.c",
+    "src/slermes_cli/kanban_diagnostics.c",
+    "src/slermes_cli/kanban_helpers.c"
   ],
   "cflags": [
     "-I",

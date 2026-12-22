@@ -21,7 +21,7 @@
     "{\"m\": \"ca.anthropic.claude\", \"r\": \"us-east-1\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/model_setup_flows_bedrock.c",
+    "src/slermes_cli/model_setup_flows_bedrock.c",
     "lib/libjson/json.c"
   ],
   "cflags": [

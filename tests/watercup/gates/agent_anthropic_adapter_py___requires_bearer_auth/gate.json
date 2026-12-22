@@ -17,7 +17,7 @@
     "src/agent/anthropic_adapter_ports.c",
     "lib/libhttp/http.c",
     "lib/libjson/json.c",
-    "src/hermes_cli/anthropic_adapter.c"
+    "src/slermes_cli/anthropic_adapter.c"
   ],
   "cflags": [
     "-I",

@@ -14,12 +14,12 @@
     "{\"raises\": true, \"config\": {\"dashboard\": {\"a\": 1}}}"
   ],
   "extra_src": [
-    "src/hermes_cli/dashboard_auth/prefix.c",
+    "src/slermes_cli/dashboard_auth/prefix.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/dashboard_auth/dashboard_auth_prefix.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/dashboard_auth/dashboard_auth_prefix.c"
   ],
   "cflags": [
     "-I",
@@ -38,7 +38,7 @@
   "relabel_note": "PORTED (measured 2026-12-08): new px26_load_section_json (load_config seam). wc_fast MATCH, 5 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [0] {\"config\": {\"dashboard\":  C=01d7db50caa0  PY=8b74af897213  <<< CUP MISMATCH (FAP) | GREEN 2026-12-19: libjson int_lit fix re-measure; all cups MATCH LIVE Python.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/dashboard_auth/prefix.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/dashboard_auth/prefix.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all cups MATCH LIVE Python"
 }

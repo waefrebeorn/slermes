@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/subcommands/status.c"
+    "src/slermes_cli/subcommands/status.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_subcommands_status_py__build_status_parser"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/subcommands/status.c (defines c_fn hermes_cli_subcommands_status_build_status_parser; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/subcommands/status.c (defines c_fn hermes_cli_subcommands_status_build_status_parser; the harness never linked it) 2026-12-13"
   ]
 }

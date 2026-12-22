@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/portal_cli.c"
+    "src/slermes_cli/portal_cli.c"
   ],
   "cflags": [
     "-I",
@@ -36,6 +36,6 @@
     "port__hermes_cli_portal_cli_py___cmd_login"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/portal_cli.c (defines c_fn hermes_cli_portal_cli_u_cmd_login; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/portal_cli.c (defines c_fn hermes_cli_portal_cli_u_cmd_login; the harness never linked it) 2026-12-13"
   ]
 }

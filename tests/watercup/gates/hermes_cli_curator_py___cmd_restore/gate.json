@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/curator.c"
+    "src/slermes_cli/curator.c"
   ],
   "cflags": [
     "-I",
@@ -36,6 +36,6 @@
     "port__hermes_cli_projects_cmd_py___cmd_restore"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/curator.c (defines c_fn hermes_cli_curator_u_cmd_restore; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/curator.c (defines c_fn hermes_cli_curator_u_cmd_restore; the harness never linked it) 2026-12-13"
   ]
 }

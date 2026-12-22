@@ -12,7 +12,7 @@
     "{\"raw_hex\": \"7b22676f616c223a202267222c20227475726e735f75736564223a202237222c20226d61785f7475726e73223a20302c2022737562676f616c73223a205b22206120222c2022225d2c202277616974696e675f6f6e5f706964223a20302c2022636f6e7472616374223a207b226f7574636f6d65223a202220206f2020227d2c20226761746573223a205b7b22636f6d6d616e64223a2022636d64222c20226c6173745f657869745f636f6465223a206e756c6c7d5d7d\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/goals.c",
+    "src/slermes_cli/goals.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,7 +32,7 @@
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [
-    "extra_src += src/hermes_cli/goals.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/goals.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

@@ -16,7 +16,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/update_cmd.c"
+    "src/slermes_cli/update_cmd.c"
   ],
   "cflags": [
     "-I",

@@ -23,7 +23,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/provider_meta.c"
+    "src/slermes_cli/provider_meta.c"
   ],
   "cflags": [
     "-I",
@@ -40,7 +40,7 @@
   "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
-    "extra_src += src/hermes_cli/provider_meta.c (defines c_fn group_providers; the harness never linked it) 2026-12-13",
+    "extra_src += src/slermes_cli/provider_meta.c (defines c_fn group_providers; the harness never linked it) 2026-12-13",
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ],
   "relabeled_at": "2026-12-13"

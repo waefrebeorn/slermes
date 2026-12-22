@@ -14,7 +14,7 @@
     "65000"
   ],
   "extra_src": [
-    "src/hermes_cli/browser_connect.c",
+    "src/slermes_cli/browser_connect.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,7 +35,7 @@
   "note": " PORTED 5/5. The old body echoed a pre-baked \"preferred\\tattempts\\tfound\" string; it now binds both loopbacks for each candidate port and returns the first that binds on both, else preferred + 1.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/browser_connect.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/browser_connect.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/checkpoints.c"
+    "src/slermes_cli/checkpoints.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_checkpoints_py__cmd_clear_legacy"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/checkpoints.c (defines c_fn hermes_cli_checkpoints_cmd_clear_legacy; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/checkpoints.c (defines c_fn hermes_cli_checkpoints_cmd_clear_legacy; the harness never linked it) 2026-12-13"
   ]
 }

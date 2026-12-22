@@ -7,7 +7,7 @@
   "py_module": "hermes_cli/moa_config.py",
   "py_fn": "_slot_problem",
   "extra_src": [
-    "src/hermes_cli/moa_config.c",
+    "src/slermes_cli/moa_config.c",
     "lib/libjson/json.c"
   ],
   "inputs": [
@@ -19,8 +19,8 @@
     "{\"slot\": {\"provider\": \"MoA\", \"model\": \"x\"}}"
   ],
   "notes": [
-    "MoA preset slot validation ladder (src/hermes_cli/moa_config_pure.c::moa_slot_problem vs LIVE hermes_cli/moa_config.py::_slot_problem). Input encoding: '!' = non-object slot, else 'provider|model'. Ladder: not-object / both-empty / provider-empty / model-empty / moa-case-insensitive. Non-string JSON provider/model values (C treats as '', LIVE str()s them) are excluded from the agreed sub-contract.",
-    "extra_src += src/hermes_cli/moa_config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "MoA preset slot validation ladder (src/slermes_cli/moa_config_pure.c::moa_slot_problem vs LIVE hermes_cli/moa_config.py::_slot_problem). Input encoding: '!' = non-object slot, else 'provider|model'. Ladder: not-object / both-empty / provider-empty / model-empty / moa-case-insensitive. Non-string JSON provider/model values (C treats as '', LIVE str()s them) are excluded from the agreed sub-contract.",
+    "extra_src += src/slermes_cli/moa_config.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "previous_classification": "STUB_GATE",
   "classification": "GREEN",

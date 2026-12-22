@@ -12,7 +12,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/gateway_gaps2.c"
+    "src/slermes_cli/gateway_gaps2.c"
   ],
   "cflags": [
     "-I",
@@ -31,6 +31,6 @@
   "relabel_note": "Withdrawn 2026-12-13: find_windows_gateway_services never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
   "relabeled_at": "2026-12-13",
   "notes": [
-    "extra_src += src/hermes_cli/gateway_gaps2.c (defines c_fn find_windows_gateway_services; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/gateway_gaps2.c (defines c_fn find_windows_gateway_services; the harness never linked it) 2026-12-13"
   ]
 }

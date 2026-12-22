@@ -14,7 +14,7 @@
     "{\"member\": \"data.txt\", \"content\": \"payload data\", \"target_exists\": true, \"target_content\": \"old\", \"target_mode\": 493, \"new_file_mode\": null}"
   ],
   "extra_src": [
-    "src/hermes_cli/backup_gaps.c",
+    "src/slermes_cli/backup_gaps.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -33,7 +33,7 @@
   "relabel_note": "re-measured: all cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 5 cup mismatches (FAP); first mismatches: [0] {\"member\": \"config.yaml\"  C=9f00fee36c2f  PY=6b516beed27e  <<< CUP MISMATCH (FAP) ; [1] {\"member\": \"config.yaml\"  C=02d96efefb5c  PY=a9f05a6f5faa  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/backup_gaps.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/backup_gaps.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

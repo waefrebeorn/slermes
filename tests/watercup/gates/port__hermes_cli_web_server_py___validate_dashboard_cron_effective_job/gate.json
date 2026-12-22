@@ -22,7 +22,7 @@
     "{\"prompt\": \"\", \"skills\": []}"
   ],
   "extra_src": [
-    "src/hermes_cli/web_server_cron_dash.c",
+    "src/slermes_cli/web_server_cron_dash.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -42,7 +42,7 @@
   "note": "PORTED 13/13. The first run's five mismatches were the TWIN, not the port: raising HTTPException through the runtime's tracer loses the detail text, so both sides collapsed to error-type cups. The twin now catches inside call() and returns a tagged tuple, and the cup carries ok + status + the detail STRING -- which is what the dashboard shows the user. Probes that matter: whitespace-only prompt fails (optional_text strips), and no_agent as [] / [1] / '' / 'yes' exercises Python truthiness against the C container checks.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/web_server_cron_dash.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/web_server_cron_dash.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 13 cups MATCH LIVE Python"
 }

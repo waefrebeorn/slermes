@@ -17,9 +17,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\observability\\port_shared_metrics_contract.c",
-    "src/hermes_cli/observability/port_shared_metrics_contract.c"
+    "src/slermes_cli/observability/port_shared_metrics_contract.c"
   ],
   "cflags": [
     "-I",
@@ -41,6 +41,6 @@
     "shared_metrics_contract_tool_category"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/observability/port_shared_metrics_contract.c (defines c_fn smc_tool_category; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/observability/port_shared_metrics_contract.c (defines c_fn smc_tool_category; the harness never linked it) 2026-12-13"
   ]
 }

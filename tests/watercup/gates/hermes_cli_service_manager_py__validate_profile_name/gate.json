@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/port_service_manager.c"
+    "src/slermes_cli/port_service_manager.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__hermes_cli_service_manager_py__validate_profile_name"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/port_service_manager.c (defines c_fn sm_validate_profile_name; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/port_service_manager.c (defines c_fn sm_validate_profile_name; the harness never linked it) 2026-12-13"
   ]
 }

@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/security_audit.c"
+    "src/slermes_cli/security_audit.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_security_audit_py___osv_query_batch"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/security_audit.c (defines c_fn hermes_cli_security_audit_u_osv_query_batch; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/security_audit.c (defines c_fn hermes_cli_security_audit_u_osv_query_batch; the harness never linked it) 2026-12-13"
   ]
 }

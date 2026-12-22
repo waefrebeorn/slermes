@@ -40,7 +40,7 @@
     "  Mixed Case Name  "
   ],
   "extra_src": [
-    "src/hermes_cli/util_helpers.c",
+    "src/slermes_cli/util_helpers.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -58,7 +58,7 @@
   "previous_classification": "REAL_GAP",
   "relabel_note": "-> all 31 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port hcli_normalize_provider @ src/hermes_cli/util_helpers.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port hcli_normalize_provider @ src/slermes_cli/util_helpers.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
   ],
   "fixtures_previous": [

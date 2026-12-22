@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/util_helpers.c"
+    "src/slermes_cli/util_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_model_setup_flows_py___model_flow_api_key_provider"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/util_helpers.c (defines c_fn hcli_model_flow_api_key; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/util_helpers.c (defines c_fn hcli_model_flow_api_key; the harness never linked it) 2026-12-13"
   ]
 }

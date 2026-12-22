@@ -24,7 +24,7 @@
     "\"abc\\u000b\""
   ],
   "extra_src": [
-    "src/hermes_cli/model_switch_wrappers.c",
+    "src/slermes_cli/model_switch_wrappers.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -47,7 +47,7 @@
   "evidence_level": "unclassified_form",
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop",
-    "extra_src += src/hermes_cli/model_switch_wrappers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/model_switch_wrappers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 15 cups MATCH LIVE Python"
 }

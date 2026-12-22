@@ -19,15 +19,15 @@
     "{\"provider\": \"ollama\", \"base_url\": \"http://localhost:11434\", \"root\": \"http://localhost:11434\", \"configured_base\": \"http://other:11434\", \"same_root\": false, \"probe_ok\": true, \"port\": 11434}"
   ],
   "extra_src": [
-    "src/hermes_cli/models_local.c",
+    "src/slermes_cli/models_local.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/models_gaps.c",
-    "src/hermes_cli/models_helpers.c",
-    "src/hermes_cli/port_models_pure.c",
-    "src/hermes_cli/moa_pure_helpers.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/models_gaps.c",
+    "src/slermes_cli/models_helpers.c",
+    "src/slermes_cli/port_models_pure.c",
+    "src/slermes_cli/moa_pure_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -47,7 +47,7 @@
   "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/models_local.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/models_local.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 10 cups MATCH LIVE Python"
 }

@@ -20,7 +20,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/helpers2.c"
+    "src/slermes_cli/helpers2.c"
   ],
   "inputs": [
     "{}"
@@ -34,6 +34,6 @@
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [
-    "extra_src += src/hermes_cli/helpers2.c (defines c_fn cl2_accent_hex; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/helpers2.c (defines c_fn cl2_accent_hex; the harness never linked it) 2026-12-13"
   ]
 }

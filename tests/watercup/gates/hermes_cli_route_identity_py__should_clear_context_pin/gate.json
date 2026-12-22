@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/route_identity.c"
+    "src/slermes_cli/route_identity.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_route_identity_py__should_clear_context_pin"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/route_identity.c (defines c_fn hermes_cli_route_identity_should_clear_context_pin; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/route_identity.c (defines c_fn hermes_cli_route_identity_should_clear_context_pin; the harness never linked it) 2026-12-13"
   ]
 }

@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/journey.c"
+    "src/slermes_cli/journey.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_journey_py___frame_renderable"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/journey.c (defines c_fn hermes_cli_journey_u_frame_renderable; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/journey.c (defines c_fn hermes_cli_journey_u_frame_renderable; the harness never linked it) 2026-12-13"
   ]
 }

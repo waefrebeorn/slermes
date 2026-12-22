@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/web_server_themes.c"
+    "src/slermes_cli/web_server_themes.c"
   ],
   "cflags": [
     "-I",
@@ -35,7 +35,7 @@
     "web_server_normalise_theme_definition"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/web_server_themes.c (defines c_fn ws_theme_normalise_definition; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/web_server_themes.c (defines c_fn ws_theme_normalise_definition; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "CONSTANT DIVERGENCE: C answers b0bee325e867ee91 and Python answers 6590948ea5fc394c on every input -- the port disagrees outright; the fixtures do not vary the answer, so they cannot show which branch is wrong"
 }

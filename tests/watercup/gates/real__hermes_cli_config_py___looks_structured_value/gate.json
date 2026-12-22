@@ -40,7 +40,7 @@
     "  Mixed Case Name  "
   ],
   "extra_src": [
-    "src/hermes_cli/config_py_pure.c",
+    "src/slermes_cli/config_py_pure.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -62,7 +62,7 @@
   "superseded_by": "hermes_cli_config_py___looks_structured_value",
   "relabel_note": "-> all 31 cups MATCH LIVE Python",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port config_py_looks_structured_value @ src/hermes_cli/config_py_pure.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port config_py_looks_structured_value @ src/slermes_cli/config_py_pure.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
   ],
   "fixtures_previous": [

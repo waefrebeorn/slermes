@@ -17,7 +17,7 @@
     "{\"models\": [{\"id\": \"z\", \"default\": 1}]}"
   ],
   "extra_src": [
-    "src/hermes_cli/model_catalog.c"
+    "src/slermes_cli/model_catalog.c"
   ],
   "cflags": [
     "-I",
@@ -36,7 +36,7 @@
   ],
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/model_catalog.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/model_catalog.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

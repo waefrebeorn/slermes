@@ -40,7 +40,7 @@
     "  Mixed Case Name  "
   ],
   "extra_src": [
-    "src/hermes_cli/scan_venv_blockers.c",
+    "src/slermes_cli/scan_venv_blockers.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -58,7 +58,7 @@
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: hermes_cli/_scan_venv_blockers.py does not expose _redact_sensitive_cmdline (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port scanvb_redact_sensitive_cmdline @ src/hermes_cli/scan_venv_blockers.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port scanvb_redact_sensitive_cmdline @ src/slermes_cli/scan_venv_blockers.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
   ],
   "fixtures_previous": [

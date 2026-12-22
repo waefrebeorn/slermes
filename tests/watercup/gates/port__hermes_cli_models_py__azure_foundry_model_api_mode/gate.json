@@ -15,11 +15,11 @@
     "{\"model_name\": \"o3-mini\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/models.c",
+    "src/slermes_cli/models.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\models_helpers.c",
     "src\\hermes_cli\\model_normalize.c"
   ],
@@ -41,7 +41,7 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ms33_azure_foundry_api_mode_json. wc_fast MATCH, 6 fixtures.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/models.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/models.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

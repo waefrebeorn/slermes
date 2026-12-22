@@ -14,7 +14,7 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src/gateway/run_gaps.c",
     "src/persistence/sqlite/_state/hermes_state_fd_budget.c",
     "src/gateway/port_gateway_run.c",

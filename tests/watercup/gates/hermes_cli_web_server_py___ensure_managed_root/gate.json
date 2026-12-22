@@ -16,7 +16,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/web_server_schema_path.c"
+    "src/slermes_cli/web_server_schema_path.c"
   ],
   "cflags": [
     "-I",
@@ -36,6 +36,6 @@
     "port__hermes_cli_web_server_py___ensure_managed_root"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/web_server_schema_path.c (defines c_fn ws_ensure_managed_root; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/web_server_schema_path.c (defines c_fn ws_ensure_managed_root; the harness never linked it) 2026-12-13"
   ]
 }

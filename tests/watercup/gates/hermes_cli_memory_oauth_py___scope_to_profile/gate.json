@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/memory_oauth.c"
+    "src/slermes_cli/memory_oauth.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_memory_oauth_py___scope_to_profile"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/memory_oauth.c (defines c_fn hermes_cli_memory_oauth_u_scope_to_profile; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/memory_oauth.c (defines c_fn hermes_cli_memory_oauth_u_scope_to_profile; the harness never linked it) 2026-12-13"
   ]
 }

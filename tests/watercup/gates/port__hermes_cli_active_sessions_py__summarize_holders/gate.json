@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/active_sessions_holders.c"
+    "src/slermes_cli/active_sessions_holders.c"
   ],
   "cflags": [
     "-I",

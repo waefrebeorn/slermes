@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/dashboard_register.c"
+    "src/slermes_cli/dashboard_register.c"
   ],
   "cflags": [
     "-I",
@@ -36,6 +36,6 @@
     "port__hermes_cli_dashboard_register_py___generate_dashboard_name"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/dashboard_register.c (defines c_fn hermes_cli_dashboard_register_u_generate_dashboard_name; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/dashboard_register.c (defines c_fn hermes_cli_dashboard_register_u_generate_dashboard_name; the harness never linked it) 2026-12-13"
   ]
 }

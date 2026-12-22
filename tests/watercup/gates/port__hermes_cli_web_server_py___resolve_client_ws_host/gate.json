@@ -14,12 +14,12 @@
     "{\"env\": null, \"bound_host\": \"\", \"wildcards\": []}"
   ],
   "extra_src": [
-    "src/hermes_cli/web_server_chat_argv.c",
+    "src/slermes_cli/web_server_chat_argv.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/web_server_events.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/web_server_events.c"
   ],
   "cflags": [
     "-I",
@@ -39,7 +39,7 @@
   "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/web_server_chat_argv.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/web_server_chat_argv.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

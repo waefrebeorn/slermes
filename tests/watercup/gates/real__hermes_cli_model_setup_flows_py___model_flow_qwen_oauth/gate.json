@@ -13,7 +13,7 @@
     "{\"logged_in\": true, \"creds_ok\": true, \"fetch_ok\": true, \"fetched\": [], \"selected\": null}"
   ],
   "extra_src": [
-    "src/hermes_cli/model_setup_flows.c",
+    "src/slermes_cli/model_setup_flows.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,7 +35,7 @@
   "relabel_note": "re-measured: all cups MATCH LIVE Python (seam-stubbed twin)",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/model_setup_flows.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/model_setup_flows.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

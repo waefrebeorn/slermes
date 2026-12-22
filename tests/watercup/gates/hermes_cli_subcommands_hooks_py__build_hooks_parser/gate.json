@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/subcommands/hooks.c"
+    "src/slermes_cli/subcommands/hooks.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_subcommands_hooks_py__build_hooks_parser"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/subcommands/hooks.c (defines c_fn hermes_cli_subcommands_hooks_build_hooks_parser; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/subcommands/hooks.c (defines c_fn hermes_cli_subcommands_hooks_build_hooks_parser; the harness never linked it) 2026-12-13"
   ]
 }

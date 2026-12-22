@@ -17,8 +17,8 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/journey_clamp_port.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/journey_clamp_port.c"
   ],
   "cflags": [
     "-I",

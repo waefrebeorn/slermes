@@ -17,10 +17,10 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/terminal_breadcrumbs_pure.c",
-    "src/hermes_cli/config_py_io.c",
-    "src/hermes_cli/web_server_paths.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/terminal_breadcrumbs_pure.c",
+    "src/slermes_cli/config_py_io.c",
+    "src/slermes_cli/web_server_paths.c"
   ],
   "cflags": [
     "-I",

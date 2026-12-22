@@ -16,8 +16,8 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/relay_plugin_cutover.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/relay_plugin_cutover.c"
   ],
   "cflags": [
     "-I",

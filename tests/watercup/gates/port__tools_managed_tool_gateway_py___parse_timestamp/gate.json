@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/managed_tool_gateway.c"
+    "src/slermes_cli/managed_tool_gateway.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +33,7 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "previous_py_module": "tools/managed_tool_gateway.py",
   "notes": [
-    "extra_src += src/hermes_cli/managed_tool_gateway.c (defines c_fn cli_tools_managed_tool_gateway__parse_timestamp; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/managed_tool_gateway.c (defines c_fn cli_tools_managed_tool_gateway__parse_timestamp; the harness never linked it) 2026-12-13"
   ],
   "relabeled_at": "2026-12-13"
 }

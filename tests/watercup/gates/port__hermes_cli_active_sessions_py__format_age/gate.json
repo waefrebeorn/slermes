@@ -24,9 +24,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src/chat_view.c",
-    "src/hermes_cli/active_sessions_ports.c"
+    "src/slermes_cli/active_sessions_ports.c"
   ],
   "cflags": [
     "-I",

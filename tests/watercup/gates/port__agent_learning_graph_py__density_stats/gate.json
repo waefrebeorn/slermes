@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/learning_graph_helpers.c",
+    "src/slermes_cli/learning_graph_helpers.c",
     "src\\hermes_cli\\learning_graph_helpers.c"
   ],
   "cflags": [

@@ -13,7 +13,7 @@
     "{\"env_api_key\": \"\", \"config\": {\"model\": {}}, \"asks\": [\"https://res.openai.azure.com/openai/v1\", \"2\", \"key-xyz\", \"\"], \"detect\": {\"api_mode\": \"chat_completions\", \"models\": [\"gpt-5.4\"], \"reason\": \"\"}, \"ctx_len\": 200000, \"current_model\": \"gpt-5.4\", \"load_cfg\": {\"model\": {\"provider\": \"azure-foundry\"}}, \"env_openai_base\": null, \"env_openai_key\": null, \"entra\": {\"adapter_missing\": true, \"installed\": true, \"info_ok\": true, \"env_sources\": [], \"error\": null, \"hint\": null, \"token_ok\": true, \"scope_default\": \"https://ai.azure.com/.default\"}, \"ask_endpoint\": \"https://res.openai.azure.com/openai/v1\", \"ask_auth\": \"2\", \"ask_api_key\": \"key-xyz\", \"ask_pick\": \"\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/model_setup_flows_azure.c",
+    "src/slermes_cli/model_setup_flows_azure.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -35,7 +35,7 @@
   "relabel_note": "re-measured: all cups MATCH LIVE Python (seam-stubbed twin) | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"env_api_key\": \"old-key  C=e06f3f5f9984  PY=ee1af32fe232  <<< CUP MISMATCH (FAP) ; [3] {\"env_api_key\": \"\", \"con  C=d7622a3ef265  PY=2de1006e464d  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/model_setup_flows_azure.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/model_setup_flows_azure.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

@@ -18,7 +18,7 @@
     "{\"fx_hex\": \"7b226576656e7473223a205b5b22676176655f7570222c20226e6f742d6a736f6e225d5d2c20227461736b5f6964223a20227431227d\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/kanban_db.c",
+    "src/slermes_cli/kanban_db.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -37,7 +37,7 @@
   "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/kanban_db.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/kanban_db.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 9 cups MATCH LIVE Python"
 }

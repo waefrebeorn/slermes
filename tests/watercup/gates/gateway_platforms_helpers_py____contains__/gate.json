@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/platforms_helpers.c"
+    "src/slermes_cli/platforms_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__gateway_platforms_helpers_py____contains__"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/platforms_helpers.c (defines c_fn helpers___contains__; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/platforms_helpers.c (defines c_fn helpers___contains__; the harness never linked it) 2026-12-13"
   ]
 }

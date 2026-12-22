@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/kanban_util.c"
+    "src/slermes_cli/kanban_util.c"
   ],
   "cflags": [
     "-I",
@@ -32,7 +32,7 @@
   "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
-    "extra_src += src/hermes_cli/kanban_util.c (defines c_fn kdb_has_spawnable_review; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/kanban_util.c (defines c_fn kdb_has_spawnable_review; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_kanban_db_py__has_spawnable_review:"
 }

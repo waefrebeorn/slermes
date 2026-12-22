@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/webhook.c"
+    "src/slermes_cli/webhook.c"
   ],
   "cflags": [
     "-I",
@@ -36,6 +36,6 @@
     "port__hermes_cli_webhook_py___setup_hint"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/webhook.c (defines c_fn hermes_cli_webhook_u_setup_hint; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/webhook.c (defines c_fn hermes_cli_webhook_u_setup_hint; the harness never linked it) 2026-12-13"
   ]
 }

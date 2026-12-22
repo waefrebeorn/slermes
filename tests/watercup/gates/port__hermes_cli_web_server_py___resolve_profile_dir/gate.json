@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/web_server_chat_argv.c"
+    "src/slermes_cli/web_server_chat_argv.c"
   ],
   "cflags": [
     "-I",
@@ -32,7 +32,7 @@
   "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
-    "extra_src += src/hermes_cli/web_server_chat_argv.c (defines c_fn ws_chat_resolve_profile_dir; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/web_server_chat_argv.c (defines c_fn ws_chat_resolve_profile_dir; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_web_server_py___resolve_profile_dir:"
 }

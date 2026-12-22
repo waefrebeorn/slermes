@@ -18,7 +18,7 @@
     "bmFtZTogeWVzCmNvdW50OiAwMDcKZmxhZzogb24K"
   ],
   "extra_src": [
-    "src/hermes_cli/skin_engine.c",
+    "src/slermes_cli/skin_engine.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -40,7 +40,7 @@
   "note": "Fixture is the skin FILE's content; both sides write it to a temp file because the reference takes a path (utf-8-sig). Cup is canonical JSON or \"null\". The five None paths -- no \"name\", a list, a scalar, an empty file, unparseable YAML -- all answer null on both sides, which is what makes the gate discriminate.\n\nTwo defects it found are FIXED in lib/libyaml/yaml.c, not worked around in the harness:\n  1. an opening flow bracket with no closing bracket and no continuation line is now a ScannerError, so \"name: [bad\" answers null instead of becoming the string \"[bad\";\n  2. resolved scalars reach the JSON text as their resolved literal ({\"name\":true,\"count\":7,\"flag\":true}).\nThe second looked like an emitter bug and was actually the harness's own emit(): it filled a temporary buffer for numbers and booleans and never copied it out, so every resolved scalar rendered as nothing.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/skin_engine.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/skin_engine.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 9 cups MATCH LIVE Python"
 }

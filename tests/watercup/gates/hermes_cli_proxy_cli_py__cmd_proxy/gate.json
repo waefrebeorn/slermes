@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/proxy/cli.c"
+    "src/slermes_cli/proxy/cli.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_proxy_cli_py__cmd_proxy"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/proxy/cli.c (defines c_fn hermes_cli_proxy_cli_cmd_proxy; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/proxy/cli.c (defines c_fn hermes_cli_proxy_cli_cmd_proxy; the harness never linked it) 2026-12-13"
   ]
 }

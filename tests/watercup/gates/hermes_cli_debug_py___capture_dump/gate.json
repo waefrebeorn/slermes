@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/debug.c"
+    "src/slermes_cli/debug.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_debug_py___capture_dump"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/debug.c (defines c_fn hermes_cli_debug_u_capture_dump; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/debug.c (defines c_fn hermes_cli_debug_u_capture_dump; the harness never linked it) 2026-12-13"
   ]
 }

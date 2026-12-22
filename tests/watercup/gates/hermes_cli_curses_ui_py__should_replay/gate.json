@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/curses_ui.c"
+    "src/slermes_cli/curses_ui.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__hermes_cli_curses_ui_py__should_replay"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/curses_ui.c (defines c_fn curses_ui_should_replay; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/curses_ui.c (defines c_fn curses_ui_should_replay; the harness never linked it) 2026-12-13"
   ]
 }

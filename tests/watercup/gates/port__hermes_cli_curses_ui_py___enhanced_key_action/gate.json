@@ -17,9 +17,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\curses_ui.c",
-    "src/hermes_cli/curses_ui.c"
+    "src/slermes_cli/curses_ui.c"
   ],
   "cflags": [
     "-I",
@@ -41,7 +41,7 @@
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [
-    "extra_src += src/hermes_cli/curses_ui.c (defines c_fn curses_ui_enhanced_key_action; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/curses_ui.c (defines c_fn curses_ui_enhanced_key_action; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "NON-DISCRIMINATING: every input produced one cup (C=44f340c7a824e043 Py=44f340c7a824e043) -- the fixtures do not vary the answer, so this gate cannot prove parity"
 }

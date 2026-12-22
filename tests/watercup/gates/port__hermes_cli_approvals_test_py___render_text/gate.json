@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/approvals_suggest.c"
+    "src/slermes_cli/approvals_suggest.c"
   ],
   "cflags": [
     "-I",

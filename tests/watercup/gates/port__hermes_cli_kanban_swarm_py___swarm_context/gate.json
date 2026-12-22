@@ -11,12 +11,12 @@
     "{\"root_id\": \"t_2\", \"goal\": \"  padded goal  \"}"
   ],
   "extra_src": [
-    "src/hermes_cli/kanban_lifecycle.c",
+    "src/slermes_cli/kanban_lifecycle.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/kanban_swarm.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/kanban_swarm.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +33,7 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ksw31_swarm_context_json. wc_fast MATCH, 2 fixtures.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/kanban_lifecycle.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/kanban_lifecycle.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 2 cups MATCH LIVE Python"
 }

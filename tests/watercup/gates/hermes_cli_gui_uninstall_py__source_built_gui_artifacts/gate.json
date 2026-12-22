@@ -10,11 +10,11 @@
     "C:/Users/eman5/slermes/.testbin",
     "C:/Windows",
     "C:/no/such/path",
-    "C:/Users/eman5/slermes/src/hermes_cli/web_server_schema_path.c"
+    "C:/Users/eman5/slermes/src/slermes_cli/web_server_schema_path.c"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/gui_uninstall.c"
+    "src/slermes_cli/gui_uninstall.c"
   ],
   "cflags": [
     "-I",
@@ -28,12 +28,12 @@
   ],
   "previous_classification": "STUB_GATE",
   "classification": "GREEN",
-  "relabel_note": "PORTED 2026-12-15: was STUB_GATE. The harness declared the char*-returning port as int and cupped a pointer; it now cups the returned string, the twin renders the live Path list in the same C repr (backslashes, single quotes, escaping), and fixtures are real absolute paths. 4/4 cups match live Python. | 2026-12-16: FIXED \u2014 C used 'slermes-agent' but upstream Python reads 'hermes-agent' dir; corrected in src/hermes_cli/gui_uninstall.c. Re-measured: all 4 cups MATCH LIVE Python.",
+  "relabel_note": "PORTED 2026-12-15: was STUB_GATE. The harness declared the char*-returning port as int and cupped a pointer; it now cups the returned string, the twin renders the live Path list in the same C repr (backslashes, single quotes, escaping), and fixtures are real absolute paths. 4/4 cups match live Python. | 2026-12-16: FIXED \u2014 C used 'slermes-agent' but upstream Python reads 'hermes-agent' dir; corrected in src/slermes_cli/gui_uninstall.c. Re-measured: all 4 cups MATCH LIVE Python.",
   "last_verdict": "all 4 cups match live Python (2026-12-15)",
   "supersedes": [
     "port__hermes_cli_gui_uninstall_py__source_built_gui_artifacts"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/gui_uninstall.c (defines c_fn hermes_cli_gui_uninstall_source_built_gui_artifacts; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/gui_uninstall.c (defines c_fn hermes_cli_gui_uninstall_source_built_gui_artifacts; the harness never linked it) 2026-12-13"
   ]
 }

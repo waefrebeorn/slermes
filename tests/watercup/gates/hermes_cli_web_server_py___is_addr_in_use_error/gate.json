@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/web_server_simple.c"
+    "src/slermes_cli/web_server_simple.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__hermes_cli_web_server_py___is_addr_in_use_error"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/web_server_simple.c (defines c_fn ws_is_addr_in_use_error; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/web_server_simple.c (defines c_fn ws_is_addr_in_use_error; the harness never linked it) 2026-12-13"
   ]
 }

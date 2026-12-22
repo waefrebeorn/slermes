@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/web_models.c"
+    "src/slermes_cli/web_models.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__hermes_cli_web_models_py___validate_reference_timeout"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/web_models.c (defines c_fn hermes_cli_web_models_u_validate_reference_timeout; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/web_models.c (defines c_fn hermes_cli_web_models_u_validate_reference_timeout; the harness never linked it) 2026-12-13"
   ]
 }

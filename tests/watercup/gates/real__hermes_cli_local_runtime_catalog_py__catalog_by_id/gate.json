@@ -40,7 +40,7 @@
     "  Mixed Case Name  "
   ],
   "extra_src": [
-    "src/hermes_cli/local_runtime/catalog.c",
+    "src/slermes_cli/local_runtime/catalog.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -58,7 +58,7 @@
   "previous_classification": "UNMEASURED",
   "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in hermes_cli/local_runtime/catalog.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port catalog_by_id @ src/hermes_cli/local_runtime/catalog.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port catalog_by_id @ src/slermes_cli/local_runtime/catalog.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
   ],
   "fixtures_previous": [

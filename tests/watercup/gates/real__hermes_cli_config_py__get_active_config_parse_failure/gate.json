@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/config_gaps.c"
+    "src/slermes_cli/config_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -31,6 +31,6 @@
   "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NON-DISCRIMINATING (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
   "previous_classification": "UNMEASURED",
   "notes": [
-    "extra_src += src/hermes_cli/config_gaps.c (defines c_fn get_active_config_parse_failure; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/config_gaps.c (defines c_fn get_active_config_parse_failure; the harness never linked it) 2026-12-13"
   ]
 }

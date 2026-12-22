@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/web_server.c"
+    "src/slermes_cli/web_server.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__hermes_cli_web_server_py___windows_build_number"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/web_server.c (defines c_fn web_windows_build_number; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/web_server.c (defines c_fn web_windows_build_number; the harness never linked it) 2026-12-13"
   ]
 }

@@ -13,11 +13,11 @@
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_rb79viho.txt"
   ],
   "extra_src": [
-    "src/hermes_cli/linux_desktop_entry.c",
+    "src/slermes_cli/linux_desktop_entry.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\linux_desktop_entry.c"
   ],
   "cflags": [
@@ -38,7 +38,7 @@
   "relabel_note": "Harness/twin now agree on a stated separator policy: the twin compares Path results with as_posix(), because str(Path) uses the HOST separator and live Python on Windows answered '\\home\\wubu\\...\\icon.png' while the C (a POSIX join, in a Linux-only module producing a .desktop path) answered '/home/wubu/.../icon.png'.\n\nThe C also dropped a redundant separator the way pathlib does: '/x/' + apps is '/x/apps' and '/' + apps is '/apps', where the old '%s/apps/...' produced '//apps' for the root and doubled the slash for a trailing one. Fixtures now include both of those shapes, which the original five did not exercise at all.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/linux_desktop_entry.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/linux_desktop_entry.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

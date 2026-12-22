@@ -23,7 +23,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/web_server_console.c"
+    "src/slermes_cli/web_server_console.c"
   ],
   "cflags": [
     "-I",
@@ -40,7 +40,7 @@
   "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
-    "extra_src += src/hermes_cli/web_server_console.c (defines c_fn ws_console_handle_frame; the harness never linked it) 2026-12-13",
+    "extra_src += src/slermes_cli/web_server_console.c (defines c_fn ws_console_handle_frame; the harness never linked it) 2026-12-13",
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ],
   "last_verdict": "| GATE DEFECT: the LIVE function raised on all 13 input(s) -- AttributeError: 'str' object has no attribute 'client' -- so the fixture does not fit the signature"

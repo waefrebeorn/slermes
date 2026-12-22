@@ -20,9 +20,9 @@
     "src/cron/cron_jobs_fields.c",
     "src/cron/jobs_helpers.c",
     "src/cron/port_cron_jobs.c",
-    "src/hermes_cli/config_pure.c",
-    "src/hermes_cli/config_py_pure.c",
-    "src/hermes_cli/config.c",
+    "src/slermes_cli/config_pure.c",
+    "src/slermes_cli/config_py_pure.c",
+    "src/slermes_cli/config.c",
     "src/agent/secret_scope.c",
     "lib/libcron/cron.c"
   ],

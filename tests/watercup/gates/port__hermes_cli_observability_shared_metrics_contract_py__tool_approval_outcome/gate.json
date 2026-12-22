@@ -17,9 +17,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\observability\\smc_event_extractors.c",
-    "src/hermes_cli/observability/smc_event_extractors.c"
+    "src/slermes_cli/observability/smc_event_extractors.c"
   ],
   "cflags": [
     "-I",
@@ -39,7 +39,7 @@
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "measured": "FIXTURE UNFIT",
   "notes": [
-    "extra_src += src/hermes_cli/observability/smc_event_extractors.c (defines c_fn smc_tool_approval_outcome; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/observability/smc_event_extractors.c (defines c_fn smc_tool_approval_outcome; the harness never linked it) 2026-12-13"
   ],
   "last_verdict": "| GATE DEFECT: the LIVE function raised on all 5 input(s) -- AttributeError: 'str' object has no attribute 'get' -- so the fixture does not fit the signature and"
 }

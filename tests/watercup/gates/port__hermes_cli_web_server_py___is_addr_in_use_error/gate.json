@@ -17,9 +17,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/web_server_simple.c",
-    "src/hermes_cli/dashboard_auth/dashboard_auth_prefix.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/web_server_simple.c",
+    "src/slermes_cli/dashboard_auth/dashboard_auth_prefix.c"
   ],
   "cflags": [
     "-I",

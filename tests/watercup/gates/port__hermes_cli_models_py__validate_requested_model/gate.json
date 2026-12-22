@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/models_validate.c"
+    "src/slermes_cli/models_validate.c"
   ],
   "cflags": [
     "-I",
@@ -32,7 +32,7 @@
   "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
-    "extra_src += src/hermes_cli/models_validate.c (defines c_fn models_validate_requested_model; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/models_validate.c (defines c_fn models_validate_requested_model; the harness never linked it) 2026-12-13"
   ],
   "relabeled_at": "2026-12-13"
 }

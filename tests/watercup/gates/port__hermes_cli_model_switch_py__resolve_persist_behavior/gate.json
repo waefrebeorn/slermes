@@ -20,23 +20,23 @@
     "{\"config\": {\"model\": {\"default\": \"gpt-x\"}}, \"explicit_provider\": \"openai\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/model_switch.c",
+    "src/slermes_cli/model_switch.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/util_helpers.c",
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/util_helpers.c",
     "src/persistence/sqlite/_state/hermes_state_msgs.c",
-    "src/hermes_cli/kanban_schema.c",
-    "src/hermes_cli/kanban_tasks.c",
-    "src/hermes_cli/kanban_model.c",
+    "src/slermes_cli/kanban_schema.c",
+    "src/slermes_cli/kanban_tasks.c",
+    "src/slermes_cli/kanban_model.c",
     "src/pet/pet_render.c",
     "src/pet/pet_commands.c",
-    "src/hermes_cli/projects_db.c",
+    "src/slermes_cli/projects_db.c",
     "src/agent/skill_bundles.c",
-    "src/hermes_cli/observability/smc_event_extractors.c",
+    "src/slermes_cli/observability/smc_event_extractors.c",
     "src/tools/util_helpers.c",
-    "src/hermes_cli/dashboard_auth/hermes_cli_ws_tickets.c"
+    "src/slermes_cli/dashboard_auth/hermes_cli_ws_tickets.c"
   ],
   "cflags": [
     "-I",
@@ -53,7 +53,7 @@
   "relabel_note": "PORTED (measured 2026-12-08): new msw33_resolve_persist_behavior_json; stale inputs_alt.json removed. wc_fast MATCH, 11 fixtures.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/model_switch.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/model_switch.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 11 cups MATCH LIVE Python"
 }

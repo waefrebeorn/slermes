@@ -13,7 +13,7 @@
     "{\"fx_hex\": \"7b2270656e64696e67223a207b22627331223a207b22636f64655f6368616c6c656e6765223a202263632d78222c202272656469726563745f757269223a2022687474703a2f2f3132372e302e302e313a393939392f6362222c2022636c69656e745f7374617465223a202273742d31222c2022636c69656e745f6970223a2022312e322e332e34222c2022657870697265735f6174223a203230307d7d2c202262726f6b65725f7374617465223a2022627331222c20226e6f77223a203230307d\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/dashboard_auth/native_flow.c",
+    "src/slermes_cli/dashboard_auth/native_flow.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -28,13 +28,13 @@
   ],
   "previous_classification": "STUB_GATE",
   "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-10): new nf55_*_json fixture ports in src/hermes_cli/dashboard_auth/native_flow.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (REFUSEDn = PY-raised error cases agreed via ERROR cups). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "relabel_note": "PORTED (measured 2026-12-10): new nf55_*_json fixture ports in src/slermes_cli/dashboard_auth/native_flow.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (REFUSEDn = PY-raised error cases agreed via ERROR cups). | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_native_flow_py__get_pending"
   ],
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/dashboard_auth/native_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/dashboard_auth/native_flow.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

@@ -13,7 +13,7 @@
     "{\"links\": [], \"parent_id\": \"a\", \"child_id\": \"b\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/kanban_db.c",
+    "src/slermes_cli/kanban_db.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -32,7 +32,7 @@
   "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/kanban_db.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/kanban_db.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

@@ -23,7 +23,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/approval_mode.c"
+    "src/slermes_cli/approval_mode.c"
   ],
   "cflags": [
     "-I",
@@ -42,7 +42,7 @@
     "port__hermes_cli_approval_mode_py__run_approval_mode_command"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/approval_mode.c (defines c_fn hermes_cli_approval_mode_run_approval_mode_command; the harness never linked it) 2026-12-13",
+    "extra_src += src/slermes_cli/approval_mode.c (defines c_fn hermes_cli_approval_mode_run_approval_mode_command; the harness never linked it) 2026-12-13",
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ],
   "relabeled_at": "2026-12-13"

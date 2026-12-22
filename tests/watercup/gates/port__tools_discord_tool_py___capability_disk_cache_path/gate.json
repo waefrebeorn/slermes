@@ -13,8 +13,8 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/discord_helpers.c",
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/discord_helpers.c",
     "src/tools/discord_tool.c"
   ],
   "cflags": [

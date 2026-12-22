@@ -17,9 +17,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\shared_metrics_contract.c",
-    "src/hermes_cli/shared_metrics_contract.c"
+    "src/slermes_cli/shared_metrics_contract.c"
   ],
   "cflags": [
     "-I",
@@ -38,6 +38,6 @@
   "previous_classification": "PORTED",
   "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "notes": [
-    "extra_src += src/hermes_cli/shared_metrics_contract.c (defines c_fn smc_task_start_fields; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/shared_metrics_contract.c (defines c_fn smc_task_start_fields; the harness never linked it) 2026-12-13"
   ]
 }

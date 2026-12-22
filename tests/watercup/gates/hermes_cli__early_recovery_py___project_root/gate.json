@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/_early_recovery.c"
+    "src/slermes_cli/_early_recovery.c"
   ],
   "cflags": [
     "-I",
@@ -36,6 +36,6 @@
     "port__hermes_cli__early_recovery_py___project_root"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/_early_recovery.c (defines c_fn hermes_cli__early_recovery_u_project_root; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/_early_recovery.c (defines c_fn hermes_cli__early_recovery_u_project_root; the harness never linked it) 2026-12-13"
   ]
 }

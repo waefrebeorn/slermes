@@ -12,7 +12,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/status_helpers.c"
+    "src/slermes_cli/status_helpers.c"
   ],
   "cflags": [
     "-I",

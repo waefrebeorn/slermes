@@ -14,11 +14,11 @@
     "{\"url\": \"\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/azure_detect.c",
+    "src/slermes_cli/azure_detect.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\azure_detect.c"
   ],
   "cflags": [
@@ -36,7 +36,7 @@
   "relabel_note": "PORTED (measured 2026-12-08): new az_strip_trailing_v1_json. wc_fast MATCH, 5 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/azure_detect.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/azure_detect.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

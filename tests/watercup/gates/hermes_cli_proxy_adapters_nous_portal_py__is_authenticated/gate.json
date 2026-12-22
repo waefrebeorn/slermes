@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/proxy/adapters/proxy_adapters_nous_portal.c"
+    "src/slermes_cli/proxy/adapters/proxy_adapters_nous_portal.c"
   ],
   "cflags": [
     "-I",
@@ -35,6 +35,6 @@
     "port__hermes_cli_proxy_adapters_nous_portal_py__is_authenticated"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/proxy/adapters/proxy_adapters_nous_portal.c (defines c_fn cli_hermes_cli_proxy_adapters_nous_portal_is_authenticated; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/proxy/adapters/proxy_adapters_nous_portal.c (defines c_fn cli_hermes_cli_proxy_adapters_nous_portal_is_authenticated; the harness never linked it) 2026-12-13"
   ]
 }

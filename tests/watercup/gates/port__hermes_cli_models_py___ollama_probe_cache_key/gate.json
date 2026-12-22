@@ -13,15 +13,15 @@
     "{\"root\": \"http://x\", \"headers\": {\"Authorization\": \"Bearer abc\"}}"
   ],
   "extra_src": [
-    "src/hermes_cli/models.c",
+    "src/slermes_cli/models.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/models_gaps.c",
-    "src/hermes_cli/models_helpers.c",
-    "src/hermes_cli/port_models_pure.c",
-    "src/hermes_cli/moa_pure_helpers.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/models_gaps.c",
+    "src/slermes_cli/models_helpers.c",
+    "src/slermes_cli/port_models_pure.c",
+    "src/slermes_cli/moa_pure_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -43,7 +43,7 @@
   "moved_from": "hermes_cli/models.py",
   "notes": [
     "py_module re-pointed 2026-12-13: hermes_cli/models.py -> hermes_cli/models_local.py (upstream split: the module exists, the function moved)",
-    "extra_src += src/hermes_cli/models.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/models.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

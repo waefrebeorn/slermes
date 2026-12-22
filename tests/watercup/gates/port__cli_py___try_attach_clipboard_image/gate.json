@@ -12,7 +12,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/clipboard_helpers.c",
+    "src/slermes_cli/clipboard_helpers.c",
     "src/hermes_posix_compat.c"
   ],
   "cflags": [

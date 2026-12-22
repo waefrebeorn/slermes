@@ -20,11 +20,11 @@
     "{\"value\": \"10M\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/kanban_helpers.c",
+    "src/slermes_cli/kanban_helpers.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\kanban_cmd_gaps.c",
     "src\\hermes_cli\\kanban_specify.c",
     "src\\hermes_cli\\kanban_format.c",
@@ -46,7 +46,7 @@
   "relabel_note": "PORTED (measured 2026-12-08): new kc31_parse_duration_json. wc_fast MATCH, 11 fixtures.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/kanban_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/kanban_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 11 cups MATCH LIVE Python"
 }

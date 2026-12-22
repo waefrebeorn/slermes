@@ -15,7 +15,7 @@
     "{\"base_url\": \"https://x.example.com/v1\", \"pool_prefix\": \"custom:\", \"candidates\": [\"custom:a\"], \"pools\": {\"custom:weird\": \"notalist\", \"vendor:x\": [{\"source\": \"model_config\", \"id\": \"v1\"}]}}"
   ],
   "extra_src": [
-    "src/hermes_cli/model_setup_flows_common.c",
+    "src/slermes_cli/model_setup_flows_common.c",
     "lib/libjson/json.c"
   ],
   "cflags": [

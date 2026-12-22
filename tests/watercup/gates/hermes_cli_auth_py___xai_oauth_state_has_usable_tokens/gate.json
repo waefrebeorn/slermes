@@ -17,7 +17,7 @@
     "{\"state\": {\"tokens\": {\"access_token\": \"\", \"refresh_token\": \"\"}}}"
   ],
   "extra_src": [
-    "src/hermes_cli/auth.c",
+    "src/slermes_cli/auth.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -39,7 +39,7 @@
   ],
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/auth.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/auth.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }

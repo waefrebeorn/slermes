@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/lifecycle.c"
+    "src/slermes_cli/lifecycle.c"
   ],
   "cflags": [
     "-I",
@@ -36,6 +36,6 @@
     "port__hermes_cli_lifecycle_py__finalize_session"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/lifecycle.c (defines c_fn hermes_cli_lifecycle_finalize_session; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/lifecycle.c (defines c_fn hermes_cli_lifecycle_finalize_session; the harness never linked it) 2026-12-13"
   ]
 }

@@ -13,12 +13,12 @@
     "{\"removed\": false, \"present\": true}"
   ],
   "extra_src": [
-    "src/hermes_cli/nous_account_ports.c",
+    "src/slermes_cli/nous_account_ports.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/nous_account_gaps3.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/nous_account_gaps3.c"
   ],
   "cflags": [
     "-I",
@@ -38,7 +38,7 @@
   "relabel_note": "PORTED (measured 2026-12-09): new na34_policy_notice_json. wc_fast MATCH, 4 fixtures.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/nous_account_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/nous_account_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 4 cups MATCH LIVE Python"
 }

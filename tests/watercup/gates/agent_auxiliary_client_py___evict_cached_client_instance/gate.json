@@ -45,8 +45,8 @@
     "src/agent/tool_result_summary.c",
     "src/cli/config_env_file.c",
     "src/cli/paths.c",
-    "src/hermes_cli/config_profile.c",
-    "src/hermes_cli/config_setup.c",
+    "src/slermes_cli/config_profile.c",
+    "src/slermes_cli/config_setup.c",
     "src/plugins/platforms/bluebubbles/redact.c",
     "src/provider/token_exchange.c",
     "src/tools/url_safety.c"

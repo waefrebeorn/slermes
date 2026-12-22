@@ -43,8 +43,8 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/web_server_gaps.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/web_server_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -64,7 +64,7 @@
   "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port gateway_ws_ticket_from_subprotocol @ src/hermes_cli/web_server_gaps.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port gateway_ws_ticket_from_subprotocol @ src/slermes_cli/web_server_gaps.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"

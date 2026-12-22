@@ -21,7 +21,7 @@
     "1h x"
   ],
   "extra_src": [
-    "src/hermes_cli/logs.c",
+    "src/slermes_cli/logs.c",
     "lib/libregex/hermes_regex.c"
   ],
   "cflags": [

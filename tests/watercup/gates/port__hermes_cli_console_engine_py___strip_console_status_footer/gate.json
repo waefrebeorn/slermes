@@ -14,11 +14,11 @@
     "{\"text\": \"body\\nRun 'hermes doctor'.\\nRun 'hermes setup'.\\n\\n\\n\"}"
   ],
   "extra_src": [
-    "src/hermes_cli/console_engine_pure.c",
+    "src/slermes_cli/console_engine_pure.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\console_engine_ports.c",
     "src\\hermes_cli\\logs.c",
     "src\\hermes_cli\\config.c",
@@ -54,7 +54,7 @@
   "relabel_note": "PORTED (measured 2026-12-08): new ce25_strip_footer_json (ANSI subset strip). wc_fast MATCH, 5 fixtures.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/console_engine_pure.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/console_engine_pure.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 5 cups MATCH LIVE Python"
 }

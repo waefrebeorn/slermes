@@ -17,9 +17,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\managed_tool_gateway.c",
-    "src/hermes_cli/managed_tool_gateway.c"
+    "src/slermes_cli/managed_tool_gateway.c"
   ],
   "cflags": [
     "-I",
@@ -38,6 +38,6 @@
     "tools_managed_tool_gateway_py__is_managed_tool_gateway_ready"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/managed_tool_gateway.c (defines c_fn cli_tools_managed_tool_gateway_is_managed_tool_gateway_ready; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/managed_tool_gateway.c (defines c_fn cli_tools_managed_tool_gateway_is_managed_tool_gateway_ready; the harness never linked it) 2026-12-13"
   ]
 }

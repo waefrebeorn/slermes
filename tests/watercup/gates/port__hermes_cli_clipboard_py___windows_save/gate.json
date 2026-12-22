@@ -16,11 +16,11 @@
     "noecho"
   ],
   "extra_src": [
-    "src/hermes_cli/clipboard_helpers.c",
+    "src/slermes_cli/clipboard_helpers.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\clipboard_helpers.c",
     "src/hermes_posix_compat.c"
   ],
@@ -42,7 +42,7 @@
   "note": "PORTED via PATH shims (was NON_DISCRIMINATING). Fake powershell.exe+pwsh.exe (fake_powershell.c, self-built into tests/watercup/build/ by the harness); cup = return + dest bytes + shim argv log, and the log carries the full -Command script, so script byte-parity is tested. strat1/2/3 pin the three LIVE extract strategies in order; badb64 pins strict-decode unlink-and-continue; pwsh pins exe-probe fallback; noecho pins no-PowerShell False. C defects fixed: invented Get-Clipboard .Save() script with interpolated path, unconditional strdup(path) return, no exe probe/cache, no strategy chain, no strict base64. clipboard_reset_ps_exe_cache() is the gate hook mirroring twins resetting LIVE's _ps_exe module cache.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/clipboard_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/clipboard_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 7 cups MATCH LIVE Python"
 }

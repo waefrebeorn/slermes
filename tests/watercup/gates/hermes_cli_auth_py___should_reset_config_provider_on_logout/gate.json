@@ -15,7 +15,7 @@
     "{\"provider_id\": \"openai\", \"in_registry\": true, \"config_provider\": null}"
   ],
   "extra_src": [
-    "src/hermes_cli/auth_helpers.c",
+    "src/slermes_cli/auth_helpers.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -37,7 +37,7 @@
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
   "notes": [
-    "extra_src += src/hermes_cli/auth_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/auth_helpers.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 6 cups MATCH LIVE Python"
 }

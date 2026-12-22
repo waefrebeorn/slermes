@@ -40,11 +40,11 @@
     "  Mixed Case Name  "
   ],
   "extra_src": [
-    "src/hermes_cli/foreign_sessions_pure.c",
+    "src/slermes_cli/foreign_sessions_pure.c",
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\foreign_sessions_pure.c"
   ],
   "cflags": [
@@ -66,7 +66,7 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "superseded_by": "foreign_sessions_parse_codex_session",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port foreign_sessions_parse_codex_session @ src/hermes_cli/foreign_sessions_pure.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port foreign_sessions_parse_codex_session @ src/slermes_cli/foreign_sessions_pure.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"

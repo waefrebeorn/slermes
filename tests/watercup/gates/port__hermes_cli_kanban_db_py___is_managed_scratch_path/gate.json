@@ -18,7 +18,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/kanban_db_workspace.c"
+    "src/slermes_cli/kanban_db_workspace.c"
   ],
   "cflags": [
     "-I",
@@ -35,7 +35,7 @@
     "hermes_cli_kanban_db_py___is_managed_scratch_path"
   ],
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-10): new kd84_is_managed_scratch_json fixture port in src/hermes_cli/kanban_db_workspace.c (hex-wrapped fixtures; resolve/lexical/home/env as explicit seams), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "relabel_note": "PORTED (measured 2026-12-10): new kd84_is_managed_scratch_json fixture port in src/slermes_cli/kanban_db_workspace.c (hex-wrapped fixtures; resolve/lexical/home/env as explicit seams), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
   "evidence_level": "unclassified_form",
   "moved_from": "hermes_cli/kanban_db.py",

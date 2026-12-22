@@ -17,9 +17,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\migrate_gaps3.c",
-    "src/hermes_cli/migrate_gaps3.c"
+    "src/slermes_cli/migrate_gaps3.c"
   ],
   "cflags": [
     "-I",
@@ -41,6 +41,6 @@
     "xai_retirement_find_retired_xai_refs"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/migrate_gaps3.c (defines c_fn cmd_migrate; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/migrate_gaps3.c (defines c_fn cmd_migrate; the harness never linked it) 2026-12-13"
   ]
 }

@@ -21,7 +21,7 @@
     "|||usage_limit|||"
   ],
   "extra_src": [
-    "src/hermes_cli/auth_commands.c"
+    "src/slermes_cli/auth_commands.c"
   ],
   "cflags": [
     "-I",
@@ -41,7 +41,7 @@
   "relabel_note": "the classification field held a cup/recipe type name, not a verdict; MEASURED this run: all cups MATCH LIVE Python. Nothing about the port changed -- the gate was simply never counted by the board. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/auth_commands.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/auth_commands.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 12 cups MATCH LIVE Python"
 }

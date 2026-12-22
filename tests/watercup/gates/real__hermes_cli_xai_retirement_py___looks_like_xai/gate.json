@@ -40,7 +40,7 @@
     "  Mixed Case Name  "
   ],
   "extra_src": [
-    "src/hermes_cli/xai_retirement.c",
+    "src/slermes_cli/xai_retirement.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -58,7 +58,7 @@
   "previous_classification": "UNMEASURED",
   "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in hermes_cli/xai_retirement.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port hermes_xai_normalize @ src/hermes_cli/xai_retirement.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port hermes_xai_normalize @ src/slermes_cli/xai_retirement.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
   ],
   "fixtures_previous": [

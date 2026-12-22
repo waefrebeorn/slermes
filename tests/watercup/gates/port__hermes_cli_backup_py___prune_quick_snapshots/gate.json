@@ -17,9 +17,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
+    "src/slermes_cli/fs_replace.c",
     "src\\hermes_cli\\backup.c",
-    "src/hermes_cli/backup.c"
+    "src/slermes_cli/backup.c"
   ],
   "cflags": [
     "-I",
@@ -37,6 +37,6 @@
   "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: NON-DISCRIMINATING: every input produced one cup (C=6e9ec2f97b15f748 Py=0dbcc5ec265380e8) -- the fix",
   "relabeled_at": "2026-12-13",
   "notes": [
-    "extra_src += src/hermes_cli/backup.c (defines c_fn backup_prune_quick_snapshots; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/backup.c (defines c_fn backup_prune_quick_snapshots; the harness never linked it) 2026-12-13"
   ]
 }

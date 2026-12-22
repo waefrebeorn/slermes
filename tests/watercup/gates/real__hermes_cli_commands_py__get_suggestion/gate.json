@@ -40,7 +40,7 @@
     "  Mixed Case Name  "
   ],
   "extra_src": [
-    "src/hermes_cli/commands_wrappers.c",
+    "src/slermes_cli/commands_wrappers.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -61,7 +61,7 @@
   ],
   "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port cmd_get_suggestion @ src/hermes_cli/commands_wrappers.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port cmd_get_suggestion @ src/slermes_cli/commands_wrappers.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"
   ],
   "fixtures_previous": [

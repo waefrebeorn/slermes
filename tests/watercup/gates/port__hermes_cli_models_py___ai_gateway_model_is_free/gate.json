@@ -43,9 +43,9 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/models_helpers.c",
-    "src/hermes_cli/model_normalize.c"
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/models_helpers.c",
+    "src/slermes_cli/model_normalize.c"
   ],
   "cflags": [
     "-I",
@@ -66,7 +66,7 @@
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "superseded_by": "hermes_cli_models_py___ai_gateway_model_is_free",
   "notes": [
-    "harness+twin rewired 2026-12-13: was a gap sentinel; port ai_gateway_model_is_free @ src/hermes_cli/models_helpers.c (PoP annotation)",
+    "harness+twin rewired 2026-12-13: was a gap sentinel; port ai_gateway_model_is_free @ src/slermes_cli/models_helpers.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"

@@ -12,7 +12,7 @@
     "{\"provider_info\": {\"name\": \"Svc\", \"base_url\": \"https://svc.example.com/v1\", \"api_key\": \"sk-live\", \"model\": \"saved-model\", \"provider_key\": \"\", \"models\": {\"saved-model\": {}}}, \"probe_key\": \"sk-live\", \"ollama_headers\": {}, \"use_native\": false, \"fetch_models\": [], \"radiolist_idx\": null, \"input_str\": \"1\", \"load_cfg\": {\"model\": {\"provider\": \"custom\", \"base_url\": \"https://svc.example.com/v1\", \"api_key\": \"sk-live\"}}}"
   ],
   "extra_src": [
-    "src/hermes_cli/model_setup_flows_custom.c",
+    "src/slermes_cli/model_setup_flows_custom.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -34,7 +34,7 @@
   "relabel_note": "re-measured: all cups MATCH LIVE Python (seam-stubbed twin) | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"provider_info\": {\"name  C=77ceb5ac0be6  PY=f7e2b3e5ee4f  <<< CUP MISMATCH (FAP) ; [1] {\"provider_info\": {\"name  C=1d8d2ea36bbe  PY=d798dce79c5b  <<< CUP MISMATCH (FAP)",
   "evidence_level": "unclassified_form",
   "notes": [
-    "extra_src += src/hermes_cli/model_setup_flows_custom.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
+    "extra_src += src/slermes_cli/model_setup_flows_custom.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 3 cups MATCH LIVE Python"
 }

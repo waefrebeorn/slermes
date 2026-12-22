@@ -15,7 +15,7 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/fallback_cmd.c"
+    "src/slermes_cli/fallback_cmd.c"
   ],
   "cflags": [
     "-I",
@@ -34,6 +34,6 @@
     "port__hermes_cli_fallback_cmd_py___restore_auth_active_provider"
   ],
   "notes": [
-    "extra_src += src/hermes_cli/fallback_cmd.c (defines c_fn hermes_cli_fallback_cmd_u_restore_auth_active_provider; the harness never linked it) 2026-12-13"
+    "extra_src += src/slermes_cli/fallback_cmd.c (defines c_fn hermes_cli_fallback_cmd_u_restore_auth_active_provider; the harness never linked it) 2026-12-13"
   ]
 }

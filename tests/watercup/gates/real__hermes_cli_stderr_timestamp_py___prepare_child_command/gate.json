@@ -8,7 +8,7 @@
   "py_fn": "_prepare_child_command",
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/stderr_timestamp_pure.c"
+    "src/slermes_cli/stderr_timestamp_pure.c"
   ],
   "cflags": [
     "-I",

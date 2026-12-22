@@ -15,12 +15,12 @@
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/banner_pure.c",
-    "src/hermes_cli/config_ports.c",
-    "src/hermes_cli/config_py_io.c",
-    "src/hermes_cli/dashboard_procs.c",
-    "src/hermes_cli/web_server_paths.c",
+    "src/slermes_cli/fs_replace.c",
+    "src/slermes_cli/banner_pure.c",
+    "src/slermes_cli/config_ports.c",
+    "src/slermes_cli/config_py_io.c",
+    "src/slermes_cli/dashboard_procs.c",
+    "src/slermes_cli/web_server_paths.c",
     "src/tools/skills_tool.c"
   ],
   "cflags": [
