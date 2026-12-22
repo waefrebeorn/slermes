@@ -80,10 +80,22 @@ def shallow_gates() -> set[str]:
 def measure() -> dict:
     # Regenerate the provenance when the audit script is newer than the cached
     # rows, so the ratchet never reads a stale classification (it once hid the
-    # MISSING fix behind a cached JSON).
+    # MISSING fix behind a cached JSON). Also validate the cache and fail closed
+    # if it is malformed/partial (a cache is authoritative only when it parses
+    # and has the expected shape).
     if not PROV.exists() or AUDIT.stat().st_mtime > PROV.stat().st_mtime:
         run_audit()
-    rows = json.loads(PROV.read_text())
+    try:
+        rows = json.loads(PROV.read_text())
+    except (OSError, ValueError):
+        rows = None
+    if not isinstance(rows, list) or not rows or not all(
+            isinstance(r, dict) and "gate" in r and "class" in r for r in rows):
+        run_audit()
+        rows = json.loads(PROV.read_text())
+        if not isinstance(rows, list) or not rows or not all(
+                isinstance(r, dict) and "gate" in r and "class" in r for r in rows):
+            raise SystemExit("check_gate_evidence: provenance invalid after recompute; failing closed")
     stubs = stub_symbols()
     shallow = shallow_gates()
     counts: dict[str, int] = {}
