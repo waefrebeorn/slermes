@@ -5,7 +5,7 @@
 #include <ctype.h>
 #include "watercup.h"
 #include "libjson/json.h"
-#include "hermes_account_usage.h"
+#include "slermes_account_usage.h"
 
 /* The generated harness re-declared a three-field stand-in for account_usage_snapshot_t
  * ("minimal struct matching ..."). The real struct starts with provider/source/fetched_at, so

@@ -4,7 +4,7 @@
 #include <string.h>
 #include "watercup.h"
 #include "slermes_json.h"
-#include "hermes_file_safety.h"
+#include "slermes_file_safety.h"
 
 extern sandbox_mirror_info_t *classify_container_mirror_target(const char *path, const char *mirror_prefix);
 extern void sandbox_mirror_info_free(sandbox_mirror_info_t *info);

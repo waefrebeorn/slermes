@@ -22,7 +22,7 @@
 /* billing_usage.c references this single external; provide a local
  * definition so the gate links without dragging in the HTTP stack.
  * It is NOT used by the traced path (renews_display is not hashed). */
-#include "hermes_account_usage.h"
+#include "slermes_account_usage.h"
 void account_usage_fmt_usd(double d, char *buf, size_t sz) { snprintf(buf, sz, "%.2f", d); }
 
 usage_model_t *usage_model_from_account(const void *account_info_json);

@@ -497,9 +497,9 @@ def _resolve_cflags(g):
     std_inc = _STD_INC_CACHE
     # The project's three-flag compat surface (same rule as the main build):
     # without it every POSIX shim is invisible on Windows and harnesses fail
-    # on localtime_r/mkdir/etc. hermes_win32.h is _WIN32-guarded internally, so
+    # on localtime_r/mkdir/etc. slermes_win32.h is _WIN32-guarded internally, so
     # these flags are safe on Linux/macOS too.
-    compat = ["-include", "hermes_win32.h", "-D_GNU_SOURCE",
+    compat = ["-include", "slermes_win32.h", "-D_GNU_SOURCE",
               "-I", os.path.join(REPO, "include", "compat")]
     # The version defines the real build passes (build/config.mk). A port unit added through
     # extra_src that mentions SLERMES_VERSION failed to compile without them, and the gate read as
@@ -523,9 +523,9 @@ _PCH_DONE = False
 
 
 def _ensure_win32_pch():
-    """Build include/hermes_win32.h.gch once per process when stale/missing.
+    """Build include/slermes_win32.h.gch once per process when stale/missing.
 
-    Every harness TU force-includes hermes_win32.h; parsing that chain costs
+    Every harness TU force-includes slermes_win32.h; parsing that chain costs
     ~0.53s of the ~0.93s full-flag harness compile (measured 2026-12-08:
     PCH brings it to ~0.20s). GCC validates the PCH against the .h mtime and
     command-line defines; we additionally rebuild when any include/compat
@@ -535,7 +535,7 @@ def _ensure_win32_pch():
     if _PCH_DONE:
         return
     _PCH_DONE = True
-    hdr = os.path.join(REPO, "include", "hermes_win32.h")
+    hdr = os.path.join(REPO, "include", "slermes_win32.h")
     pch = hdr + ".gch"
     try:
         compat = os.path.join(REPO, "include", "compat")
@@ -711,7 +711,7 @@ def build_harness(gate_dir, g, force=False):
         if r.returncode != 0:
             # Print the WHOLE command. Showing only the first six words hid the source
             # file and "-c/-o", so a failed compile read as "gcc -I <dir> -include
-            # hermes_win32.h -D_GNU_SOURCE" with nothing to act on.
+            # slermes_win32.h -D_GNU_SOURCE" with nothing to act on.
             _msg = (r.stderr or "") + (r.stdout or "")
             compile_fail = ("BUILD FAIL (compile %s) for %s [cmd: %s]:\n%s%s" % (
                 os.path.basename(s), g["name"], " ".join(ccmd),

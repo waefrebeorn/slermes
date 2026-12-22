@@ -19,8 +19,8 @@
 #pragma GCC diagnostic ignored "-Wtype-limits"
 #pragma GCC diagnostic ignored "-Wbuiltin-declaration-mismatch"
 #endif
-#ifndef SLERMES_SLERMES_WIN32_H
-#define SLERMES_SLERMES_WIN32_H
+#ifndef SLERMES_WIN32_H
+#define SLERMES_WIN32_H
 
 #ifdef _WIN32
 
@@ -827,4 +827,4 @@ static inline char *strndup(const char *s, size_t n) {
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-#endif /* SLERMES_SLERMES_WIN32_H */
+#endif /* SLERMES_WIN32_H */
