@@ -12,6 +12,7 @@ argument list and a timeout; the audit records exit code and the last lines of o
 import argparse
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 import time
@@ -33,6 +34,25 @@ def resolve_python():
 
 PY = resolve_python() or sys.executable
 
+
+def _has_yaml(p):
+    try:
+        return subprocess.run([p, '-c', 'import yaml'],
+                              capture_output=True).returncode == 0
+    except Exception:
+        return False
+
+
+# Watercup runners need PyYAML; the default interpreter may not have it. Prefer a
+# deps-capable python (the quarry venv sibling, then any python3 on PATH) so the
+# watercup entries don't fail a dependency check that isn't a workflow defect.
+if not _has_yaml(PY):
+    for _cand in (os.path.join(os.path.dirname(REPO), 'hermes-agent', '.venv', 'Scripts', 'python.exe'),
+                  shutil.which('python3'), shutil.which('python')):
+        if _cand and os.path.exists(_cand) and _has_yaml(_cand):
+            PY = _cand
+            break
+
 # name -> (argv or shell string, timeout seconds, slow?)
 WORKFLOWS = {
     'make-help': ('make help', 120, False),
@@ -52,7 +72,14 @@ WORKFLOWS = {
 
 
 def run(name, cmd, timeout, with_env=True):
-    args = [BASH, '-lc', ('source build/winlibs-env.sh >/dev/null 2>&1; ' if with_env else '') + cmd]
+    # cd into REPO inside the shell too: a wrong inherited cwd (this shell's
+    # /home/eman5 -> C:\msys64\home\eman5 mapping) must not break the sub-command.
+    repo_n = REPO.replace('\\', '/')
+    py_n = (PY or 'python3').replace('\\', '/')
+    bindir = os.path.dirname(py_n).replace('\\', '/')
+    inner = ('cd "%s" && export SLERMES_PYTHON="%s" && export PATH="%s:$PATH" && '
+            % (repo_n, py_n, bindir))
+    args = [BASH, '-lc', inner + ('source build/winlibs-env.sh >/dev/null 2>&1; ' if with_env else '') + cmd]
     t0 = time.time()
     try:
         r = subprocess.run(args, cwd=REPO, capture_output=True, text=True,
