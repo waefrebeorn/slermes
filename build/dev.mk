@@ -18,7 +18,7 @@ docs:
 static-analysis:
 	$(call require_tool,cppcheck,static-analysis)
 	@echo "=== Static analysis: cppcheck ==="
-	@cppcheck --enable=warning,performance,portability --jobs=8 \
+	@cppcheck --enable=warning,performance,portability -j 8 \
 			--suppress=missingIncludeSystem \
 		--suppress=unmatchedSuppression \
 		--suppress=normalCheckLevelMaxBranches \
