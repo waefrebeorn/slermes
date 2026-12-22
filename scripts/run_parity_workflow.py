@@ -167,7 +167,7 @@ def stage_watercup(full=False):
     # stage budget is configurable: the content-keyed verdict cache makes a
     # warm sweep cheap, while a cold sweep of thousands of gates needs minutes.
     py = watercup_python()
-    budget = int(os.environ.get("SLERMES_WATERCUP_TIMEOUT", "300"))
+    budget = int(os.environ.get("SLERMES_WATERCUP_TIMEOUT", "900"))
     print("watercup interpreter: %s (budget %ss)" % (py, budget), flush=True)
     watercup_error = None
     try:
