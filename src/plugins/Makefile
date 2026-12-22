@@ -4,7 +4,7 @@
 #
 # Usage:
 #   make          — build all plugin .so files
-#   make install  — copy .so + .yaml to ~/.hermes/plugins/
+#   make install  — copy .so + .yaml to ~/.slermes/plugins/
 #   make clean    — remove .so files
 #
 
@@ -34,12 +34,12 @@ plugin_security_guidance.so: plugin_security_guidance.c
 
 install: all
 	@mkdir -p ~/.hermes/plugins
-	cp $(PLUGIN_SO) ~/.hermes/plugins/
-	cp $(YAML_FILES) ~/.hermes/plugins/
-	@echo "Plugins installed to ~/.hermes/plugins/"
+	cp $(PLUGIN_SO) ~/.slermes/plugins/
+	cp $(YAML_FILES) ~/.slermes/plugins/
+	@echo "Plugins installed to ~/.slermes/plugins/"
 	@echo "Add to your config.yaml:"
 	@echo "  plugin:"
-	@echo "    dirs: \\\"~/.hermes/plugins\\\""
+	@echo "    dirs: \\\"~/.slermes/plugins\\\""
 	@echo "    enabled: \\\"honcho-memory,kanban-board,spotify-control,security-guidance\\\""
 
 clean:
