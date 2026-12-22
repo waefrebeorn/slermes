@@ -137,8 +137,9 @@ check-dead-ports:
 # build health third. Never pick the next port from the scanner count alone.
 # Run every workflow this repo claims to have and report which are broken. Fast set by default;
 # `make workflow-audit FULL=1` adds the slow ones (build, test, parity, static-analysis).
+REPO := $(patsubst %/,%,$(dir $(realpath $(firstword $(MAKEFILE_LIST)))))
 workflow-audit:
-	@$(PYTHON) tests/workflow_audit.py $(if $(FULL),--all,)
+	@$(PYTHON) "$(REPO)/tests/workflow_audit.py" --repo "$(REPO)" $(if $(FULL),--all,)
 
 workflow-check:
 	@. build/winlibs-env.sh && $(PYTHON) scripts/workflow_check.py --only parity,dead,health

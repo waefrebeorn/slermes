@@ -16,7 +16,7 @@ import subprocess
 import sys
 import time
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.environ.get('SLERMES_REPO') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASH = r'C:\msys64\usr\bin\bash.exe'
 
 
@@ -31,18 +31,18 @@ def resolve_python():
         return ''
 
 
-PY = resolve_python()
+PY = resolve_python() or sys.executable
 
 # name -> (argv or shell string, timeout seconds, slow?)
 WORKFLOWS = {
     'make-help': ('make help', 120, False),
-    'make-workflow-check': ('make workflow-check', 3600, False),  # runs parity+dead-ports+health
-    'make-watercup-index': ('make watercup-index', 600, False),
+    'make-workflow-check': ('make workflow-check', 120, False),  # runs parity+dead-ports+health (~55s)
+    'make-watercup-index': ('make watercup-index', 120, False),
     'gate-apply-verdicts': ('"%s" tests/watercup/wc_apply_verdicts.py --help' % PY, 60, False),
-    'watercup-one-gate': ('"%s" tests/watercup/wc_run.py real__hermes_state_py__workspace_key' % PY, 600, False),
-    'watercup-list': ('"%s" tests/watercup/wc_run.py --list' % PY, 300, False),
-    'make-check-dead-ports': ('make check-dead-ports', 300, False),
-    'make-gate-evidence': ('make gate-evidence', 300, False),
+    'watercup-one-gate': ('"%s" tests/watercup/wc_run.py real__hermes_state_py__workspace_key' % PY, 120, False),
+    'watercup-list': ('"%s" tests/watercup/wc_run.py --list' % PY, 120, False),
+    'make-check-dead-ports': ('make check-dead-ports', 90, False),
+    'make-gate-evidence': ('make gate-evidence', 90, False),
     'make-parity': ('make parity', 3600, True),  # measured ~40 min: indexes 7k linked C files + the quarry
     'make-test-libs': ('make test-libs', 900, True),
     'make-build': ('make -j8 slermes', 2400, True),
@@ -68,7 +68,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--only', default='')
+    ap.add_argument('--repo', default='')
     a = ap.parse_args()
+    global REPO
+    REPO = a.repo or os.environ.get('SLERMES_REPO') or REPO
     only = set(x.strip() for x in a.only.split(',') if x.strip())
 
     planned = [(n, w) for n, w in WORKFLOWS.items()
