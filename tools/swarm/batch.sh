@@ -9,7 +9,8 @@
 # Invariant: a branch with no insertions is never merged. A build failure is never
 # merged. Merging always uses -X ours so an earlier batch's file wins conflicts.
 set -u
-cd "$(dirname "$0")/.." || exit 1
+_root=$(git rev-parse --show-toplevel 2>/dev/null) || _root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$_root" || exit 1
 MAIN=main
 WTROOT=.swarm
 LOG=$(mktemp)
