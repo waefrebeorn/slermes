@@ -871,25 +871,24 @@ int fo_is_likely_binary_bytes(const unsigned char *sample, size_t len) {
     }
     /* Check for invalid UTF-8 sequences */
     size_t i = 0;
-    int incomplete = 0;
-    while (i < len) {
+        while (i < len) {
         unsigned char c = sample[i];
         if (c < 0x80) {
             i++;
         } else if ((c & 0xE0) == 0xC0) {
             /* 2-byte sequence */
-            if (i + 1 >= len) { incomplete = 1; break; }
+            if (i + 1 >= len) { break; }
             if ((sample[i+1] & 0xC0) != 0x80) return 1;
             i += 2;
         } else if ((c & 0xF0) == 0xE0) {
             /* 3-byte sequence */
-            if (i + 2 >= len) { incomplete = 1; break; }
+            if (i + 2 >= len) { break; }
             if ((sample[i+1] & 0xC0) != 0x80) return 1;
             if ((sample[i+2] & 0xC0) != 0x80) return 1;
             i += 3;
         } else if ((c & 0xF8) == 0xF0) {
             /* 4-byte sequence */
-            if (i + 3 >= len) { incomplete = 1; break; }
+            if (i + 3 >= len) { break; }
             if ((sample[i+1] & 0xC0) != 0x80) return 1;
             if ((sample[i+2] & 0xC0) != 0x80) return 1;
             if ((sample[i+3] & 0xC0) != 0x80) return 1;
