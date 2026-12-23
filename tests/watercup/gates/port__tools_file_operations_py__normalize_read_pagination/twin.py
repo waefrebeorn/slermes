@@ -11,16 +11,16 @@ class _Twin(TwinBase):
         import json as _json
         import sys as _sys
         fx = _json.loads(inp)
-        import tools.results as _results
+        import tools.tool_output_limits as _tol
         import tools.file_operations_common as _foc
-        _orig = getattr(_results, "get_max_lines", None)
+        _orig = getattr(_tol, "get_max_lines", None)
         if _orig is not None:
-            _results.get_max_lines = lambda: fx.get("max_lines") or 0
+            _tol.get_max_lines = lambda: fx.get("max_lines") or 0
         try:
             _o, _l = _foc.normalize_read_pagination(fx.get("offset"), fx.get("limit"))
             return "%s|%s" % (_o, _l)
         finally:
-            if _orig is not None: _results.get_max_lines = _orig
+            if _orig is not None: _tol.get_max_lines = _orig
 
     def norm(self, c, result):
         c.valstr(result)

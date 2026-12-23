@@ -34,14 +34,15 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DIVERGENT",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-09): new foc43_normalize_read_pagination_json. wc_fast MATCH, 5 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [2] {\"offset\": -3, \"limit\":   C=db4ac03a7886  PY=daefba63bed8  <<< CUP MISMATCH (FAP) ; [4] {\"offset\": null, \"limit\"  C=fdf06c3a8c25  PY=daefba63bed8  <<< CUP MISMATCH (FAP)",
+  "classification": "PORTED",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED 2026-12-23: was DIVERGENT 2/5 (f2 limit=99999, f4 limit=null) because the twin stubbed tools.results.get_max_lines, but the reference imports get_max_lines from tools.tool_output_limits (inside the fn) -> stub ineffective; python used the real config ceiling while the C used the fixture's max_lines, so only the ceiling-bound fixtures (f2,f4) diverged. Fixed the twin to stub tools.tool_output_limits.get_max_lines; now 5/5 MATCH. The C port (clamp offset>=1, limit in [1, min(value,max_lines)]) was always correct.",
   "evidence_level": "unclassified_form",
   "moved_from": "tools/file_operations.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/file_operations.py -> tools/file_operations_common.py (upstream split: the module exists, the function moved)",
     "extra_src += src/tools/file_operations_common.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 5 cups MATCH LIVE Python"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python",
+  "previous_relabel_note": "PORTED (measured 2026-12-09): new foc43_normalize_read_pagination_json. wc_fast MATCH, 5 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [2] {\"offset\": -3, \"limit\":   C=db4ac03a7886  PY=daefba63bed8  <<< CUP MISMATCH (FAP) ; [4] {\"offset\": null, \"limit\"  C=fdf06c3a8c25  PY=daefba63bed8  <<< CUP MISMATCH (FAP)"
 }
