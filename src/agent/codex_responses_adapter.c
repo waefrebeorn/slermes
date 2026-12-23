@@ -1875,8 +1875,8 @@ json_node_t *preflight_codex_api_kwargs(const json_node_t *api_kwargs,
     json_node_t *text_node = json_object_get(api_kwargs, "text");
     if (text_node && text_node->type == JSON_OBJECT && text_node->c.count > 0) json_object_set(normalized, "text", json_copy(text_node));
     json_node_t *mot = json_object_get(api_kwargs, "max_output_tokens");
-    if (mot && mot->type == JSON_NUMBER && mot->num_val > 0) json_object_set(normalized, "max_output_tokens", json_new_number((double)(long)mot->num_val));
-    else if (mot && mot->type == JSON_BOOL && mot->bool_val) json_object_set(normalized, "max_output_tokens", json_new_number(1));
+    if (mot && mot->type == JSON_NUMBER && mot->num_val > 0) json_object_set(normalized, "max_output_tokens", json_number_int((double)(long)mot->num_val));
+    else if (mot && mot->type == JSON_BOOL && mot->bool_val) json_object_set(normalized, "max_output_tokens", json_number_int(1));
     json_node_t *to = json_object_get(api_kwargs, "timeout");
     if (to && to->type == JSON_NUMBER && to->num_val > 0 && to->num_val < 1e308) json_object_set(normalized, "timeout", json_new_number(to->num_val));
     json_node_t *temp = json_object_get(api_kwargs, "temperature");
