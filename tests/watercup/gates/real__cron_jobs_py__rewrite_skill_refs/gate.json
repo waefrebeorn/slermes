@@ -38,10 +38,11 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured core). Consolidated wins over pruned; dedupe + legacy realign.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 5 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 5 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=5a56e3fc7c81  PY=8491a0fc4306  <<< CUP MISMATCH (FAP) ; [1] {\"jobs\": [{\"id\": \"j1\", \"  C=4f5134a3ca8c  PY=46932cf828d2  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all cups MATCH LIVE Python",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED 2026-12-23: jobs_updated/jobs_scanned counts emitted via json_number -> '2.0' vs Python int; switched the 4 int emissions (incl zero case) to json_number_int. 5/5 MATCH (was DIVERGENT).",
+  "prev_note2": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 5 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=5a56e3fc7c81  PY=8491a0fc4306  <<< CUP MISMATCH (FAP) ; [1] {\"jobs\": [{\"id\": \"j1\", \"  C=4f5134a3ca8c  PY=46932cf828d2  <<< CUP MISMATCH (FAP)"
 }

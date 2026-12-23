@@ -6026,8 +6026,8 @@ json_t *cronjobs_rewrite_skill_refs_core(json_t *jobs, const json_t *consolidate
         }
     }
     if (!has_cons && pruned_list->c.count == 0) {
-        json_set(result, "jobs_updated", json_number(0));
-        json_set(result, "jobs_scanned", json_number(0));
+        json_set(result, "jobs_updated", json_number_int(0));
+        json_set(result, "jobs_scanned", json_number_int(0));
         json_free(pruned_list);
         return result;
     }
@@ -6109,8 +6109,8 @@ json_t *cronjobs_rewrite_skill_refs_core(json_t *jobs, const json_t *consolidate
         }
     }
     json_free(pruned_list);
-    json_set(result, "jobs_updated", json_number((double)rewrites->c.count));
-    json_set(result, "jobs_scanned", json_number((double)scanned));
+    json_set(result, "jobs_updated", json_number_int((double)rewrites->c.count));
+    json_set(result, "jobs_scanned", json_number_int((double)scanned));
     return result;
 }
 
