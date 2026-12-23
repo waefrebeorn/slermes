@@ -48,7 +48,6 @@ so the task line only needs the prompt path.
 - Swarm manager: 1-task trivial run PASS with the same batch (exit 0).
 
 ## Notes
-
 - `agentastic` runs in WSL (`wsl -d Ubuntu -u root`) and needs no login for
   `exec`; `approval_policy="never"` avoids the non-interactive approval warning.
 - The worker writes the marker only after the agent reports DONE, so a FAIL means
@@ -57,3 +56,22 @@ so the task line only needs the prompt path.
   this environment; the same task/batch runs correctly through
   `cmd.exe /c` (used by the verified runs). Fix the launcher before trusting
   the tool for unattended use.
+
+## Working invocation (proven on this box)
+- `agentastic` is in WSL, not on the MSYS/bash PATH, and `swarm.exe` exits 127
+  from the Hermes shell. The reliable path is the direct WSL call:
+  `wsl.exe -d Ubuntu -u root -- bash <repo>/tools/aa_worker.sh <worktree-win-or-linux> <prompt-linux>`
+  (`aa_worker.sh` does the agentastic exec + IMPLEMENTED check; exit 4 = no marker).
+- `tools/aa_worker.cmd` now resolves both worktree and prompt to WSL paths via
+  `wslpath` (no baked drive/case), so `swarm.exe` unattended works when invoked
+  with the full `/c/Windows/System32/cmd.exe` path.
+- Concurrency: the Agentastic docs say review capacity sets the limit, not
+  compute. Past ~6-8 parallel workers, no-op/timeout runs climb (hermes4/5/8/9
+  no diff, audit rc=124). Cap parallelism (`run_batch.sh <tsv> [max]`) and
+  retry no-ops rather than stacking.
+- Corrupt worktrees (staged deletions across `.ccache/.github/...`) are a known
+  failure mode: delete the worktree dir + `git worktree prune` + drop the branch;
+  never merge them.
+- Verify before merge: real diff (`git diff --stat`), build RC 0 for each changed
+  C file, and the gate MATCH for stub ports. No `IMPLEMENTED` without a diff;
+  no merge of a no-op or corrupt worktree.
