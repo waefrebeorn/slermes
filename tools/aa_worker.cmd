@@ -2,6 +2,9 @@
 setlocal
 set "PF=%~1"
 if not defined PF exit /b 2
-"%SystemRoot%\System32\wsl.exe" -d Ubuntu -u root -- bash /mnt/c/Users/eman5/slermes/tools/aa_worker.sh "%CD%" "%PF%"
+rem Derive the WSL path from the current directory so no machine-specific path is baked in.
+set "UNIX=/mnt/%CD:~0,1%/%CD:~3%"
+set "UNIX=%UNIX:\=/%"
+"%SystemRoot%\System32\wsl.exe" -d Ubuntu -u root -- bash "%UNIX%\tools\aa_worker.sh" "%CD%" "%PF%"
 if not exist "%CD%\IMPLEMENTED" exit /b 4
 exit /b 0
