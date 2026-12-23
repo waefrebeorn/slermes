@@ -27,10 +27,11 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "relabel_note": "measured: 5/5 cups MATCH LIVE Python, and the payload is byte-identical (compared ins_compute_platform_breakdown against json.dumps of the live method on the same fixtures, including the missing-source and empty-string-source cases). | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 4 cup mismatches (FAP); first mismatches: [0] [{\"source\":\"cli\",\"messag  C=70ce58296a6f  PY=debf6cf2a987  <<< CUP MISMATCH (FAP) ; [1] [{\"source\":\"cli\",\"messag  C=425c0836c84a  PY=8ddce4dd44ab  <<< CUP MISMATCH (FAP)",
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-23: integer fields (counts / indices / total_tokens / last_used_at) were emitted via json_number((double)), which serializes as '1.0'/'1700000000.0', diverging from Python's bare ints (the twin json.dumps them). Switched the count fields to json_number_int and preserved last_used_at int_lit. Now 5/5 MATCH LIVE Python (was DIVERGENT from the 2026-12-19 audit).",
   "notes": "Fixtures are arrays of session rows with missing/empty source and a tie in session count: Python's sorted(reverse=True) is stable, so ties must keep first-appearance order, which a qsort would not reproduce.",
-  "previous_classification": "PORTED",
+  "previous_classification": "DIVERGENT",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 5 cups MATCH LIVE Python"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python",
+  "previous_relabel_note": "measured: 5/5 cups MATCH LIVE Python, and the payload is byte-identical (compared ins_compute_platform_breakdown against json.dumps of the live method on the same fixtures, including the missing-source and empty-string-source cases). | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 4 cup mismatches (FAP); first mismatches: [0] [{\"source\":\"cli\",\"messag  C=70ce58296a6f  PY=debf6cf2a987  <<< CUP MISMATCH (FAP) ; [1] [{\"source\":\"cli\",\"messag  C=425c0836c84a  PY=8ddce4dd44ab  <<< CUP MISMATCH (FAP)"
 }

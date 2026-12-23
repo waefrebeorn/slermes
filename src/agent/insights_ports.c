@@ -209,7 +209,7 @@ char *ins_compute_skill_breakdown(const char *skill_usage_json) {
             r->has_last = 1;
             r->last_used = lu->num_val;
             json_free(r->last_node);
-            r->last_node = json_number(lu->num_val);
+            r->last_node = lu->int_lit ? json_number_int(lu->num_val) : json_number(lu->num_val);
         } else if (lu && lu->type == JSON_STRING) {
             r->has_last = 1;
             r->last_used = strtod(lu->str_val, NULL);
@@ -365,28 +365,28 @@ char *ins_compute_activity_patterns(const char *sessions_json) {
     for (int i = 0; i < 7; i++) {
         json_t *o = json_object();
         json_object_set(o, "day", json_string(day_names[i]));
-        json_object_set(o, "count", json_number((double)day_counts[i]));
+        json_object_set(o, "count", json_number_int((double)day_counts[i]));
         json_array_append(by_day, o);
     }
     json_object_set(out, "by_day", by_day);
     json_t *by_hour = json_array();
     for (int i = 0; i < 24; i++) {
         json_t *o = json_object();
-        json_object_set(o, "hour", json_number((double)i));
-        json_object_set(o, "count", json_number((double)hour_counts[i]));
+        json_object_set(o, "hour", json_number_int((double)i));
+        json_object_set(o, "count", json_number_int((double)hour_counts[i]));
         json_array_append(by_hour, o);
     }
     json_object_set(out, "by_hour", by_hour);
     json_t *bd = json_object();
     json_object_set(bd, "day", json_string(day_names[busiest_day]));
-    json_object_set(bd, "count", json_number((double)day_counts[busiest_day]));
+    json_object_set(bd, "count", json_number_int((double)day_counts[busiest_day]));
     json_object_set(out, "busiest_day", bd);
     json_t *bh = json_object();
-    json_object_set(bh, "hour", json_number((double)busiest_hour));
-    json_object_set(bh, "count", json_number((double)hour_counts[busiest_hour]));
+    json_object_set(bh, "hour", json_number_int((double)busiest_hour));
+    json_object_set(bh, "count", json_number_int((double)hour_counts[busiest_hour]));
     json_object_set(out, "busiest_hour", bh);
-    json_object_set(out, "active_days", json_number((double)ndays));
-    json_object_set(out, "max_streak", json_number((double)max_streak));
+    json_object_set(out, "active_days", json_number_int((double)ndays));
+    json_object_set(out, "max_streak", json_number_int((double)max_streak));
     char *res = json_serialize(out);
     json_free(out);
     for (int i = 0; i < ndays; i++) free(days[i]);
@@ -608,12 +608,12 @@ char *ins_compute_platform_breakdown(const char *sessions_json) {
     for (int k = 0; k < nrows; k++) {
         json_t *o = json_object();
         json_object_set(o, "platform", json_string(rows[k].platform));
-        json_object_set(o, "sessions", json_number((double)rows[k].sessions));
-        json_object_set(o, "messages", json_number((double)rows[k].messages));
+        json_object_set(o, "sessions", json_number_int((double)rows[k].sessions));
+        json_object_set(o, "messages", json_number_int((double)rows[k].messages));
         for (int t = 0; t < 4; t++)
-            json_object_set(o, tok_keys[t], json_number((double)rows[k].tok[t]));
-        json_object_set(o, "total_tokens", json_number((double)rows[k].total_tokens));
-        json_object_set(o, "tool_calls", json_number((double)rows[k].tool_calls));
+            json_object_set(o, tok_keys[t], json_number_int((double)rows[k].tok[t]));
+        json_object_set(o, "total_tokens", json_number_int((double)rows[k].total_tokens));
+        json_object_set(o, "tool_calls", json_number_int((double)rows[k].tool_calls));
         json_array_append(out, o);
     }
     char *res = json_serialize(out);
@@ -1269,7 +1269,7 @@ char *ins_get_usage_breakdown(db_t *db, int days, const char *source) {
     for (int i = 0; i < r->tool_count; i++) {
         json_t *o = json_object();
         json_object_set(o, "tool", json_string(r->tools[i].tool));
-        json_object_set(o, "count", json_number((double)r->tools[i].count));
+        json_object_set(o, "count", json_number_int((double)r->tools[i].count));
         double pct = total_calls ? (double)r->tools[i].count / total_calls * 100.0 : 0.0;
         json_object_set(o, "percentage", json_number(pct));
         json_array_append(tools, o);
@@ -1285,10 +1285,10 @@ char *ins_get_usage_breakdown(db_t *db, int days, const char *source) {
     for (int i = 0; i < r->skill_count; i++) {
         json_t *o = json_object();
         json_object_set(o, "skill", json_string(r->skills[i].skill));
-        json_object_set(o, "view_count", json_number((double)r->skills[i].view_count));
-        json_object_set(o, "manage_count", json_number((double)r->skills[i].manage_count));
+        json_object_set(o, "view_count", json_number_int((double)r->skills[i].view_count));
+        json_object_set(o, "manage_count", json_number_int((double)r->skills[i].manage_count));
         long long tc = r->skills[i].view_count + r->skills[i].manage_count;
-        json_object_set(o, "total_count", json_number((double)tc));
+        json_object_set(o, "total_count", json_number_int((double)tc));
         double pct = total_actions ? (double)tc / total_actions * 100.0 : 0.0;
         json_object_set(o, "percentage", json_number(pct));
         json_object_set(o, "last_used_at",
@@ -1297,10 +1297,10 @@ char *ins_get_usage_breakdown(db_t *db, int days, const char *source) {
         json_array_append(top_skills, o);
     }
     json_t *summary = json_object();
-    json_object_set(summary, "total_skill_loads", json_number((double)total_loads));
-    json_object_set(summary, "total_skill_edits", json_number((double)total_edits));
-    json_object_set(summary, "total_skill_actions", json_number((double)total_actions));
-    json_object_set(summary, "distinct_skills_used", json_number((double)r->skill_count));
+    json_object_set(summary, "total_skill_loads", json_number_int((double)total_loads));
+    json_object_set(summary, "total_skill_edits", json_number_int((double)total_edits));
+    json_object_set(summary, "total_skill_actions", json_number_int((double)total_actions));
+    json_object_set(summary, "distinct_skills_used", json_number_int((double)r->skill_count));
     json_t *skills = json_object();
     json_object_set(skills, "summary", summary);
     json_object_set(skills, "top_skills", top_skills);
