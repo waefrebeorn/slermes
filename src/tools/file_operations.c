@@ -1891,3 +1891,80 @@ char *fo51_assemble_read_result_json(const json_t *fx) {
     free(text);
     return out;
 }
+
+/* PoP: fo51_quote_arg @ ShellFileOperations._escape_shell_arg (simple: shell.quote(path, translate_path=True)
+ * for plain relative paths -> single-quote wrap with ' -> '"'"' escape). */
+static char *fo51_quote_arg(const char *arg) {
+    size_t alen = strlen(arg), pos = 0;
+    char *out = malloc(alen * 5 + 8);
+    out[pos++] = '\'';
+    for (size_t i = 0; arg[i]; i++) {
+        if (arg[i] == '\'') { memcpy(out + pos, "'\"'\"'", 5); pos += 5; }
+        else out[pos++] = arg[i];
+    }
+    out[pos++] = '\''; out[pos] = '\0';
+    return out;
+}
+
+/* PoP: fo51_read_probe_cmd_json @ tools/builtin/files/operations.py:ShellFileOperations._read_probe_cmd
+ * fx = {"path": str, "offset": int, "end_line": int, "line_clamp_bytes": int, "sentinel": str} */
+char *fo51_read_probe_cmd_json(const json_t *fx) {
+    const char *path = "", *sentinel = "__HERMES_RF__";
+    long long offset = 1, end_line = 2000, line_clamp_bytes = 8001;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "path"); if (v && v->type == JSON_STRING && v->str_val) path = v->str_val;
+        v = json_obj_get(fx, "offset"); if (v && v->type == JSON_NUMBER) offset = (long long)v->num_val;
+        v = json_obj_get(fx, "end_line"); if (v && v->type == JSON_NUMBER) end_line = (long long)v->num_val;
+        v = json_obj_get(fx, "line_clamp_bytes"); if (v && v->type == JSON_NUMBER) line_clamp_bytes = (long long)v->num_val;
+        v = json_obj_get(fx, "sentinel"); if (v && v->type == JSON_STRING && v->str_val) sentinel = v->str_val;
+    }
+    char *arg = fo51_quote_arg(path);
+    const char *NR = "__hermes_not_regular__", *MS = "__hermes_missing__";
+    size_t cap = strlen(arg) * 8 + 512, len = 0;
+    char *out = malloc(cap);
+    char numbuf[64];
+    #define FA(s) do { size_t _l = strlen(s); if (len + _l + 1 > cap) { cap = (len + _l + 1) * 2 + 256; out = realloc(out, cap); } memcpy(out + len, s, _l); len += _l; out[len] = '\0'; } while (0)
+    FA("if [ -f "); FA(arg); FA(" ]; then wc -c < "); FA(arg);
+    FA(" 2>/dev/null; echo "); FA(sentinel); FA("; head -c 1000 "); FA(arg);
+    FA(" 2>/dev/null | base64 2>/dev/null; __hs=$?; echo "); FA(sentinel); FA("; sed -n '");
+    snprintf(numbuf, sizeof numbuf, "%lld,%lldp' ", offset, end_line); FA(numbuf);
+    FA(arg); FA(" 2>/dev/null | cut -b1-");
+    snprintf(numbuf, sizeof numbuf, "%lld 2>/dev/null; __hr=$?; echo ", line_clamp_bytes); FA(numbuf);
+    FA(sentinel); FA("; wc -l < "); FA(arg); FA(" 2>/dev/null; echo "); FA(sentinel);
+    FA("; tail -c 1 "); FA(arg); FA(" 2>/dev/null | wc -l; echo "); FA(sentinel);
+    FA("; echo \"$__hs $__hr\"; elif [ -e "); FA(arg); FA(" ] || [ -L "); FA(arg);
+    FA(" ]; then echo "); FA(NR); FA("; else echo "); FA(MS); FA("; fi");
+    #undef FA
+    free(arg);
+    return out;
+}
+
+/* PoP: fo51_write_probe_cmd_json @ tools/builtin/files/operations.py:ShellFileOperations._write_probe_cmd
+ * fx = {"path": str, "sentinel": str, "body": str|null} ("cat"/"sample"/null) */
+char *fo51_write_probe_cmd_json(const json_t *fx) {
+    const char *path = "", *sentinel = "SENT", *body = "";
+    int has_body = 0;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "path"); if (v && v->type == JSON_STRING && v->str_val) path = v->str_val;
+        v = json_obj_get(fx, "sentinel"); if (v && v->type == JSON_STRING && v->str_val) sentinel = v->str_val;
+        v = json_obj_get(fx, "body");
+        if (v && v->type == JSON_STRING && v->str_val) { body = v->str_val; has_body = 1; }
+        else if (v && v->type == JSON_NULL) has_body = 1;
+    }
+    char *arg = fo51_quote_arg(path);
+    const char *MS = "__hermes_missing__";
+    size_t cap = strlen(arg) * 4 + 256, len = 0;
+    char *out = malloc(cap);
+    #define FB(s) do { size_t _l = strlen(s); if (len + _l + 1 > cap) { cap = (len + _l + 1) * 2 + 128; out = realloc(out, cap); } memcpy(out + len, s, _l); len += _l; out[len] = '\0'; } while (0)
+    FB("if [ -f "); FB(arg); FB(" ]; then head -c 3 "); FB(arg);
+    FB(" 2>/dev/null | base64 2>/dev/null; echo "); FB(sentinel); FB("; ");
+    if (has_body && strcmp(body, "cat") == 0) { FB("cat "); FB(arg); FB(" 2>/dev/null"); }
+    else if (has_body && strcmp(body, "sample") == 0) { FB("head -c 4096 "); FB(arg); FB(" 2>/dev/null"); }
+    else FB(":");
+    FB("; else echo "); FB(MS); FB("; fi");
+    #undef FB
+    free(arg);
+    return out;
+}
