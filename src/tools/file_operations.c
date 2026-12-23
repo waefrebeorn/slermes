@@ -1640,3 +1640,20 @@ char *fo51_json_nonstandard_constant_json(const json_t *fx) {
     json_free(j);
     return fo51_dup_str(found);
 }
+
+/* ── image redirect result ── */
+/* PoP: tools/builtin/files/operations.py:ShellFileOperations._image_redirect_result */
+char *fo51_image_redirect_result_json(const json_t *fx) {
+    if (!fx || fx->type != JSON_OBJECT) return fo51_dup_str("");
+    json_t *v = json_obj_get(fx, "file_size");
+    long long size = 0;
+    if (v && v->type == JSON_NUMBER) size = (long long)v->num_val;
+    char *out = (char *)malloc(1024);
+    if (!out) return NULL;
+    snprintf(out, 1024,
+             "is_image=1;is_binary=1;file_size=%lld;hint=Image file detected. "
+             "Automatically redirected to vision_analyze tool. Use vision_analyze "
+             "with this file path to inspect the image contents.",
+             size);
+    return out;
+}
