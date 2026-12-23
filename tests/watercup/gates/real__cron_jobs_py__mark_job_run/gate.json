@@ -43,11 +43,12 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured core). plan_retry/plan_hold paths kept off via fixtures (clear-state only); redaction = truncate-only seam for benign text.",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Re-verified 2026-12-13: _record_run_outcome also stamps job[\"last_run_silent\"]=bool(silent); the C core never set it, so every stored-job dump differed by that key. Added (silent=False: the core has no silent input) in the position Python produces (before fire_claim, which is re-set after). 10/10 MATCH. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 10 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=3e4a991d1788  PY=92010334be8b  <<< CUP MISMATCH (FAP) ; [1] {\"jobs\": [{\"id\": \"j1\", \"  C=716f55f43c3b  PY=4aeed176b9ab  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED 2026-12-23: three int_lit sites -- failure_streak reset (json_number(0)), failure_streak increment (json_number(cur+1)), and repeat.completed (json_number((double)completed)) all emitted floats vs python ints. json_number_int on all three. 10/10 MATCH (was DIVERGENT; earlier 2-of-3 fix left it red).",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "-> all 10 cups MATCH LIVE Python"
+  "last_verdict": "-> all 10 cups MATCH LIVE Python",
+  "previous_relabel_note": "Re-verified 2026-12-13: _record_run_outcome also stamps job[\"last_run_silent\"]=bool(silent); the C core never set it, so every stored-job dump differed by that key. Added (silent=False: the core has no silent input) in the position Python produces (before fire_claim, which is re-set after). 10/10 MATCH. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 10 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=3e4a991d1788  PY=92010334be8b  <<< CUP MISMATCH (FAP) ; [1] {\"jobs\": [{\"id\": \"j1\", \"  C=716f55f43c3b  PY=4aeed176b9ab  <<< CUP MISMATCH (FAP)"
 }

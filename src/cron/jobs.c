@@ -6671,13 +6671,13 @@ int cronjobs_mark_job_run_core(json_t *jobs, const char *job_id,
     if (success) {
         json_obj_del(job, "preflight_alerted");
         json_obj_del(job, "last_fire_error");
-        json_object_set(job, "failure_streak", json_number(0));
+        json_object_set(job, "failure_streak", json_number_int(0));
     } else if (!cancelled) {
         json_t *fs = json_object_get(job, "failure_streak");
         long long cur = 0;
         if (fs && fs->type == JSON_NUMBER) cur = (long long)fs->num_val;
         else if (fs && cfg_py_truthy_any(fs)) cur = 1;
-        json_object_set(job, "failure_streak", json_number((double)(cur + 1)));
+        json_object_set(job, "failure_streak", json_number_int((double)(cur + 1)));
         json_t *stamp = json_object();
         json_object_set(stamp, "at", json_string(nowbuf));
         char *s = cfg_sanitize_error(error_node);
@@ -6744,7 +6744,7 @@ int cronjobs_mark_job_run_core(json_t *jobs, const char *job_id,
             long long completed = (comp_v && comp_v->type == JSON_NUMBER) ? (long long)comp_v->num_val : 0;
             if (!ladder_rung && !(strcmp(kind, "once") == 0 && finite && completed > 0)) {
                 completed += 1;
-                json_object_set(rep, "completed", json_number((double)completed));
+                json_object_set(rep, "completed", json_number_int((double)completed));
             }
             if (finite && (double)completed >= times_v->num_val) {
                 cfg_complete_job_record(job);
