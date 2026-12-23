@@ -27,13 +27,14 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "relabel_note": "PORTED (measured 2026-12-09): new ws39_has_valid_query_token_json. wc_fast MATCH, 5 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [1] {\"redeemed\": false, \"pat  C=0ff9d3cb09d9  PY=6c9fee26fdcc  <<< CUP MISMATCH (FAP) ; [2] {\"redeemed\": false, \"pat  C=0ff9d4cb09d9  PY=6c9fee26fdcc  <<< CUP MISMATCH (FAP)",
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-23: was DIVERGENT 3/5 (fixtures 1,2,4) because the twin built a fake request without .app.state; the reference reached request.app.state (matches_loopback_session_token) and raised AttributeError -> identical error cup 6c9fee26fdcc for all three. Fixed the twin to supply app=SimpleNamespace(state=None) so is_provisioned_session_token returns False; the C port (redeemed->true; path not in api_paths->false; token==session and non-empty) was always correct. Now 5/5 MATCH. The port omits the HERMES_DASHBOARD_SESSION_TOKEN provisioned branch (the fixture cannot express it) - documented gap.",
   "note": "PORTED (measured shape). Has valid query token bad arm (probe-adjusted).",
-  "previous_classification": "PORTED",
+  "previous_classification": "DIVERGENT",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/slermes_cli/web_server.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 5 cups MATCH LIVE Python"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python",
+  "previous_relabel_note": "PORTED (measured 2026-12-09): new ws39_has_valid_query_token_json. wc_fast MATCH, 5 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [1] {\"redeemed\": false, \"pat  C=0ff9d3cb09d9  PY=6c9fee26fdcc  <<< CUP MISMATCH (FAP) ; [2] {\"redeemed\": false, \"pat  C=0ff9d4cb09d9  PY=6c9fee26fdcc  <<< CUP MISMATCH (FAP)"
 }

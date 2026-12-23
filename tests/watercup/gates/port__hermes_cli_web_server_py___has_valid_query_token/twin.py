@@ -23,7 +23,7 @@ class _Twin(TwinBase):
         if _o3 is not None:
             mod._SESSION_TOKEN = fx.get("session_token") or ""
         try:
-            _req = _types.SimpleNamespace(query_params={"token": fx.get("token") or ""})
+            _req = _types.SimpleNamespace(query_params={"token": fx.get("token") or ""}, app=_types.SimpleNamespace(state=None))
             return "true" if mod._has_valid_query_token(_req, fx.get("path") or "") else "false"
         finally:
             if _o1 is not None: mod._file_tickets = _o1
