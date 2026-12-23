@@ -19,8 +19,7 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/slermes_cli/fs_replace.c",
-    "src\\hermes_cli\\kanban_db.c",
-    "src\\hermes_cli\\lifecycle.c"
+    "src/slermes_cli/lifecycle.c"
   ],
   "cflags": [
     "-I",
@@ -32,12 +31,13 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new kb31_redact_review_value_json (redact seam). wc_fast MATCH, 5 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [1] {\"value\": {\"k\": \"v1\", \"n  C=df5ae05a3cc9  PY=b72c0a8206f3  <<< CUP MISMATCH (FAP) ; [2] {\"value\": [\"a\", 1, true,  C=8dd9521fbdb6  PY=488568505b89  <<< CUP MISMATCH (FAP)",
+  "classification": "PORTED",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "REVIEWED 2026-12-23: (1) extra_src carried stale backslash 'src\\hermes_cli\\*.c' paths (deleted after the hermes->slermes rename) that broke the build -> repointed to src/slermes_cli/{kanban_db,lifecycle}.c and deduped. (2) The DIVERGENT 3/5 was a REAL C bug: kb31_redact_node re-emitted numbers via json_number(float), dropping int_lit so 42 became 42.0 in dict/list/int fixtures while Python keeps int. Fixed to preserve int_lit (json_number_int when v->int_lit). Now 5/5 MATCH. NOTE: this redaction replaces string leaves with the fixture sentinel (models redact_sensitive_text, which the twin stubs); it is not the full secret-pattern redactor.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/slermes_cli/kanban_db.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 5 cups MATCH LIVE Python"
+  "last_verdict": "-> all 5 cups MATCH LIVE Python",
+  "previous_relabel_note": "PORTED (measured 2026-12-08): new kb31_redact_review_value_json (redact seam). wc_fast MATCH, 5 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [1] {\"value\": {\"k\": \"v1\", \"n  C=df5ae05a3cc9  PY=b72c0a8206f3  <<< CUP MISMATCH (FAP) ; [2] {\"value\": [\"a\", 1, true,  C=8dd9521fbdb6  PY=488568505b89  <<< CUP MISMATCH (FAP)"
 }

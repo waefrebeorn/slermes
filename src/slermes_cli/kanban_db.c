@@ -3058,7 +3058,7 @@ json_t *kb31_redact_node(const json_t *v, const char *redacted) {
     if (!v || v->type == JSON_NULL) return json_null();
     if (v->type == JSON_STRING) return json_string(redacted);
     if (v->type == JSON_BOOL) return json_bool(v->bool_val);
-    if (v->type == JSON_NUMBER) return json_number(v->num_val);
+    if (v->type == JSON_NUMBER) return v->int_lit ? json_number_int(v->num_val) : json_number(v->num_val);
     if (v->type == JSON_ARRAY) {
         json_t *arr = json_array();
         for (size_t i = 0; i < v->c.count; i++)
