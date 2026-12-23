@@ -26,10 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "STUB_GATE",
   "note": "PORTED (measured shape). Assistant tail anchoring with backward alignment.",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-10): new cc106_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; finder/alignment seams via fixture fields + twin instance patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"fx_hex\": \"7b226375745f  C=c2e3c1dc58b7  PY=62c255aa0fe3  <<< CUP MISMATCH (FAP) ; [3] {\"fx_hex\": \"7b226375745f  C=e0f45e6ac087  PY=62c255aa0fe3  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "STUB_GATE 2026-12-23: the C is a deliberate seam model (cut_idx/head_end/last_asst_idx/aligned scalars). Fixtures 0 and 3 pass messages=[] with last_asst_idx=5/11 -> the LIVE reference raises IndexError in _reply_turn_start_candidates, so those 2 fixtures are OUT OF DOMAIN and the C (which cannot raise) can never match; the 2 valid fixtures (1->7, 2->10) match. Gate-shape defect: needs expanded fixtures/model, not a port edit.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 4 cups MATCH LIVE Python"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python",
+  "previous_relabel_note": "PORTED (measured 2026-12-10): new cc106_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; finder/alignment seams via fixture fields + twin instance patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"fx_hex\": \"7b226375745f  C=c2e3c1dc58b7  PY=62c255aa0fe3  <<< CUP MISMATCH (FAP) ; [3] {\"fx_hex\": \"7b226375745f  C=e0f45e6ac087  PY=62c255aa0fe3  <<< CUP MISMATCH (FAP)"
 }
