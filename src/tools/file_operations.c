@@ -1578,3 +1578,65 @@ bool fo48_is_likely_binary_json(const json_t *fx) {
     }
     return false;
 }
+
+/* ── nonstandard JSON constant scanner ── */
+/* PoP: tools/builtin/files/operations.py:_json_nonstandard_constant */
+/* Returns the first NaN/Infinity/-Infinity when the text is otherwise valid JSON,
+   else an empty string (the harness renders None as ""). Constants inside
+   strings are ignored; the token is blanked to 0 so the strict parser can
+   validate the rest. */
+
+static char *fo51_dup_str(const char *s) {
+    size_t n = strlen(s) + 1;
+    char *d = (char *)malloc(n);
+    if (d) memcpy(d, s, n);
+    return d;
+}
+
+char *fo51_json_nonstandard_constant_json(const json_t *fx) {
+    if (!fx || fx->type != JSON_OBJECT) return fo51_dup_str("");
+    const char *text = json_get_str(fx, "text", "");
+    if (!text) return fo51_dup_str("");
+    if (!strstr(text, "NaN") && !strstr(text, "Infinity")) return fo51_dup_str("");
+    const char *p = text;
+    if ((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB && (unsigned char)p[2] == 0xBF)
+        p += 3;
+    size_t n = strlen(p);
+    char *clean = (char *)malloc(n + 1);
+    if (!clean) return NULL;
+    size_t w = 0, i = 0;
+    int in_str = 0, esc = 0;
+    const char *found = NULL;
+    while (i < n) {
+        char c = p[i];
+        if (in_str) {
+            clean[w++] = c;
+            if (esc) esc = 0;
+            else if (c == '\\') esc = 1;
+            else if (c == '"') in_str = 0;
+            i++;
+            continue;
+        }
+        if (c == '"') { in_str = 1; clean[w++] = c; i++; continue; }
+        if (i + 9 <= n && strncmp(p + i, "-Infinity", 9) == 0) {
+            if (!found) found = "-Infinity";
+            clean[w++] = '0'; i += 9; continue;
+        }
+        if (i + 8 <= n && strncmp(p + i, "Infinity", 8) == 0) {
+            if (!found) found = "Infinity";
+            clean[w++] = '0'; i += 8; continue;
+        }
+        if (i + 3 <= n && strncmp(p + i, "NaN", 3) == 0) {
+            if (!found) found = "NaN";
+            clean[w++] = '0'; i += 3; continue;
+        }
+        clean[w++] = c; i++;
+    }
+    clean[w] = '\0';
+    if (!found) { free(clean); return fo51_dup_str(""); }
+    json_t *j = json_parse(clean, NULL);
+    free(clean);
+    if (!j) return fo51_dup_str("");
+    json_free(j);
+    return fo51_dup_str(found);
+}
