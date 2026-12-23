@@ -24,6 +24,8 @@ void chat_completion_helpers_relay_observe(void *self, void *chunk) {
 
 #include "slermes_agent.h"
 #include "slermes_auth.h"  /* auth_store_load_provider_state */
+#include "slermes_sanitize.h"           /* strip_think_blocks, sanitize_surrogates */
+#include "codex_responses_adapter.h"    /* split/derive Responses tool ids */
 
 static long long g_stale_streams = 0;
 
@@ -692,3 +694,437 @@ int agent_chat_completion_helpers_u_build_partial_stream_stub(const char *arg) {
  * mirror, for the stale-wait accounting closures in _ports.c. */
 long long cch_stale_streak_get(void) { return g_stale_streams; }
 void cch_stale_streak_bump(void) { g_stale_streams += 1; }
+
+/* ================================================================
+ *  Focused port batch: assistant-message normalization, stream error
+ *  classification, xAI tool aliasing and the fallback skip decision.
+ *
+ *  All of these are the self-contained halves of the Python helpers
+ *  (agent/chat_completion_helpers.py). The halves that need the live
+ *  agent object (callbacks, logging, SDK clients) stay in Python and
+ *  are injected here as explicit arguments/hooks.
+ * ================================================================ */
+
+/* str.strip() into a fresh allocation (NULL for NULL). */
+static char *cch_dup_strip(const char *s)
+{
+    if (!s) return NULL;
+    while (*s && isspace((unsigned char)*s)) s++;
+    size_t n = strlen(s);
+    while (n > 0 && isspace((unsigned char)s[n - 1])) n--;
+    char *out = (char *)malloc(n + 1);
+    if (!out) return NULL;
+    memcpy(out, s, n);
+    out[n] = '\0';
+    return out;
+}
+
+/* Python truthiness of a stripped string: non-NULL and not all whitespace. */
+static int cch_nonblank(const char *s)
+{
+    if (!s) return 0;
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++)
+        if (!isspace(*p)) return 1;
+    return 0;
+}
+
+#define CCH_THINK_OPEN  "<think>"
+#define CCH_THINK_CLOSE "</think>"
+
+/* PoP: cch_assistant_reasoning_text @ agent/chat_completion_helpers.py:_assistant_reasoning_text
+ *
+ * Structured reasoning wins; otherwise the inline <think>...</think> blocks
+ * are extracted from the flattened content (DOTALL, non-greedy), stripped and
+ * joined with a blank line. Returns a malloc'd string, or NULL for "None".
+ * The agent-side logging / reasoning_callback side effects are not part of
+ * the value and stay in the caller.
+ */
+char *cch_assistant_reasoning_text(const char *reasoning, const char *content)
+{
+    char *text = NULL;
+
+    if (cch_nonblank(reasoning)) {
+        text = strdup(reasoning);
+    } else if (content) {
+        const char *p = content;
+        char *joined = NULL;
+        size_t joined_len = 0;
+        for (;;) {
+            const char *open = strstr(p, CCH_THINK_OPEN);
+            if (!open) break;
+            const char *body = open + strlen(CCH_THINK_OPEN);
+            const char *end = strstr(body, CCH_THINK_CLOSE);
+            if (!end) break;   /* no closer anywhere later: the pattern cannot match */
+            size_t blen = (size_t)(end - body);
+            char *block = (char *)malloc(blen + 1);
+            if (!block) break;
+            memcpy(block, body, blen);
+            block[blen] = '\0';
+            char *stripped = cch_dup_strip(block);
+            free(block);
+            if (stripped && stripped[0]) {
+                size_t slen = strlen(stripped);
+                size_t need = joined_len + (joined_len ? 2 : 0) + slen;
+                char *grown = (char *)realloc(joined, need + 1);
+                if (!grown) { free(stripped); break; }
+                joined = grown;
+                if (joined_len) {
+                    memcpy(joined + joined_len, "\n\n", 2);
+                    joined_len += 2;
+                }
+                memcpy(joined + joined_len, stripped, slen);
+                joined_len += slen;
+                joined[joined_len] = '\0';
+            }
+            free(stripped);
+            p = end + strlen(CCH_THINK_CLOSE);
+        }
+        if (joined && joined[0]) text = joined;
+        else free(joined);
+    }
+
+    if (!text) return NULL;
+    char *sanitized = sanitize_surrogates(text);
+    if (!sanitized) return text;
+    free(text);
+    return sanitized;
+}
+
+/* PoP: cch_assistant_content_for_storage @ agent/chat_completion_helpers.py:_assistant_content_for_storage
+ *
+ * Storage boundary: sanitize lone surrogates (Kimi/GLM via Ollama emit code
+ * points that crash json.dumps), strip inline <think> tags (they leaked to
+ * platforms and polluted titles), then trim. Returns a malloc'd string; a
+ * NULL/blank input yields "" (Python's falsy content path).
+ *
+ * Known gap: the Python tail calls redact_assistant_reply(); that policy port
+ * (redact_phone_policy.c) runs through injected config and is not wired here.
+ */
+char *cch_assistant_content_for_storage(const char *content)
+{
+    char *flat = strdup(content ? content : "");
+    if (!flat) return NULL;
+
+    char *sanitized = sanitize_surrogates(flat);
+    if (sanitized) { free(flat); flat = sanitized; }
+
+    if (flat[0]) {
+        char *stripped = strip_think_blocks(flat);
+        if (stripped) { free(flat); flat = stripped; }
+        char *trimmed = cch_dup_strip(flat);
+        if (trimmed) { free(flat); flat = trimmed; }
+    }
+    return flat;
+}
+
+/* PoP: cch_assistant_tool_call_dict @ agent/chat_completion_helpers.py:_assistant_tool_call_dict
+ *
+ * Normalize one tool call into the replayable dict. `tool_call` is the
+ * attribute view (id, call_id, response_item_id, type,
+ * function{name,arguments,thought_signature}, _codex_output_index,
+ * extra_content, thought_signature). `deterministic_call_id` is
+ * agent._deterministic_call_id(name, arguments, index) for the blank-id case;
+ * when every id source is blank this returns NULL (Python falls back to a
+ * per-process uuid hash that has no stable C value).
+ */
+json_t *cch_assistant_tool_call_dict(const json_t *tool_call, int index,
+                                     const char *deterministic_call_id)
+{
+    (void)index;
+    if (tool_call && tool_call->type != JSON_OBJECT) tool_call = NULL;
+
+    const json_t *fn = tool_call ? json_obj_get(tool_call, "function") : NULL;
+    if (fn && fn->type != JSON_OBJECT) fn = NULL;
+    const char *fn_name = fn ? json_get_str(fn, "name", "") : "";
+    const char *fn_args = fn ? json_get_str(fn, "arguments", "{}") : "{}";
+
+    const char *raw_id = tool_call ? json_get_str(tool_call, "id", "") : "";
+    const char *explicit_call = tool_call ? json_get_str(tool_call, "call_id", "") : "";
+
+    char *call_id = NULL;
+    char *split_resp = NULL;
+    if (cch_nonblank(explicit_call)) {
+        call_id = cch_dup_strip(explicit_call);
+    } else {
+        char *split_call = NULL;
+        split_responses_tool_id(raw_id, &split_call, &split_resp);
+        call_id = split_call;
+    }
+    if (!cch_nonblank(call_id)) {
+        free(call_id);
+        call_id = NULL;
+        if (cch_nonblank(raw_id))
+            call_id = cch_dup_strip(raw_id);
+        else if (cch_nonblank(deterministic_call_id))
+            call_id = cch_dup_strip(deterministic_call_id);
+    }
+    if (!call_id) { free(split_resp); return NULL; }
+
+    const char *resp_raw = tool_call ? json_get_str(tool_call, "response_item_id", "") : "";
+    char *resp_in = NULL;
+    if (cch_nonblank(resp_raw)) {
+        resp_in = cch_dup_strip(resp_raw);
+    } else if (split_resp) {
+        resp_in = split_resp;
+        split_resp = NULL;
+    } else {
+        /* Python re-splits raw_id here even when the call_id came from the
+         * explicit attribute; the split is idempotent, so reuse is safe. */
+        char *junk_call = NULL;
+        split_responses_tool_id(raw_id, &junk_call, &resp_in);
+        free(junk_call);
+    }
+    char *response_item_id = derive_responses_function_call_id(call_id, resp_in);
+    free(resp_in);
+    free(split_resp);
+
+    json_t *tc = json_object();
+    if (!tc) { free(call_id); free(response_item_id); return NULL; }
+
+    json_set(tc, "id", json_string(call_id));
+    json_set(tc, "call_id", json_string(call_id));
+    json_set(tc, "response_item_id", json_string(response_item_id ? response_item_id : ""));
+
+    const char *type = tool_call ? json_get_str(tool_call, "type", "") : "";
+    json_set(tc, "type", json_string(cch_nonblank(type) ? type : "function"));
+
+    json_t *fn_out = json_object();
+    if (fn_out) {
+        json_set(fn_out, "name", json_string(fn_name ? fn_name : ""));
+        json_set(fn_out, "arguments", json_string(fn_args ? fn_args : ""));
+        json_set(tc, "function", fn_out);
+    }
+
+    /* type(output_index) is int in Python: integral JSON numbers only. */
+    json_t *output_index = tool_call ? json_obj_get(tool_call, "_codex_output_index") : NULL;
+    if (output_index && output_index->type == JSON_NUMBER &&
+        output_index->num_val == (double)(long long)output_index->num_val)
+        json_set(tc, "_codex_output_index", json_number(output_index->num_val));
+
+    json_t *extra = tool_call ? json_obj_get(tool_call, "extra_content") : NULL;
+    if (extra && extra->type != JSON_NULL)
+        json_set(tc, "extra_content", json_copy(extra));
+
+    const char *sig = tool_call ? json_get_str(tool_call, "thought_signature", NULL) : NULL;
+    if (!cch_nonblank(sig) && fn) sig = json_get_str(fn, "thought_signature", NULL);
+    if (cch_nonblank(sig) && fn_out)
+        json_set(fn_out, "thought_signature", json_string(sig));
+
+    free(call_id);
+    free(response_item_id);
+    return tc;
+}
+
+/* PoP: cch_alias_tool_search_bridge_for_xai @ agent/chat_completion_helpers.py:_alias_tool_search_bridge_for_xai
+ *
+ * xAI chat-completions reserves "tool_search" and 400s when the bridge
+ * declares it: rename the wire declaration to hermes_tool_search (with _2/_3
+ * suffixes when a real tool already holds the alias) and return the alias map
+ * so normalize_response can reverse-map calls. `tools_for_api` is never
+ * mutated; the returned array is a fresh copy. *out_alias_map (optional)
+ * receives the {alias: "tool_search"} map, empty when nothing was aliased.
+ */
+json_t *cch_alias_tool_search_bridge_for_xai(const json_t *tools_for_api,
+                                             const char *provider,
+                                             const char *base_url_hostname,
+                                             json_t **out_alias_map)
+{
+    if (out_alias_map) *out_alias_map = json_object();
+
+    if (!tools_for_api || tools_for_api->type != JSON_ARRAY)
+        return tools_for_api ? json_copy(tools_for_api) : NULL;
+
+    int is_xai_chat = (provider && (strcmp(provider, "xai") == 0 ||
+                                    strcmp(provider, "xai-oauth") == 0))
+                   || (base_url_hostname && strcmp(base_url_hostname, "api.x.ai") == 0);
+
+    size_t count = json_len(tools_for_api);
+    int has_bridge = 0;
+    if (is_xai_chat) {
+        for (size_t i = 0; i < count; i++) {
+            const json_t *tool = json_get(tools_for_api, i);
+            if (!tool || tool->type != JSON_OBJECT) continue;
+            const json_t *fn = json_obj_get(tool, "function");
+            if (fn && fn->type == JSON_OBJECT &&
+                strcmp(json_get_str(fn, "name", ""), "tool_search") == 0) {
+                has_bridge = 1;
+                break;
+            }
+        }
+    }
+    if (!has_bridge) return json_copy(tools_for_api);
+
+    json_t *rewritten = json_copy(tools_for_api);
+    if (!rewritten) return NULL;
+
+    /* taken = every declared function name */
+    json_t *taken = json_array();
+    for (size_t i = 0; i < count; i++) {
+        const json_t *tool = json_get(rewritten, i);
+        if (!tool || tool->type != JSON_OBJECT) continue;
+        const json_t *fn = json_obj_get(tool, "function");
+        const char *name = (fn && fn->type == JSON_OBJECT) ? json_get_str(fn, "name", "") : "";
+        if (name && name[0]) json_append(taken, json_string(name));
+    }
+
+    static const char *const alias_prefix = "hermes_";
+    for (size_t i = 0; i < count; i++) {
+        json_t *tool = json_get(rewritten, i);
+        if (!tool || tool->type != JSON_OBJECT) continue;
+        json_t *fn = json_obj_get(tool, "function");
+        if (!fn || fn->type != JSON_OBJECT) continue;
+        const char *name = json_get_str(fn, "name", "");
+        if (!name || strcmp(name, "tool_search") != 0) continue;
+
+        char base[64];
+        snprintf(base, sizeof(base), "%s%s", alias_prefix, "tool_search");
+        char alias[80];
+        snprintf(alias, sizeof(alias), "%s", base);
+        for (int suffix = 2;; suffix++) {
+            int used = 0;
+            for (size_t t = 0; t < json_len(taken); t++) {
+                const char *existing = json_get_str(json_get(taken, t), "", NULL);
+                if (existing && strcmp(existing, alias) == 0) { used = 1; break; }
+            }
+            if (!used) break;
+            snprintf(alias, sizeof(alias), "%s_%d", base, suffix);
+        }
+        json_append(taken, json_string(alias));
+        json_set(fn, "name", json_string(alias));
+        if (out_alias_map) json_set(*out_alias_map, alias, json_string("tool_search"));
+    }
+
+    json_free(taken);
+    return rewritten;
+}
+
+/* Sleep hook for cch_wait_stream_retry_backoff (injectable for tests). */
+typedef void (*cch_sleep_fn)(double seconds, void *ud);
+
+/* PoP: cch_wait_stream_retry_backoff @ agent/chat_completion_helpers.py:_wait_stream_retry_backoff
+ *
+ * Sleep `delay` seconds in 0.1s steps, returning as soon as
+ * *interrupt_requested flips true so /stop is never held hostage by a
+ * backoff. Returns 1 when it bailed out on interrupt, 0 on normal expiry.
+ */
+int cch_wait_stream_retry_backoff(const int *interrupt_requested, double delay,
+                                  cch_sleep_fn sleep_fn, void *ud)
+{
+    double remaining = delay > 0.0 ? delay : 0.0;
+    for (;;) {
+        if (interrupt_requested && *interrupt_requested) return 1;
+        if (remaining <= 0.0) return 0;
+        double step = remaining < 0.1 ? remaining : 0.1;
+        if (sleep_fn) sleep_fn(step, ud);
+        remaining -= step;
+    }
+}
+
+/* PoP: cch_should_skip_fallback_candidate @ agent/chat_completion_helpers.py:_should_skip_fallback_candidate
+ *
+ * The entry is skipped when it is already unavailable, malformed, locally
+ * unusable, its credential pool is exhausted, or it resolves to the backend
+ * that just failed (falling back to it would loop the failure). The lookups
+ * (unavailable set, entitlement cooldown, pool exhaustion, token probe,
+ * BackendIdentity comparison) are supplied by the caller in Python's order.
+ */
+bool cch_should_skip_fallback_candidate(bool key_in_unavailable,
+                                        const char *fb_provider,
+                                        const char *fb_model,
+                                        bool entitlement_rejected,
+                                        bool candidate_pool_exhausted,
+                                        const char *local_skip_reason,
+                                        bool same_backend_as_current)
+{
+    if (key_in_unavailable) return true;
+    if (!cch_nonblank(fb_provider) || !cch_nonblank(fb_model)) return true;
+    if (entitlement_rejected) return true;
+    if (candidate_pool_exhausted) return true;
+    if (cch_nonblank(local_skip_reason)) return true;
+    if (same_backend_as_current) return true;
+    return false;
+}
+
+/* PoP: cch_stream_final_text @ agent/chat_completion_helpers.py:_stream_final_text
+ *
+ * First choice message content, else the Responses "content" string, else the
+ * concatenated text parts of a content list. Returns "" (never NULL) when the
+ * response carries no usable text, matching Python's empty-string default.
+ */
+char *cch_stream_final_text(const json_t *response)
+{
+    if (!response || response->type != JSON_OBJECT) return strdup("");
+
+    const json_t *choices = json_obj_get(response, "choices");
+    if (choices && choices->type == JSON_ARRAY && json_len(choices) > 0) {
+        const json_t *first = json_get(choices, 0);
+        const json_t *message = (first && first->type == JSON_OBJECT)
+                                    ? json_obj_get(first, "message") : NULL;
+        const json_t *content = (message && message->type == JSON_OBJECT)
+                                    ? json_obj_get(message, "content") : NULL;
+        if (content && content->type == JSON_STRING)
+            return strdup(content->str_val ? content->str_val : "");
+    }
+
+    const json_t *content = json_obj_get(response, "content");
+    if (content && content->type == JSON_STRING)
+        return strdup(content->str_val ? content->str_val : "");
+    if (content && content->type == JSON_ARRAY) {
+        size_t total = 1;
+        size_t count = json_len(content);
+        for (size_t i = 0; i < count; i++) {
+            const json_t *part = json_get(content, i);
+            if (!part || part->type != JSON_OBJECT) continue;
+            const json_t *text = json_obj_get(part, "text");
+            if (text && text->type == JSON_STRING && text->str_val)
+                total += strlen(text->str_val);
+        }
+        char *out = (char *)malloc(total);
+        if (!out) return NULL;
+        out[0] = '\0';
+        for (size_t i = 0; i < count; i++) {
+            const json_t *part = json_get(content, i);
+            if (!part || part->type != JSON_OBJECT) continue;
+            const json_t *text = json_obj_get(part, "text");
+            if (text && text->type == JSON_STRING && text->str_val)
+                strcat(out, text->str_val);
+        }
+        return out;
+    }
+    return strdup("");
+}
+
+/* PoP: cch_rejects_stream_options @ agent/chat_completion_helpers.py:_rejects_stream_options
+ *
+ * A 400/422 whose body names stream_options as an unknown/extra field: strict
+ * OpenAI-compatible endpoints reject the usage extension outright. Distinct
+ * from "stream not supported" (a route verdict that disables streaming).
+ * status_code -1 stands for Python's None.
+ */
+bool cch_rejects_stream_options(int status_code, const char *body,
+                                const char *exc_text)
+{
+    if (status_code != 400 && status_code != 422) return false;
+
+    size_t body_len = body ? strlen(body) : 0;
+    size_t exc_len = exc_text ? strlen(exc_text) : 0;
+    char *combined = (char *)malloc(body_len + 1 + exc_len + 1);
+    if (!combined) return false;
+    memcpy(combined, body ? body : "", body_len);
+    combined[body_len] = ' ';
+    memcpy(combined + body_len + 1, exc_text ? exc_text : "", exc_len);
+    combined[body_len + 1 + exc_len] = '\0';
+
+    for (char *p = combined; *p; p++) *p = (char)tolower((unsigned char)*p);
+
+    int rejects = 0;
+    if (strstr(combined, "stream_options")) {
+        static const char *const markers[] = {
+            "extra", "not supported", "unrecognized", "unexpected", "unknown", NULL
+        };
+        for (int i = 0; markers[i] && !rejects; i++)
+            if (strstr(combined, markers[i])) rejects = 1;
+    }
+    free(combined);
+    return rejects ? true : false;
+}
