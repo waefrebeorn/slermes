@@ -642,6 +642,23 @@ def _refuse_shadowing_port_symbols(tag, gate_dir, extra_real):
                    os.path.basename(os.path.dirname(e)) + "/" + "harness.c"))
 
 
+def _prebuilt_archives():
+    """lib/*.a prebuilt archives, appended inside the harness link group.
+
+    _all_objects.a is built from loose src/lib .o, but some referenced symbols
+    live only in a prebuilt lib archive and not in any loose object -- e.g.
+    credfiles_get_hermes_home is defined in lib/libcredentialfiles.a. Linking
+    only _all_objects.a then reports "undefined reference" for symbols the port
+    plainly has, and the gate falls to NO HARNESS. Archives are pull-on-demand
+    and the link already passes --allow-multiple-definition, so adding them
+    changes nothing for a gate that already links (a member is only pulled for an
+    otherwise-undefined symbol)."""
+    import glob as _g
+    if os.environ.get("WATERCUP_NO_PRELIBS"):
+        return []
+    return sorted(_g.glob(os.path.join(REPO, "lib", "*.a")))
+
+
 def build_harness(gate_dir, g, force=False):
     """Compile the gate's harness. Skips the compile when the binary is newer
     than every input (harness.c, watercup.h, extra_src, gate.json) unless
@@ -754,7 +771,7 @@ def build_harness(gate_dir, g, force=False):
         # symbols it has already seen, so a port object listed later leaves its own deps (logger.c
         # -> util_rename_replace) unresolved. Group both so order stops mattering.
         _vl = ([_linker(), "-Wl,--allow-multiple-definition", "-Wl,--start-group"]
-               + _objs + [_ar] + ["-Wl,--end-group"]
+               + _objs + [_ar] + _prebuilt_archives() + ["-Wl,--end-group"]
                + ["-o", out] + _GC_LINK + _EXTRA_LIBDIR + _sysf + libs)
         _rf = _run_link(_vl)
         if _rf.returncode == 0:
