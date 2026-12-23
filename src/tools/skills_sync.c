@@ -65,6 +65,11 @@ void port_skills_sync_state_cleanup(port_skills_sync_state_t *state)
 
 /* Forward declarations for functions used before definition */
 json_t *read_manifest(void);
+json_t *skillsync_parse_manifest_text(const char *text);
+char *skillsync_rel_skills_posix(const char *path, const char *skills_dir);
+bool skillsync_matches_origin_hash(const char *origin_hash,
+                                   const char *user_hash,
+                                   const char *legacy_hash);
 void write_manifest(json_t *manifest);
 char *read_skill_name(const char *skill_md_path, const char *fallback);
 bool is_excluded_skill_path(const char *path);
@@ -285,9 +290,92 @@ json_t *build_external_skill_index(void)
     return arr;
 }
 
+/* ── Pure helpers: manifest text, POSIX rel path, origin-hash proof ──
+ *
+ * These three ports take already-loaded inputs (text, paths, hashes) so
+ * they stay free of the filesystem/network runtime and are directly
+ * exercisable. The filesystem-bound wrappers (read_manifest / dir_hash)
+ * supply the inputs. */
+
+/* Python str.isspace() over the ASCII/control range that can appear in a
+ * manifest line: space, \t, \n, \r, \v, \f and \x1c-\x1f. (Non-ASCII
+ * Unicode spaces such as U+0085/U+00A0 are not decoded here.) */
+static bool py_manifest_space(char c)
+{
+    unsigned char u = (unsigned char)c;
+    return u == ' ' || u == '\t' || u == '\n' || u == '\r' ||
+           u == '\v' || u == '\f' || (u >= 0x1c && u <= 0x1f);
+}
+
+/* Extra ASCII str.splitlines() boundaries beyond \n and \r. */
+static bool py_manifest_line_break(char c)
+{
+    unsigned char u = (unsigned char)c;
+    return u == '\v' || u == '\f' || (u >= 0x1c && u <= 0x1e);
+}
+
+static char *dup_span(const char *start, size_t len)
+{
+    char *out = malloc(len + 1);
+    if (!out) return NULL;
+    memcpy(out, start, len);
+    out[len] = '\0';
+    return out;
+}
+
+/* Pure body of Python tools/skills_sync.py:_read_manifest() (see the PoP on
+ * read_manifest below). Drops a leading UTF-8 BOM
+ * (read_text(encoding="utf-8-sig")), splits lines like str.splitlines(),
+ * strips each line, skips blanks, and partitions on the FIRST ':'. A plain
+ * name is v1 and gets an empty hash (migration). Dict semantics: a repeated
+ * name keeps its first position, last value wins. */
+json_t *skillsync_parse_manifest_text(const char *text)
+{
+    json_t *result = json_object();
+    if (!result || !text) return result;
+
+    const char *p = text;
+    if ((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB &&
+        (unsigned char)p[2] == 0xBF)
+        p += 3;
+
+    while (*p) {
+        const char *line = p;
+        while (*p && *p != '\n' && *p != '\r' && !py_manifest_line_break(*p)) p++;
+        const char *end = p;
+        if (*p == '\r' && p[1] == '\n') p += 2;
+        else if (*p) p++;
+
+        while (line < end && py_manifest_space(*line)) line++;
+        while (end > line && py_manifest_space(end[-1])) end--;
+        if (line == end) continue;
+
+        const char *colon = memchr(line, ':', (size_t)(end - line));
+        const char *name_end = colon ? colon : end;
+        const char *hash_start = colon ? colon + 1 : end;
+        const char *hash_end = end;
+        while (name_end > line && py_manifest_space(name_end[-1])) name_end--;
+        while (hash_start < hash_end && py_manifest_space(*hash_start)) hash_start++;
+        while (hash_end > hash_start && py_manifest_space(hash_end[-1])) hash_end--;
+
+        char *name = dup_span(line, (size_t)(name_end - line));
+        if (!name) continue;
+        char *hash = colon ? dup_span(hash_start, (size_t)(hash_end - hash_start))
+                           : strdup("");
+        if (hash) {
+            json_set(result, name, json_string(hash));
+            free(hash);
+        }
+        free(name);
+    }
+
+    return result;
+}
+
 /* PoP: read_manifest @ tools/skills_sync.py:_read_manifest */
 /* Port of Python tools/skills_sync.py:_read_manifest().
- * Reads the manifest as a dict of {skill_name: origin_hash}. */
+ * Reads the manifest file and parses it as a dict of
+ * {skill_name: origin_hash}. */
 json_t *read_manifest(void)
 {
     const char *home = getenv("SLERMES_HOME");
@@ -299,27 +387,45 @@ json_t *read_manifest(void)
     FILE *f = fopen(manifest_path, "r");
     if (!f) return json_object();
 
-    json_t *result = json_object();
-    if (!result) { fclose(f); return NULL; }
-
-    char line[1024];
-    while (fgets(line, sizeof(line), f)) {
-        char *p = line;
-        while (*p && *p != '\n' && *p != '\r') p++;
-        *p = '\0';
-
-        if (!*line) continue;
-
-        char *colon = strchr(line, ':');
-        if (colon) {
-            *colon = '\0';
-            json_set(result, line, json_string(colon + 1));
-        } else {
-            json_set(result, line, json_string(""));
+    char *text = NULL;
+    size_t len = 0;
+    size_t cap = 0;
+    char chunk[4096];
+    size_t n;
+    while ((n = fread(chunk, 1, sizeof(chunk), f)) > 0) {
+        if (len + n + 1 > cap) {
+            size_t ncap = cap ? cap : 8192;
+            while (ncap < len + n + 1) ncap *= 2;
+            char *nt = realloc(text, ncap);
+            if (!nt) { free(text); fclose(f); return json_object(); }
+            text = nt;
+            cap = ncap;
         }
+        memcpy(text + len, chunk, n);
+        len += n;
     }
     fclose(f);
+    if (text) text[len] = '\0';
+
+    json_t *result = skillsync_parse_manifest_text(text ? text : "");
+    free(text);
     return result;
+}
+
+/* PoP: skillsync_matches_origin_hash @ tools/skills_sync.py:_matches_origin_hash */
+/* Port of Python tools/skills_sync.py:_matches_origin_hash() comparison.
+ * An empty origin hash proves nothing. Otherwise the current hash, or the
+ * legacy hash that still counts generated runtime cache, must equal the
+ * origin. `user_hash` is dir_hash(directory) for the caller (NULL when it
+ * could not be computed); `legacy_hash` is dir_hash(directory,
+ * include_runtime_cache=True). Never re-baselines on a cache difference. */
+bool skillsync_matches_origin_hash(const char *origin_hash,
+                                   const char *user_hash,
+                                   const char *legacy_hash)
+{
+    if (!origin_hash || !origin_hash[0]) return false;
+    if (user_hash && strcmp(user_hash, origin_hash) == 0) return true;
+    return legacy_hash && strcmp(legacy_hash, origin_hash) == 0;
 }
 
 /* PoP: write_manifest @ tools/skills_sync.py:_write_manifest */
@@ -498,6 +604,92 @@ json_t *discover_bundled_skills(const char *bundled_dir)
 char *compute_relative_dest(const char *skill_dir, const char *bundled_dir)
 {
     return skills_sync_fs_compute_relative_dest(skill_dir, bundled_dir);
+}
+
+/* One lexical component of a POSIX path (borrowed slice of the source). */
+typedef struct {
+    const char *start;
+    size_t len;
+} path_component_t;
+
+/* Python PurePosixPath.parts: empty and "." components vanish, ".." is kept. */
+static int path_components(const char *path, path_component_t *out, int max)
+{
+    int n = 0;
+    const char *p = path;
+    while (*p) {
+        while (*p == '/') p++;
+        if (!*p) break;
+        const char *start = p;
+        while (*p && *p != '/') p++;
+        size_t len = (size_t)(p - start);
+        if (len == 1 && start[0] == '.') continue;
+        if (n < max) {
+            out[n].start = start;
+            out[n].len = len;
+            n++;
+        }
+    }
+    return n;
+}
+
+/* PoP: skillsync_rel_skills_posix @ tools/skills_sync.py:_rel_skills_posix */
+/* Port of Python tools/skills_sync.py:_rel_skills_posix().
+ * Pure lexical Path.relative_to(skills_dir).as_posix(): compare components,
+ * then join the tail with '/'. Returns a malloc'd string ("." when the paths
+ * are equal), or NULL for the ValueError cases (absolute/relative mismatch
+ * or `path` not under `skills_dir`). */
+char *skillsync_rel_skills_posix(const char *path, const char *skills_dir)
+{
+    if (!path || !*path || !skills_dir || !*skills_dir) return NULL;
+    if ((path[0] == '/') != (skills_dir[0] == '/')) return NULL;
+
+    size_t max_comps = (strlen(path) + strlen(skills_dir)) / 2 + 2;
+    path_component_t *pcomp = malloc(max_comps * sizeof(*pcomp));
+    path_component_t *rcomp = malloc(max_comps * sizeof(*rcomp));
+    if (!pcomp || !rcomp) {
+        free(pcomp);
+        free(rcomp);
+        return NULL;
+    }
+
+    int np = path_components(path, pcomp, (int)max_comps);
+    int nr = path_components(skills_dir, rcomp, (int)max_comps);
+    if (np < nr) {
+        free(pcomp);
+        free(rcomp);
+        return NULL;
+    }
+    for (int i = 0; i < nr; i++) {
+        if (pcomp[i].len != rcomp[i].len ||
+            memcmp(pcomp[i].start, rcomp[i].start, pcomp[i].len) != 0) {
+            free(pcomp);
+            free(rcomp);
+            return NULL;
+        }
+    }
+
+    if (np == nr) {
+        free(pcomp);
+        free(rcomp);
+        return strdup(".");
+    }
+
+    size_t total = 0;
+    for (int i = nr; i < np; i++) total += pcomp[i].len + 1;
+    char *out = malloc(total);
+    if (out) {
+        char *w = out;
+        for (int i = nr; i < np; i++) {
+            if (i > nr) *w++ = '/';
+            memcpy(w, pcomp[i].start, pcomp[i].len);
+            w += pcomp[i].len;
+        }
+        *w = '\0';
+    }
+    free(pcomp);
+    free(rcomp);
+    return out;
 }
 
 /* PoP: safe_rel_install_path @ tools/skills_sync_optional.py:_safe_rel_install_path */
