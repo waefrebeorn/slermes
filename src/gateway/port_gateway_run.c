@@ -3280,9 +3280,9 @@ char *gw_checkpoint_kwargs_core(const json_t *config) {
     if (!enabled_is_set) enabled = 0;
     json_t *out = json_object();
     json_object_set(out, "checkpoints_enabled", json_bool(enabled));
-    json_object_set(out, "checkpoint_max_snapshots", json_number((double)max_snap));
-    json_object_set(out, "checkpoint_max_total_size_mb", json_number((double)max_total));
-    json_object_set(out, "checkpoint_max_file_size_mb", json_number((double)max_file));
+    json_object_set(out, "checkpoint_max_snapshots", json_number_int((double)max_snap));
+    json_object_set(out, "checkpoint_max_total_size_mb", json_number_int((double)max_total));
+    json_object_set(out, "checkpoint_max_file_size_mb", json_number_int((double)max_file));
     char *d = json_dumps_default(out);
     json_free(out);
     return d ? d : strdup("none");
