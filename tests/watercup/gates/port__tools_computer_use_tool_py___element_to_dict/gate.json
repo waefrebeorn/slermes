@@ -29,9 +29,9 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-09): new cut41_element_to_dict_json. wc_fast MATCH, 3 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"index\": 3, \"role\": \"bu  C=ec9c4e51e001  PY=a732b41b7ce4  <<< CUP MISMATCH (FAP) ; [1] {\"index\": 1, \"role\": \"te  C=0b23c6161d6e  PY=90c22428f407  <<< CUP MISMATCH (FAP)",
+  "classification": "PORTED",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED 2026-12-23: re-measured 3/3 cups MATCH LIVE Python (wc_run, this build). The DIVERGENT label was from the 2026-12-19 board audit shard run and is stale - the gate passes on current code.",
   "supersedes": [
     "tools_computer_use_tool_py___element_to_dict"
   ],
@@ -39,5 +39,6 @@
   "notes": [
     "extra_src += src/tools/computer_use_tool.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 3 cups MATCH LIVE Python"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python",
+  "previous_relabel_note": "PORTED (measured 2026-12-09): new cut41_element_to_dict_json. wc_fast MATCH, 3 fixtures. | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [0] {\"index\": 3, \"role\": \"bu  C=ec9c4e51e001  PY=a732b41b7ce4  <<< CUP MISMATCH (FAP) ; [1] {\"index\": 1, \"role\": \"te  C=0b23c6161d6e  PY=90c22428f407  <<< CUP MISMATCH (FAP)"
 }
