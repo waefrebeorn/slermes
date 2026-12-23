@@ -38,10 +38,11 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured core). Was NON_DISC. Shape repair (id-keyed flatten, junk drop, repeat.completed normalization) implemented; corrupt top-level raises. Repair persist side-effect not cupped (documented).",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 8 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 4 cup mismatches (FAP); first mismatches: [0] {\"jobs\":[{\"id\":\"a\",\"repe  C=d7c21827b909  PY=905ea4b7e78e  <<< CUP MISMATCH (FAP) ; [4] {\"jobs\":[{\"id\":\"a\"},\"jun  C=04f59aa8c096  PY=994ec8e60ac0  <<< CUP MISMATCH (FAP)"
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED 2026-12-23: normalized repeat.completed was written via json_number((double)normalized) -> '3.0'/'0.0'/'1.0' vs python's int (string '3'->3, -2->0, 1.5->1). json_number_int. 8/8 MATCH (was DIVERGENT).",
+  "previous_relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 4 cup mismatches (FAP); first mismatches: [0] {\"jobs\":[{\"id\":\"a\",\"repe  C=d7c21827b909  PY=905ea4b7e78e  <<< CUP MISMATCH (FAP) ; [4] {\"jobs\":[{\"id\":\"a\"},\"jun  C=04f59aa8c096  PY=994ec8e60ac0  <<< CUP MISMATCH (FAP)"
 }

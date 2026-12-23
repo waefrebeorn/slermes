@@ -1548,7 +1548,7 @@ json_t *cronjobs_load_jobs_core(const json_t *data, int *out_repair) {
                 normalized = 0;
             }
             if (needs) {
-                json_object_set(rep, "completed", json_number((double)normalized));
+                json_object_set(rep, "completed", json_number_int((double)normalized));
                 repair = 1;
             }
         }
