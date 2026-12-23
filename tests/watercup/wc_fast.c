@@ -153,11 +153,11 @@ static int run_capture(char *const argv[], char *out, size_t outsz) {
             int bs = 0;
             while (*q == '\\') { bs++; q++; if (!*q) break; }
             if (!*q) {                      /* trailing backslashes before the quote */
-                while (bs-- > 0 && off + 3 < sizeof cmdline) cmdline[off++] = '\\';
+                for (int k = 0; k < 2 * bs && off + 3 < sizeof cmdline; k++) cmdline[off++] = '\\';
                 break;
             }
             if (*q == '"') {
-                for (int k = 0; k <= bs && off + 3 < sizeof cmdline; k++) cmdline[off++] = '\\';
+                for (int k = 0; k <= 2 * bs && off + 3 < sizeof cmdline; k++) cmdline[off++] = '\\';
                 if (off + 2 < sizeof cmdline) cmdline[off++] = '\"';
             } else {
                 for (int k = 0; k < bs && off + 3 < sizeof cmdline; k++) cmdline[off++] = '\\';
