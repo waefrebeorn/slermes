@@ -12,6 +12,7 @@
 #endif
 
 #include "window.h"
+#include "slermes_identity.h"
 #include <Cocoa/Cocoa.h>
 #include <OpenGL/OpenGL.h>
 #include <OpenGL/gl.h>
@@ -55,14 +56,14 @@ struct window {
     int event_head, event_tail;
 };
 
-/* ── HermesView: NSView subclass with OpenGL ───────────────────────────── */
+/* ── SlermesView: NSView subclass with OpenGL ───────────────────────────── */
 
-@interface HermesView : NSView
+@interface SlermesView : NSView
 @property (nonatomic, assign) window_t *window;
 @property (nonatomic, strong) NSOpenGLContext *glContext;
 @end
 
-@implementation HermesView
+@implementation SlermesView
 
 - (instancetype)initWithFrame:(NSRect)frame window:(window_t *)w {
     NSOpenGLPixelFormatAttribute attrs[] = {
@@ -261,13 +262,13 @@ struct window {
 
 @end
 
-/* ── HermesWindow: NSWindow subclass ───────────────────────────────────── */
+/* ── SlermesWindow: NSWindow subclass ───────────────────────────────────── */
 
-@interface HermesWindow : NSWindow
+@interface SlermesWindow : NSWindow
 @property (nonatomic, assign) window_t *window;
 @end
 
-@implementation HermesWindow
+@implementation SlermesWindow
 
 - (BOOL)canBecomeKeyWindow { return YES; }
 - (BOOL)canBecomeMainWindow { return YES; }
@@ -362,7 +363,7 @@ window_t *window_create(const window_config_t *config) {
     w->config.centered = config->centered;
     w->config.min_width = config->min_width > 0 ? config->min_width : 320;
     w->config.min_height = config->min_height > 0 ? config->min_height : 240;
-    strncpy(w->config.title, config->title ? config->title : "Hermes", WINDOW_MAX_TITLE - 1);
+    strncpy(w->config.title, config->title ? config->title : SLERMES_DISPLAY_NAME, WINDOW_MAX_TITLE - 1);
 
     /* HiDPI scale factor */
     w->scale_factor = 1.0f;
@@ -388,7 +389,7 @@ window_t *window_create(const window_config_t *config) {
         }
     }
 
-    HermesWindow *nswin = [[HermesWindow alloc]
+    SlermesWindow *nswin = [[SlermesWindow alloc]
         initWithContentRect:contentFrame
         styleMask:style
         backing:NSBackingStoreBuffered
@@ -399,7 +400,7 @@ window_t *window_create(const window_config_t *config) {
     [nswin setAcceptsMouseMovedEvents:YES];
 
     /* Create OpenGL view */
-    HermesView *view = [[HermesView alloc] initWithFrame:contentFrame window:w];
+    SlermesView *view = [[SlermesView alloc] initWithFrame:contentFrame window:w];
     if (!view) { [nswin release]; free(w); return NULL; }
     view.window = w;
     [nswin setContentView:view];
@@ -967,6 +968,8 @@ void window_set_deep_link_callback(window_t *w, deep_link_cb cb) {
 
 bool window_handle_deep_link(window_t *w, const char *url) {
     (void)w;
+    /* "hermes://" is the OS-registered URL scheme (Info.plist deep links);
+     * renaming it would break links already registered with the system. */
     if (!url || strncmp(url, "hermes://", 9) != 0) return false;
     const char *action = url + 9;
     const char *params = strchr(action, '?');
