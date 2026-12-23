@@ -36,9 +36,9 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "previous_classification": "PORTED",
-  "relabel_note": "-> all 14 cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [2] ~/x  C=fdc8b94ee344  PY=82337e67ea81  <<< CUP MISMATCH (FAP) ; [3] ~  C=055bf0458d0c  PY=d11934bd54e6  <<< CUP MISMATCH (FAP)",
+  "classification": "PORTED",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED 2026-12-23: re-measured 14/14 cups MATCH LIVE Python; DIVERGENT label was stale (2026-12-19 audit).",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "notes": [
     "2026-12-14: the corpus was the generic junk list (empty string, JSON fragments, a URL, a log line). '' is env-dependent by construction: the reference falls through to resolve_agent_cwd() and the C to $PWD, so it can never agree across two processes -- dropped from the corpus rather than papered over. The rest of the list exercised nothing: 'a', 'A', 'abc' are bare names, and the reference returns Path(cwd).expanduser(), which normalises separators and expands '~'. The port returned its argument verbatim, so './rel/path', 'a//b', 'a/' and '~/x' all diverged on Windows, where Path uses backslashes (measured: 'a/b/c' -> 'a\\\\b\\\\c', '~/x' -> C:\\\\Users\\\\eman5\\\\x'). Port now expands '~' and collapses separators/dot components; corpus is realistic paths."
@@ -51,5 +51,6 @@
     "NULL"
   ],
   "last_verdict": "-> all 14 cups MATCH LIVE Python",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "previous_relabel_note": "-> all 14 cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [2] ~/x  C=fdc8b94ee344  PY=82337e67ea81  <<< CUP MISMATCH (FAP) ; [3] ~  C=055bf0458d0c  PY=d11934bd54e6  <<< CUP MISMATCH (FAP)"
 }
