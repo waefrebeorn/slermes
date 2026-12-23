@@ -1657,3 +1657,73 @@ char *fo51_image_redirect_result_json(const json_t *fx) {
              size);
     return out;
 }
+
+/* ── refuse-introduced constant scan ── */
+/* PoP: tools/builtin/files/operations.py:_refuse_introduced_json_constant */
+/* Returns the first nonstandard constant in text (outside strings) when the text
+   is otherwise valid JSON, else NULL. Shares the scanner semantics with the
+   json_nonstandard port. */
+static const char *fo51_scan_constant(const char *text) {
+    if (!text) return NULL;
+    if (!strstr(text, "NaN") && !strstr(text, "Infinity")) return NULL;
+    const char *p = text;
+    if ((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB && (unsigned char)p[2] == 0xBF)
+        p += 3;
+    size_t n = strlen(p);
+    char *clean = (char *)malloc(n + 1);
+    if (!clean) return NULL;
+    size_t w = 0, i = 0;
+    int in_str = 0, esc = 0;
+    const char *found = NULL;
+    while (i < n) {
+        char c = p[i];
+        if (in_str) {
+            clean[w++] = c;
+            if (esc) esc = 0;
+            else if (c == '\\') esc = 1;
+            else if (c == '"') in_str = 0;
+            i++;
+            continue;
+        }
+        if (c == '"') { in_str = 1; clean[w++] = c; i++; continue; }
+        if (i + 9 <= n && strncmp(p + i, "-Infinity", 9) == 0) {
+            if (!found) found = "-Infinity";
+            clean[w++] = '0'; i += 9; continue;
+        }
+        if (i + 8 <= n && strncmp(p + i, "Infinity", 8) == 0) {
+            if (!found) found = "Infinity";
+            clean[w++] = '0'; i += 8; continue;
+        }
+        if (i + 3 <= n && strncmp(p + i, "NaN", 3) == 0) {
+            if (!found) found = "NaN";
+            clean[w++] = '0'; i += 3; continue;
+        }
+        clean[w++] = c; i++;
+    }
+    clean[w] = '\0';
+    if (!found) { free(clean); return NULL; }
+    json_t *j = json_parse(clean, NULL);
+    free(clean);
+    if (!j) return NULL;
+    json_free(j);
+    return found;
+}
+
+char *fo51_refuse_introduced_json_constant_json(const json_t *fx) {
+    if (!fx || fx->type != JSON_OBJECT) return fo51_dup_str("");
+    const char *path = json_get_str(fx, "path", "");
+    const char *content = json_get_str(fx, "content", "");
+    json_t *pre = json_obj_get(fx, "pre_content");
+    const char *pre_text = (pre && pre->type == JSON_STRING) ? pre->str_val : NULL;
+    const char *c = fo51_scan_constant(content);
+    if (!c) return fo51_dup_str("");
+    if (pre_text && fo51_scan_constant(pre_text)) return fo51_dup_str("");
+    size_t need = strlen(path) + strlen(c) + 256;
+    char *out = (char *)malloc(need);
+    if (!out) return NULL;
+    snprintf(out, need,
+             "Refusing to write '%s': candidate content uses %s, which is not valid JSON. "
+             "The file was NOT created or modified. Use null or a string instead and retry.",
+             path, c);
+    return out;
+}
