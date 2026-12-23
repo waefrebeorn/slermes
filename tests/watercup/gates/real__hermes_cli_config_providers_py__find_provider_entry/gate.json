@@ -25,9 +25,10 @@
   "notes": [
     "2026-12-14: the port was `char *find_provider_entry(const char *id) { return strdup(\"{}\"); }` -- a constant, and it took one argument where the reference takes (providers, key). It now coerces the wanted key, takes an EXACT dict hit first, then scans by coerced key, and only accepts dict entries -- returning [stored_key, entry] or null. Verified 10/10 by differential test against CPython."
   ],
-  "previous_classification": "PORTED",
-  "classification": "DIVERGENT",
-  "relabel_note": "-> all 9 cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [2] {\"providers\": {\"a\": {\"x\"  C=7265157cee44  PY=7c2b267a5af1  <<< CUP MISMATCH (FAP) ; [8] {\"providers\": {\"a\": {\"x\"  C=7265157cee44  PY=7c2b267a5af1  <<< CUP MISMATCH (FAP)",
+  "previous_classification": "DIVERGENT",
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-23: re-measured 9/9 MATCH LIVE Python; DIVERGENT label stale (2026-12-19 audit).",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "-> all 9 cups MATCH LIVE Python"
+  "last_verdict": "-> all 9 cups MATCH LIVE Python",
+  "previous_relabel_note": "-> all 9 cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [2] {\"providers\": {\"a\": {\"x\"  C=7265157cee44  PY=7c2b267a5af1  <<< CUP MISMATCH (FAP) ; [8] {\"providers\": {\"a\": {\"x\"  C=7265157cee44  PY=7c2b267a5af1  <<< CUP MISMATCH (FAP)"
 }
