@@ -1597,7 +1597,7 @@ static char *fo51_dup_str(const char *s) {
 char *fo51_json_nonstandard_constant_json(const json_t *fx) {
     if (!fx || fx->type != JSON_OBJECT) return fo51_dup_str("");
     const char *text = json_get_str(fx, "text", "");
-    if (!text) return fo51_dup_str("");
+    
     if (!strstr(text, "NaN") && !strstr(text, "Infinity")) return fo51_dup_str("");
     const char *p = text;
     if ((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB && (unsigned char)p[2] == 0xBF)
