@@ -678,7 +678,7 @@ char *msf_model_flow_moa(const struct json_t *fx) {
     {
         json_node_t *ev = json_new_array();
         json_array_append(ev, json_new_string("curses"));
-        if (curses_node && curses_node->type == JSON_NUMBER) json_array_append(ev, json_new_number(curses_node->num_val));
+        if (curses_node && curses_node->type == JSON_NUMBER) json_array_append(ev, curses_node->int_lit ? json_number_int(curses_node->num_val) : json_new_number(curses_node->num_val));
         else json_array_append(ev, json_new_null());
         json_array_append(events, ev);
     }
