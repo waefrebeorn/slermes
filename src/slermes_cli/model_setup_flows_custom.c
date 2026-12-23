@@ -922,7 +922,7 @@ char *msf_model_flow_named_custom(const struct json_t *fx) {
             json_node_t *ev = json_new_array();
             json_array_append(ev, json_new_string("save_discovered"));
             json_array_append(ev, json_new_string(base_url_v ? base_url_v : ""));
-            json_array_append(ev, json_new_number((double)json_array_count(live)));
+            json_array_append(ev, json_number_int((double)json_array_count(live)));
             json_array_append(ev, json_new_string(api_mode_v ? api_mode_v : ""));
             const char *ci = msf_cu_fx_str(fx, "cred_identity");
             json_array_append(ev, json_new_string(ci ? ci : ""));
@@ -944,7 +944,7 @@ char *msf_model_flow_named_custom(const struct json_t *fx) {
         const json_node_t *rl_node = json_obj_get(fx, "radiolist_idx");
         json_node_t *ev = json_new_array();
         json_array_append(ev, json_new_string("radiolist"));
-        if (rl_node && rl_node->type == JSON_NUMBER) json_array_append(ev, json_new_number(rl_node->num_val));
+        if (rl_node && rl_node->type == JSON_NUMBER) json_array_append(ev, rl_node->int_lit ? json_number_int(rl_node->num_val) : json_new_number(rl_node->num_val));
         else json_array_append(ev, json_new_null());
         json_array_append(events, ev);
         if (rl_node && rl_node->type == JSON_NUMBER) {
