@@ -1804,7 +1804,7 @@ static char *fo51_read_result_repr(const char *content, long long total_lines,
     return out;
 }
 
-char *cc1285_assemble_read_result_json(const json_t *fx) {
+char *fo51_assemble_read_result_json(const json_t *fx) {
     const char *read_output = "";
     long long offset = 1, end_line = 0, total_lines = 0, file_size = 0;
     int newline_state = -1; /* -1 = None, 0 = False, 1 = True */
