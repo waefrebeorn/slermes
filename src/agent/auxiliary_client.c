@@ -5265,6 +5265,17 @@ char *auxc_max_tokens_param_core(long value, const char *model,
     return out;
 }
 
+/* Case-insensitive key delete: Python merge_headers_ci removes any earlier key that
+ * matches case-insensitively before re-adding it, which moves the key to the end. */
+static void auxc_del_ci(json_t *obj, const char *key) {
+    if (!obj || obj->type != JSON_OBJECT || !key) return;
+    for (size_t i = 0; i < obj->c.count; ) {
+        const char *k = obj->c.keys[i];
+        if (k && strcasecmp(k, key) == 0) json_obj_del(obj, k);
+        else i++;
+    }
+}
+
 char *auxc_apply_user_default_headers_core(const json_t *headers,
                                            const json_t *cfg) {
     json_t *user_headers = NULL;
@@ -5304,6 +5315,7 @@ char *auxc_apply_user_default_headers_core(const json_t *headers,
         else if (v->type == JSON_NUMBER) { char nb[64]; snprintf(nb, sizeof(nb), "%g", v->num_val); vs = auxc_xstrdup(nb); }
         else if (v->type == JSON_BOOL) vs = auxc_xstrdup(v->bool_val ? "True" : "False");
         else continue;
+        auxc_del_ci(merged, user_headers->c.keys[i]);
         json_object_set(merged, user_headers->c.keys[i], json_string(vs ? vs : ""));
         free(vs);
     }
