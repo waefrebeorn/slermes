@@ -11,6 +11,7 @@
 #include "patch.h"
 #include "slermes_logger.h"
 #include "slermes_json.h"
+#include "tool_output_limits.h"
 #include "slermes_file_safety.h"
 #include <stdbool.h>
 #include <stdlib.h>
@@ -1725,5 +1726,162 @@ char *fo51_refuse_introduced_json_constant_json(const json_t *fx) {
              "Refusing to write '%s': candidate content uses %s, which is not valid JSON. "
              "The file was NOT created or modified. Use null or a string instead and retry.",
              path, c);
+    return out;
+}
+
+/* ── assemble read result ── */
+/* PoP: tools/builtin/files/operations.py:ShellFileOperations._assemble_read_result */
+/* fx = {"read_output": str, "offset": int, "end_line": int,
+         "total_lines": int, "file_size": int,
+         "file_ends_with_newline": bool|null} */
+
+static size_t fo51_utf8_len(const char *s, size_t bytes) {
+    size_t n = 0;
+    for (size_t i = 0; i < bytes; i++) {
+        if (((unsigned char)s[i] & 0xC0) != 0x80) n++;
+    }
+    return n;
+}
+
+static bool fo51_any_line_longer(const char *text, long long max_len) {
+    if (!text || max_len <= 0) return false;
+    const char *p = text;
+    for (;;) {
+        const char *nl = strchr(p, '\n');
+        size_t bytes = nl ? (size_t)(nl - p) : strlen(p);
+        if (fo51_utf8_len(p, bytes) > (size_t)max_len) return true;
+        if (!nl) return false;
+        p = nl + 1;
+    }
+}
+
+/* Python repr() of a str: single quotes unless the text holds a single quote
+   and no double quote, escapes for the active quote and backslash, the named
+   control escapes, and \xNN for every other control byte. */
+static char *fo51_py_repr(const char *s) {
+    if (!s) return fo51_dup_str("None");
+    size_t n = strlen(s);
+    char quote = (strchr(s, '\'') && !strchr(s, '"')) ? '"' : '\'';
+    char *out = (char *)malloc(n * 4 + 3);
+    if (!out) return NULL;
+    size_t w = 0;
+    out[w++] = quote;
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if (c == '\\' || (char)c == quote) { out[w++] = '\\'; out[w++] = (char)c; }
+        else if (c == '\n') { out[w++] = '\\'; out[w++] = 'n'; }
+        else if (c == '\r') { out[w++] = '\\'; out[w++] = 'r'; }
+        else if (c == '\t') { out[w++] = '\\'; out[w++] = 't'; }
+        else if (c < 0x20 || c == 0x7F) {
+            static const char hex[] = "0123456789abcdef";
+            out[w++] = '\\'; out[w++] = 'x'; out[w++] = hex[c >> 4]; out[w++] = hex[c & 15];
+        } else out[w++] = (char)c;
+    }
+    out[w++] = quote;
+    out[w] = '\0';
+    return out;
+}
+
+static char *fo51_read_result_repr(const char *content, long long total_lines,
+                                   long long file_size, bool truncated,
+                                   int truncated_lines, const char *hint) {
+    char *rc = fo51_py_repr(content ? content : "");
+    char *rh = hint ? fo51_py_repr(hint) : fo51_dup_str("None");
+    if (!rc || !rh) { free(rc); free(rh); return NULL; }
+    size_t need = strlen(rc) + strlen(rh) + 512;
+    char *out = (char *)malloc(need);
+    if (!out) { free(rc); free(rh); return NULL; }
+    snprintf(out, need,
+             "ReadResult(content=%s, total_lines=%lld, file_size=%lld, "
+             "truncated=%s, truncated_lines=%s, hint=%s, is_binary=False, "
+             "is_image=False, base64_content=None, mime_type=None, dimensions=None, "
+             "error=None, not_found=False, similar_files=[], _snapshot=None, "
+             "_content_sha256=None, _too_large=False)",
+             rc, total_lines, file_size, truncated ? "True" : "False",
+             truncated_lines == 1 ? "True" : "None", rh);
+    free(rc);
+    free(rh);
+    return out;
+}
+
+char *cc1285_assemble_read_result_json(const json_t *fx) {
+    const char *read_output = "";
+    long long offset = 1, end_line = 0, total_lines = 0, file_size = 0;
+    int newline_state = -1; /* -1 = None, 0 = False, 1 = True */
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "read_output");
+        if (v && v->type == JSON_STRING && v->str_val) read_output = v->str_val;
+        v = json_obj_get(fx, "offset");
+        if (v && v->type == JSON_NUMBER) offset = (long long)v->num_val;
+        v = json_obj_get(fx, "end_line");
+        if (v && v->type == JSON_NUMBER) end_line = (long long)v->num_val;
+        v = json_obj_get(fx, "total_lines");
+        if (v && v->type == JSON_NUMBER) total_lines = (long long)v->num_val;
+        v = json_obj_get(fx, "file_size");
+        if (v && v->type == JSON_NUMBER) file_size = (long long)v->num_val;
+        v = json_obj_get(fx, "file_ends_with_newline");
+        if (v && v->type == JSON_BOOL) newline_state = v->bool_val ? 1 : 0;
+    }
+
+    /* wc -l counts newlines: a nonempty file whose last byte is not one holds
+       one more line than the count. */
+    if (file_size > 0 && newline_state == 0) total_lines += 1;
+
+    char *text = (offset == 1) ? file_text_ops_strip_bom(read_output)
+                               : fo51_dup_str(read_output);
+    if (!text) return NULL;
+
+    bool truncated = total_lines > end_line;
+    char *hint = NULL;
+    if (truncated) {
+        size_t need = strlen("Use offset= to continue reading (showing - of  lines)") + 96;
+        hint = (char *)malloc(need);
+        if (!hint) { free(text); return NULL; }
+        snprintf(hint, need,
+                 "Use offset=%lld to continue reading (showing %lld-%lld of %lld lines)",
+                 end_line + 1, offset, end_line, total_lines);
+    }
+
+    /* cut always newline-terminates; drop the phantom final empty line. */
+    size_t tlen = strlen(text);
+    if (!truncated && newline_state == 0 && tlen > 0 && text[tlen - 1] == '\n') {
+        text[tlen - 1] = '\0';
+    }
+
+    if (file_size == 0) {
+        free(text);
+        free(hint);
+        return fo51_read_result_repr("", 0, 0, false, -1, "File is empty (0 bytes).");
+    }
+
+    if (offset > total_lines && total_lines > 0) {
+        size_t need = strlen("Note: offset  is beyond the end of the file ( lines total). "
+                             "Retry with offset <= .") + 96;
+        char *note = (char *)malloc(need);
+        if (!note) { free(text); free(hint); return NULL; }
+        snprintf(note, need,
+                 "Note: offset %lld is beyond the end of the file (%lld lines total). "
+                 "Retry with offset <= %lld.",
+                 offset, total_lines, total_lines);
+        char *out = fo51_read_result_repr("", total_lines, file_size, false, -1, note);
+        free(note);
+        free(text);
+        free(hint);
+        return out;
+    }
+
+    long long max_len = (long long)cli_tools_tool_output_limits_get_max_line_length();
+    int truncated_lines = fo51_any_line_longer(text, max_len) ? 1 : -1;
+    /* _add_line_numbers drops exactly one trailing terminator before numbering. */
+    size_t tl = strlen(text);
+    if (tl > 0 && text[tl - 1] == '\n') text[tl - 1] = '\0';
+    char *numbered = file_text_ops_add_line_numbers(text, (int)offset, (int)max_len);
+    free(text);
+    if (!numbered) { free(hint); return NULL; }
+    char *out = fo51_read_result_repr(numbered, total_lines, file_size, truncated,
+                                      truncated_lines, hint);
+    free(numbered);
+    free(hint);
     return out;
 }
