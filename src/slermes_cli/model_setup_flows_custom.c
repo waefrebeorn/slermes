@@ -623,7 +623,7 @@ char *msf_model_flow_custom(const struct json_t *fx) {
         json_array_append(ev, json_new_string(effective_url));
         json_array_append(ev, json_new_string(effective_key ? effective_key : ""));
         json_array_append(ev, json_new_string(model_name ? model_name : ""));
-        if (has_ctx) json_array_append(ev, json_new_number((double)ctx_len)); else json_array_append(ev, json_new_null());
+        if (has_ctx) json_array_append(ev, json_number_int((double)ctx_len)); else json_array_append(ev, json_new_null());
         json_array_append(ev, json_new_string(display_name ? display_name : ""));
         if (api_mode) json_array_append(ev, json_new_string(api_mode)); else json_array_append(ev, json_new_null());
         json_array_append(ev, json_new_string(custom_key_env));
