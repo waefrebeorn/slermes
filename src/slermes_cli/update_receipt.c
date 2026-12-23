@@ -531,7 +531,7 @@ char *ur38_utc_now_iso_json(const json_t *fx) {
 }
 
 /* ===========================================================================
- * hermes_cli/update_receipt.py — new API (gap list, 59 entries)
+ * slermes_cli/update_receipt.py — new API (gap list, 59 entries)
  *
  * The Python module keeps one receipt per context (contextvars) and mirrors it
  * into two stores (the root home and the active profile's). C has no
@@ -692,7 +692,7 @@ static json_t *ur_obj_get_object(const json_t *obj, const char *key)
 }
 
 /* _receipt_dirs equivalent: the root store, then the active profile's when
- * they differ (Python resolves get_default_hermes_root vs get_hermes_home). */
+ * they differ (Python resolves get_default_slermes_root vs get_slermes_home). */
 static int ur_collect_dirs(char dirs[][UR_PATH_MAX], int max)
 {
     char root[UR_PATH_MAX] = "";
@@ -1587,7 +1587,7 @@ char *update_receipt_resume_run_record(void)
 char *update_receipt_finalize_interrupted(const char *stop_reason, int exit_code)
 {
     printf("⚠ Interrupted after the code was updated: the new code is in place; its "
-           "remaining steps are owed and the next launch or `hermes update` finishes them.\n");
+           "remaining steps are owed and the next launch or `slermes update` finishes them.\n");
     if (!ur_current) return NULL;
     char *closed_path = update_receipt_resume_run_record();
     if (closed_path) return closed_path;
@@ -1813,7 +1813,7 @@ void update_receipt_record_followup(const char *step, const char *reason,
                                     const char *retry)
 {
     const char *retry_text = (retry && retry[0]) ? retry
-        : "the next launch or `hermes update` retries it";
+        : "the next launch or `slermes update` retries it";
     char clean[512];
     size_t out = 0;
     if (reason) {
@@ -2024,7 +2024,7 @@ char *update_receipt_code_root_for_path(const char *raw)
     snprintf(buf, sizeof(buf), "%s", candidate);
     for (int depth = 0; depth < 8; depth++) {
         char probe[UR_PATH_MAX];
-        snprintf(probe, sizeof(probe), "%s/hermes_cli/main.py", buf);
+        snprintf(probe, sizeof(probe), "%s/slermes_cli/main.py", buf);
         if (access(probe, F_OK) == 0) {
             char *resolved = realpath(buf, NULL);
             char *out = resolved ? resolved : ur_strdup(buf);
@@ -2050,7 +2050,7 @@ char *update_receipt_updater_code_root(void)
     snprintf(buf, sizeof(buf), "%s", self);
     for (int depth = 0; depth < 8; depth++) {
         char probe[UR_PATH_MAX];
-        snprintf(probe, sizeof(probe), "%s/hermes_cli/main.py", buf);
+        snprintf(probe, sizeof(probe), "%s/slermes_cli/main.py", buf);
         if (access(probe, F_OK) == 0) {
             char *resolved = realpath(buf, NULL);
             return resolved ? resolved : ur_strdup(buf);
@@ -2069,7 +2069,7 @@ char *update_receipt_updater_code_root(void)
     if (getcwd(cwd, sizeof(cwd))) {
         for (int depth = 0; depth < 8; depth++) {
             char probe[UR_PATH_MAX];
-            snprintf(probe, sizeof(probe), "%s/hermes_cli/main.py", cwd);
+            snprintf(probe, sizeof(probe), "%s/slermes_cli/main.py", cwd);
             if (access(probe, F_OK) == 0) return ur_strdup(cwd);
             snprintf(probe, sizeof(probe), "%s/src/slermes_cli/main.py", cwd);
             if (access(probe, F_OK) == 0) return ur_strdup(cwd);
@@ -2311,7 +2311,7 @@ int update_receipt_print_matrix(json_t *fleet)
                    "and nothing replaced it)\n", profile, pid);
         } else if (ur_obj_num(entry, "identity_pending", 0) != 0.0) {
             printf("  ? %s (pid %ld) — new pid since the update, code identity not published "
-                   "yet — re-check with `hermes gateway status`\n", profile, pid);
+                   "yet — re-check with `slermes gateway status`\n", profile, pid);
         } else {
             printf("  ? %s (pid %ld) — version unknown (gateway predates version stamping; "
                    "restart to enable)\n", profile, pid);
@@ -2326,13 +2326,13 @@ int update_receipt_print_matrix(json_t *fleet)
     }
     if (have_restart_pending) {
         printf("\n  ℹ A restart-pending gateway has not yet been verified on the new code;\n"
-               "    check after this update exits with `hermes gateway status`.\n");
+               "    check after this update exits with `slermes gateway status`.\n");
     }
     if (stale_or_down > 0) {
         printf("\n  ⚠ Gateway restart still owed: %d gateway(s) still running the old code "
                "(or stopped).\n", stale_or_down);
-        printf("  Run `hermes gateway restart` (or `hermes -p <profile> gateway restart` for a "
-               "named\n  profile), then `hermes gateway status` to confirm.\n");
+        printf("  Run `slermes gateway restart` (or `slermes -p <profile> gateway restart` for a "
+               "named\n  profile), then `slermes gateway status` to confirm.\n");
     }
     json_free(external_roots);
     return stale_or_down > 0;
