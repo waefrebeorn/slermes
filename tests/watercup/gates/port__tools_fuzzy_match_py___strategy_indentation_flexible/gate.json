@@ -10,7 +10,7 @@
     "lib/libjson/json.c",
     "src/tools/fuzzy_match_helpers.c"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "inputs": [
     "{\"content\": \"  hello\\n  world\\n\", \"pattern\": \"hello\\nworld\"}",
     "{\"content\": \"a\\nb\\n\", \"pattern\": \"zzz\"}",
@@ -22,7 +22,7 @@
     "{\"content\": \"only\\n\", \"pattern\": \"\"}"
   ],
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured: all cups MATCH LIVE Python | DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 6 cup mismatches (FAP); first mismatches: [0] {\"content\": \"  hello\\n    C=2f6d36fcbd3a  PY=990ac029184f  <<< CUP MISMATCH (FAP) ; [2] {\"content\": \"x\\n  y\\n\",   C=ada120bd9709  PY=2a3aa7a3c835  <<< CUP MISMATCH (FAP)",
+  "relabel_note": "PORTED 2026-12-23: was DIVERGENT 6/8 because of a HARNESS cup-shape bug -- harness built [[s,e]] with json_number(double) => '[[0.0,15.0]]' while the twin cups ints '[[0,15]]'. Fixed harness to json_number_int; now 8/8 MATCH LIVE Python. The C port (fuzzy_match_strategy_indentation_flexible) was always correct: spans (0,15)(0,5)(3,8)(2,4)(0,9)(5,5) verified identical to the live reference.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 8 cups MATCH LIVE Python"
 }
