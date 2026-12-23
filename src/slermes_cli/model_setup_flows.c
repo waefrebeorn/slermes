@@ -206,7 +206,7 @@ char *msf_model_flow_xai_oauth(const struct json_t *fx) {
                               msf_fx_str(fx, "ask"), 0, 0, "xai-oauth");
     if (gate < 0) { json_free(events); return NULL; }
     if (!gate) return msf_render_events(events);
-    const char *base_url = "https://api.x.ai/v1";
+    const char *base_url = "https://cli-chat-proxy.grok.com/v1";
     char *owned_base = NULL;
     if (msf_fx_bool(fx, "creds_ok", 0)) {
         const char *cb = msf_fx_str(fx, "creds_base");
