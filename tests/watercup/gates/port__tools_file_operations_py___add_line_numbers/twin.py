@@ -12,7 +12,7 @@ class _Twin(TwinBase):
         import sys as _sys
         fx = _json.loads(inp)
         import types as _types
-        import tools.results as _results
+        import tools.tool_output_limits as _results
         import tools.file_operations as _fo
         _cls = getattr(_fo, "ShellFileOperations", None) or getattr(_fo, "FileOperations", None)
         _orig = getattr(_results, "get_max_line_length", None)
