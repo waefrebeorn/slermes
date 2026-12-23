@@ -39,7 +39,7 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "supersedes": [
     "cron_jobs_py__claim_dispatch",
     "jobs_claim_dispatch"
@@ -47,6 +47,7 @@
   "note": "PORTED (measured core). Wedged-diagnostic file side effect not packed (documented).",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 6 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 5 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=61dfd7fa8e2d  PY=c1cfec9f028b  <<< CUP MISMATCH (FAP) ; [1] {\"jobs\": [{\"id\": \"j1\", \"  C=803436e264c6  PY=3a8fef1cc6d9  <<< CUP MISMATCH (FAP)"
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED 2026-12-23: increment path set repeat.completed via json_number(completed+1) -> '1.0' vs python int; json_number_int. 6/6 MATCH (was DIVERGENT).",
+  "previous_relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 5 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=61dfd7fa8e2d  PY=c1cfec9f028b  <<< CUP MISMATCH (FAP) ; [1] {\"jobs\": [{\"id\": \"j1\", \"  C=803436e264c6  PY=3a8fef1cc6d9  <<< CUP MISMATCH (FAP)"
 }

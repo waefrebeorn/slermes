@@ -6406,7 +6406,7 @@ int cronjobs_claim_dispatch_core(json_t *jobs, const char *job_id, int *action) 
         if (action) *action = 3;
         return 0;
     }
-    json_object_set(rep, "completed", json_number(completed + 1));
+    json_object_set(rep, "completed", json_number_int(completed + 1));
     if (action) *action = 0;
     return 1;
 }
