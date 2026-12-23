@@ -39,10 +39,11 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured core). Claim-liveness + recurring guards mirrored.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 6 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=dc9d88e29146  PY=ddc3a81166b2  <<< CUP MISMATCH (FAP)"
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED 2026-12-23: rearm success path set repeat.completed via json_number(0) -> '0.0' vs python int 0; json_number_int. Only f0 reaches this path (others raise) so it was 1/6 red. 6/6 MATCH (was DIVERGENT).",
+  "previous_relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 1 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=dc9d88e29146  PY=ddc3a81166b2  <<< CUP MISMATCH (FAP)"
 }

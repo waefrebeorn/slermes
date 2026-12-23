@@ -6916,7 +6916,7 @@ json_t *cronjobs_rearm_oneshot_core(json_t *jobs, const char *job_id, const char
         rep = json_object();
         json_object_set(job, "repeat", rep);
     }
-    json_object_set(rep, "completed", json_number(0));
+    json_object_set(rep, "completed", json_number_int(0));
     json_object_set(job, "schedule", json_copy(parsed));
     {
         const char *disp = json_object_get_string(parsed, "display", NULL);
