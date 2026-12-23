@@ -203,7 +203,7 @@ json_t *w26_modelsetup_cfaac9_constants(void) {
         json_append(http, json_string(MODELSETUP_HTTPS_PREFIX));
         json_set(o, "http_prefix", http);
     }
-    json_set(o, "pick_limit", json_number((double)MODELSETUP_PICK_LIMIT));
+    json_set(o, "pick_limit", json_number_int((double)MODELSETUP_PICK_LIMIT));
     return o;
 }
 
@@ -432,7 +432,7 @@ char *msf_model_flow_azure_foundry(const struct json_t *fx) {
         } else {
             json_obj_del(model, "entra");
         }
-        if (ctx_len) json_set(model, "context_length", json_number((double)ctx_len));
+        if (ctx_len) json_set(model, "context_length", json_number_int((double)ctx_len));
         {
             json_t *ev = json_array();
             json_append(ev, json_string("commit"));
