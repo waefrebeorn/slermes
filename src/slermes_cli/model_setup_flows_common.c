@@ -279,7 +279,7 @@ char *msf_model_flow_bedrock_api_key(const struct json_t *fx) {
     ev = json_new_array();
     json_array_append(ev, json_new_string("pick"));
     json_array_append(ev, json_new_string(current));
-    json_array_append(ev, json_new_number((double)nmodels));
+    json_array_append(ev, json_number_int((double)nmodels));
     json_array_append(events, ev);
     if (selection[0] == '\0') goto done;
 
@@ -287,8 +287,8 @@ char *msf_model_flow_bedrock_api_key(const struct json_t *fx) {
     json_array_append(ev, json_new_string("persist"));
     json_array_append(ev, json_new_string(selection));
     json_array_append(ev, json_new_string("custom:bedrock-mantle"));
-    json_array_append(ev, json_new_number(1));  /* drop_base_url */
-    json_array_append(ev, json_new_number(1));  /* drop_api_mode */
+    json_array_append(ev, json_number_int(1));  /* drop_base_url */
+    json_array_append(ev, json_number_int(1));  /* drop_api_mode */
     json_array_append(events, ev);
 
     cfg0 = json_copy(fx ? json_obj_get(fx, "cfg0") : NULL);
