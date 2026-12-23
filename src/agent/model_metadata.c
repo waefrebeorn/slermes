@@ -575,12 +575,8 @@ json_t *mm_msg_fingerprint_node(const json_t *val, mm_pinset *ps, json_t *pins)
             double d = val->num_val;
             json_t *arr = json_array();
             json_append(arr, json_string("n"));
-            if (d == (double)(long long)d) {
-                json_append(arr, json_string("int"));
-            } else {
-                json_append(arr, json_string("float"));
-            }
-            json_append(arr, json_number(d));
+            json_append(arr, json_string(val->int_lit ? "int" : "float"));
+            json_append(arr, val->int_lit ? json_number_int(d) : json_number(d));
             return arr;
         }
         case JSON_STRING: {
@@ -588,7 +584,7 @@ json_t *mm_msg_fingerprint_node(const json_t *val, mm_pinset *ps, json_t *pins)
             if (pins) json_append(pins, json_copy(val));
             json_t *arr = json_array();
             json_append(arr, json_string("s"));
-            json_append(arr, json_number((double)pin_idx));
+            json_append(arr, json_number_int((double)pin_idx));
             return arr;
         }
         case JSON_OBJECT: {
