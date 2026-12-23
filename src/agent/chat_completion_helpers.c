@@ -918,11 +918,12 @@ json_t *cch_assistant_tool_call_dict(const json_t *tool_call, int index,
 /* PoP: cch_alias_tool_search_bridge_for_xai @ agent/chat_completion_helpers.py:_alias_tool_search_bridge_for_xai
  *
  * xAI chat-completions reserves "tool_search" and 400s when the bridge
- * declares it: rename the wire declaration to hermes_tool_search (with _2/_3
- * suffixes when a real tool already holds the alias) and return the alias map
- * so normalize_response can reverse-map calls. `tools_for_api` is never
- * mutated; the returned array is a fresh copy. *out_alias_map (optional)
- * receives the {alias: "tool_search"} map, empty when nothing was aliased.
+ * declares it: rename the wire declaration to the reference wire alias
+ * hermes_tool_search (with _2/_3 suffixes when a real tool already holds the
+ * alias) and return the alias map so normalize_response can reverse-map
+ * calls. `tools_for_api` is never mutated; the returned array is a fresh
+ * copy. *out_alias_map (optional) receives the {alias: "tool_search"} map,
+ * empty when nothing was aliased.
  */
 json_t *cch_alias_tool_search_bridge_for_xai(const json_t *tools_for_api,
                                              const char *provider,
@@ -967,6 +968,10 @@ json_t *cch_alias_tool_search_bridge_for_xai(const json_t *tools_for_api,
         if (name && name[0]) json_append(taken, json_string(name));
     }
 
+    /* Wire-compat name, not Slermes identity: this is the exact alias the
+     * Python reference emits (_XAI_TOOL_SEARCH_ALIAS) and that
+     * normalize_response reverse-maps. Renaming it to slermes_ would change
+     * the tool name xAI sees and break parity, so it stays hermes_. */
     static const char *const alias_prefix = "hermes_";
     for (size_t i = 0; i < count; i++) {
         json_t *tool = json_get(rewritten, i);
