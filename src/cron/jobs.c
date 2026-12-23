@@ -885,7 +885,7 @@ json_t *cronjobs_parse_schedule_core(const char *schedule_in, long long now_epoc
         }
         out = json_object();
         json_set(out, "kind", json_string("interval"));
-        json_set(out, "minutes", json_number(minutes));
+        json_set(out, "minutes", json_number_int(minutes));
         char disp[32];
         snprintf(disp, sizeof(disp), "every %dm", minutes);
         json_set(out, "display", json_string(disp));
@@ -1033,7 +1033,7 @@ json_t *cronjobs_parse_schedule_core(const char *schedule_in, long long now_epoc
         if (minutes >= 0) {
             out = json_object();
             json_set(out, "kind", json_string("interval"));
-            json_set(out, "minutes", json_number(minutes));
+            json_set(out, "minutes", json_number_int(minutes));
             char disp[32];
             snprintf(disp, sizeof(disp), "every %dm", minutes);
             json_set(out, "display", json_string(disp));
