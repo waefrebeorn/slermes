@@ -14,11 +14,19 @@
 #include "noc_w14_changewatc_e37815.h"
 #include "slermes_py_helpers.h"
 #include "slermes_json.h"
+#include "noc_canon.h"
+#include "slermes_crypto.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
+
+/* New pure ports (no gate yet): off_stock, skin_payload_for_profile, skin_etag. */
+int w14_changewatc_e37815_off_stock(const struct json_t *payload);
+json_t *w14_changewatc_e37815_skin_payload_for_profile(const struct json_t *payload,
+                                                       const char *profile);
+char *w14_changewatc_e37815_skin_etag(const struct json_t *payload);
 
 static const char *jstr(const json_t *v) {
     return (v && v->type == JSON_STRING) ? (v->str_val ? v->str_val : "") : NULL;
@@ -54,6 +62,67 @@ json_t *w14_changewatc_e37815_skin_payload(const struct json_t *config,
     json_set(out, "tool_prefix", field_copy(skin, "tool_prefix"));
     json_set(out, "help_header", help_header(skin));
     json_set(out, "customCSS", field_copy(skin, "custom_css"));
+    return out;
+}
+
+/* PoP: w14_changewatc_e37815_off_stock @ tui_gateway/change_watcher.py:_off_stock
+ * bool(payload) and (payload.get("name", "default") != "default" or customCSS.strip()).
+ * A missing name counts as "default"; a present non-string name is never "default".
+ * Non-string customCSS follows Python truthiness (0/""/false/empty -> nothing). */
+int w14_changewatc_e37815_off_stock(const struct json_t *payload) {
+    if (!json_is_object(payload) || json_object_size(payload) == 0) return 0;
+    const json_t *name = json_obj_get(payload, "name");
+    if (name && (name->type != JSON_STRING || strcmp(jstr(name), "default") != 0)) return 1;
+    const json_t *css = json_obj_get(payload, "customCSS");
+    if (!css) return 0;
+    switch (css->type) {
+        case JSON_STRING: {
+            for (const char *p = jstr(css); *p; p++) {
+                if (!strchr(" \t\n\r\f\v", *p)) return 1;
+            }
+            return 0;
+        }
+        case JSON_BOOL:
+            return css->bool_val ? 1 : 0;
+        case JSON_NUMBER:
+            return css->num_val != 0.0 ? 1 : 0;
+        case JSON_ARRAY:
+            return json_len(css) > 0 ? 1 : 0;
+        case JSON_OBJECT:
+            return json_object_size(css) > 0 ? 1 : 0;
+        default:
+            return 0;
+    }
+}
+
+/* PoP: w14_changewatc_e37815_skin_payload_for_profile @ tui_gateway/change_watcher.py:_skin_payload_for_profile
+ * Shallow copy of a non-empty dict tagged with its owning profile; {} otherwise. */
+json_t *w14_changewatc_e37815_skin_payload_for_profile(const struct json_t *payload,
+                                                      const char *profile) {
+    if (!json_is_object(payload) || json_object_size(payload) == 0) return json_object();
+    json_t *out = json_copy(payload);
+    json_set(out, "profile", json_string(profile ? profile : ""));
+    return out;
+}
+
+/* PoP: w14_changewatc_e37815_skin_etag @ tui_gateway/change_watcher.py:skin_etag
+ * sha256(compact sorted-key JSON)[:16]; "" for an empty/failed resolution.
+ * Known gap: canonical.c dumps ensure_ascii=False, so non-ASCII skin strings hash
+ * the UTF-8 bytes where CPython would hash \uXXXX escapes. */
+char *w14_changewatc_e37815_skin_etag(const struct json_t *payload) {
+    if (!json_is_object(payload) || json_object_size(payload) == 0) return dupstr("");
+    char *blob = canon_canonical_dumps(payload);
+    if (!blob) return dupstr("");
+    unsigned char digest[CRYPTO_SHA256_LEN];
+    crypto_sha256((const unsigned char *)blob, strlen(blob), digest);
+    free(blob);
+    char *hex = crypto_hex_encode(digest, sizeof(digest));
+    if (!hex) return dupstr("");
+    char *out = (char *)malloc(17);
+    if (!out) { free(hex); return dupstr(""); }
+    memcpy(out, hex, 16);
+    out[16] = '\0';
+    free(hex);
     return out;
 }
 
