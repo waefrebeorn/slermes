@@ -6181,7 +6181,7 @@ void cronjobs_record_persisted_error_recovery_core(json_t *state, const json_t *
     json_object_set(entry, "rearmed_at", json_string(nowbuf));
     json_t *cnt = json_object_get(state, "count");
     long long c = (cnt && cnt->type == JSON_NUMBER) ? (long long)cnt->num_val : 0;
-    json_object_set(state, "count", json_number((double)(c + 1)));
+    json_object_set(state, "count", json_number_int((double)(c + 1)));
     json_t *recent = json_object_get(state, "recent");
     cronjobs_append_telemetry_record_core(recent, entry, cron_dir, "persisted_error_recoveries.jsonl");
     json_free(entry);
@@ -6218,7 +6218,7 @@ void cronjobs_record_timezone_migration_catchup_core(json_t *state, const json_t
     json_object_set(entry, "fired_at", json_string(nowbuf));
     json_t *cnt = json_object_get(state, "count");
     long long c = (cnt && cnt->type == JSON_NUMBER) ? (long long)cnt->num_val : 0;
-    json_object_set(state, "count", json_number((double)(c + 1)));
+    json_object_set(state, "count", json_number_int((double)(c + 1)));
     json_t *recent = json_object_get(state, "recent");
     cronjobs_append_telemetry_record_core(recent, entry, cron_dir, "timezone_migration_catchups.jsonl");
     json_free(entry);

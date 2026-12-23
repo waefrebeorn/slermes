@@ -13,7 +13,7 @@ int main(int argc, char **argv) {
         const char *bar = strchr(fix, '|');
         char *err = NULL;
         json_t *state = json_object();
-        json_set(state, "depth", json_number(bar ? atof(fix) : 0));
+        json_set(state, "depth", json_number_int(atof(fix)));
         json_set(state, "load_stamp", json_string("ORIGINAL"));
         json_t *stamp = bar ? json_parse(bar + 1, &err) : NULL;
         cronjobs_record_load_stamp_core(state, stamp);

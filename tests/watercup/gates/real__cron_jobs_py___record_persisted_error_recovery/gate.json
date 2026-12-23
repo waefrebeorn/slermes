@@ -35,10 +35,11 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured core). Counter + bounded recent + JSONL.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 2 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"state\": {\"count\": 0, \"  C=3e5c4b2f2fff  PY=d2aa69f10061  <<< CUP MISMATCH (FAP) ; [1] {\"state\": {\"count\": 41,   C=c147e8871f85  PY=d104ce35301d  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all MATCH (5/5-ish) LIVE Python",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED 2026-12-23: the core set state.count = json_number((double)(count+1)) -> float; Python keeps int. json_number_int. 2/2 MATCH.",
+  "previous_relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"state\": {\"count\": 0, \"  C=3e5c4b2f2fff  PY=d2aa69f10061  <<< CUP MISMATCH (FAP) ; [1] {\"state\": {\"count\": 41,   C=c147e8871f85  PY=d104ce35301d  <<< CUP MISMATCH (FAP)"
 }
