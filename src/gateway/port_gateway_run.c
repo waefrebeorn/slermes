@@ -2537,7 +2537,7 @@ char *gw_preserve_offset_core(const json_t *current, const json_t *followup) {
         }
     }
     json_t *copy = json_copy(followup);
-    json_object_set(copy, "history_offset", json_number((double)cur_off));
+    json_object_set(copy, "history_offset", json_number_int((double)cur_off));
     char *d = json_dumps_default(copy);
     json_free(copy);
     return d ? d : strdup("none");
