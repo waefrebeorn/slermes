@@ -35,10 +35,11 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured core). Stats snapshot shape.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 2 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"count\": 3, \"recent\": [  C=ff0ee531682e  PY=a8028c3b1ef3  <<< CUP MISMATCH (FAP) ; [1] {\"count\": 0, \"recent\": [  C=b344f2e38291  PY=862b915b528b  <<< CUP MISMATCH (FAP)"
+  "last_verdict": "-> all cups MATCH LIVE Python",
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED 2026-12-23: persisted_error_recoveries count emitted via json_number((double)) -> '3.0' vs Python int 3. json_number_int. 2/2 MATCH (was DIVERGENT).",
+  "previous_relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"count\": 3, \"recent\": [  C=ff0ee531682e  PY=a8028c3b1ef3  <<< CUP MISMATCH (FAP) ; [1] {\"count\": 0, \"recent\": [  C=b344f2e38291  PY=862b915b528b  <<< CUP MISMATCH (FAP)"
 }

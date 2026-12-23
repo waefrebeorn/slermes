@@ -6196,7 +6196,7 @@ json_t *cronjobs_persisted_error_recovery_stats_core(const json_t *state) {
         if (cnt && cnt->type == JSON_NUMBER) c = (long long)cnt->num_val;
         recent = json_object_get(state, "recent");
     }
-    json_object_set(out, "persisted_error_recoveries", json_number((double)c));
+    json_object_set(out, "persisted_error_recoveries", json_number_int((double)c));
     json_object_set(out, "recent", recent ? json_copy(recent) : json_array());
     return out;
 }
@@ -6233,7 +6233,7 @@ json_t *cronjobs_timezone_migration_catchup_stats_core(const json_t *state) {
         if (cnt && cnt->type == JSON_NUMBER) c = (long long)cnt->num_val;
         recent = json_object_get(state, "recent");
     }
-    json_object_set(out, "timezone_migration_catchups", json_number((double)c));
+    json_object_set(out, "timezone_migration_catchups", json_number_int((double)c));
     json_object_set(out, "recent", recent ? json_copy(recent) : json_array());
     return out;
 }
