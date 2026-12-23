@@ -38,5 +38,9 @@
     "echo \"$(printf 'a\\nb')\"",
     "ls -la"
   ],
-  "last_verdict": "-> all 8 cups MATCH LIVE Python"
+  "last_verdict": "-> all 8 cups MATCH LIVE Python",
+  "extra_src": [
+    "src/tools/approval_helpers2.c",
+    "lib/libjson/json.c"
+  ]
 }
