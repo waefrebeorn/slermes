@@ -1,0 +1,22 @@
+{
+  "name": "gen2__cc1419_scrollback_box_width_json",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "hermes_cli/cli_status_bar_mixin.py",
+  "py_fn": "_scrollback_box_width",
+  "c_fn": "cc1419_scrollback_box_width_json",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "{\"width\": 0}",
+    "{\"width\": 5}",
+    "{\"width\": -3}"
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (gen2 seam/adaptive): wc_run MATCH LIVE.",
+  "previous_classification": "UNMEASURED"
+}
