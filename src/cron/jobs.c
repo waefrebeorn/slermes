@@ -2532,7 +2532,7 @@ json_t *cronjobs_create_job_core(const json_t *params, const char *jobs_path,
     }
     {
         json_t *rep = json_object();
-        json_set(rep, "times", repeat_is_none ? json_null() : json_number((double)repeat_val));
+        json_set(rep, "times", repeat_is_none ? json_null() : json_number_int((double)repeat_val));
         json_set(rep, "completed", json_number(0));
         json_set(job, "repeat", rep);
     }
@@ -3124,7 +3124,7 @@ json_t *cronjobs_update_job_core(json_t *jobs, const char *job_id, const json_t 
             int times_none = (!times_v || times_v->type == JSON_NULL);
             int times_one = (times_v && times_v->type == JSON_NUMBER && times_v->num_val == 1.0);
             if (strcmp(new_kind, "once") == 0 && times_none) {
-                json_object_set(rep, "times", json_number(1));
+                json_object_set(rep, "times", json_number_int(1));
                 if (!json_object_get(rep, "completed")) json_object_set(rep, "completed", json_number(0));
                 json_object_set(upd, "repeat", rep);
             } else if (strcmp(new_kind, "once") != 0 && strcmp(old_kind, "once") == 0 && times_one) {
@@ -3304,17 +3304,17 @@ json_t *cronjobs_update_job_core(json_t *jobs, const char *job_id, const json_t 
                     json_free(nr);
                     UF_FAIL("repeat");
                 }
-                json_object_set(nr, "times", rnone ? json_null() : json_number((double)rv2));
+                json_object_set(nr, "times", rnone ? json_null() : json_number_int((double)rv2));
                 if (!json_object_get(nr, "completed"))
-                    json_object_set(nr, "completed", json_number((double)comp));
+                    json_object_set(nr, "completed", json_number_int((double)comp));
                 json_object_set(upd, "repeat", nr);
             } else {
                 long long rv2 = 0;
                 int rnone = 1;
                 if (cfg_repeat_value(rp, &rv2, &rnone) != 0) UF_FAIL("repeat");
                 json_t *nr = json_object();
-                json_object_set(nr, "times", rnone ? json_null() : json_number((double)rv2));
-                json_object_set(nr, "completed", json_number((double)comp));
+                json_object_set(nr, "times", rnone ? json_null() : json_number_int((double)rv2));
+                json_object_set(nr, "completed", json_number_int((double)comp));
                 json_object_set(upd, "repeat", nr);
             }
         }

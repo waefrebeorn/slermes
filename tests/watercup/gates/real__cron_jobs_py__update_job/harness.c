@@ -47,6 +47,7 @@ int main(int argc, char **argv) {
             if (r) json_free(r);
         }
         WCUP_VALSTR(pack);
+        { FILE*_f=fopen("C:/Users/eman5/slermes/tests/watercup/build/_upd_pack.txt","a"); if(_f){fprintf(_f,"%s\n@@@\n",pack);fclose(_f);} }
         if (fx) json_free(fx);
         free(err);
         char cup[32];

@@ -49,10 +49,11 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured core). Rewrote update flow over params core (immutable guard, repeat rederive, field normalizers, pin update, terminal guards, mode/empty/knobs rechecks, schedule+timezone next-run, pending_slot pop, fill-missing). Named timezone pins beyond UTC fall back to hermes offset (documented subset).",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 18 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 10 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=6ca606236110  PY=c2f9b963224c  <<< CUP MISMATCH (FAP) ; [1] {\"jobs\": [{\"id\": \"j1\", \"  C=6b16b28169e1  PY=8096b1ec1eec  <<< CUP MISMATCH (FAP)"
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED 2026-12-23: cfg-sync of repeat rebuilt the object with times and completed via json_number -> floats ('1.0','2.0') vs python ints. json_number_int on times-generic, times-once, and both completed sites. Found via harness pack-dump diff against the twin. 18/18 MATCH (was DIVERGENT).",
+  "previous_relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 10 cup mismatches (FAP); first mismatches: [0] {\"jobs\": [{\"id\": \"j1\", \"  C=6ca606236110  PY=c2f9b963224c  <<< CUP MISMATCH (FAP) ; [1] {\"jobs\": [{\"id\": \"j1\", \"  C=6b16b28169e1  PY=8096b1ec1eec  <<< CUP MISMATCH (FAP)"
 }
