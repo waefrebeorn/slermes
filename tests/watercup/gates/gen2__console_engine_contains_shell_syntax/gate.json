@@ -1,0 +1,21 @@
+{
+  "name": "gen2__console_engine_contains_shell_syntax",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "hermes_cli/console_engine.py",
+  "py_fn": "_contains_shell_syntax",
+  "c_fn": "console_engine_contains_shell_syntax",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/console_engine_pure.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "[\"\", \"\"]",
+    "[\"hello\", \">\"]"
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (gen2 seam/adaptive): wc_run MATCH LIVE.",
+  "previous_classification": "UNMEASURED"
+}

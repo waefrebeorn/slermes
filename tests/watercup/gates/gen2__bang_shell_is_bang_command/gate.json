@@ -1,0 +1,21 @@
+{
+  "name": "gen2__bang_shell_is_bang_command",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "hermes_cli/bang_shell.py",
+  "py_fn": "is_bang_command",
+  "c_fn": "bang_shell_is_bang_command",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/bang_shell.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "[\"\"]",
+    "[\"!\"]"
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (gen2 seam/adaptive): wc_run MATCH LIVE.",
+  "previous_classification": "UNMEASURED"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "gen2__cfg_is_managed_json",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "hermes_cli/config.py",
+  "py_fn": "is_managed",
+  "c_fn": "cfg_is_managed_json",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/config_py_pure.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "{}"
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (gen2 seam/adaptive): wc_run MATCH LIVE.",
+  "previous_classification": "UNMEASURED"
+}

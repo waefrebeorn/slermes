@@ -1,0 +1,25 @@
+{
+  "name": "gen2__bn_skin_color_json",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "hermes_cli/banner.py",
+  "py_fn": "_skin_color",
+  "c_fn": "bn_skin_color_json",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/banner_boot.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "{\"key\": \"hello\", \"fallback\": \"hello\"}",
+    "{\"key\": \"hello\", \"fallback\": \"a/b\"}",
+    "{\"key\": \"\", \"fallback\": \"hello\"}",
+    "{\"key\": \"\", \"fallback\": \"a/b\"}",
+    "{\"key\": \"a/b\", \"fallback\": \"hello\"}",
+    "{\"key\": \"a/b\", \"fallback\": \"a/b\"}"
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (gen2 seam/adaptive): wc_run MATCH LIVE.",
+  "previous_classification": "UNMEASURED"
+}
