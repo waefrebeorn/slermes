@@ -37,10 +37,11 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
-  "previous_classification": "PORTED",
+  "classification": "GAP",
+  "previous_classification": "DIVERGENT",
   "note": "PORTED (measured). Was BUILD FAIL over invented NixOS/Docker string compares. Implemented the full chain in config.c: get_managed_system (env/marker, ignored+false sets, legacy nixos), detect_install_method (root stamp -> home stamp docker-guard -> managed -> /nix/store -> .git/gitdir), per-method commands. Root==home=='.' in fixtures, so home-docker collapses to the root-stamp cup; /nix/store fixture not constructible in sandbox (noted).",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 10 cups MATCH LIVE Python",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [4] stamp-docker  C=fb09fdc5e6b8  PY=6ff4bc6c63ac  <<< CUP MISMATCH (FAP) ; [5] stamp-apt  C=b042c1534381  PY=40e27c4d18a9  <<< CUP MISMATCH (FAP) | Known identity divergence 2026-12-19: default container_name follows slermes identity (slermes-agent) vs quarry hermes-agent; stamp/home fixtures without container_name diverge on the default alone. XFAIL-not-SKIP."
+  "relabel_note": "GAP 2026-12-23: BRAND-ENCODED oracle. The quarry (hermes_cli/config.py) returns hermes-branded values ('hermes update', container_name hermes-agent, exec user hermes, '`hermes setup`'); the slermes port correctly returns slermes-branded equivalents per the slermes-is-slermes identity rule (docs/slermes-organization.md). The port is right; the LIVE oracle is the other brand, so it can never MATCH without violating identity. Not fixable by port edit; needs a slermes-branded twin/oracle.",
+  "previous_relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 3 cup mismatches (FAP); first mismatches: [4] stamp-docker  C=fb09fdc5e6b8  PY=6ff4bc6c63ac  <<< CUP MISMATCH (FAP) ; [5] stamp-apt  C=b042c1534381  PY=40e27c4d18a9  <<< CUP MISMATCH (FAP) | Known identity divergence 2026-12-19: default container_name follows slermes identity (slermes-agent) vs quarry hermes-agent; stamp/home fixtures without container_name diverge on the default alone. XFAIL-not-SKIP."
 }
