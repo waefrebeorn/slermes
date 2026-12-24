@@ -183,7 +183,7 @@ def gen_one(pair, proto):
     # shape: return int/bool, params are all (const char *) string(s)
     ptypes = [p for p in re.split(r',', params) if p.strip()]
     is_str_params = all(("char" in p and "*" in p and "*" not in p.split("char*", 1)[-1].strip("*")) or "char *" in p or "char*" in p for p in ptypes)
-    if rt not in ("int", "bool") or not is_str_params or len(ptypes) > 1:
+    if rt not in ("int", "bool", "char *", "const char *") or not is_str_params or len(ptypes) > 1:
         return None
     sig = py_sig(mod, fn)
     if not sig:
@@ -219,8 +219,9 @@ def gen_one(pair, proto):
         '        if (L >= 2 && inbuf[0] == \'"\') { memmove(inbuf, inbuf + 1, L); inbuf[L-2] = 0; }  /* strip quotes */\n'
         '        arg = inbuf;\n'
         f'        {rt} r = {c_fn}(arg);\n'
-        + ('        WCUP_VALSTR((r) ? "true" : "false");\n' if (rt == "bool" or retb)
-           else '        WCUP_VALINT((long)r);\n')
+        + ('        WCUP_VALSTR(r ? r : "null");\n' if rt in ("char *", "const char *")
+           else ('        WCUP_VALSTR((r) ? "true" : "false");\n' if (rt == "bool" or retb)
+                 else '        WCUP_VALINT((long)r);\n'))
         + '        char cup[32]; WCUP_FINALIZE(cup, sizeof cup); printf("%s\\n", cup);\n'
     )
     harness = HARNESS.format(c_fn=c_fn, mod=mod, fn=fn, c_ret=rt, c_params=params,
@@ -264,6 +265,8 @@ class _Twin(TwinBase):
         r = self._fn(v)
         if isinstance(r, bool):
             return "true" if r else "false"
+        if r is None:
+            return "null"
         return str(r)
     def norm(self, c, result):
         c.valstr(result if isinstance(result, str) else str(result))
