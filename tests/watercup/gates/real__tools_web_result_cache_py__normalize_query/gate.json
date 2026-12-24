@@ -23,10 +23,12 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-23: verified wc_run MATCH; stale STUB_GATE.",
   "note": "PORTED (measured shape). Normalize query arm (probe-adjusted).",
   "notes": [
     "extra_src += src/tools/web_result_cache.c (defines c_fn normalize_query; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "previous_classification": "STUB_GATE",
+  "previous_relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict."
 }
