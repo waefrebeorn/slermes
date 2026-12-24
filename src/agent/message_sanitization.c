@@ -46433,6 +46433,30 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch2006: environments local pure ---- */
 
+/* Gate-support port: _build_context_count bar (cc1419, build_context_bar)
+ * Python: max(0,min(100,percent or 0)); filled=round(safe/100*width) [banker's]; "[" + '█'*filled + '░'*(width-filled) + "]". */
+char *cc1419_build_context_bar_json(const json_t *fx) {
+    long pct = 0, width = 10;
+    const json_t *pv = (fx && fx->type == JSON_OBJECT) ? json_obj_get(fx, "percent_used") : NULL;
+    if (pv && pv->type == JSON_NUMBER) pct = (long)pv->num_val;
+    const json_t *wv = (fx && fx->type == JSON_OBJECT) ? json_obj_get(fx, "width") : NULL;
+    if (wv && wv->type == JSON_NUMBER) width = (long)wv->num_val;
+    long safe = pct; if (safe < 0) safe = 0; if (safe > 100) safe = 100;
+    if (width < 0) width = 0;
+    long filled = (long)rint((safe / 100.0) * (double)width);   /* rint = round-half-to-even, matches Python round */
+    if (filled < 0) filled = 0; if (filled > width) filled = width;
+    size_t cap = 4 + (size_t)width * 3 + 2;
+    char *out = malloc(cap);
+    if (!out) return strdup("[]");
+    size_t pos = 0;
+    out[pos++] = '[';
+    for (long i = 0; i < filled; i++) { out[pos++] = (char)0xE2; out[pos++] = (char)0x96; out[pos++] = (char)0x88; } /* █ */
+    for (long i = filled; i < width; i++) { out[pos++] = (char)0xE2; out[pos++] = (char)0x96; out[pos++] = (char)0x91; } /* ░ */
+    out[pos++] = ']';
+    out[pos] = '\0';
+    return out;
+}
+
 /* Gate-support port: _scrollback_box_width @ hermes_cli/cli_status_bar_mixin.py (cc1419)
  * Python: return max(32, int(width or 80)). width None/absent/0 -> 80. */
 char *cc1419_scrollback_box_width_json(const json_t *fx) {
