@@ -46432,3 +46432,71 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 /* ---- batch2005: environments local pure ---- */
 
 /* ---- batch2006: environments local pure ---- */
+
+/* PoP: get_max_lines @ tools/results.py:get_max_lines (gate cc1461)
+ * get_tool_output_limits()["max_lines"]: config tool_output.max_lines coerced to a
+ * positive int (int(value) or DEFAULT_MAX_LINES=2000 on any issue), rendered str(int). */
+char *cc1461_get_max_lines_json(const json_t *fx) {
+    long val = 2000; /* DEFAULT_MAX_LINES */
+    const json_t *section = (fx && fx->type == JSON_OBJECT) ? json_obj_get(fx, "tool_output") : NULL;
+    const json_t *mv = (section && section->type == JSON_OBJECT) ? json_obj_get(section, "max_lines") : NULL;
+    long iv = 0; int ok = 0;
+    if (mv) {
+        if (mv->type == JSON_NUMBER) { iv = (long)mv->num_val; ok = 1; }
+        else if (mv->type == JSON_BOOL) { iv = mv->bool_val ? 1 : 0; ok = 1; }
+        else if (mv->type == JSON_STRING && mv->str_val) {
+            char *end = NULL; long t = strtol(mv->str_val, &end, 10);
+            if (end && end != mv->str_val) {
+                while (*end == ' ' || *end == '\t' || *end == '\n' || *end == '\r') end++;
+                if (*end == '\0') { iv = t; ok = 1; }
+            }
+        }
+    }
+    if (ok && iv >= 1) val = iv;
+    char buf[32]; snprintf(buf, sizeof buf, "%ld", val);
+    return strdup(buf);
+}
+
+/* PoP: get_max_bytes @ tools/results.py:get_max_bytes (gate cc1461) */
+char *cc1461_get_max_bytes_json(const json_t *fx) {
+    long val = 50000; /* DEFAULT_MAX_BYTES */
+    const json_t *section = (fx && fx->type == JSON_OBJECT) ? json_obj_get(fx, "tool_output") : NULL;
+    const json_t *mv = (section && section->type == JSON_OBJECT) ? json_obj_get(section, "max_bytes") : NULL;
+    long iv = 0; int ok = 0;
+    if (mv) {
+        if (mv->type == JSON_NUMBER) { iv = (long)mv->num_val; ok = 1; }
+        else if (mv->type == JSON_BOOL) { iv = mv->bool_val ? 1 : 0; ok = 1; }
+        else if (mv->type == JSON_STRING && mv->str_val) {
+            char *end = NULL; long t = strtol(mv->str_val, &end, 10);
+            if (end && end != mv->str_val) {
+                while (*end == ' ' || *end == '\t' || *end == '\n' || *end == '\r') end++;
+                if (*end == '\0') { iv = t; ok = 1; }
+            }
+        }
+    }
+    if (ok && iv >= 1) val = iv;
+    char buf[32]; snprintf(buf, sizeof buf, "%ld", val);
+    return strdup(buf);
+}
+
+/* PoP: get_max_line_length @ tools/results.py:get_max_line_length (gate cc1461) */
+char *cc1461_get_max_line_length_json(const json_t *fx) {
+    long val = 2000; /* DEFAULT_MAX_LINE_LENGTH */
+    const json_t *section = (fx && fx->type == JSON_OBJECT) ? json_obj_get(fx, "tool_output") : NULL;
+    const json_t *mv = (section && section->type == JSON_OBJECT) ? json_obj_get(section, "max_line_length") : NULL;
+    long iv = 0; int ok = 0;
+    if (mv) {
+        if (mv->type == JSON_NUMBER) { iv = (long)mv->num_val; ok = 1; }
+        else if (mv->type == JSON_BOOL) { iv = mv->bool_val ? 1 : 0; ok = 1; }
+        else if (mv->type == JSON_STRING && mv->str_val) {
+            char *end = NULL; long t = strtol(mv->str_val, &end, 10);
+            if (end && end != mv->str_val) {
+                while (*end == ' ' || *end == '\t' || *end == '\n' || *end == '\r') end++;
+                if (*end == '\0') { iv = t; ok = 1; }
+            }
+        }
+    }
+    if (ok && iv >= 1) val = iv;
+    char buf[32]; snprintf(buf, sizeof buf, "%ld", val);
+    return strdup(buf);
+}
