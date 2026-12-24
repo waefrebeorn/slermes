@@ -22,8 +22,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "UNMEASURED",
   "note": "PORTED (measured shape). Iter provider stream chunks pass-through count.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "UNMEASURED 2026-12-23: py_fn is a generator/contextmanager; runner refuses to compare ('cannot be compared'). Structurally unmeasurable by a value-cup gate, not a port gap.",
+  "previous_relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

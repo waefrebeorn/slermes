@@ -23,13 +23,14 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED 2026-12-23: py_fn is a generator/contextmanager; runner refuses to compare ('cannot be compared'). Structurally unmeasurable by a value-cup gate, not a port gap.",
   "supersedes": [
     "hermes_cli_kanban_db_py__scoped_current_board"
   ],
   "note": "PORTED (measured shape). Board scope pin/restore context behavior.",
-  "previous_classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "previous_relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer."
 }

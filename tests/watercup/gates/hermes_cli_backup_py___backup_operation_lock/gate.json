@@ -27,13 +27,14 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED 2026-12-23: py_fn is a generator/contextmanager; runner refuses to compare ('cannot be compared'). Structurally unmeasurable by a value-cup gate, not a port gap.",
   "supersedes": [
     "port__hermes_cli_backup_py___backup_operation_lock"
   ],
   "notes": [
     "extra_src += src/slermes_cli/backup.c (defines c_fn hermes_cli_backup_u_backup_operation_lock; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }

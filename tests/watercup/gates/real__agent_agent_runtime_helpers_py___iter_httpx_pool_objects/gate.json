@@ -23,9 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "UNMEASURED",
   "note": "PORTED (measured shape). Iter httpx pool objects None-client arm.",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"[]\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
-  "relabeled_at": "2026-12-13"
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "UNMEASURED 2026-12-23: py_fn is a generator/contextmanager; runner refuses to compare ('cannot be compared'). Structurally unmeasurable by a value-cup gate, not a port gap.",
+  "relabeled_at": "2026-12-13",
+  "previous_relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"[]\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED."
 }

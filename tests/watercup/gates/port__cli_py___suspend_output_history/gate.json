@@ -23,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"True|False\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED 2026-12-23: py_fn is a generator/contextmanager; runner refuses to compare ('cannot be compared'). Structurally unmeasurable by a value-cup gate, not a port gap.",
   "note": "PORTED (measured shape). Suspend output history suppress-restore arm (probe-adjusted).",
-  "previous_classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "evidence_level": "fixture_constant",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "previous_relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"True|False\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED."
 }
