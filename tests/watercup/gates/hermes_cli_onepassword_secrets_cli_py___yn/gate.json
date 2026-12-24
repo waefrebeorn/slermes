@@ -7,7 +7,8 @@
   "py_module": "hermes_cli/proxy_cli.py",
   "py_fn": "_yn",
   "inputs": [
-    "{\"fx_hex\": \"7b7d\"}"
+    "{\"fx_hex\": \"7b2276616c7565223a20747275657d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2066616c73657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -23,13 +24,14 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"[green]yes[/green]\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-23: REDESIGNED. Was missing cc1766 impl + {} fixture. Implemented cc1766_yn_json ('[green]yes[/green]'/'[dim]no[/dim]'), true+false fixtures, value twin. 2/2 MATCH LIVE.",
   "supersedes": [
     "hermes_cli_proxy_cli_py___yn",
     "port__hermes_cli_onepassword_secrets_cli_py___yn",
     "port__hermes_cli_proxy_cli_py___yn"
   ],
-  "previous_classification": "PORTED",
-  "relabeled_at": "2026-12-13"
+  "previous_classification": "DIVERGENT",
+  "relabeled_at": "2026-12-13",
+  "previous_relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"[green]yes[/green]\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED."
 }

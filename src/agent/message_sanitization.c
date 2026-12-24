@@ -46433,6 +46433,14 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch2006: environments local pure ---- */
 
+/* Gate-support port: _yn @ hermes_cli/proxy_cli.py (cc1766) */
+char *cc1766_yn_json(const json_t *fx) {
+    int b = 0;
+    const json_t *v = (fx && fx->type == JSON_OBJECT) ? json_obj_get(fx, "value") : NULL;
+    if (v && v->type == JSON_BOOL) b = v->bool_val;
+    return strdup(b ? "[green]yes[/green]" : "[dim]no[/dim]");
+}
+
 /* Gate-support port: _build_context_count bar (cc1419, build_context_bar)
  * Python: max(0,min(100,percent or 0)); filled=round(safe/100*width) [banker's]; "[" + '█'*filled + '░'*(width-filled) + "]". */
 char *cc1419_build_context_bar_json(const json_t *fx) {
