@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and hermes_cli_profile_distribution_py___count_skills both point at hermes_cli/profile_distribution.py:_count_skills. Only one claim per function may be counted, and hermes_cli_profile_distribution_py___count_skills is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "phantom py_fn: hermes_cli/profile_distribution.py does not expose _count_skills (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "previous_classification": "DUPLICATE",
+  "previous_relabel_note": "duplicate binding: this directory and hermes_cli_profile_distribution_py___count_skills both point at hermes_cli/profile_distribution.py:_count_skills. Only one claim per function may be counted, and hermes_cli_profile_distribution_py___count_skills is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "superseded_by": "hermes_cli_profile_distribution_py___count_skills"
 }

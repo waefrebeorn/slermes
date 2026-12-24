@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__agent_credential_sources_py___clear_auth_store_provider both point at agent/credential_sources.py:_clear_auth_store_provider. Only one claim per function may be counted, and real__agent_credential_sources_py___clear_auth_store_provider is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_relabel_note": "phantom py_fn: agent/credential_sources.py does not expose _clear_auth_store_provider (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "DUPLICATE",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "previous_relabel_note": "duplicate binding: this directory and real__agent_credential_sources_py___clear_auth_store_provider both point at agent/credential_sources.py:_clear_auth_store_provider. Only one claim per function may be counted, and real__agent_credential_sources_py___clear_auth_store_provider is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "superseded_by": "real__agent_credential_sources_py___clear_auth_store_provider"
 }

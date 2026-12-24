@@ -53,13 +53,13 @@
     "-I",
     "src"
   ],
-  "classification": "GAP",
-  "relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "previous_classification": "GAP",
   "supersedes": [
     "agent_bedrock_adapter_py__is_context_overflow_error"
   ],
-  "previous_relabel_note": "phantom py_fn: agent/bedrock_adapter.py does not expose is_context_overflow_error (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH.",
   "notes": [
     "harness+twin rewired 2026-12-13: was a gap sentinel; port brd_is_context_overflow_error @ src/agent/bedrock_adapter_ports.c (PoP annotation)",
     "fixtures refit 2026-12-13: blind hello/world/\"\" replaced with a 24-value corpus"

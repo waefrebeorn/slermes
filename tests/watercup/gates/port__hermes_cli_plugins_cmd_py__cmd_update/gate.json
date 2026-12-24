@@ -28,11 +28,12 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "previous_classification": "PORTED",
-  "relabel_note": "| PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (d43a8bbde550) for all 2 inputs -- the port ignores its argument or the fixture never",
+  "classification": "DEAD_PATH",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
   "note": "PY TARGET GONE: hermes_cli/plugins_cmd.py has no cmd_update function in the live tree (grep def verdict). No LIVE function to measure; gate documented UNMEASURED rather than deleted.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13",
-  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_plugins_cmd_py__cmd_update:"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__hermes_cli_plugins_cmd_py__cmd_update:",
+  "previous_relabel_note": "| PORT BLIND: the twin answered 2 distinct cups but the C side answered ONE (d43a8bbde550) for all 2 inputs -- the port ignores its argument or the fixture never"
 }

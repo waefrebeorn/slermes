@@ -26,10 +26,10 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "GAP",
-  "relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH.",
-  "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "GAP",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "previous_relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH.",
   "supersedes": [
     "port__hermes_cli_dashboard_procs_py___m"
   ]

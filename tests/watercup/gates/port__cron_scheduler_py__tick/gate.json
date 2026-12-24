@@ -30,9 +30,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "DEAD_PATH",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: TWIN BLIND: C cups vary with the input but the twin answered one cup (2db4f9d60505) for all 2 inputs",
-  "relabeled_at": "2026-12-13"
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "relabeled_at": "2026-12-13",
+  "previous_relabel_note": "Relabelled 2026-12-13 from a fresh full re-run of the PORTED set: TWIN BLIND: C cups vary with the input but the twin answered one cup (2db4f9d60505) for all 2 inputs"
 }

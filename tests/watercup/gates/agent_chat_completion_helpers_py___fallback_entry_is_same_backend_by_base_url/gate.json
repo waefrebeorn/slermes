@@ -25,8 +25,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "GAP",
-  "relabel_note": "GAP 2026-12-16: no Python implementation exists for this gate's py_fn (grep across the labeled module finds no `def`). The C PoP/sentinel cannot be measured against a missing Python port \u2014 no parity possible. Reclassified from STUB_GATE.",
-  "previous_relabel_note": "phantom py_fn: agent/chat_completion_helpers.py does not expose _fallback_entry_is_same_backend_by_base_url (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "previous_classification": "GAP",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "previous_relabel_note": "GAP 2026-12-16: no Python implementation exists for this gate's py_fn (grep across the labeled module finds no `def`). The C PoP/sentinel cannot be measured against a missing Python port \u2014 no parity possible. Reclassified from STUB_GATE."
 }

@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _handshake_rejected_as_modern has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _handshake_rejected_as_modern has no symbol in _all_objects.a -- no C port exists yet."
 }

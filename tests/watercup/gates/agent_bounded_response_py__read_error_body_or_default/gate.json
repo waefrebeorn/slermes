@@ -27,10 +27,10 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "STUB_GATE",
-  "relabel_note": "PORT BLIND \u2014 the C port prints a newline and returns 0 for any non-empty arg (traced-copy stub); does not compute from the argument. Reclassified from DEAD_PATH; needs the real implementation.",
-  "previous_relabel_note": "phantom py_fn: agent/bounded_response.py does not expose read_error_body_or_default (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "STUB_GATE",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "previous_relabel_note": "PORT BLIND \u2014 the C port prints a newline and returns 0 for any non-empty arg (traced-copy stub); does not compute from the argument. Reclassified from DEAD_PATH; needs the real implementation.",
   "supersedes": [
     "port__agent_bounded_response_py__read_error_body_or_default"
   ]

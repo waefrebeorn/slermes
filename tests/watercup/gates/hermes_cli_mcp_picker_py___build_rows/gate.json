@@ -28,10 +28,11 @@
   ],
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "STUB_GATE",
-  "classification": "GAP",
-  "relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH.",
+  "previous_classification": "GAP",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
   "supersedes": [
     "port__hermes_cli_mcp_picker_py___build_rows"
-  ]
+  ],
+  "previous_relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH."
 }

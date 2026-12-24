@@ -29,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "GAP",
-  "relabel_note": "No ground truth: py_fn _moa_reference_output_allowed is phantom (absent from upstream quarry). C port agent_agent_init_u_moa_reference_output_allowed is real (computes !(cli&&off)) but uncomparable; inputs are placeholders. GAP = no upstream py_fn to measure against.",
-  "previous_relabel_note": "phantom py_fn: agent/agent_init.py does not expose _moa_reference_output_allowed (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "GAP",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "previous_relabel_note": "No ground truth: py_fn _moa_reference_output_allowed is phantom (absent from upstream quarry). C port agent_agent_init_u_moa_reference_output_allowed is real (computes !(cli&&off)) but uncomparable; inputs are placeholders. GAP = no upstream py_fn to measure against.",
   "superseded_by": "real__agent_agent_init_py___moa_reference_output_allowed"
 }

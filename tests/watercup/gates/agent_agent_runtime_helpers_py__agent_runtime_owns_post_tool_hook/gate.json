@@ -47,8 +47,8 @@
     "-lole32",
     "-luuid"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "GREEN",
-  "relabel_note": "GREEN 2026-12-16: slermes port + real fixtures; all cups match live Python (runtime _q slermes fix + broad C port re-point).",
-  "previous_relabel_note": "DEAD_PATH (2026-12-08): agent_runtime_owns_post_tool_hook is a phantom \u2014 hasattr(agent.agent_runtime_helpers, 'agent_runtime_owns_post_tool_hook') is False and no def exists in agent/*.py or hermes_cli/*.py. Its superseded_by pointed at a keeper directory that does not exist; removed."
+  "previous_classification": "GREEN",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "previous_relabel_note": "GREEN 2026-12-16: slermes port + real fixtures; all cups match live Python (runtime _q slermes fix + broad C port re-point)."
 }

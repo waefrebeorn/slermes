@@ -27,11 +27,12 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "DEAD_PATH",
   "measured": "MATCH",
   "measured_note": "5/5 cups identical after the port landed in src/gateway/hosted_rooms_rows.c. The gate previously held a GAP sentinel, so nothing measured this function at all. Also recorded: the fixture carries actor_json/payload_json as objects, not escaped text, because a Windows command line ate the escapes and the port answered \"actor\": null -- both sides build the TEXT column from the object. wc_fast reports TWIN TIMEOUT for this gate when it is the only gate in the chunk; in a two-gate chunk it measures MATCH.",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: fixtures are the generator placeholders (hello/world/empty/test123/NULL) \u2014 they exercise no branch of the reference.",
-  "relabeled_at": "2026-12-13"
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "relabeled_at": "2026-12-13",
+  "previous_relabel_note": "Withdrawn 2026-12-13: fixtures are the generator placeholders (hello/world/empty/test123/NULL) \u2014 they exercise no branch of the reference."
 }

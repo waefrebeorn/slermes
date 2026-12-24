@@ -23,15 +23,16 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"?\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
   "note": "PORTED (measured shape). Wait for pending completions empty-queue arm (seams primed, probe-adjusted).",
-  "previous_classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "evidence_level": "fixture_constant",
   "relabeled_at": "2026-12-13",
   "moved_from": "tools/process_registry.py",
   "notes": [
     "py_module re-pointed 2026-12-13: tools/process_registry.py -> terminal_backends/process_registry.py (upstream split: the module exists, the function moved)"
   ],
-  "last_verdict": "ERROR: BUILD FAIL (link) for real__tools_process_registry_py__wait_for_pending_completions:"
+  "last_verdict": "ERROR: BUILD FAIL (link) for real__tools_process_registry_py__wait_for_pending_completions:",
+  "previous_relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"?\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED."
 }

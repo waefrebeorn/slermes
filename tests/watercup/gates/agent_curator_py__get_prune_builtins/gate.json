@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "GREEN",
-  "relabel_note": "GREEN 2026-12-16: slermes port + real config fixtures; all cups match live Python.",
-  "previous_relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies get_prune_builtins is absent in agent/curator.py."
+  "previous_classification": "GREEN",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "previous_relabel_note": "GREEN 2026-12-16: slermes port + real config fixtures; all cups match live Python."
 }

@@ -33,9 +33,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "GREEN",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): new bw_fingerprint_json (crypto_sha256). wc_fast MATCH, 3 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "classification": "DEAD_PATH",
+  "previous_classification": "GREEN",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
   "evidence_level": "unclassified_form",
   "moved_from": "agent/secret_sources/bitwarden.py",
   "notes": [
@@ -43,5 +43,6 @@
     "extra_src += src/agent/secret_sources/bitwarden_ports.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source",
     "2026-12-14: py_module reverted to agent/secret_sources/bitwarden.py. The 2026-12-13 re-point sent this gate to hermes_cli/auth_nous.py::_token_fingerprint, a DIFFERENT function (12 hex, None when blank); this C port (bw_fingerprint_json) is bitwarden._token_fingerprint == _cache.fingerprint (16 hex, never None)."
   ],
-  "last_verdict": "-> all 3 cups MATCH LIVE Python"
+  "last_verdict": "-> all 3 cups MATCH LIVE Python",
+  "previous_relabel_note": "PORTED (measured 2026-12-08): new bw_fingerprint_json (crypto_sha256). wc_fast MATCH, 3 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
 }

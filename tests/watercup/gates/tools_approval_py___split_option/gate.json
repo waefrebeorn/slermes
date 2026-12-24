@@ -26,10 +26,10 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__tools_approval_py___split_option both point at tools/approval.py:_split_option. Only one claim per function may be counted, and real__tools_approval_py___split_option is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_relabel_note": "phantom py_fn: tools/approval.py does not expose _split_option (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "DUPLICATE",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "previous_relabel_note": "duplicate binding: this directory and real__tools_approval_py___split_option both point at tools/approval.py:_split_option. Only one claim per function may be counted, and real__tools_approval_py___split_option is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "superseded_by": "real__tools_approval_py___split_option",
   "notes": [
     "2026-12-14: py_module repointed from the shim tools/approval.py to approval/gate.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _split_option resolved to nothing."

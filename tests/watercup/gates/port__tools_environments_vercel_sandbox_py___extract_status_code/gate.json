@@ -33,11 +33,11 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "GAP",
-  "relabel_note": "GAP 2026-12-16: the py_fn `_extract_status_code` has no def in tools/environments/vercel_sandbox.py (missing Python port); the C fn is a stub. Reclassified from DEAD_PATH.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "previous_classification": "GAP",
   "supersedes": [
     "tools_environments_vercel_sandbox_py___extract_status_code"
   ],
-  "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."
+  "previous_relabel_note": "GAP 2026-12-16: the py_fn `_extract_status_code` has no def in tools/environments/vercel_sandbox.py (missing Python port); the C fn is a stub. Reclassified from DEAD_PATH."
 }

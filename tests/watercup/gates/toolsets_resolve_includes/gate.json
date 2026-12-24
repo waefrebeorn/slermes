@@ -19,7 +19,8 @@
     "NULL"
   ],
   "notes": "resolve_toolset includes-expansion ladder with include_registry=False (static view). Rungs: all-alias, visited diamond/cycle, not-found, direct tools, includes recursion. Harness links the REAL src/tools/toolsets.c for table lookups; registry stubs keep the gate pure.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
+  "previous_classification": "REAL_GAP",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
+  "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
 }

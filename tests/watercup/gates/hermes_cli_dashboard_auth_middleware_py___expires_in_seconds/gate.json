@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "GREEN",
-  "relabel_note": "PORTED (measured 2026-12-08): new da_access_token_max_age. wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN.",
+  "previous_classification": "GREEN",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_fn is not defined in the named module (no def/assignment, no module __getattr__), so the twin resolves nothing and the gate measures nothing. Verified per-gate by source scan of the named module.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_middleware_py___expires_in_seconds"
   ],
@@ -36,5 +36,6 @@
   "notes": [
     "extra_src += src/slermes_cli/dashboard_auth/middleware.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
-  "last_verdict": "-> all 4 cups MATCH LIVE Python"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python",
+  "previous_relabel_note": "PORTED (measured 2026-12-08): new da_access_token_max_age. wc_fast MATCH, 4 fixtures. | 2026-12-16: re-measured \u2014 all cups MATCH LIVE Python; reclassified to GREEN."
 }
