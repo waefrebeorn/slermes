@@ -1,4 +1,4 @@
-/* generated (gen2 seam): auth61_get_nous_auth_status_local_json <- hermes_cli/auth_nous.py:get_nous_auth_status_local — fixture = JSON object keyed by Python param names */
+/* generated (gen2 seam): auth61_get_nous_auth_status_local_json <- hermes_cli/auth.py:get_nous_auth_status_local — fixture = JSON object keyed by Python param names */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
