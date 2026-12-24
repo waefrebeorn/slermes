@@ -26,10 +26,11 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "GAP",
-  "relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH.",
+  "previous_classification": "GAP",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_module does not exist in the quarry (os.path.isfile False), so the twin cannot load a target and the gate measures nothing. Verified per-gate by filesystem check.",
   "supersedes": [
     "port__hermes_cli_mcp_catalog_py___prompt_env_vars"
-  ]
+  ],
+  "previous_relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH."
 }

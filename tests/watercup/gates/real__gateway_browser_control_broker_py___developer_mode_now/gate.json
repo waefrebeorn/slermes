@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "GAP",
-  "previous_classification": "DEAD_PATH",
+  "classification": "DEAD_PATH",
+  "previous_classification": "GAP",
   "dead_python_path": "gateway/browser_control_broker.py",
-  "relabel_note": "GAP 2026-12-16: the gate's C fn is not defined in src/include/lib and the py_fn has no def in the labeled module \u2014 both sides non-existent under the gate name. Reclassified from DEAD_PATH (dead/missing reference).",
-  "previous_relabel_note": "python module gateway/browser_control_broker.py does not import, so _developer_mode_now can never be reached; the gate is a dead path, not a port gap"
+  "relabel_note": "DEAD_PATH 2026-12-23: py_module does not exist in the quarry (os.path.isfile False), so the twin cannot load a target and the gate measures nothing. Verified per-gate by filesystem check.",
+  "previous_relabel_note": "GAP 2026-12-16: the gate's C fn is not defined in src/include/lib and the py_fn has no def in the labeled module \u2014 both sides non-existent under the gate name. Reclassified from DEAD_PATH (dead/missing reference)."
 }

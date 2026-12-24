@@ -34,9 +34,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
-  "classification": "GREEN",
-  "relabel_note": "GREEN 2026-12-16: slermes port + real fixtures; all cups match live Python (runtime _q slermes fix + broad C port re-point).",
-  "previous_relabel_note": "phantom py_fn: agent/auxiliary_client.py does not expose _is_unsupported_temperature_error (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "GREEN",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_module does not exist in the quarry (os.path.isfile False), so the twin cannot load a target and the gate measures nothing. Verified per-gate by filesystem check.",
+  "previous_relabel_note": "GREEN 2026-12-16: slermes port + real fixtures; all cups match live Python (runtime _q slermes fix + broad C port re-point).",
   "superseded_by": "real__agent_auxiliary_client_py___is_unsupported_temperature_error"
 }

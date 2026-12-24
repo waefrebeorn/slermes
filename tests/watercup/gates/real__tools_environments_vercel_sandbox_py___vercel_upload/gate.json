@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict TWIN ERROR ImportError: cannot im - tier-4 rewiring required.",
-  "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "phantom py_fn: tools/environments/vercel_sandbox.py does not expose _vercel_upload (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_module does not exist in the quarry (os.path.isfile False), so the twin cannot load a target and the gate measures nothing. Verified per-gate by filesystem check.",
+  "previous_classification": "STUB_GATE",
+  "previous_relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict TWIN ERROR ImportError: cannot im - tier-4 rewiring required."
 }

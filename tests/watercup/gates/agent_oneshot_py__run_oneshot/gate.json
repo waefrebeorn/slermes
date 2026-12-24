@@ -35,9 +35,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "GAP",
-  "relabel_note": "No faithful C port: upstream run_oneshot calls call_llm (an LLM API) which cannot be ported to C11; C stub echoes text-after-tab; inputs are placeholders (hello/world//test123). GAP = no faithful C port exists.",
+  "previous_classification": "GAP",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_module does not exist in the quarry (os.path.isfile False), so the twin cannot load a target and the gate measures nothing. Verified per-gate by filesystem check.",
   "supersedes": [
     "hermes_cli_oneshot_py__run_oneshot",
     "port__agent_oneshot_py__run_oneshot",
@@ -46,5 +46,6 @@
   "notes": [
     "whitespace-edge fixtures added 2026-12-13: the reference calls .strip()/.lstrip()/.rstrip() and the C port hand-rolls a narrower loop"
   ],
-  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 13 input(s) -- ValueError: run_oneshot requires a template or instructions/user_input -- so the fixture does not fi"
+  "last_verdict": "| GATE DEFECT: the LIVE function raised on all 13 input(s) -- ValueError: run_oneshot requires a template or instructions/user_input -- so the fixture does not fi",
+  "previous_relabel_note": "No faithful C port: upstream run_oneshot calls call_llm (an LLM API) which cannot be ported to C11; C stub echoes text-after-tab; inputs are placeholders (hello/world//test123). GAP = no faithful C port exists."
 }

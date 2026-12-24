@@ -25,9 +25,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "GREEN",
-  "relabel_note": "Genuine fix: stub C port replaced with faithful C11 port (parse JSON -> look up commit_message -> truncate/parts/join -> return instructions+\n\nuser_input or exc:KeyError/JSONDecodeError). Harness cups the returned string, Python port parses JSON + renders and returns the same string, twin cups string. 3/3 cups MATCH LIVE Python, real sources (src/agent/oneshot.c + lib/libjson/json.c), no stubs/shadowing.",
+  "previous_classification": "GREEN",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_module does not exist in the quarry (os.path.isfile False), so the twin cannot load a target and the gate measures nothing. Verified per-gate by filesystem check.",
   "supersedes": [
     "port__agent_oneshot_py__render_template"
   ],
@@ -41,5 +41,6 @@
   "notes": [
     "fixtures generated 2026-12-13 from the live signature (json style)"
   ],
-  "last_verdict": "GATE DEFECT: the LIVE function raised on all 3 input(s) -- KeyError: 'unknown one-shot template: x' -- so the fixture does not fit the signature and this gate cannot measure the port"
+  "last_verdict": "GATE DEFECT: the LIVE function raised on all 3 input(s) -- KeyError: 'unknown one-shot template: x' -- so the fixture does not fit the signature and this gate cannot measure the port",
+  "previous_relabel_note": "Genuine fix: stub C port replaced with faithful C11 port (parse JSON -> look up commit_message -> truncate/parts/join -> return instructions+\n\nuser_input or exc:KeyError/JSONDecodeError). Harness cups the returned string, Python port parses JSON + renders and returns the same string, twin cups string. 3/3 cups MATCH LIVE Python, real sources (src/agent/oneshot.c + lib/libjson/json.c), no stubs/shadowing."
 }

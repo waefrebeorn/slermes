@@ -22,11 +22,12 @@
     "-I",
     "src"
   ],
-  "classification": "GAP",
-  "relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_module does not exist in the quarry (os.path.isfile False), so the twin cannot load a target and the gate measures nothing. Verified per-gate by filesystem check.",
   "supersedes": [
     "agent_gemini_native_adapter_py__is_free_tier_quota_error"
   ],
   "note": "PORTED (measured shape). Is free tier quota error arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "GAP",
+  "previous_relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH."
 }

@@ -30,6 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "C splits on '/' but python uses os.sep; python also reads os.getcwd()/expanduser internally while the C takes cwd/home as params. Cross-platform gating needs an os.sep port first."
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_module does not exist in the quarry (os.path.isfile False), so the twin cannot load a target and the gate measures nothing. Verified per-gate by filesystem check.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "C splits on '/' but python uses os.sep; python also reads os.getcwd()/expanduser internally while the C takes cwd/home as params. Cross-platform gating needs an os.sep port first."
 }

@@ -14,11 +14,11 @@
     "NULL"
   ],
   "notes": "WeChat copy-friendly markdown collapse: fence toggle, code-block passthrough, blank-run squash, final strip. PARITY FIX applied to src/plugins/platforms/weixin/weixin.c during gating: the final join strip only trimmed trailing newlines, missing Python .strip()'s leading-whitespace/other-WS removal. Fence regex approximated as prefix ``` match (inputs avoid backticks inside fence markers). Inputs avoid \\r-only / vertical-tab splitlines divergences.",
-  "previous_classification": "DUPLICATE",
-  "classification": "GAP",
+  "previous_classification": "GAP",
+  "classification": "DEAD_PATH",
   "dead_python_path": "gateway/platforms/weixin.py",
-  "relabel_note": "GAP 2026-12-16: the gate's C fn is not defined in src/include/lib and the py_fn has no def in the labeled module \u2014 both sides non-existent under the gate name. Reclassified from DEAD_PATH (dead/missing reference).",
-  "previous_relabel_note": "python module gateway/platforms/weixin.py does not import, so _normalize_markdown_blocks can never be reached; the gate is a dead path, not a port gap",
+  "relabel_note": "DEAD_PATH 2026-12-23: py_module does not exist in the quarry (os.path.isfile False), so the twin cannot load a target and the gate measures nothing. Verified per-gate by filesystem check.",
+  "previous_relabel_note": "GAP 2026-12-16: the gate's C fn is not defined in src/include/lib and the py_fn has no def in the labeled module \u2014 both sides non-existent under the gate name. Reclassified from DEAD_PATH (dead/missing reference).",
   "superseded_by": "real__gateway_platforms_weixin_py___normalize_markdown_blocks",
   "relabeled_at": "2026-12-13"
 }
