@@ -26,10 +26,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"ERROR:AttributeError\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
-  "previous_classification": "PORTED",
-  "previous_relabel_note": "phantom py_fn: cli.py does not expose _format_prompt_elapsed (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "classification": "NON_DISCRIMINATING",
+  "relabel_note": "NON_DISCRIMINATING 2026-12-23: the sole fixture is {} -> _format_prompt_elapsed(None,0.0) returns the constant '\u23f2 0s' (early return), and the general path uses time.time() + i18n t('duration_*') which is non-deterministic/env-dependent. No fixture can discriminate it as-is; needs fixtures with (start=None, duration=N, live) and an i18n-free twin.",
+  "previous_classification": "STUB_GATE",
+  "previous_relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"ERROR:AttributeError\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "evidence_level": "exception_echo",
   "relabeled_at": "2026-12-13"
 }
