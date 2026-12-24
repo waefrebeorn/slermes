@@ -1,0 +1,21 @@
+{
+  "name": "gen2__azure_looks_like_anthropic_path",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "hermes_cli/azure_detect.py",
+  "py_fn": "_looks_like_anthropic_path",
+  "c_fn": "azure_looks_like_anthropic_path",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/azure_detect.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "[\"\"]",
+    "[\"/anthropic\"]"
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (gen2 seam/adaptive): wc_run MATCH LIVE.",
+  "previous_classification": "UNMEASURED"
+}

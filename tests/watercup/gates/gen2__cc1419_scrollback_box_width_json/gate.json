@@ -18,5 +18,5 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (gen2 seam/adaptive): wc_run MATCH LIVE.",
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "PORTED"
 }

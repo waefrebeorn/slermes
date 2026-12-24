@@ -1,0 +1,21 @@
+{
+  "name": "gen2__authstore_same_path",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "hermes_cli/auth.py",
+  "py_fn": "_same_path",
+  "c_fn": "authstore_same_path",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/auth_store.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "[\"\", \"\"]",
+    "[\"\", \"image/png\"]"
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (gen2 seam/adaptive): wc_run MATCH LIVE.",
+  "previous_classification": "UNMEASURED"
+}
