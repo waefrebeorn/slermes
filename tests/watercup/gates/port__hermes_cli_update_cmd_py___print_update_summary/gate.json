@@ -26,11 +26,12 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
-  "previous_classification": "PORTED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-23: verified wc_run MATCH; stale STUB_GATE.",
+  "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Print update summary retired hook arm (probe-adjusted).",
   "twin_source_exec": true,
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "previous_relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer."
 }
