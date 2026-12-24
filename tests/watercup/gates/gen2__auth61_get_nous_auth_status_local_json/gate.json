@@ -1,0 +1,19 @@
+{
+  "name": "gen2__auth61_get_nous_auth_status_local_json",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "hermes_cli/auth_nous.py",
+  "py_fn": "get_nous_auth_status_local",
+  "c_fn": "auth61_get_nous_auth_status_local_json",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/auth.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "{}"
+  ],
+  "classification": "UNMEASURED",
+  "relabel_note": "restored original non-ported seam (input {} -> 0-arg get_nous_auth_status_local); regen's non-empty inputs+false PORTED claim NOT carried (blocker: harness binds 3 args to 0-arg fn)"
+}
