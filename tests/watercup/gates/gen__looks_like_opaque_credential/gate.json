@@ -1,0 +1,20 @@
+{
+  "name": "gen__looks_like_opaque_credential",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "agent/redact.py",
+  "py_fn": "_looks_like_opaque_credential",
+  "c_fn": "looks_like_opaque_credential",
+  "extra_src": [
+    "src/agent/redact_gaps.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"openai/gpt-4o\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

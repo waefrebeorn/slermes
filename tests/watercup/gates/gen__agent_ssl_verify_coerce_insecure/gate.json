@@ -1,0 +1,20 @@
+{
+  "name": "gen__agent_ssl_verify_coerce_insecure",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "agent/ssl_verify.py",
+  "py_fn": "_coerce_insecure",
+  "c_fn": "agent_ssl_verify_coerce_insecure",
+  "extra_src": [
+    "src/agent/ssl_verify.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"hello\"",
+    "\"0\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

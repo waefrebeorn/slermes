@@ -1,0 +1,20 @@
+{
+  "name": "gen__title_is_titleable_user_message",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "agent/title_generator.py",
+  "py_fn": "is_titleable_user_message",
+  "c_fn": "title_is_titleable_user_message",
+  "extra_src": [
+    "src/agent/title_generator.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"hello\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "gen__estimate_tokens_rough",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "agent/model_metadata.py",
+  "py_fn": "estimate_tokens_rough",
+  "c_fn": "estimate_tokens_rough",
+  "extra_src": [
+    "src/agent/provider_metadata.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"hello\"",
+    "\"a\"",
+    "\"openai/gpt-4o\"",
+    "\"claude-3-5-sonnet\"",
+    "\"gemini/pro\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}
