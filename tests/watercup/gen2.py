@@ -8,12 +8,28 @@ Usage: gen2.py [--limit N] [--map FILE]
 import json, os, re, sys, glob, itertools
 
 # SECURITY: probing calls live quarry (hermes-agent) functions, some of which WRITE config/.env
-# into the user's real Hermes home. Redirect every home-ish env var to a throwaway dir BEFORE
-# any module import, so a called function can never touch the real home.
+# into the user's real Hermes home. We isolate the home-ish env vars ONLY around the probe
+# (import + call), then restore — process-wide isolation breaks the quarry import chain.
 _ISOHOME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build", "_probehome")
 os.makedirs(_ISOHOME, exist_ok=True)
-for _k in ("HERMES_HOME", "SLERMES_HOME", "HOME", "USERPROFILE", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "APPDATA", "LOCALAPPDATA"):
-    os.environ[_k] = _ISOHOME
+_ISOVARS = ("HERMES_HOME", "SLERMES_HOME", "HOME", "USERPROFILE", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "APPDATA", "LOCALAPPDATA")
+
+
+def _iso_save():
+    return {k: os.environ.get(k) for k in _ISOVARS}
+
+
+def _iso_enter():
+    for k in _ISOVARS:
+        os.environ[k] = _ISOHOME
+
+
+def _iso_restore(saved):
+    for k, v in saved.items():
+        if v is None:
+            os.environ.pop(k, None)
+        else:
+            os.environ[k] = v
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))          # tests/watercup/.. -> repo
