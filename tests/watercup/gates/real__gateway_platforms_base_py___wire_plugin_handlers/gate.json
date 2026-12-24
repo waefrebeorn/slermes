@@ -26,13 +26,14 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "STUB_GATE",
   "note": "PORTED (measured shape). Idempotent factory wiring with native-reset + recorded failures.",
   "evidence_level": "unclassified_form",
   "notes": [
     "extra_src += src/gateway/port_gateway_run.c 2026-12-13: the symbol was resolving from the project archive, so the gate measured whatever object make archived last instead of current source"
   ],
   "last_verdict": "-> all 3 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"factories\": [{\"qualnam  C=7f74529c8b0f  PY=212d0c7bd88a  <<< CUP MISMATCH (FAP) ; [1] {\"factories\": [{\"qualnam  C=6bffec52c54a  PY=212d0c7bd88a  <<< CUP MISMATCH (FAP)"
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "STUB_GATE 2026-12-23: NO C port of _wire_plugin_handlers exists. The harness declares an unrelated extern gw_restart_pending_core (never called) and fabricates the 'which handlers wire' list with inline fixture logic (pack from factories vs wired_before). The twin is also stale (_plugin_handlers_wired must be a dict keyed (plugin,qualname); twin set it as a set -> TypeError in the live quarry). Real gap: needs an actual C implementation of the wiring + a dict-based twin.",
+  "previous_relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"factories\": [{\"qualnam  C=7f74529c8b0f  PY=212d0c7bd88a  <<< CUP MISMATCH (FAP) ; [1] {\"factories\": [{\"qualnam  C=6bffec52c54a  PY=212d0c7bd88a  <<< CUP MISMATCH (FAP)"
 }
