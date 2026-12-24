@@ -66,6 +66,65 @@ def fixture_values(kind):
             "bool": [True, False], "float": [1.5, 0.0], "json": [{"k": "v"}, [1, 2], "s", None]}[kind]
 
 
+def _import_mod(mod):
+    import importlib, sys
+    if QUARRY not in sys.path:
+        sys.path.insert(0, QUARRY)
+    try:
+        return importlib.import_module((mod[:-3] if mod.endswith(".py") else mod).replace("/", "."))
+    except Exception:
+        return None
+
+
+_STR_POOL = ["", "hello", "world", "a", "x/y", "a/b/c", "foo.py", "true", "false", "0", "1", "-1",
+             "null", "None", "openai/gpt-4o", "claude-3-5-sonnet", "gpt-4", "text/plain",
+             "image/png", "application/json", "user", "assistant", "system", "claude"]
+
+
+def adaptive_tuples(mod, fn, kinds):
+    """Pick arg tuples whose Python outputs DIFFER (research: differential fuzzing + source seeds)."""
+    m = _import_mod(mod)
+    if m is None:
+        return None
+    f = getattr(m, fn.split(".")[-1], None)
+    if f is None:
+        return None
+    try:
+        src = open(os.path.join(QUARRY, mod), encoding="utf-8", errors="replace").read()
+        seeds = [s for s in re.findall(r'["\']([^"\'\n]{1,40})["\']', src)]
+    except Exception:
+        seeds = []
+    pools = []
+    for kind in kinds:
+        if kind == "str":
+            pools.append(list(dict.fromkeys(_STR_POOL + seeds))[:60])
+        elif kind == "int":
+            pools.append([0, 1, -1, 5, 100])
+        elif kind == "bool":
+            pools.append([True, False])
+        elif kind == "float":
+            pools.append([0.0, 1.5, 2.0])
+        else:
+            pools.append([{"k": "v"}, {"a": 1}, [1, 2], "s", None, True, 3])
+    import itertools
+    combos = list(itertools.product(*pools))
+    if len(combos) > 200:
+        step = max(1, len(combos) // 200)
+        combos = combos[::step]
+    seen = {}
+    for c in combos:
+        try:
+            out = f(*c)
+        except Exception:
+            continue
+        k = repr(out)
+        if k not in seen:
+            seen[k] = c
+    if len(seen) < 2:
+        return None
+    return [seen[k] for k in list(seen)[:6]]
+
+
 def gen_one(pair, proto):
     mod, fn, c_fn = pair["module"], pair["fn"], pair["c_fn"]
     if c_fn not in proto:
@@ -80,11 +139,13 @@ def gen_one(pair, proto):
     anns = py_params(mod, fn)
     if anns is None or len(anns) != len(ptypes):
         return None
-    # discriminating single-ish fixtures: pick a few typed tuples
-    pools = [fixture_values(k) for k in kinds]
-    combos = list(itertools.product(*pools)) if pools else [()]
-    if len(combos) > 6:
-        combos = combos[:: max(1, len(combos) // 6)][:6]
+    # discriminating fixtures: adaptive arg-tuple search first, else typed fallback
+    combos = adaptive_tuples(mod, fn, kinds)
+    if not combos:
+        pools = [fixture_values(k) for k in kinds]
+        combos = list(itertools.product(*pools)) if pools else [()]
+        if len(combos) > 6:
+            combos = combos[:: max(1, len(combos) // 6)][:6]
     gid = "gen2__" + c_fn
     d = os.path.join(GATES, gid)
     if os.path.isdir(d):

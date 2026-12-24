@@ -1,0 +1,21 @@
+{
+  "name": "gen2__ap_validate_headers_json",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "hermes_cli/agent_plugins.py",
+  "py_fn": "_validate_headers",
+  "c_fn": "ap_validate_headers_json",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/agent_plugins.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "[{\"k\": \"v\"}]",
+    "[{\"a\": 1}]"
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (gen2 adaptive): N-arg JSON-array fixture, adaptive discriminating arg-tuples; wc_run MATCH LIVE.",
+  "previous_classification": "UNMEASURED"
+}
