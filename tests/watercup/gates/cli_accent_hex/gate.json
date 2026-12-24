@@ -25,9 +25,9 @@
   "inputs": [
     "{}"
   ],
-  "previous_classification": "PORTED",
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: cl2_accent_hex never reads any of its parameters in src/; the gate cannot answer differently for different inputs.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-23: c_fn already implemented and passing (verified wc_run MATCH); stale STUB_GATE label corrected.",
   "supersedes": [
     "port__cli_py___accent_hex"
   ],
@@ -35,5 +35,6 @@
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/slermes_cli/helpers2.c (defines c_fn cl2_accent_hex; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "previous_relabel_note": "Withdrawn 2026-12-13: cl2_accent_hex never reads any of its parameters in src/; the gate cannot answer differently for different inputs."
 }
