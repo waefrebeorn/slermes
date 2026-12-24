@@ -13,9 +13,9 @@
     "Permanent allowlist matching (src/tools/approval_ports.c::apr_command_matches_permanent_allowlist vs LIVE tools/approval.py::_command_matches_permanent_allowlist). Twin seeds LIVE _permanent_approved per input; V carries the LIVE boolean so verdict divergence fails the cup even when ladders align. Sub-contract documented in harness header: no shell operators, single-'*' globs only.",
     "py_module re-pointed 2026-12-13: tools/approval.py -> approval/floors.py (upstream split: the module exists, the function moved)"
   ],
-  "previous_classification": "PORTED",
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"bool\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "previous_classification": "STUB_GATE",
+  "classification": "NON_DISCRIMINATING",
+  "relabel_note": "NON_DISCRIMINATING 2026-12-23: twin runs a subprocess calling the fn with a HARDCODED arg ('nope_x') and cups only the RETURN TYPE NAME ('bool'); fixture ignored, cup is constant. Measures nothing about the function's behaviour -- redesign the twin to feed the command from the fixture and compare the bool VALUE.",
   "supersedes": [
     "port__tools_approval_py___command_matches_permanent_allowlist",
     "tools_approval_py___command_matches_permanent_allowlist"
@@ -27,5 +27,6 @@
   "evidence_level": "fixture_constant",
   "relabeled_at": "2026-12-13",
   "moved_from": "tools/approval.py",
-  "last_verdict": "ERROR: BUILD FAIL (link) for approval_command_matches_permanent_allowlist:"
+  "last_verdict": "ERROR: BUILD FAIL (link) for approval_command_matches_permanent_allowlist:",
+  "previous_relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"bool\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED."
 }

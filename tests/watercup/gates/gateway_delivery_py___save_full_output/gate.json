@@ -28,10 +28,11 @@
     "src"
   ],
   "py_fn_repaired_from": "_save_full_output",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "GATE_DEFECT 2026-12-23: Python _save_full_output(self, content, job_id) is a method returning a Path and writing under hermes_home/cron/output; the gate's C fn returns int and TwinBase's default call json.loads() the raw-string fixture (JSONDecodeError). Type+env+parse mismatch -- needs a redesigned gate (compare written path/bytes via a temp home), not a port edit.",
   "notes": [
     "extra_src += src/gateway/delivery.c (defines c_fn cli_gateway_delivery__save_full_output; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }
