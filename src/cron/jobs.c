@@ -2533,7 +2533,7 @@ json_t *cronjobs_create_job_core(const json_t *params, const char *jobs_path,
     {
         json_t *rep = json_object();
         json_set(rep, "times", repeat_is_none ? json_null() : json_number_int((double)repeat_val));
-        json_set(rep, "completed", json_number(0));
+        json_set(rep, "completed", json_number_int(0));
         json_set(job, "repeat", rep);
     }
     json_set(job, "enabled", json_bool(!paused));
@@ -2555,7 +2555,7 @@ json_t *cronjobs_create_job_core(const json_t *params, const char *jobs_path,
     json_set(job, "last_delivery_error", json_null());
     json_set(job, "last_delivery_unverified", json_null());
     json_set(job, "last_failure", json_null());
-    json_set(job, "failure_streak", json_number(0));
+    json_set(job, "failure_streak", json_number_int(0));
     json_set(job, "deliver", json_string(deliver ? deliver : "local"));
     {
         json_t *ov = json_object_get(params, "origin");
@@ -2568,7 +2568,7 @@ json_t *cronjobs_create_job_core(const json_t *params, const char *jobs_path,
     if (failure_deliver) json_set(job, "failure_deliver", json_copy(failure_deliver));
     if (interp) json_set(job, "interpreter", json_string(interp));
     if (tz_name) json_set(job, "timezone", json_string(tz_name));
-    if (grace_present) json_set(job, "grace_minutes", json_number((double)grace_minutes_val));
+    if (grace_present) json_set(job, "grace_minutes", json_number_int((double)grace_minutes_val));
     if (catch_up_kind) json_set(job, "catch_up", json_bool(catch_up_val));
     if (wrap_kind) json_set(job, "wrap_response", json_bool(wrap_val));
 
@@ -7719,7 +7719,7 @@ bool cronjobs_mark_job_run_locked(const char *job_id, bool success,
     /* Consecutive agent-failure streak: any success resets; delivery failures
      * alone do NOT count. */
     if (success)
-        json_set(job, "failure_streak", json_number(0));
+        json_set(job, "failure_streak", json_number_int(0));
     else
         json_set(job, "failure_streak",
                  json_number((double)((long)json_get_num(job, "failure_streak", 0) + 1)));

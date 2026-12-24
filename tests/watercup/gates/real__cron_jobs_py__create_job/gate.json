@@ -49,10 +49,11 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured core). Rewrote create flow over params core (paused guards, repeat/field normalizers, mode invariants, knobs, empty-payload, lifecycle subset, pinned model, next-run). Lifecycle guard is a documented subset (direct branches; heredoc masking/token-splice/referenced-script walk not reproduced). Fixed-offset tz only.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 18 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 8 cup mismatches (FAP); first mismatches: [0] {\"_now\": 1767225600, \"_o  C=3d7aa22e11e2  PY=de2c1c24e6a2  <<< CUP MISMATCH (FAP) ; [1] {\"_now\": 1767225600, \"_o  C=3d5c0dafe4a2  PY=21fc301dab7c  <<< CUP MISMATCH (FAP)"
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED 2026-12-23: job schema builder emitted failure_streak (x2 builders), grace_minutes, and repeat.completed via json_number -> floats ('0.0'); python ints. json_number_int. Found via pack-dump diff (created job completed/filed reload identical; failure_streak 0.0 was the gap). 18/18 MATCH (was DIVERGENT).",
+  "previous_relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 8 cup mismatches (FAP); first mismatches: [0] {\"_now\": 1767225600, \"_o  C=3d7aa22e11e2  PY=de2c1c24e6a2  <<< CUP MISMATCH (FAP) ; [1] {\"_now\": 1767225600, \"_o  C=3d5c0dafe4a2  PY=21fc301dab7c  <<< CUP MISMATCH (FAP)"
 }
