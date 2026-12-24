@@ -33,5 +33,8 @@
   "classification": "PORTED",
   "note": "PORTED (measured). Port fixed: llrint half-even (Python round) + wide range.",
   "evidence_level": "unclassified_form",
-  "last_verdict": "-> all 6 cups MATCH LIVE Python"
+  "last_verdict": "-> all 6 cups MATCH LIVE Python",
+  "previous_classification": "PORTED",
+  "previous_relabel_note": "",
+  "relabel_note": "PORTED 2026-12-23: stale STUB_GATE; cc373_duration_json already implemented; verified wc_run MATCH (resolve_fn fix)."
 }
