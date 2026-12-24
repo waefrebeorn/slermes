@@ -22,8 +22,9 @@
     "-I",
     "src"
   ],
-  "classification": "GAP",
-  "relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-23: staticmethod gate, verified MATCH.",
   "note": "PORTED (measured shape). Backoff jitter bound arm (probe-adjusted).",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "GAP",
+  "previous_relabel_note": "GAP 2026-12-16: the C fn exists in src/ but the py_fn has no def in the labeled module (missing Python port under the gate name) \u2014 no live parity can be measured. Reclassified from DEAD_PATH."
 }
