@@ -25,10 +25,11 @@
     "-I",
     "src"
   ],
-  "classification": "DIVERGENT",
+  "classification": "PORTED",
   "note": "PORTED (measured core). Resolved path token-mapped in twin pack (real tmp paths differ by construction).",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 3 cups MATCH LIVE Python",
-  "previous_classification": "PORTED",
-  "relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"enabled\": true, \"norma  C=2702feb8b340  PY=1f2a838b5744  <<< CUP MISMATCH (FAP) ; [1] {\"enabled\": true, \"norma  C=2702feb8b340  PY=1f2a838b5744  <<< CUP MISMATCH (FAP)"
+  "previous_classification": "DIVERGENT",
+  "relabel_note": "PORTED 2026-12-23: NOT a port bug. The twin's stub for _translate_docker_container_media_path had a stale signature (no terminal_task_id=), so the LIVE reference raised TypeError and the gate compared C against an error cup. Widened the stub to accept **kw; the C port was already correct. 3/3 MATCH.",
+  "previous_relabel_note": "DIVERGENT 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): 2 cup mismatches (FAP); first mismatches: [0] {\"enabled\": true, \"norma  C=2702feb8b340  PY=1f2a838b5744  <<< CUP MISMATCH (FAP) ; [1] {\"enabled\": true, \"norma  C=2702feb8b340  PY=1f2a838b5744  <<< CUP MISMATCH (FAP)"
 }

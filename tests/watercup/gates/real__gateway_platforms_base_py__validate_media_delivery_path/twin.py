@@ -28,7 +28,7 @@ class _Twin(TwinBase):
         saved = (_tc.host_feature_enabled, mod._translate_docker_container_media_path, mod._media_delivery_allowed_roots, mod._path_under_denied_prefix, mod._media_delivery_recency_seconds, mod._file_is_recently_produced, _mp.media_delivery_strict)
         try:
             _tc.host_feature_enabled = lambda f: bool(fx.get("enabled"))
-            mod._translate_docker_container_media_path = lambda p, session_key="": Path(fx.get("translated")) if fx.get("translated") else None
+            mod._translate_docker_container_media_path = lambda p, session_key="", **kw: Path(fx.get("translated")) if fx.get("translated") else None
             mod._media_delivery_allowed_roots = lambda: [root] if fx.get("under_allowed") else []
             mod._path_under_denied_prefix = lambda p: bool(fx.get("denied"))
             mod._media_delivery_recency_seconds = lambda: 600.0
