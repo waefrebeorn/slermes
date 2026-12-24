@@ -79,7 +79,7 @@ int main(int argc,char**argv){ if(argc<3)return 2;
     for(size_t fi=0;fi<files.n;fi++){ json_array_append(farr,json_new_string(files.v[fi])); free(files.v[fi]); }
     free(files.v);
     json_object_set(snaps,pname,farr);
-    json_object_set(counts,pname,json_new_number((double)snap_count(snaproot)));
+    json_object_set(counts,pname,json_number_int((double)snap_count(snaproot)));
    }
    free(keys);
   }
