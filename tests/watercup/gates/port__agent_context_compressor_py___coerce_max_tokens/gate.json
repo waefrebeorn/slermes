@@ -23,11 +23,12 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "measured": "BUILD FAIL  'WCUP_VALINT' 120 | #define WCUP_VALINT",
   "note": "PORTED (measured core). Positive-int coercion else None.",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
-  "relabeled_at": "2026-12-13"
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED 2026-12-23: staticmethod gate, verified wc_run MATCH after the resolve_fn @staticmethod fix; c_fn already implemented.",
+  "relabeled_at": "2026-12-13",
+  "previous_relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer."
 }

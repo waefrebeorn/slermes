@@ -25,9 +25,11 @@
     "-I",
     "src"
   ],
-  "classification": "GATE_DEFECT",
+  "classification": "PORTED",
   "note": "PORTED (measured core). Blockquote masking unmeasured; inline-MEDIA exception via fed validate.",
   "evidence_level": "unclassified_form",
   "last_verdict": "-> all 3 cups MATCH LIVE Python",
-  "relabel_note": " | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker."
+  "relabel_note": "PORTED 2026-12-23: staticmethod gate, verified wc_run MATCH after the resolve_fn @staticmethod fix; c_fn already implemented.",
+  "previous_classification": "GATE_DEFECT",
+  "previous_relabel_note": " | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker."
 }

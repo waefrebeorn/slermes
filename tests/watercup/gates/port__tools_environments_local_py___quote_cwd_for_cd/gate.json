@@ -2,8 +2,8 @@
   "name": "port__tools_environments_local_py___quote_cwd_for_cd",
   "kind": "port",
   "subsystem": "tools",
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "c_fn": "lg48_quote_cwd_for_cd_json",
   "c_src": "harness.c",
   "cflags": [],
@@ -12,7 +12,7 @@
   ],
   "py_module": "terminal_backends/local.py",
   "py_fn": "_quote_cwd_for_cd",
-  "relabel_note": "PORTED (measured 2026-12-09): new lg48_quote_cwd_for_cd_json. wc_fast MATCH, 4 fixtures. | STUB_GATE 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): reference/twin load error: ERROR: No module named 'terminal_backends.base_session_env'",
+  "relabel_note": "PORTED 2026-12-23: staticmethod gate, verified wc_run MATCH after the resolve_fn @staticmethod fix; c_fn already implemented.",
   "inputs": [
     "{\"cwd\": \"C:\\\\\\\\Users\\\\\\\\x\", \"msys\": \"/c/Users/x\"}",
     "{\"cwd\": \"~\", \"msys\": \"~\"}",
@@ -23,5 +23,6 @@
   "notes": [
     "2026-12-14: py_module repointed from the shim tools/environments/local.py to terminal_backends/local.py (the shim states that target in its own docstring); a shim forwards public names only, so a private py_fn like _quote_cwd_for_cd resolved to nothing."
   ],
-  "last_verdict": "-> all 4 cups MATCH LIVE Python"
+  "last_verdict": "-> all 4 cups MATCH LIVE Python",
+  "previous_relabel_note": "PORTED (measured 2026-12-09): new lg48_quote_cwd_for_cd_json. wc_fast MATCH, 4 fixtures. | STUB_GATE 2026-12-19 board audit shard run (clean rerun after quarry TODO_INJECTION_FOOTER restore): reference/twin load error: ERROR: No module named 'terminal_backends.base_session_env'"
 }

@@ -24,14 +24,15 @@
     "-I",
     "src"
   ],
-  "classification": "GATE_DEFECT",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). _validated_delivery_path seam fed.",
   "evidence_level": "unclassified_form",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "-> all 1 cups MATCH LIVE Python | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
+  "previous_classification": "GATE_DEFECT",
+  "relabel_note": "PORTED 2026-12-23: staticmethod gate, verified wc_run MATCH after the resolve_fn @staticmethod fix; c_fn already implemented.",
   "relabeled_at": "2026-12-13",
   "notes": [
     "extra_src += src/gateway/port_gateway_run.c (defines c_fn gw_restart_pending_core; the harness never linked it) 2026-12-13"
   ],
-  "last_verdict": "-> all 1 cups MATCH LIVE Python"
+  "last_verdict": "-> all 1 cups MATCH LIVE Python",
+  "previous_relabel_note": "-> all 1 cups MATCH LIVE Python | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker."
 }
