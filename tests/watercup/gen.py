@@ -97,7 +97,21 @@ def adaptive_fixtures(mod, fn, pparams):
         return None
     seen = {}
     order = []
-    for v in _STR_POOL:
+    pool = list(_STR_POOL)
+    # research-grounded (Diffo/DIFUZZI): seed candidate inputs from string constants in the
+    # Python source itself, plus boundary values, so branches get hit (not just random text).
+    try:
+        txt = open(os.path.join(QUARRY, mod), encoding="utf-8", errors="replace").read()
+        for lit in re.findall(r'["\']([^"\'\n]{1,48})["\']', txt):
+            if lit and lit not in pool:
+                pool.append(lit)
+    except Exception:
+        pass
+    for b in ["", " ", "a" * 200, "\u00e9", "0x1f", "yes", "1e3", "None", "null"]:
+        if b not in pool:
+            pool.append(b)
+    pool = pool[:120]
+    for v in pool:
         status, out = _py_call(mod, fn, (v,))
         if status == "NOIMPORT" or status == "NOFN":
             return None
