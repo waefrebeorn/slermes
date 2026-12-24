@@ -23,9 +23,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "GATE_DEFECT",
-  "relabel_note": "-> all 1 cups MATCH LIVE Python | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker.",
+  "previous_classification": "GATE_DEFECT",
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-23: verified wc_run MATCH; stale STUB_GATE.",
   "supersedes": [
     "port__cli_py___is_backslash_line_continuation"
   ],
@@ -35,5 +35,6 @@
   "notes": [
     "py_module re-pointed 2026-12-13: cli.py -> hermes_cli/cli_terminal_input.py (upstream split: the module exists, the function moved)"
   ],
-  "last_verdict": "-> all 1 cups MATCH LIVE Python"
+  "last_verdict": "-> all 1 cups MATCH LIVE Python",
+  "previous_relabel_note": "-> all 1 cups MATCH LIVE Python | 2026-12-16: live Python blocked by upstream ImportError: cannot import name 'bind_session_data_use' from tools.connectors.data_use (absent from hermes-agent repo) \u2014 upstream blocker."
 }
