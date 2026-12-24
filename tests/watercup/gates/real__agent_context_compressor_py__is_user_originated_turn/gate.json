@@ -23,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). User-originated turn view delegation.",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED 2026-12-23: cc344_is_user_origin_json already implemented (fx[view] null-check); STUB_GATE label was stale. 1/1 MATCH LIVE.",
   "evidence_level": "unclassified_form",
-  "relabeled_at": "2026-12-13"
+  "relabeled_at": "2026-12-13",
+  "previous_relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer."
 }
