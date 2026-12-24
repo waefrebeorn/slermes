@@ -16,5 +16,5 @@
   ],
   "classification": "PORTED",
   "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "PORTED"
 }
