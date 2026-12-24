@@ -1,0 +1,24 @@
+{
+  "name": "gen2__auth51_is_provider_explicitly_configured_json",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "hermes_cli/auth.py",
+  "py_fn": "is_provider_explicitly_configured",
+  "c_fn": "auth51_is_provider_explicitly_configured_json",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/auth.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "{\"provider_id\": \"nous\", \"checks\": [{\"result\": false}, {\"result\": true}]}",
+    "{\"provider_id\": \"nous\", \"checks\": [{\"result\": false}, {\"result\": false}]}",
+    "{\"provider_id\": \"x\", \"checks\": [{\"raises\": true, \"best_effort\": true}, {\"result\": true}]}",
+    "{\"provider_id\": \"x\", \"checks\": [{\"raises\": true, \"best_effort\": true}]}",
+    "{\"provider_id\": null, \"checks\": []}",
+    "{\"provider_id\": \"OPENAI\", \"checks\": [{\"result\": true}]}"
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (swarm fixture fix: 6 discriminating inputs, all MATCH LIVE Python)"
+}
