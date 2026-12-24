@@ -23,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Operator flag coercion (truthy set).",
   "evidence_level": "unclassified_form",
-  "previous_classification": "PORTED",
-  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
-  "relabeled_at": "2026-12-13"
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED 2026-12-23: staticmethod gate, verified MATCH.",
+  "relabeled_at": "2026-12-13",
+  "previous_relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer."
 }

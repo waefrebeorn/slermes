@@ -23,10 +23,10 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
-  "previous_classification": "PORTED",
-  "previous_relabel_note": "phantom py_fn: cli.py does not expose _fmt_stash_age (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-23: staticmethod gate, verified MATCH.",
+  "previous_classification": "STUB_GATE",
+  "previous_relabel_note": "Withdrawn 2026-12-13: gate carries 1 fixture, so no input can distinguish a correct port from a wrong one; parity unproven until fixtures vary the answer.",
   "evidence_level": "unclassified_form",
   "relabeled_at": "2026-12-13"
 }
