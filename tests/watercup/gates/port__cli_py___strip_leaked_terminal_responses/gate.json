@@ -24,9 +24,9 @@
     "src"
   ],
   "classification": "GATE_DEFECT",
-  "relabel_note": "GATE_DEFECT 2026-12-23: gate py_module points at a TEST file (tests/hermes_cli/test_cli_terminal_response_sanitizer.py), not production code -- the fn under test lives elsewhere; measuring a test helper is meaningless. Generator mis-resolution; needs re-pointing at the real module/harness.",
-  "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"ERROR:AttributeError\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
+  "relabel_note": "GATE_DEFECT 2026-12-23: py_module is a TEST/fixture file (tests/...), so the gate measures a test helper, not production code. Generator mis-resolution (matched a fn name inside tests/). Needs re-pointing at the real module + harness.",
+  "previous_classification": "GATE_DEFECT",
+  "previous_relabel_note": "GATE_DEFECT 2026-12-23: gate py_module points at a TEST file (tests/hermes_cli/test_cli_terminal_response_sanitizer.py), not production code -- the fn under test lives elsewhere; measuring a test helper is meaningless. Generator mis-resolution; needs re-pointing at the real module/harness.",
   "evidence_level": "exception_echo",
   "relabeled_at": "2026-12-13",
   "moved_from": "cli.py",

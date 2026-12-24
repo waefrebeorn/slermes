@@ -23,13 +23,13 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"ERROR:AttributeError\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
-  "previous_classification": "PORTED",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "GATE_DEFECT 2026-12-23: py_module is a TEST/fixture file (tests/...), so the gate measures a test helper, not production code. Generator mis-resolution (matched a fn name inside tests/). Needs re-pointing at the real module + harness.",
+  "previous_classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_managed_uv_py___remove_tree"
   ],
-  "previous_relabel_note": "phantom py_fn: hermes_cli/managed_uv.py does not expose _remove_tree (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"ERROR:AttributeError\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "evidence_level": "exception_echo",
   "relabeled_at": "2026-12-13",
   "moved_from": "hermes_cli/managed_uv.py",

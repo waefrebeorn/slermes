@@ -23,10 +23,10 @@
     "-I",
     "src"
   ],
-  "previous_classification": "PORTED",
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"ERROR:AttributeError\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
-  "previous_relabel_note": "phantom py_fn: hermes_cli/update_cmd.py does not expose _install_psutil_android_compat (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "STUB_GATE",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "GATE_DEFECT 2026-12-23: py_module is a TEST/fixture file (tests/...), so the gate measures a test helper, not production code. Generator mis-resolution (matched a fn name inside tests/). Needs re-pointing at the real module + harness.",
+  "previous_relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"ERROR:AttributeError\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___install_psutil_android_compat"
   ],

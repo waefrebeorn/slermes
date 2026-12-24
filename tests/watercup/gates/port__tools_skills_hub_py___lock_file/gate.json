@@ -23,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"WindowsPath\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED.",
-  "previous_classification": "PORTED",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "GATE_DEFECT 2026-12-23: py_module is a TEST/fixture file (tests/...), so the gate measures a test helper, not production code. Generator mis-resolution (matched a fn name inside tests/). Needs re-pointing at the real module + harness.",
+  "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Lock file arm (probe-adjusted).",
   "evidence_level": "fixture_constant",
   "relabeled_at": "2026-12-13",
@@ -33,5 +33,6 @@
   "notes": [
     "py_module re-pointed 2026-12-13: tools/skills_hub.py -> tests/persistence_sqlite/core/test_fts_rebuild_admission.py (upstream split: the module exists, the function moved)"
   ],
-  "last_verdict": "ERROR: BUILD FAIL (link) for port__tools_skills_hub_py___lock_file:"
+  "last_verdict": "ERROR: BUILD FAIL (link) for port__tools_skills_hub_py___lock_file:",
+  "previous_relabel_note": "Withdrawn 2026-12-13: tautological gate. The C body ignores its fixture ((void)fx) and returns the constant \"WindowsPath\"; the gate carries 1 fixture(s). No input can change the answer, so MATCH is not parity evidence. previous_classification=PORTED."
 }
