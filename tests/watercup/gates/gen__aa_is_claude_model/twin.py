@@ -1,0 +1,21 @@
+"""generated twin (rebuild) for agent/anthropic_adapter.py:_is_claude_model"""
+from watercup_twin_runtime import TwinBase
+class _Twin(TwinBase):
+    PY_MODULE = "agent/anthropic_adapter.py"
+    PY_FN = "_is_claude_model"
+    C_FN = "aa_is_claude_model"
+    def call(self, inp, inputs, idx=0):
+        import json as _j
+        try:
+            v = _j.loads(inp)
+        except Exception:
+            v = inp
+        r = self._fn(v)
+        if isinstance(r, bool):
+            return "true" if r else "false"
+        return str(r)
+    def norm(self, c, result):
+        c.valstr(result if isinstance(result, str) else str(result))
+_t = _Twin()
+trace = _t.trace
+run = _t.run
