@@ -7556,7 +7556,7 @@ json_t *cronjobs_get_due_jobs_core(json_t *raw_jobs, long long now_epoch, long l
                 json_t *stamp = json_object();
                 json_object_set(stamp, "scheduled_at", json_string(stamp_next));
                 json_object_set(stamp, "dispatched_at", json_string(nowbuf));
-                json_object_set(stamp, "lateness_seconds", json_number((double)elapsed));
+                json_object_set(stamp, "lateness_seconds", json_number_int((double)elapsed));
                 json_object_set(stamp, "kind",
                                 json_string(cronjobs_classify_dispatch_lateness_core((double)elapsed, grace)));
                 json_object_set(job, "last_dispatch", json_copy(stamp));
