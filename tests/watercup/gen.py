@@ -8,6 +8,13 @@ Usage: python gen.py [--limit N] [--shape int_str]
 """
 import json, os, re, sys, glob, hashlib
 
+# SECURITY: isolate every home-ish env var before probing live quarry functions (they can write
+# config/.env into the real Hermes home). Redirect to a throwaway dir first.
+_ISOHOME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build", "_probehome")
+os.makedirs(_ISOHOME, exist_ok=True)
+for _k in ("HERMES_HOME", "SLERMES_HOME", "HOME", "USERPROFILE", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "APPDATA", "LOCALAPPDATA"):
+    os.environ[_k] = _ISOHOME
+
 REPO = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(REPO)
 QUARRY = os.path.join(os.path.expanduser("~"), "hermes-agent")
