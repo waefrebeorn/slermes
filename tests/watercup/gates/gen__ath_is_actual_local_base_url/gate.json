@@ -1,0 +1,20 @@
+{
+  "name": "gen__ath_is_actual_local_base_url",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "hermes_cli/auth.py",
+  "py_fn": "is_actual_local_base_url",
+  "c_fn": "ath_is_actual_local_base_url",
+  "extra_src": [
+    "src/slermes_cli/auth_helpers2.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"http://127.0.0.1:1234/v1\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

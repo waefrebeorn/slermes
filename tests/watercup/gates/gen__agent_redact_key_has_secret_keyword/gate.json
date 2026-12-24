@@ -1,0 +1,20 @@
+{
+  "name": "gen__agent_redact_key_has_secret_keyword",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "agent/redact.py",
+  "py_fn": "_key_has_secret_keyword",
+  "c_fn": "agent_redact_key_has_secret_keyword",
+  "extra_src": [
+    "src/agent/redact_helpers.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"access_token\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

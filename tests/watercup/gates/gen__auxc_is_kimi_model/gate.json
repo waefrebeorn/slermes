@@ -1,0 +1,20 @@
+{
+  "name": "gen__auxc_is_kimi_model",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "agent/auxiliary_client.py",
+  "py_fn": "_is_kimi_model",
+  "c_fn": "auxc_is_kimi_model",
+  "extra_src": [
+    "src/agent/auxiliary_client.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"kimi-\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

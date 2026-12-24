@@ -1,0 +1,20 @@
+{
+  "name": "gen__helpers_md_is_fence_atom",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "gateway/platforms/helpers.py",
+  "py_fn": "is_fence_atom",
+  "c_fn": "helpers_md_is_fence_atom",
+  "extra_src": [
+    "src/gateway/platforms/platforms_helpers_md.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"```[a-zA-Z0-9_+-]*\\\\n?\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

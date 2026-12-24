@@ -1,0 +1,24 @@
+{
+  "name": "gen__apr2_mask_quoted_newlines",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "approval/detection/quoted_newlines.py",
+  "py_fn": "_mask_quoted_newlines",
+  "c_fn": "apr2_mask_quoted_newlines",
+  "extra_src": [
+    "src/tools/approval_helpers2.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"hello\"",
+    "\"world\"",
+    "\"a\"",
+    "\"x/y\"",
+    "\"a/b/c\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

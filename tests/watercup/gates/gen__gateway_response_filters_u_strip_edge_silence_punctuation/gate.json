@@ -1,0 +1,24 @@
+{
+  "name": "gen__gateway_response_filters_u_strip_edge_silence_punctuation",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "gateway/response_filters.py",
+  "py_fn": "_strip_edge_silence_punctuation",
+  "c_fn": "gateway_response_filters_u_strip_edge_silence_punctuation",
+  "extra_src": [
+    "src/gateway/response_filters.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"hello\"",
+    "\"world\"",
+    "\"a\"",
+    "\"x/y\"",
+    "\"a/b/c\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

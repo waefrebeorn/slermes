@@ -1,0 +1,20 @@
+{
+  "name": "gen__agent_tool_dispatch_helpers_u_is_untrusted_tool",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "agent/tool_dispatch_helpers.py",
+  "py_fn": "_is_untrusted_tool",
+  "c_fn": "agent_tool_dispatch_helpers_u_is_untrusted_tool",
+  "extra_src": [
+    "src/agent/tool_dispatch_helpers.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"web_extract\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

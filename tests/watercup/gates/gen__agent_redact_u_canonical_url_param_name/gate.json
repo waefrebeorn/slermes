@@ -1,0 +1,24 @@
+{
+  "name": "gen__agent_redact_u_canonical_url_param_name",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "agent/redact.py",
+  "py_fn": "_canonical_url_param_name",
+  "c_fn": "agent_redact_u_canonical_url_param_name",
+  "extra_src": [
+    "src/plugins/platforms/bluebubbles/redact.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"hello\"",
+    "\"world\"",
+    "\"a\"",
+    "\"x/y\"",
+    "\"a/b/c\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

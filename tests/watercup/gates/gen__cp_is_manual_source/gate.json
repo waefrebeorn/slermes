@@ -1,0 +1,20 @@
+{
+  "name": "gen__cp_is_manual_source",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "agent/credential_pool.py",
+  "py_fn": "_is_manual_source",
+  "c_fn": "cp_is_manual_source",
+  "extra_src": [
+    "src/agent/credential_pool.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"manual\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "gen__agent_agent_init_u_normalize_custom_provider_name",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "agent/agent_init.py",
+  "py_fn": "_normalize_custom_provider_name",
+  "c_fn": "agent_agent_init_u_normalize_custom_provider_name",
+  "extra_src": [
+    "src/agent/agent_init.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"hello\"",
+    "\"0\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

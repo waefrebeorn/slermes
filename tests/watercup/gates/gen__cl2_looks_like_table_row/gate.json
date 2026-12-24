@@ -1,0 +1,20 @@
+{
+  "name": "gen__cl2_looks_like_table_row",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "agent/markdown_tables.py",
+  "py_fn": "looks_like_table_row",
+  "c_fn": "cl2_looks_like_table_row",
+  "extra_src": [
+    "src/slermes_cli/helpers2.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"|\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

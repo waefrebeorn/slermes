@@ -1,0 +1,20 @@
+{
+  "name": "gen__has_allowlist_shell_operator",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "approval/floors.py",
+  "py_fn": "_has_allowlist_shell_operator",
+  "c_fn": "has_allowlist_shell_operator",
+  "extra_src": [
+    "src/tools/approval.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"atus``) can\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

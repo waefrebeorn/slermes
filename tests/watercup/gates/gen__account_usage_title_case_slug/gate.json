@@ -1,0 +1,24 @@
+{
+  "name": "gen__account_usage_title_case_slug",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "agent/account_usage.py",
+  "py_fn": "_title_case_slug",
+  "c_fn": "account_usage_title_case_slug",
+  "extra_src": [
+    "src/tools/account_usage.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"hello\"",
+    "\"world\"",
+    "\"a\"",
+    "\"x/y\"",
+    "\"a/b/c\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}

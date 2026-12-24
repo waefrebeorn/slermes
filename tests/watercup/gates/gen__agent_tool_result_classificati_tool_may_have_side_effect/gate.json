@@ -1,0 +1,20 @@
+{
+  "name": "gen__agent_tool_result_classificati_tool_may_have_side_effect",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "tools/results.py",
+  "py_fn": "tool_may_have_side_effect",
+  "c_fn": "agent_tool_result_classificati_tool_may_have_side_effect",
+  "extra_src": [
+    "src/agent/tool_result_classification.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "\"\"",
+    "\"read_file\""
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (rebuild fast-lane): gen.py adaptive fixtures; wc_run MATCH LIVE; existing C verified.",
+  "previous_classification": "UNMEASURED"
+}
