@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn sh_query_terms has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "GATE_DEFECT",
+  "relabel_note": "GATE_DEFECT 2026-12-23: C port exists (sh_query_terms, static) in src/tools/skills_hub_ports.c but that file is NOT in extra_src (only json.c) so the harness extern is unlinkable; twin also cups only type().name. Fix = export wrapper + add source to extra_src + value-comparing twin.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn sh_query_terms has no symbol in _all_objects.a -- no C port exists yet."
 }
