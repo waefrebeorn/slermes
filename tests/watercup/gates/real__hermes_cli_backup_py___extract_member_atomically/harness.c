@@ -40,7 +40,7 @@ int main(int argc,char**argv){ if(argc<3)return 2;
   int ok=(td&&zok)?extract_member_atomically(zpath,member,tpath,newmode):0;
   char *r=NULL;
   if(!ok) r=strdup("ERROR:KeyError");
-  else { FILE *f=fopen(tpath,"rb"); char buf[8192]; size_t got=f?fread(buf,1,sizeof(buf)-1,f):0; if(f) fclose(f); buf[got]='\0'; struct stat st; long md=(stat(tpath,&st)==0)?(long)(st.st_mode&07777):-1; json_node_t *arr=json_new_array(); json_array_append(arr,json_new_string(buf)); json_array_append(arr,json_new_number((double)md)); r=json_serialize(arr); json_free(arr); }
+  else { FILE *f=fopen(tpath,"rb"); char buf[8192]; size_t got=f?fread(buf,1,sizeof(buf)-1,f):0; if(f) fclose(f); buf[got]='\0'; struct stat st; long md=(stat(tpath,&st)==0)?(long)(st.st_mode&07777):-1; json_node_t *arr=json_new_array(); json_array_append(arr,json_new_string(buf)); json_array_append(arr,json_number_int((double)md)); r=json_serialize(arr); json_free(arr); }
   WCUP_VALSTR(r?r:"ERROR:KeyError"); free(r);
   char cup[32]; WCUP_FINALIZE(cup,sizeof cup); printf("%s\n",cup);
   WCUP_END("_extract_member_atomically"); if (fx) json_free(fx);} return 0;}
