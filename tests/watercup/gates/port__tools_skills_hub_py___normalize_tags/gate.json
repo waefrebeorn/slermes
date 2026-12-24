@@ -7,11 +7,11 @@
   "py_module": "tools/skills_hub_clawhub.py",
   "py_fn": "_normalize_tags",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[\"a\",\"b\",\"c\"]",
+    "{\"x\":1,\"latest\":2,\"y\":3}",
+    "\"hello\"",
+    "null",
+    "42"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,8 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "GATE_DEFECT",
-  "relabel_note": "GATE_DEFECT 2026-12-23: _normalize_tags is a CLASS METHOD (SkillSource), not a module-level function -- the live module has no attribute '_normalize_tags' (AttributeError on every fixture). The gate generator assumed module-level fns. Redesign needs class instantiation in the twin/harness, not just wiring. Proven by wc_run GATE DEFECT.",
-  "previous_classification": "GAP",
-  "previous_relabel_note": "GAP 2026-12-16: the gate's C fn is not defined in src/include/lib and the py_fn has no def in the labeled module \u2014 both sides non-existent under the gate name. Reclassified from DEAD_PATH (dead/missing reference)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED 2026-12-23: (1) RUNTIME FIX resolve_fn double-bound @staticmethod (staticmethod returns the plain fn, then .__get__ added a bogus self -> 'takes 1 arg but 2 given' for EVERY staticmethod gate); now returns raw.__func__ for staticmethod / class-bound for classmethod. (2) C port sh_normalize_tags: the quote-scan set p=e (closing quote) so the next strchr re-found it and grabbed separators ([\"a\",\",\",...]); fixed p=e+1 and added the JSON-list + else->[] branches. 5/5 MATCH LIVE.",
+  "previous_classification": "DIVERGENT",
+  "previous_relabel_note": "GATE_DEFECT 2026-12-23: _normalize_tags is a CLASS METHOD (SkillSource), not a module-level function -- the live module has no attribute '_normalize_tags' (AttributeError on every fixture). The gate generator assumed module-level fns. Redesign needs class instantiation in the twin/harness, not just wiring. Proven by wc_run GATE DEFECT."
 }

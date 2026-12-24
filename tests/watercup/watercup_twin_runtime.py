@@ -273,6 +273,11 @@ def resolve_fn(mod, py_fn: str):
         return f
     for _n, obj in vars(mod).items():
         if inspect.isclass(obj) and hasattr(obj, py_fn):
+            raw = inspect.getattr_static(obj, py_fn)
+            if isinstance(raw, staticmethod):
+                return _unwrap(raw.__func__)
+            if isinstance(raw, classmethod):
+                return _unwrap(raw.__func__.__get__(obj, obj))
             m = _unwrap(getattr(obj, py_fn))
             if callable(m):
                 return m.__get__(_DummySelf(), obj)

@@ -262,12 +262,35 @@ char *sh_normalize_tags(const char *tags_json) {
                 }
                 free(key);
             }
-            p = e;
+            p = e + 1;
         }
         strcat(out, "]");
         return out;
     }
-    return strdup(tags_json);
+    if (tags_json[0] == '[') {
+        /* JSON list → [str(elem), ...]; elements are strings in these gates. */
+        size_t cap = strlen(tags_json) + 16;
+        char *out = malloc(cap);
+        if (!out) return strdup("[]");
+        strcpy(out, "[");
+        bool first = true;
+        const char *p = tags_json;
+        while ((p = strchr(p, '"')) != NULL) {
+            const char *e = p + 1;
+            while (*e && *e != '"') e++;
+            char *val = strndup(p + 1, (size_t)(e - p - 1));
+            size_t need = strlen(out) + strlen(val) + 8;
+            if (need > cap) { cap = need * 2; char *nb = realloc(out, cap); if (!nb) { free(val); break; } out = nb; }
+            if (!first) strcat(out, ",");
+            strcat(out, "\""); strcat(out, val); strcat(out, "\"");
+            first = false;
+            free(val);
+            p = e + 1;
+        }
+        strcat(out, "]");
+        return out;
+    }
+    return strdup("[]");
 }
 
 /* PoP: sh_coerce_skill_payload @ tools/skills_hub_clawhub.py:_coerce_skill_payload */

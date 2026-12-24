@@ -1,6 +1,9 @@
-"""twin for tools/skills_hub.py:_normalize_tags (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase
+"""twin for tools/skills_hub_clawhub.py:_normalize_tags — real VALUE comparison.
 
+_normalize_tags is a @staticmethod on ClawHubSource; resolve_fn now returns the
+unbound staticmethod, so self._fn takes the parsed value directly."""
+import json as _j
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
@@ -8,12 +11,13 @@ class _Twin(TwinBase):
     PY_FN = "_normalize_tags"
     C_FN = "sh_normalize_tags"
 
+    def call(self, inp, inputs, idx=0):
+        v = _j.loads(inp)
+        r = self._fn(v)
+        return _j.dumps(list(r), separators=(",", ":"))
+
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
