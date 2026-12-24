@@ -1,0 +1,52 @@
+{
+  "name": "port__tools_mcp_auth_coordinator_py__join_endpoint_query",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "ca_join_authorization_endpoint_query_json",
+  "py_module": "tools/mcp/auth/coordinator.py",
+  "py_fn": "_join_authorization_endpoint_query",
+  "inputs": [
+    "{\"endpoint\": \"https://x/authorize?resource=A&foo=1\", \"url\": \"https://x/authorize?resource=A&state=1&code_challenge=abc\"}",
+    "{\"endpoint\": \"https://x/authorize?resource=A&foo=1\", \"url\": \"https://x/authorize?state=1\"}",
+    "{\"endpoint\": \"https://x/authorize\", \"url\": \"https://x/authorize?state=1&code_challenge=a b\"}",
+    "{\"endpoint\": \"https://x/authorize?foo=1\", \"url\": \"https://x/authorize?foo=1&state=2\"}",
+    "{\"endpoint\": \"https://x/authorize?foo=1&bar=2\", \"url\": \"https://x/authorize?foo=3&state=2\"}",
+    "{\"endpoint\": \"https://x/authorize?r=A%20B\", \"url\": \"https://x/authorize?r=A%20B&state=1\"}",
+    "{\"endpoint\": \"https://x/authorize?r=A%20B\", \"url\": \"https://x/authorize?r=A+C&state=1\"}",
+    "{\"endpoint\": \"https://x/authorize?foo=1\", \"url\": \"https://x/authorize?foo=1\"}",
+    "{\"endpoint\": \"https://x/authorize?foo=1#frag\", \"url\": \"https://x/authorize?foo=1#frag\"}",
+    "{\"endpoint\": \"https://x/authorize?foo=1\", \"url\": \"https://x/authorize?state=1#frag\"}",
+    "{\"endpoint\": \"https://x/p?a=1&b=2\", \"url\": \"https://x/p?b=2&a=9\"}",
+    "{\"endpoint\": \"https://x/p?flag\", \"url\": \"https://x/p?flag&state=1\"}",
+    "{\"endpoint\": \"https://x/p?a=1\", \"url\": \"https://x/p?a=1&a=2\"}",
+    "{\"endpoint\": \"https://x/p?r=A\", \"url\": \"https://x/p?r=B\"}",
+    "{\"endpoint\": \"https://x/p?r=A&z=1\", \"url\": \"https://x/p?r=B&z=1\"}",
+    "{\"endpoint\": \"https://x/p?q=a%2Bb\", \"url\": \"https://x/p?q=a%2Bb&state=1\"}",
+    "{\"endpoint\": \"https://x/p?q=a+b\", \"url\": \"https://x/p?q=a+b&state=1\"}",
+    "{\"endpoint\": \"https://x/p?a=1#f\", \"url\": \"https://x/p?a=1#f&state=1\"}",
+    "{\"endpoint\": \"https://x/p\", \"url\": \"https://x/p?state=1\"}",
+    "{\"endpoint\": \"https://x/p?\", \"url\": \"https://x/p?state=1\"}",
+    "{\"endpoint\": \"https://x/p?a=1&\", \"url\": \"https://x/p?a=1&state=1\"}",
+    "{\"endpoint\": \"https://x/p?a=1&b=\", \"url\": \"https://x/p?a=1&b=&state=1\"}",
+    "{\"endpoint\": \"https://x/p?a%20b=1\", \"url\": \"https://x/p?a b=2&state=1\"}",
+    "{\"endpoint\": \"https://x/p?a+b=1\", \"url\": \"https://x/p?a b=2&state=1\"}"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/mcp_auth_coordinator.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src"
+  ],
+  "classification": "PORTED",
+  "notes": "C11 port of _join_authorization_endpoint_query (real gap): merges the SDK's generated authorization params onto the discovered endpoint, preserving the endpoint's raw query/fragment, dropping an endpoint segment whose key the generated URL re-supplies, and dropping a generated 'resource' that duplicates the endpoint's identical resource. Value-parity cup (no branch ladder mirrored); covers query/fragment/duplicate/encoding cases.",
+  "last_verdict": "-> all 24 cups MATCH LIVE Python"
+}

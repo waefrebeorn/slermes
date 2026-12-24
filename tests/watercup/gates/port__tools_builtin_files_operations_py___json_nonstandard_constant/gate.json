@@ -1,0 +1,43 @@
+{
+  "name": "port__tools_builtin_files_operations_py___json_nonstandard_constant",
+  "subsystem": "tools",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "fo51_json_nonstandard_constant_json",
+  "py_module": "tools/builtin/files/operations.py",
+  "py_fn": "_json_nonstandard_constant",
+  "inputs": [
+    "{\"text\": \"[NaN]\"}",
+    "{\"text\": \"[-Infinity]\"}",
+    "{\"text\": \"[1, Infinity]\"}",
+    "{\"text\": \"not json NaN\"}",
+    "{\"text\": \"[]\"}",
+    "{\"text\": \"{\\\"a\\\": 1}\"}"
+  ],
+  "extra_src": [
+    "src/tools/file_operations.c",
+    "lib/libjson/json.c",
+    "src/agent/logger.c",
+    "src/cli/paths.c",
+    "src/slermes_cli/fs_replace.c",
+    "src/tools/file_text_ops.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src",
+    "-DHERMES_VERSION=\"0.21.0\"",
+    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
+    "-DATADIR=\"/usr/share/hermes\""
+  ],
+  "classification": "PORTED",
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python",
+  "relabel_note": "PORTED (measured 2026-12-22): new fo51_json_nonstandard_constant_json. wc_fast MATCH, 6 fixtures.",
+  "notes": "Pure JSON scan: first NaN/Infinity/-Infinity in otherwise-valid JSON, else None (the twin/C contract renders None as \"\"). Covers constants, invalid JSON, no constant, and a plain object. (A U+FEFF fixture is not used: libjson maps the character to '?' during JSON parsing, so BOM handling is covered by the existing _strip_bom gate.)"
+}

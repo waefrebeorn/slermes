@@ -1,0 +1,35 @@
+{
+  "name": "port__tools_mcp_auth_coordinator_py__entra_issuer_template_matches",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "ca_entra_issuer_template_matches_json",
+  "py_module": "tools/mcp/auth/coordinator.py",
+  "py_fn": "entra_issuer_template_matches",
+  "inputs": [
+    "{\"issuer\": \"https://login.microsoftonline.com/{tenantid}/v2.0\", \"auth_server_url\": \"https://login.microsoftonline.com/common/v2.0\"}",
+    "{\"issuer\": \"https://login.microsoftonline.com/%7Btenantid%7D/v2.0/\", \"auth_server_url\": \"https://login.microsoftonline.com/common/v2.0\"}",
+    "{\"issuer\": \"https://login.microsoftonline.com/{tenantid}/v2.0\", \"auth_server_url\": \"https://login.microsoftonline.com/organizations/v2.0\"}",
+    "{\"issuer\": \"https://login.microsoftonline.com/{tenantid}/v2.0\", \"auth_server_url\": \"https://login.microsoftonline.com/common/v2.0/\"}",
+    "{\"issuer\": \"https://login.microsoftonline.com/{tenantid}/v1.0\", \"auth_server_url\": \"https://login.microsoftonline.com/common/v2.0\"}",
+    "{\"issuer\": \"https://login.microsoftonline.com/{tenantid}/v2.0\", \"auth_server_url\": \"https://login.microsoftonline.com/tenant/v2.0\"}",
+    "{\"issuer\": \"https://login.microsoftonline.com/%7Btenantid%7D/v2.0\", \"auth_server_url\": \"https://login.microsoftonline.com/common/v2.0\"}"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/mcp_auth_coordinator.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src"
+  ],
+  "classification": "PORTED",
+  "notes": "C11 port of entra_issuer_template_matches (real gap): the {tenantid} template (percent-encoded spelling accepted) only for the common/organizations multi-tenant endpoints, exact after one rstrip('/'). Value-parity cup (no branch ladder mirrored).",
+  "last_verdict": "-> all 7 cups MATCH LIVE Python"
+}

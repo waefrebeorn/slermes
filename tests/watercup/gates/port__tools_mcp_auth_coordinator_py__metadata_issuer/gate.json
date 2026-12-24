@@ -1,0 +1,34 @@
+{
+  "name": "port__tools_mcp_auth_coordinator_py__metadata_issuer",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "ca_metadata_issuer_json",
+  "py_module": "tools/mcp/auth/coordinator.py",
+  "py_fn": "_metadata_issuer",
+  "inputs": [
+    "{\"oauth_metadata\": {\"issuer\": \"https://a.example/\"}}",
+    "{\"oauth_metadata\": {\"issuer\": \"https://a.example\"}}",
+    "{\"oauth_metadata\": {\"issuer\": \"\"}}",
+    "{\"oauth_metadata\": null}",
+    "{\"oauth_metadata\": {}}",
+    "{\"oauth_metadata\": {\"issuer\": \"https://a.example///\"}}"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/mcp_auth_coordinator.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src"
+  ],
+  "classification": "PORTED",
+  "notes": "C11 port of _metadata_issuer (real gap): strips trailing slashes from the discovered issuer and maps empty/absent to None. Value-parity cup (no branch ladder mirrored): the harness calls ca_metadata_issuer_json and the twin calls the LIVE Python helper with the same fixture shape.",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
+}

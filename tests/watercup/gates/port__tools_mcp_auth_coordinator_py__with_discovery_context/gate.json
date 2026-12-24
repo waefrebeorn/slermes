@@ -1,0 +1,33 @@
+{
+  "name": "port__tools_mcp_auth_coordinator_py__with_discovery_context",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "ca_with_discovery_context_json",
+  "py_module": "tools/mcp/auth/coordinator.py",
+  "py_fn": "_with_discovery_context",
+  "inputs": [
+    "{\"exc\": \"boom\", \"failures\": [\"404 from u1\", \"500 from u2\"]}",
+    "{\"exc\": \"err\", \"failures\": []}",
+    "{\"exc\": \"E\", \"failures\": [\"one\"]}",
+    "{\"exc\": \"\", \"failures\": [\"a\", \"b\", \"c\"]}",
+    "{\"exc\": \"x\", \"failures\": [\"a b\", \"c+d\"]}"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/mcp_auth_coordinator.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src"
+  ],
+  "classification": "PORTED",
+  "notes": "C11 port of _with_discovery_context (real gap): composes '<lead> (<failures joined by '; '>); dynamic client registration then fell back to a guessed endpoint on the MCP host and failed: <exc>', with the lead fixed to _DISCOVERY_CONTEXT_LEAD. The fixture carries the exception text and the failure list; the C side reproduces the exact message. Value-parity cup (no branch ladder mirrored).",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python"
+}

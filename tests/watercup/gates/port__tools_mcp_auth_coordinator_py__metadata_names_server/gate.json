@@ -1,0 +1,38 @@
+{
+  "name": "port__tools_mcp_auth_coordinator_py__metadata_names_server",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "ca_metadata_names_server_json",
+  "py_module": "tools/mcp/auth/coordinator.py",
+  "py_fn": "_metadata_names_server",
+  "inputs": [
+    "{\"issuer\": \"https://a.example/mcp\", \"advertised\": \"https://a.example/mcp\"}",
+    "{\"issuer\": \"https://a.example\", \"advertised\": \"https://a.example/mcp\"}",
+    "{\"issuer\": \"https://a.example/\", \"advertised\": \"https://a.example/mcp\"}",
+    "{\"issuer\": \"https://a.example/mcp/\", \"advertised\": \"https://a.example/mcp\"}",
+    "{\"issuer\": \"https://b.example\", \"advertised\": \"https://a.example/mcp\"}",
+    "{\"issuer\": \"https://login.microsoftonline.com/{tenantid}/v2.0\", \"advertised\": \"https://login.microsoftonline.com/common/v2.0\"}",
+    "{\"issuer\": \"https://login.microsoftonline.com/%7Btenantid%7D/v2.0\", \"advertised\": \"https://login.microsoftonline.com/common/v2.0\"}",
+    "{\"issuer\": \"\", \"advertised\": \"https://a.example/mcp\"}",
+    "{\"issuer\": \"https://a.example/mcp\", \"advertised\": \"\"}",
+    "{\"issuer\": \"https://a.example/mcp\", \"advertised\": \"https://a.example\"}"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/mcp_auth_coordinator.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src"
+  ],
+  "classification": "PORTED",
+  "notes": "C11 port of _metadata_names_server (real gap): the metadata issuer must equal the advertised server, be its bare origin, or be the Entra {tenantid} template of a known multi-tenant endpoint. Value-parity cup (no branch ladder mirrored).",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
+}

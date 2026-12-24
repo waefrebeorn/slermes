@@ -1,0 +1,38 @@
+{
+  "name": "port__tools_mcp_auth_coordinator_py__redirect_iss_for_issuer",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "ca_redirect_iss_for_issuer_json",
+  "py_module": "tools/mcp/auth/coordinator.py",
+  "py_fn": "redirect_iss_for_issuer",
+  "inputs": [
+    "{\"issuer\": \"https://auth.monday.com/mcp\", \"auth_server_url\": \"https://auth.monday.com/mcp\", \"iss\": \"https://auth.monday.com\"}",
+    "{\"issuer\": \"https://auth.monday.com/mcp\", \"auth_server_url\": \"https://auth.monday.com/mcp\", \"iss\": \"https://auth.monday.com/mcp\"}",
+    "{\"issuer\": \"https://auth.monday.com/mcp\", \"auth_server_url\": \"https://auth.monday.com/mcp\", \"iss\": \"https://evil.example\"}",
+    "{\"issuer\": \"https://login.microsoftonline.com/{tenantid}/v2.0\", \"auth_server_url\": \"https://login.microsoftonline.com/common/v2.0\", \"iss\": \"https://login.microsoftonline.com/tenant-123/v2.0\"}",
+    "{\"issuer\": \"https://login.microsoftonline.com/{tenantid}/v2.0\", \"auth_server_url\": \"https://login.microsoftonline.com/common/v2.0\", \"iss\": \"https://login.microsoftonline.com/common/v2.0\"}",
+    "{\"issuer\": \"https://login.microsoftonline.com/{tenantid}/v2.0\", \"auth_server_url\": \"https://login.microsoftonline.com/common/v2.0\", \"iss\": \"https://login.microsoftonline.com/tenant/v1.0\"}",
+    "{\"issuer\": \"https://a.example/mcp\", \"auth_server_url\": \"https://a.example/mcp\", \"iss\": \"https://a.example/mcp\"}",
+    "{\"issuer\": \"https://a.example/mcp\", \"auth_server_url\": \"https://a.example/mcp\", \"iss\": \"https://a.example/\"}",
+    "{\"issuer\": \"https://a.example/mcp\", \"auth_server_url\": \"https://a.example/mcp\", \"iss\": null}",
+    "{\"issuer\": \"\", \"auth_server_url\": \"https://a.example/mcp\", \"iss\": \"https://a.example/mcp\"}"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/mcp_auth_coordinator.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src"
+  ],
+  "classification": "PORTED",
+  "notes": "C11 port of redirect_iss_for_issuer (real gap): accepts an iss that names the discovered issuer in a tolerated shape (monday.com's bare origin, a concrete Entra tenant endpoint for the {tenantid} template) and returns the canonical issuer, else None. Value-parity cup (no branch ladder mirrored).",
+  "last_verdict": "-> all 10 cups MATCH LIVE Python"
+}

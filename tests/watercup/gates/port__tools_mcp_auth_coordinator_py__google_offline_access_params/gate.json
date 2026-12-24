@@ -1,0 +1,37 @@
+{
+  "name": "port__tools_mcp_auth_coordinator_py__google_offline_access_params",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "ca_google_offline_access_params_json",
+  "py_module": "tools/mcp/auth/coordinator.py",
+  "py_fn": "google_offline_access_params",
+  "inputs": [
+    "{\"issuer\": \"https://accounts.google.com/o/oauth2/auth\"}",
+    "{\"issuer\": \"https://accounts.google.com/\"}",
+    "{\"issuer\": \"https://accounts.google.com\"}",
+    "{\"issuer\": \"https://accounts.google.com.evil.example/x\"}",
+    "{\"issuer\": \"https://accounts.google.com:443/x\"}",
+    "{\"issuer\": \"https://example.com/accounts.google.com\"}",
+    "{\"issuer\": null}",
+    "{\"issuer\": \"\"}",
+    "{\"issuer\": \"https://accounts.google.com/oauth2/authorize?x=1\"}"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/mcp_auth_coordinator.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src"
+  ],
+  "classification": "PORTED",
+  "notes": "C11 port of google_offline_access_params (real gap): {'access_type': 'offline'} only when the discovered issuer's netloc is exactly accounts.google.com, else {}. The C symbol returns the same dict as canonical compact JSON, which the twin normalizes to. Value-parity cup (no branch ladder mirrored).",
+  "last_verdict": "-> all 9 cups MATCH LIVE Python"
+}

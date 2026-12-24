@@ -1,0 +1,42 @@
+{
+  "name": "port__tools_builtin_files_operations_py___read_probe_cmd",
+  "subsystem": "tools",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "fo51_read_probe_cmd_json",
+  "py_module": "tools/builtin/files/operations.py",
+  "py_fn": "ShellFileOperations._read_probe_cmd",
+  "inputs": [
+    "{\"path\": \"file.txt\", \"offset\": 1, \"end_line\": 2000, \"line_clamp_bytes\": 8001, \"sentinel\": \"__HERMES_RF_abc__\"}",
+    "{\"path\": \"it's.txt\", \"offset\": 3, \"end_line\": 9, \"line_clamp_bytes\": 100, \"sentinel\": \"SENT\"}",
+    "{\"path\": \"sub dir/f.txt\", \"offset\": 7, \"end_line\": 8, \"line_clamp_bytes\": 4097, \"sentinel\": \"X__\"}",
+    "{\"path\":\"missing.txt\",\"offset\":1,\"end_line\":2000,\"line_clamp_bytes\":8001,\"sentinel\":\"__HERMES_RF_z__\"}",
+    "{\"path\":\"somedir\",\"offset\":2,\"end_line\":5,\"line_clamp_bytes\":100,\"sentinel\":\"SENT3\"}"
+  ],
+  "extra_src": [
+    "src/tools/file_operations.c",
+    "lib/libjson/json.c",
+    "src/agent/logger.c",
+    "src/cli/paths.c",
+    "src/slermes_cli/fs_replace.c",
+    "src/tools/file_text_ops.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src",
+    "-DHERMES_VERSION=\"0.21.0\"",
+    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
+    "-DATADIR=\"/usr/share/hermes\""
+  ],
+  "classification": "PORTED",
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 3 cups MATCH LIVE Python",
+  "relabel_note": "PORTED (measured 2026-12-22): new fo51_read_probe_cmd_json. wc_fast MATCH, 3 fixtures.",
+  "notes": "Exact shell command for the six-segment read probe (size/base64/sed+cut/wc -l/last-byte/status), including POSIX single-quote escaping of an embedded quote and a space. Twin uses a POSIX-quoting stand-in for Shell.quote; path translation (_bash_safe_path) is not part of this builder's contract."
+}

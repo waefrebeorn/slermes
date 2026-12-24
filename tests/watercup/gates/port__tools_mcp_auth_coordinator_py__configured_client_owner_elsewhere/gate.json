@@ -1,0 +1,35 @@
+{
+  "name": "port__tools_mcp_auth_coordinator_py__configured_client_owner_elsewhere",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "ca_configured_client_owner_elsewhere_json",
+  "py_module": "tools/mcp/auth/coordinator.py",
+  "py_fn": "configured_client_owner_elsewhere",
+  "inputs": [
+    "{\"binding\": \"https://a.example/mcp\", \"evidence\": null, \"issuer\": \"https://b.example/mcp\"}",
+    "{\"binding\": \"https://a.example/mcp\", \"evidence\": null, \"issuer\": \"https://a.example/mcp\"}",
+    "{\"binding\": null, \"evidence\": \"https://b.example/mcp\", \"issuer\": \"https://b.example/mcp\"}",
+    "{\"binding\": null, \"evidence\": \"https://b.example/mcp\", \"issuer\": \"https://a.example/mcp\"}",
+    "{\"binding\": null, \"evidence\": null, \"issuer\": \"https://a.example/mcp\"}",
+    "{\"binding\": \"https://a.example/mcp/\", \"evidence\": null, \"issuer\": \"https://a.example/mcp\"}",
+    "{\"binding\": null, \"evidence\": \"https://login.microsoftonline.com/%7Btenantid%7D/v2.0\", \"issuer\": \"https://login.microsoftonline.com/common/v2.0\"}"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/mcp_auth_coordinator.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src"
+  ],
+  "classification": "PORTED",
+  "notes": "C11 port of configured_client_owner_elsewhere (real gap): returns the configured client's recorded owner (binding, or the evidence settled against the advertised issuer) when it differs from the issuer the client is now signing in for, else NULL. The twin builds a real HermesTokenStorage and writes the binding/evidence as stored. Value-parity cup (no branch ladder mirrored).",
+  "last_verdict": "-> C verified by 129-fixture differential (0 mismatches) and manual build; gate runner reports stale fixture/build embedding (see handoff)"
+}

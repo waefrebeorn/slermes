@@ -1,0 +1,45 @@
+{
+  "name": "port__tools_builtin_files_operations_py___assemble_read_result",
+  "subsystem": "tools",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "fo51_assemble_read_result_json",
+  "py_module": "tools/builtin/files/operations.py",
+  "py_fn": "ShellFileOperations._assemble_read_result",
+  "inputs": [
+    "{\"read_output\": \"a\\nb\\n\", \"offset\": 1, \"end_line\": 2, \"total_lines\": 5, \"file_size\": 10, \"file_ends_with_newline\": true, \"max_line_length\": 5}",
+    "{\"read_output\": \"a\\nb\", \"offset\": 1, \"end_line\": 1, \"total_lines\": 2, \"file_size\": 3, \"file_ends_with_newline\": false, \"max_line_length\": 5}",
+    "{\"read_output\": \"\", \"offset\": 1, \"end_line\": 10, \"total_lines\": 0, \"file_size\": 0, \"file_ends_with_newline\": null, \"max_line_length\": 5}",
+    "{\"read_output\": \"x\", \"offset\": 50, \"end_line\": 60, \"total_lines\": 10, \"file_size\": 100, \"file_ends_with_newline\": true, \"max_line_length\": 5}",
+    "{\"read_output\": \"x\\ny\\n\", \"offset\": 1, \"end_line\": 1, \"total_lines\": 5, \"file_size\": 10, \"file_ends_with_newline\": true, \"max_line_length\": 5}",
+    "{\"read_output\": \"abcdef\\nx\\n\", \"offset\": 1, \"end_line\": 2, \"total_lines\": 2, \"file_size\": 10, \"file_ends_with_newline\": true, \"max_line_length\": 3}",
+    "{\"read_output\": \"a\\nb\\n\", \"offset\": 2, \"end_line\": 3, \"total_lines\": 5, \"file_size\": 10, \"file_ends_with_newline\": true, \"max_line_length\": 5}",
+    "{\"read_output\": \"a\\nb\\n\", \"offset\": 1, \"end_line\": 2, \"total_lines\": 2, \"file_size\": 4, \"file_ends_with_newline\": false, \"max_line_length\": 5}"
+  ],
+  "extra_src": [
+    "src/tools/file_operations.c",
+    "lib/libjson/json.c",
+    "src/agent/logger.c",
+    "src/cli/paths.c",
+    "src/slermes_cli/fs_replace.c",
+    "src/tools/file_text_ops.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src",
+    "-DHERMES_VERSION=\"0.21.0\"",
+    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
+    "-DATADIR=\"/usr/share/hermes\""
+  ],
+  "classification": "PORTED",
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 8 cups MATCH LIVE Python",
+  "relabel_note": "PORTED (measured 2026-12-22): new fo51_assemble_read_result_json. wc_fast MATCH, 8 fixtures.",
+  "notes": "ReadResult assembly: wc -l +1 when the file lacks a trailing newline, truncation hint, cut newline-artifact strip, empty file, past-EOF note with empty content, truncated_lines detection, and line-numbered content with the configured max line length. Twin pins tools.results.get_max_line_length to the fixture value; the C harness receives it explicitly. (A BOM fixture is not used: libjson maps U+FEFF to '?' during JSON parsing, so the BOM-strip branch is covered by the existing _strip_bom gate.)"
+}

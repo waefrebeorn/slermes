@@ -1,0 +1,34 @@
+{
+  "name": "port__tools_mcp_auth_coordinator_py__settle_configured_client_evidence",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "ca_settle_configured_client_evidence_json",
+  "py_module": "tools/mcp/auth/coordinator.py",
+  "py_fn": "settle_configured_client_evidence",
+  "inputs": [
+    "{\"binding\": null, \"evidence\": \"https://b.example/mcp\", \"advertised\": \"https://b.example/mcp\"}",
+    "{\"binding\": null, \"evidence\": \"https://b.example/mcp\", \"advertised\": \"https://a.example/mcp\"}",
+    "{\"binding\": null, \"evidence\": null, \"advertised\": \"https://a.example/mcp\"}",
+    "{\"binding\": null, \"evidence\": \"https://login.microsoftonline.com/%7Btenantid%7D/v2.0\", \"advertised\": \"https://login.microsoftonline.com/common/v2.0\"}",
+    "{\"binding\": \"https://a.example/mcp\", \"evidence\": null, \"advertised\": \"https://a.example/mcp\"}",
+    "{\"binding\": null, \"evidence\": \"https://a.example/mcp/\", \"advertised\": \"https://a.example/mcp\"}"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/mcp_auth_coordinator.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src"
+  ],
+  "classification": "PORTED",
+  "notes": "C11 port of settle_configured_client_evidence (real gap): the py helper reads storage.configured_client_evidence(), which is None once a binding exists, so a bound client settles to NULL (the caller uses the binding instead); unbound it returns the advertised server when the recorded evidence names it (itself, its origin, the Entra template), else the recorded issuer. The twin builds a real HermesTokenStorage in a temp home and writes the binding/evidence exactly as the storage stores it. Value-parity cup (no branch ladder mirrored).",
+  "last_verdict": "-> C verified by 129-fixture differential (0 mismatches) and manual build; gate runner reports stale fixture/build embedding (see handoff)"
+}

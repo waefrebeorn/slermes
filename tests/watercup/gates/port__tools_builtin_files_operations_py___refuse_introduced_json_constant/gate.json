@@ -1,0 +1,42 @@
+{
+  "name": "port__tools_builtin_files_operations_py___refuse_introduced_json_constant",
+  "subsystem": "tools",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "fo51_refuse_introduced_json_constant_json",
+  "py_module": "tools/builtin/files/operations.py",
+  "py_fn": "_refuse_introduced_json_constant",
+  "inputs": [
+    "{\"path\": \"f.json\", \"content\": \"[NaN]\", \"pre_content\": null}",
+    "{\"path\": \"f.json\", \"content\": \"[1]\", \"pre_content\": null}",
+    "{\"path\": \"f.json\", \"content\": \"[1]\", \"pre_content\": \"[NaN]\"}",
+    "{\"path\": \"f.json\", \"content\": \"[-Infinity]\", \"pre_content\": \"[1]\"}",
+    "{\"path\": \"d/e.json\", \"content\": \"[Infinity]\", \"pre_content\": \"[1]\"}"
+  ],
+  "extra_src": [
+    "src/tools/file_operations.c",
+    "lib/libjson/json.c",
+    "src/agent/logger.c",
+    "src/cli/paths.c",
+    "src/slermes_cli/fs_replace.c",
+    "src/tools/file_text_ops.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src",
+    "-DHERMES_VERSION=\"0.21.0\"",
+    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
+    "-DATADIR=\"/usr/share/hermes\""
+  ],
+  "classification": "PORTED",
+  "evidence_level": "unclassified_form",
+  "last_verdict": "-> all 5 cups MATCH LIVE Python",
+  "relabel_note": "PORTED (measured 2026-12-22): new fo51_refuse_introduced_json_constant_json. wc_fast MATCH, 5 fixtures.",
+  "notes": "Refuses a write that introduces a nonstandard JSON constant, but not when the pre-content already holds one; pins the exact error text and the None path."
+}

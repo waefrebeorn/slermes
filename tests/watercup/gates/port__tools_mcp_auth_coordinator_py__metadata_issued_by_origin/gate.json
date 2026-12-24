@@ -1,0 +1,40 @@
+{
+  "name": "port__tools_mcp_auth_coordinator_py__metadata_issued_by_origin",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "ca_metadata_issued_by_origin_json",
+  "py_module": "tools/mcp/auth/coordinator.py",
+  "py_fn": "metadata_issued_by_origin",
+  "inputs": [
+    "{\"issuer\": \"https://api.strava.com\", \"auth_server_url\": \"https://api.strava.com/mcp\", \"response_url\": \"https://api.strava.com/.well-known/oauth-authorization-server/mcp\", \"status\": 200}",
+    "{\"issuer\": \"https://api.strava.com/\", \"auth_server_url\": \"https://api.strava.com/mcp\", \"response_url\": \"https://api.strava.com/.well-known/oauth-authorization-server/mcp\", \"status\": 200}",
+    "{\"issuer\": \"https://evil.example\", \"auth_server_url\": \"https://api.strava.com/mcp\", \"response_url\": \"https://api.strava.com/.well-known/oauth-authorization-server/mcp\", \"status\": 200}",
+    "{\"issuer\": \"https://api.strava.com\", \"auth_server_url\": \"https://api.strava.com/mcp\", \"response_url\": \"https://evil.example/.well-known/oauth-authorization-server/mcp\", \"status\": 200}",
+    "{\"issuer\": \"https://api.strava.com\", \"auth_server_url\": \"https://api.strava.com/mcp\", \"response_url\": \"https://api.strava.com/.well-known/oauth-authorization-server/mcp/\", \"status\": 200}",
+    "{\"issuer\": \"https://api.strava.com\", \"auth_server_url\": \"https://api.strava.com/a/../mcp\", \"response_url\": \"https://api.strava.com/.well-known/oauth-authorization-server/a/../mcp\", \"status\": 200}",
+    "{\"issuer\": \"https://api.strava.com\", \"auth_server_url\": \"https://user:pw@api.strava.com/mcp\", \"response_url\": \"https://user:pw@api.strava.com/.well-known/oauth-authorization-server/mcp\", \"status\": 200}",
+    "{\"issuer\": \"https://api.strava.com\", \"auth_server_url\": \"https://api.strava.com/mcp?x=1\", \"response_url\": \"https://api.strava.com/.well-known/oauth-authorization-server/mcp?x=1\", \"status\": 200}",
+    "{\"issuer\": \"https://api.strava.com\", \"auth_server_url\": \"https://api.strava.com/mcp#f\", \"response_url\": \"https://api.strava.com/.well-known/oauth-authorization-server/mcp#f\", \"status\": 200}",
+    "{\"issuer\": \"https://api.strava.com\", \"auth_server_url\": \"https://api.strava.com/mcp\", \"response_url\": \"https://api.strava.com/.well-known/oauth-authorization-server/mcp\", \"status\": 404}",
+    "{\"issuer\": \"https://api.strava.com\", \"auth_server_url\": \"\", \"response_url\": \"https://api.strava.com/.well-known/oauth-authorization-server\", \"status\": 200}",
+    "{\"issuer\": \"https://api.strava.com\", \"auth_server_url\": \"https://api.strava.com\", \"response_url\": \"https://api.strava.com/.well-known/oauth-authorization-server\", \"status\": 200}"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/mcp_auth_coordinator.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src"
+  ],
+  "classification": "PORTED",
+  "notes": "C11 port of metadata_issued_by_origin (real gap): the document must be fetched from the RFC 8414 well-known URL derived from the advertised server, with no redirect/query/fragment/userinfo/dot-segments, and its issuer must be that URL's origin (the path-scoped server itself does not qualify). Value-parity cup (no branch ladder mirrored).",
+  "last_verdict": "-> all 12 cups MATCH LIVE Python"
+}

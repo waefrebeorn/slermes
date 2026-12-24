@@ -1,0 +1,34 @@
+{
+  "name": "port__tools_mcp_auth_coordinator_py__asm_discovery_failure",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "ca_asm_discovery_failure_json",
+  "py_module": "tools/mcp/auth/coordinator.py",
+  "py_fn": "_asm_discovery_failure",
+  "inputs": [
+    "{\"has_request\": true, \"status\": 404, \"url\": \"https://h/.well-known/oauth-authorization-server\"}",
+    "{\"has_request\": true, \"status\": 200, \"url\": \"https://h/.well-known/oauth-authorization-server\"}",
+    "{\"has_request\": true, \"status\": 500, \"url\": \"https://h/other\"}",
+    "{\"has_request\": false, \"status\": 404, \"url\": \"https://h/.well-known/oauth-authorization-server\"}",
+    "{\"has_request\": true, \"status\": 401, \"url\": \"https://h/.well-known/openid-configuration\"}",
+    "{\"has_request\": true, \"status\": 0, \"url\": \"https://h/.well-known/oauth-authorization-server\"}"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/slermes_cli/mcp_auth_coordinator.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src"
+  ],
+  "classification": "PORTED",
+  "notes": "C11 port of _asm_discovery_failure (real gap): '<status> from <url>' only for a failed fetch of an RFC 8414/OIDC discovery path, else None. Value-parity cup (no branch ladder mirrored).",
+  "last_verdict": "-> all 6 cups MATCH LIVE Python"
+}
