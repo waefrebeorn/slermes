@@ -29,13 +29,14 @@
   ],
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "GATE_DEFECT",
+  "relabel_note": "GATE_DEFECT 2026-12-23: (1) c_fn is the hermes_cli_ name but the port is slermes_cli_moa_config_moa_usage (brand rename per identity rule) -> undefined symbol/BUILD FAIL; (2) the C port is a printf-stub (prints, returns 0) while Python returns the usage string, so even renaming it cannot match without a real return value. Needs c_fn->slermes_cli_, harness cup the string, and the port to return (not print) the constant.",
   "supersedes": [
     "port__hermes_cli_moa_config_py__moa_usage"
   ],
   "notes": [
     "extra_src += src/slermes_cli/moa_config.c (defines c_fn hermes_cli_moa_config_moa_usage; the harness never linked it) 2026-12-13"
-  ]
+  ],
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }
