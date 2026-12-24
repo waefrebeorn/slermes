@@ -1,0 +1,20 @@
+{
+  "name": "gen2__cc491_has_legacy_json",
+  "subsystem": "gen",
+  "kind": "port",
+  "c_src": "harness.c",
+  "py_module": "hermes_cli/gateway.py",
+  "py_fn": "has_legacy_hermes_units",
+  "c_fn": "cc491_has_legacy_json",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
+  ],
+  "cflags": [],
+  "inputs": [
+    "{}"
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (gen2 seam/adaptive): wc_run MATCH LIVE.",
+  "previous_classification": "UNMEASURED"
+}
