@@ -332,8 +332,11 @@ run = _t.run
 def main():
     limit = 20
     args = sys.argv[1:]
+    global MAPPING
     if "--limit" in args:
         limit = int(args[args.index("--limit") + 1])
+    if "--map" in args:
+        MAPPING = args[args.index("--map") + 1]
     proto = load_protos()
     pairs = [json.loads(l) for l in open(MAPPING, encoding="utf-8")]
     made = 0
