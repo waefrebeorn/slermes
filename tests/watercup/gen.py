@@ -189,11 +189,48 @@ CUP = {
 }
 
 
+def c_body(fp, name):
+    t = open(fp, encoding="utf-8", errors="replace").read()
+    m = re.search(r'(?m)^[A-Za-z_][A-Za-z0-9_ \t\*]*?\b' + re.escape(name) + r'\s*\([^;{)]*\)\s*\{', t)
+    if not m:
+        return ""
+    i = t.find("{", m.start()); depth = 0
+    for j in range(i, len(t)):
+        if t[j] == "{": depth += 1
+        elif t[j] == "}":
+            depth -= 1
+            if depth == 0: return t[i:j + 1]
+    return t[i:]
+
+
+_CKW = {"const", "char", "int", "void", "long", "double", "bool", "unsigned", "struct", "json_t"}
+
+
+def ignores_params(fp, name, params):
+    """Stub-guard (unparam/vulture heuristic): True if the C fn never reads any of its params."""
+    body = c_body(fp, name)
+    if not body:
+        return False
+    names = []
+    for p in params.split(","):
+        pp = p.strip()
+        if not pp:
+            continue
+        last = re.sub(r'[\[\]]', '', pp.split("*")[-1].split()[-1] if pp.split() else "")
+        if re.match(r'^[A-Za-z_]\w*$', last) and last not in _CKW:
+            names.append(last)
+    if not names:
+        return False
+    return all(not re.search(r'\b' + re.escape(n) + r'\b', body) for n in names)
+
+
 def gen_one(pair, proto):
     mod, fn, c_fn = pair["module"], pair["fn"], pair["c_fn"]
     if c_fn not in proto:
         return None
     fp, rt, params = proto[c_fn]
+    if ignores_params(fp, c_fn, params):
+        return None
     # shape: return int/bool, params are all (const char *) string(s)
     ptypes = [p for p in re.split(r',', params) if p.strip()]
     is_str_params = all(("char" in p and "*" in p and "*" not in p.split("char*", 1)[-1].strip("*")) or "char *" in p or "char*" in p for p in ptypes)
