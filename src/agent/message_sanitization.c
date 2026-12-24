@@ -46433,6 +46433,19 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch2006: environments local pure ---- */
 
+/* Gate-support port: _scrollback_box_width @ hermes_cli/cli_status_bar_mixin.py (cc1419)
+ * Python: return max(32, int(width or 80)). width None/absent/0 -> 80. */
+char *cc1419_scrollback_box_width_json(const json_t *fx) {
+    long w = 0; int have = 0;
+    const json_t *wv = (fx && fx->type == JSON_OBJECT) ? json_obj_get(fx, "width") : NULL;
+    if (wv && wv->type == JSON_NUMBER) { w = (long)wv->num_val; have = 1; }
+    else if (wv && wv->type == JSON_BOOL) { w = wv->bool_val ? 1 : 0; have = 1; }
+    long iv = (have && w) ? w : 80;   /* int(width or 80) */
+    long res = iv > 32 ? iv : 32;     /* max(32, iv) */
+    char buf[32]; snprintf(buf, sizeof buf, "%ld", res);
+    return strdup(buf);
+}
+
 /* PoP: get_max_lines @ tools/results.py:get_max_lines (gate cc1461)
  * get_tool_output_limits()["max_lines"]: config tool_output.max_lines coerced to a
  * positive int (int(value) or DEFAULT_MAX_LINES=2000 on any issue), rendered str(int). */

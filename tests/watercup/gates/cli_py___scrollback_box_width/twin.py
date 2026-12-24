@@ -1,29 +1,25 @@
-'''twin'''
+"""twin for hermes_cli/cli_status_bar_mixin.py:_scrollback_box_width — value comparison.
+
+Fixture: {"fx_hex": hex(json({"width": N}))}. width is explicit (no terminal-env dependency)."""
+import json as _j
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE='hermes_cli/cli_status_bar_mixin.py'
-    PY_FN='_scrollback_box_width'
-    C_FN='cc1419_scrollback_box_width_json'
+    PY_MODULE = "hermes_cli/cli_status_bar_mixin.py"
+    PY_FN = "_scrollback_box_width"
+    C_FN = "cc1419_scrollback_box_width_json"
 
-    def call(self,inp,inputs,idx=0):
-        import json as _json
-        fx=_json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
-        mod=self._mod
-        import types as _types, warnings as _w
-        _w.filterwarnings('ignore')
-        _self=_types.SimpleNamespace()
-        try:
-            _r=getattr(mod,'_scrollback_box_width')(_self)
-            return str(_r)
-        except BaseException as _e:
-            return 'ERROR:'+type(_e).__name__
+    def call(self, inp, inputs, idx=0):
+        raw = _j.loads(inp)
+        fx = _j.loads(bytes.fromhex(raw["fx_hex"]).decode("utf-8"))
+        r = self._fn(fx.get("width"))
+        return str(int(r))
 
-    def norm(self,c,result):
-        c.valstr(result if isinstance(result,str) else str(result))
+    def norm(self, c, result):
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
-_t=_Twin()
-trace=_t.trace
-run=_t.run
+_t = _Twin()
+trace = _t.trace
+run = _t.run
