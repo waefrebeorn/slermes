@@ -1,25 +1,16 @@
-/* gate: hermes_cli_moa_config_py__moa_usage — traced copy of hermes_cli_moa_config_moa_usage */
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "watercup.h"
-
-extern int hermes_cli_moa_config_moa_usage(const char *input);
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("hermes_cli_moa_config_moa_usage");
-    int result = hermes_cli_moa_config_moa_usage(input);
-    WCUP_VALINT(result);
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("hermes_cli_moa_config_moa_usage");
-}
-
+extern char *moa_usage_const(void);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s hermes_cli_moa_config_moa_usage <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        WCUP_BEGIN("moa_usage");
+        char *r = moa_usage_const();
+        WCUP_VALSTR(r ? r : "null");
+        char cup[32]; WCUP_FINALIZE(cup, sizeof cup); printf("%s\n", cup);
+        free(r);
+        WCUP_END("moa_usage");
     }
     return 0;
 }

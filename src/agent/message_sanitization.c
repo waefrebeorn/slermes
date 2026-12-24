@@ -46433,6 +46433,12 @@ char *cc728_send_for_platform_json(const json_t *fx){const char*p=cc728_s(json_o
 
 /* ---- batch2006: environments local pure ---- */
 
+/* Gate-support port: moa_usage @ hermes_cli/moa_config.py — returns the /moa usage string (faithful
+ * to Python's return, not the old printf stub). */
+char *moa_usage_const(void) {
+    return strdup("Usage: /moa <prompt>  (runs one prompt through the default MoA preset, then restores your model; pick a preset from the model picker to switch for the session)");
+}
+
 /* Gate-support port: _yn @ hermes_cli/proxy_cli.py (cc1766) */
 char *cc1766_yn_json(const json_t *fx) {
     int b = 0;
