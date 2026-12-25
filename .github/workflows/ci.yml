@@ -12,6 +12,30 @@ on:
   workflow_dispatch:
 
 jobs:
+  # ─── Change detection — gates the lane-specific jobs below ───
+  detect:
+    name: Detect affected areas
+    runs-on: ubuntu-latest
+    outputs:
+      event_name: ${{ github.event_name }}
+      python: ${{ steps.classify.outputs.python }}
+      frontend: ${{ steps.classify.outputs.frontend }}
+      docker_meta: ${{ steps.classify.outputs.docker_meta }}
+      site: ${{ steps.classify.outputs.site }}
+      scan: ${{ steps.classify.outputs.scan }}
+      deps: ${{ steps.classify.outputs.deps }}
+      npm_lock: ${{ steps.classify.outputs.npm_lock }}
+      mcp_catalog: ${{ steps.classify.outputs.mcp_catalog }}
+      ci_review: ${{ steps.classify.outputs.ci_review }}
+      ci_review_files: ${{ steps.classify.outputs.ci_review_files }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Classify changed files
+        id: classify
+        uses: ./.github/actions/detect-changes
+
   # ─── Linux x86_64 (native) — full build + test ───
   linux-x86_64:
     name: Linux x86_64
@@ -98,6 +122,22 @@ jobs:
     name: Check no committed infographics
     needs: detect
     uses: ./.github/workflows/infographic-check.yml
+
+  history-check:
+    name: History check
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/history-check.yml
+
+  contributor-check:
+    name: Contributor attribution check
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/contributor-check.yml
+
+  e2e-desktop:
+    name: E2E desktop
+    needs: detect
+    if: needs.detect.outputs.frontend == 'true'
+    uses: ./.github/workflows/e2e-desktop.yml
 
   lockfile-diff:
     name: package-lock.json diff
