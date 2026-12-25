@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <pthread.h>
 #include <inttypes.h>
 #include <time.h>
 #include <ctype.h>
@@ -121,15 +122,29 @@ char *hb_format_interval(int seconds) {
 
 /* ── SessionDB state_meta persistence ──────────────────────────────── */
 
-static char *hb_state_meta_get(const char *key) {
-    if (!key) return NULL;
+static pthread_mutex_t g_hb_db_lock = PTHREAD_MUTEX_INITIALIZER;
+static sqlite3 *g_hb_db = NULL;
+static char g_hb_db_path[1024] = "";
+
+static sqlite3 *hb_state_db_locked(void) {
     char db_path[1024];
     snprintf(db_path, sizeof(db_path), "%s/state.db", slermes_home());
-    sqlite3 *db = NULL;
-    if (sqlite3_open_v2(db_path, &db, SQLITE_OPEN_READONLY, NULL) != SQLITE_OK) {
-        if (db) sqlite3_close(db);
+    if (g_hb_db && strcmp(g_hb_db_path, db_path) == 0) return g_hb_db;
+    if (g_hb_db) { sqlite3_close(g_hb_db); g_hb_db = NULL; }
+    if (sqlite3_open_v2(db_path, &g_hb_db, SQLITE_OPEN_READONLY, NULL) != SQLITE_OK) {
+        if (g_hb_db) sqlite3_close(g_hb_db);
+        g_hb_db = NULL;
         return NULL;
     }
+    snprintf(g_hb_db_path, sizeof(g_hb_db_path), "%s", db_path);
+    return g_hb_db;
+}
+
+static char *hb_state_meta_get(const char *key) {
+    if (!key) return NULL;
+    pthread_mutex_lock(&g_hb_db_lock);
+    sqlite3 *db = hb_state_db_locked();
+    if (!db) { pthread_mutex_unlock(&g_hb_db_lock); return NULL; }
     char *value = NULL;
     sqlite3_stmt *st = NULL;
     const char *sql = "SELECT value FROM state_meta WHERE key = ?";
@@ -139,9 +154,13 @@ static char *hb_state_meta_get(const char *key) {
             const char *v = (const char *)sqlite3_column_text(st, 0);
             if (v) value = strdup(v);
         }
+    } else {
+        sqlite3_close(g_hb_db);
+        g_hb_db = NULL;
+        g_hb_db_path[0] = '\0';
     }
     if (st) sqlite3_finalize(st);
-    sqlite3_close(db);
+    pthread_mutex_unlock(&g_hb_db_lock);
     return value;
 }
 
