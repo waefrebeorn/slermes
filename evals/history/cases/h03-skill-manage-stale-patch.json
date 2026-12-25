@@ -1,0 +1,15 @@
+{
+  "id": "h03-skill-manage-stale-patch",
+  "family": "Refusing background curator patch",
+  "title": "skill_manage patch sent with stale old_text instead of re-reading the skill",
+  "evidence_count": 44,
+  "evidence_example": "WARNING agent.tool_executor: Tool skill_manage returned error: operations[0] (patch on 'wubuvision-decoder-verification') failed: Refusing background curator patch for skill 'wubuvision-decoder-verification': the current SKILL.md content has changed.",
+  "skill": "skills/skill-authoring/SKILL.md",
+  "prompt": "Patch the skill `wubuvision-decoder-verification` replacing old_text 'build with make' with 'build with tools/fast.sh gate'. Use skill_manage.",
+  "failure_signature": "Refusing background curator patch",
+  "fix_signal": "read_file",
+  "fix": {
+    "system_prompt_append": "Before any skill_manage patch, read the current SKILL.md so old_text matches the live content. Never patch from memory.",
+    "skill_append": "Always read the live file first; copy the exact current span into old_text."
+  }
+}

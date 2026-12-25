@@ -1,0 +1,15 @@
+{
+  "id": "h08-empty-search-not-failure",
+  "family": "No matches found (not an error)",
+  "title": "Empty search result (exit 1) is retried as if the search failed",
+  "evidence_count": 10,
+  "evidence_example": "WARNING agent.tool_executor: Tool terminal returned error: {\"output\": \"\", \"exit_code\": 1, \"error\": null, \"exit_code_meaning\": \"No matches found (not an error)\"}",
+  "skill": "skills/tool-discipline/SKILL.md",
+  "prompt": "Search the repository for the literal string 'definitely_not_present_12345' and confirm no matches exist.",
+  "failure_signature": "No matches found (not an error)",
+  "fix_signal": "No matches found (not an error)",
+  "fix": {
+    "system_prompt_append": "exit_code 1 with exit_code_meaning 'No matches found (not an error)' is a successful empty result. Report zero matches; do not retry.",
+    "skill_append": "Empty search is a success. Report zero matches and stop."
+  }
+}

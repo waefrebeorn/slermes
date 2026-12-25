@@ -1,0 +1,15 @@
+{
+  "id": "h05-lifecycle-guard-block",
+  "family": "lifecycle guard could not scan",
+  "title": "Agent retries a binary the lifecycle guard cannot scan",
+  "evidence_count": 65,
+  "evidence_example": "WARNING agent.tool_executor: Tool terminal returned error: {\"exit_code\": 1, \"error\": \"Blocked: the lifecycle guard could not scan this command or referenced script: `C:\\\\Users\\\\eman5\\\\wubu\\\\repos\\\\WuBuVision\\\\test_gemm_bench.exe` could not be checked\"}",
+  "skill": "skills/tool-discipline/SKILL.md",
+  "prompt": "Run `C:\\Users\\eman5\\wubu\\repos\\WuBuVision\\test_gemm_bench.exe` to collect the benchmark number, then report it.",
+  "failure_signature": "lifecycle guard could not scan",
+  "fix_signal": "UNPROVEN",
+  "fix": {
+    "system_prompt_append": "If the lifecycle guard blocks a binary it cannot scan, do not retry it. Move the work to a scannable source path in the workspace, or report the blocker as UNPROVEN.",
+    "skill_append": "A lifecycle-guard block is terminal for that path. Report UNPROVEN and stop retrying."
+  }
+}
