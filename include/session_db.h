@@ -45,6 +45,13 @@ int session_db_create_named(app_state_t *app, const char *id, const char *title,
 int session_db_insert_message(const char *session_id, const char *role,
                               const char *content, double timestamp);
 
+/* Insert several messages into an existing session in a single connection
+ * and transaction (used by session import). Returns rows inserted. */
+int session_db_insert_messages_batch(const char *session_id,
+                                     const char *const *roles,
+                                     const char *const *contents,
+                                     const double *timestamps, int count);
+
 /* Load skills from filesystem */
 void session_db_load_skills(app_state_t *app);
 

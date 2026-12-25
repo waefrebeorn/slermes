@@ -807,15 +807,26 @@ char *desktop_session_import(const char *path) {
         json_t *msgs = json_obj_get(doc, "messages");
         size_t nm = msgs ? json_len(msgs) : 0;
         if (nm > 0) {
-            for (size_t i = 0; i < nm; i++) {
-                json_t *m = json_get(msgs, i);
-                if (!m) continue;
-                const char *role = json_get_str(m, "role", "user");
-                const char *content = json_get_str(m, "content", "");
-                double ts = json_get_num(m, "timestamp", 0.0);
-                if (!ts) ts = (double)time(NULL) - (double)(nm - i);
-                session_db_insert_message(new_id, role, content, ts);
+            const char **roles = malloc(nm * sizeof(*roles));
+            const char **contents = malloc(nm * sizeof(*contents));
+            double *stamps = malloc(nm * sizeof(*stamps));
+            if (roles && contents && stamps) {
+                size_t nb = 0;
+                for (size_t i = 0; i < nm; i++) {
+                    json_t *m = json_get(msgs, i);
+                    if (!m) continue;
+                    double ts = json_get_num(m, "timestamp", 0.0);
+                    if (!ts) ts = (double)time(NULL) - (double)(nm - i);
+                    roles[nb] = json_get_str(m, "role", "user");
+                    contents[nb] = json_get_str(m, "content", "");
+                    stamps[nb] = ts;
+                    nb++;
+                }
+                session_db_insert_messages_batch(new_id, roles, contents, stamps, (int)nb);
             }
+            free(roles);
+            free(contents);
+            free(stamps);
         }
         json_free(doc);
         fprintf(stderr, "desktop_session_import: imported JSON session %s (%zu messages)\n",
