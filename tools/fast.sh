@@ -22,6 +22,9 @@
 #   fast.sh suite [workers]                    parallel C suite with per-target verdicts
 #   fast.sh build                              incremental slermes binary
 #
+# HARNESS_JOBS=N (default 4) bounds parallel harness builds in `gate`/`file`;
+# each harness compiles into gate-prefixed objects, so waves are independent.
+#
 # ACCURACY RULES (these are the reason the script exists; a fast wrong answer is
 # worse than a slow right one):
 #   * a gate is never run against a stale harness -- `gate` rebuilds its harness
@@ -69,23 +72,54 @@ cmd_obj() {
     echo "obj+arch updated: ${objs[*]}"
 }
 
+ensure_tool() {  # build tools/<name>.c into .testbin/<name>.exe when missing or stale
+    local name="$1" src="tools/$1.c" exe=".testbin/$1.exe"
+    if [ ! -x "$exe" ] || [ "$src" -nt "$exe" ]; then
+        mkdir -p .testbin
+        _wrap "gcc -std=c11 -O2 -Wall -Wextra -Werror '$src' -o '.testbin/$name.exe'" || return 1
+    fi
+    echo "$exe"
+}
+
 cmd_harness() {  # rebuild the harness binary for the named gates only
     local gates="$*"
-    WATERCUP_GATES="$gates" "$PY" - "$@" <<'PYEOF'
-import json, os, sys
+    HARNESS_JOBS="${HARNESS_JOBS:-4}" WATERCUP_GATES="$gates" "$PY" - "$@" <<'PYEOF'
+import concurrent.futures, json, os, sys
 sys.path.insert(0, os.path.join(os.getcwd(), "tests", "watercup"))
 import wc_run
-for name in sys.argv[1:]:
+
+def build_one(name):
     gd = os.path.join(wc_run.GATES, name)
-    with open(os.path.join(gd, "gate.json"), encoding="utf-8") as fh:
-        g = json.load(fh)
     try:
+        with open(os.path.join(gd, "gate.json"), encoding="utf-8") as fh:
+            g = json.load(fh)
         out = wc_run.build_harness(gd, g, force=True)
-        print("harness: %s" % os.path.basename(out))
+        return "harness: %s" % os.path.basename(out)
     except SystemExit as exc:
-        print("harness FAILED for %s: %s" % (name, exc))
+        return "harness FAILED for %s: %s" % (name, exc)
     except Exception as exc:   # one broken gate must not abandon the rest of the chunk
-        print("harness FAILED for %s: %s: %s" % (name, type(exc).__name__, exc))
+        return "harness FAILED for %s: %s: %s" % (name, type(exc).__name__, exc)
+
+# Warm the shared caches once before parallel workers start, otherwise the
+# first wave races to build the PCH / port-symbol cache and can read a partial.
+try:
+    wc_run._ensure_win32_pch()
+    wc_run._port_symbol_set()
+except Exception:
+    pass
+
+try:
+    jobs = max(1, int(os.environ.get("HARNESS_JOBS", "4")))
+except ValueError:
+    jobs = 4
+names = sys.argv[1:]
+if len(names) <= 1 or jobs <= 1:
+    for name in names:
+        print(build_one(name))
+else:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+        for line in pool.map(build_one, names):
+            print(line)
 PYEOF
 }
 
@@ -128,29 +162,9 @@ cmd_file() {  # rebuild + run every gate named in a file; the whole list at once
 
 
 cmd_clean() {  # reclaim the harness binaries: 16,018 .exe held 44.9 GB of 48.3 GB
-    local before
-    before=$("$PY" -c "
-import os,sys
-r=sys.argv[1]; t=n=0
-for dp,dn,fn in os.walk(r):
-    for f in fn:
-        try: t+=os.path.getsize(os.path.join(dp,f)); n+=1
-        except OSError: pass
-print('%.1f GB, %d files' % (t/1e9, n))" "$(winpath "$BUILD")")
-    echo "before: $before"
-    "$PY" -c "
-import os,sys,fnmatch
-r=sys.argv[1]
-freed=k=0
-for dp,dn,fn in os.walk(r):
-    for f in fn:
-        low=f.lower()
-        drop = (low.endswith('.exe') and not fnmatch.fnmatch(low,'wc_*.exe')) or                low.endswith('.pdb') or low.endswith('.tsv') or low.endswith('.ilk')
-        if not drop: continue
-        p=os.path.join(dp,f)
-        try: s=os.path.getsize(p); os.remove(p); freed+=s; k+=1
-        except OSError: pass
-print('deleted %d files, %.1f GB' % (k, freed/1e9))" "$(winpath "$BUILD")"
+    local exe
+    exe=$(ensure_tool wc_clean) || return 1
+    "$exe" "$(winpath "$BUILD")"
 }
 
 cmd_sweep() {
