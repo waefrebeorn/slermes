@@ -782,6 +782,7 @@ static void h_session_chat(void) {
     char *messages = malloc(32768);
     if (!messages) { sqlite3_free(query); ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
     strcpy(messages, "[");
+    size_t messages_len = 1;
     int first_msg = 1;
 
     if (sqlite3_prepare_v2(srv_db_get(), query, -1, &stmt, NULL) == SQLITE_OK) {
@@ -791,14 +792,17 @@ static void h_session_chat(void) {
             if (!role) role = "user";
             if (!content) content = "";
             char entry[4096];
-            if (!first_msg) strcat(messages, ",");
+            if (!first_msg) {
+                messages[messages_len++] = ',';
+                messages[messages_len] = '\0';
+            }
             first_msg = 0;
-            snprintf(entry, sizeof(entry),
+            int elen = snprintf(entry, sizeof(entry),
                 "{\"role\":\"%s\",\"content\":\"%s\"}", role, content);
 
-            size_t cur_len = strlen(messages);
-            if (cur_len + sizeof(entry) < 32768) {
-                strcat(messages, entry);
+            if (elen > 0 && messages_len + sizeof(entry) < 32768) {
+                memcpy(messages + messages_len, entry, (size_t)elen + 1);
+                messages_len += (size_t)elen;
             }
         }
         sqlite3_finalize(stmt);
@@ -898,6 +902,7 @@ static void h_session_chat_stream(void) {
     char *messages = malloc(32768);
     if (!messages) { sqlite3_free(query); ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
     strcpy(messages, "[");
+    size_t messages_len = 1;
 
     if (sqlite3_prepare_v2(srv_db_get(), query, -1, &stmt, NULL) == SQLITE_OK) {
         int first_msg = 1;
@@ -906,11 +911,17 @@ static void h_session_chat_stream(void) {
             const char *content = (const char*)sqlite3_column_text(stmt, 1);
             if (!role) role = "user";
             if (!content) content = "";
-            if (!first_msg) strcat(messages, ",");
+            if (!first_msg && messages_len + 1 < 32768) {
+                messages[messages_len++] = ',';
+                messages[messages_len] = '\0';
+            }
             first_msg = 0;
-            size_t cur_len = strlen(messages);
-            snprintf(messages + cur_len, 32768 - cur_len,
+            int w = snprintf(messages + messages_len, 32768 - messages_len,
                 "{\"role\":\"%s\",\"content\":\"%s\"}", role, content);
+            if (w > 0) {
+                messages_len += (size_t)w;
+                if (messages_len >= 32768) messages_len = 32767;
+            }
         }
         sqlite3_finalize(stmt);
     }
