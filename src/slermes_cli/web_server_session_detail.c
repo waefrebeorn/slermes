@@ -263,48 +263,57 @@ json_t *ws_sess_get_messages(const char *db_path, const char *session_id,
 }
 
 /* ── compression_tip / resolve_resume_id ────────────────────────────── */
-/* PoP: ws_sess_compression_tip @ slermes_state.py:get_compression_tip */
-char *ws_sess_compression_tip(const char *db_path, const char *session_id) {
-    sqlite3 *db = ws_sess_open_db(db_path, false);
-    if (!db) return strdup(session_id ? session_id : "");
+/* Follow the compression chain using an already-open connection. */
+static char *ws_sess_compression_tip_on(sqlite3 *db, const char *session_id) {
     char *current = strdup(session_id ? session_id : "");
     char *seen[128];
     int seen_n = 0;
     /* Bounded defensive walk (Python caps at 100). */
-    for (int iter = 0; iter < 100; iter++) {
-        sqlite3_stmt *st = NULL;
-        if (sqlite3_prepare_v2(db,
-                "SELECT child.id FROM sessions parent "
-                "JOIN sessions child ON child.parent_session_id = parent.id "
-                "WHERE parent.id = ? AND parent.end_reason = 'compression' "
-                "AND json_extract(COALESCE(child.model_config,'{}'),'$._branched_from') IS NULL "
-                "AND json_extract(COALESCE(child.model_config,'{}'),'$._delegate_from') IS NULL "
-                "AND COALESCE(child.source,'') != 'tool' "
-                "ORDER BY CASE WHEN child.end_reason='compression' THEN 0 "
-                "WHEN child.ended_at IS NULL THEN 1 ELSE 2 END, "
-                "child.started_at DESC, child.id DESC LIMIT 1",
-                -1, &st, NULL) != SQLITE_OK) { sqlite3_finalize(st); break; }
-        sqlite3_bind_text(st, 1, current, -1, SQLITE_TRANSIENT);
-        int rc = sqlite3_step(st);
-        char childbuf[256];
-        childbuf[0] = '\0';
-        if (rc == SQLITE_ROW) {
-            const unsigned char *c = sqlite3_column_text(st, 0);
-            if (c) snprintf(childbuf, sizeof childbuf, "%s", (const char *)c);
+    sqlite3_stmt *st = NULL;
+    if (sqlite3_prepare_v2(db,
+            "SELECT child.id FROM sessions parent "
+            "JOIN sessions child ON child.parent_session_id = parent.id "
+            "WHERE parent.id = ? AND parent.end_reason = 'compression' "
+            "AND json_extract(COALESCE(child.model_config,'{}'),'$._branched_from') IS NULL "
+            "AND json_extract(COALESCE(child.model_config,'{}'),'$._delegate_from') IS NULL "
+            "AND COALESCE(child.source,'') != 'tool' "
+            "ORDER BY CASE WHEN child.end_reason='compression' THEN 0 "
+            "WHEN child.ended_at IS NULL THEN 1 ELSE 2 END, "
+            "child.started_at DESC, child.id DESC LIMIT 1",
+            -1, &st, NULL) == SQLITE_OK) {
+        for (int iter = 0; iter < 100; iter++) {
+            sqlite3_reset(st);
+            sqlite3_clear_bindings(st);
+            sqlite3_bind_text(st, 1, current, -1, SQLITE_TRANSIENT);
+            int rc = sqlite3_step(st);
+            char childbuf[256];
+            childbuf[0] = '\0';
+            if (rc == SQLITE_ROW) {
+                const unsigned char *c = sqlite3_column_text(st, 0);
+                if (c) snprintf(childbuf, sizeof childbuf, "%s", (const char *)c);
+            }
+            if (!childbuf[0]) break;
+            bool already = false;
+            for (int s = 0; s < seen_n; s++)
+                if (strcmp(seen[s], childbuf) == 0) already = true;
+            if (already) break;
+            if (seen_n < 128) seen[seen_n++] = strdup(childbuf);
+            free(current);
+            current = strdup(childbuf);
         }
-        sqlite3_finalize(st);   /* child pointer now dangles — use childbuf */
-        if (!childbuf[0]) break;
-        bool already = false;
-        for (int s = 0; s < seen_n; s++)
-            if (strcmp(seen[s], childbuf) == 0) already = true;
-        if (already) break;
-        if (seen_n < 128) seen[seen_n++] = strdup(childbuf);
-        free(current);
-        current = strdup(childbuf);
+        sqlite3_finalize(st);
     }
     for (int s = 0; s < seen_n; s++) free(seen[s]);
-    sqlite3_close(db);
     return current;
+}
+
+/* PoP: ws_sess_compression_tip @ slermes_state.py:get_compression_tip */
+char *ws_sess_compression_tip(const char *db_path, const char *session_id) {
+    sqlite3 *db = ws_sess_open_db(db_path, false);
+    if (!db) return strdup(session_id ? session_id : "");
+    char *out = ws_sess_compression_tip_on(db, session_id);
+    sqlite3_close(db);
+    return out;
 }
 
 /* PoP: ws_sess_resolve_resume_id @ slermes_state.py:resolve_resume_session_id */
@@ -314,43 +323,47 @@ char *ws_sess_resolve_resume_id(const char *db_path, const char *session_id) {
     if (!db) return strdup(session_id);
 
     /* Step 1: follow compression tip forward. */
-    char *tip = ws_sess_compression_tip(db_path, session_id);
+    char *tip = ws_sess_compression_tip_on(db, session_id);
     const char *base = (tip && *tip) ? tip : session_id;
 
     char *current = strdup(base);
     char *best = NULL;
     char *seen[128];
     int seen_n = 0;
+    sqlite3_stmt *has_st = NULL;
+    sqlite3_stmt *child_st = NULL;
+    bool has_ok = sqlite3_prepare_v2(db,
+            "SELECT 1 FROM messages WHERE session_id = ? LIMIT 1",
+            -1, &has_st, NULL) == SQLITE_OK;
+    bool child_ok = sqlite3_prepare_v2(db,
+            "SELECT id FROM sessions WHERE parent_session_id = ? "
+            "AND json_extract(COALESCE(model_config,'{}'),'$._branched_from') IS NULL "
+            "AND json_extract(COALESCE(model_config,'{}'),'$._delegate_from') IS NULL "
+            "AND COALESCE(source,'') != 'tool' "
+            "ORDER BY started_at DESC, id DESC LIMIT 1",
+            -1, &child_st, NULL) == SQLITE_OK;
     for (int iter = 0; iter < 32; iter++) {
         /* has messages? */
-        sqlite3_stmt *st = NULL;
         bool has_msg = false;
-        if (sqlite3_prepare_v2(db,
-                "SELECT 1 FROM messages WHERE session_id = ? LIMIT 1",
-                -1, &st, NULL) == SQLITE_OK) {
-            sqlite3_bind_text(st, 1, current, -1, SQLITE_TRANSIENT);
-            has_msg = (sqlite3_step(st) == SQLITE_ROW);
+        if (has_ok) {
+            sqlite3_reset(has_st);
+            sqlite3_clear_bindings(has_st);
+            sqlite3_bind_text(has_st, 1, current, -1, SQLITE_TRANSIENT);
+            has_msg = (sqlite3_step(has_st) == SQLITE_ROW);
         }
-        sqlite3_finalize(st);
         if (has_msg) { free(best); best = strdup(current); }
 
-        if (sqlite3_prepare_v2(db,
-                "SELECT id FROM sessions WHERE parent_session_id = ? "
-                "AND json_extract(COALESCE(model_config,'{}'),'$._branched_from') IS NULL "
-                "AND json_extract(COALESCE(model_config,'{}'),'$._delegate_from') IS NULL "
-                "AND COALESCE(source,'') != 'tool' "
-                "ORDER BY started_at DESC, id DESC LIMIT 1",
-                -1, &st, NULL) != SQLITE_OK)
-            break;
-        sqlite3_bind_text(st, 1, current, -1, SQLITE_TRANSIENT);
-        int rc = sqlite3_step(st);
+        if (!child_ok) break;
+        sqlite3_reset(child_st);
+        sqlite3_clear_bindings(child_st);
+        sqlite3_bind_text(child_st, 1, current, -1, SQLITE_TRANSIENT);
+        int rc = sqlite3_step(child_st);
         char childbuf[256];
         childbuf[0] = '\0';
         if (rc == SQLITE_ROW) {
-            const unsigned char *c = sqlite3_column_text(st, 0);
+            const unsigned char *c = sqlite3_column_text(child_st, 0);
             if (c) snprintf(childbuf, sizeof childbuf, "%s", (const char *)c);
         }
-        sqlite3_finalize(st);   /* child pointer now dangles — use childbuf */
         if (!childbuf[0]) break;
         bool already = false;
         for (int s = 0; s < seen_n; s++)
@@ -360,6 +373,8 @@ char *ws_sess_resolve_resume_id(const char *db_path, const char *session_id) {
         free(current);
         current = strdup(childbuf);
     }
+    sqlite3_finalize(has_st);
+    sqlite3_finalize(child_st);
     char *result = strdup(best ? best : base);
     free(current); free(best);
     for (int s = 0; s < seen_n; s++) free(seen[s]);
