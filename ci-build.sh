@@ -38,19 +38,25 @@ if [ "$NUM_TARGETS" -eq 0 ]; then
     exit 0
 fi
 
-# Compile each target individually
-ERRORS=0
-while IFS= read -r target; do
-    [ -f "$target" ] && echo "  SKIP $target (exists)" && continue
-    echo "  MAKE $target"
-    if ! make "$target" $MAKE_OPTS 2>&1; then
-        echo "  FAILED: $target"
-        ERRORS=$((ERRORS+1))
-    fi
-done < /tmp/all_targets.txt
+# Compile each target individually, in parallel (bounded by JOBS)
+JOBS="${JOBS:-$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)}"
+echo "--- Compiling $NUM_TARGETS objects with $JOBS jobs ---"
 
-if [ "$ERRORS" -gt 0 ]; then
-    echo "=== COMPILATION FAILED: $ERRORS errors ==="
+compile_target() {
+    local target="$1"
+    if [ -f "$target" ]; then
+        echo "  SKIP $target (exists)"
+        return 0
+    fi
+    echo "  MAKE $target"
+    make "$target" $MAKE_OPTS 2>&1
+}
+export -f compile_target
+export MAKE_OPTS
+
+if ! tr '\n' '\0' < /tmp/all_targets.txt \
+        | xargs -0 -P "$JOBS" -I {} bash -c 'compile_target "$1"' _ {}; then
+    echo "=== COMPILATION FAILED ==="
     exit 1
 fi
 
