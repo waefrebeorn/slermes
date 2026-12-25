@@ -515,6 +515,15 @@ char *slermes_state_insert_message_rows(slermes_state_db_t *db, const char *sess
     json_t *msgs = json_parse(messages_json ? messages_json : "[]", NULL);
     if (!msgs || msgs->type != JSON_ARRAY) { if (msgs) json_free(msgs); return strdup("{\"inserted\":0,\"tool_call_count\":0}"); }
     long long inserted = 0, tc = 0;
+    sqlite3_stmt *st = NULL;
+    if (sqlite3_prepare_v2(db->db,
+            "INSERT INTO messages (session_id, role, content, tool_call_id, tool_calls, "
+            "tool_name, effect_disposition, timestamp, active, api_content, display_kind, "
+            "display_metadata) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,1,?9,?10,?11)",
+            -1, &st, NULL) != SQLITE_OK) {
+        json_free(msgs);
+        return strdup("{\"inserted\":0,\"tool_call_count\":0}");
+    }
     for (size_t i = 0; i < json_len(msgs); i++) {
         json_t *msg = json_get(msgs, i);
         if (!msg || msg->type != JSON_OBJECT) continue;
@@ -532,29 +541,24 @@ char *slermes_state_insert_message_rows(slermes_state_db_t *db, const char *sess
         const char *display_meta = json_get_str(msg, "display_metadata", NULL);
         char *enc_meta = slermes_state_encode_display_metadata(display_meta);
         if (tool_calls) tc++;
-        sqlite3_stmt *st = NULL;
-        if (sqlite3_prepare_v2(db->db,
-                "INSERT INTO messages (session_id, role, content, tool_call_id, tool_calls, "
-                "tool_name, effect_disposition, timestamp, active, api_content, display_kind, "
-                "display_metadata) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,1,?9,?10,?11)",
-                -1, &st, NULL) == SQLITE_OK) {
-            sqlite3_bind_text(st, 1, session_id, -1, SQLITE_TRANSIENT);
-            sqlite3_bind_text(st, 2, role, -1, SQLITE_TRANSIENT);
-            sqlite3_bind_text(st, 3, enc ? enc : "", -1, SQLITE_TRANSIENT);
-            sqlite3_bind_text(st, 4, tool_call_id, -1, SQLITE_TRANSIENT);
-            sqlite3_bind_text(st, 5, tool_calls, -1, SQLITE_TRANSIENT);
-            sqlite3_bind_text(st, 6, tool_name, -1, SQLITE_TRANSIENT);
-            sqlite3_bind_text(st, 7, effect, -1, SQLITE_TRANSIENT);
-            sqlite3_bind_double(st, 8, ts);
-            sqlite3_bind_text(st, 9, api_content, -1, SQLITE_TRANSIENT);
-            sqlite3_bind_text(st, 10, display_kind, -1, SQLITE_TRANSIENT);
-            sqlite3_bind_text(st, 11, enc_meta, -1, SQLITE_TRANSIENT);
-            if (sqlite3_step(st) == SQLITE_DONE) inserted++;
-            sqlite3_finalize(st);
-        }
+        sqlite3_reset(st);
+        sqlite3_clear_bindings(st);
+        sqlite3_bind_text(st, 1, session_id, -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(st, 2, role, -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(st, 3, enc ? enc : "", -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(st, 4, tool_call_id, -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(st, 5, tool_calls, -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(st, 6, tool_name, -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(st, 7, effect, -1, SQLITE_TRANSIENT);
+        sqlite3_bind_double(st, 8, ts);
+        sqlite3_bind_text(st, 9, api_content, -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(st, 10, display_kind, -1, SQLITE_TRANSIENT);
+        sqlite3_bind_text(st, 11, enc_meta, -1, SQLITE_TRANSIENT);
+        if (sqlite3_step(st) == SQLITE_DONE) inserted++;
         free(enc);
         free(enc_meta);
     }
+    sqlite3_finalize(st);
     json_free(msgs);
     char *out = malloc(96);
     snprintf(out, 96, "{\"inserted\":%lld,\"tool_call_count\":%lld}", inserted, tc);
