@@ -30,6 +30,8 @@
 
 static FILE *g_log_fp       = NULL;   /* agent.log (INFO+)       */
 static FILE *g_err_fp       = NULL;   /* errors.log (WARNING+)   */
+static char  g_log_path[1024] = "";   /* rotation target for agent.log */
+static char  g_err_path[1024] = "";   /* rotation target for errors.log */
 static bool  g_log_inited   = false;
 static pthread_mutex_t g_log_lock = PTHREAD_MUTEX_INITIALIZER;
 
@@ -135,6 +137,8 @@ void setup_logging(void) {
     char errors_path[1024];
     snprintf(agent_path, sizeof(agent_path), "%s/agent.log", log_dir);
     snprintf(errors_path, sizeof(errors_path), "%s/errors.log", log_dir);
+    snprintf(g_log_path, sizeof(g_log_path), "%s", agent_path);
+    snprintf(g_err_path, sizeof(g_err_path), "%s", errors_path);
 
     g_log_fp = open_log(agent_path);
     g_err_fp = open_log(errors_path);
@@ -163,23 +167,24 @@ void slermes_log(log_level_t level, const char *module, const char *fmt, ...) {
 
     /* Write to agent.log for INFO+ */
     if (g_log_fp && level >= LOG_INFO) {
-        fprintf(g_log_fp, "%s %-7s %s: %s", ts, lvl_name, module, msg);
-        /* Append per-turn context if set */
         if (g_ctx_session[0] || g_ctx_model[0])
-            fprintf(g_log_fp, " [session:%s model:%s iter:%d]",
+            fprintf(g_log_fp, "%s %-7s %s: %s [session:%s model:%s iter:%d]\n",
+                    ts, lvl_name, module, msg,
                     g_ctx_session, g_ctx_model, g_ctx_iteration);
-        fprintf(g_log_fp, "\n");
-        rotate_if_needed(&g_log_fp, NULL);
+        else
+            fprintf(g_log_fp, "%s %-7s %s: %s\n", ts, lvl_name, module, msg);
+        rotate_if_needed(&g_log_fp, g_log_path);
     }
 
     /* Write to errors.log for WARNING+ */
     if (g_err_fp && level >= LOG_WARNING) {
-        fprintf(g_err_fp, "%s %-7s %s: %s", ts, lvl_name, module, msg);
         if (g_ctx_session[0] || g_ctx_model[0])
-            fprintf(g_err_fp, " [session:%s model:%s iter:%d]",
+            fprintf(g_err_fp, "%s %-7s %s: %s [session:%s model:%s iter:%d]\n",
+                    ts, lvl_name, module, msg,
                     g_ctx_session, g_ctx_model, g_ctx_iteration);
-        fprintf(g_err_fp, "\n");
-        rotate_if_needed(&g_err_fp, NULL);
+        else
+            fprintf(g_err_fp, "%s %-7s %s: %s\n", ts, lvl_name, module, msg);
+        rotate_if_needed(&g_err_fp, g_err_path);
     }
 
     pthread_mutex_unlock(&g_log_lock);
