@@ -82,6 +82,9 @@ done
 # shellcheck disable=SC2086
 bash tests/ensure_oracle_deps.sh $ALL_OBJS || { echo "dependency build failed" >&2; exit 1; }
 
+# One tree walk for all harnesses: object basename -> relative path.
+find src lib -name '*.o' -print 2>/dev/null | awk -F/ '{ n=$NF; sub(/[.]o$/,"",n); if (!(n in seen)) { seen[n]=$0; print n "\t" $0 } }' > "$WORK/obj_index.tsv"
+
 {
   echo "CC      := gcc"
   echo "CFLAGS  := -O2 -std=gnu11 -D_GNU_SOURCE -include hermes_win32.h -I include/compat -I include -I src -I lib $SRCINCS $LIBINCS -I C:/winlibs/extra-inc"
@@ -136,7 +139,7 @@ bash tests/ensure_oracle_deps.sh $ALL_OBJS || { echo "dependency build failed" >
     # When the symbol index cannot resolve any member (static functions), fall
     # back to the same-named object so a rebuilt source still invalidates the
     # image.
-    objfallback=$(find src lib -name "$h.o" -print -quit 2>/dev/null)
+    objfallback=$(awk -F '\t' -v k="$h" '$1 == k { print $2; exit }' "$WORK/obj_index.tsv")
     printf '%s/%s.exe: tests/t_port_%s.c %s/%s.key %s %s\n\t$(CC) $(CFLAGS) $< @%s -o $@ $(LDFLAGS) $(LIBS)\n\n' \
       "$WORK" "$h" "$h" "$WORK" "$h" "$objdeps" "$objfallback" "$rsp"
   done
