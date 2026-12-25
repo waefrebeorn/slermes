@@ -469,13 +469,9 @@ bool event_handle_key(app_state_t *app, int key, int mod) {
                         char sid[64] = "";
                         if (s) snprintf(sid, sizeof(sid), "%s", s->id);
                         /* Append locally. */
-                        extern int session_db_insert_message(const char *session_id,
-                                                             const char *role,
-                                                             const char *content,
-                                                             double timestamp);
                         if (sid[0]) {
-                            session_db_insert_message(sid, "user", text,
-                                                      (double)time(NULL));
+                            session_db_insert_message_app(app, sid, "user", text,
+                                                          (double)time(NULL));
                         }
                         /* Reload so the message appears. */
                         session_db_load_messages(app, sel);

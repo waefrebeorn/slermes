@@ -45,6 +45,12 @@ int session_db_create_named(app_state_t *app, const char *id, const char *title,
 int session_db_insert_message(const char *session_id, const char *role,
                               const char *content, double timestamp);
 
+/* Same insert, reusing an already-open connection when app->db is available
+ * (avoids a throwaway sqlite3_open/close per chat message). */
+int session_db_insert_message_app(app_state_t *app, const char *session_id,
+                                  const char *role, const char *content,
+                                  double timestamp);
+
 /* Insert several messages into an existing session in a single connection
  * and transaction (used by session import). Returns rows inserted. */
 int session_db_insert_messages_batch(const char *session_id,
