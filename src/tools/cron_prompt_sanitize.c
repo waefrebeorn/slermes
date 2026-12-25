@@ -398,12 +398,13 @@ char *cron_prompt_sanitize_check_invisible(const char *prompt)
 
     /* Python iterates _CRON_INVISIBLE_CHARS (a set, table order) and blocks on
      * the first present char in THAT order — not string order. Mirror it. */
+    size_t clen = strlen(cleaned);
     for (size_t k = 0; k < INVISIBLE_CP_COUNT; k++) {
         unsigned int cp = INVISIBLE_CPS[k];
         /* cheap check: is this codepoint anywhere in the cleaned text? */
-        for (size_t i = 0; i < strlen(cleaned); ) {
+        for (size_t i = 0; i < clen; ) {
             unsigned int c2;
-            int w = decode_utf8(cleaned, strlen(cleaned), i, &c2);
+            int w = decode_utf8(cleaned, clen, i, &c2);
             if (w <= 0) { i++; continue; }
             if (c2 == cp) {
                 char *err = malloc(128);
