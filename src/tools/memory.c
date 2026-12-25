@@ -748,7 +748,8 @@ size_t memory_ttl_cleanup(memory_t *mem) {
     }
 
     /* Persist after cleanup */
-    mem->storage.vtable.persist(&mem->storage);
+    if (removed > 0)
+        mem->storage.vtable.persist(&mem->storage);
 
     pthread_mutex_unlock(&mem->lock);
     return removed;
