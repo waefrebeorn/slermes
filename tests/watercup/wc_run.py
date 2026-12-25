@@ -2215,7 +2215,8 @@ def _run_each_isolated(selected, args):
         cmd = [sys.executable, os.path.abspath(__file__), name]
         try:
             r = _sp.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                        errors="replace", timeout=args.timeout, cwd=REPO)
+                        errors="replace", timeout=args.timeout, cwd=REPO,
+                        env=dict(os.environ, WATERCUP_SKIP_DEP_CHECK="1"))
             out = (r.stdout or "") + (r.stderr or "")
         except _sp.TimeoutExpired:
             print("-- %s --\n  TIMEOUT after %ss (gate blocked)" % (name, args.timeout))
@@ -2309,7 +2310,12 @@ def main():
                     help="run every gate even when --classification is given")
     args = ap.parse_args()
 
-    all_gates = discover_gates()
+    # Only enumerate the corpus when the caller asked for names or filters.
+    # An --each-isolated child already knows its one gate name; listing 22,610
+    # gate directories + 22,610 isfile() calls in every child dominated the run.
+    need_all = bool(args.list or args.gate_file or args.classification
+                    or not args.gates)
+    all_gates = discover_gates() if need_all else []
     if args.list:
         print("\n".join(all_gates))
         return 0
@@ -2319,6 +2325,8 @@ def main():
         print(str(e), file=sys.stderr)
         return 2
     selected = args.gates if args.gates else all_gates
+    if not all_gates:
+        all_gates = list(selected)
     if args.gate_file:
         names = [ln.strip() for ln in open(args.gate_file, encoding="utf-8")
                  if ln.strip() and not ln.startswith("#")]
