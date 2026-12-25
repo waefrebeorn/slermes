@@ -855,6 +855,8 @@ static int vtable_sqlite_compress_old(memory_storage_t *st, time_t before,
     sqlite3_bind_int64(stmt, 1, (sqlite3_int64)before);
     int count = 0;
     memory_entry_t entry;
+    bool own_tx = sqlite3_get_autocommit(db) != 0;
+    if (own_tx) sqlite3_exec(db, "BEGIN IMMEDIATE", NULL, NULL, NULL);
     while (read_row(stmt, &entry)) {
         char *compressed = compress_cb(entry.content);
         if (compressed) {
@@ -867,6 +869,7 @@ static int vtable_sqlite_compress_old(memory_storage_t *st, time_t before,
         }
     }
     sqlite3_finalize(stmt);
+    if (own_tx) sqlite3_exec(db, "COMMIT", NULL, NULL, NULL);
     return count;
 }
 
