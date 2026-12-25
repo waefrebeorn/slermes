@@ -63,12 +63,16 @@ long long slermes_state_append_message(slermes_state_db_t *db,
                                       int token_count) {
     if (!db || !session_id || !*session_id || !role) return -1;
     bool is_tool = (strcmp(role, "tool") == 0);
+    bool own_tx = sqlite3_get_autocommit(db->db) != 0;
+    if (own_tx) sqlite3_exec(db->db, "BEGIN IMMEDIATE", NULL, NULL, NULL);
     sqlite3_stmt *st = NULL;
     if (sqlite3_prepare_v2(db->db,
             "INSERT INTO messages (session_id, role, content, tool_name, "
             "tool_call_id, token_count, timestamp, active) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, 1)", -1, &st, NULL) != SQLITE_OK)
+            "VALUES (?, ?, ?, ?, ?, ?, ?, 1)", -1, &st, NULL) != SQLITE_OK) {
+        if (own_tx) sqlite3_exec(db->db, "ROLLBACK", NULL, NULL, NULL);
         return -1;
+    }
     sqlite3_bind_text(st, 1, session_id, -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(st, 2, role, -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(st, 3, content ? content : "", -1, SQLITE_TRANSIENT);
@@ -77,7 +81,11 @@ long long slermes_state_append_message(slermes_state_db_t *db,
                       SQLITE_TRANSIENT);
     sqlite3_bind_int(st, 6, token_count);
     sqlite3_bind_double(st, 7, slermes_state_now_epoch());
-    if (sqlite3_step(st) != SQLITE_DONE) { sqlite3_finalize(st); return -1; }
+    if (sqlite3_step(st) != SQLITE_DONE) {
+        sqlite3_finalize(st);
+        if (own_tx) sqlite3_exec(db->db, "ROLLBACK", NULL, NULL, NULL);
+        return -1;
+    }
     long long rowid = sqlite3_last_insert_rowid(db->db);
     sqlite3_finalize(st);
     sqlite3_stmt *up = NULL;
@@ -90,6 +98,7 @@ long long slermes_state_append_message(slermes_state_db_t *db,
         sqlite3_step(up);
         sqlite3_finalize(up);
     }
+    if (own_tx) sqlite3_exec(db->db, "COMMIT", NULL, NULL, NULL);
     return rowid;
 }
 
