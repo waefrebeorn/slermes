@@ -22,6 +22,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <regex.h>
+#include <pthread.h>
 
 /* ---- generic re.sub-style engine -------------------------------------------
  * For each non-overlapping match of `re` in `text`, copy the gap text
@@ -115,39 +116,52 @@ static void b64_repl_fixed(const char *match, const regmatch_t *g1,
     *op += sizeof(tag) - 1;
 }
 
+/* Compiled-once regexes: these three fixed patterns were regcomp()'d on every
+ * call, i.e. once per message on every base64-image strip. */
+static const char B64_PAT_MD[] =
+    "!\\[([^]]*)\\]\\([[:space:]]*data:image/[^;]+;base64,[A-Za-z0-9+/=[:space:]]+\\)";
+static const char B64_PAT_PAR[] =
+    "\\([[:space:]]*data:image/[^;]+;base64,[A-Za-z0-9+/=[:space:]]+\\)";
+static const char B64_PAT_BARE[] = "data:image/[^;]+;base64,[A-Za-z0-9+/=]+";
+
+typedef struct {
+    regex_t re;
+    int ok;
+} b64_rx_slot;
+
+static b64_rx_slot g_b64_rx[3];
+static pthread_once_t g_b64_rx_once = PTHREAD_ONCE_INIT;
+
+static void b64_rx_init(void)
+{
+    g_b64_rx[0].ok = (regcomp(&g_b64_rx[0].re, B64_PAT_MD, REG_EXTENDED) == 0);
+    g_b64_rx[1].ok = (regcomp(&g_b64_rx[1].re, B64_PAT_PAR, REG_EXTENDED) == 0);
+    g_b64_rx[2].ok = (regcomp(&g_b64_rx[2].re, B64_PAT_BARE, REG_EXTENDED) == 0);
+}
+
 char *web_base64_img_convert(const char *text)
 {
     if (!text) return strdup("");
+    pthread_once(&g_b64_rx_once, b64_rx_init);
 
     /* 1. Markdown image with base64 source -> keep alt text. */
-    regex_t re_md;
     /* !\[ ([^]]*) \] \( [[:space:]]* data:image/ [^;]+ ;base64, [A-Za-z0-9+/=[:space:]]+ \) */
-    const char *pat_md =
-        "!\\[([^]]*)\\]\\([[:space:]]*data:image/[^;]+;base64,[A-Za-z0-9+/=[:space:]]+\\)";
-    if (regcomp(&re_md, pat_md, REG_EXTENDED) != 0) return strdup(text);
+    if (!g_b64_rx[0].ok) return strdup(text);
 
-    char *s1 = b64_run(&re_md, text, b64_repl_md);
-    regfree(&re_md);
+    char *s1 = b64_run(&g_b64_rx[0].re, text, b64_repl_md);
     if (!s1) return NULL;
 
     /* 2. Parenthesized base64 (non-markdown) -> [IMAGE]. */
-    regex_t re_par;
-    const char *pat_par =
-        "\\([[:space:]]*data:image/[^;]+;base64,[A-Za-z0-9+/=[:space:]]+\\)";
-    if (regcomp(&re_par, pat_par, REG_EXTENDED) != 0) { free(s1); return NULL; }
+    if (!g_b64_rx[1].ok) { free(s1); return NULL; }
 
-    char *s2 = b64_run(&re_par, s1, b64_repl_fixed);
-    regfree(&re_par);
+    char *s2 = b64_run(&g_b64_rx[1].re, s1, b64_repl_fixed);
     free(s1);
     if (!s2) return NULL;
 
     /* 3. Bare base64 (no parentheses) -> [IMAGE]. */
-    regex_t re_bare;
-    const char *pat_bare = "data:image/[^;]+;base64,[A-Za-z0-9+/=]+";
-    if (regcomp(&re_bare, pat_bare, REG_EXTENDED) != 0) { free(s2); return NULL; }
+    if (!g_b64_rx[2].ok) { free(s2); return NULL; }
 
-    char *s3 = b64_run(&re_bare, s2, b64_repl_fixed);
-    regfree(&re_bare);
+    char *s3 = b64_run(&g_b64_rx[2].re, s2, b64_repl_fixed);
     free(s2);
     return s3; /* may be NULL on alloc failure */
 }
