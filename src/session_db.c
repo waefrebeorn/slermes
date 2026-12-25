@@ -252,18 +252,11 @@ int session_db_create_named(app_state_t *app, const char *id, const char *title,
     return ok;
 }
 
-int session_db_insert_message(const char *session_id, const char *role,
-                              const char *content, double timestamp) {
-    if (!session_id || !*session_id || !role) return 0;
+static int insert_message_on(sqlite3 *db, const char *session_id,
+                             const char *role, const char *content,
+                             double timestamp) {
+    if (!db || !session_id || !*session_id || !role) return 0;
     if (!content) content = "";
-    /* Open a throwaway read-write connection to the state DB. */
-    char db_path[1024];
-    snprintf(db_path, sizeof(db_path), "%s/%s", slermes_home(), SLERMES_FILE_STATE_DB);
-    sqlite3 *db = NULL;
-    if (sqlite3_open_v2(db_path, &db, SQLITE_OPEN_READWRITE, NULL) != SQLITE_OK) {
-        if (db) sqlite3_close(db);
-        return 0;
-    }
     char *zErr = NULL;
     char *sql = sqlite3_mprintf(
         "INSERT INTO messages (session_id, role, content, timestamp) "
@@ -276,8 +269,31 @@ int session_db_insert_message(const char *session_id, const char *role,
         if (zErr) { sqlite3_free(zErr); }
         else ok = 1;
     }
+    return ok;
+}
+
+int session_db_insert_message(const char *session_id, const char *role,
+                              const char *content, double timestamp) {
+    if (!session_id || !*session_id || !role) return 0;
+    /* Open a throwaway read-write connection to the state DB. */
+    char db_path[1024];
+    snprintf(db_path, sizeof(db_path), "%s/%s", slermes_home(), SLERMES_FILE_STATE_DB);
+    sqlite3 *db = NULL;
+    if (sqlite3_open_v2(db_path, &db, SQLITE_OPEN_READWRITE, NULL) != SQLITE_OK) {
+        if (db) sqlite3_close(db);
+        return 0;
+    }
+    int ok = insert_message_on(db, session_id, role, content, timestamp);
     sqlite3_close(db);
     return ok;
+}
+
+int session_db_insert_message_app(app_state_t *app, const char *session_id,
+                                  const char *role, const char *content,
+                                  double timestamp) {
+    if (app && app->db)
+        return insert_message_on(app->db, session_id, role, content, timestamp);
+    return session_db_insert_message(session_id, role, content, timestamp);
 }
 
 int session_db_insert_messages_batch(const char *session_id,
