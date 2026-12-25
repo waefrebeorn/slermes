@@ -75,8 +75,9 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install deps
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
-          brew update >/dev/null 2>&1
           brew install pkg-config openssl sdl2 sdl2_ttf file unzip || true
       - name: Fetch SQLite amalgamation
         run: |

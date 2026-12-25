@@ -62,8 +62,9 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Install dependencies
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
-          brew update >/dev/null 2>&1
           brew install pkg-config openssl ncurses file || true
 
       - name: Download third-party dependencies
