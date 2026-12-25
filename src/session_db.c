@@ -280,6 +280,41 @@ int session_db_insert_message(const char *session_id, const char *role,
     return ok;
 }
 
+int session_db_insert_messages_batch(const char *session_id,
+                                     const char *const *roles,
+                                     const char *const *contents,
+                                     const double *timestamps, int count) {
+    if (!session_id || !*session_id || !roles || !contents || !timestamps || count <= 0)
+        return 0;
+    char db_path[1024];
+    snprintf(db_path, sizeof(db_path), "%s/%s", slermes_home(), SLERMES_FILE_STATE_DB);
+    sqlite3 *db = NULL;
+    if (sqlite3_open_v2(db_path, &db, SQLITE_OPEN_READWRITE, NULL) != SQLITE_OK) {
+        if (db) sqlite3_close(db);
+        return 0;
+    }
+    int inserted = 0;
+    sqlite3_stmt *st = NULL;
+    if (sqlite3_prepare_v2(db,
+            "INSERT INTO messages (session_id, role, content, timestamp) "
+            "VALUES (?, ?, ?, ?)", -1, &st, NULL) == SQLITE_OK) {
+        sqlite3_exec(db, "BEGIN IMMEDIATE", NULL, NULL, NULL);
+        for (int i = 0; i < count; i++) {
+            sqlite3_reset(st);
+            sqlite3_clear_bindings(st);
+            sqlite3_bind_text(st, 1, session_id, -1, SQLITE_TRANSIENT);
+            sqlite3_bind_text(st, 2, roles[i] ? roles[i] : "user", -1, SQLITE_TRANSIENT);
+            sqlite3_bind_text(st, 3, contents[i] ? contents[i] : "", -1, SQLITE_TRANSIENT);
+            sqlite3_bind_double(st, 4, timestamps[i]);
+            if (sqlite3_step(st) == SQLITE_DONE) inserted++;
+        }
+        sqlite3_finalize(st);
+        sqlite3_exec(db, "COMMIT", NULL, NULL, NULL);
+    }
+    sqlite3_close(db);
+    return inserted;
+}
+
 bool session_db_archive_session(app_state_t *app, int session_idx, bool archive) {
     if (!app || session_idx < 0 || session_idx >= app->session_count) return false;
     
