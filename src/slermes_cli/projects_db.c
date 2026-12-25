@@ -323,16 +323,21 @@ char *projects_db_create_project(projects_db_t *db, const char *name,
     sqlite3_step(st); sqlite3_finalize(st);
     if (bs) free(bs);
 
-    for (int i=0;i<nf;i++){
-        sqlite3_stmt *s2;
-        sqlite3_prepare_v2(db->conn,
-            "INSERT INTO project_folders (project_id, path, label, is_primary, added_at) VALUES (?,?,?,?,?)", -1, &s2, 0);
-        sqlite3_bind_text(s2,1,pid,-1,SQLITE_TRANSIENT);
-        sqlite3_bind_text(s2,2,fpaths[i],-1,SQLITE_TRANSIENT);
-        sqlite3_bind_null(s2,3);
-        sqlite3_bind_int(s2,4, (primary && strcmp(fpaths[i],primary)==0)?1:0);
-        sqlite3_bind_int64(s2,5,now);
-        sqlite3_step(s2); sqlite3_finalize(s2);
+    sqlite3_stmt *s2 = NULL;
+    if (sqlite3_prepare_v2(db->conn,
+            "INSERT INTO project_folders (project_id, path, label, is_primary, added_at) VALUES (?,?,?,?,?)",
+            -1, &s2, 0) == SQLITE_OK) {
+        for (int i=0;i<nf;i++){
+            sqlite3_reset(s2);
+            sqlite3_clear_bindings(s2);
+            sqlite3_bind_text(s2,1,pid,-1,SQLITE_TRANSIENT);
+            sqlite3_bind_text(s2,2,fpaths[i],-1,SQLITE_TRANSIENT);
+            sqlite3_bind_null(s2,3);
+            sqlite3_bind_int(s2,4, (primary && strcmp(fpaths[i],primary)==0)?1:0);
+            sqlite3_bind_int64(s2,5,now);
+            sqlite3_step(s2);
+        }
+        sqlite3_finalize(s2);
     }
     sqlite3_exec(db->conn, "COMMIT", 0,0,0);
 
@@ -593,23 +598,28 @@ int projects_db_record_discovered_repos(projects_db_t *db, const char **roots, c
     int written=0;
     sqlite3_exec(db->conn,"BEGIN",0,0,0);
     if (replace) sqlite3_exec(db->conn,"DELETE FROM discovered_repos",0,0,0);
-    for (int i=0;i<n;i++){
-        char *norm = projects_db_normalize_path(roots[i]);
-        if (!norm || !*norm){ free(norm); continue; }
-        const char *lab = labels && labels[i] && *labels[i] ? labels[i] : NULL;
-        char *fallback = NULL;
-        if (!lab){ const char *b = strrchr(norm,'/'); fallback = xstrdup(b?b+1:norm); lab = fallback; }
-        long now=(long)time(NULL);
-        sqlite3_stmt *st;
-        sqlite3_prepare_v2(db->conn,
+    sqlite3_stmt *st = NULL;
+    if (sqlite3_prepare_v2(db->conn,
             "INSERT INTO discovered_repos (root, label, last_seen) VALUES (?,?,?) "
-            "ON CONFLICT(root) DO UPDATE SET label = excluded.label, last_seen = excluded.last_seen",-1,&st,0);
-        sqlite3_bind_text(st,1,norm,-1,SQLITE_TRANSIENT);
-        sqlite3_bind_text(st,2,lab,-1,SQLITE_TRANSIENT);
-        sqlite3_bind_int64(st,3,now);
-        sqlite3_step(st); sqlite3_finalize(st);
-        written++;
-        free(fallback); free(norm);
+            "ON CONFLICT(root) DO UPDATE SET label = excluded.label, last_seen = excluded.last_seen",
+            -1, &st, 0) == SQLITE_OK) {
+        for (int i=0;i<n;i++){
+            char *norm = projects_db_normalize_path(roots[i]);
+            if (!norm || !*norm){ free(norm); continue; }
+            const char *lab = labels && labels[i] && *labels[i] ? labels[i] : NULL;
+            char *fallback = NULL;
+            if (!lab){ const char *b = strrchr(norm,'/'); fallback = xstrdup(b?b+1:norm); lab = fallback; }
+            long now=(long)time(NULL);
+            sqlite3_reset(st);
+            sqlite3_clear_bindings(st);
+            sqlite3_bind_text(st,1,norm,-1,SQLITE_TRANSIENT);
+            sqlite3_bind_text(st,2,lab,-1,SQLITE_TRANSIENT);
+            sqlite3_bind_int64(st,3,now);
+            sqlite3_step(st);
+            written++;
+            free(fallback); free(norm);
+        }
+        sqlite3_finalize(st);
     }
     sqlite3_exec(db->conn,"COMMIT",0,0,0);
     return written;
