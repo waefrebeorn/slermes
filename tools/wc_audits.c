@@ -54,7 +54,7 @@ static const char *g_repo = ".";
 static const char *g_python = NULL;
 static const char *g_logs = ".";
 static const char *g_only = NULL;
-static int g_cap = 120;
+static int g_cap = 60;   /* standing order: one invocation <= 60 s */
 static int g_dry = 0;
 
 static const char *PREFIXES[] = { "audit_", "diagnose_", "sweep_", "locate_", "consolidate_",
