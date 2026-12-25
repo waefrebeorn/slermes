@@ -120,34 +120,24 @@ char *slermes_state_get_messages_around(slermes_state_db_t *db,
     /* before rows (DESC window+1) then emit reversed */
     sqlite3_stmt *b = NULL;
     if (sqlite3_prepare_v2(db->db,
+            "SELECT id, role, content, tool_name, tool_call_id FROM ("
             "SELECT id, role, content, tool_name, tool_call_id FROM messages "
-            "WHERE session_id = ? AND id <= ? ORDER BY id DESC LIMIT ?",
+            "WHERE session_id = ? AND id <= ? ORDER BY id DESC LIMIT ?"
+            ") ORDER BY id ASC",
             -1, &b, NULL) == SQLITE_OK) {
         sqlite3_bind_text(b, 1, session_id, -1, SQLITE_TRANSIENT);
         sqlite3_bind_int64(b, 2, around_message_id);
         sqlite3_bind_int(b, 3, window + 1);
-        long long *ids = malloc(sizeof(long long) * (window + 1));
-        int cnt = 0;
-        while (sqlite3_step(b) == SQLITE_ROW) ids[cnt++] = sqlite3_column_int64(b, 0);
-        sqlite3_finalize(b);
-        for (int i = cnt - 1; i >= 0; i--) {
-            sqlite3_stmt *r = NULL;
-            if (sqlite3_prepare_v2(db->db,
-                    "SELECT id, role, content, tool_name, tool_call_id "
-                    "FROM messages WHERE id = ?", -1, &r, NULL) == SQLITE_OK) {
-                sqlite3_bind_int64(r, 1, ids[i]);
-                if (sqlite3_step(r) == SQLITE_ROW)
-                    emit_message_json(&buf, &cap, &len, first,
-                        sqlite3_column_int64(r, 0),
-                        (const char*)sqlite3_column_text(r, 1),
-                        (const char*)sqlite3_column_text(r, 2),
-                        (const char*)sqlite3_column_text(r, 3),
-                        (const char*)sqlite3_column_text(r, 4));
-                sqlite3_finalize(r);
-                first = false;
-            }
+        while (sqlite3_step(b) == SQLITE_ROW) {
+            emit_message_json(&buf, &cap, &len, first,
+                sqlite3_column_int64(b, 0),
+                (const char*)sqlite3_column_text(b, 1),
+                (const char*)sqlite3_column_text(b, 2),
+                (const char*)sqlite3_column_text(b, 3),
+                (const char*)sqlite3_column_text(b, 4));
+            first = false;
         }
-        free(ids);
+        sqlite3_finalize(b);
     }
     /* after rows (ASC window) */
     sqlite3_stmt *af = NULL;
@@ -206,38 +196,27 @@ char *slermes_state_get_anchored_view(slermes_state_db_t *db,
     /* window before (DESC window+1) reversed */
     sqlite3_stmt *b = NULL;
     if (sqlite3_prepare_v2(db->db,
+            "SELECT id, role, content, tool_name, tool_call_id FROM ("
             "SELECT id, role, content, tool_name, tool_call_id FROM messages "
-            "WHERE session_id = ? AND id <= ? ORDER BY id DESC LIMIT ?",
+            "WHERE session_id = ? AND id <= ? ORDER BY id DESC LIMIT ?"
+            ") ORDER BY id ASC",
             -1, &b, NULL) == SQLITE_OK) {
         sqlite3_bind_text(b, 1, session_id, -1, SQLITE_TRANSIENT);
         sqlite3_bind_int64(b, 2, anchor);
         sqlite3_bind_int(b, 3, window + 1);
-        long long *ids = malloc(sizeof(long long) * (window + 1));
-        int cnt = 0;
-        while (sqlite3_step(b) == SQLITE_ROW) ids[cnt++] = sqlite3_column_int64(b, 0);
-        sqlite3_finalize(b);
-        for (int i = cnt - 1; i >= 0; i--) {
-            sqlite3_stmt *r = NULL;
-            if (sqlite3_prepare_v2(db->db,
-                    "SELECT id, role, content, tool_name, tool_call_id "
-                    "FROM messages WHERE id = ?", -1, &r, NULL) == SQLITE_OK) {
-                sqlite3_bind_int64(r, 1, ids[i]);
-                if (sqlite3_step(r) == SQLITE_ROW) {
-                    const char *role = (const char*)sqlite3_column_text(r, 1);
-                    bool is_anchor = (ids[i] == anchor);
-                    if (is_anchor || strcmp(role, "user") == 0 ||
-                        strcmp(role, "assistant") == 0)
-                        emit_message_json(&buf, &cap, &len, first,
-                            sqlite3_column_int64(r, 0), role,
-                            (const char*)sqlite3_column_text(r, 2),
-                            (const char*)sqlite3_column_text(r, 3),
-                            (const char*)sqlite3_column_text(r, 4));
-                    first = false;
-                }
-                sqlite3_finalize(r);
-            }
+        while (sqlite3_step(b) == SQLITE_ROW) {
+            const char *role = (const char*)sqlite3_column_text(b, 1);
+            bool is_anchor = (sqlite3_column_int64(b, 0) == anchor);
+            if (is_anchor || strcmp(role, "user") == 0 ||
+                strcmp(role, "assistant") == 0)
+                emit_message_json(&buf, &cap, &len, first,
+                    sqlite3_column_int64(b, 0), role,
+                    (const char*)sqlite3_column_text(b, 2),
+                    (const char*)sqlite3_column_text(b, 3),
+                    (const char*)sqlite3_column_text(b, 4));
+            first = false;
         }
-        free(ids);
+        sqlite3_finalize(b);
     }
     /* window after (ASC window) */
     sqlite3_stmt *af = NULL;
@@ -288,34 +267,24 @@ char *slermes_state_get_anchored_view(slermes_state_db_t *db,
     sqlite3_stmt *be = NULL;
     first = true;
     if (sqlite3_prepare_v2(db->db,
+            "SELECT id, role, content, tool_name, tool_call_id FROM ("
             "SELECT id, role, content, tool_name, tool_call_id FROM messages "
             "WHERE session_id = ? AND id > ? AND role IN ('user','assistant') "
-            "ORDER BY id DESC LIMIT ?", -1, &be, NULL) == SQLITE_OK) {
+            "ORDER BY id DESC LIMIT ?"
+            ") ORDER BY id ASC", -1, &be, NULL) == SQLITE_OK) {
         sqlite3_bind_text(be, 1, session_id, -1, SQLITE_TRANSIENT);
         sqlite3_bind_int64(be, 2, anchor);
         sqlite3_bind_int(be, 3, bookend);
-        long long *ids = malloc(sizeof(long long) * (bookend + 1));
-        int cnt = 0;
-        while (sqlite3_step(be) == SQLITE_ROW) ids[cnt++] = sqlite3_column_int64(be, 0);
-        sqlite3_finalize(be);
-        for (int i = cnt - 1; i >= 0; i--) {
-            sqlite3_stmt *r = NULL;
-            if (sqlite3_prepare_v2(db->db,
-                    "SELECT id, role, content, tool_name, tool_call_id "
-                    "FROM messages WHERE id = ?", -1, &r, NULL) == SQLITE_OK) {
-                sqlite3_bind_int64(r, 1, ids[i]);
-                if (sqlite3_step(r) == SQLITE_ROW)
-                    emit_message_json(&buf, &cap, &len, first,
-                        sqlite3_column_int64(r, 0),
-                        (const char*)sqlite3_column_text(r, 1),
-                        (const char*)sqlite3_column_text(r, 2),
-                        (const char*)sqlite3_column_text(r, 3),
-                        (const char*)sqlite3_column_text(r, 4));
-                sqlite3_finalize(r);
-                first = false;
-            }
+        while (sqlite3_step(be) == SQLITE_ROW) {
+            emit_message_json(&buf, &cap, &len, first,
+                sqlite3_column_int64(be, 0),
+                (const char*)sqlite3_column_text(be, 1),
+                (const char*)sqlite3_column_text(be, 2),
+                (const char*)sqlite3_column_text(be, 3),
+                (const char*)sqlite3_column_text(be, 4));
+            first = false;
         }
-        free(ids);
+        sqlite3_finalize(be);
     }
     len += (size_t)snprintf(buf + len, cap - len, "]}");
     return buf;
