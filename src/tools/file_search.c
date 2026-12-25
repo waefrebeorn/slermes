@@ -92,6 +92,8 @@ static char *read_whole(const char *path, size_t *out_len) {
 typedef struct {
     hregex_t     *re;
     int           regex_valid;
+    int           literal;         /* pattern has no regex metacharacters */
+    const char   *literal_pat;     /* substring to match when literal */
     int           content_target;  /* target == "content": walk decides by THIS, not by output_mode */
     const char   *glob;
     int           want_content;   /* output_mode == "content" */
@@ -102,6 +104,23 @@ typedef struct {
     long          files;
     int           truncated;
 } fs_ctx;
+
+/* A pattern with no regex metacharacters is a plain substring search. Running
+ * it through the regex engine rebuilds a match object per line; strstr() is
+ * the same answer without the engine (the common search_files hot path). */
+static int pattern_is_literal(const char *p) {
+    for (; *p; p++) {
+        switch (*p) {
+        case '.': case '^': case '$': case '*': case '+': case '?':
+        case '(': case ')': case '[': case ']': case '{': case '}':
+        case '|': case '\\':
+            return 0;
+        default:
+            break;
+        }
+    }
+    return 1;
+}
 
 /* One file: match its lines. Emits "path:line: text" or counts. */
 static void search_file(fs_ctx *c, const char *path, const char *label) {
@@ -126,9 +145,14 @@ static void search_file(fs_ctx *c, const char *path, const char *label) {
         if (pos < n) pos++;   /* skip the newline */
 
         if (!c->regex_valid) continue;
-        regex_match_t *m = regex_search(c->re, line);
-        int hit = (m && m->matched);
-        if (m) regex_match_free(m);
+        int hit;
+        if (c->literal) {
+            hit = strstr(line, c->literal_pat) != NULL;
+        } else {
+            regex_match_t *m = regex_search(c->re, line);
+            hit = (m && m->matched);
+            if (m) regex_match_free(m);
+        }
         if (!hit) continue;
 
         /* In content mode the limit is on matches REPORTED, so the check comes before the count: a
@@ -243,9 +267,15 @@ char *file_search_run(const char *args_json) {
 
     int compile_failed = 0;
     if (strcmp(target, "content") == 0) {
-        c.re = regex_compile(pattern, 0);
-        if (!c.re) compile_failed = 1;
-        else c.regex_valid = 1;
+        if (pattern_is_literal(pattern)) {
+            c.literal = 1;
+            c.literal_pat = pattern;
+            c.regex_valid = 1;
+        } else {
+            c.re = regex_compile(pattern, 0);
+            if (!c.re) compile_failed = 1;
+            else c.regex_valid = 1;
+        }
     }
 
     if (compile_failed) {
