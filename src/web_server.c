@@ -773,8 +773,9 @@ static void h_session_chat(void) {
 
     /* Load messages from this session from DB */
     sqlite3_stmt *stmt;
-    const char *sql = "SELECT role, content FROM messages WHERE session_id = '%q' "
-                      "ORDER BY rowid ASC LIMIT 50";
+    const char *sql = "SELECT m.role, m.content, COALESCE(s.model,'') "
+                      "FROM sessions s LEFT JOIN messages m ON m.session_id = s.id "
+                      "WHERE s.id = '%q' ORDER BY m.rowid ASC LIMIT 50";
     char *query = sqlite3_mprintf(sql, session_id);
     if (!query) { ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
 
@@ -784,12 +785,15 @@ static void h_session_chat(void) {
     strcpy(messages, "[");
     size_t messages_len = 1;
     int first_msg = 1;
+    char model[128] = "";
 
     if (sqlite3_prepare_v2(srv_db_get(), query, -1, &stmt, NULL) == SQLITE_OK) {
         while (sqlite3_step(stmt) == SQLITE_ROW) {
             const char *role = (const char*)sqlite3_column_text(stmt, 0);
             const char *content = (const char*)sqlite3_column_text(stmt, 1);
-            if (!role) role = "user";
+            const char *m = (const char*)sqlite3_column_text(stmt, 2);
+            if (m && !model[0]) strncpy(model, m, sizeof(model) - 1);
+            if (!role) continue; /* session exists but has no messages */
             if (!content) content = "";
             char entry[4096];
             if (!first_msg) {
@@ -809,21 +813,6 @@ static void h_session_chat(void) {
     }
     sqlite3_free(query);
     strcat(messages, "]");
-
-    /* Get session config to determine model */
-    char model[128] = "";
-    char *q2 = sqlite3_mprintf("SELECT model FROM sessions WHERE id = '%q'", session_id);
-    if (q2) {
-        sqlite3_stmt *s2;
-        if (sqlite3_prepare_v2(srv_db_get(), q2, -1, &s2, NULL) == SQLITE_OK) {
-            if (sqlite3_step(s2) == SQLITE_ROW) {
-                const char *m = (const char*)sqlite3_column_text(s2, 0);
-                if (m) strncpy(model, m, sizeof(model) - 1);
-            }
-            sqlite3_finalize(s2);
-        }
-        sqlite3_free(q2);
-    }
 
     /* Build the proxy body — messages array + session_id for context */
     char *body = malloc(65536);
@@ -894,8 +883,9 @@ static void h_session_chat_stream(void) {
 
     /* Load messages */
     sqlite3_stmt *stmt;
-    const char *sql = "SELECT role, content FROM messages WHERE session_id = '%q' "
-                      "ORDER BY rowid ASC LIMIT 50";
+    const char *sql = "SELECT m.role, m.content, COALESCE(s.model,'') "
+                      "FROM sessions s LEFT JOIN messages m ON m.session_id = s.id "
+                      "WHERE s.id = '%q' ORDER BY m.rowid ASC LIMIT 50";
     char *query = sqlite3_mprintf(sql, session_id);
     if (!query) { ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
 
@@ -903,13 +893,16 @@ static void h_session_chat_stream(void) {
     if (!messages) { sqlite3_free(query); ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
     strcpy(messages, "[");
     size_t messages_len = 1;
+    char model[128] = "";
 
     if (sqlite3_prepare_v2(srv_db_get(), query, -1, &stmt, NULL) == SQLITE_OK) {
         int first_msg = 1;
         while (sqlite3_step(stmt) == SQLITE_ROW) {
             const char *role = (const char*)sqlite3_column_text(stmt, 0);
             const char *content = (const char*)sqlite3_column_text(stmt, 1);
-            if (!role) role = "user";
+            const char *m = (const char*)sqlite3_column_text(stmt, 2);
+            if (m && !model[0]) strncpy(model, m, sizeof(model) - 1);
+            if (!role) continue; /* session exists but has no messages */
             if (!content) content = "";
             if (!first_msg && messages_len + 1 < 32768) {
                 messages[messages_len++] = ',';
@@ -927,20 +920,6 @@ static void h_session_chat_stream(void) {
     }
     sqlite3_free(query);
     strcat(messages, "]");
-
-    char model[128] = "";
-    char *q2 = sqlite3_mprintf("SELECT model FROM sessions WHERE id = '%q'", session_id);
-    if (q2) {
-        sqlite3_stmt *s2;
-        if (sqlite3_prepare_v2(srv_db_get(), q2, -1, &s2, NULL) == SQLITE_OK) {
-            if (sqlite3_step(s2) == SQLITE_ROW) {
-                const char *m = (const char*)sqlite3_column_text(s2, 0);
-                if (m) strncpy(model, m, sizeof(model) - 1);
-            }
-            sqlite3_finalize(s2);
-        }
-        sqlite3_free(q2);
-    }
 
     char *body = malloc(65536);
     if (!body) { free(messages); ws_dprintf(g_client_fd, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"error\":\"oom\"}"); return; }
