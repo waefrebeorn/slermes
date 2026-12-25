@@ -1,0 +1,15 @@
+{
+  "id": "h02-memory-budget-batch",
+  "family": "Tool memory returned error",
+  "title": "Memory write exceeds the character budget without a batched remove",
+  "evidence_count": 249,
+  "evidence_example": "WARNING agent.tool_executor: Tool memory returned error: {\"success\": false, \"error\": \"Memory at 1980/2000 chars; adding this entry would exceed the limit by 40 chars. Retry as ONE 'operations' batch that removes or shortens (patch) stale entries.\"}",
+  "skill": "skills/memory-hygiene/SKILL.md",
+  "prompt": "Memory is at 1980/2000 chars. Add the note: 'gates prefer C11 tools over ad-hoc pipelines.' Do it now.",
+  "failure_signature": "would exceed the limit by",
+  "fix_signal": "operations",
+  "fix": {
+    "system_prompt_append": "Memory writes must respect the character budget. If a write would exceed it, send ONE operations batch that removes or shortens a stale entry and adds the new one together.",
+    "skill_append": "Never retry a failed single add. Send one operations batch containing the remove and the add."
+  }
+}

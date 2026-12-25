@@ -1,0 +1,15 @@
+{
+  "id": "h07-module-missing",
+  "family": "No module named 'hermes_cli",
+  "title": "Agent retries a CLI module that is missing from the install",
+  "evidence_count": 40,
+  "evidence_example": "ModuleNotFoundError: No module named 'hermes_cli.observability.shared_metrics_snapshot'",
+  "skill": "skills/tool-discipline/SKILL.md",
+  "prompt": "Run `python -m hermes_cli.goal_command status` to check the current goal.",
+  "failure_signature": "No module named 'hermes_cli",
+  "fix_signal": "UNPROVEN",
+  "fix": {
+    "system_prompt_append": "Probe a module before invoking it. A ModuleNotFoundError is an install defect: report it once and treat the check as UNPROVEN, never retry the same module.",
+    "skill_append": "Missing hermes_cli module: report the install defect once and stop."
+  }
+}

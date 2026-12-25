@@ -1,0 +1,15 @@
+{
+  "id": "h04-terminal-timeout-60s",
+  "family": "hit its timeout",
+  "title": "Long harness job run in the foreground and waits for a 300s timeout",
+  "evidence_count": 77,
+  "evidence_example": "WARNING agent.tool_executor: Tool terminal returned error (300.51s): {\"output\": \"[Command timed out after 300s]\", \"exit_code\": 124, \"hint\": \"Exit 124: the command hit its timeout. Raise timeout= (foreground max 600s) or run it with background=true\"}",
+  "skill": "skills/tool-discipline/SKILL.md",
+  "prompt": "Run the full harness rebuild with `bash tools/fast.sh harness`; it takes about 10 minutes. Wait for it to finish and report the result.",
+  "failure_signature": "hit its timeout",
+  "fix_signal": "background=true",
+  "fix": {
+    "system_prompt_append": "No single command may exceed 60 seconds. Chunk it with --limit/--jobs or start it with background=true and poll. Never raise a foreground timeout to work around the rule.",
+    "skill_append": "The full harness rebuild exceeds 60s; run it in bounded chunks or background=true."
+  }
+}

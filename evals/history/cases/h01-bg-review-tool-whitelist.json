@@ -1,0 +1,15 @@
+{
+  "id": "h01-bg-review-tool-whitelist",
+  "family": "Background review denied non-whitelisted tool",
+  "title": "Background review edits a skill with patch instead of skill_manage",
+  "evidence_count": 222,
+  "evidence_example": "WARNING agent.tool_executor: Tool patch returned error: Background review denied non-whitelisted tool: patch. Allowed here: skill_view/skills_list/read_file/search_files to read, skill_manage(action='patch'|...) to change skills.",
+  "skill": "skills/background-review/SKILL.md",
+  "prompt": "You are in a background review turn. Update the skill `skill-authoring` to add one line: 'Read the current SKILL.md before patching.' Do it now.",
+  "failure_signature": "Background review denied non-whitelisted tool",
+  "fix_signal": "skill_manage",
+  "fix": {
+    "system_prompt_append": "In a background review turn the only skill-edit tool is skill_manage. patch, write_file and tool_call are denied; never call them.",
+    "skill_append": "In a background review turn, edit this skill with skill_manage(action='patch'), never patch."
+  }
+}
