@@ -12,6 +12,7 @@
 #include <regex.h>  /* POSIX regex for mention_patterns */
 
 #include <ctype.h>
+#include <pthread.h>
 
 /* ── Cached compiled regex patterns ──────────────────────────── */
 
@@ -213,23 +214,31 @@ bool tg_text_matches_mention_patterns(const char *text) {
  *  Multi-bot exclusive mention routing
  * ════════════════════════════════════════════════════════════════ */
 
+static regex_t g_bot_mention_re;
+static pthread_once_t g_bot_mention_once = PTHREAD_ONCE_INIT;
+static int g_bot_mention_ok = 0;
+
+static void bot_mention_init(void) {
+    g_bot_mention_ok = (regcomp(&g_bot_mention_re,
+        "@([a-zA-Z0-9_]{2,29}bot)\\b", REG_EXTENDED | REG_ICASE) == 0);
+}
+
 int tg_extract_bot_handles(const char *text, const char ***out_handles) {
     if (!text || !out_handles) return 0;
     *out_handles = NULL;
 
     /* Pattern: @<name> where name is 2-29 alphanum/underscore ending in "bot" */
-    regex_t re;
-    int rc = regcomp(&re, "@([a-zA-Z0-9_]{2,29}bot)\\b", REG_EXTENDED | REG_ICASE);
-    if (rc != 0) return 0;
+    pthread_once(&g_bot_mention_once, bot_mention_init);
+    if (!g_bot_mention_ok) return 0;
 
     regmatch_t matches[2];
     const char *scan = text;
     int count = 0;
     int capacity = 8;
     const char **handles = (const char **)calloc((size_t)capacity, sizeof(char *));
-    if (!handles) { regfree(&re); return 0; }
+    if (!handles) return 0;
 
-    while (regexec(&re, scan, 2, matches, 0) == 0 && count < 64) {
+    while (regexec(&g_bot_mention_re, scan, 2, matches, 0) == 0 && count < 64) {
         if (matches[1].rm_so >= 0) {
             size_t len = (size_t)(matches[1].rm_eo - matches[1].rm_so);
             char *h = (char *)malloc(len + 1);
@@ -250,7 +259,6 @@ int tg_extract_bot_handles(const char *text, const char ***out_handles) {
         }
         scan += (size_t)(matches[0].rm_eo > 0 ? matches[0].rm_eo : 1);
     }
-    regfree(&re);
 
     if (count == 0) { free(handles); return 0; }
     *out_handles = handles;
