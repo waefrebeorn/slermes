@@ -70,7 +70,9 @@ _DEFAULT_ROOTS = ["tests"]
 #                        ``docker build``,
 #                        so the build is guaranteed to die in fixture
 #                        setup. The dedicated job sidesteps both costs.
-_SKIP_PARTS = {"integration", "e2e", "docker"}
+#   tests/stress/    — scale/fault-injection scripts, not unit tests
+#                        (run explicitly with --paths when profiling)
+_SKIP_PARTS = {"integration", "e2e", "docker", "stress"}
 
 # Per-file wall-clock cap. Override
 # via --file-timeout or HERMES_TEST_FILE_TIMEOUT.

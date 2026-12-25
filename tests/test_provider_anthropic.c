@@ -482,15 +482,6 @@ static void test_headers_edge_cases(void)
     }
 }
 
-/* ── Build request body ──────────────────────────────────────── */
-
-static void test_build_request_body_system_user(void)
-{
-    /* Skipped — requires full provider registration pipeline;
-     * response parsing and streaming tests cover the core APIs. */
-    fprintf(stderr, "DBG: SKIP build_request_body_system_user\n");
-}
-
 int main(void) {
     printf("=== Anthropic Provider Depth Tests ===\n\n");
 
@@ -654,10 +645,6 @@ int main(void) {
 
     /* ── Headers edge cases ─────────────────────────────────────── */
     test_headers_edge_cases();
-
-    /* ── Build request body ──────────────────────────────────────── */
-    test_build_request_body_system_user();
-
     /* ── report ───────────────────────────────────────────────────── */
     printf("\n==============================================\n");
     if (failures == 0)

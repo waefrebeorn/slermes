@@ -11,7 +11,34 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  detect:
+    name: Classify changes
+    runs-on: ubuntu-latest
+    outputs:
+      event_name: ${{ github.event_name }}
+      python: ${{ steps.detect.outputs.python }}
+      frontend: ${{ steps.detect.outputs.frontend }}
+      docker_meta: ${{ steps.detect.outputs.docker_meta }}
+      site: ${{ steps.detect.outputs.site }}
+      scan: ${{ steps.detect.outputs.scan }}
+      deps: ${{ steps.detect.outputs.deps }}
+      npm_lock: ${{ steps.detect.outputs.npm_lock }}
+      mcp_catalog: ${{ steps.detect.outputs.mcp_catalog }}
+      ci_review: ${{ steps.detect.outputs.ci_review }}
+      ci_review_files: ${{ steps.detect.outputs.ci_review_files }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Classify changed files
+        id: detect
+        uses: ./.github/actions/detect-changes
+
   # ─── Linux x86_64 (native) — full build + test ───
   linux-x86_64:
     name: Linux x86_64
@@ -145,21 +172,11 @@ jobs:
     name: OSV scan
     uses: ./.github/workflows/osv-scanner.yml
 
-  # ─────────────────────────────────────────────────────────────────────
-  # Live-updating PR review comment.
-  #
-  # A single ``comment-live`` job polls the GitHub Actions API every 15s
-  # for job statuses in this run, re-assembles the review comment from
-  # whatever results are available, and upserts it via the
-  # ``<!-- hermes-ci-review-bot -->`` marker.
-  #
-  # When the visible job set goes quiet, the poller waits 10 seconds and polls
-  # once more so downstream jobs created by an aggregate gate get included.
-  # ─────────────────────────────────────────────────────────────────────
-  comment-live:
-    name: CI review comment (live)
-    needs: [detect, review-labels, lockfile-diff, supply-chain, osv-scanner, uv-lockfile, history-check, contributor-check, e2e-desktop]
-    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork != true
+  # ─── Linux ARM64 cross-compile (post-merge only) ───
+  linux-aarch64:
+    name: Linux ARM64 (cross)
+    needs: detect
+    if: needs.detect.outputs.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

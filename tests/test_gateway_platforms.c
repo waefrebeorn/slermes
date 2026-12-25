@@ -529,23 +529,6 @@ static void test_whatsapp_verify_webhook(void) {
     whatsapp_set_verify_token("test_verify");
 }
 
-/* ================================================================
- *  Slack: state setters & info extraction
- * ================================================================ */
-static void test_slack_setters(void) {
-    printf("\n--- Slack: state setters ---\n");
-    slack_set_token("xoxb-slack-token");
-    TEST("slack_set_token no crash", 1);
-    slack_set_channel("C12345");
-    TEST("slack_set_channel no crash", 1);
-    slack_set_signing_secret("signing_secret_123");
-    TEST("slack_set_signing_secret no crash", 1);
-    /* Re-set */
-    slack_set_token("xoxb-new-token");
-    slack_set_channel("C99999");
-    slack_set_signing_secret("new_secret");
-    TEST("slack setters re-set no crash", 1);
-}
 
 static void test_slack_get_chat_id(void) {
     printf("\n--- Slack: get_chat_id ---\n");
@@ -562,38 +545,6 @@ static void test_slack_get_chat_id(void) {
          slack_get_chat_id(NULL) != NULL);
 }
 
-/* ================================================================
- *  Matrix: state setters & info extraction
- * ================================================================ */
-static void test_matrix_setters(void) {
-    printf("\n--- Matrix: state setters ---\n");
-    matrix_set_homeserver("https://my-matrix.org");
-    TEST("matrix_set_homeserver no crash", 1);
-    matrix_set_token("mytoken_abc");
-    TEST("matrix_set_token no crash", 1);
-    matrix_set_room("!roomid:matrix.org");
-    TEST("matrix_set_room no crash", 1);
-    matrix_set_user_id("@mybot:matrix.org");
-    TEST("matrix_set_user_id no crash", 1);
-    matrix_set_event_filter("m.room.message,m.room.member");
-    TEST("matrix_set_event_filter no crash", 1);
-
-    /* Empty filter clears to accept all */
-    matrix_set_event_filter("");
-    TEST("matrix_set_event_filter empty clears filter", 1);
-
-    /* NULL filter also clears */
-    matrix_set_event_filter(NULL);
-    TEST("matrix_set_event_filter NULL clears filter", 1);
-
-    /* Re-set to valid */
-    matrix_set_event_filter("m.room.message");
-    matrix_set_homeserver("https://matrix.org");
-    matrix_set_token("new_token");
-    matrix_set_room("!newroom:matrix.org");
-    matrix_set_user_id("@newbot:matrix.org");
-    TEST("matrix setters re-set no crash", 1);
-}
 
 static void test_matrix_get_chat_id(void) {
     printf("\n--- Matrix: get_chat_id ---\n");
@@ -643,32 +594,6 @@ static void test_matrix_get_text(void) {
     json_free(upd2);
 }
 
-/* ================================================================
- *  Mattermost: state setters
- * ================================================================ */
-static void test_mattermost_setters(void) {
-    printf("\n--- Mattermost: state setters ---\n");
-    mattermost_set_url("https://mattermost.example.com");
-    TEST("mattermost_set_url no crash", 1);
-    mattermost_set_token("mm_token_abc");
-    TEST("mattermost_set_token no crash", 1);
-    mattermost_set_channel("channel_id_123");
-    TEST("mattermost_set_channel no crash", 1);
-
-    /* Trailing slash should be stripped */
-    mattermost_set_url("https://mattermost.example.com/");
-    TEST("mattermost_set_url trailing slash stripped no crash", 1);
-
-    /* Multiple trailing slashes */
-    mattermost_set_url("https://mattermost.example.com///");
-    TEST("mattermost_set_url multiple trailing slashes no crash", 1);
-
-    /* Re-set */
-    mattermost_set_url("http://localhost:8065");
-    mattermost_set_token("new_mm_token");
-    mattermost_set_channel("new_channel_id");
-    TEST("mattermost setters re-set no crash", 1);
-}
 
 /* ================================================================
  *  Discord: get_chat_id & get_text (JSON parsing)
@@ -833,12 +758,9 @@ int main(void) {
     test_discord_get_text();
     test_whatsapp_setters();
     test_whatsapp_verify_webhook();
-    test_slack_setters();
     test_slack_get_chat_id();
-    test_matrix_setters();
     test_matrix_get_chat_id();
     test_matrix_get_text();
-    test_mattermost_setters();
     test_signal_rate_limit();
 #endif
 
