@@ -42,19 +42,15 @@ cmd_verify() {
   echo "$stat" | grep -q 'insertions' || die "no insertions -- no-op batch, drop it"
   local files; files=$(changed_srcs "$br")
   [ -n "$files" ] || die "no .c/.h files changed"
-  local rc=0 f r
-  for f in $files; do
-    bash tools/fast.sh obj "$f" >"$LOG" 2>&1
-    r=$?
-    if [ $r -ne 0 ]; then
-      echo "BUILD FAIL $f RC=$r"
-      grep -iE 'error|undefined' "$LOG" | head -5
-      rc=1
-    else
-      echo "build OK $f"
-    fi
-  done
-  [ $rc -eq 0 ] || die "build failure -- do not merge"
+  # One make + one archive index update for the whole batch. fast.sh obj takes
+  # the full file list; calling it per file rewrote the 47 MB archive index N times.
+  # shellcheck disable=SC2086
+  if ! bash tools/fast.sh obj $files >"$LOG" 2>&1; then
+    echo "BUILD FAIL for: $files"
+    grep -iE 'error|undefined' "$LOG" | head -5
+    die "build failure -- do not merge"
+  fi
+  echo "build OK: $files"
   echo "VERIFIED $name: real diff + all changed C files build RC 0"
 }
 
