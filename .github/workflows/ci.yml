@@ -143,6 +143,8 @@ jobs:
 
   osv-scanner:
     name: OSV scan
+    needs: detect
+    if: needs.detect.outputs.deps == 'true' || needs.detect.outputs.npm_lock == 'true' || needs.detect.outputs.scan == 'true'
     uses: ./.github/workflows/osv-scanner.yml
 
   # ─────────────────────────────────────────────────────────────────────
